@@ -130,10 +130,14 @@
     border:1px solid var(--line);background:var(--paper);color:var(--ink-faint);
     font-size:12.5px;letter-spacing:.01em;transition:.22s ease
   }
-  .pill .dot{width:14px;height:14px;border-radius:50%;border:1.4px solid currentColor;display:inline-flex;align-items:center;justify-content:center;font-size:9px;line-height:1}
+  .pill .lm{width:15px;height:15px;flex:0 0 auto;overflow:visible;transition:.25s ease}
+  .pill .lm ellipse,.pill .lm circle{fill:none;stroke:currentColor;stroke-width:1.1;opacity:.5;transition:.25s ease}
   .pill[aria-pressed="true"]{color:var(--sage);background:var(--sage-soft);border-color:rgba(76,107,83,.34)}
-  .pill[aria-pressed="true"] .dot{background:var(--sage);border-color:var(--sage);color:#fff}
-  html[data-theme="dark"] .pill[aria-pressed="true"] .dot{color:#16140F}
+  .pill[aria-pressed="true"] .lm ellipse{stroke:none;fill:var(--sage)}
+  .pill[aria-pressed="true"] .lm ellipse:first-of-type,
+  .pill[aria-pressed="true"] .lm ellipse:nth-of-type(2){opacity:.6}
+  .pill[aria-pressed="true"] .lm ellipse:nth-of-type(3){fill:var(--coral);opacity:1}
+  .pill[aria-pressed="true"] .lm circle{fill:var(--gold);stroke:none;opacity:1}
   .pill:hover{transform:translateY(-1px)}
 
   /* ---------- tabs ---------- */
@@ -482,11 +486,11 @@
 
     <div class="live">
       <span class="pulse" aria-hidden="true"></span>
-      <div class="txt" id="liveCounter" aria-live="polite">오늘 함께 숨 고르는 이들을 세는 중…</div>
+      <div class="txt" id="liveCounter" aria-live="polite">오늘 함께 쉬어가는 분들을 세는 중…</div>
       <div class="pills" role="group" aria-label="오늘의 세 가지 수행">
-        <button class="pill" type="button" data-goto="today" id="pillRead" aria-pressed="false"><span class="dot">✓</span>좋은글</button>
-        <button class="pill" type="button" data-goto="breath" id="pillBreath" aria-pressed="false"><span class="dot">✓</span>호흡</button>
-        <button class="pill" type="button" data-goto="cal" id="pillThought" aria-pressed="false"><span class="dot">✓</span>마음</button>
+        <button class="pill" type="button" data-goto="today" id="pillRead" aria-pressed="false"><svg class="lm" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="8.1" cy="14.4" rx="2.5" ry="5.5" transform="rotate(-38 8.1 14.4)"/><ellipse cx="15.9" cy="14.4" rx="2.5" ry="5.5" transform="rotate(38 15.9 14.4)"/><ellipse cx="12" cy="12.4" rx="2.9" ry="6.6"/><circle cx="12" cy="18.8" r="1.5"/></svg>쉬는 글</button>
+        <button class="pill" type="button" data-goto="breath" id="pillBreath" aria-pressed="false"><svg class="lm" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="8.1" cy="14.4" rx="2.5" ry="5.5" transform="rotate(-38 8.1 14.4)"/><ellipse cx="15.9" cy="14.4" rx="2.5" ry="5.5" transform="rotate(38 15.9 14.4)"/><ellipse cx="12" cy="12.4" rx="2.9" ry="6.6"/><circle cx="12" cy="18.8" r="1.5"/></svg>호흡</button>
+        <button class="pill" type="button" data-goto="cal" id="pillThought" aria-pressed="false"><svg class="lm" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="8.1" cy="14.4" rx="2.5" ry="5.5" transform="rotate(-38 8.1 14.4)"/><ellipse cx="15.9" cy="14.4" rx="2.5" ry="5.5" transform="rotate(38 15.9 14.4)"/><ellipse cx="12" cy="12.4" rx="2.9" ry="6.6"/><circle cx="12" cy="18.8" r="1.5"/></svg>마음</button>
       </div>
     </div>
   </header>
@@ -518,7 +522,7 @@
         <div class="read-row">
           <button class="btn primary" id="readBtn" type="button">오늘의 글 마음으로 읽었습니다 ✓</button>
         </div>
-        <div class="read-note" id="readNote">글을 끝까지 읽고 이 버튼을 누르면 오늘의 ‘좋은글’이 채워집니다.</div>
+        <div class="read-note" id="readNote">글을 끝까지 읽고 이 버튼을 누르면 오늘의 ‘쉬는 글’이 채워집니다.</div>
         <div id="readSentinel" aria-hidden="true" style="height:1px"></div>
       </div>
     </article>
@@ -801,9 +805,9 @@ function setLive(d){
   const breathers = d && typeof d.breathCount === 'number' ? d.breathCount : 0;
   const peoples = Math.max(readers, 0);
   if (peoples > 0) {
-    el.innerHTML = `오늘 <b>${peoples.toLocaleString('ko-KR')}</b>명이 함께 숨 고르는 중`;
+    el.innerHTML = `오늘 <b>${peoples.toLocaleString('ko-KR')}</b>분이 함께 쉬어가고 있어요`;
   } else {
-    el.textContent = '오늘, 첫 숨을 고르는 사람이 되어 보세요';
+    el.textContent = '오늘, 첫 쉼을 함께하는 분이 되어 보세요';
   }
   const ab = $('#allBreath');
   if (ab) ab.textContent = d && typeof d.breathCount === 'number' ? d.breathCount.toLocaleString('ko-KR') : '–';
@@ -897,12 +901,12 @@ function renderReadState(){
     btn.classList.remove('primary'); btn.classList.add('done');
     btn.textContent = '✓ 오늘의 글을 마음으로 읽었습니다';
     btn.setAttribute('aria-disabled','true');
-    note.textContent = '오늘의 ‘좋은글’이 채워졌습니다. 지난 글도 언제든 다시 읽어 보세요.';
+    note.textContent = '오늘의 ‘쉬는 글’이 채워졌습니다. 지난 글도 언제든 다시 읽어 보세요.';
     btn.disabled = false;
   } else {
     btn.classList.add('primary'); btn.classList.remove('done');
     btn.textContent = '오늘의 글 마음으로 읽었습니다 ✓';
-    note.textContent = '글을 끝까지 읽고 이 버튼을 누르면 오늘의 ‘좋은글’이 채워집니다.';
+    note.textContent = '글을 끝까지 읽고 이 버튼을 누르면 오늘의 ‘쉬는 글’이 채워집니다.';
   }
   renderPills();
 }
@@ -1409,7 +1413,7 @@ function renderDayDetail(k){
   $('#ddWeek').textContent = k === TODAY ? '오늘' : '';
   const chips = $('#ddChips'); chips.textContent = '';
   const mk = (label, on) => { const s = document.createElement('span'); s.className = 'chip' + (on?' on':''); s.textContent = label; chips.appendChild(s); };
-  mk(rec.read ? '좋은글 ✓' : '좋은글 ·', !!rec.read);
+  mk(rec.read ? '쉬는 글 ✓' : '쉬는 글 ·', !!rec.read);
   mk(rec.breath ? `호흡 ${rec.breath}회 ✓` : '호흡 ·', (rec.breath||0) > 0);
   mk(rec.thought ? '마음 ✓' : '마음 ·', !!rec.thought);
   const isToday = k === TODAY;
@@ -1453,7 +1457,7 @@ function renderTimeline(){
     drow.append(b, w);
     const chips = document.createElement('div'); chips.className = 'chips';
     const mk = (label, on) => { const s = document.createElement('span'); s.className = 'chip' + (on?' on':''); s.textContent = label; chips.appendChild(s); };
-    mk(rec.read ? '글 ✓' : '글 ·', !!rec.read);
+    mk(rec.read ? '쉬는 글 ✓' : '쉬는 글 ·', !!rec.read);
     mk(`호흡 ${rec.breath||0}회` + ((rec.breath||0) > 0 ? ' ✓' : ''), (rec.breath||0) > 0);
     mk(rec.thought ? '마음 ✓' : '마음 ·', !!rec.thought);
     if (cnt === 3){ const s = document.createElement('span'); s.className = 'chip on'; s.textContent = '🪷 만개'; chips.appendChild(s); }
