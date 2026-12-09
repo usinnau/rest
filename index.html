@@ -421,10 +421,11 @@
     <div class="bar">
       <div class="brand">
         <svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
-          <circle cx="20" cy="20" r="19" fill="none" stroke="rgba(200,155,75,.45)"/>
-          <path d="M20 31c-6 0-10.6-3.9-10.6-3.9S13.8 22.6 20 22.6s10.6 4.5 10.6 4.5S26 31 20 31z" fill="#4C6B53"/>
-          <path d="M20 22.6c-2.9-1.8-4.6-4.9-4.6-7.7 0-3.3 2-5.2 4.6-5.2s4.6 1.9 4.6 5.2c0 2.8-1.7 5.9-4.6 7.7z" fill="#C4765C"/>
-          <circle cx="20" cy="14.4" r="2.1" fill="#C89B4B"/>
+          <circle cx="20" cy="20" r="19" fill="none" stroke="rgba(200,155,75,.5)"/>
+          <ellipse cx="13.2" cy="24.4" rx="4.1" ry="9" transform="rotate(-40 13.2 24.4)" fill="#4C6B53" opacity=".78"/>
+          <ellipse cx="26.8" cy="24.4" rx="4.1" ry="9" transform="rotate(40 26.8 24.4)" fill="#4C6B53" opacity=".78"/>
+          <ellipse cx="20" cy="21.6" rx="4.6" ry="10.4" fill="#C4765C"/>
+          <circle cx="20" cy="29.6" r="2.4" fill="#C89B4B" opacity=".92"/>
         </svg>
         <div>
           <span class="nm">쉼터</span>
@@ -1089,7 +1090,7 @@ function renderSummary(){
 function paintLotus(bloom){
   const svg = $('#lotus'); svg.textContent = '';
   const NS = 'http://www.w3.org/2000/svg';
-  const cx = 50, cy = 54;
+  const cx = 50, cy = 52;
   const total = 12;
   const filled = Math.max(0, Math.min(total, bloom));
   for (let i=0; i<total; i++){
@@ -1098,12 +1099,12 @@ function paintLotus(bloom){
     const g = document.createElementNS(NS, 'g');
     g.setAttribute('transform', `rotate(${ang} ${cx} ${cy})`);
     const petal = document.createElementNS(NS, 'ellipse');
-    petal.setAttribute('cx', cx); petal.setAttribute('cy', cy - 15);
-    petal.setAttribute('rx', 6.4); petal.setAttribute('ry', 15);
+    petal.setAttribute('cx', cx); petal.setAttribute('cy', cy - 16);
+    petal.setAttribute('rx', 8); petal.setAttribute('ry', 17);
     petal.setAttribute('fill', on ? 'url(#petalOn)' : 'none');
-    petal.setAttribute('stroke', on ? 'rgba(196,118,92,.85)' : 'rgba(140,131,120,.4)');
-    petal.setAttribute('stroke-width', '0.8');
-    petal.setAttribute('opacity', on ? '0.95' : '0.55');
+    petal.setAttribute('stroke', on ? 'rgba(196,118,92,.9)' : 'rgba(140,131,120,.38)');
+    petal.setAttribute('stroke-width', on ? '1' : '0.9');
+    petal.setAttribute('opacity', on ? '0.96' : '0.5');
     g.appendChild(petal); svg.appendChild(g);
   }
   const defs = document.createElementNS(NS, 'defs');
@@ -1115,13 +1116,13 @@ function paintLotus(bloom){
   });
   defs.appendChild(lg); svg.appendChild(defs);
   const core = document.createElementNS(NS, 'circle');
-  core.setAttribute('cx', cx); core.setAttribute('cy', cy); core.setAttribute('r', filled ? 6.5 : 4.5);
+  core.setAttribute('cx', cx); core.setAttribute('cy', cy); core.setAttribute('r', filled ? 9 : 6);
   core.setAttribute('fill', filled ? '#C89B4B' : 'none');
-  core.setAttribute('stroke', 'rgba(200,155,75,.7)'); core.setAttribute('stroke-width','1');
+  core.setAttribute('stroke', 'rgba(200,155,75,.75)'); core.setAttribute('stroke-width','1.1');
   svg.appendChild(core);
   if (filled){
     const t = document.createElementNS(NS,'circle');
-    t.setAttribute('cx',cx); t.setAttribute('cy',cy); t.setAttribute('r',2.2); t.setAttribute('fill','#FAF7F2');
+    t.setAttribute('cx',cx); t.setAttribute('cy',cy); t.setAttribute('r',3); t.setAttribute('fill','#FAF7F2');
     svg.appendChild(t);
   }
 }
