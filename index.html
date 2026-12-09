@@ -310,6 +310,14 @@
   .dd-today-note b{font-family:var(--serif);color:var(--ink);font-weight:600}
   #noteCard{margin-top:16px}
 
+  /* 하루 한 편 안내 */
+  .daily-hint{margin:0 0 12px;font-size:12px;color:var(--gold);letter-spacing:.01em}
+  .note-compose[hidden],.note-status[hidden]{display:none}
+  .note-compose{display:block}
+  .note-status{padding:13px 15px;border-radius:14px;background:var(--card-2);border:1px solid var(--line-soft);border-left:2px solid var(--sage)}
+  .note-status p{margin:0;font-size:13px;color:var(--ink-soft);line-height:1.85}
+  .note-status b{font-family:var(--serif);color:var(--ink);font-weight:600}
+
   /* ---------- panel: calendar ---------- */
   .cal-top{display:flex;align-items:center;gap:10px;margin:6px 0 14px;flex-wrap:wrap}
   .mon-nav{display:inline-flex;align-items:center;gap:2px;padding:4px;border-radius:999px;border:1px solid var(--line-soft);background:var(--card);box-shadow:var(--shadow)}
@@ -620,19 +628,26 @@
     <div class="card note-card" id="noteCard">
       <h3>마음 남기기</h3>
       <p class="hint">한 줄이어도 좋고, 길게 적어도 좋습니다. 정해진 형식은 없습니다.</p>
-      <label class="sr" for="noteText">오늘의 마음</label>
-      <textarea id="noteText" maxlength="1000" placeholder="지금 마음에 떠오르는 것을 가만히 적어 보세요. 예) 오늘은 서두르지 않아도 괜찮다는 말이 오래 남았다."></textarea>
-      <div class="note-foot">
-        <label class="chk"><input type="checkbox" id="noteShare"><span>도반방 함께 나누기</span></label>
-        <div class="right">
-          <span class="counter"><span id="noteLen">0</span>/1000</span>
-          <button class="btn primary" id="noteSave" type="button">마음 담기</button>
-        </div>
+      <p class="daily-hint">🪷 오늘의 마음은 하루 한 편 남길 수 있어요.</p>
+      <div class="note-status" id="noteStatus" hidden>
+        <p>오늘 마음을 담아 두었어요 · 아래 <b>‘고쳐 쓰기’</b>로 다듬을 수 있어요.</p>
       </div>
-      <div class="nick-row" id="nickRow" hidden>
-        <label for="authorName">도반방에 보일 이름</label>
-        <input id="authorName" type="text" maxlength="20" value="익명도반" placeholder="익명도반" autocomplete="off" spellcheck="false">
-        <span class="hint">이 이름은 이 기기에 기억됩니다.</span>
+      <div class="note-compose" id="noteCompose">
+        <label class="sr" for="noteText">오늘의 마음</label>
+        <textarea id="noteText" maxlength="1000" placeholder="지금 마음에 떠오르는 것을 가만히 적어 보세요. 예) 오늘은 서두르지 않아도 괜찮다는 말이 오래 남았다."></textarea>
+        <div class="note-foot">
+          <label class="chk"><input type="checkbox" id="noteShare"><span>도반방 함께 나누기</span></label>
+          <div class="right">
+            <button class="textlink" id="noteCancel" type="button" hidden>그만두기</button>
+            <span class="counter"><span id="noteLen">0</span>/1000</span>
+            <button class="btn primary" id="noteSave" type="button">마음 담기</button>
+          </div>
+        </div>
+        <div class="nick-row" id="nickRow" hidden>
+          <label for="authorName">도반방에 보일 이름</label>
+          <input id="authorName" type="text" maxlength="20" value="익명도반" placeholder="익명도반" autocomplete="off" spellcheck="false">
+          <span class="hint">이 이름은 이 기기에 기억됩니다.</span>
+        </div>
       </div>
       <div class="msg" id="noteMsg" aria-live="polite"></div>
       <div class="saved-note" id="savedNote" hidden>
@@ -658,7 +673,7 @@
     <div class="fm">쉼터 · 休</div>
     <p>매일 아침·점심·저녁, 짧은 글 한 편과 함께.<br>
     카카오톡 채널 <a href="https://pf.kakao.com/_xcxbSQs" target="_blank" rel="noopener">쉼터</a>에서 새 글과 경전 말씀을 전합니다.</p>
-    <p style="margin-top:10px;opacity:.75">‘이 날 마음담기’로 남긴 글은 내 폰에만 조용히 간직되고, ‘도반방 함께 나누기’를 누른 글만 정한 이름(기본 익명도반)으로 도반방에 올라갑니다.</p>
+    <p style="margin-top:10px;opacity:.75">하루 한 편 남기는 마음은 내 폰에만 조용히 간직되고, ‘도반방 함께 나누기’를 누른 글만 정한 이름(기본 익명도반)으로 도반방에 올라갑니다.</p>
   </footer>
 </div>
 
@@ -1086,10 +1101,17 @@ function paintShareTag(el, show, on){
   el.classList.toggle('on', !!on);
 }
 
+let editingToday = false;
 function renderNote(){
   const d = day(TODAY);
+  const hasNote = !!((d.note||'').trim());
+  const composing = !hasNote || editingToday;
+  $('#noteCompose').hidden = !composing;
+  $('#noteStatus').hidden = composing;
+  $('#noteCancel').hidden = !(hasNote && editingToday);
+  $('#noteSave').textContent = (hasNote && editingToday) ? '고쳐 담기' : '마음 담기';
   const box = $('#savedNote'), p = $('#savedNoteText');
-  if ((d.note||'').trim()){
+  if (hasNote){
     box.hidden = false; p.textContent = d.note;
     paintShareTag($('#savedShareTag'), true, sharedState(d));
   } else {
@@ -1100,12 +1122,20 @@ function renderNote(){
 $('#noteEdit').addEventListener('click', ()=>{
   const d = day(TODAY);
   showTab('cal', { keepScroll: true });
+  editingToday = true;
+  renderNote();
   noteText.value = d.note || '';
   noteLen.textContent = String(noteText.value.length);
-  $('#noteMsg').textContent = '고쳐 쓴 뒤 ‘마음 담기’를 눌러 주세요.';
+  $('#noteMsg').textContent = '고쳐 쓴 뒤 ‘고쳐 담기’를 눌러 주세요.';
   noteText.scrollIntoView({ block:'center', behavior:'smooth' });
   noteText.focus({ preventScroll:true });
   noteText.setSelectionRange(noteText.value.length, noteText.value.length);
+});
+$('#noteCancel').addEventListener('click', ()=>{
+  editingToday = false;
+  noteText.value = ''; noteLen.textContent = '0';
+  $('#noteMsg').textContent = '';
+  renderNote();
 });
 
 /* 호흡 탭에서 ‘나의 달력’의 마음 남기기로 건너가기 */
@@ -1160,6 +1190,7 @@ async function saveNote(){
   }
   const blocked = share ? (nickBlocked || blockedReason(text)) : null;
   const wasShared = d.sharedText === text && d.shared;
+  const sharedBefore = !!d.shared;
   const wasThought = !!d.thought;
   d.note = text; d.thought = true; d.noteAt = new Date().toISOString();
   if (share && !blocked){ d.shared = true; d.sharedAuthor = author; }
@@ -1169,6 +1200,7 @@ async function saveNote(){
 
   // 이름이 거름에 걸린 경우 : 마음은 기기에 담고, 적은 글은 그대로 둠
   if (share && nickBlocked){
+    editingToday = true;
     renderNote();
     msg.className = 'msg err';
     msg.textContent = '도반방에 보일 이름에 인터넷 주소나 연락처, 불편한 표현이 들어 있어 함께 나누지 못했어요. 이름을 고친 뒤 다시 눌러 주세요. 마음은 이 기기에 담아 두었습니다.';
@@ -1177,9 +1209,11 @@ async function saveNote(){
     return;
   }
 
+  editingToday = false;
   noteText.value = ''; noteLen.textContent = '0';
   renderNote();
-  msg.className = 'msg'; msg.textContent = '마음을 담았습니다.';
+  msg.className = 'msg';
+  msg.textContent = '오늘 마음을 담아 두었어요 · 아래 ‘고쳐 쓰기’로 다듬을 수 있어요.';
   if (!blocked) toast('오늘의 마음을 담았습니다 🪷');
 
   if (share && blocked){
@@ -1189,6 +1223,12 @@ async function saveNote(){
     return;
   }
   if (share && !wasShared){
+    if (sharedBefore){
+      msg.className = 'msg';
+      msg.textContent = '도반방 나눔도 하루 한 번이에요. 오늘 나눈 마음은 도반방에 그대로 있고, 고친 글은 이 기기에만 담아 두었습니다.';
+      toast('오늘은 이미 도반방에 나눈 날입니다');
+      return;
+    }
     const btn = $('#noteSave'); btn.disabled = true;
     msg.textContent = '도반방에 올리는 중…';
     const f = await initFirebase();
