@@ -901,9 +901,10 @@ function paintPhase(i){
 }
 function paintCountdown(){
   const el = bElapsed();
-  const left = Math.max(0, Math.ceil((duration - el)/1000));
+  const total = duration * 1000;
+  const left = Math.max(0, Math.ceil((total - el)/1000));
   $('#orbCount').textContent = bRun ? `${left}초` : '들숨 4 · 멈춤 2 · 날숨 6';
-  $('#progressBar').style.width = `${Math.min(100, (el/duration)*100)}%`;
+  $('#progressBar').style.width = `${Math.min(100, (el/total)*100)}%`;
 }
 function tick(){
   if (!bRun) return;
@@ -912,12 +913,12 @@ function tick(){
   if (ph.i !== bPhase){ bPhase = ph.i; paintPhase(ph.i); }
   paintCountdown();
   if (window.__blog.length < 40) window.__blog.push(['tick', el, duration, bRun, bStartAt]);
-  if (el >= duration){ finishBreath(); return; }
+  if (el >= duration * 1000){ finishBreath(); return; }
   bRaf = requestAnimationFrame(tick);
 }
 function startBreath(){
   if (bRun) { pauseBreath(); return; }
-  if (bElapsed() >= duration) { bAcc = 0; }
+  if (bElapsed() >= duration * 1000) { bAcc = 0; }
   bRun = true; bStartAt = Date.now(); bPhase = -1;
   if (window.__blog.length < 40) window.__blog.push(['start', duration, bStartAt, bRun]);
   $('#breathStart').textContent = '잠시 멈춤';
