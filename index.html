@@ -291,6 +291,24 @@
   .share-tag.on{color:var(--sage);border-color:rgba(76,107,83,.28);background:var(--sage-soft)}
   .note-tag{margin-top:7px;display:flex}
 
+  /* 호흡 탭 아래 안내 */
+  .breath-aside{margin:0;text-align:center;font-size:12.5px;color:var(--ink-faint);line-height:1.9}
+  .textlink{color:var(--sage);border-bottom:1px solid rgba(76,107,83,.35);padding:0 1px;font-size:12.5px;letter-spacing:.01em}
+  .textlink:hover{border-bottom-color:var(--sage)}
+
+  /* 도반방 별명 */
+  .nick-row{margin-top:10px;display:flex;align-items:center;gap:9px;flex-wrap:wrap;
+    padding:10px 12px;border-radius:12px;background:var(--sage-soft);border:1px solid rgba(76,107,83,.22)}
+  .nick-row[hidden]{display:none}
+  .nick-row label{font-size:12px;color:var(--ink-soft);letter-spacing:.02em;white-space:nowrap}
+  .nick-row input{flex:1;min-width:110px;max-width:200px;padding:7px 11px;border-radius:9px;border:1px solid var(--line);
+    background:var(--card);color:var(--ink);font-family:var(--serif);font-size:14px}
+  .nick-row input:focus{outline:none;border-color:var(--sage);box-shadow:0 0 0 3px var(--sage-soft)}
+  .nick-row .hint{font-size:11.5px;color:var(--ink-faint)}
+  .dd-today-note{margin:0 0 10px;font-size:13px;color:var(--ink-soft);line-height:1.85}
+  .dd-today-note b{font-family:var(--serif);color:var(--ink);font-weight:600}
+  #noteCard{margin-top:16px}
+
   /* ---------- panel: calendar ---------- */
   .cal-top{display:flex;align-items:center;gap:10px;margin:6px 0 14px;flex-wrap:wrap}
   .mon-nav{display:inline-flex;align-items:center;gap:2px;padding:4px;border-radius:999px;border:1px solid var(--line-soft);background:var(--card);box-shadow:var(--shadow)}
@@ -458,7 +476,7 @@
       <div class="pills" role="group" aria-label="오늘의 세 가지 수행">
         <button class="pill" type="button" data-goto="today" id="pillRead" aria-pressed="false"><span class="dot">✓</span>좋은글</button>
         <button class="pill" type="button" data-goto="breath" id="pillBreath" aria-pressed="false"><span class="dot">✓</span>호흡</button>
-        <button class="pill" type="button" data-goto="breath" id="pillThought" aria-pressed="false"><span class="dot">✓</span>마음</button>
+        <button class="pill" type="button" data-goto="cal" id="pillThought" aria-pressed="false"><span class="dot">✓</span>마음</button>
       </div>
     </div>
   </header>
@@ -466,7 +484,7 @@
   <nav class="tabs" aria-label="쉼터 메뉴">
     <div class="seg" role="tablist">
       <button role="tab" id="tab-today" aria-controls="panel-today" aria-selected="true" data-tab="today">오늘의 쉼터</button>
-      <button role="tab" id="tab-breath" aria-controls="panel-breath" aria-selected="false" data-tab="breath">호흡 · 마음</button>
+      <button role="tab" id="tab-breath" aria-controls="panel-breath" aria-selected="false" data-tab="breath">호흡</button>
       <button role="tab" id="tab-cal" aria-controls="panel-cal" aria-selected="false" data-tab="cal">나의 달력</button>
     </div>
   </nav>
@@ -548,25 +566,7 @@
         </div>
       </div>
 
-      <div class="card note-card">
-        <h3>마음 남기기</h3>
-        <p class="hint">한 줄이어도 좋고, 길게 적어도 좋습니다. 정해진 형식은 없습니다.</p>
-        <label class="sr" for="noteText">오늘의 마음</label>
-        <textarea id="noteText" maxlength="1000" placeholder="지금 마음에 떠오르는 것을 가만히 적어 보세요. 예) 오늘은 서두르지 않아도 괜찮다는 말이 오래 남았다."></textarea>
-        <div class="note-foot">
-          <label class="chk"><input type="checkbox" id="noteShare"><span>익명 도반방에 함께 나누기</span></label>
-          <div class="right">
-            <span class="counter"><span id="noteLen">0</span>/1000</span>
-            <button class="btn primary" id="noteSave" type="button">마음 담기</button>
-          </div>
-        </div>
-        <div class="msg" id="noteMsg" aria-live="polite"></div>
-        <div class="saved-note" id="savedNote" hidden>
-          <div class="lb">오늘 담아 둔 마음 <span class="share-tag" id="savedShareTag" hidden></span></div>
-          <p id="savedNoteText"></p>
-          <button class="ed" id="noteEdit" type="button">고쳐 쓰기</button>
-        </div>
-      </div>
+      <p class="breath-aside">숨을 고른 뒤 마음에 남은 한 줄은 <button type="button" class="textlink" id="goWrite">‘나의 달력’ 탭</button>에서 적어 두실 수 있습니다.</p>
     </div>
   </section>
 
@@ -601,11 +601,43 @@
       <div class="day-detail" id="dayDetail" hidden>
         <div class="dh"><b id="ddDate"></b><span class="w" id="ddWeek"></span><span class="share-tag" id="ddShareTag" hidden></span></div>
         <div class="chips" id="ddChips"></div>
-        <label class="sr" for="ddNote">그날의 마음</label>
-        <textarea id="ddNote" maxlength="1000" placeholder="그날의 마음을 적어 보세요."></textarea>
-        <div class="note-foot">
-          <div class="right"><button class="btn ghost" type="button" id="ddSave">이 날의 마음 담기</button></div>
+        <div id="ddEdit">
+          <label class="sr" for="ddNote">그날의 마음</label>
+          <textarea id="ddNote" maxlength="1000" placeholder="그날의 마음을 적어 보세요."></textarea>
+          <div class="note-foot">
+            <div class="right"><button class="btn ghost" type="button" id="ddSave">이 날의 마음 담기</button></div>
+          </div>
         </div>
+        <div id="ddToday" hidden>
+          <p class="dd-today-note">오늘의 마음은 아래 <b>마음 남기기</b>에서 적고 고칠 수 있습니다.</p>
+          <button class="btn ghost" type="button" id="ddGoWrite">마음 남기러 가기 ↓</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 마음 남기기 : 오늘의 마음 쓰기 · 고치기 -->
+    <div class="card note-card" id="noteCard">
+      <h3>마음 남기기</h3>
+      <p class="hint">한 줄이어도 좋고, 길게 적어도 좋습니다. 정해진 형식은 없습니다.</p>
+      <label class="sr" for="noteText">오늘의 마음</label>
+      <textarea id="noteText" maxlength="1000" placeholder="지금 마음에 떠오르는 것을 가만히 적어 보세요. 예) 오늘은 서두르지 않아도 괜찮다는 말이 오래 남았다."></textarea>
+      <div class="note-foot">
+        <label class="chk"><input type="checkbox" id="noteShare"><span>도반방 함께 나누기</span></label>
+        <div class="right">
+          <span class="counter"><span id="noteLen">0</span>/1000</span>
+          <button class="btn primary" id="noteSave" type="button">마음 담기</button>
+        </div>
+      </div>
+      <div class="nick-row" id="nickRow" hidden>
+        <label for="authorName">도반방에 보일 이름</label>
+        <input id="authorName" type="text" maxlength="20" value="익명도반" placeholder="익명도반" autocomplete="off" spellcheck="false">
+        <span class="hint">이 이름은 이 기기에 기억됩니다.</span>
+      </div>
+      <div class="msg" id="noteMsg" aria-live="polite"></div>
+      <div class="saved-note" id="savedNote" hidden>
+        <div class="lb">오늘 담아 둔 마음 <span class="share-tag" id="savedShareTag" hidden></span></div>
+        <p id="savedNoteText"></p>
+        <button class="ed" id="noteEdit" type="button">고쳐 쓰기</button>
       </div>
     </div>
 
@@ -625,7 +657,7 @@
     <div class="fm">쉼터 · 休</div>
     <p>매일 아침·점심·저녁, 짧은 글 한 편과 함께.<br>
     카카오톡 채널 <a href="https://pf.kakao.com/_xcxbSQs" target="_blank" rel="noopener">쉼터</a>에서 새 글과 경전 말씀을 전합니다.</p>
-    <p style="margin-top:10px;opacity:.75">‘이 날 마음담기’로 남긴 글은 내 폰에만 조용히 간직되고, ‘함께 나누기’를 누른 글만 이름 없이 도반방에 올라갑니다.</p>
+    <p style="margin-top:10px;opacity:.75">‘이 날 마음담기’로 남긴 글은 내 폰에만 조용히 간직되고, ‘도반방 함께 나누기’를 누른 글만 정한 이름(기본 익명도반)으로 도반방에 올라갑니다.</p>
   </footer>
 </div>
 
@@ -1006,6 +1038,41 @@ noteText.addEventListener('input', ()=> {
   if ($('#savedNote').hidden === false) {} // 편집 중에는 저장본을 그대로 둡니다
 });
 
+/* ---------- 도반방 별명 (이 기기에 기억) ---------- */
+const NICK_LS = 'shimteo_nickname';
+const DEFAULT_NICK = '익명도반';
+function nickValue(){
+  const v = ($('#authorName').value || '').trim().slice(0, 20);
+  return v || DEFAULT_NICK;
+}
+function loadNickname(){
+  let saved = '';
+  try { saved = localStorage.getItem(NICK_LS) || ''; } catch(e){}
+  $('#authorName').value = (String(saved).trim() || DEFAULT_NICK).slice(0, 20);
+}
+function saveNickname(v){
+  try { localStorage.setItem(NICK_LS, v); } catch(e){}
+}
+function syncNickRow(){
+  $('#nickRow').hidden = !$('#noteShare').checked;
+}
+$('#noteShare').addEventListener('change', ()=>{
+  syncNickRow();
+  if ($('#noteShare').checked){
+    const el = $('#authorName');
+    if (!el.value.trim()) el.value = DEFAULT_NICK;
+    setTimeout(()=>{ if (el.offsetParent) el.focus(); }, 40);
+  }
+});
+$('#authorName').addEventListener('input', ()=>{
+  saveNickname($('#authorName').value.trim());
+});
+$('#authorName').addEventListener('blur', ()=>{
+  const el = $('#authorName');
+  if (!el.value.trim()) el.value = DEFAULT_NICK;
+  saveNickname(el.value.trim());
+});
+
 function sharedState(rec){
   const t = (rec && rec.note) || '';
   return !!(t.trim() && rec.shared && rec.sharedText === t);
@@ -1031,12 +1098,23 @@ function renderNote(){
 }
 $('#noteEdit').addEventListener('click', ()=>{
   const d = day(TODAY);
+  showTab('cal', { keepScroll: true });
   noteText.value = d.note || '';
   noteLen.textContent = String(noteText.value.length);
   $('#noteMsg').textContent = '고쳐 쓴 뒤 ‘마음 담기’를 눌러 주세요.';
   noteText.scrollIntoView({ block:'center', behavior:'smooth' });
   noteText.focus({ preventScroll:true });
   noteText.setSelectionRange(noteText.value.length, noteText.value.length);
+});
+
+/* 호흡 탭에서 ‘나의 달력’의 마음 남기기로 건너가기 */
+$('#goWrite').addEventListener('click', ()=>{
+  showTab('cal', { keepScroll: true });
+  setTimeout(()=>{ $('#noteCard').scrollIntoView({ block:'center', behavior:'smooth' }); }, 60);
+});
+$('#ddGoWrite').addEventListener('click', ()=>{
+  noteText.scrollIntoView({ block:'center', behavior:'smooth' });
+  setTimeout(()=>{ noteText.focus({ preventScroll:true }); }, 260);
 });
 
 /* ---------- 도반방 글 거르기 (인터넷 주소 · 연락처 · 불편한 표현 · 광고) ---------- */
@@ -1070,15 +1148,36 @@ async function saveNote(){
   const share = $('#noteShare').checked;
   const msg = $('#noteMsg');
   if (!text){ msg.className = 'msg err'; msg.textContent = '아직 마음이 비어 있습니다. 한 줄이라도 좋아요.'; noteText.focus(); return; }
-  const blocked = share ? blockedReason(text) : null;
+
+  // 도반방에 보일 이름 (비어 있으면 익명도반, 링크·연락처·불편한 표현은 거름)
+  let author = DEFAULT_NICK, nickBlocked = null;
+  if (share){
+    author = nickValue();
+    nickBlocked = blockedReason(author);
+    $('#authorName').value = author;
+    if (!nickBlocked) saveNickname(author);
+  }
+  const blocked = share ? (nickBlocked || blockedReason(text)) : null;
   const wasShared = d.sharedText === text && d.shared;
   const wasThought = !!d.thought;
   d.note = text; d.thought = true; d.noteAt = new Date().toISOString();
-  if (share && !blocked) d.shared = true;
+  if (share && !blocked){ d.shared = true; d.sharedAuthor = author; }
   save();
   if (!wasThought) bump('thoughtCount');
-  renderPills(); renderCalendar(); renderNote(); renderTimeline();
+  renderPills(); renderCalendar(); renderTimeline();
+
+  // 이름이 거름에 걸린 경우 : 마음은 기기에 담고, 적은 글은 그대로 둠
+  if (share && nickBlocked){
+    renderNote();
+    msg.className = 'msg err';
+    msg.textContent = '도반방에 보일 이름에 인터넷 주소나 연락처, 불편한 표현이 들어 있어 함께 나누지 못했어요. 이름을 고친 뒤 다시 눌러 주세요. 마음은 이 기기에 담아 두었습니다.';
+    $('#authorName').focus();
+    toast('이 마음은 내 폰에 담아 두었습니다');
+    return;
+  }
+
   noteText.value = ''; noteLen.textContent = '0';
+  renderNote();
   msg.className = 'msg'; msg.textContent = '마음을 담았습니다.';
   if (!blocked) toast('오늘의 마음을 담았습니다 🪷');
 
@@ -1098,11 +1197,11 @@ async function saveNote(){
     } else {
       try {
         await f.addDoc(f.collection(f.db, 'shared_notes'), {
-          date: TODAY, text: text.slice(0, 1000), createdAt: f.serverTimestamp()
+          date: TODAY, text: text.slice(0, 1000), createdAt: f.serverTimestamp(), author
         });
-        d.sharedText = text; save();
+        d.sharedText = text; d.sharedAuthor = author; save();
         renderNote(); renderTimeline();
-        msg.textContent = '익명으로 도반방에 함께 나눴습니다.';
+        msg.textContent = `${author} 이름으로 도반방에 함께 나눴습니다.`;
       } catch(e){
         console.warn('[쉼터] 도반방 저장 실패', e);
         msg.className = 'msg err';
@@ -1271,7 +1370,10 @@ function renderDayDetail(k){
   mk(rec.read ? '좋은글 ✓' : '좋은글 ·', !!rec.read);
   mk(rec.breath ? `호흡 ${rec.breath}회 ✓` : '호흡 ·', (rec.breath||0) > 0);
   mk(rec.thought ? '마음 ✓' : '마음 ·', !!rec.thought);
-  $('#ddNote').value = rec.note || '';
+  const isToday = k === TODAY;
+  $('#ddEdit').hidden = isToday;
+  $('#ddToday').hidden = !isToday;
+  $('#ddNote').value = isToday ? '' : (rec.note || '');
   paintShareTag($('#ddShareTag'), !!(rec.note||'').trim(), sharedState(rec));
 }
 $('#ddSave').addEventListener('click', ()=>{
@@ -1283,7 +1385,7 @@ $('#ddSave').addEventListener('click', ()=>{
   if (text) rec.thought = true;
   save();
   if (text && !wasThought && k === TODAY) bump('thoughtCount');
-  renderCalendar(); renderTimeline(); renderPills();
+  renderCalendar(); renderTimeline(); renderPills(); renderNote();
   toast(k === TODAY ? '오늘의 마음을 담았습니다' : `${prettyDate(k)}의 마음을 담았습니다`);
 });
 
@@ -1377,6 +1479,7 @@ async function loadShared(){
       id: (d.name || '').split('/').pop(),
       text: (d.fields && d.fields.text && d.fields.text.stringValue) || '',
       date: (d.fields && d.fields.date && d.fields.date.stringValue) || '',
+      author: (d.fields && d.fields.author && d.fields.author.stringValue) || '',
       likes: Number((d.fields && d.fields.likes && (d.fields.likes.integerValue || d.fields.likes.doubleValue)) || 0),
       at: (d.fields && d.fields.createdAt && d.fields.createdAt.timestampValue) || d.createTime || ''
     })).filter(d => d.text && d.id).sort((a,b) => (a.at < b.at ? 1 : -1)).slice(0, 30);
@@ -1384,13 +1487,14 @@ async function loadShared(){
     if (!docs.length){
       const e = document.createElement('div'); e.className = 'empty';
       const b = document.createElement('b'); b.textContent = '아직 나눈 마음이 없습니다';
-      e.append(b, document.createTextNode('‘익명 도반방에 함께 나누기’를 고르면 이곳에 올라갑니다.'));
+      e.append(b, document.createTextNode('‘도반방 함께 나누기’를 고르면 이곳에 올라갑니다.'));
       box.appendChild(e); return;
     }
     docs.forEach(d => {
       const item = document.createElement('div'); item.className = 'note-item';
       const nd = document.createElement('div'); nd.className = 'nd';
-      nd.textContent = d.date ? (prettyDate(d.date) + ' · 익명 도반') : '익명 도반';
+      const who = (d.author || '').trim() || '익명도반';
+      nd.textContent = d.date ? `${prettyDate(d.date)} · ${who}` : who;
       const p = document.createElement('p');
       p.textContent = d.text.slice(0, 1000);
       const like = document.createElement('button');
@@ -1479,6 +1583,7 @@ async function loadPosts(){
 }
 
 (async function boot(){
+  loadNickname(); syncNickRow();
   renderPills(); renderBreathStats(); renderNote(); renderReadState();
   await loadPosts();
   renderCalendar(); renderTimeline();
