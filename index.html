@@ -1006,15 +1006,18 @@ function renderNote(){
   const box = $('#savedNote'), p = $('#savedNoteText');
   if ((d.note||'').trim()){
     box.hidden = false; p.textContent = d.note;
-    if (!noteText.value.trim()) noteText.value = d.note, noteLen.textContent = d.note.length;
   } else {
     box.hidden = true; p.textContent = '';
   }
 }
 $('#noteEdit').addEventListener('click', ()=>{
-  noteText.focus();
-  noteText.setSelectionRange(noteText.value.length, noteText.value.length);
+  const d = day(TODAY);
+  noteText.value = d.note || '';
+  noteLen.textContent = String(noteText.value.length);
   $('#noteMsg').textContent = '고쳐 쓴 뒤 ‘마음 담기’를 눌러 주세요.';
+  noteText.scrollIntoView({ block:'center', behavior:'smooth' });
+  noteText.focus({ preventScroll:true });
+  noteText.setSelectionRange(noteText.value.length, noteText.value.length);
 });
 
 /* ---------- 도반방 글 거르기 (인터넷 주소 · 연락처 · 불편한 표현 · 광고) ---------- */
@@ -1056,6 +1059,7 @@ async function saveNote(){
   save();
   if (!wasThought) bump('thoughtCount');
   renderPills(); renderCalendar(); renderNote(); renderTimeline();
+  noteText.value = ''; noteLen.textContent = '0';
   msg.className = 'msg'; msg.textContent = '마음을 담았습니다.';
   if (!blocked) toast('오늘의 마음을 담았습니다 🪷');
 
