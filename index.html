@@ -1014,9 +1014,11 @@ async function saveNote(){
   const msg = $('#noteMsg');
   if (!text){ msg.className = 'msg err'; msg.textContent = '아직 마음이 비어 있습니다. 한 줄이라도 좋아요.'; noteText.focus(); return; }
   const wasShared = d.sharedText === text && d.shared;
+  const wasThought = !!d.thought;
   d.note = text; d.thought = true; d.noteAt = new Date().toISOString();
   if (share) d.shared = true;
   save();
+  if (!wasThought) bump('thoughtCount');
   renderPills(); renderCalendar(); renderNote(); renderTimeline();
   msg.className = 'msg'; msg.textContent = '마음을 담았습니다.';
   toast('오늘의 마음을 담았습니다 🪷');
@@ -1202,9 +1204,11 @@ $('#ddSave').addEventListener('click', ()=>{
   const k = selDay; if (!k) return;
   const text = $('#ddNote').value.trim();
   const rec = state.days[k] || (state.days[k] = {});
+  const wasThought = !!rec.thought;
   rec.note = text;
   if (text) rec.thought = true;
   save();
+  if (text && !wasThought && k === TODAY) bump('thoughtCount');
   renderCalendar(); renderTimeline(); renderPills();
   toast(k === TODAY ? '오늘의 마음을 담았습니다' : `${prettyDate(k)}의 마음을 담았습니다`);
 });
