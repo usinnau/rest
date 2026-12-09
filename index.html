@@ -880,7 +880,10 @@ const PHASES = [
 const CYCLE = PHASES.reduce((a,p)=>a+p.ms,0); // 12000
 
 let duration = 180;
-let bRun = false, bElapsed = 0, bRaf = null, bLast = 0, bPhase = -1;
+let bRun = false, bRaf = null, bPhase = -1;
+let bAcc = 0;        // 지금까지 흐른 시간(ms)
+let bStartAt = 0;    // 이번 구간을 시작한 시각(Date.now)
+const bElapsed = () => bAcc + (bRun ? Date.now() - bStartAt : 0);
 
 function phaseAt(ms){
   let t = ms % CYCLE, i = 0;
@@ -896,36 +899,37 @@ function paintPhase(i){
   $('#orbPhase').textContent = p.name;
 }
 function paintCountdown(){
-  const left = Math.max(0, Math.ceil((duration - bElapsed)/1000));
+  const el = bElapsed();
+  const left = Math.max(0, Math.ceil((duration - el)/1000));
   $('#orbCount').textContent = bRun ? `${left}초` : '들숨 4 · 멈춤 2 · 날숨 6';
-  $('#progressBar').style.width = `${Math.min(100, (bElapsed/duration)*100)}%`;
+  $('#progressBar').style.width = `${Math.min(100, (el/duration)*100)}%`;
 }
-function tick(ts){
+function tick(){
   if (!bRun) return;
-  if (!bLast) bLast = ts;
-  const dt = Math.min(120, ts - bLast); bLast = ts;
-  bElapsed += dt;
-  const ph = phaseAt(bElapsed);
+  const el = bElapsed();
+  const ph = phaseAt(el);
   if (ph.i !== bPhase){ bPhase = ph.i; paintPhase(ph.i); }
   paintCountdown();
-  if (bElapsed >= duration){ finishBreath(); return; }
+  if (el >= duration){ finishBreath(); return; }
   bRaf = requestAnimationFrame(tick);
 }
 function startBreath(){
   if (bRun) { pauseBreath(); return; }
-  bRun = true; bLast = 0;
+  if (bElapsed() >= duration) { bAcc = 0; }
+  bRun = true; bStartAt = Date.now(); bPhase = -1;
   $('#breathStart').textContent = '잠시 멈춤';
   $('#breathCap').textContent = '어깨의 힘을 빼고, 들이쉬는 숨에 마음을 두세요.';
   bRaf = requestAnimationFrame(tick);
 }
 function pauseBreath(){
+  if (bRun) bAcc = bElapsed();
   bRun = false; if (bRaf) cancelAnimationFrame(bRaf); bRaf = null;
-  $('#breathStart').textContent = '이어서 하기';
+  $('#breathStart').textContent = bAcc > 0 ? '이어서 하기' : '호흡 시작';
   $('#breathCap').textContent = '잠시 멈췄습니다. 준비되면 이어서 하세요.';
 }
 function resetBreath(){
   bRun = false; if (bRaf) cancelAnimationFrame(bRaf); bRaf = null;
-  bElapsed = 0; bPhase = -1; bLast = 0;
+  bAcc = 0; bPhase = -1; bStartAt = 0;
   $('#breathStart').textContent = '호흡 시작';
   $('#progressBar').style.width = '0';
   $('#orb').style.transitionDuration = '600ms';
@@ -938,6 +942,7 @@ function resetBreath(){
 }
 function finishBreath(){
   bRun = false; if (bRaf) cancelAnimationFrame(bRaf); bRaf = null;
+  bAcc = 0;
   const d = day(TODAY);
   d.breath = (d.breath||0) + 1; save();
   bump('breathCount');
@@ -957,6 +962,8 @@ function setDuration(sec){
 $$('.dur-row button').forEach(b => b.addEventListener('click', ()=> setDuration(Number(b.dataset.dur))));
 $('#breathStart').addEventListener('click', startBreath);
 $('#breathReset').addEventListener('click', resetBreath);
+// 다른 앱으로 넘어가거나 화면을 끄면 호흡을 잠시 멈춥니다
+document.addEventListener('visibilitychange', ()=>{ if (document.hidden && bRun) pauseBreath(); });
 $$('[data-quick]').forEach(b => b.addEventListener('click', ()=>{
   const sec = Number(b.dataset.quick);
   setDuration(sec);
