@@ -884,7 +884,6 @@ let bRun = false, bRaf = null, bPhase = -1;
 let bAcc = 0;        // 지금까지 흐른 시간(ms)
 let bStartAt = 0;    // 이번 구간을 시작한 시각(Date.now)
 const bElapsed = () => bAcc + (bRun ? Date.now() - bStartAt : 0);
-window.__blog = []; window.__breath = () => ({ bRun, bAcc, bStartAt, duration, el: bElapsed(), now: Date.now() });
 
 function phaseAt(ms){
   let t = ms % CYCLE, i = 0;
@@ -912,7 +911,6 @@ function tick(){
   const ph = phaseAt(el);
   if (ph.i !== bPhase){ bPhase = ph.i; paintPhase(ph.i); }
   paintCountdown();
-  if (window.__blog.length < 40) window.__blog.push(['tick', el, duration, bRun, bStartAt]);
   if (el >= duration * 1000){ finishBreath(); return; }
   bRaf = requestAnimationFrame(tick);
 }
@@ -920,7 +918,6 @@ function startBreath(){
   if (bRun) { pauseBreath(); return; }
   if (bElapsed() >= duration * 1000) { bAcc = 0; }
   bRun = true; bStartAt = Date.now(); bPhase = -1;
-  if (window.__blog.length < 40) window.__blog.push(['start', duration, bStartAt, bRun]);
   $('#breathStart').textContent = '잠시 멈춤';
   $('#breathCap').textContent = '어깨의 힘을 빼고, 들이쉬는 숨에 마음을 두세요.';
   bRaf = requestAnimationFrame(tick);
@@ -945,7 +942,6 @@ function resetBreath(){
   paintCountdown();
 }
 function finishBreath(){
-  if (window.__blog.length < 40) window.__blog.push(['finish', bElapsed(), duration]);
   bRun = false; if (bRaf) cancelAnimationFrame(bRaf); bRaf = null;
   bAcc = 0;
   const d = day(TODAY);
