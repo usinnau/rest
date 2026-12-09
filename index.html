@@ -1286,31 +1286,33 @@ calView.addEventListener('pointercancel', ()=>{ sw = null; });
 /* ---------- shared notes ---------- */
 async function loadShared(){
   const box = $('#sharedList');
-  const f = await initFirebase();
-  if (!f){
-    box.textContent = '';
-    const e = document.createElement('div'); e.className = 'empty';
-    const b = document.createElement('b'); b.textContent = '도반방에 연결하지 못했습니다';
-    e.append(b, document.createTextNode('잠시 뒤 다시 시도해 주세요.'));
-    box.appendChild(e); return;
-  }
+  box.textContent = '';
+  const loading = document.createElement('div'); loading.className = 'empty';
+  loading.textContent = '도반들의 마음을 불러오는 중…'; box.appendChild(loading);
   try {
-    const q = f.query(f.collection(f.db,'shared_notes'), f.orderBy('createdAt','desc'), f.limit(30));
-    const snap = await f.getDocs(q);
+    const base = `https://firestore.googleapis.com/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents/shared_notes`;
+    const url = `${base}?pageSize=50&key=${encodeURIComponent(FIREBASE_CONFIG.apiKey)}`;
+    const r = await fetch(url);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const j = await r.json();
+    const docs = (j.documents || []).map(d => ({
+      text: (d.fields && d.fields.text && d.fields.text.stringValue) || '',
+      date: (d.fields && d.fields.date && d.fields.date.stringValue) || '',
+      at: (d.fields && d.fields.createdAt && d.fields.createdAt.timestampValue) || d.createTime || ''
+    })).filter(d => d.text).sort((a,b) => (a.at < b.at ? 1 : -1)).slice(0, 30);
     box.textContent = '';
-    if (snap.empty){
+    if (!docs.length){
       const e = document.createElement('div'); e.className = 'empty';
       const b = document.createElement('b'); b.textContent = '아직 나눈 마음이 없습니다';
       e.append(b, document.createTextNode('‘익명 도반방에 함께 나누기’를 고르면 이곳에 올라갑니다.'));
       box.appendChild(e); return;
     }
-    snap.forEach(doc => {
-      const d = doc.data() || {};
+    docs.forEach(d => {
       const item = document.createElement('div'); item.className = 'note-item';
       const nd = document.createElement('div'); nd.className = 'nd';
-      const raw = d.date ? String(d.date) : '';
-      nd.textContent = raw ? (prettyDate(raw) + ' · 익명 도반') : '익명 도반';
-      const p = document.createElement('p'); p.textContent = typeof d.text === 'string' ? d.text.slice(0,1000) : '';
+      nd.textContent = d.date ? (prettyDate(d.date) + ' · 익명 도반') : '익명 도반';
+      const p = document.createElement('p');
+      p.textContent = d.text.slice(0, 1000);
       item.append(nd, p); box.appendChild(item);
     });
   } catch(e){
@@ -1318,7 +1320,7 @@ async function loadShared(){
     box.textContent = '';
     const el = document.createElement('div'); el.className = 'empty';
     const b = document.createElement('b'); b.textContent = '도반방을 읽지 못했습니다';
-    el.append(b, document.createTextNode('규칙 설정 직후에는 잠시 뒤 다시 시도해 주세요.'));
+    el.append(b, document.createTextNode('잠시 뒤 새로고침을 눌러 주세요.'));
     box.appendChild(el);
   }
 }
