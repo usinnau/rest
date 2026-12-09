@@ -312,6 +312,7 @@
 
   /* 하루 한 편 안내 */
   .daily-hint{margin:0 0 12px;font-size:12px;color:var(--gold);letter-spacing:.01em}
+  .note-card h3 .h3-note{font-family:var(--sans);font-size:11.5px;font-weight:400;color:var(--ink-faint);letter-spacing:.02em;margin-left:4px}
   .note-compose[hidden],.note-status[hidden]{display:none}
   .note-compose{display:block}
   .note-status{padding:13px 15px;border-radius:14px;background:var(--card-2);border:1px solid var(--line-soft);border-left:2px solid var(--sage)}
@@ -626,7 +627,7 @@
 
     <!-- 마음 남기기 : 오늘의 마음 쓰기 · 고치기 -->
     <div class="card note-card" id="noteCard">
-      <h3>마음 남기기</h3>
+      <h3>마음 남기기 <span class="h3-note">(하루에 한 번)</span></h3>
       <p class="hint">한 줄이어도 좋고, 길게 적어도 좋습니다. 정해진 형식은 없습니다.</p>
       <p class="daily-hint">🪷 오늘의 마음은 하루 한 편 남길 수 있어요.</p>
       <div class="note-status" id="noteStatus" hidden>
