@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>쉼터 — 마음의 쉼터, 매일의 작은 수행</title>
-<meta name="description" content="매일 아침·점심·저녁 짧은 글 한 편과 1분 호흡. 오늘의 글을 읽고, 숨을 고르고, 마음을 남겨 보세요. 쉼터 채널의 마음공부 페이지.">
+<title>마음의 쉼터 — 매일의 작은 수행</title>
+<meta name="description" content="마음의 쉼터 — 매일 아침·점심·저녁 짧은 글 한 편과 1분 호흡. 오늘의 글을 읽고, 숨을 고르고, 마음을 남겨 보세요.">
 <meta name="theme-color" content="#FAF7F2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#16140F" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website">
-<meta property="og:title" content="쉼터 — 마음의 쉼터, 매일의 작은 수행">
+<meta property="og:title" content="마음의 쉼터 — 매일의 작은 수행">
 <meta property="og:description" content="오늘의 글 한 편, 1분 호흡, 그리고 마음에 남은 한 줄. 매일의 작은 수행이 모여 연꽃이 됩니다.">
 <meta property="og:image" content="images/2026-12-10-morning.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23FAF7F2'/%3E%3Cpath d='M16 25c-5 0-9-3.4-9-3.4S11 18 16 18s9 3.6 9 3.6S21 25 16 25z' fill='%234C6B53'/%3E%3Cpath d='M16 18c-2.6-1.6-4-4.2-4-6.6C12 8.6 13.8 7 16 7s4 1.6 4 4.4c0 2.4-1.4 5-4 6.6z' fill='%23C4765C'/%3E%3C/svg%3E">
@@ -96,7 +96,7 @@
   .bar{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap}
   .brand{display:flex;align-items:center;gap:12px;min-width:0}
   .brand .mark{width:38px;height:38px;flex:0 0 auto}
-  .brand .nm{font-family:var(--serif);font-weight:600;font-size:23px;letter-spacing:.14em;line-height:1.1}
+  .brand .nm{font-family:var(--serif);font-weight:600;font-size:22px;letter-spacing:.07em;line-height:1.1}
   .brand .tag{display:block;font-size:11.5px;letter-spacing:.02em;color:var(--ink-faint);font-weight:400;font-family:var(--sans);margin-top:2px}
   .bar-r{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .today{
@@ -291,7 +291,11 @@
   .mon-nav{display:inline-flex;align-items:center;gap:2px;padding:4px;border-radius:999px;border:1px solid var(--line-soft);background:var(--card);box-shadow:var(--shadow)}
   .mon-nav button{width:30px;height:30px;border-radius:50%;color:var(--ink-soft);display:grid;place-items:center;font-size:14px}
   .mon-nav button:hover{background:var(--card-2);color:var(--ink)}
-  .mon-nav .ym{font-family:var(--serif);font-weight:600;font-size:15.5px;padding:0 10px;letter-spacing:.04em;min-width:118px;text-align:center}
+  .mon-nav .ym-box{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0 10px;min-width:132px}
+  .mon-nav .ym{font-family:var(--serif);font-weight:600;font-size:15.5px;letter-spacing:.04em;text-align:center;line-height:1.3}
+  .mon-badge{font-family:var(--sans);font-size:9.5px;font-weight:400;letter-spacing:.16em;color:var(--gold);line-height:1.35;white-space:nowrap}
+  .mon-badge.pop{animation:badgeIn .5s cubic-bezier(.22,.7,.3,1)}
+  @keyframes badgeIn{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
   .view-toggle{
     margin-left:auto;display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;
     border:1px solid var(--line);background:var(--card);color:var(--ink-soft);font-size:12.5px;box-shadow:var(--shadow);
@@ -374,6 +378,11 @@
   .note-item{padding:12px 14px;border-radius:12px;background:var(--card-2);border:1px solid var(--line-soft);margin-bottom:8px}
   .note-item .nd{font-family:var(--mono);font-size:10.5px;color:var(--ink-faint);letter-spacing:.03em;margin-bottom:4px}
   .note-item p{margin:0;font-family:var(--serif);font-size:14px;line-height:1.9;white-space:pre-line;color:var(--ink-soft);word-break:break-word}
+  .note-item .like{display:inline-flex;align-items:center;gap:4px;margin-top:9px;padding:3px 11px;border-radius:999px;
+    border:1px solid var(--line-soft);background:transparent;color:var(--ink-faint);font-family:var(--sans);
+    font-size:11.5px;letter-spacing:.02em;cursor:pointer;transition:.18s ease}
+  .note-item .like:hover{border-color:var(--coral);color:var(--coral);background:var(--coral-soft)}
+  .note-item .like.on{border-color:var(--coral);color:var(--coral);background:var(--coral-soft);cursor:default}
 
   footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line-soft);color:var(--ink-faint);font-size:12px;line-height:1.9;text-align:center}
   footer .fm{font-family:var(--serif);letter-spacing:.16em;font-size:13px;color:var(--ink-soft);margin-bottom:6px}
@@ -395,7 +404,7 @@
     .live{padding:11px 13px}
     .pills{width:100%;margin-left:0}
     .today{font-size:10.5px;padding:6px 10px}
-    .brand .nm{font-size:20px}
+    .brand .nm{font-size:19px;letter-spacing:.04em}
     .sum .v{font-size:19px}
     .lotus-box{flex-direction:column;text-align:center;gap:10px}
     .dow span{font-size:10.5px}
@@ -428,8 +437,8 @@
           <circle cx="20" cy="29.6" r="2.4" fill="#C89B4B" opacity=".92"/>
         </svg>
         <div>
-          <span class="nm">쉼터</span>
-          <span class="tag">마음의 쉼터 · 매일의 작은 수행</span>
+          <span class="nm">마음의 쉼터</span>
+          <span class="tag">매일의 작은 수행</span>
         </div>
       </div>
       <div class="bar-r">
@@ -561,7 +570,7 @@
     <div class="cal-top">
       <div class="mon-nav">
         <button type="button" id="prevMon" aria-label="이전 달">‹</button>
-        <span class="ym" id="monLabel">2026년 12월</span>
+        <span class="ym-box"><span class="ym" id="monLabel">2026년 12월</span><span class="mon-badge" id="monBadge">이달의 연꽃</span></span>
         <button type="button" id="nextMon" aria-label="다음 달">›</button>
       </div>
       <button class="view-toggle" type="button" id="viewToggle"><span id="viewIcon">📋</span><span id="viewText">리스트로 보기</span></button>
@@ -1008,22 +1017,54 @@ $('#noteEdit').addEventListener('click', ()=>{
   $('#noteMsg').textContent = '고쳐 쓴 뒤 ‘마음 담기’를 눌러 주세요.';
 });
 
+/* ---------- 도반방 글 거르기 (인터넷 주소 · 연락처 · 불편한 표현 · 광고) ---------- */
+const RE_URL = /(?:https?:\/\/|www\.|(?:[a-z0-9-]+\.)+(?:com|net|org|kr|io|ly|me|gl|gg|tv|xyz|top|shop|site|click|link|club|biz|info|app|dev|cc)(?![a-z]))/i;
+const RE_OPEN = /(open\.kakao|bit\.ly|tinyurl|t\.co\/|goo\.gl|naver\.me|band\.us|linktr)/i;
+const RE_PHONE = /(?:^|[^0-9])(?:01[016789]|02|0[3-6][1-9]|070|050[0-9])[-.\s]?\d{3,4}[-.\s]?\d{4}(?![0-9])/;
+const RE_TELL = /(?:^|[^0-9])1[5-9]\d{2}[-.\s]?\d{4}(?![0-9])/;
+const RE_RAW = /(시발|씨발|씨팔|씹새|씹년|씹놈|병신|빙신|개새끼|개색끼|지랄|존나|좆|미친놈|미친년|섹스|야동|포르노|조건만남|원조교제)/i;
+const RE_AD = /(카지노|바카라|홀덤|파워볼|먹튀|안전놀이터|스포츠토토|배팅|베팅|환전|고수익|수익\s*보장|성인\s*사이트|문화상품권|상품권\s*매입|계좌\s*이체|당일\s*입금|24시간\s*상담|무직|저금리\s*대출|대출\s*상담|대출\s*광고|텔레그램|오픈채팅|오픈카톡|카톡\s*주세요|카톡\s*문의)/i;
+const RE_SOFT = /(대출|사다리|토토)/i;
+const RE_SPAMCTX = /(사이트|주소|추천인|가입\s*코드|가입코드|이벤트|놀이터|배당|입금|계좌|상담|문의|광고|홍보|수익|충전|머니|조작|프로그램|픽스터)/i;
+const NOTE_BLOCK = {
+  link: '인터넷 주소가 들어 있어 도반방에는 올리지 않았어요. 마음은 이 기기에 조용히 담아 두었습니다.',
+  phone: '연락처로 보이는 숫자가 들어 있어 도반방에는 올리지 않았어요. 마음은 이 기기에 조용히 담아 두었습니다.',
+  word: '불편한 표현이 들어 있어 도반방에는 올리지 않았어요. 마음은 이 기기에 조용히 담아 두었습니다.',
+  ad: '광고나 홍보로 보이는 말이 들어 있어 도반방에는 올리지 않았어요. 마음은 이 기기에 조용히 담아 두었습니다.'
+};
+function blockedReason(text){
+  const t = String(text || '').replace(/[\u200b-\u200d\ufeff]/g, '');
+  if (RE_URL.test(t) || RE_OPEN.test(t)) return NOTE_BLOCK.link;
+  if (RE_PHONE.test(t) || RE_TELL.test(t)) return NOTE_BLOCK.phone;
+  if (RE_RAW.test(t)) return NOTE_BLOCK.word;
+  if (RE_AD.test(t)) return NOTE_BLOCK.ad;
+  if (RE_SOFT.test(t) && RE_SPAMCTX.test(t)) return NOTE_BLOCK.ad;
+  return null;
+}
+
 async function saveNote(){
   const d = day(TODAY);
   const text = noteText.value.trim();
   const share = $('#noteShare').checked;
   const msg = $('#noteMsg');
   if (!text){ msg.className = 'msg err'; msg.textContent = '아직 마음이 비어 있습니다. 한 줄이라도 좋아요.'; noteText.focus(); return; }
+  const blocked = share ? blockedReason(text) : null;
   const wasShared = d.sharedText === text && d.shared;
   const wasThought = !!d.thought;
   d.note = text; d.thought = true; d.noteAt = new Date().toISOString();
-  if (share) d.shared = true;
+  if (share && !blocked) d.shared = true;
   save();
   if (!wasThought) bump('thoughtCount');
   renderPills(); renderCalendar(); renderNote(); renderTimeline();
   msg.className = 'msg'; msg.textContent = '마음을 담았습니다.';
-  toast('오늘의 마음을 담았습니다 🪷');
+  if (!blocked) toast('오늘의 마음을 담았습니다 🪷');
 
+  if (share && blocked){
+    msg.className = 'msg err';
+    msg.textContent = blocked;
+    toast('이 마음은 내 폰에 담아 두었습니다');
+    return;
+  }
   if (share && !wasShared){
     const btn = $('#noteSave'); btn.disabled = true;
     msg.textContent = '도반방에 올리는 중…';
@@ -1149,6 +1190,13 @@ function monthStep(delta){
 function renderCalendar(){
   const [y,m] = state.month.split('-').map(Number);
   $('#monLabel').textContent = `${y}년 ${m}월`;
+  const badge = $('#monBadge');
+  const cur = TODAY.slice(0,7);
+  const note = state.month < cur ? '지나간 연꽃' : state.month > cur ? '피어날 연꽃' : '이달의 연꽃';
+  if (badge && badge.textContent !== note){
+    badge.textContent = note;
+    badge.classList.remove('pop'); void badge.offsetWidth; badge.classList.add('pop');
+  }
   const { keys, first } = monthKeys(state.month);
   const grid = $('#calGrid'); grid.textContent = '';
   const lead = first.getDay();
@@ -1296,11 +1344,14 @@ async function loadShared(){
     const r = await fetch(url);
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const j = await r.json();
+    const liked = likedIds();
     const docs = (j.documents || []).map(d => ({
+      id: (d.name || '').split('/').pop(),
       text: (d.fields && d.fields.text && d.fields.text.stringValue) || '',
       date: (d.fields && d.fields.date && d.fields.date.stringValue) || '',
+      likes: Number((d.fields && d.fields.likes && (d.fields.likes.integerValue || d.fields.likes.doubleValue)) || 0),
       at: (d.fields && d.fields.createdAt && d.fields.createdAt.timestampValue) || d.createTime || ''
-    })).filter(d => d.text).sort((a,b) => (a.at < b.at ? 1 : -1)).slice(0, 30);
+    })).filter(d => d.text && d.id).sort((a,b) => (a.at < b.at ? 1 : -1)).slice(0, 30);
     box.textContent = '';
     if (!docs.length){
       const e = document.createElement('div'); e.className = 'empty';
@@ -1314,7 +1365,12 @@ async function loadShared(){
       nd.textContent = d.date ? (prettyDate(d.date) + ' · 익명 도반') : '익명 도반';
       const p = document.createElement('p');
       p.textContent = d.text.slice(0, 1000);
-      item.append(nd, p); box.appendChild(item);
+      const like = document.createElement('button');
+      like.type = 'button'; like.className = 'like';
+      like.dataset.id = d.id; like.dataset.likes = String(d.likes);
+      paintLike(like, d.likes, liked.includes(d.id));
+      like.addEventListener('click', () => likeNote(d.id, like));
+      item.append(nd, p, like); box.appendChild(item);
     });
   } catch(e){
     console.warn('[쉼터] 도반방 불러오기 실패', e);
@@ -1326,6 +1382,46 @@ async function loadShared(){
   }
 }
 $('#sharedRefresh').addEventListener('click', ()=>{ loadShared(); toast('도반들의 마음을 다시 불러옵니다'); });
+
+/* ---------- 공감(하트) ---------- */
+const LIKED_LS = 'shimteo_liked_notes';
+function likedIds(){
+  try { const a = JSON.parse(localStorage.getItem(LIKED_LS) || '[]'); return Array.isArray(a) ? a : []; } catch(e){ return []; }
+}
+function setLikedIds(a){
+  try { localStorage.setItem(LIKED_LS, JSON.stringify(a)); } catch(e){}
+}
+function paintLike(btn, n, on){
+  btn.dataset.likes = String(n);
+  btn.textContent = `${on ? '❤️' : '🤍'} 공감 ${n}`;
+  btn.classList.toggle('on', !!on);
+  btn.setAttribute('aria-pressed', String(!!on));
+}
+async function likeNote(id, btn){
+  if (!id || !btn) return;
+  const before = likedIds();
+  if (before.includes(id)){ toast('이미 마음으로 보낸 공감입니다'); return; }
+  const prev = Number(btn.dataset.likes || 0);
+  setLikedIds([...before, id]);
+  paintLike(btn, prev + 1, true);
+  btn.disabled = true;
+  const f = await initFirebase();
+  if (!f){
+    setLikedIds(before); paintLike(btn, prev, false); btn.disabled = false;
+    toast('지금은 공감을 보내지 못했습니다. 잠시 뒤 다시 눌러 주세요.');
+    return;
+  }
+  try {
+    await f.updateDoc(f.doc(f.db, 'shared_notes', id), { likes: f.increment(1) });
+    toast('마음에 공감을 보냈습니다');
+  } catch(e){
+    console.warn('[쉼터] 공감 보내기 실패', e);
+    setLikedIds(before); paintLike(btn, prev, false);
+    toast('공감을 보내지 못했습니다. 잠시 뒤 다시 눌러 주세요.');
+  } finally {
+    btn.disabled = false;
+  }
+}
 
 /* ---------- pills ---------- */
 function renderPills(){
