@@ -248,7 +248,7 @@
   }
   html[data-theme="dark"] .orb{background:radial-gradient(circle at 34% 30%, rgba(255,255,255,.32), rgba(255,255,255,0) 58%), linear-gradient(160deg,#8FAE93,#4E6B55);color:#0F120F}
   .orb .ph{font-family:var(--serif);font-size:17px;letter-spacing:.22em;text-indent:.22em;font-weight:500;opacity:.96}
-  .orb .cnt{font-family:var(--mono);font-size:11px;letter-spacing:.08em;opacity:.78;margin-top:3px}
+  .orb .cnt{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;opacity:.8;margin-top:4px;white-space:nowrap}
   .breath-cap{font-size:12.5px;color:var(--ink-faint);margin:0 0 18px;min-height:19px}
   .progress{height:3px;border-radius:999px;background:var(--line-soft);overflow:hidden;margin:0 auto 20px;max-width:420px}
   .progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--sage),var(--gold));transition:width .3s linear}
@@ -518,7 +518,7 @@
           <div class="orb" id="orb">
             <div style="text-align:center">
               <div class="ph" id="orbPhase">준비</div>
-              <div class="cnt" id="orbCount">들숨 4 · 멈춤 2 · 날숨 6</div>
+              <div class="cnt" id="orbCount">4초 · 2초 · 6초</div>
             </div>
           </div>
         </div>
@@ -908,7 +908,7 @@ function paintCountdown(){
   const el = bElapsed();
   const total = duration * 1000;
   const left = Math.max(0, Math.ceil((total - el)/1000));
-  $('#orbCount').textContent = bRun ? `${left}초` : '들숨 4 · 멈춤 2 · 날숨 6';
+  $('#orbCount').textContent = bRun ? `${left}초` : '4초 · 2초 · 6초';
   $('#progressBar').style.width = `${Math.min(100, (el/total)*100)}%`;
 }
 function tick(){
@@ -942,7 +942,7 @@ function resetBreath(){
   $('#orb').style.transitionDuration = '600ms';
   $('#orb').style.transform = 'scale(0.82)';
   $('#orbPhase').textContent = '준비';
-  $('#orbCount').textContent = '들숨 4 · 멈춤 2 · 날숨 6';
+  $('#orbCount').textContent = '4초 · 2초 · 6초';
   $('#halo').style.transform = 'scale(1)';
   $('#breathCap').textContent = '버튼을 누르면 들숨 4초 · 멈춤 2초 · 날숨 6초로 안내합니다.';
   paintCountdown();
