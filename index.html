@@ -1148,6 +1148,8 @@ $('#noteCancel').addEventListener('click', ()=>{
   editingToday = false;
   noteText.value = ''; noteLen.textContent = '0';
   $('#noteMsg').textContent = '';
+  $('#noteShare').checked = !!day(TODAY).shared;
+  syncNickRow();
   renderNote();
 });
 
