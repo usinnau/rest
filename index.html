@@ -288,6 +288,7 @@
   .share-tag{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;
     border:1px solid var(--line-soft);background:transparent;color:var(--ink-faint);
     font-family:var(--sans);font-size:10.5px;font-weight:400;letter-spacing:.02em;white-space:nowrap;vertical-align:middle}
+  .share-tag[hidden]{display:none}
   .share-tag.on{color:var(--sage);border-color:rgba(76,107,83,.28);background:var(--sage-soft)}
   .note-tag{margin-top:7px;display:flex}
 
@@ -1080,7 +1081,7 @@ function sharedState(rec){
 function paintShareTag(el, show, on){
   if (!el) return;
   el.hidden = !show;
-  if (!show) return;
+  if (!show){ el.textContent = ''; return; }
   el.textContent = on ? '🤝 도반방에 나눈 글' : '🔒 나만 보는 글';
   el.classList.toggle('on', !!on);
 }
