@@ -285,6 +285,11 @@
   .saved-note .lb{font-size:11px;letter-spacing:.1em;color:var(--ink-faint);margin-bottom:6px}
   .saved-note p{margin:0;font-family:var(--serif);font-size:14.5px;line-height:1.9;white-space:pre-line}
   .saved-note .ed{margin-top:8px;font-size:12px;color:var(--sage)}
+  .share-tag{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;
+    border:1px solid var(--line-soft);background:transparent;color:var(--ink-faint);
+    font-family:var(--sans);font-size:10.5px;font-weight:400;letter-spacing:.02em;white-space:nowrap;vertical-align:middle}
+  .share-tag.on{color:var(--sage);border-color:rgba(76,107,83,.28);background:var(--sage-soft)}
+  .note-tag{margin-top:7px;display:flex}
 
   /* ---------- panel: calendar ---------- */
   .cal-top{display:flex;align-items:center;gap:10px;margin:6px 0 14px;flex-wrap:wrap}
@@ -557,7 +562,7 @@
         </div>
         <div class="msg" id="noteMsg" aria-live="polite"></div>
         <div class="saved-note" id="savedNote" hidden>
-          <div class="lb">오늘 담아 둔 마음</div>
+          <div class="lb">오늘 담아 둔 마음 <span class="share-tag" id="savedShareTag" hidden></span></div>
           <p id="savedNoteText"></p>
           <button class="ed" id="noteEdit" type="button">고쳐 쓰기</button>
         </div>
@@ -594,7 +599,7 @@
       </div>
       <p class="swipe-hint"><span>← 좌우로 밀면 달이 바뀝니다 →</span></p>
       <div class="day-detail" id="dayDetail" hidden>
-        <div class="dh"><b id="ddDate"></b><span class="w" id="ddWeek"></span></div>
+        <div class="dh"><b id="ddDate"></b><span class="w" id="ddWeek"></span><span class="share-tag" id="ddShareTag" hidden></span></div>
         <div class="chips" id="ddChips"></div>
         <label class="sr" for="ddNote">그날의 마음</label>
         <textarea id="ddNote" maxlength="1000" placeholder="그날의 마음을 적어 보세요."></textarea>
@@ -1001,13 +1006,27 @@ noteText.addEventListener('input', ()=> {
   if ($('#savedNote').hidden === false) {} // 편집 중에는 저장본을 그대로 둡니다
 });
 
+function sharedState(rec){
+  const t = (rec && rec.note) || '';
+  return !!(t.trim() && rec.shared && rec.sharedText === t);
+}
+function paintShareTag(el, show, on){
+  if (!el) return;
+  el.hidden = !show;
+  if (!show) return;
+  el.textContent = on ? '🤝 도반방에 나눈 글' : '🔒 나만 보는 글';
+  el.classList.toggle('on', !!on);
+}
+
 function renderNote(){
   const d = day(TODAY);
   const box = $('#savedNote'), p = $('#savedNoteText');
   if ((d.note||'').trim()){
     box.hidden = false; p.textContent = d.note;
+    paintShareTag($('#savedShareTag'), true, sharedState(d));
   } else {
     box.hidden = true; p.textContent = '';
+    paintShareTag($('#savedShareTag'), false, false);
   }
 }
 $('#noteEdit').addEventListener('click', ()=>{
@@ -1082,6 +1101,7 @@ async function saveNote(){
           date: TODAY, text: text.slice(0, 1000), createdAt: f.serverTimestamp()
         });
         d.sharedText = text; save();
+        renderNote(); renderTimeline();
         msg.textContent = '익명으로 도반방에 함께 나눴습니다.';
       } catch(e){
         console.warn('[쉼터] 도반방 저장 실패', e);
@@ -1252,6 +1272,7 @@ function renderDayDetail(k){
   mk(rec.breath ? `호흡 ${rec.breath}회 ✓` : '호흡 ·', (rec.breath||0) > 0);
   mk(rec.thought ? '마음 ✓' : '마음 ·', !!rec.thought);
   $('#ddNote').value = rec.note || '';
+  paintShareTag($('#ddShareTag'), !!(rec.note||'').trim(), sharedState(rec));
 }
 $('#ddSave').addEventListener('click', ()=>{
   const k = selDay; if (!k) return;
@@ -1295,7 +1316,10 @@ function renderTimeline(){
     item.append(drow, chips);
     if ((rec.note||'').trim()){
       const q = document.createElement('p'); q.className = 'qn'; q.textContent = rec.note;
-      item.appendChild(q);
+      const tag = document.createElement('span');
+      paintShareTag(tag, true, sharedState(rec));
+      const tagRow = document.createElement('div'); tagRow.className = 'note-tag'; tagRow.appendChild(tag);
+      item.append(q, tagRow);
     }
     box.appendChild(item);
   });
