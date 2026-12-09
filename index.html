@@ -1128,6 +1128,14 @@ $('#noteEdit').addEventListener('click', ()=>{
   const d = day(TODAY);
   showTab('cal', { keepScroll: true });
   editingToday = true;
+  // 저장한 날 도반방에 나눈 글이면 체크와 별명도 그대로 따라 되살립니다
+  const shared = !!d.shared;
+  $('#noteShare').checked = shared;
+  if (shared){
+    const who = (d.sharedAuthor || '').trim();
+    if (who) $('#authorName').value = who.slice(0, 20);
+  }
+  syncNickRow();
   renderNote();
   noteText.value = d.note || '';
   noteLen.textContent = String(noteText.value.length);
