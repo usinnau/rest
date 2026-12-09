@@ -312,6 +312,10 @@
   .lotus-box p b{color:var(--ink);font-weight:600}
 
   .cal-card{padding:14px 12px 8px}
+  #calGrid{-webkit-user-select:none;user-select:none}
+  #calCard{touch-action:pan-y}
+  .swipe-hint{margin:10px 0 0;text-align:center;font-size:11.5px;color:var(--ink-faint);letter-spacing:.02em}
+  .swipe-hint span{opacity:.72}
   .dow{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:6px}
   .dow span{text-align:center;font-size:11.5px;color:var(--ink-faint);letter-spacing:.06em;padding:4px 0}
   .dow span:first-child{color:var(--coral)}
@@ -574,10 +578,11 @@
     </div>
 
     <div id="calView">
-      <div class="card cal-card">
+      <div class="card cal-card" id="calCard">
         <div class="dow"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
         <div class="grid" id="calGrid" role="grid" aria-label="월별 수행 달력"></div>
       </div>
+      <p class="swipe-hint"><span>← 좌우로 밀면 달이 바뀝니다 →</span></p>
       <div class="day-detail" id="dayDetail" hidden>
         <div class="dh"><b id="ddDate"></b><span class="w" id="ddWeek"></span></div>
         <div class="chips" id="ddChips"></div>
@@ -1121,6 +1126,23 @@ function paintLotus(bloom){
 
 let selDay = TODAY;
 
+function monthStep(delta){
+  const [y,m] = state.month.split('-').map(Number);
+  const d = new Date(y, m - 1 + delta, 1);
+  const next = `${d.getFullYear()}-${pad(d.getMonth()+1)}`;
+  if (next === state.month) return;
+  state.month = next; save();
+  const grid = $('#calGrid');
+  if (grid && grid.animate){
+    grid.animate(
+      [{ opacity:.25, transform:`translateX(${delta > 0 ? 26 : -26}px)` }, { opacity:1, transform:'none' }],
+      { duration:220, easing:'cubic-bezier(.22,.7,.3,1)' }
+    );
+  }
+  renderCalendar();
+  if (state.view === 'list') renderTimeline();
+}
+
 function renderCalendar(){
   const [y,m] = state.month.split('-').map(Number);
   $('#monLabel').textContent = `${y}년 ${m}월`;
@@ -1233,16 +1255,29 @@ function toggleView(){
 }
 $('#viewToggle').addEventListener('click', toggleView);
 
-$('#prevMon').addEventListener('click', ()=>{
-  const [y,m] = state.month.split('-').map(Number);
-  const d = new Date(y, m-2, 1);
-  state.month = `${d.getFullYear()}-${pad(d.getMonth()+1)}`; save(); renderCalendar(); if (state.view==='list') renderTimeline();
+$('#prevMon').addEventListener('click', ()=> monthStep(-1));
+$('#nextMon').addEventListener('click', ()=> monthStep(1));
+
+/* 좌우로 밀어서 달 바꾸기 (달력 영역) */
+let sw = null;
+const calView = $('#calCard');
+calView.addEventListener('pointerdown', e=>{
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  sw = { x:e.clientX, y:e.clientY, id:e.pointerId, horiz:false };
 });
-$('#nextMon').addEventListener('click', ()=>{
-  const [y,m] = state.month.split('-').map(Number);
-  const d = new Date(y, m, 1);
-  state.month = `${d.getFullYear()}-${pad(d.getMonth()+1)}`; save(); renderCalendar(); if (state.view==='list') renderTimeline();
+calView.addEventListener('pointermove', e=>{
+  if (!sw || e.pointerId !== sw.id) return;
+  const dx = e.clientX - sw.x, dy = e.clientY - sw.y;
+  if (!sw.horiz && Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.4) sw.horiz = true;
+  if (sw.horiz && e.cancelable) e.preventDefault();
 });
+calView.addEventListener('pointerup', e=>{
+  if (!sw || e.pointerId !== sw.id) { sw = null; return; }
+  const dx = e.clientX - sw.x, dy = e.clientY - sw.y;
+  sw = null;
+  if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.4) monthStep(dx < 0 ? 1 : -1);
+});
+calView.addEventListener('pointercancel', ()=>{ sw = null; });
 
 /* ---------- shared notes ---------- */
 async function loadShared(){
