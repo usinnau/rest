@@ -1310,7 +1310,7 @@ function startEdit(k, seed){
     d.sharedDocId = seed.id; save();
   }
   showTab('cal', { keepScroll: true });
-  setView('calendar', { silent: true });
+  // 지금 보던 화면(달력/리스트)을 그대로 둔 채 아래 마음 남기기 카드를 편집창으로 엽니다
   editKey = k;
   // 저장한 날 도반방에 나눈 글이면 체크와 별명도 그대로 따라 되살립니다
   const shared = !!d.shared;
