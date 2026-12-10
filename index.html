@@ -415,6 +415,7 @@
   .note-item{padding:12px 14px;border-radius:12px;background:var(--card-2);border:1px solid var(--line-soft);margin-bottom:8px}
   .note-item .nd{font-family:var(--mono);font-size:10.5px;color:var(--ink-faint);letter-spacing:.03em;margin-bottom:4px}
   .note-item p{margin:0;font-family:var(--serif);font-size:14px;line-height:1.9;white-space:pre-line;color:var(--ink-soft);word-break:break-word}
+  .note-item .shared-author{font-family:var(--serif);font-size:12.5px;color:var(--ink-faint);letter-spacing:.01em;white-space:nowrap}
   .note-item .like{display:inline-flex;align-items:center;gap:4px;margin-top:9px;padding:3px 11px;border-radius:999px;
     border:1px solid var(--line-soft);background:transparent;color:var(--ink-faint);font-family:var(--sans);
     font-size:11.5px;letter-spacing:.02em;cursor:pointer;transition:.18s ease}
@@ -1550,9 +1551,13 @@ async function loadShared(){
       const item = document.createElement('div'); item.className = 'note-item';
       const nd = document.createElement('div'); nd.className = 'nd';
       const who = (d.author || '').trim() || '익명도반';
-      nd.textContent = d.date ? `${prettyDate(d.date)} · ${who}` : who;
+      nd.textContent = d.date ? prettyDate(d.date) : '';
       const p = document.createElement('p');
-      p.textContent = d.text.slice(0, 1000);
+      p.textContent = d.text.replace(/\s+$/, '').slice(0, 1000);
+      const sig = document.createElement('span');
+      sig.className = 'shared-author';
+      sig.textContent = ` — ${who}`;
+      p.appendChild(sig);
       const like = document.createElement('button');
       like.type = 'button'; like.className = 'like';
       like.dataset.id = d.id; like.dataset.likes = String(d.likes);
