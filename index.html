@@ -361,6 +361,34 @@
   .dd-today-note{margin:0 0 10px;font-size:13px;color:var(--ink-soft);line-height:1.85}
   .dd-today-note b{font-family:var(--serif);color:var(--ink);font-weight:600}
 
+  /* 부처님법 답변받기 : 체크 옆에 작은 셀렉트, 아래에 아주 짧은 안내 한 줄 */
+  .dharma-row{margin-top:9px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .dharma-row[hidden]{display:none}
+  .dharma-tone{
+    appearance:none;-webkit-appearance:none;-moz-appearance:none;
+    font-family:var(--sans);font-size:11.5px;letter-spacing:.01em;line-height:1.5;
+    color:var(--ink-soft);background-color:var(--card);border:1px solid var(--line-soft);
+    border-radius:999px;padding:4px 24px 4px 11px;cursor:pointer;
+    background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
+    background-position:calc(100% - 13px) 56%,calc(100% - 9px) 56%;
+    background-size:4px 4px,4px 4px;background-repeat:no-repeat
+  }
+  .dharma-tone[hidden]{display:none}
+  .dharma-tone:focus{outline:none;border-color:var(--sage);box-shadow:0 0 0 3px var(--sage-soft)}
+  .dharma-tone:disabled{opacity:.5;cursor:default}
+  .dharma-hint{margin:7px 0 0;font-size:11px;letter-spacing:.01em;color:var(--ink-faint)}
+  .dharma-hint[hidden]{display:none}
+  /* 받은 답장 : 내 글 아래 정갈한 구분선과 함께 */
+  .dharma-answer{margin-top:13px;padding-top:12px;border-top:1px solid var(--line-soft)}
+  .dharma-answer[hidden]{display:none}
+  .dharma-answer .da-head{margin:0 0 7px;font-family:var(--serif);font-size:12.5px;font-weight:600;
+    letter-spacing:.04em;color:var(--gold)}
+  .dharma-answer .da-body{margin:0;font-family:var(--serif);font-size:13.8px;line-height:1.95;
+    white-space:pre-line;color:var(--ink-soft);word-break:break-word}
+  .dharma-answer .da-src{margin:8px 0 0;font-family:var(--mono);font-size:10.8px;letter-spacing:.02em;color:var(--ink-faint)}
+  .dharma-answer .da-src:empty{display:none}
+  .dharma-locked{font-size:11px;line-height:1.6;color:var(--ink-faint);letter-spacing:.01em;margin-left:auto}
+
   /* 하루 한 편 안내 */
   .daily-hint{margin:0 0 12px;font-size:12px;color:var(--gold);letter-spacing:.01em}
   .note-card h3 .h3-note{font-family:var(--sans);font-size:11.5px;font-weight:400;color:var(--ink-faint);letter-spacing:.02em;margin-left:4px}
@@ -1004,6 +1032,14 @@
           <button class="btn primary mini" id="noteSave" type="button">마음 담기</button>
         </div>
       </div>
+      <div class="dharma-row" id="dharmaRow">
+        <label class="chk"><input type="checkbox" id="noteDharma"><span>부처님법 답변받기</span></label>
+        <select class="dharma-tone" id="dharmaTone" hidden aria-label="답변의 결">
+          <option value="buddha">부처님 말씀</option>
+          <option value="polite">부드러운 존댓말</option>
+        </select>
+      </div>
+      <p class="dharma-hint" id="dharmaHint" hidden>비공개 · 다음 날 새벽 도착</p>
       <div class="nick-row" id="nickRow" hidden>
         <label for="authorName">도반방에 보일 이름</label>
         <input id="authorName" type="text" maxlength="20" value="익명도반" placeholder="익명도반" autocomplete="off" spellcheck="false">
@@ -1015,8 +1051,14 @@
       <div class="chips" id="ddChips"></div>
       <p class="dd-note-text" id="ddNoteText" hidden></p>
       <p class="pop-empty" id="ddNoNote" hidden></p>
+      <div class="dharma-answer" id="ddDharma" hidden>
+        <p class="da-head" id="ddDharmaHead"></p>
+        <p class="da-body" id="ddDharmaBody"></p>
+        <p class="da-src" id="ddDharmaSrc"></p>
+      </div>
       <div class="pop-acts">
         <button class="btn ghost mini" id="ddGoEdit" type="button" hidden>고쳐 쓰기</button>
+        <span class="dharma-locked" id="ddLocked" hidden>답장이 도착한 글은 수정할 수 없습니다</span>
         <button class="btn ghost mini" id="ddShareToggle" type="button" hidden></button>
         <button class="btn ghost mini del" id="ddDelete" type="button" hidden>지우기</button>
       </div>
@@ -1231,7 +1273,7 @@ function showTab(name, opts={}){
   state.tab = name; save();
   $$('nav.tabs .seg [role=tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
   Object.entries(map).forEach(([k,id]) => { $('#'+id).hidden = (k !== name); });
-  if (name === 'cal'){ renderCalendar(); refreshNotes(); loadShared(); }
+  if (name === 'cal'){ renderCalendar(); refreshNotes(); loadShared(); syncDharmaReplies().catch(()=>{}); }
   else if (!notePop.hidden) closePop();
   if (name === 'breath') renderBreathStats();
   if (!opts.keepScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1553,6 +1595,144 @@ function noteVisTag(rec){
   return el;
 }
 
+/* ---------- 부처님법 답변받기 (비공개 답장함 dharma_requests) ----------
+   ‘나만의 글’이어도 답장을 받으려면 그 날의 글만 서버에 올라갑니다.
+   문서 ID 는 `{uid}_{date}` 로 정해 두어 같은 날 두 번 만들어지지 않고,
+   서버 규칙은 그 열쇠의 주인에게만 읽기·쓰기를 열어 둡니다. */
+const DHARMA_TONE_LABEL = { buddha: '🪷 부처님 말씀', polite: '🪷 도반의 말씀' };
+const DHARMA_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const dharmaReplied = rec => !!String((rec && rec.dharmaReply) || '').trim();
+const dharmaToneOf = rec => (rec && rec.dharmaTone === 'polite') ? 'polite' : 'buddha';
+function dharmaToneValue(){
+  const el = $('#dharmaTone');
+  return el && el.value === 'polite' ? 'polite' : 'buddha';
+}
+function dharmaDocIdFor(k){ return myUid ? `${myUid}_${k}` : ''; }
+/* 체크를 켰을 때만 작은 셀렉트와 한 줄 안내를 보입니다 */
+function syncDharmaRow(){
+  const on = $('#noteDharma').checked;
+  $('#dharmaTone').hidden = !on;
+  $('#dharmaHint').hidden = !on;
+}
+$('#noteDharma').addEventListener('change', syncDharmaRow);
+
+/* 받은 답장 영역 (말풍선·리스트에서 함께 씁니다) */
+function paintDharmaAnswer(rec){
+  const box = $('#ddDharma'); if (!box) return;
+  const rep = String((rec && rec.dharmaReply) || '').trim();
+  box.hidden = !rep;
+  if (!rep){ $('#ddDharmaHead').textContent = ''; $('#ddDharmaBody').textContent = ''; $('#ddDharmaSrc').textContent = ''; return; }
+  $('#ddDharmaHead').textContent = DHARMA_TONE_LABEL[dharmaToneOf(rec)];
+  $('#ddDharmaBody').textContent = rep;
+  $('#ddDharmaSrc').textContent = String((rec && rec.dharmaSource) || '').trim();
+}
+function dharmaAnswerNode(rec){
+  const rep = String((rec && rec.dharmaReply) || '').trim();
+  if (!rep) return null;
+  const box = document.createElement('div'); box.className = 'dharma-answer';
+  const h = document.createElement('p'); h.className = 'da-head'; h.textContent = DHARMA_TONE_LABEL[dharmaToneOf(rec)];
+  const b = document.createElement('p'); b.className = 'da-body'; b.textContent = rep;
+  const s = document.createElement('p'); s.className = 'da-src'; s.textContent = String((rec && rec.dharmaSource) || '').trim();
+  box.append(h, b, s);
+  return box;
+}
+
+/* 답장함에서 이 사람의 답장을 받아 이 기기 기록에 맞춥니다.
+   • 나의 달력을 열 때 · boot 에서 열쇠를 받은 뒤 · 답변 신청을 고칠 때 부릅니다
+   • 서버에 답장이 채워져 있으면 dharmaReply · dharmaSource · dharmaTone 을 저장합니다
+   • 이 기기에서 지운 날의 글은 서버에 남아 있어도 되살리지 않습니다 */
+async function syncDharmaReplies(){
+  if (!myUid){
+    const uid = await ensureUidOrInit();
+    if (!uid) return false;
+  }
+  const f = await initFirebase();
+  if (!f || !f.getDocs || !f.query || !f.where) return false;
+  try {
+    const snap = await f.getDocs(f.query(f.collection(f.db, 'dharma_requests'), f.where('uid', '==', myUid)));
+    let changed = false;
+    snap.forEach(docSnap => {
+      const x = docSnap.data() || {};
+      const k = String(x.date || '');
+      if (!DHARMA_DATE_RE.test(k)) return;
+      const rec = state.days[k];
+      if (!rec) return;                        // 이 기기에서 지운 날은 그대로 둡니다
+      if (rec.dharmaDocId !== docSnap.id){ rec.dharmaDocId = docSnap.id; changed = true; }
+      if (!rec.dharmaReq){ rec.dharmaReq = true; changed = true; }
+      const rep = String(x.reply || '');
+      if (rep){
+        if (rec.dharmaReply !== rep){ rec.dharmaReply = rep; changed = true; }
+        const src = String(x.source || '');
+        if (rec.dharmaSource !== src){ rec.dharmaSource = src; changed = true; }
+        const tone = x.tone === 'polite' ? 'polite' : 'buddha';
+        if (rec.dharmaTone !== tone){ rec.dharmaTone = tone; changed = true; }
+      }
+    });
+    if (changed){
+      save(); renderTimeline();
+      if (popOpen()) refreshPopView();
+    }
+    return true;
+  } catch(e){
+    console.warn('[쉼터] 답장함을 확인하지 못했습니다', e);
+    return false;
+  }
+}
+
+/* 서버의 답변 신청 거두기 (지우기 · 체크 해제) */
+async function cancelDharmaRequest(docId){
+  if (!docId) return true;
+  const f = await readyForWrite();
+  if (!f) return false;
+  try {
+    await f.deleteDoc(f.doc(f.db, 'dharma_requests', docId));
+    return true;
+  } catch(e){
+    console.warn('[쉼터] 부처님법 답변 신청을 거두지 못했습니다', e);
+    return false;
+  }
+}
+
+/* 글을 담을 때 답변 신청을 서버와 맞춥니다. 어긋나면 짧은 안내를 돌려줍니다 */
+async function pushDharma(k, text, want, tone, had){
+  const d = day(k);
+  if (!want){
+    const docId = d.dharmaDocId || (had ? dharmaDocIdFor(k) : '');
+    delete d.dharmaReq; d.dharmaDocId = ''; d.dharmaTone = '';
+    save();
+    if (docId) cancelDharmaRequest(docId);      // 서버 신청은 조용히 거둡니다
+    return '';
+  }
+  // 답장이 이미 도착한 글은 서버가 고치기를 받지 않습니다
+  if (dharmaReplied(d)) return '이미 답장이 도착한 글이라 답변 신청은 그대로 두었습니다.';
+  const docId = dharmaDocIdFor(k);
+  const body = { text: text.slice(0, 1000), tone };
+  const f = await readyForWrite();
+  if (!f){
+    d.dharmaReq = true; d.dharmaDocId = docId; d.dharmaTone = tone; save();
+    return '부처님법 답변 신청은 지금 서버로 보내지 못했습니다. 잠시 뒤 ‘고쳐 쓰기’에서 한 번 더 담아 주세요.';
+  }
+  const ref = f.doc(f.db, 'dharma_requests', docId);
+  try {
+    if (had) await f.updateDoc(ref, body);
+    else await f.setDoc(ref, Object.assign({ uid: myUid, date: k, reply: '', source: '', createdAt: f.serverTimestamp() }, body));
+    d.dharmaReq = true; d.dharmaDocId = docId; d.dharmaTone = tone; save();
+    return '';
+  } catch(e){
+    console.warn('[쉼터] 부처님법 답변 신청 저장 실패', e);
+    // 서버에 아직 문서가 없던 경우(연결이 끊겼다 돌아온 때)에는 새로 만듭니다
+    try {
+      await f.setDoc(ref, Object.assign({ uid: myUid, date: k, reply: '', source: '', createdAt: f.serverTimestamp() }, body));
+      d.dharmaReq = true; d.dharmaDocId = docId; d.dharmaTone = tone; save();
+      return '';
+    } catch(e2){
+      console.warn('[쉼터] 부처님법 답변 신청을 새로 만들지 못했습니다', e2);
+      d.dharmaReq = true; d.dharmaDocId = docId; d.dharmaTone = tone; save();
+      return '부처님법 답변 신청을 서버에 보내지 못했습니다. 잠시 뒤 ‘고쳐 쓰기’에서 한 번 더 담아 주세요.';
+    }
+  }
+}
+
 let editKey = null;            // 지금 고쳐 쓰는 날 (null이면 오늘 새로 담기)
 const editDate = () => editKey || TODAY;
 
@@ -1712,6 +1892,13 @@ function paintCompose(k){
   $('#noteShare').checked = !!d.shared;
   $('#authorName').value = ((d.sharedAuthor || '').trim() || storedNick() || DEFAULT_NICK).slice(0, 20);
   syncNickRow();
+  // 부처님법 답변받기 : 답장이 아직 오지 않은 글만 신청·수정할 수 있습니다
+  const replied = dharmaReplied(d);
+  $('#noteDharma').checked = !replied && !!d.dharmaReq;
+  $('#noteDharma').disabled = replied;
+  $('#dharmaTone').value = dharmaToneOf(d);
+  $('#dharmaTone').disabled = replied;
+  syncDharmaRow();
   noteText.value = editing ? (d.note || '') : '';
   noteLen.textContent = String(noteText.value.length);
   sizeTextarea();
@@ -1726,7 +1913,8 @@ function paintPopView(k){
   $('#ddDate').textContent = prettyDateFull(k);
   $('#ddWeek').textContent = isToday ? '오늘' : (k > TODAY ? '아직 오지 않은 날' : '');
   const chips = $('#ddChips'); chips.textContent = '';
-  if (!isToday){
+  // 오늘 날짜에도 다른 날짜와 똑같이 세 가지 수행 칩을 보입니다
+  {
     const mk = (label, on) => { const s = document.createElement('span'); s.className = 'chip' + (on ? ' on' : ''); s.textContent = label; chips.appendChild(s); };
     mk(rec.read ? '쉬는 글 ✓' : '쉬는 글 ·', !!rec.read);
     mk((rec.breath || 0) > 0 ? `호흡 ${rec.breath}회 ✓` : '호흡 ·', (rec.breath || 0) > 0);
@@ -1735,7 +1923,10 @@ function paintPopView(k){
   const txt = $('#ddNoteText');
   txt.hidden = !note; txt.textContent = note;
   paintShareTag($('#ddShareTag'), !!note, sharedState(rec));
-  $('#ddGoEdit').hidden = !(isToday && note);
+  const rep = String(rec.dharmaReply || '').trim();
+  paintDharmaAnswer(rec);
+  $('#ddGoEdit').hidden = !(isToday && note) || !!rep;
+  $('#ddLocked').hidden = !(!!rep && isToday && note);
   $('#ddDelete').hidden = !note;
   // 지난날 글 : 내용은 고칠 수 없지만 도반방에 올렸다 내렸다 할 수 있습니다
   const tg = $('#ddShareToggle');
@@ -1764,6 +1955,9 @@ function openView(k, anchor, anchorSel){
   editKey = null;
   paintPopView(k);
   openPop(k, 'view', anchor, anchorSel);
+  // 답장이 아직 없는 신청이라면, 열어 보는 김에 서버에 답장이 앉았는지 살펴봅니다
+  const rec = state.days[k];
+  if (rec && rec.dharmaReq && !dharmaReplied(rec)) syncDharmaReplies().catch(()=>{});
 }
 
 /* 풍선 안에서 바로 고쳐 쓰기 : 화면을 옮기지 않고 같은 풍선이 편집 모습으로 바뀝니다 */
@@ -1771,6 +1965,12 @@ function startEdit(k, seed, anchor, anchorSel){
   k = k || TODAY;
   if (k !== TODAY){
     toast('오늘의 마음만 고칠 수 있어요. 지난날의 글은 지울 수 있습니다');
+    openView(k, anchor || popAnchorEl(), anchorSel);
+    return;
+  }
+  // 답장이 이미 도착한 글은 글과 답장이 어긋나지 않게 고칠 수 없습니다 (지우기만)
+  if (dharmaReplied(day(k))){
+    toast('답장이 도착한 글은 수정할 수 없습니다');
     openView(k, anchor || popAnchorEl(), anchorSel);
     return;
   }
@@ -1832,15 +2032,22 @@ function pickDay(k, anchor){
   openView(k, anchor);
 }
 
-/* 이 기기에 남긴 마음 지우기 (도반방에 나눈 글은 그대로 둡니다) */
-function deleteNote(k){
+/* 이 기기에 남긴 마음 지우기 (도반방에 나눈 글은 그대로 둡니다)
+   부처님법 답변을 신청한 글은 서버의 신청(받은 답장 포함)도 함께 거두어
+   지운 글에 옛 답장이 남아 있지 않게 합니다. */
+async function deleteNote(k){
   k = k || TODAY;
   const d = state.days[k];
   if (!d || !(d.note || '').trim()) return;
-  const ask = k === TODAY ? '오늘 남긴 마음을 지울까요?' : `${prettyDate(k)}에 남긴 마음을 지울까요?`;
+  const dharmaDocId = d.dharmaDocId || (d.dharmaReq ? dharmaDocIdFor(k) : '');
+  const hadDharma = !!(d.dharmaReq || dharmaDocId);
+  const ask = (k === TODAY ? '오늘 남긴 마음을 지울까요?' : `${prettyDate(k)}에 남긴 마음을 지울까요?`)
+    + (hadDharma ? '\n부처님법 답변 신청(받은 답장 포함)도 함께 사라집니다.' : '');
   if (!confirm(ask)) return;
   delete d.note; delete d.noteAt;
   delete d.shared; delete d.sharedText; delete d.sharedAuthor; delete d.sharedDocId;
+  delete d.dharmaReq; delete d.dharmaDocId; delete d.dharmaTone;
+  delete d.dharmaReply; delete d.dharmaSource;
   d.thought = false;
   save();
   editKey = null;
@@ -1852,6 +2059,9 @@ function deleteNote(k){
     // 지운 자리에서 바로 다시 쓸 수 있게 풍선을 바꿔 줍니다
     if (k === TODAY) openWrite(TODAY, popState.anchor);
     else { paintPopView(k); placePop(); }
+  }
+  if (dharmaDocId && !(await cancelDharmaRequest(dharmaDocId))){
+    toast('부처님법 답변 신청을 서버에서 거두지 못했습니다. 잠시 뒤 다시 지워 주세요');
   }
 }
 $('#noteCancel').addEventListener('click', ()=>{
@@ -1949,6 +2159,19 @@ async function saveNote(){
   const msg = $('#noteMsg');
   if (!text){ msg.className = 'msg err'; msg.textContent = '아직 마음이 비어 있습니다. 한 줄이라도 좋아요.'; noteText.focus(); return; }
 
+  const wantDharma = $('#noteDharma').checked && !dharmaReplied(d);
+  const tone = dharmaToneValue();
+  const hadDharma = !!d.dharmaReq;
+  let dharmaWarn = '';
+  // 담은 결과 한 줄에, 답변 신청에 문제가 있으면 그 안내를 함께 붙입니다
+  const dharmaTail = () => {
+    const parts = [];
+    if (wantDharma && !dharmaWarn) parts.push('부처님법 답변은 다음 날 새벽에 도착합니다.');
+    if (dharmaWarn) parts.push(dharmaWarn);
+    return parts.length ? ' ' + parts.join(' ') : '';
+  };
+  const setMsg = (cls, t) => { msg.className = cls; msg.textContent = t + dharmaTail(); };
+
   // 도반방에 보일 이름 (비어 있으면 익명도반, 링크·연락처·불편한 표현은 거름)
   let author = DEFAULT_NICK, nickBlocked = null;
   if (share){
@@ -1969,13 +2192,15 @@ async function saveNote(){
   if (isToday && !wasThought) bump('thoughtCount');
   renderPills(); renderCalendar(); refreshNotes();
 
+  // 부처님법 답변 신청 : 글을 담은 뒤 서버의 비공개 답장함과 맞춥니다
+  if (wantDharma || hadDharma) dharmaWarn = await pushDharma(k, text, wantDharma, tone, hadDharma);
+
   // 이름이 거름에 걸린 경우 : 마음은 기기에 담고, 적은 글은 그대로 둠
   if (share && nickBlocked){
     editKey = k;
     paintCompose(k);
     placePop();
-    msg.className = 'msg err';
-    msg.textContent = '도반방에 보일 이름에 인터넷 주소나 연락처, 불편한 표현이 들어 있어 함께 나누지 못했어요. 이름을 고친 뒤 다시 눌러 주세요. 마음은 이 기기에 담아 두었습니다.';
+    setMsg('msg err', '도반방에 보일 이름에 인터넷 주소나 연락처, 불편한 표현이 들어 있어 함께 나누지 못했어요. 이름을 고친 뒤 다시 눌러 주세요. 마음은 이 기기에 담아 두었습니다.');
     $('#authorName').focus();
     toast('이 마음은 내 폰에 담아 두었습니다');
     return;
@@ -1985,15 +2210,13 @@ async function saveNote(){
   noteText.value = ''; noteLen.textContent = '0';
   autoGrow();
   if (isToday) showTodaySaved();
-  msg.className = 'msg';
-  msg.textContent = isToday
+  setMsg('msg', isToday
     ? '오늘 마음을 담아 두었어요.'
-    : `${prettyDate(k)}의 마음을 담아 두었어요.`;
+    : `${prettyDate(k)}의 마음을 담아 두었어요.`);
   if (!blocked) toast(isToday ? '오늘의 마음을 담았습니다 🪷' : `${prettyDate(k)}의 마음을 담았습니다`);
 
   if (share && blocked){
-    msg.className = 'msg err';
-    msg.textContent = blocked;
+    setMsg('msg err', blocked);
     toast('이 마음은 내 폰에 담아 두었습니다');
     return;
   }
@@ -2005,8 +2228,7 @@ async function saveNote(){
     const btnU = $('#noteSave'); btnU.disabled = true;
     const f = await readyForWrite();
     if (!f){
-      msg.className = 'msg err';
-      msg.textContent = '지금은 도반방에 연결하지 못해 내리지 못했습니다. 마음은 이 기기에 담아 두었습니다.';
+      setMsg('msg err', '지금은 도반방에 연결하지 못해 내리지 못했습니다. 마음은 이 기기에 담아 두었습니다.');
       btnU.disabled = false;
       return;
     }
@@ -2024,15 +2246,13 @@ async function saveNote(){
       save();
       refreshNotes(); refreshPopView();
       loadShared({ silent: true });
-      msg.className = 'msg';
-      msg.textContent = '도반방에서 내리고 이 기기에만 나만 보는 글로 남겼어요.';
+      setMsg('msg', '도반방에서 내리고 이 기기에만 나만 보는 글로 남겼어요.');
       toast('도반방에서 내렸습니다. 이 기기에는 나만 보는 글로 남아 있어요');
     } catch(e){
       console.warn('[쉼터] 도반방에서 글 내리기 실패', e);
-      msg.className = 'msg err';
-      msg.textContent = isDenied(e)
+      setMsg('msg err', isDenied(e)
         ? '이 글은 잠금 전에 올린 글이라 이 기기의 열쇠로는 도반방에서 내릴 수 없어요. 고친 마음은 이 기기에 담아 두었습니다.'
-        : '도반방에서 내리지 못했습니다. 잠시 뒤 다시 눌러 주세요. 마음은 이 기기에 담아 두었습니다.';
+        : '도반방에서 내리지 못했습니다. 잠시 뒤 다시 눌러 주세요. 마음은 이 기기에 담아 두었습니다.');
       if (isDenied(e)){
         d.shared = false; d.sharedDocId = ''; d.sharedText = ''; d.sharedAuthor = '';
         save();
@@ -2044,11 +2264,10 @@ async function saveNote(){
   }
 
   const btn = $('#noteSave'); btn.disabled = true;
-  msg.textContent = sharedBefore ? '도반방의 내 글을 고치는 중…' : '도반방에 올리는 중…';
+  setMsg('msg', sharedBefore ? '도반방의 내 글을 고치는 중…' : '도반방에 올리는 중…');
   const f = await readyForWrite();
   if (!f){
-    msg.className = 'msg err';
-    msg.textContent = '지금은 도반방에 연결하지 못했습니다. 마음은 이 기기에 잘 저장해 두었습니다.';
+    setMsg('msg err', '지금은 도반방에 연결하지 못했습니다. 마음은 이 기기에 잘 저장해 두었습니다.');
     btn.disabled = false;
     return;
   }
@@ -2062,27 +2281,26 @@ async function saveNote(){
       // 이미 나눈 글은 새로 올리지 않고 그 글을 그 자리에서 고칩니다
       await f.updateDoc(f.doc(f.db, 'shared_notes', docId), { text: text.slice(0, 1000), author });
       d.sharedDocId = docId; d.shared = true; d.sharedText = text; d.sharedAuthor = author; save();
-      msg.textContent = '고친 글과 별명을 도반방에도 함께 반영했습니다.';
+      setMsg('msg', '고친 글과 별명을 도반방에도 함께 반영했습니다.');
       toast('도반방의 내 글도 함께 고쳤습니다 🪷');
     } else {
       const ref = await f.addDoc(f.collection(f.db, 'shared_notes'), {
         date: k, text: text.slice(0, 1000), createdAt: f.serverTimestamp(), author, uid: myUid
       });
       d.sharedDocId = ref.id; d.shared = true; d.sharedText = text; d.sharedAuthor = author; save();
-      msg.textContent = legacy
+      setMsg('msg', legacy
         ? '잠금 전에 올린 옛 글은 그대로 두고, 고친 마음을 새 글로 나눴습니다.'
         : (sharedBefore
           ? '도반방에서 원래 글을 찾지 못해 고친 글로 다시 나눴습니다.'
-          : `${author} 이름으로 도반방에 함께 나눴습니다.`);
+          : `${author} 이름으로 도반방에 함께 나눴습니다.`));
     }
     refreshNotes(); refreshPopView();
     loadShared({ silent: true });
   } catch(e){
     console.warn('[쉼터] 도반방 저장 실패', e);
-    msg.className = 'msg err';
-    msg.textContent = isDenied(e)
+    setMsg('msg err', isDenied(e)
       ? '도반방의 이 글은 잠금 전에 올린 글이라 고칠 수 없어요. 고친 마음은 이 기기에 담아 두었습니다.'
-      : '고친 글을 도반방에 반영하지 못했습니다. 마음은 이 기기에 잘 저장해 두었습니다.';
+      : '고친 글을 도반방에 반영하지 못했습니다. 마음은 이 기기에 잘 저장해 두었습니다.');
     refreshNotes();
   }
   btn.disabled = false;
@@ -2357,12 +2575,22 @@ function renderTimeline(){
         const p = document.createElement('p'); p.className = 'tl-body'; p.textContent = rec.note;
         p.appendChild(noteVisTag(rec));
         item.appendChild(p);
+        const ans = dharmaAnswerNode(rec); if (ans) item.appendChild(ans);
         const acts = document.createElement('div'); acts.className = 'acts';
-        const ed = document.createElement('button'); ed.type = 'button'; ed.textContent = '고쳐 쓰기';
-        ed.addEventListener('click', ev=>{ ev.stopPropagation(); startEdit(TODAY, null, ed, 'button'); });
+        const replied = dharmaReplied(rec);
+        if (!replied){
+          const ed = document.createElement('button'); ed.type = 'button'; ed.textContent = '고쳐 쓰기';
+          ed.addEventListener('click', ev=>{ ev.stopPropagation(); startEdit(TODAY, null, ed, 'button'); });
+          acts.appendChild(ed);
+        }
         const del = document.createElement('button'); del.type = 'button'; del.className = 'del'; del.textContent = '지우기';
         del.addEventListener('click', ev=>{ ev.stopPropagation(); deleteNote(TODAY); });
-        acts.append(ed, del);
+        acts.appendChild(del);
+        if (replied){
+          const lk = document.createElement('span'); lk.className = 'dharma-locked';
+          lk.textContent = '답장이 도착한 글은 수정할 수 없습니다';
+          acts.appendChild(lk);
+        }
         const st = sharedState(rec);
         if (st){
           const tg = document.createElement('span'); tg.className = 'share-tag on'; tg.textContent = '🤝 도반방에 나눈 글';
@@ -2403,7 +2631,9 @@ function renderTimeline(){
       const del = document.createElement('button'); del.type = 'button'; del.className = 'del'; del.textContent = '지우기';
       del.addEventListener('click', ev=>{ ev.stopPropagation(); deleteNote(k); });
       acts.append(tg, del);
-      more.append(p, acts);
+      more.append(p);
+      const ans = dharmaAnswerNode(rec); if (ans) more.append(ans);
+      more.append(acts);
       item.appendChild(more);
       item.setAttribute('role','button');
       item.setAttribute('tabindex','0');
@@ -3056,17 +3286,18 @@ async function likeNote(id, btn){
    브라우저를 정리하면 함께 사라집니다. 그래서 파일 하나로 내려받고 되살립니다.
    ============================================================ */
 const BACKUP_APP = '마음쉼터';
-const BACKUP_VERSION = 2;   // 2 : 공유 흔적(shared·sharedDocId·sharedText·sharedAuthor)을 담지 않음
+const BACKUP_VERSION = 3;   // 2 : 공유 흔적을 담지 않음 · 3 : 받은 부처님법 답장을 기록으로 담음
 const DAY_KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
 let pendingRestore = null;    // 고른 파일을 읽어 둔 것 (아직 어떻게 할지 안 정함)
 let overwriteArmed = false;   // 덮어쓰기는 한 번 더 눌러 확인합니다
 
 /* 하루 기록에서 아는 값만 골라 담습니다 (손상된 파일이 화면을 깨뜨리지 않게)
-   도반방 공유 흔적(shared·sharedDocId·sharedText·sharedAuthor)은 이 기기 안에만 두고
-   파일에는 담지 않습니다. 다른 기기의 열쇠·글 번호가 따라가면 복원한 기기에서
-   ‘나눈 글’로 잘못 보이거나 ‘잠금 전 글’ 오류가 나기 때문입니다.
-   그래서 백업 파일에도, 옛 백업 파일을 읽을 때에도 공유 흔적은 빠지고
-   복원되는 글은 모두 ‘🔒 나만 보는 글’이 됩니다. */
+   도반방 공유 흔적(shared·sharedDocId·sharedText·sharedAuthor)과
+   답장함 연결표(dharmaReq·dharmaDocId)는 이 기기 안에만 두고 파일에는 담지 않습니다.
+   다른 기기의 열쇠·글 번호가 따라가면 복원한 기기에서 ‘나눈 글’로 잘못 보이거나
+   새 기기에서 서버와 꼬이기 때문입니다.
+   다만 이미 받은 답장(dharmaReply·dharmaSource·dharmaTone)은 글과 함께 남는 기록이므로
+   그대로 담아, 폰을 바꾸어도 받은 답장이 사라지지 않게 합니다. */
 function cleanDayRecord(rec){
   const o = {};
   if (!rec || typeof rec !== 'object' || Array.isArray(rec)) return o;
@@ -3075,6 +3306,11 @@ function cleanDayRecord(rec){
   if (isFinite(b) && b > 0) o.breath = Math.min(b, 9999);
   if (rec.thought === true) o.thought = true;
   if (typeof rec.note === 'string' && rec.note.trim()) o.note = rec.note.slice(0, 1000);
+  if (o.note && typeof rec.dharmaReply === 'string' && rec.dharmaReply.trim()){
+    o.dharmaReply = rec.dharmaReply.slice(0, 4000);
+    if (typeof rec.dharmaSource === 'string' && rec.dharmaSource.trim()) o.dharmaSource = rec.dharmaSource.slice(0, 160);
+    if (rec.dharmaTone === 'polite' || rec.dharmaTone === 'buddha') o.dharmaTone = rec.dharmaTone;
+  }
   return o;
 }
 
@@ -3160,7 +3396,7 @@ function showRestorePanel(info, fileName){
       + (info.nickname ? ` · 도반방 이름 ‘${info.nickname}’` : '')
     : '이 파일에는 되살릴 마음 기록이 없습니다';
   $('#restoreQ').textContent = has ? '이 기기의 기록과 어떻게 할까요?' : '다른 파일을 골라 주세요';
-  $('#restoreWarn').textContent = '합치기는 이 기기에 없는 기록만 더하고, 덮어쓰기는 이 기기의 마음 기록을 파일의 기록으로 바꿉니다. 복원한 글은 모두 ‘나만 보는 글(🔒)’로 돌아옵니다.';
+  $('#restoreWarn').textContent = '합치기는 이 기기에 없는 기록만 더하고, 덮어쓰기는 이 기기의 마음 기록을 파일의 기록으로 바꿉니다. 복원한 글은 모두 ‘나만 보는 글(🔒)’로 돌아오고, 이미 받은 부처님법 답장은 기록으로 함께 되살아납니다.';
   $('#restoreOverwrite').textContent = '덮어쓰기';
   $('#restoreMerge').disabled = !has;
   $('#restoreOverwrite').disabled = !has;
@@ -3211,6 +3447,12 @@ function applyRestore(mode){
       if (add.thought === true) cur.thought = true;
       if ((add.breath || 0) > (cur.breath || 0)) cur.breath = add.breath;
       if (!(cur.note || '').trim() && add.note) cur.note = add.note;
+      // 받은 답장은 이 기기에 아직 없을 때만 더합니다 (서버 연결표는 담지 않습니다)
+      if (add.dharmaReply && !(cur.dharmaReply || '').trim()){
+        cur.dharmaReply = add.dharmaReply;
+        cur.dharmaSource = add.dharmaSource || '';
+        cur.dharmaTone = add.dharmaTone === 'polite' ? 'polite' : 'buddha';
+      }
     });
   }
 
@@ -3297,11 +3539,12 @@ function renderPills(){
 const RADIO_CHANNELS = [
   { name:'BBS 불교방송', src:'https://bbstv.clouducs.com/bbstv-live/livestream/playlist.m3u8', hls:true },
   { name:'국악FM', src:'https://mgugaklive.nowcdn.co.kr/gugakradio/gugakradio.stream/playlist.m3u8', hls:true },
-  { name:'명상 음악', src:'https://stream.epic-lounge.com/sleep-meditation', hls:false },
+  { name:'명상 음악', src:'https://az1.mediacp.eu/listen/natureradiosleep/radio.mp3', hls:false },
   { name:'자연의 소리', src:'https://stream.zeno.fm/3ac97ysh6f0uv.aac', hls:false },
   { name:'CBS 음악FM', src:'https://m-aac.cbs.co.kr/cbs939/_definst_/cbs939.stream/playlist.m3u8', hls:true }
 ];
 const RADIO_LS = 'shimteo.radio.chan';        // 마지막으로 고른 채널 이름만 기억
+const RADIO_SESSION = 'shimteo.radio.playing';  // 새로고침해도 이어 들을지 (탭을 닫으면 비워집니다)
 const RADIO_HLS_JS = 'https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js';
 const RADIO_FAIL_MSG = '지금은 방송 연결이 고르지 않습니다. 잠시 뒤 다시 눌러 주세요';
 const radioAudio = $('#radioAudio');
@@ -3345,10 +3588,28 @@ function radioLoadHls(){
   radioHlsLoad.catch(() => { radioHlsLoad = null; });   // 실패하면 다음에 다시 시도할 수 있게
   return radioHlsLoad;
 }
+/* 이어 듣기 표시 : 새로고침으로 페이지를 다시 열었을 때만 이어 듭니다.
+   탭·브라우저를 닫으면 sessionStorage 가 비워지므로 다음에 열면 조용히 정지 상태입니다. */
+function radioMarkPlaying(on){
+  try {
+    if (on) sessionStorage.setItem(RADIO_SESSION, '1');
+    else sessionStorage.removeItem(RADIO_SESSION);
+  } catch(e){}
+}
+function radioWasPlaying(){
+  try { return sessionStorage.getItem(RADIO_SESSION) === '1'; } catch(e){ return false; }
+}
+function radioIsReload(){
+  try {
+    const nav = performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
+    return !!nav && nav.type === 'reload';
+  } catch(e){ return false; }
+}
 function radioStop(){
   radioSeq++;                       // 진행 중이던 연결은 결과를 버리게 합니다
   clearTimeout(radioWatch);
   radioCur = null;
+  radioMarkPlaying(false);
   radioState('idle', null);
   try { radioAudio.pause(); } catch(e){}
   if (radioHls){ try { radioHls.destroy(); } catch(e){} radioHls = null; }
@@ -3358,7 +3619,10 @@ function radioFail(){
   toast(RADIO_FAIL_MSG);
   radioStop();
 }
-async function radioStart(ch){
+/* opts.silentAuto : 새로고침 뒤 이어 듣기 시도.
+   브라우저가 자동재생을 막으면(NotAllowedError) 안내 없이 조용히 꺼진 상태로 둡니다. */
+async function radioStart(ch, opts){
+  const silent = !!(opts && opts.silentAuto);
   const my = ++radioSeq;
   radioCur = ch;
   radioState('loading', ch);
@@ -3366,7 +3630,8 @@ async function radioStart(ch){
   // 방송이 응답하지 않은 채로 계속 '연결 중'에 머무르지 않게 : 15초까지 소리가 나지 않으면 안내하고 되돌립니다
   clearTimeout(radioWatch);
   radioWatch = setTimeout(() => {
-    if (my === radioSeq && radioPlayBtn.dataset.state === 'loading') radioFail();
+    if (my !== radioSeq || radioPlayBtn.dataset.state !== 'loading') return;
+    if (silent) radioStop(); else radioFail();
   }, 15000);
   const nativeHls = !!radioAudio.canPlayType('application/vnd.apple.mpegurl');
   try {
@@ -3394,11 +3659,12 @@ async function radioStart(ch){
     }
     await radioAudio.play();
     if (my !== radioSeq) return;
+    radioMarkPlaying(true);
     radioState('playing', ch);
   } catch(e){
     if (my !== radioSeq) return;
     console.warn('[쉼터 라디오] 연결 실패 ·', ch.name, e);
-    radioFail();
+    if (silent) radioStop(); else radioFail();
   }
 }
 function radioToggle(ch){
@@ -3423,14 +3689,26 @@ function radioBuild(){
   radioPaintLast();
   radioState('idle', null);
 }
+/* 새로고침으로 이 페이지를 다시 열었고, 닫기 전에 듣고 있었다면 마지막 채널로 조용히 이어 듭니다.
+   (탭·브라우저를 닫았다 열면 표시가 비어 있어 정지 상태로 시작합니다) */
+function radioResumeOnReload(){
+  if (!radioWasPlaying() || !radioIsReload()) return;
+  const last = RADIO_CHANNELS.find(c => c.name === radioLast()) || RADIO_CHANNELS[0];
+  radioStart(last, { silentAuto: true });
+}
 radioAudio.addEventListener('error', () => { if (radioCur && radioPlayBtn.dataset.state !== 'idle') radioFail(); });
-radioAudio.addEventListener('playing', () => { if (radioCur) radioState('playing', radioCur); });
+radioAudio.addEventListener('playing', () => {
+  if (!radioCur) return;
+  radioMarkPlaying(true);
+  radioState('playing', radioCur);
+});
 if (radioPlayBtn) radioPlayBtn.addEventListener('click', () => {
   if (radioCur){ radioStop(); return; }                       // 켜져 있으면 끄기
   const last = RADIO_CHANNELS.find(c => c.name === radioLast());  // 기억해 둔 채널(없으면 첫 채널)
   radioStart(last || RADIO_CHANNELS[0]);
 });
 radioBuild();
+radioResumeOnReload();
 
 /* ============================================================
    boot
@@ -3454,6 +3732,8 @@ async function loadPosts(){
 (async function boot(){
   // 열쇠(uid)는 글 목록을 불러오는 동안 미리 받아 둡니다 (다 받은 뒤 목록을 다시 그립니다)
   refreshSharedWhenSignedIn();
+  // 열쇠를 받은 뒤 비공개 답장함도 한 번 확인합니다 (자리를 비운 사이 온 답장이 있으면 앉힙니다)
+  ensureUidOrInit().then(uid => { if (uid) syncDharmaReplies(); }).catch(()=>{});
   loadNickname(); syncNickRow();
   renderPills(); renderBreathStats(); renderReadState();
   await loadPosts();

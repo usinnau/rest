@@ -6,6 +6,7 @@
 //
 // 잠금 방식 : 로그인 화면 없이 방문자 브라우저마다 익명 열쇠(uid)를 자동으로 받아
 // 도반방 글에 함께 저장하고, 서버는 그 열쇠가 같은 사람에게만 고치기·내리기를 허용합니다.
+// 부처님법 답변 신청(dharma_requests)도 같은 열쇠로 잠가, 글쓴이 본인만 읽고 쓸 수 있습니다.
 
 rules_version = '2';
 service cloud.firestore {
@@ -62,6 +63,48 @@ service cloud.firestore {
       // 내리기 : 그 글을 쓴 익명 열쇠로만
       allow delete: if request.auth != null
         && resource.data.get('uid', '') == request.auth.uid;
+    }
+
+    // 부처님법 답변 신청 — 비공개 답장함
+    // ‘나만의 글’이어도 답장을 받으려면 그 날의 글만 여기로 올라갑니다.
+    // 문서 ID 는 {uid}_{YYYY-MM-DD} 로 정해 두고, 작성자 본인만 읽고 쓸 수 있습니다.
+    // 도반(운영자)은 Firebase 콘솔/Admin 으로 전체를 보고 reply·source·repliedAt 을 채웁니다.
+    match /dharma_requests/{req} {
+      // 읽기 : 작성자 본인만 (다른 사람은 그 신청이 있는지조차 알 수 없습니다)
+      allow read: if request.auth != null
+        && resource.data.uid == request.auth.uid;
+
+      // 새 신청 : 자기 열쇠로, 답장·출처가 비어 있는 채로만
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['uid','date','text','tone','reply','source','createdAt','repliedAt'])
+        && request.resource.data.uid is string
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.date is string
+        && request.resource.data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 1000
+        && request.resource.data.tone in ['buddha','polite']
+        && request.resource.data.reply is string
+        && request.resource.data.reply == ''
+        && (!request.resource.data.keys().hasAny(['source']) || (request.resource.data.source is string && request.resource.data.source.size() <= 160))
+        && (!request.resource.data.keys().hasAny(['repliedAt']) || request.resource.data.repliedAt == '')
+        && req == request.auth.uid + '_' + request.resource.data.date;
+
+      // 고치기 : 답장이 아직 오지 않은 신청만, 본문과 결(tone)만
+      // 답장이 도착한 뒤에는 서버가 고치기를 받지 않아 글과 답장이 어긋나지 않습니다.
+      allow update: if request.auth != null
+        && resource.data.uid == request.auth.uid
+        && resource.data.reply == ''
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text','tone'])
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 1000
+        && request.resource.data.tone in ['buddha','polite'];
+
+      // 지우기 : 작성자 본인만 (답장 전이면 신청 취소, 답장 뒤에는 글과 답장을 함께 거둠)
+      allow delete: if request.auth != null
+        && resource.data.uid == request.auth.uid;
     }
 
     match /{document=**} {
