@@ -495,10 +495,16 @@
   .tl-today{flex:0 0 auto;font-size:10.5px;line-height:1.6;letter-spacing:.06em;color:var(--sage);background:var(--sage-soft);border:1px solid rgba(76,107,83,.26);border-radius:999px;padding:0 7px}
   .tl-sum{flex:1 1 auto;min-width:0;font-size:13px;line-height:1.7;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .tl-sum.quiet{color:var(--ink-faint)}
-  .tl-icons{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;font-size:12.5px;line-height:1}
-  .tl-icons i{font-style:normal;opacity:.2;filter:grayscale(1)}
-  .tl-icons i.on{opacity:1;filter:none}
-  .tl-chev{flex:0 0 auto;font-size:9px;line-height:1;color:var(--ink-faint);transition:transform .18s ease}
+  .tl-icons{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px}
+  .tl-icons .ti{display:inline-flex;align-items:center;justify-content:center;opacity:.32;transition:opacity .18s ease}
+  .tl-icons .ti.on{opacity:1}
+  .tl-icons svg{width:15px;height:15px;flex:0 0 auto;overflow:visible}
+  .tl-icons .ln{fill:none;stroke:var(--ink-soft);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:stroke .18s ease}
+  .tl-icons .fc{fill:transparent;transition:fill .18s ease}
+  .tl-icons .ti.on .ln{stroke:var(--sage)}
+  .tl-icons .ti.on .fc{fill:var(--sage-soft)}
+  .tl-item.is-today .tl-icons{margin-left:auto}
+  .tl-chev{flex:0 0 auto;font-size:10px;line-height:1;color:var(--ink-faint);transition:transform .18s ease}
   .tl-item.open .tl-chev{transform:rotate(180deg)}
   .tl-body{margin:9px 0 0;font-family:var(--serif);font-size:14.5px;line-height:1.9;white-space:pre-line;color:var(--ink-soft);word-break:break-word}
   .tl-more[hidden]{display:none}
@@ -1711,23 +1717,28 @@ function animatePane(el){
 }
 
 /* 상단 : 그달에 기록한 날들 (달력 대신 리스트로 볼 때) — 하루에 둥근 카드 하나 */
+const TL_ICON_SVG = {
+  '쉬는 글': '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="ln fc" d="M12 6.6c-1.9-1.4-4.2-2-7-1.8v11.6c2.8-.2 5.1.4 7 1.8 1.9-1.4 4.2-2 7-1.8V4.8c-2.8-.2-5.1.4-7 1.8z"/><path class="ln" d="M12 6.6v11.6"/></svg>',
+  '호흡': '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="ln" d="M3.4 8.9h8.9a3 3 0 1 0-3-3"/><path class="ln" d="M3.4 15.5h5.3a3 3 0 1 1-3 3"/></svg>',
+  '마음': '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="ln fc" d="M20.6 5.1a5.3 5.3 0 0 0-7.5 0l-1.1 1.1-1.1-1.1a5.3 5.3 0 0 0-7.5 7.5l1.1 1.1L12 21l7.5-7.3 1.1-1.1a5.3 5.3 0 0 0 0-7.5z"/></svg>'
+};
 function tlIcons(rec){
   const b = rec.breath || 0;
   const wrap = document.createElement('span');
   wrap.className = 'tl-icons';
-  [['📖', !!rec.read, '쉬는 글'], ['🌬️', b > 0, '호흡'], ['❤️', !!rec.thought, '마음']].forEach(([emoji, on, label])=>{
-    const i = document.createElement('i');
-    i.textContent = emoji;
-    if (on) i.className = 'on';
-    i.title = label + (on ? ' · 했어요' : ' · 아직');
-    wrap.appendChild(i);
+  [['쉬는 글', !!rec.read], ['호흡', b > 0], ['마음', !!rec.thought]].forEach(([label, on])=>{
+    const t = document.createElement('span');
+    t.className = 'ti' + (on ? ' on' : '');
+    t.innerHTML = TL_ICON_SVG[label];
+    t.title = label + (on ? ' · 했어요' : ' · 아직');
+    wrap.appendChild(t);
   });
   const marks = [];
   if (rec.read) marks.push('쉬는 글');
   if (b > 0) marks.push(`호흡 ${b}회`);
   if (rec.thought) marks.push('마음');
   wrap.setAttribute('role','img');
-  wrap.setAttribute('aria-label', marks.length ? `한 수행: ${marks.join(', ')}` : '기록한 수행 없음');
+  wrap.setAttribute('aria-label', marks.length ? `오늘의 수행: ${marks.join(', ')}` : '기록한 수행 없음');
   return wrap;
 }
 function tlSummary(rec){
@@ -1753,8 +1764,7 @@ function renderTimeline(){
     const isToday = k === TODAY;
     const note = (rec.note || '').trim();
     const item = document.createElement('div');
-    item.className = 'tl-item' + (isToday ? ' is-today' : ' past') + (cnt === 3 ? ' done3' : '');
-    if (cnt === 3) item.dataset.all = '세 가지를 모두 채운 날';
+    item.className = 'tl-item' + (isToday ? ' is-today' : (note ? ' past' : '')) + (cnt === 3 ? ' done3' : '');
 
     /* 첫 줄 : [날짜 · 오늘] [글 한 줄 …] [수행 아이콘] */
     const row = document.createElement('div'); row.className = 'tl-row';
