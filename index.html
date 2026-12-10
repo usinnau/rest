@@ -719,7 +719,7 @@
         <div id="ddNoteView" hidden>
           <p class="dd-note-text" id="ddNoteText"></p>
           <div class="note-foot">
-            <div class="right"><button class="btn ghost" type="button" id="ddDelete">이 날의 마음 지우기</button></div>
+            <div class="right"><button class="btn ghost" type="button" id="ddGoEdit" hidden>고쳐 쓰기</button><button class="btn ghost" type="button" id="ddDelete">이 날의 마음 지우기</button></div>
           </div>
         </div>
         <div id="ddEdit" hidden>
@@ -1646,14 +1646,17 @@ function renderDayDetail(k){
   mk(rec.thought ? '마음 ✓' : '마음 ·', !!rec.thought);
   const isToday = k === TODAY;
   const hasNote = !!((rec.note||'').trim());
-  // 오늘만 쓰고 고칠 수 있습니다. 지난날은 남긴 글을 보고 지울 수만 있어요.
+  // 오늘 글을 아직 안 적었을 때만 ‘마음 남기러 가기’ 안내를 보여 줍니다.
+  // 글이 있으면 오늘이든 지난날이든 그 글을 그대로 보여 주고, 오늘 글만 고쳐 쓸 수 있습니다.
   $('#ddEdit').hidden = true;
-  $('#ddToday').hidden = !isToday;
-  $('#ddNoteView').hidden = isToday || !hasNote;
+  $('#ddToday').hidden = !(isToday && !hasNote);
+  $('#ddNoteView').hidden = !hasNote;
   $('#ddNoteText').textContent = hasNote ? rec.note : '';
+  $('#ddGoEdit').hidden = !(isToday && hasNote);
   $('#ddDelete').hidden = !hasNote;
   paintShareTag($('#ddShareTag'), hasNote, sharedState(rec));
 }
+$('#ddGoEdit').addEventListener('click', ()=> startEdit(TODAY));
 $('#ddDelete').addEventListener('click', ()=>{ if (selDay) deleteNote(selDay); });
 $('#ddSave').addEventListener('click', ()=>{
   const k = selDay; if (!k || k !== TODAY) return;
