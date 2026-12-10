@@ -484,14 +484,14 @@
     background:var(--card);border:1px solid var(--line-soft);box-shadow:var(--shadow);
     transition:border-color .18s ease, background .18s ease
   }
-  .tl-item.today{border-color:rgba(76,107,83,.32);background:linear-gradient(180deg,var(--card),var(--card-2))}
+  .tl-item.is-today{border-color:rgba(76,107,83,.32);background:linear-gradient(180deg,var(--card),var(--card-2))}
   .tl-item.done3{border-color:rgba(200,155,75,.42)}
   .tl-item.past{cursor:pointer}
   .tl-item.past:hover{border-color:rgba(76,107,83,.28);background:var(--card-2)}
   .tl-item:focus-visible{outline:2px solid var(--sage);outline-offset:3px}
   .tl-row{display:flex;align-items:center;gap:9px;min-width:0}
   .tl-date{flex:0 0 auto;font-family:var(--serif);font-size:13.8px;font-weight:600;color:var(--ink);letter-spacing:.01em;white-space:nowrap}
-  .tl-item.today .tl-date{font-size:15px}
+  .tl-item.is-today .tl-date{font-size:15px}
   .tl-today{flex:0 0 auto;font-size:10.5px;line-height:1.6;letter-spacing:.06em;color:var(--sage);background:var(--sage-soft);border:1px solid rgba(76,107,83,.26);border-radius:999px;padding:0 7px}
   .tl-sum{flex:1 1 auto;min-width:0;font-size:13px;line-height:1.7;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .tl-sum.quiet{color:var(--ink-faint)}
@@ -1753,7 +1753,7 @@ function renderTimeline(){
     const isToday = k === TODAY;
     const note = (rec.note || '').trim();
     const item = document.createElement('div');
-    item.className = 'tl-item' + (isToday ? ' today' : ' past') + (cnt === 3 ? ' done3' : '');
+    item.className = 'tl-item' + (isToday ? ' is-today' : ' past') + (cnt === 3 ? ' done3' : '');
     if (cnt === 3) item.dataset.all = '세 가지를 모두 채운 날';
 
     /* 첫 줄 : [날짜 · 오늘] [글 한 줄 …] [수행 아이콘] */
