@@ -1225,6 +1225,8 @@ noteText.addEventListener('input', ()=> {
 
 /* 입력칸은 3줄에서 시작해 글이 길어지면 내부 스크롤 없이 함께 늘이고, 줄면 다시 줄입니다 */
 function sizeTextarea(){
+  // 숨은 동안에는 높이를 재지 않습니다 (풍선을 열 때 다시 맞춥니다)
+  if (notePop.hidden || popCompose.hidden || !noteText.offsetParent) return;
   noteText.style.height = 'auto';
   noteText.style.height = noteText.scrollHeight + 'px';
 }
@@ -1392,8 +1394,19 @@ function openPop(key, mode, anchor, anchorSel){
   notePop.classList.remove('in');
   notePopTip.hidden = true;
   notePopIn.scrollTop = 0;
+  sizeTextarea();
   placePop();
-  requestAnimationFrame(()=>{ if (!notePop.hidden) notePop.classList.add('in'); });
+  requestAnimationFrame(()=>{
+    if (notePop.hidden) return;
+    // 글꼴·레이아웃이 앉은 뒤 한 번 더 맞춥니다
+    sizeTextarea();
+    placePop();
+    notePop.classList.add('in');
+  });
+  // 웹 글꼴이 늦게 앉으면 줄 높이가 달라지므로 한 번 더 맞춥니다
+  if (document.fonts && document.fonts.ready){
+    document.fonts.ready.then(()=>{ if (!notePop.hidden){ sizeTextarea(); placePop(); } });
+  }
 }
 
 /* ---------- 풍선 안의 모습 ---------- */
