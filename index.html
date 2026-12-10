@@ -1851,43 +1851,36 @@ function paintYmPicker(){
   }
 }
 
-/* 연도 고르개 : 지금 보는 해를 가운데 두고 앞뒤 10해씩, 옆으로 넘겨 고릅니다 */
-const YP_SPAN = 10;
-function buildYearStrip(center){
+/* 연도 고르개 : 1~2년 전 달도 몇 번 넘겨 바로 닿도록, 해를 좌우로 넘겨 고릅니다 */
+const YEAR_MIN = 1990, YEAR_MAX = 2060;
+function buildYearStrip(){
   const strip = $('#ypYearStrip'); strip.textContent = '';
-  strip.dataset.min = center - YP_SPAN; strip.dataset.max = center + YP_SPAN;
-  for (let y = center - YP_SPAN; y <= center + YP_SPAN; y++){
+  for (let y = YEAR_MIN; y <= YEAR_MAX; y++){
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'yp-y'; b.dataset.y = y;
     b.textContent = `${y}년`;
-    if (y === ypYear) b.classList.add('sel');
-    b.setAttribute('aria-current', y === ypYear ? 'true' : 'false');
+    if (y === ypYear){ b.classList.add('sel'); b.setAttribute('aria-current','true'); }
     b.addEventListener('click', ()=> selectYear(y));
     strip.appendChild(b);
   }
 }
-function selectYear(y, opts={}){
-  const strip = $('#ypYearStrip');
-  const min = Number(strip.dataset.min), max = Number(strip.dataset.max);
+/* 해를 골라도 띠는 다시 깔지 않고 표시만 옮깁니다 (누른 버튼이 사라지지 않도록) */
+function selectYear(y){
+  if (y < YEAR_MIN || y > YEAR_MAX) return;
   ypYear = y;
-  // 띠 끝에 닿으면 그 해를 가운데 두고 새로 깔아, 몇 년이고 이어서 넘겨 볼 수 있게 합니다.
-  if (y <= min + 1 || y >= max - 1){
-    buildYearStrip(y);
-  } else {
-    $$('#ypYearStrip .yp-y').forEach(el=>{
-      const on = Number(el.dataset.y) === y;
-      el.classList.toggle('sel', on);
-      el.setAttribute('aria-current', on ? 'true' : 'false');
-    });
-  }
+  $$('#ypYearStrip .yp-y').forEach(el=>{
+    const on = Number(el.dataset.y) === y;
+    el.classList.toggle('sel', on);
+    if (on) el.setAttribute('aria-current','true'); else el.removeAttribute('aria-current');
+  });
   paintYmPicker();
   const btn = $('#ypYearStrip .yp-y.sel');
-  if (btn && btn.scrollIntoView) btn.scrollIntoView({ inline:'center', block:'nearest', behavior: opts.instant ? 'auto' : 'smooth' });
+  if (btn && btn.scrollIntoView) btn.scrollIntoView({ inline:'center', block:'nearest', behavior:'smooth' });
 }
 
 function openYmPicker(){
   ypYear = Number(state.month.slice(0,4));
-  buildYearStrip(ypYear);
+  buildYearStrip();
   paintYmPicker();
   ymPicker.hidden = false;
   $('#ymBox').setAttribute('aria-expanded','true');
@@ -1913,6 +1906,9 @@ function pickMonth(y, m){
   renderCalendar();
   if (state.view === 'list') renderTimeline();
 }
+
+/* 고르개 안쪽을 누른 것은 바깥 누름으로 세지 않습니다 (해를 골라도 닫히지 않게) */
+ymPicker.addEventListener('click', e=>{ e.stopPropagation(); });
 
 $('#ymBox').addEventListener('click', toggleYmPicker);
 $('#ymBox').addEventListener('keydown', e=>{
