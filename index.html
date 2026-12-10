@@ -469,16 +469,17 @@
   html[data-theme="dark"] .pop{box-shadow:0 2px 6px rgba(0,0,0,.35), 0 26px 52px -22px rgba(0,0,0,.9)}
   .pop[hidden]{display:none}
   .pop.in{opacity:1;transform:none}
+  /* 꼬리 : 만화 말풍선처럼 본체 배경과 테두리 선이 꼬리 끝까지 그대로 이어집니다 (인라인 SVG) */
   .pop-tip{
-    position:absolute;top:-7px;left:50%;width:12px;height:12px;margin-left:-6px;
-    background:var(--card);border-left:1px solid var(--line);border-top:1px solid var(--line);
-    transform:rotate(45deg);border-top-left-radius:3px
+    position:absolute;top:-10px;left:50%;width:26px;height:12px;margin-left:-13px;
+    line-height:0;pointer-events:none
   }
+  .pop-tip svg{display:block;width:26px;height:12px;overflow:visible}
+  .pop-tip .tip-fill{fill:var(--card);stroke:none}
+  .pop-tip .tip-line{fill:none;stroke:var(--line);stroke-width:1;stroke-linejoin:round;stroke-linecap:round}
   .pop-tip[hidden]{display:none}
-  .pop.up .pop-tip{
-    top:auto;bottom:-7px;border-left:0;border-top:0;
-    border-right:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0 0 3px 0
-  }
+  .pop.up .pop-tip{top:auto;bottom:-10px}
+  .pop.up .pop-tip svg{transform:rotate(180deg)}
   .pop-x{
     position:absolute;top:5px;right:5px;z-index:2;width:28px;height:28px;border-radius:50%;
     display:grid;place-items:center;color:var(--ink-faint);font-size:12.5px;line-height:1;transition:.18s ease
@@ -803,7 +804,7 @@
 
 <!-- 풍선 팝업 : 누른 달력 칸·단추 자리에 꼬리를 두고 뜨는 마음 풍선 -->
 <div class="pop" id="notePop" role="dialog" aria-label="마음 풍선" tabindex="-1" hidden>
-  <i class="pop-tip" id="notePopTip" aria-hidden="true"></i>
+  <i class="pop-tip" id="notePopTip" aria-hidden="true"><svg viewBox="0 0 26 12" width="26" height="12" focusable="false" aria-hidden="true"><path class="tip-fill" d="M0 12 L12.3 1.5 Q13 .8 13.7 1.5 L26 12 Z"/><path class="tip-line" d="M0 12 L12.3 1.5 Q13 .8 13.7 1.5 L26 12"/></svg></i>
   <button class="pop-x" id="notePopClose" type="button" aria-label="닫기" title="닫기">✕</button>
   <div class="pop-in" id="notePopIn">
     <div id="popCompose">
@@ -1318,7 +1319,10 @@ function popAnchorEl(){
   return null;
 }
 
-/* 누른 자리 위(자리가 모자라면 아래)에, 화면 밖으로 잘리지 않게 붙입니다 */
+/* 누른 자리 위(자리가 모자라면 아래)에, 화면 밖으로 잘리지 않게 붙입니다.
+   글이 길어 한쪽 자리에 다 들어가지 않을 때는 자리에 욱여넣어 줄이지 않고,
+   풍선을 화면 안쪽으로 옮겨 위·아래 여백 16px만 남기고 화면 높이까지 넉넉히 폅니다.
+   그렇게 옮겨 누른 자리를 풍선이 덮게 되면 꼬리만 감춥니다. */
 function placePop(){
   const anchor = popAnchorEl();
   if (!anchor){ placePopCenter(); return; }
@@ -1331,29 +1335,45 @@ function placePop(){
   // 누른 칸이 화면 밖으로 밀려나면 풍선도 닫습니다 (글을 쓰는 중에는 닫지 않음)
   if (!held && (r.bottom < vTop + 1 || r.top > vTop + vh - 1)){ closePop(); return; }
 
-  const M = 10, GAP = 12;
+  const M = 10, GAP = 12, EDGE = 16;
   const w = notePop.offsetWidth;
   notePopIn.style.maxHeight = 'none';
   const natural = notePop.offsetHeight;
   const chrome = Math.max(0, notePop.offsetHeight - notePopIn.offsetHeight);
   const spaceBelow = vTop + vh - (r.bottom + GAP) - M;
   const spaceAbove = (r.top - GAP) - vTop - M;
-  let below = spaceBelow >= Math.min(natural, 320) || spaceBelow >= spaceAbove;
+  const below = spaceBelow >= spaceAbove;
   const space = Math.max(120, below ? spaceBelow : spaceAbove);
-  notePopIn.style.maxHeight = Math.max(96, Math.round(space - chrome)) + 'px';
+  const roomy = Math.max(220, vTop + vh - 2 * EDGE);   // 화면 안에서 쓸 수 있는 가장 큰 높이
+
+  // 긴 글 : 한쪽 자리에 들지 않으면 화면 높이(위·아래 16px 뺀 만큼)까지 넉넉히
+  const tall = natural > space;
+  const fit = tall ? Math.min(natural, roomy) : natural;
+  notePopIn.style.maxHeight = Math.max(96, Math.round(fit - chrome)) + 'px';
   const h = notePop.offsetHeight;
 
   let top = below ? (r.bottom + GAP) : (r.top - GAP - h);
-  top = Math.max(vTop + M, Math.min(top, vTop + vh - M - h));
+  if (tall){
+    // 누른 자리 쪽에 붙이되 화면 위·아래 16px 안으로 옮겨 세웁니다
+    top = Math.max(vTop + EDGE, Math.min(top, vTop + vh - EDGE - h));
+  } else {
+    top = Math.max(vTop + M, Math.min(top, vTop + vh - M - h));
+  }
   let left = r.left + r.width / 2 - w / 2;
   left = Math.max(M, Math.min(left, vw - w - M));
   notePop.style.left = Math.round(left) + 'px';
   notePop.style.top = Math.round(top) + 'px';
   notePop.classList.toggle('up', !below);
   // 꼬리는 누른 칸의 한가운데를 가리키되 풍선 밖으로 나가지 않게
-  const tipX = Math.max(18, Math.min(w - 18, r.left + r.width / 2 - left));
-  notePopTip.style.left = Math.round(tipX) + 'px';
-  notePopTip.hidden = false;
+  // (긴 글이라 풍선이 누른 자리를 덮은 경우에는 꼬리 없이 띄웁니다)
+  const tipFits = below ? (top + 1 >= r.bottom) : (top + h - 1 <= r.top);
+  if (tipFits){
+    const tipX = Math.max(18, Math.min(w - 18, r.left + r.width / 2 - left));
+    notePopTip.style.left = Math.round(tipX) + 'px';
+    notePopTip.hidden = false;
+  } else {
+    notePopTip.hidden = true;
+  }
 }
 
 /* 가리킬 칸을 찾지 못했을 때 (도반방 목록 등) : 화면 한가운데에 꼬리 없이 띄웁니다 */

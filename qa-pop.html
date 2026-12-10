@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QA · 말풍선 꼬리와 긴 글 (임시)</title>
+<style>
+  html,body{margin:0;padding:0;background:#e9e6df;font:12px/1.4 -apple-system,system-ui,sans-serif}
+  body{display:flex;gap:10px;align-items:flex-start}
+  #fr{display:block;border:0;width:390px;height:844px;background:#fff}
+  #log{margin:0;padding:6px 8px;max-width:560px;white-space:pre-wrap;font:11px/1.35 ui-monospace,monospace;color:#1b1b1b}
+</style>
+</head>
+<body>
+<div id="host"></div>
+<pre id="log">…</pre>
+<script>
+  /* 검증용 임시 페이지 : 이 브라우저(localhost 아님, 이 사이트 출처)에만 시험 기록을 심고 390px 화면으로 띄웁니다 */
+  const KEY = 'shimteo.v1';
+  const LONG = [
+    '오늘 아침에는 일찍 눈이 떠서 창밖을 오래 바라보았다.',
+    '어제는 마음이 자꾸 서둘러서 지나가는 말을 놓쳤다.',
+    '숨을 한 번 깊게 들이쉬고 나니 방 안의 공기가 달라 보였다.',
+    '누군가에게 잘 보이려는 마음이 올라오는 것을 알아차렸다.',
+    '알아차렸다는 것만으로도 잠깐은 가벼워진다.',
+    '서둘러 결론을 내리지 않아도 되는 하루였으면 좋겠다.',
+    '밥을 먹을 때는 밥만 먹어 보려고 한다. 쉽지 않지만.',
+    '걷는 동안 발바닥이 땅에 닿는 느낌에 잠깐 머물렀다.',
+    '지난 일을 다시 생각하는 마음이 오면 그저 보고 있으려 한다.',
+    '보고 있다는 것을 잊으면 다시 그 안으로 들어간다.',
+    '오늘은 한 번만 잊지 않아도 충분하다고 생각한다.',
+    '저녁에는 따뜻한 물을 천천히 마셔 보려고 한다.',
+    '남은 하루도 이렇게 가만히 지나가기를 바란다.',
+    '긴 글 높이를 확인하려고 열네 줄을 적어 둔다.'
+  ].join('\n');
+  const q = new URLSearchParams(location.search);
+  try {
+    const prev = JSON.parse(localStorage.getItem(KEY) || '{}') || {};
+    const st = (q.get('reset') ? {} : prev) || {};
+    st.days = st.days || {};
+    if (q.get('clear')){
+      delete st.days['2026-12-11'];
+      delete st.days['2026-12-01'];
+    } else {
+      st.days['2026-12-11'] = { note: LONG, noteAt: '2026-12-11T00:10:00.000Z' };
+      st.days['2026-12-01'] = { note: '짧은 마음 한 줄입니다.', noteAt: '2026-12-01T10:00:00.000Z', read: true };
+    }
+    st.month = '2026-12'; st.tab = 'cal'; st.view = 'calendar'; st.seenShared = 0;
+    localStorage.setItem(KEY, JSON.stringify(st));
+  } catch(e){ /* 무시 */ }
+
+  const logEl = document.getElementById('log');
+  const lines = [];
+  window.__log = lines;
+  function log(...a){ lines.push(a.map(String).join(' ')); logEl.textContent = lines.join('\n'); }
+
+  const fr = document.createElement('iframe');
+  fr.id = 'fr';
+  fr.width = 390; fr.height = 844;
+  fr.addEventListener('load', () => {
+    const w = fr.contentWindow;
+    try {
+      w.addEventListener('error', e => log('window.error', e.message));
+      w.addEventListener('unhandledrejection', e => log('rejection', (e.reason && e.reason.message) || e.reason));
+      const oe = w.console.error, ow = w.console.warn;
+      w.console.error = (...a) => { log('console.error', a.map(x => (x && x.message) || String(x)).join(' ')); oe.apply(w.console, a); };
+      w.console.warn = (...a) => { log('console.warn', a.map(x => (x && x.message) || String(x)).join(' ')); ow.apply(w.console, a); };
+      log('loaded cells=' + w.document.querySelectorAll('#calGrid .cell[data-k]').length +
+          ' pop=' + !!w.document.querySelector('#notePop'));
+    } catch(e){ log('hook failed', e.message); }
+  });
+  fr.src = 'index.html?v=' + Date.now();
+  document.getElementById('host').appendChild(fr);
+  window.__fr = fr;
+</script>
+</body>
+</html>
