@@ -432,12 +432,12 @@
   .swipe-hint{margin:10px 0 0;text-align:center;font-size:11.5px;color:var(--ink-faint);letter-spacing:.02em}
   .swipe-hint span{opacity:.72}
   .swipe-hint .dot{opacity:.4;margin:0 2px}
-  .dow{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:6px}
+  .dow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-bottom:6px}
   .dow span{text-align:center;font-size:11.5px;color:var(--ink-faint);letter-spacing:.06em;padding:4px 0}
   .dow span:first-child{color:var(--coral)}
-  .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+  .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
   .cell{
-    position:relative;aspect-ratio:1/1.06;border-radius:12px;border:1px solid transparent;background:transparent;
+    position:relative;min-width:0;aspect-ratio:1/1.06;border-radius:12px;border:1px solid transparent;background:transparent;
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px 2px;
     color:var(--ink-soft);transition:.18s ease
   }
