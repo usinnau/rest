@@ -1,0 +1,75 @@
+// 마음 쉼터 — Cloud Firestore 보안 규칙 (프로젝트 shimteo-mind)
+//
+// 이 파일은 저장해 두는 사본입니다. 실제로 적용되는 규칙은 Firebase 콘솔
+// (Firestore → 규칙)에 게시된 것이고, 내용은 아래와 같습니다.
+// 바꿀 일이 있으면 이 파일을 고친 뒤 콘솔 규칙에 반영하고 게시해 주세요.
+//
+// 잠금 방식 : 로그인 화면 없이 방문자 브라우저마다 익명 열쇠(uid)를 자동으로 받아
+// 도반방 글에 함께 저장하고, 서버는 그 열쇠가 같은 사람에게만 고치기·내리기를 허용합니다.
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 오늘의 공용 카운터 : 누구나 읽고, 세 가지 숫자만 올릴 수 있습니다
+    function onlyCounts() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['readCount','breathCount','thoughtCount'])
+        && (!d.keys().hasAny(['readCount']) || (d.readCount is int && d.readCount >= 0 && d.readCount <= 1000000))
+        && (!d.keys().hasAny(['breathCount']) || (d.breathCount is int && d.breathCount >= 0 && d.breathCount <= 1000000))
+        && (!d.keys().hasAny(['thoughtCount']) || (d.thoughtCount is int && d.thoughtCount >= 0 && d.thoughtCount <= 1000000));
+    }
+    match /daily_stats/{day} {
+      allow read: if true;
+      allow create, update: if onlyCounts();
+      allow delete: if false;
+    }
+
+    // 도반방 글
+    match /shared_notes/{note} {
+      allow read: if true;
+
+      // 새 글 : 이 브라우저의 익명 열쇠(uid)를 함께 적어야 하고, 그 열쇠는 자기 것이어야 합니다
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['date','text','createdAt','likes','author','uid'])
+        && request.resource.data.uid is string
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 1000
+        && request.resource.data.date is string
+        && request.resource.data.date.size() <= 32
+        && (!request.resource.data.keys().hasAny(['likes']) || request.resource.data.likes == 0)
+        && (!request.resource.data.keys().hasAny(['author']) || (request.resource.data.author is string && request.resource.data.author.size() >= 1 && request.resource.data.author.size() <= 24));
+
+      // 공감 : 로그인한(익명 열쇠를 받은) 방문자라면 누구나, 좋아요만 1씩 오르내리게
+      allow update: if request.auth != null
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes'])
+        && request.resource.data.likes is int
+        && (request.resource.data.likes == resource.data.get('likes', 0) + 1
+        || (resource.data.get('likes', 0) > 0 && request.resource.data.likes == resource.data.get('likes', 0) - 1));
+
+      // 본문·별명 고치기 : 그 글을 쓴 익명 열쇠와 같은 열쇠로만 (uid 는 바꿀 수 없습니다)
+      allow update: if request.auth != null
+        && resource.data.get('uid', '') == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text','author'])
+        && request.resource.data.text is string
+        && request.resource.data.text.size() >= 1
+        && request.resource.data.text.size() <= 1000
+        && request.resource.data.author is string
+        && request.resource.data.author.size() >= 1
+        && request.resource.data.author.size() <= 24;
+
+      // 내리기 : 그 글을 쓴 익명 열쇠로만
+      allow delete: if request.auth != null
+        && resource.data.get('uid', '') == request.auth.uid;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+
+// ※ 잠금 전(2026-12-11 이전)에 올라온 옛 글 3편은 uid 가 없어 읽기만 됩니다.
+//    앱에서는 ‘잠금 전 글’로 표시되고, 고치기·내리기는 되지 않습니다.
+//    지우려면 Firebase 콘솔에서 지웁니다.

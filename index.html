@@ -1031,20 +1031,27 @@ applyTheme();
 
 /* ============================================================
    Firebase (lazy, non-blocking)
+   익명 열쇠 : 로그인 화면 없이 이 브라우저에만 조용히 고유 uid 를 받아,
+   도반방에 올린 글을 서버(보안 규칙)가 글쓴이에게만 잠가 둡니다.
    ============================================================ */
-let fb = null;                 // {db, doc, setDoc, increment, onSnapshot, addDoc, getDocs, query, orderBy, limit, serverTimestamp, collection}
+let fb = null;                 // {db, auth, authMod, doc, setDoc, increment, onSnapshot, addDoc, getDocs, ...}
 let fbReady = null;
+let myUid = '';                // 이 브라우저의 익명 열쇠 (아직 받기 전이면 빈 값)
+let uidReady = null;
 function initFirebase(){
   if (fbReady) return fbReady;
   fbReady = (async ()=>{
     try {
-      const [appMod, fsMod] = await Promise.all([
+      const [appMod, fsMod, authMod] = await Promise.all([
         import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
-        import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
+        import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js'),
+        import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js')
       ]);
       const app = appMod.initializeApp(FIREBASE_CONFIG);
       const db = fsMod.getFirestore(app);
-      fb = { db, ...fsMod };
+      const auth = authMod.getAuth(app);
+      fb = { db, auth, authMod, ...fsMod };
+      ensureUid();                 // 화면 전환·팝업 없이 조용히 열쇠를 받아 둡니다
       return fb;
     } catch (e) {
       console.warn('[쉼터] Firebase를 불러오지 못했습니다. 기기에만 기록합니다.', e);
@@ -1052,6 +1059,43 @@ function initFirebase(){
     }
   })();
   return fbReady;
+}
+
+/* 이 브라우저의 고유 익명 열쇠(uid)를 확보합니다. 이미 받은 열쇠가 있으면 그대로 씁니다. */
+function ensureUid(){
+  if (myUid) return Promise.resolve(myUid);
+  if (uidReady) return uidReady;
+  const f = fb;
+  if (!f || !f.auth || !f.authMod) return Promise.resolve('');
+  uidReady = (async ()=>{
+    try {
+      if (f.auth.currentUser) return (myUid = f.auth.currentUser.uid || '');
+      const cred = await f.authMod.signInAnonymously(f.auth);
+      myUid = (cred && cred.user && cred.user.uid) || (f.auth.currentUser ? f.auth.currentUser.uid : '') || '';
+      return myUid;
+    } catch (e) {
+      console.warn('[쉼터] 이 브라우저의 익명 열쇠를 받지 못했습니다', e);
+      uidReady = null;             // 다음에 다시 시도할 수 있게 둡니다
+      return '';
+    }
+  })();
+  return uidReady;
+}
+
+/* 도반방에 쓰기 전 : 연결과 열쇠를 먼저 갖춥니다 (열쇠 없이는 서버가 쓰기를 받지 않습니다) */
+async function readyForWrite(){
+  const f = await initFirebase();
+  if (!f) return null;
+  const uid = await ensureUid();
+  if (!uid) return null;
+  return f;
+}
+
+/* 서버가 ‘남의 글(또는 잠금 전 글)’로 막았는가 */
+function isDenied(e){
+  const code = String((e && e.code) || '');
+  return code.indexOf('permission-denied') >= 0 || code.indexOf('unauthenticated') >= 0
+    || /insufficient permissions|permission/i.test(String((e && e.message) || ''));
 }
 
 /* 오늘의 공용 카운터 구독 */
@@ -1865,7 +1909,7 @@ async function saveNote(){
   if (!share){
     if (!sharedBefore) return;
     const btnU = $('#noteSave'); btnU.disabled = true;
-    const f = await initFirebase();
+    const f = await readyForWrite();
     if (!f){
       msg.className = 'msg err';
       msg.textContent = '지금은 도반방에 연결하지 못해 내리지 못했습니다. 마음은 이 기기에 담아 두었습니다.';
@@ -1892,7 +1936,13 @@ async function saveNote(){
     } catch(e){
       console.warn('[쉼터] 도반방에서 글 내리기 실패', e);
       msg.className = 'msg err';
-      msg.textContent = '도반방에서 내리지 못했습니다. 잠시 뒤 다시 눌러 주세요. 마음은 이 기기에 담아 두었습니다.';
+      msg.textContent = isDenied(e)
+        ? '이 글은 잠금 전에 올린 글이라 이 기기의 열쇠로는 도반방에서 내릴 수 없어요. 고친 마음은 이 기기에 담아 두었습니다.'
+        : '도반방에서 내리지 못했습니다. 잠시 뒤 다시 눌러 주세요. 마음은 이 기기에 담아 두었습니다.';
+      if (isDenied(e)){
+        d.shared = false; d.sharedDocId = ''; d.sharedText = ''; d.sharedAuthor = '';
+        save();
+      }
       refreshNotes();
     }
     btnU.disabled = false;
@@ -1901,7 +1951,7 @@ async function saveNote(){
 
   const btn = $('#noteSave'); btn.disabled = true;
   msg.textContent = sharedBefore ? '도반방의 내 글을 고치는 중…' : '도반방에 올리는 중…';
-  const f = await initFirebase();
+  const f = await readyForWrite();
   if (!f){
     msg.className = 'msg err';
     msg.textContent = '지금은 도반방에 연결하지 못했습니다. 마음은 이 기기에 잘 저장해 두었습니다.';
@@ -1911,6 +1961,9 @@ async function saveNote(){
   try {
     let docId = null;
     if (sharedBefore) docId = d.sharedDocId || await findSharedDocId(k, prevSharedText, prevAuthor);
+    const known = docId ? sharedDocById(docId) : null;
+    const legacy = !!(docId && known && !ownedByMe(known));   // 잠금 전에 올린 글 : 서버가 고치기를 받지 않습니다
+    if (legacy) docId = null;
     if (docId){
       // 이미 나눈 글은 새로 올리지 않고 그 글을 그 자리에서 고칩니다
       await f.updateDoc(f.doc(f.db, 'shared_notes', docId), { text: text.slice(0, 1000), author });
@@ -1919,19 +1972,23 @@ async function saveNote(){
       toast('도반방의 내 글도 함께 고쳤습니다 🪷');
     } else {
       const ref = await f.addDoc(f.collection(f.db, 'shared_notes'), {
-        date: k, text: text.slice(0, 1000), createdAt: f.serverTimestamp(), author
+        date: k, text: text.slice(0, 1000), createdAt: f.serverTimestamp(), author, uid: myUid
       });
       d.sharedDocId = ref.id; d.shared = true; d.sharedText = text; d.sharedAuthor = author; save();
-      msg.textContent = sharedBefore
-        ? '도반방에서 원래 글을 찾지 못해 고친 글로 다시 나눴습니다.'
-        : `${author} 이름으로 도반방에 함께 나눴습니다.`;
+      msg.textContent = legacy
+        ? '잠금 전에 올린 옛 글은 그대로 두고, 고친 마음을 새 글로 나눴습니다.'
+        : (sharedBefore
+          ? '도반방에서 원래 글을 찾지 못해 고친 글로 다시 나눴습니다.'
+          : `${author} 이름으로 도반방에 함께 나눴습니다.`);
     }
     refreshNotes(); refreshPopView();
     loadShared({ silent: true });
   } catch(e){
     console.warn('[쉼터] 도반방 저장 실패', e);
     msg.className = 'msg err';
-    msg.textContent = '고친 글을 도반방에 반영하지 못했습니다. 마음은 이 기기에 잘 저장해 두었습니다.';
+    msg.textContent = isDenied(e)
+      ? '도반방의 이 글은 잠금 전에 올린 글이라 고칠 수 없어요. 고친 마음은 이 기기에 담아 두었습니다.'
+      : '고친 글을 도반방에 반영하지 못했습니다. 마음은 이 기기에 잘 저장해 두었습니다.';
     refreshNotes();
   }
   btn.disabled = false;
@@ -2503,8 +2560,19 @@ function mapSharedDoc(d){
     date: (d.fields && d.fields.date && d.fields.date.stringValue) || '',
     author: (d.fields && d.fields.author && d.fields.author.stringValue) || '',
     likes: Number((d.fields && d.fields.likes && (d.fields.likes.integerValue || d.fields.likes.doubleValue)) || 0),
-    at: (d.fields && d.fields.createdAt && d.fields.createdAt.timestampValue) || d.createTime || ''
+    at: (d.fields && d.fields.createdAt && d.fields.createdAt.timestampValue) || d.createTime || '',
+    uid: (d.fields && d.fields.uid && d.fields.uid.stringValue) || ''
   };
+}
+
+/* 이 브라우저의 열쇠로 고치거나 내릴 수 있는 도반방 글인가.
+   잠금 전에 올린 글(uid 없음)과 남의 글은 서버가 막으므로 여기서도 막습니다. */
+function ownedByMe(doc){
+  const u = String((doc && doc.uid) || '');
+  return !!(u && myUid && u === myUid);
+}
+function sharedDocById(id){
+  return (sharedDocs || []).find(x => x.id === id) || null;
 }
 
 async function fetchSharedDocs(){
@@ -2572,6 +2640,8 @@ function myNoteOf(doc){
     if (n.sharedDocId === doc.id) return { k, rec:n };
     if (n.shared && k === doc.date && String(n.sharedText || '').trim() === String(doc.text || '').trim()) return { k, rec:n };
   }
+  /* 이 기기의 기록이 지워졌어도, 글에 적힌 열쇠가 이 브라우저의 열쇠와 같으면 내 글입니다 */
+  if (ownedByMe(doc) && doc.date) return { k: doc.date, rec: state.days[doc.date] || null };
   return null;
 }
 
@@ -2582,10 +2652,15 @@ async function deleteSharedNote(doc, mine, btn){
   if (!doc || !doc.id) return;
   const k = (mine && mine.k) || '';
   const when = k ? prettyDateFull(k) : (doc.date ? prettyDateFull(doc.date) : '');
+  // 잠금 전에 올린 글(서버에 열쇠가 없는 글)은 이 기기에서 내릴 수 없습니다
+  if (!ownedByMe(doc)){
+    toast('이 글은 잠금 전에 올린 글이라 도반방에서 내릴 수 없어요. 도반에게 말씀해 주시면 정리해 드릴게요.');
+    return;
+  }
   const ask = `도반방에 나눈 ${when ? when + ' ' : ''}마음을 내릴까요?\n내리면 도반방에서 사라지고, 이 기기에만 나만 보는 글로 남습니다.`;
   if (!confirm(ask)) return;
   if (btn) btn.disabled = true;
-  const f = await initFirebase();
+  const f = await readyForWrite();
   if (!f){
     if (btn) btn.disabled = false;
     toast('지금은 내리지 못했습니다. 잠시 뒤 다시 눌러 주세요.');
@@ -2596,7 +2671,9 @@ async function deleteSharedNote(doc, mine, btn){
   } catch(e){
     console.warn('[쉼터] 도반방 글 지우기 실패', e);
     if (btn) btn.disabled = false;
-    toast('도반방 글을 내리지 못했습니다. 잠시 뒤 다시 눌러 주세요.');
+    toast(isDenied(e)
+      ? '이 글은 잠금 전에 올린 글이라 도반방에서 내릴 수 없어요. 도반에게 말씀해 주시면 정리해 드릴게요.'
+      : '도반방 글을 내리지 못했습니다. 잠시 뒤 다시 눌러 주세요.');
     return;
   }
   // 이 기기 기록 : 나눔 표시만 걷어 내고 글은 ‘나만 보기’로 남깁니다
@@ -2639,7 +2716,7 @@ async function toggleShareNote(k, btn){
 
   /* ---------- 내리기 ---------- */
   if (on){
-    const f = await initFirebase();
+    const f = await readyForWrite();
     if (!f){
       if (btn) btn.disabled = false;
       toast('지금은 도반방에 연결하지 못해 내리지 못했습니다. 잠시 뒤 다시 눌러 주세요.');
@@ -2647,6 +2724,17 @@ async function toggleShareNote(k, btn){
     }
     try {
       const docId = rec.sharedDocId || await findSharedDocId(k, text, rec.sharedAuthor || '');
+      const known = docId ? sharedDocById(docId) : null;
+      if (docId && known && !ownedByMe(known)){
+        // 잠금 전에 올린 글 : 서버가 내리기를 받지 않으므로 이 기기에서만 나만 보기로 바꿉니다
+        rec.shared = false; rec.sharedDocId = ''; rec.sharedText = ''; rec.sharedAuthor = '';
+        save();
+        refreshNotes(); refreshPopView(); reopenTimelineItem(k);
+        shareMsg(k, '이 글은 잠금 전에 올린 글이어서 이 기기에서만 나만 보기로 바꾸었어요. 도반방에 남아 있는 옛 글은 도반에게 말씀해 주시면 정리해 드릴게요.');
+        toast('이 기기에서만 나만 보기로 바꾸었습니다');
+        if (btn) btn.disabled = false;
+        return;
+      }
       if (docId){
         await f.deleteDoc(f.doc(f.db, 'shared_notes', docId));
         setLikedIds(likedIds().filter(x => x !== docId));
@@ -2683,7 +2771,7 @@ async function toggleShareNote(k, btn){
     if (btn) btn.disabled = false;
     return;
   }
-  const f = await initFirebase();
+  const f = await readyForWrite();
   if (!f){
     if (btn) btn.disabled = false;
     toast('지금은 도반방에 연결하지 못했습니다. 마음은 이 기기에 그대로 있습니다.');
@@ -2691,7 +2779,7 @@ async function toggleShareNote(k, btn){
   }
   try {
     const ref = await f.addDoc(f.collection(f.db, 'shared_notes'), {
-      date: k, text: text.slice(0, 1000), createdAt: f.serverTimestamp(), author
+      date: k, text: text.slice(0, 1000), createdAt: f.serverTimestamp(), author, uid: myUid
     });
     rec.shared = true; rec.sharedDocId = ref.id; rec.sharedText = text; rec.sharedAuthor = author;
     saveNickname(author);
@@ -2788,18 +2876,27 @@ function renderShared(){
     like.addEventListener('click', () => likeNote(d.id, like));
     item.append(nd, p, like);
     const mine = myNoteOf(d);
-    if (mine && mine.k === TODAY){
+    const canManage = !!mine && ownedByMe(d);      // 서버가 내 글임을 알아보는 글에만 수정·내리기
+    if (canManage && mine.k === TODAY){
       const ed = document.createElement('button');
       ed.type = 'button'; ed.className = 'edit-mini'; ed.textContent = '수정';
       ed.addEventListener('click', ()=> startEdit(mine.k, { id: d.id, text: d.text, author: d.author }, ed, 'button'));
       item.appendChild(ed);
     }
-    if (mine){
+    if (canManage){
       const del = document.createElement('button');
       del.type = 'button'; del.className = 'del-mini'; del.textContent = '내리기';
       del.title = '도반방에서 내리고 이 기기에만 나만 보는 글로 남깁니다';
       del.addEventListener('click', ()=> deleteSharedNote(d, mine, del));
       item.appendChild(del);
+    } else if (mine && !String(d.uid || '')){
+      /* 잠금 전에 올린 글 : 읽기만 되고, 이 기기에서는 나만 보기로 남길 수 있습니다 */
+      const lock = document.createElement('span');
+      lock.className = 'edit-mini';
+      lock.textContent = '잠금 전 글';
+      lock.title = '도반방을 잠그기 전에 올린 글이라 고치거나 내릴 수 없습니다';
+      lock.style.cursor = 'default';
+      item.appendChild(lock);
     }
     box.appendChild(item);
   });
@@ -2838,7 +2935,7 @@ async function likeNote(id, btn){
   setLikedIds(on ? before.filter(x => x !== id) : [...before, id]);
   paintLike(btn, next, !on);
   btn.disabled = true;
-  const f = await initFirebase();
+  const f = await readyForWrite();
   if (!f){
     setLikedIds(before); paintLike(btn, prev, on); btn.disabled = false;
     toast('지금은 공감을 보내지 못했습니다. 잠시 뒤 다시 눌러 주세요.');
