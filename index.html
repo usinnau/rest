@@ -479,7 +479,7 @@
 
   /* list view */
   .tl{display:grid;gap:0;margin-top:6px}
-  .tl-item{position:relative;padding:0 0 20px 24px;border-left:1px solid var(--line)}
+  .tl-item{position:relative;min-width:0;padding:0 0 20px 24px;border-left:1px solid var(--line)}
   .tl-item:last-child{border-left-color:transparent}
   .tl-item::before{content:"";position:absolute;left:-5px;top:5px;width:9px;height:9px;border-radius:50%;background:var(--card);border:1.5px solid var(--sage)}
   .tl-item.done3::before{background:var(--gold);border-color:var(--gold)}
@@ -490,7 +490,7 @@
   .tl-item .qn{margin:10px 0 0;padding:11px 13px;border-radius:12px;background:var(--card-2);border-left:2px solid var(--gold);
     font-family:var(--serif);font-size:14px;line-height:1.85;white-space:pre-line;color:var(--ink-soft)}
   /* 지난날 글 : 한 줄 말줄임 → 누르면 그 항목만 펼침 */
-  .tl-item .qn.clamp{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tl-item .qn.clamp{display:block;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .tl-item.fold{cursor:pointer}
   .tl-item.fold:focus-visible{outline:2px solid var(--sage);outline-offset:4px;border-radius:10px}
   .tl-item.fold.open .qn.clamp{white-space:pre-line;overflow:visible;text-overflow:clip}
@@ -1765,7 +1765,10 @@ function renderTimeline(){
   });
   // 실제로 한 줄을 넘는 글만 ‘펼치기’ 토글로 만듭니다 (짧은 글에 헛된 안내가 붙지 않게)
   folds.forEach(({ item, q, drow })=>{
-    const overflowing = q.clientWidth === 0 || q.scrollWidth > q.clientWidth + 1;
+    const cs = getComputedStyle(q);
+    const inner = q.clientWidth - parseFloat(cs.paddingLeft || 0) - parseFloat(cs.paddingRight || 0);
+    const r = document.createRange(); r.selectNodeContents(q);
+    const overflowing = inner <= 0 || r.getBoundingClientRect().width > inner + 1;
     if (!overflowing) return;
     item.classList.add('fold');
     item.setAttribute('role','button');
