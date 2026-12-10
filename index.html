@@ -1222,6 +1222,7 @@ function startEdit(k, seed){
   }
   showTab('cal', { keepScroll: true });
   setView('calendar', { silent: true });
+  showNoteTab('mine');          // 도반방에서 ‘수정’을 눌렀어도 쓰기 공간이 보이게
   editKey = k;
   // 저장한 날 도반방에 나눈 글이면 체크와 별명도 그대로 따라 되살립니다
   const shared = !!d.shared;
