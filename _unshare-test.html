@@ -924,7 +924,7 @@ try {
 if (!state.days || typeof state.days !== 'object') state.days = {};
 if (!state.month || !/^\d{4}-\d{2}$/.test(state.month)) state.month = TODAY.slice(0,7);
 if (!state.days['2026-12-09']) { state.days['2026-12-09'] = { note:'지난날 검증용 글입니다. 올렸다 내렸다 확인.', thought:true, noteAt:'2026-12-09T10:00:00.000Z' }; save(); }
-state.month = '2026-12'; state.view = 'list';
+state.month = '2026-12';
 
 function save(){
   try { localStorage.setItem(LS, JSON.stringify(state)); } catch(e){}
@@ -2793,9 +2793,11 @@ async function loadPosts(){
   renderPills(); renderBreathStats(); renderReadState();
   await loadPosts();
   renderCalendar(); refreshNotes();
-  // 늘 달력부터 보여 주고, 그 아래에 도반방이 이어집니다. 마음은 날짜를 누르면 풍선으로 열립니다
-  state.view = 'calendar'; save();
-  setView('calendar', { silent: true });
+  // 지난번에 고른 보기 방식(달력/리스트)을 그대로 이어서 보여 줍니다.
+  // (예전에는 새로 열 때마다 달력으로 되돌려, 리스트로 보던 사람이 다시 달력으로 바뀌었습니다)
+  if (state.view !== 'list') state.view = 'calendar';
+  save();
+  setView(state.view, { silent: true });
   showTab(state.tab || 'today', { keepScroll: true });
   subscribeToday();
 })();
