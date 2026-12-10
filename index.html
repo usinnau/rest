@@ -486,6 +486,15 @@
   .tl-item .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
   .tl-item .qn{margin:10px 0 0;padding:11px 13px;border-radius:12px;background:var(--card-2);border-left:2px solid var(--gold);
     font-family:var(--serif);font-size:14px;line-height:1.85;white-space:pre-line;color:var(--ink-soft)}
+  /* 지난날 글 : 한 줄 말줄임 → 누르면 그 항목만 펼침 */
+  .tl-item .qn.clamp{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tl-item.fold{cursor:pointer}
+  .tl-item.fold:focus-visible{outline:2px solid var(--sage);outline-offset:4px;border-radius:10px}
+  .tl-item.fold.open .qn.clamp{white-space:pre-line;overflow:visible;text-overflow:clip}
+  .tl-item .fold-hint{display:none;margin-left:auto;font-family:var(--sans);font-size:11.5px;color:var(--sage);letter-spacing:.02em;white-space:nowrap}
+  .tl-item.fold .fold-hint{display:inline-flex;align-items:center;gap:3px}
+  .tl-item.fold .fold-hint::after{content:"▾";display:inline-block;font-size:10px;transition:transform .18s ease}
+  .tl-item.fold.open .fold-hint::after{transform:rotate(180deg)}
   .empty{padding:26px 18px;text-align:center;color:var(--ink-faint);font-size:13.5px;line-height:1.9}
   .empty b{display:block;font-family:var(--serif);font-size:15px;color:var(--ink-soft);margin-bottom:4px;font-weight:600}
 
@@ -1705,14 +1714,16 @@ function renderTimeline(){
     e.append(b, document.createTextNode('오늘의 글을 읽거나 1분 호흡을 해 보세요.'));
     box.appendChild(e); return;
   }
+  const folds = [];
   keys.forEach(k=>{
     const rec = state.days[k];
     const cnt = dayCount(k);
+    const isToday = k === TODAY;
     const item = document.createElement('div');
     item.className = 'tl-item' + (cnt === 3 ? ' done3' : '');
     const drow = document.createElement('div'); drow.className = 'd';
     const b = document.createElement('b'); b.textContent = prettyDateFull(k);
-    const w = document.createElement('span'); w.className = 'w'; w.textContent = k === TODAY ? '오늘' : '';
+    const w = document.createElement('span'); w.className = 'w'; w.textContent = isToday ? '오늘' : '';
     drow.append(b, w);
     const chips = document.createElement('div'); chips.className = 'chips';
     const mk = (label, on) => { const s2 = document.createElement('span'); s2.className = 'chip' + (on?' on':''); s2.textContent = label; chips.appendChild(s2); };
@@ -1727,8 +1738,31 @@ function renderTimeline(){
       paintShareTag(tag, true, sharedState(rec));
       const tagRow = document.createElement('div'); tagRow.className = 'note-tag'; tagRow.appendChild(tag);
       item.append(q, tagRow);
+      // 오늘 글은 늘 전체, 지난날 글은 한 줄 말줄임으로 두고 접고 펴기
+      if (!isToday){ q.classList.add('clamp'); folds.push({ item, q, drow }); }
     }
     box.appendChild(item);
+  });
+  // 실제로 한 줄을 넘는 글만 ‘펼치기’ 토글로 만듭니다 (짧은 글에 헛된 안내가 붙지 않게)
+  folds.forEach(({ item, q, drow })=>{
+    const overflowing = q.clientWidth === 0 || q.scrollWidth > q.clientWidth + 1;
+    if (!overflowing) return;
+    item.classList.add('fold');
+    item.setAttribute('role','button');
+    item.setAttribute('tabindex','0');
+    item.setAttribute('aria-expanded','false');
+    const hint = document.createElement('span');
+    hint.className = 'fold-hint'; hint.textContent = '펼치기';
+    drow.appendChild(hint);
+    const toggle = ()=>{
+      const open = item.classList.toggle('open');
+      item.setAttribute('aria-expanded', String(open));
+      hint.textContent = open ? '접기' : '펼치기';
+    };
+    item.addEventListener('click', toggle);
+    item.addEventListener('keydown', ev=>{
+      if (ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); toggle(); }
+    });
   });
 }
 
@@ -1739,8 +1773,9 @@ function refreshNotes(){ renderTimeline(); renderMine(); }
 function renderMine(){
   const box = $('#mineList'); if (!box) return;
   box.textContent = '';
+  // 오늘 글은 위 ‘오늘 담아 둔 마음’에서 보여 주므로, 여기에는 지난날의 글만 모읍니다
   const keys = Object.keys(state.days)
-    .filter(k => ((state.days[k] || {}).note || '').trim())
+    .filter(k => k !== TODAY && ((state.days[k] || {}).note || '').trim())
     .sort().reverse();
   $('#mineCount').textContent = keys.length ? `${keys.length}편` : '';
   const pages = pageCount(keys.length);
@@ -1750,8 +1785,12 @@ function renderMine(){
   });
   if (!keys.length){
     const e = document.createElement('div'); e.className = 'empty';
-    const b = document.createElement('b'); b.textContent = '아직 남긴 글이 없습니다';
-    e.append(b, document.createTextNode('위 마음 남기기에서 오늘의 마음을 적어 보세요.'));
+    const hasToday = !!(state.days[TODAY] || {}).note && !!((state.days[TODAY] || {}).note || '').trim();
+    const b = document.createElement('b');
+    b.textContent = hasToday ? '지난날의 글은 아직 없습니다' : '아직 남긴 글이 없습니다';
+    e.append(b, document.createTextNode(hasToday
+      ? '오늘 적은 마음은 위 ‘오늘 담아 둔 마음’에 있습니다. 지나간 날의 글은 여기에 차곡차곡 모입니다.'
+      : '위 마음 남기기에서 오늘의 마음을 적어 보세요.'));
     box.appendChild(e); return;
   }
   keys.slice((minePage-1)*PAGE_SIZE, minePage*PAGE_SIZE).forEach(k=>{
@@ -1759,21 +1798,15 @@ function renderMine(){
     const item = document.createElement('div'); item.className = 'mine-item';
     const mh = document.createElement('div'); mh.className = 'mh';
     const b = document.createElement('b');
-    b.textContent = prettyDateFull(k) + (k === TODAY ? ' · 오늘' : '');
+    b.textContent = prettyDateFull(k);
     const tag = document.createElement('span');
     paintShareTag(tag, true, sharedState(rec));
     mh.append(b, tag);
     const p = document.createElement('p'); p.textContent = rec.note;
     const acts = document.createElement('div'); acts.className = 'acts';
-    if (k === TODAY){
-      const ed = document.createElement('button'); ed.type = 'button'; ed.textContent = '고쳐 쓰기';
-      ed.addEventListener('click', ()=> startEdit(TODAY));
-      acts.appendChild(ed);
-    } else {
-      const go = document.createElement('button'); go.type = 'button'; go.textContent = '달력에서 보기';
-      go.addEventListener('click', ()=> gotoDay(k));
-      acts.appendChild(go);
-    }
+    const go = document.createElement('button'); go.type = 'button'; go.textContent = '달력에서 보기';
+    go.addEventListener('click', ()=> gotoDay(k));
+    acts.appendChild(go);
     const del = document.createElement('button'); del.type = 'button'; del.className = 'del'; del.textContent = '지우기';
     del.addEventListener('click', ()=> deleteNote(k));
     acts.appendChild(del);
