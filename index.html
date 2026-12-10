@@ -3310,6 +3310,7 @@ let radioCur = null;      // 지금 고른 채널 (연결 중 포함)
 let radioHls = null;      // hls.js 인스턴스
 let radioHlsLoad = null;  // hls.js 를 한 번만 받아 두는 약속
 let radioSeq = 0;         // 연달아 누를 때 늦게 도착한 연결을 버리기 위한 표
+let radioWatch = null;    // 너무 오래 '연결 중'에 머물면 안내하고 되돌리는 시계
 
 function radioLast(){
   try { return localStorage.getItem(RADIO_LS) || ''; } catch(e){ return ''; }
@@ -3324,6 +3325,7 @@ function radioPaintLast(){
 function radioState(st, ch){
   radioPlayBtn.dataset.state = st;
   const playing = st === 'playing', loading = st === 'loading';
+  if (playing) clearTimeout(radioWatch);
   radioPlayBtn.setAttribute('aria-pressed', String(playing));
   radioPlayBtn.setAttribute('aria-label', playing ? '라디오 정지' : (loading ? '라디오 연결 중 (누르면 멈춤)' : '라디오 재생'));
   $$('#radioChans .rb-chan').forEach(b => b.setAttribute('aria-pressed', String(!!ch && b.dataset.ch === ch.name)));
@@ -3345,6 +3347,7 @@ function radioLoadHls(){
 }
 function radioStop(){
   radioSeq++;                       // 진행 중이던 연결은 결과를 버리게 합니다
+  clearTimeout(radioWatch);
   radioCur = null;
   radioState('idle', null);
   try { radioAudio.pause(); } catch(e){}
@@ -3360,6 +3363,11 @@ async function radioStart(ch){
   radioCur = ch;
   radioState('loading', ch);
   radioRemember(ch.name); radioPaintLast();
+  // 방송이 응답하지 않은 채로 계속 '연결 중'에 머무르지 않게 : 15초까지 소리가 나지 않으면 안내하고 되돌립니다
+  clearTimeout(radioWatch);
+  radioWatch = setTimeout(() => {
+    if (my === radioSeq && radioPlayBtn.dataset.state === 'loading') radioFail();
+  }, 15000);
   const nativeHls = !!radioAudio.canPlayType('application/vnd.apple.mpegurl');
   try {
     if (radioHls){ try { radioHls.destroy(); } catch(e){} radioHls = null; }
