@@ -313,24 +313,17 @@
   .note-sort{border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer}
   .note-sort[disabled]{cursor:default}
   .note-sort:not([disabled]):hover{color:var(--sage)}
-  .note-seg{max-width:420px;margin:0 auto 16px}
-  .npane[hidden]{display:none}
-  .npane.pane-in{animation:paneIn .26s ease}
+  .pane-in{animation:paneIn .26s ease}
   @keyframes paneIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
   .edit-hint{margin:0 0 10px;font-size:12.5px;color:var(--gold);letter-spacing:.02em}
   .edit-hint[hidden]{display:none}
   .mine-h{margin:26px 0 12px}
-  .mine-item{padding:13px 15px;border-radius:14px;background:var(--card-2);border:1px solid var(--line-soft);margin-bottom:9px}
-  .mine-item .mh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
-  .mine-item .mh b{font-family:var(--serif);font-size:13.5px;font-weight:600;letter-spacing:.02em;color:var(--ink-soft)}
-  .mine-item p{margin:0;font-family:var(--serif);font-size:14px;line-height:1.9;white-space:pre-line;color:var(--ink-soft);word-break:break-word}
-  .mine-item .acts{display:flex;gap:7px;margin-top:9px;flex-wrap:wrap}
-  .mine-item .acts button,.tl-item .acts button{font-size:11.5px;padding:3px 11px;border-radius:999px;border:1px solid var(--line-soft);background:transparent;color:var(--ink-faint);letter-spacing:.02em;transition:.18s ease}
-  .mine-item .acts button:hover,.tl-item .acts button:hover{border-color:var(--sage);color:var(--sage);background:var(--sage-soft)}
-  .mine-item .acts button.del:hover,.tl-item .acts button.del:hover{border-color:var(--coral);color:var(--coral);background:var(--coral-soft)}
   .tl-item .acts{display:flex;gap:7px;margin-top:9px;flex-wrap:wrap}
-  .mine-quiet{margin:18px 0 0;padding:14px 16px;text-align:center;font-size:12.5px;line-height:1.9;color:var(--ink-faint)}
-  .mine-quiet b{font-family:var(--serif);font-weight:600;color:var(--ink-soft)}
+  .tl-item .acts button{font-size:11.5px;padding:3px 11px;border-radius:999px;border:1px solid var(--line-soft);background:transparent;color:var(--ink-faint);letter-spacing:.02em;transition:.18s ease}
+  .tl-item .acts button:hover{border-color:var(--sage);color:var(--sage);background:var(--sage-soft)}
+  .tl-item .acts button.del:hover{border-color:var(--coral);color:var(--coral);background:var(--coral-soft)}
+  .card-quiet{margin:14px 0 0;padding:12px 14px;text-align:center;font-size:12.5px;line-height:1.9;color:var(--ink-faint);border-radius:12px;background:var(--card-2)}
+  .card-quiet b{font-family:var(--serif);font-weight:600;color:var(--ink-soft)}
   .note-item .edit-mini{display:inline-flex;align-items:center;gap:4px;margin:9px 0 0 7px;padding:3px 11px;border-radius:999px;
     border:1px solid var(--line-soft);background:transparent;color:var(--ink-faint);font-family:var(--sans);
     font-size:11.5px;letter-spacing:.02em;cursor:pointer;transition:.18s ease}
@@ -744,17 +737,11 @@
       <div class="tl" id="timeline"></div>
     </div>
 
-    <!-- 마음 : 나만의 글 · 도반방 -->
+    <!-- 마음 : 오늘의 마음 남기기(2단) · 도반방(3단) -->
     <div id="noteSect">
-      <div class="sect-h note-sect-h"><h2>마음</h2><span class="rule"></span><button class="sub note-sort" type="button" id="noteSectSub">나만의 글 · 최근 순</button></div>
-      <div class="seg note-seg" role="tablist" aria-label="마음 보기">
-        <button type="button" role="tab" data-ntab="mine" aria-selected="true">나만의 글</button>
-        <button type="button" role="tab" data-ntab="shared" aria-selected="false">도반방</button>
-      </div>
+      <div class="sect-h note-sect-h"><h2>마음</h2><span class="rule"></span><span class="sub">오늘의 마음</span></div>
 
-      <div class="npane" id="minePane" role="tabpanel" aria-label="나만의 글">
-        <!-- 마음 남기기 : 오늘의 마음 쓰기 · 고치기 -->
-        <div class="card note-card" id="noteCard">
+      <div class="card note-card" id="noteCard">
           <h3>마음 남기기 <span class="h3-note">(하루에 한 번)</span></h3>
           <p class="hint">한 줄이어도 좋고, 길게 적어도 좋습니다. 정해진 형식은 없습니다.</p>
           <p class="daily-hint" id="dailyHint">🪷 오늘의 마음은 하루 한 편 남길 수 있어요.</p>
@@ -783,25 +770,18 @@
             <button class="ed" id="noteEdit" type="button">고쳐 쓰기</button>
             <button class="ed del" id="noteDelete" type="button">지우기</button>
           </div>
+          <p class="card-quiet" id="cardQuiet" hidden>오늘의 마음은 위 <b>기록한 날들</b>에서 그대로 보고 고칠 수 있습니다.</p>
         </div>
 
-        <div id="mineSect">
-          <div class="sect-h mine-h"><h2>내가 남긴 글</h2><span class="rule"></span><span class="sub" id="mineCount"></span></div>
-          <div id="mineList"></div>
-          <div class="pager" id="minePager" hidden></div>
-        </div>
-        <p class="mine-quiet" id="mineQuiet" hidden>오늘의 마음은 위 <b>기록한 날들</b>에서 그대로 보고 고칠 수 있습니다.</p>
+      <!-- 도반방 -->
+      <div class="sect-h mine-h"><h2>함께 나눈 도반들의 마음</h2><span class="rule"></span>
+        <button class="sub note-sort" type="button" id="noteSectSub">최신 순 ⇄</button>
+        <button class="sub" type="button" id="sharedRefresh" style="text-decoration:underline">새로고침</button>
       </div>
-
-      <div class="npane" id="sharedPane" role="tabpanel" aria-label="도반방" hidden>
-        <div class="sect-h mine-h"><h2>함께 나눈 도반들의 마음</h2><span class="rule"></span>
-          <button class="sub" type="button" id="sharedRefresh" style="text-decoration:underline">새로고침</button>
-        </div>
-        <div class="card shared">
-          <div id="sharedList"><div class="empty">도반들의 마음을 불러오는 중…</div></div>
-        </div>
-        <div class="pager" id="sharedPager" hidden></div>
+      <div class="card shared" id="sharedPane">
+        <div id="sharedList"><div class="empty">도반들의 마음을 불러오는 중…</div></div>
       </div>
+      <div class="pager" id="sharedPager" hidden></div>
     </div>
   </section>
 
@@ -959,7 +939,7 @@ function showTab(name, opts={}){
   state.tab = name; save();
   $$('nav.tabs .seg [role=tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
   Object.entries(map).forEach(([k,id]) => { $('#'+id).hidden = (k !== name); });
-  if (name === 'cal'){ renderCalendar(); refreshNotes(); if (noteTab === 'shared') loadShared(); }
+  if (name === 'cal'){ renderCalendar(); refreshNotes(); loadShared(); }
   if (name === 'breath') renderBreathStats();
   if (!opts.keepScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -1266,14 +1246,18 @@ function renderNote(){
     hint.hidden = true; hint.textContent = '';
   }
   const box = $('#savedNote'), p = $('#savedNoteText');
-  if (hasNote && !editKey){
+  // 리스트 모드에서는 오늘 글 전체가 위 ‘기록한 날들’에 있으므로 같은 글을 또 펼치지 않습니다
+  const listMode = state.view === 'list';
+  const showSaved = hasNote && !editKey && !listMode;
+  if (showSaved){
     box.hidden = false; p.textContent = d.note;
     paintShareTag($('#savedShareTag'), true, sharedState(d));
   } else {
     box.hidden = true; p.textContent = '';
     paintShareTag($('#savedShareTag'), false, false);
   }
-  syncDuplicates();
+  const cq = $('#cardQuiet');
+  if (cq) cq.hidden = !(listMode && hasNote && !editKey);
 }
 
 /* k 날의 글을 쓰기 공간으로 불러와 고쳐 씁니다 (오늘·지난날 모두) */
@@ -1298,7 +1282,6 @@ function startEdit(k, seed){
   }
   showTab('cal', { keepScroll: true });
   setView('calendar', { silent: true });
-  showNoteTab('mine');          // 도반방에서 ‘수정’을 눌렀어도 쓰기 공간이 보이게
   editKey = k;
   // 저장한 날 도반방에 나눈 글이면 체크와 별명도 그대로 따라 되살립니다
   const shared = !!d.shared;
@@ -1337,7 +1320,7 @@ function deleteNote(k){
   }
   $('#noteMsg').textContent = '';
   renderPills(); renderCalendar(); refreshNotes(); renderNote();
-  if (noteTab === 'shared') loadShared({ silent: true });
+  loadShared({ silent: true });
   toast('남긴 마음을 지웠습니다');
 }
 $('#noteDelete').addEventListener('click', ()=> deleteNote(TODAY));
@@ -1350,17 +1333,14 @@ $('#noteCancel').addEventListener('click', ()=>{
   if ((d.sharedAuthor||'').trim()) $('#authorName').value = d.sharedAuthor.slice(0, 20);
   syncNickRow();
   renderNote();
-  renderMine();
 });
 
 /* 호흡 탭에서 ‘나의 달력’의 마음 남기기로 건너가기 */
 $('#goWrite').addEventListener('click', ()=>{
   showTab('cal', { keepScroll: true });
-  showNoteTab('mine');
   setTimeout(()=>{ $('#noteCard').scrollIntoView({ block:'center', behavior:'smooth' }); }, 60);
 });
 $('#ddGoWrite').addEventListener('click', ()=>{
-  showNoteTab('mine');
   const d = day(TODAY);
   if ((d.note||'').trim()){ startEdit(TODAY); return; }
   setTimeout(()=>{ $('#noteCard').scrollIntoView({block:'center',behavior:'smooth'}); noteText.focus({ preventScroll:true }); }, 80);
@@ -1481,7 +1461,7 @@ async function saveNote(){
         : `${author} 이름으로 도반방에 함께 나눴습니다.`;
     }
     renderNote(); refreshNotes();
-    if (noteTab === 'shared') loadShared({ silent: true });
+    loadShared({ silent: true });
   } catch(e){
     console.warn('[쉼터] 도반방 저장 실패', e);
     msg.className = 'msg err';
@@ -1680,7 +1660,7 @@ $('#ddSave').addEventListener('click', ()=>{
 
 /* ---------- 마음 목록 : 나만의 글 · 도반방 ---------- */
 const PAGE_SIZE = 5;
-let noteTab = 'mine', minePage = 1, sharedPage = 1;
+let sharedPage = 1;
 
 function pageCount(n){ return Math.max(1, Math.ceil(n / PAGE_SIZE)); }
 
@@ -1748,18 +1728,19 @@ function renderTimeline(){
       paintShareTag(tag, true, sharedState(rec));
       const tagRow = document.createElement('div'); tagRow.className = 'note-tag'; tagRow.appendChild(tag);
       item.append(q, tagRow);
-      // 오늘 글은 늘 전체, 지난날 글은 한 줄 말줄임으로 두고 접고 펴기
-      if (!isToday){ q.classList.add('clamp'); folds.push({ item, q, drow }); }
-      else {
-        // 오늘 글 : 여기서 바로 고치고 지울 수 있게
-        const acts = document.createElement('div'); acts.className = 'acts';
+      // 오늘 글은 ‘고쳐 쓰기·지우기’, 지난날 글은 ‘지우기’만 (수정은 오늘 글만 됩니다)
+      const acts = document.createElement('div'); acts.className = 'acts';
+      if (isToday){
         const ed = document.createElement('button'); ed.type = 'button'; ed.textContent = '고쳐 쓰기';
         ed.addEventListener('click', ev=>{ ev.stopPropagation(); startEdit(TODAY); });
-        const del = document.createElement('button'); del.type = 'button'; del.className = 'del'; del.textContent = '지우기';
-        del.addEventListener('click', ev=>{ ev.stopPropagation(); deleteNote(TODAY); });
-        acts.append(ed, del);
-        item.append(acts);
+        acts.appendChild(ed);
       }
+      const del = document.createElement('button'); del.type = 'button'; del.className = 'del'; del.textContent = '지우기';
+      del.addEventListener('click', ev=>{ ev.stopPropagation(); deleteNote(k); });
+      acts.appendChild(del);
+      item.append(acts);
+      // 오늘 글은 늘 전체, 지난날 글은 한 줄 말줄임으로 두고 접고 펴기
+      if (!isToday){ q.classList.add('clamp'); folds.push({ item, q, drow }); }
     }
     box.appendChild(item);
   });
@@ -1789,68 +1770,8 @@ function renderTimeline(){
   });
 }
 
-/* 위 목록과 아래 ‘나만의 글’ 목록을 함께 새로 그립니다 */
-function refreshNotes(){ renderTimeline(); renderMine(); syncDuplicates(); }
-
-/* 같은 글이 두 곳에 겹쳐 보이지 않도록 보기 방식에 맞춰 정리합니다 */
-function syncDuplicates(){
-  const listMode = state.view === 'list';
-  const hasToday = !!((state.days[TODAY] || {}).note || '').trim();
-  // 리스트 모드에서는 오늘 글이 이미 ‘기록한 날들’에 있으므로 마음 카드를 접습니다
-  // (오늘이 아직 없거나 고쳐 쓰는 중이면 카드를 열어 바로 쓰게 합니다)
-  const showCard = !listMode || !hasToday || !!editKey;
-  const card = $('#noteCard'); if (card) card.hidden = !showCard;
-  // 리스트 모드에서는 이 달의 글이 위에 다 나오므로 지난 글 목록을 접습니다
-  const mineSect = $('#mineSect'); if (mineSect) mineSect.hidden = listMode;
-  const quiet = $('#mineQuiet'); if (quiet) quiet.hidden = !(listMode && !showCard);
-}
-
-/* 아래 : 내가 남긴 글 (쪽당 5편) */
-function renderMine(){
-  const box = $('#mineList'); if (!box) return;
-  box.textContent = '';
-  // 오늘 글은 위 ‘오늘 담아 둔 마음’에서 보여 주므로, 여기에는 지난날의 글만 모읍니다
-  const keys = Object.keys(state.days)
-    .filter(k => k !== TODAY && ((state.days[k] || {}).note || '').trim())
-    .sort().reverse();
-  $('#mineCount').textContent = keys.length ? `${keys.length}편` : '';
-  const pages = pageCount(keys.length);
-  if (minePage > pages) minePage = pages;
-  buildPager($('#minePager'), keys.length, minePage, p=>{
-    minePage = p; renderMine(); animatePane($('#minePane'));
-  });
-  if (!keys.length){
-    const e = document.createElement('div'); e.className = 'empty';
-    const hasToday = !!(state.days[TODAY] || {}).note && !!((state.days[TODAY] || {}).note || '').trim();
-    const b = document.createElement('b');
-    b.textContent = hasToday ? '지난날의 글은 아직 없습니다' : '아직 남긴 글이 없습니다';
-    e.append(b, document.createTextNode(hasToday
-      ? '오늘 적은 마음은 위 ‘오늘 담아 둔 마음’에 있습니다. 지나간 날의 글은 여기에 차곡차곡 모입니다.'
-      : '위 마음 남기기에서 오늘의 마음을 적어 보세요.'));
-    box.appendChild(e); return;
-  }
-  keys.slice((minePage-1)*PAGE_SIZE, minePage*PAGE_SIZE).forEach(k=>{
-    const rec = state.days[k] || {};
-    const item = document.createElement('div'); item.className = 'mine-item';
-    const mh = document.createElement('div'); mh.className = 'mh';
-    const b = document.createElement('b');
-    b.textContent = prettyDateFull(k);
-    const tag = document.createElement('span');
-    paintShareTag(tag, true, sharedState(rec));
-    mh.append(b, tag);
-    const p = document.createElement('p'); p.textContent = rec.note;
-    const acts = document.createElement('div'); acts.className = 'acts';
-    const go = document.createElement('button'); go.type = 'button'; go.textContent = '달력에서 보기';
-    go.addEventListener('click', ()=> gotoDay(k));
-    acts.appendChild(go);
-    const del = document.createElement('button'); del.type = 'button'; del.className = 'del'; del.textContent = '지우기';
-    del.addEventListener('click', ()=> deleteNote(k));
-    acts.appendChild(del);
-    item.append(mh, p, acts);
-    box.appendChild(item);
-  });
-}
-
+/* 위 목록과 오늘의 마음 카드를 함께 새로 그립니다 */
+function refreshNotes(){ renderTimeline(); renderNote(); }
 function gotoDay(k){
   state.month = k.slice(0,7); save();
   selDay = k;
@@ -1859,20 +1780,7 @@ function gotoDay(k){
   setTimeout(()=>{ $('#calCard').scrollIntoView({ block:'center', behavior:'smooth' }); }, 60);
 }
 
-function showNoteTab(name){
-  noteTab = name === 'shared' ? 'shared' : 'mine';
-  $$('.note-seg [role=tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.ntab === noteTab)));
-  const mine = $('#minePane'), shared = $('#sharedPane');
-  mine.hidden = noteTab !== 'mine';
-  shared.hidden = noteTab !== 'shared';
-  paintNoteSort();
-  animatePane(noteTab === 'mine' ? mine : shared);
-  if (noteTab === 'mine') renderMine(); else loadShared();
-  syncDuplicates();
-}
-$$('.note-seg [role=tab]').forEach(b => b.addEventListener('click', ()=> showNoteTab(b.dataset.ntab)));
 $('#noteSectSub').addEventListener('click', ()=>{
-  if (noteTab !== 'shared') return;
   sharedSort = SORT_NEXT[sharedSort] || 'new';
   sharedPage = 1;
   paintNoteSort();
@@ -1893,13 +1801,12 @@ function setView(v, opts={}){
   $('#viewIcon').textContent = list ? '📅' : '📋';
   $('#viewText').textContent = list ? '달력으로 보기' : '리스트로 보기';
   if (!list) renderCalendar();
-  syncDuplicates();
+  renderNote();
 }
 $('#viewToggle').addEventListener('click', ()=>{
   const toList = state.view !== 'list';
   setView(toList ? 'list' : 'calendar');
   if (toList){
-    showNoteTab(noteTab);
     setTimeout(()=>{ $('#listView').scrollIntoView({ block:'start', behavior:'smooth' }); }, 60);
   }
 });
@@ -2165,13 +2072,8 @@ function sortedSharedDocs(){
 
 function paintNoteSort(){
   const el = $('#noteSectSub'); if (!el) return;
-  if (noteTab === 'mine'){
-    el.textContent = '나만의 글 · 최근 순';
-    el.disabled = true;
-  } else {
-    el.disabled = false;
-    el.textContent = `도반방 · ${SORT_LABEL[sharedSort] || '최신 순'} ⇄`;
-  }
+  el.disabled = false;
+  el.textContent = `${SORT_LABEL[sharedSort] || '최신 순'} ⇄`;
 }
 
 function renderShared(){
@@ -2307,10 +2209,9 @@ async function loadPosts(){
   renderPills(); renderBreathStats(); renderNote(); renderReadState();
   await loadPosts();
   renderCalendar(); refreshNotes();
-  // 늘 달력부터 보여 주고, 아래 마음 탭은 어느 쪽에서든 그대로 보입니다
+  // 늘 달력부터 보여 주고, 그 아래에 오늘의 마음과 도반방이 차례로 이어집니다
   state.view = 'calendar'; save();
   setView('calendar', { silent: true });
-  showNoteTab('mine');
   showTab(state.tab || 'today', { keepScroll: true });
   subscribeToday();
 })();
