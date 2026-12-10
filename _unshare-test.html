@@ -923,9 +923,8 @@ try {
 } catch(e){}
 if (!state.days || typeof state.days !== 'object') state.days = {};
 if (!state.month || !/^\d{4}-\d{2}$/.test(state.month)) state.month = TODAY.slice(0,7);
-/* 검증용 씨앗 : 지난날 글 하나 (테스트 페이지에만) */
 if (!state.days['2026-12-09']) { state.days['2026-12-09'] = { note:'지난날 검증용 글입니다. 올렸다 내렸다 확인.', thought:true, noteAt:'2026-12-09T10:00:00.000Z' }; save(); }
-state.month = '2026-12';
+state.month = '2026-12'; state.view = 'list';
 
 function save(){
   try { localStorage.setItem(LS, JSON.stringify(state)); } catch(e){}
@@ -977,13 +976,12 @@ applyTheme();
 let fb = null;                 // {db, doc, setDoc, increment, onSnapshot, addDoc, getDocs, query, orderBy, limit, serverTimestamp, collection}
 let fbReady = null;
 function initFirebase(){
-  /* 검증용 가짜 Firestore : 실제 도반방에는 아무것도 쓰지 않습니다 */
   if (!window.__fb) window.__fb = {adds:[], updates:[], deletes:[], docs:[]};
   const W = window.__fb;
   return Promise.resolve({
     db:{}, doc:(db,c,id)=>({col:c, id, path:c+'/'+id}), collection:(db,c)=>({col:c}),
     addDoc:async(c,data)=>{ W.adds.push({col:c&&c.col, data}); const id='TESTDOC'+W.adds.length; W.docs.push({id, ...data}); return {id}; },
-    updateDoc:async(ref,data)=>{ W.updates.push({id:ref.id, data}); const d=W.docs.find(x=>x.id===ref.id); if(d) Object.assign(d,data); },
+    updateDoc:async(ref,data)=>{ W.updates.push({id:ref.id, data}); },
     deleteDoc:async(ref)=>{ W.deletes.push(ref.id); W.docs=W.docs.filter(x=>x.id!==ref.id); },
     getDocs:async()=>{ const docs=W.docs.map(d=>({id:d.id, data:()=>d})); return {docs, size:docs.length, empty:!docs.length, forEach:f=>docs.forEach(f)}; },
     query:(x)=>x, orderBy:()=>null, limit:()=>null, onSnapshot:()=>{}, setDoc:async()=>{}, increment:n=>n,
@@ -2205,6 +2203,16 @@ function refreshNotes(){
   renderTimeline();
   if (popOpen()) placePop();
 }
+/* 새로 그린 지난날 항목을 다시 펼쳐 둘니다 (올리기·내리기 뒤 결과를 그 자리에서 보게) */
+function reopenTimelineItem(k){
+  const it = document.querySelector(`#timeline .tl-item[data-k="${k}"]`);
+  if (!it) return;
+  const more = it.querySelector('.tl-more');
+  if (!more) return;
+  it.classList.add('open');
+  more.hidden = false;
+  it.setAttribute('aria-expanded','true');
+}
 function gotoDay(k){
   state.month = k.slice(0,7); save();
   setView('calendar', { silent: true });
@@ -2553,7 +2561,7 @@ async function toggleShareNote(k, btn){
       }
       rec.shared = false; rec.sharedDocId = ''; rec.sharedText = ''; rec.sharedAuthor = '';
       save();
-      refreshNotes(); refreshPopView();
+      refreshNotes(); refreshPopView(); reopenTimelineItem(k);
       loadShared({ silent: true });
       shareMsg(k, '도반방에서 내리고 이 기기에만 나만 보는 글로 남겼어요.');
       toast('도반방에서 내렸습니다. 이 기기에는 나만 보는 글로 남아 있어요');
@@ -2593,7 +2601,7 @@ async function toggleShareNote(k, btn){
     rec.shared = true; rec.sharedDocId = ref.id; rec.sharedText = text; rec.sharedAuthor = author;
     saveNickname(author);
     save();
-    refreshNotes(); refreshPopView();
+    refreshNotes(); refreshPopView(); reopenTimelineItem(k);
     loadShared({ silent: true });
     shareMsg(k, `${author} 이름으로 도반방에 함께 나눴습니다.`);
     toast('도반방에 함께 나눴습니다 🪷');
