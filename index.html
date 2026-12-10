@@ -325,9 +325,12 @@
   .mine-item .mh b{font-family:var(--serif);font-size:13.5px;font-weight:600;letter-spacing:.02em;color:var(--ink-soft)}
   .mine-item p{margin:0;font-family:var(--serif);font-size:14px;line-height:1.9;white-space:pre-line;color:var(--ink-soft);word-break:break-word}
   .mine-item .acts{display:flex;gap:7px;margin-top:9px;flex-wrap:wrap}
-  .mine-item .acts button{font-size:11.5px;padding:3px 11px;border-radius:999px;border:1px solid var(--line-soft);background:transparent;color:var(--ink-faint);letter-spacing:.02em;transition:.18s ease}
-  .mine-item .acts button:hover{border-color:var(--sage);color:var(--sage);background:var(--sage-soft)}
-  .mine-item .acts button.del:hover{border-color:var(--coral);color:var(--coral);background:var(--coral-soft)}
+  .mine-item .acts button,.tl-item .acts button{font-size:11.5px;padding:3px 11px;border-radius:999px;border:1px solid var(--line-soft);background:transparent;color:var(--ink-faint);letter-spacing:.02em;transition:.18s ease}
+  .mine-item .acts button:hover,.tl-item .acts button:hover{border-color:var(--sage);color:var(--sage);background:var(--sage-soft)}
+  .mine-item .acts button.del:hover,.tl-item .acts button.del:hover{border-color:var(--coral);color:var(--coral);background:var(--coral-soft)}
+  .tl-item .acts{display:flex;gap:7px;margin-top:9px;flex-wrap:wrap}
+  .mine-quiet{margin:18px 0 0;padding:14px 16px;text-align:center;font-size:12.5px;line-height:1.9;color:var(--ink-faint)}
+  .mine-quiet b{font-family:var(--serif);font-weight:600;color:var(--ink-soft)}
   .note-item .edit-mini{display:inline-flex;align-items:center;gap:4px;margin:9px 0 0 7px;padding:3px 11px;border-radius:999px;
     border:1px solid var(--line-soft);background:transparent;color:var(--ink-faint);font-family:var(--sans);
     font-size:11.5px;letter-spacing:.02em;cursor:pointer;transition:.18s ease}
@@ -782,9 +785,12 @@
           </div>
         </div>
 
-        <div class="sect-h mine-h"><h2>내가 남긴 글</h2><span class="rule"></span><span class="sub" id="mineCount"></span></div>
-        <div id="mineList"></div>
-        <div class="pager" id="minePager" hidden></div>
+        <div id="mineSect">
+          <div class="sect-h mine-h"><h2>내가 남긴 글</h2><span class="rule"></span><span class="sub" id="mineCount"></span></div>
+          <div id="mineList"></div>
+          <div class="pager" id="minePager" hidden></div>
+        </div>
+        <p class="mine-quiet" id="mineQuiet" hidden>오늘의 마음은 위 <b>기록한 날들</b>에서 그대로 보고 고칠 수 있습니다.</p>
       </div>
 
       <div class="npane" id="sharedPane" role="tabpanel" aria-label="도반방" hidden>
@@ -1267,6 +1273,7 @@ function renderNote(){
     box.hidden = true; p.textContent = '';
     paintShareTag($('#savedShareTag'), false, false);
   }
+  syncDuplicates();
 }
 
 /* k 날의 글을 쓰기 공간으로 불러와 고쳐 씁니다 (오늘·지난날 모두) */
@@ -1743,6 +1750,16 @@ function renderTimeline(){
       item.append(q, tagRow);
       // 오늘 글은 늘 전체, 지난날 글은 한 줄 말줄임으로 두고 접고 펴기
       if (!isToday){ q.classList.add('clamp'); folds.push({ item, q, drow }); }
+      else {
+        // 오늘 글 : 여기서 바로 고치고 지울 수 있게
+        const acts = document.createElement('div'); acts.className = 'acts';
+        const ed = document.createElement('button'); ed.type = 'button'; ed.textContent = '고쳐 쓰기';
+        ed.addEventListener('click', ev=>{ ev.stopPropagation(); startEdit(TODAY); });
+        const del = document.createElement('button'); del.type = 'button'; del.className = 'del'; del.textContent = '지우기';
+        del.addEventListener('click', ev=>{ ev.stopPropagation(); deleteNote(TODAY); });
+        acts.append(ed, del);
+        item.append(acts);
+      }
     }
     box.appendChild(item);
   });
@@ -1762,7 +1779,7 @@ function renderTimeline(){
       item.setAttribute('aria-expanded', String(open));
       hint.textContent = open ? '접기' : '펼치기';
     };
-    item.addEventListener('click', toggle);
+    item.addEventListener('click', ev=>{ if (ev.target.closest('button')) return; toggle(); });
     item.addEventListener('keydown', ev=>{
       if (ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); toggle(); }
     });
@@ -1770,7 +1787,20 @@ function renderTimeline(){
 }
 
 /* 위 목록과 아래 ‘나만의 글’ 목록을 함께 새로 그립니다 */
-function refreshNotes(){ renderTimeline(); renderMine(); }
+function refreshNotes(){ renderTimeline(); renderMine(); syncDuplicates(); }
+
+/* 같은 글이 두 곳에 겹쳐 보이지 않도록 보기 방식에 맞춰 정리합니다 */
+function syncDuplicates(){
+  const listMode = state.view === 'list';
+  const hasToday = !!((state.days[TODAY] || {}).note || '').trim();
+  // 리스트 모드에서는 오늘 글이 이미 ‘기록한 날들’에 있으므로 마음 카드를 접습니다
+  // (오늘이 아직 없거나 고쳐 쓰는 중이면 카드를 열어 바로 쓰게 합니다)
+  const showCard = !listMode || !hasToday || !!editKey;
+  const card = $('#noteCard'); if (card) card.hidden = !showCard;
+  // 리스트 모드에서는 이 달의 글이 위에 다 나오므로 지난 글 목록을 접습니다
+  const mineSect = $('#mineSect'); if (mineSect) mineSect.hidden = listMode;
+  const quiet = $('#mineQuiet'); if (quiet) quiet.hidden = !(listMode && !showCard);
+}
 
 /* 아래 : 내가 남긴 글 (쪽당 5편) */
 function renderMine(){
@@ -1835,6 +1865,7 @@ function showNoteTab(name){
   paintNoteSort();
   animatePane(noteTab === 'mine' ? mine : shared);
   if (noteTab === 'mine') renderMine(); else loadShared();
+  syncDuplicates();
 }
 $$('.note-seg [role=tab]').forEach(b => b.addEventListener('click', ()=> showNoteTab(b.dataset.ntab)));
 $('#noteSectSub').addEventListener('click', ()=>{
@@ -1859,6 +1890,7 @@ function setView(v, opts={}){
   $('#viewIcon').textContent = list ? '📅' : '📋';
   $('#viewText').textContent = list ? '달력으로 보기' : '리스트로 보기';
   if (!list) renderCalendar();
+  syncDuplicates();
 }
 $('#viewToggle').addEventListener('click', ()=>{
   const toList = state.view !== 'list';
