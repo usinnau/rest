@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><meta charset="utf-8"><title>QA · 시험용 기록 심기 (임시)</title></head>
+<body>
+<p id="s">…</p>
+<script>
+  // 검증용 임시 페이지 : 지난날 글 보기 풍선을 확인하려고 이 브라우저에만 기록을 심습니다.
+  const KEY = 'shimteo.v1';
+  const q = new URLSearchParams(location.search);
+  let st = {};
+  try { st = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { st = {}; }
+  st.days = st.days || {};
+  if (q.get('clear')) {
+    delete st.days['2026-12-05'];
+    delete st.days['2026-12-08'];
+  } else {
+    st.days['2026-12-05'] = {
+      note: '다섯째 날의 마음입니다. 지난날 글 보기 풍선을 확인하려고 심어 둔 글입니다.',
+      read: true, breath: 2, thought: true, noteAt: '2026-12-05T10:00:00.000Z'
+    };
+    st.days['2026-12-08'] = { read: true };
+  }
+  st.month = '2026-12';
+  st.view = 'calendar';
+  st.tab = 'cal';
+  localStorage.setItem(KEY, JSON.stringify(st));
+  document.getElementById('s').textContent = q.get('clear') ? '지웠습니다 · 마음 쉼터로…' : '심었습니다 · 마음 쉼터로…';
+  location.replace('index.html?v=' + (q.get('v') || Date.now()));
+</script>
+</body>
+</html>
