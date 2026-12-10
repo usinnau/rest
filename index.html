@@ -1884,10 +1884,8 @@ $('#ypPrevYear').addEventListener('click', ()=>{ ypYear--; paintYmPicker(); });
 $('#ypNextYear').addEventListener('click', ()=>{ ypYear++; paintYmPicker(); });
 $('#ypToday').addEventListener('click', ()=>{
   const y = Number(TODAY.slice(0,4)), m = Number(TODAY.slice(5,7));
-  const same = state.month === TODAY.slice(0,7);
   pickMonth(y, m);
   $('#ymBox').focus({ preventScroll:true });
-  if (same) toast('오늘 날짜의 달입니다');
 });
 
 /* 바깥을 누르거나 Esc를 누르면 닫힙니다 */
