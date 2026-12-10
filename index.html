@@ -1700,7 +1700,9 @@ async function pushDharma(k, text, want, tone, had){
     const docId = d.dharmaDocId || (had ? dharmaDocIdFor(k) : '');
     delete d.dharmaReq; d.dharmaDocId = ''; d.dharmaTone = '';
     save();
-    if (docId) cancelDharmaRequest(docId);      // 서버 신청은 조용히 거둡니다
+    if (docId && !(await cancelDharmaRequest(docId))){
+      return '부처님법 답변 신청을 서버에서 거두지 못했습니다. 잠시 뒤 ‘고쳐 쓰기’에서 다시 한 번 풀어 주세요.';
+    }
     return '';
   }
   // 답장이 이미 도착한 글은 서버가 고치기를 받지 않습니다
