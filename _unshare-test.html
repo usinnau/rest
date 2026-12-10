@@ -880,6 +880,7 @@
       <p class="pop-empty" id="ddNoNote" hidden></p>
       <div class="pop-acts">
         <button class="btn ghost mini" id="ddGoEdit" type="button" hidden>고쳐 쓰기</button>
+        <button class="btn ghost mini" id="ddShareToggle" type="button" hidden></button>
         <button class="btn ghost mini del" id="ddDelete" type="button" hidden>지우기</button>
       </div>
     </div>
@@ -922,6 +923,9 @@ try {
 } catch(e){}
 if (!state.days || typeof state.days !== 'object') state.days = {};
 if (!state.month || !/^\d{4}-\d{2}$/.test(state.month)) state.month = TODAY.slice(0,7);
+/* 검증용 씨앗 : 지난날 글 하나 (테스트 페이지에만) */
+if (!state.days['2026-12-09']) { state.days['2026-12-09'] = { note:'지난날 검증용 글입니다. 올렸다 내렸다 확인.', thought:true, noteAt:'2026-12-09T10:00:00.000Z' }; save(); }
+state.month = '2026-12';
 
 function save(){
   try { localStorage.setItem(LS, JSON.stringify(state)); } catch(e){}
@@ -977,18 +981,13 @@ function initFirebase(){
   if (!window.__fb) window.__fb = {adds:[], updates:[], deletes:[], docs:[]};
   const W = window.__fb;
   return Promise.resolve({
-    db:{},
-    doc:(db,c,id)=>({col:c, id, path:c+'/'+id}),
-    collection:(db,c)=>({col:c}),
+    db:{}, doc:(db,c,id)=>({col:c, id, path:c+'/'+id}), collection:(db,c)=>({col:c}),
     addDoc:async(c,data)=>{ W.adds.push({col:c&&c.col, data}); const id='TESTDOC'+W.adds.length; W.docs.push({id, ...data}); return {id}; },
     updateDoc:async(ref,data)=>{ W.updates.push({id:ref.id, data}); const d=W.docs.find(x=>x.id===ref.id); if(d) Object.assign(d,data); },
     deleteDoc:async(ref)=>{ W.deletes.push(ref.id); W.docs=W.docs.filter(x=>x.id!==ref.id); },
-    getDocs:async(q)=>{ const col=q&&q.col; const docs=(W.docs||[]).filter(d=>!col||d.__col===col||true).map(d=>({id:d.id, data:()=>d})); return {docs, size:docs.length, empty:!docs.length, forEach:f=>docs.forEach(f)}; },
-    query:(x,...a)=>x, orderBy:()=>null, limit:()=>null,
-    onSnapshot:()=>{}, setDoc:async()=>{}, increment:n=>n,
-    serverTimestamp:()=>({__ts:1}),
-    getDoc:async()=>({exists:()=>false, data:()=>({})}),
-    deleteField:()=>''
+    getDocs:async()=>{ const docs=W.docs.map(d=>({id:d.id, data:()=>d})); return {docs, size:docs.length, empty:!docs.length, forEach:f=>docs.forEach(f)}; },
+    query:(x)=>x, orderBy:()=>null, limit:()=>null, onSnapshot:()=>{}, setDoc:async()=>{}, increment:n=>n,
+    serverTimestamp:()=>({__ts:1}), getDoc:async()=>({exists:()=>false, data:()=>({})}), deleteField:()=>''
   });
 }
 /* 오늘의 공용 카운터 구독 */
@@ -1536,6 +1535,15 @@ function paintPopView(k){
   paintShareTag($('#ddShareTag'), !!note, sharedState(rec));
   $('#ddGoEdit').hidden = !(isToday && note);
   $('#ddDelete').hidden = !note;
+  // 지난날 글 : 내용은 고칠 수 없지만 도반방에 올렸다 내렸다 할 수 있습니다
+  const tg = $('#ddShareToggle');
+  const on = sharedState(rec);
+  tg.hidden = !(note && !isToday);
+  if (!tg.hidden){
+    tg.textContent = on ? '도반방 내리기' : '도반방 올리기';
+    tg.title = on ? '도반방에서 내리고 이 기기에만 나만 보는 글로 남깁니다' : '이 글을 도반방에 올립니다';
+    tg.disabled = false;
+  }
   const empty = $('#ddNoNote');
   empty.hidden = !!note || isToday;
   empty.textContent = (k > TODAY) ? '아직 오지 않은 날입니다.' : '이 날은 남긴 마음이 없습니다.';
@@ -1654,6 +1662,10 @@ $('#notePopClose').addEventListener('click', closePop);
 $('#ddGoEdit').addEventListener('click', ()=>{
   const k = popState.key || TODAY;
   startEdit(k, null, popState.anchor, popState.anchorSel);
+});
+$('#ddShareToggle').addEventListener('click', ()=>{
+  const k = popState.key || TODAY;
+  toggleShareNote(k, $('#ddShareToggle'));
 });
 $('#ddDelete').addEventListener('click', ()=>{
   const k = popState.key || TODAY;
@@ -2160,9 +2172,15 @@ function renderTimeline(){
       const p = document.createElement('p'); p.className = 'tl-body'; p.textContent = rec.note;
       p.appendChild(noteVisTag(rec));
       const acts = document.createElement('div'); acts.className = 'acts';
+      // 지난날 글 : 내용은 고칠 수 없지만 도반방에 올렸다 내렸다 할 수 있습니다
+      const shareOn = sharedState(rec);
+      const tg = document.createElement('button'); tg.type = 'button';
+      tg.textContent = shareOn ? '도반방 내리기' : '도반방 올리기';
+      tg.title = shareOn ? '도반방에서 내리고 이 기기에만 나만 보는 글로 남깁니다' : '이 글을 도반방에 올립니다';
+      tg.addEventListener('click', ev=>{ ev.stopPropagation(); toggleShareNote(k, tg); });
       const del = document.createElement('button'); del.type = 'button'; del.className = 'del'; del.textContent = '지우기';
       del.addEventListener('click', ev=>{ ev.stopPropagation(); deleteNote(k); });
-      acts.appendChild(del);
+      acts.append(tg, del);
       more.append(p, acts);
       item.appendChild(more);
       item.setAttribute('role','button');
@@ -2454,20 +2472,20 @@ function myNoteOf(doc){
   return null;
 }
 
-/* 도반방에서 내가 쓴 글 지우기 : 도반방(Firestore)의 그 글을 실제로 지우고,
+/* 도반방에서 내가 쓴 글 내리기 : 도반방(Firestore)의 그 글을 실제로 지우고,
    이 기기 기록은 ‘나만 보기’로 되돌려 달력·리스트 표식(🔒)까지 함께 맞춥니다.
    기기에 남은 글 자체는 지우지 않습니다(도반방에서만 걷어 냅니다). */
 async function deleteSharedNote(doc, mine, btn){
   if (!doc || !doc.id) return;
   const k = (mine && mine.k) || '';
   const when = k ? prettyDateFull(k) : (doc.date ? prettyDateFull(doc.date) : '');
-  const ask = `도반방에 나눈 ${when ? when + ' ' : ''}마음을 지울까요?\n지우면 도반방에서 사라지고, 이 기기에만 나만 보는 글로 남습니다.`;
+  const ask = `도반방에 나눈 ${when ? when + ' ' : ''}마음을 내릴까요?\n내리면 도반방에서 사라지고, 이 기기에만 나만 보는 글로 남습니다.`;
   if (!confirm(ask)) return;
   if (btn) btn.disabled = true;
   const f = await initFirebase();
   if (!f){
     if (btn) btn.disabled = false;
-    toast('지금은 지우지 못했습니다. 잠시 뒤 다시 눌러 주세요.');
+    toast('지금은 내리지 못했습니다. 잠시 뒤 다시 눌러 주세요.');
     return;
   }
   try {
@@ -2475,7 +2493,7 @@ async function deleteSharedNote(doc, mine, btn){
   } catch(e){
     console.warn('[쉼터] 도반방 글 지우기 실패', e);
     if (btn) btn.disabled = false;
-    toast('도반방 글을 지우지 못했습니다. 잠시 뒤 다시 눌러 주세요.');
+    toast('도반방 글을 내리지 못했습니다. 잠시 뒤 다시 눌러 주세요.');
     return;
   }
   // 이 기기 기록 : 나눔 표시만 걷어 내고 글은 ‘나만 보기’로 남깁니다
@@ -2491,7 +2509,99 @@ async function deleteSharedNote(doc, mine, btn){
   if (typeof renderTimeline === 'function') renderTimeline();
   if (typeof refreshNotes === 'function') refreshNotes();
   if (!notePop.hidden && popState.mode === 'view') refreshPopView();
-  toast('도반방에서 지웠습니다. 이 기기에는 나만 보는 글로 남아 있어요');
+  toast('도반방에서 내렸습니다. 이 기기에는 나만 보는 글로 남아 있어요');
+}
+
+/* 지난날 마음의 도반방 올리기 ↔ 내리기 : 글 내용은 그대로 두고 나눔 상태만 바꿉니다.
+   • 올리기 : 별명·날짜·기존 글 그대로 shared_notes 에 새로 올립니다(걸리는 말은 거름)
+   • 내리기 : shared_notes 의 그 글을 지우고 이 기기에만 나만 보는 글로 남깁니다 */
+function myShareAuthor(rec){
+  const prev = String((rec && rec.sharedAuthor) || '').trim();
+  return (prev || storedNick() || ($('#authorName') && $('#authorName').value) || DEFAULT_NICK).trim().slice(0, 20) || DEFAULT_NICK;
+}
+function shareMsg(k, text, err){
+  if (!popOpen() || popState.mode !== 'view' || popState.key !== k) return;
+  const m = $('#noteMsg'); if (!m) return;
+  m.className = err ? 'msg err' : 'msg';
+  m.textContent = text;
+  placePop();
+}
+async function toggleShareNote(k, btn){
+  k = k || TODAY;
+  const rec = state.days[k];
+  const text = String((rec && rec.note) || '').trim();
+  if (!rec || !text) return;
+  const on = sharedState(rec);
+  if (btn) btn.disabled = true;
+
+  /* ---------- 내리기 ---------- */
+  if (on){
+    const f = await initFirebase();
+    if (!f){
+      if (btn) btn.disabled = false;
+      toast('지금은 도반방에 연결하지 못해 내리지 못했습니다. 잠시 뒤 다시 눌러 주세요.');
+      return;
+    }
+    try {
+      const docId = rec.sharedDocId || await findSharedDocId(k, text, rec.sharedAuthor || '');
+      if (docId){
+        await f.deleteDoc(f.doc(f.db, 'shared_notes', docId));
+        setLikedIds(likedIds().filter(x => x !== docId));
+        sharedDocs = sharedDocs.filter(x => x.id !== docId);
+      } else {
+        console.warn('[쉼터] 도반방에서 내릴 글을 찾지 못했습니다', k);
+      }
+      rec.shared = false; rec.sharedDocId = ''; rec.sharedText = ''; rec.sharedAuthor = '';
+      save();
+      refreshNotes(); refreshPopView();
+      loadShared({ silent: true });
+      shareMsg(k, '도반방에서 내리고 이 기기에만 나만 보는 글로 남겼어요.');
+      toast('도반방에서 내렸습니다. 이 기기에는 나만 보는 글로 남아 있어요');
+    } catch(e){
+      console.warn('[쉼터] 도반방에서 글 내리기 실패', e);
+      toast('도반방에서 내리지 못했습니다. 잠시 뒤 다시 눌러 주세요.');
+    }
+    if (btn) btn.disabled = false;
+    return;
+  }
+
+  /* ---------- 올리기 ---------- */
+  const author = myShareAuthor(rec);
+  const nickBlocked = blockedReason(author);
+  if (nickBlocked){
+    toast('도반방에 보일 별명에 인터넷 주소나 연락처, 불편한 표현이 들어 있어 올리지 못했어요. 별명을 고친 뒤 다시 눌러 주세요.');
+    if (btn) btn.disabled = false;
+    return;
+  }
+  const blocked = blockedReason(text);
+  if (blocked){
+    shareMsg(k, blocked, true);
+    toast('이 글은 그대로 도반방에 올리지 못했습니다');
+    if (btn) btn.disabled = false;
+    return;
+  }
+  const f = await initFirebase();
+  if (!f){
+    if (btn) btn.disabled = false;
+    toast('지금은 도반방에 연결하지 못했습니다. 마음은 이 기기에 그대로 있습니다.');
+    return;
+  }
+  try {
+    const ref = await f.addDoc(f.collection(f.db, 'shared_notes'), {
+      date: k, text: text.slice(0, 1000), createdAt: f.serverTimestamp(), author
+    });
+    rec.shared = true; rec.sharedDocId = ref.id; rec.sharedText = text; rec.sharedAuthor = author;
+    saveNickname(author);
+    save();
+    refreshNotes(); refreshPopView();
+    loadShared({ silent: true });
+    shareMsg(k, `${author} 이름으로 도반방에 함께 나눴습니다.`);
+    toast('도반방에 함께 나눴습니다 🪷');
+  } catch(e){
+    console.warn('[쉼터] 도반방에 올리지 못했습니다', e);
+    toast('도반방에 올리지 못했습니다. 잠시 뒤 다시 눌러 주세요. 이 기기에는 그대로 남아 있어요.');
+  }
+  if (btn) btn.disabled = false;
 }
 
 async function loadShared(opts={}){
@@ -2583,7 +2693,8 @@ function renderShared(){
     }
     if (mine){
       const del = document.createElement('button');
-      del.type = 'button'; del.className = 'del-mini'; del.textContent = '지우기';
+      del.type = 'button'; del.className = 'del-mini'; del.textContent = '내리기';
+      del.title = '도반방에서 내리고 이 기기에만 나만 보는 글로 남깁니다';
       del.addEventListener('click', ()=> deleteSharedNote(d, mine, del));
       item.appendChild(del);
     }
