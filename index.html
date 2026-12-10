@@ -1707,8 +1707,8 @@ $('#viewToggle').addEventListener('click', ()=>{
   const toList = state.view !== 'list';
   setView(toList ? 'list' : 'calendar');
   if (toList){
-    showNoteTab('mine');
-    setTimeout(()=>{ $('#noteSect').scrollIntoView({ block:'start', behavior:'smooth' }); }, 60);
+    showNoteTab(noteTab);
+    setTimeout(()=>{ $('#listView').scrollIntoView({ block:'start', behavior:'smooth' }); }, 60);
   }
 });
 
@@ -1966,7 +1966,9 @@ async function loadPosts(){
   renderPills(); renderBreathStats(); renderNote(); renderReadState();
   await loadPosts();
   renderCalendar(); refreshNotes();
-  setView(state.view, { silent: true });
+  // 늘 달력부터 보여 주고, 아래 마음 탭은 어느 쪽에서든 그대로 보입니다
+  state.view = 'calendar'; save();
+  setView('calendar', { silent: true });
   showNoteTab('mine');
   showTab(state.tab || 'today', { keepScroll: true });
   subscribeToday();
