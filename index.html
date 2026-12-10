@@ -373,13 +373,38 @@
   .mon-nav{display:inline-flex;align-items:center;gap:2px;padding:4px;border-radius:999px;border:1px solid var(--line-soft);background:var(--card);box-shadow:var(--shadow)}
   .mon-nav button{width:30px;height:30px;border-radius:50%;color:var(--ink-soft);display:grid;place-items:center;font-size:14px}
   .mon-nav button:hover{background:var(--card-2);color:var(--ink)}
-  .mon-nav .ym-box{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0 10px;min-width:132px;border-radius:10px}
+  .mon-wrap{position:relative;display:inline-flex}
+  .mon-nav .ym-box{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0 10px;min-width:132px;border-radius:10px;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
   .mon-nav .ym{font-family:var(--serif);font-weight:600;font-size:15.5px;letter-spacing:.04em;text-align:center;line-height:1.3;transition:color .18s}
-  /* 다른 달을 보고 있을 때만 누를 수 있습니다. 테두리·배경 없이 글자 그대로 둡니다. */
-  .mon-nav .ym-box.away{cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
-  .mon-nav .ym-box.away:hover .ym{color:var(--gold)}
-  .mon-nav .ym-box.away:active .ym{color:var(--gold);opacity:.8}
+  /* 달 이름은 지금처럼 글자 그대로 두고, 누르면 연도·달 고르개가 열립니다. */
+  .mon-nav .ym-box:hover .ym{color:var(--gold)}
+  .mon-nav .ym-box:active .ym{color:var(--gold);opacity:.8}
   .mon-nav .ym-box:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+
+  /* ---------- 연도·달 고르개 ---------- */
+  .ym-picker{position:absolute;top:calc(100% + 9px);left:0;z-index:60;width:272px;padding:11px 11px 12px;border-radius:16px;
+    border:1px solid var(--line-soft);background:var(--card);
+    box-shadow:0 2px 6px rgba(36,33,29,.06), 0 22px 44px -20px rgba(36,33,29,.45);
+    animation:pickIn .16s cubic-bezier(.22,.7,.3,1)}
+  .ym-picker[hidden]{display:none}
+  @keyframes pickIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+  .yp-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 8px}
+  .yp-year{display:inline-flex;align-items:center;gap:1px}
+  .yp-year .yp-arrow{width:27px;height:27px;border-radius:50%;color:var(--ink-soft);display:grid;place-items:center;font-size:14px}
+  .yp-year .yp-arrow:hover{background:var(--card-2);color:var(--ink)}
+  .yp-year b{font-family:var(--serif);font-weight:600;font-size:15px;letter-spacing:.03em;color:var(--ink);min-width:64px;text-align:center}
+  .yp-today{font-size:11.5px;line-height:1;padding:6px 9px;border-radius:999px;border:1px solid rgba(200,155,75,.45);background:var(--card);color:var(--gold);white-space:nowrap}
+  .yp-today:hover{background:var(--gold-soft)}
+  .yp-today:active{transform:translateY(1px)}
+  .yp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+  .yp-m{position:relative;height:36px;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--ink-soft);font-size:13px;letter-spacing:.02em;display:grid;place-items:center}
+  .yp-m:hover{background:var(--card-2);color:var(--ink)}
+  .yp-m.cur{background:var(--gold-soft);border-color:rgba(200,155,75,.5);color:var(--ink);font-weight:600}
+  .yp-m.today{box-shadow:inset 0 0 0 1px rgba(76,107,83,.45);color:var(--sage)}
+  .yp-m.today.cur{box-shadow:inset 0 0 0 1px rgba(76,107,83,.6)}
+  .yp-m.has::after{content:'';position:absolute;left:50%;bottom:5px;transform:translateX(-50%);width:3px;height:3px;border-radius:50%;background:var(--gold);opacity:.8}
+  .ym-picker .yp-m:focus-visible,.ym-picker .yp-arrow:focus-visible,.ym-picker .yp-today:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  @media (max-width:430px){.ym-picker{width:min(288px, calc(100vw - 48px))}}
   .mon-badge{font-family:var(--sans);font-size:9.5px;font-weight:400;letter-spacing:.16em;color:var(--gold);line-height:1.35;white-space:nowrap}
   .mon-badge.pop{animation:badgeIn .5s cubic-bezier(.22,.7,.3,1)}
   @keyframes badgeIn{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
@@ -638,10 +663,23 @@
   <!-- ============ PANEL 3 : 나의 달력 ============ -->
   <section class="panel" id="panel-cal" role="tabpanel" aria-labelledby="tab-cal" tabindex="0" hidden>
     <div class="cal-top">
-      <div class="mon-nav">
-        <button type="button" id="prevMon" aria-label="이전 달">‹</button>
-        <span class="ym-box" id="ymBox" role="button" tabindex="-1" aria-disabled="true" aria-label="2026년 12월"><span class="ym" id="monLabel">2026년 12월</span><span class="mon-badge" id="monBadge">이달의 연꽃</span></span>
-        <button type="button" id="nextMon" aria-label="다음 달">›</button>
+      <div class="mon-wrap">
+        <div class="mon-nav">
+          <button type="button" id="prevMon" aria-label="이전 달">‹</button>
+          <span class="ym-box" id="ymBox" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" aria-label="2026년 12월"><span class="ym" id="monLabel">2026년 12월</span><span class="mon-badge" id="monBadge">이달의 연꽃</span></span>
+          <button type="button" id="nextMon" aria-label="다음 달">›</button>
+        </div>
+        <div class="ym-picker" id="ymPicker" role="dialog" aria-label="연도와 달 고르기" hidden>
+          <div class="yp-head">
+            <div class="yp-year">
+              <button type="button" class="yp-arrow" id="ypPrevYear" aria-label="이전 해">‹</button>
+              <b id="ypYear" aria-live="polite">2026년</b>
+              <button type="button" class="yp-arrow" id="ypNextYear" aria-label="다음 해">›</button>
+            </div>
+            <button type="button" class="yp-today" id="ypToday" title="오늘 날짜의 달로 이동">이번 달</button>
+          </div>
+          <div class="yp-grid" id="ypGrid" role="group" aria-label="달 고르기"></div>
+        </div>
       </div>
       <button class="view-toggle" type="button" id="viewToggle"><span id="viewIcon">📋</span><span id="viewText">리스트로 보기</span></button>
     </div>
@@ -1530,21 +1568,9 @@ function renderCalendar(){
   const badge = $('#monBadge');
   const cur = TODAY.slice(0,7);
   const note = state.month < cur ? '지나간 연꽃' : state.month > cur ? '피어날 연꽃' : '이달의 연꽃';
-  // 이번 달이 아닌 달을 보고 있으면 달 이름을 눌러 이번 달로 돌아올 수 있습니다.
+  // 달 이름은 늘 눌러서 연도·달을 고를 수 있습니다.
   const ymBox = $('#ymBox');
-  if (ymBox){
-    const away = state.month !== cur;
-    ymBox.classList.toggle('away', away);
-    ymBox.tabIndex = away ? 0 : -1;
-    ymBox.setAttribute('aria-disabled', away ? 'false' : 'true');
-    if (away){
-      ymBox.title = '이번 달로 돌아가기';
-      ymBox.setAttribute('aria-label', `${y}년 ${m}월 · 이번 달로 돌아가기`);
-    } else {
-      ymBox.removeAttribute('title');
-      ymBox.setAttribute('aria-label', `${y}년 ${m}월`);
-    }
-  }
+  if (ymBox) ymBox.setAttribute('aria-label', `${y}년 ${m}월 · 연도와 달 고르기`);
   if (badge && badge.textContent !== note){
     badge.textContent = note;
     badge.classList.remove('pop'); void badge.offsetWidth; badge.classList.add('pop');
@@ -1798,19 +1824,83 @@ $('#viewToggle').addEventListener('click', ()=>{
   }
 });
 
-/* 달 이름을 누르면 이번 달(오늘)로 돌아옵니다 */
-function goToCurrentMonth(){
+/* 달 이름을 누르면 연도·달 고르개가 열립니다 (1~2년 전 달도 한 번에) */
+let ypYear = null;
+const ymPicker = $('#ymPicker');
+
+function paintYmPicker(){
   const cur = TODAY.slice(0,7);
-  if (state.month === cur) return;
-  state.month = cur; save();
-  selDay = TODAY;
+  $('#ypYear').textContent = `${ypYear}년`;
+  const grid = $('#ypGrid'); grid.textContent = '';
+  const monthsWithNotes = new Set(Object.keys(state.days).filter(k=>dayHas(k)).map(k=>k.slice(0,7)));
+  for (let m=1; m<=12; m++){
+    const key = `${ypYear}-${pad(m)}`;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'yp-m'; b.dataset.k = key;
+    b.textContent = `${m}월`;
+    const isCur = key === state.month, isToday = key === cur;
+    if (isCur) b.classList.add('cur');
+    if (isToday) b.classList.add('today');
+    if (monthsWithNotes.has(key)) b.classList.add('has');
+    const marks = [isCur ? '보고 있는 달' : '', isToday ? '이번 달' : '', monthsWithNotes.has(key) ? '기록 있음' : ''].filter(Boolean);
+    b.setAttribute('aria-label', `${ypYear}년 ${m}월${marks.length ? ' · ' + marks.join(' · ') : ''}`);
+    if (isCur) b.setAttribute('aria-current', 'true');
+    b.addEventListener('click', ()=> pickMonth(ypYear, m));
+    grid.appendChild(b);
+  }
+}
+
+function openYmPicker(){
+  ypYear = Number(state.month.slice(0,4));
+  paintYmPicker();
+  ymPicker.hidden = false;
+  $('#ymBox').setAttribute('aria-expanded','true');
+  const curBtn = ymPicker.querySelector('.yp-m.cur') || ymPicker.querySelector('.yp-m');
+  if (curBtn) curBtn.focus({ preventScroll:true });
+}
+function closeYmPickerReal(){
+  if (ymPicker.hidden) return;
+  ymPicker.hidden = true;
+  $('#ymBox').setAttribute('aria-expanded','false');
+}
+
+function toggleYmPicker(){
+  if (ymPicker.hidden) openYmPicker(); else closeYmPickerReal();
+}
+
+function pickMonth(y, m){
+  state.month = `${y}-${pad(m)}`; save();
+  if (state.month === TODAY.slice(0,7)) selDay = TODAY;
+  closeYmPickerReal();
   renderCalendar();
   if (state.view === 'list') renderTimeline();
-  toast('이번 달로 돌아왔습니다');
 }
-$('#ymBox').addEventListener('click', goToCurrentMonth);
+
+$('#ymBox').addEventListener('click', toggleYmPicker);
 $('#ymBox').addEventListener('keydown', e=>{
-  if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar'){ e.preventDefault(); goToCurrentMonth(); }
+  if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar'){ e.preventDefault(); toggleYmPicker(); }
+});
+$('#ypPrevYear').addEventListener('click', ()=>{ ypYear--; paintYmPicker(); });
+$('#ypNextYear').addEventListener('click', ()=>{ ypYear++; paintYmPicker(); });
+$('#ypToday').addEventListener('click', ()=>{
+  const y = Number(TODAY.slice(0,4)), m = Number(TODAY.slice(5,7));
+  const same = state.month === TODAY.slice(0,7);
+  pickMonth(y, m);
+  $('#ymBox').focus({ preventScroll:true });
+  if (same) toast('오늘 날짜의 달입니다');
+});
+
+/* 바깥을 누르거나 Esc를 누르면 닫힙니다 */
+document.addEventListener('click', e=>{
+  if (ymPicker.hidden) return;
+  if (e.target.closest && (e.target.closest('#ymPicker') || e.target.closest('#ymBox'))) return;
+  closeYmPickerReal();
+});
+document.addEventListener('keydown', e=>{
+  if (e.key === 'Escape' && !ymPicker.hidden){
+    closeYmPickerReal();
+    $('#ymBox').focus({ preventScroll:true });
+  }
 });
 
 $('#prevMon').addEventListener('click', ()=> monthStep(-1));
