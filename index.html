@@ -545,6 +545,14 @@
   .tl-item.writable{cursor:pointer}
   .tl-item.writable:hover{border-color:rgba(76,107,83,.3);background:var(--card-2)}
   .tl-item .tl-hint{margin:7px 0 0;font-size:12px;color:var(--gold);letter-spacing:.01em}
+  /* 글 바로 뒤에 붙는 작은 표식 : 나만 보기(자물쇠) · 도반방에 나눈 글(나눔) */
+  .note-vis{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;
+    margin-left:5px;vertical-align:-3px;color:var(--ink-faint);opacity:.85}
+  .note-vis.on{color:var(--sage);opacity:1}
+  .note-vis svg{width:13px;height:13px;display:block;overflow:visible}
+  .note-vis .ln{fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+  .note-vis .fc{fill:currentColor;stroke:none}
+  .tl-row > .note-vis{flex:0 0 auto;margin-left:-4px}
   .tl-chev{flex:0 0 auto;display:inline-flex;align-items:center;color:var(--ink-faint);transition:transform .18s ease}
   .tl-chev svg{width:12px;height:12px;display:block}
   .tl-item.open .tl-chev{transform:rotate(180deg)}
@@ -1291,6 +1299,23 @@ function paintShareTag(el, show, on){
   el.classList.toggle('on', !!on);
 }
 
+/* 글 바로 뒤에 붙는 작은 표식 : 나만 보기 = 자물쇠, 도반방에 나눈 글 = 나눔(두 사람) */
+const VIS_SVG = {
+  lock: '<svg viewBox="0 0 14 14" aria-hidden="true"><path class="ln" d="M4.4 6.1V4.5a2.6 2.6 0 0 1 5.2 0v1.6"/><rect class="ln" x="2.9" y="6.1" width="8.2" height="6" rx="1.7"/><circle class="fc" cx="7" cy="9.1" r=".85"/></svg>',
+  share: '<svg viewBox="0 0 14 14" aria-hidden="true"><circle class="ln" cx="5.1" cy="5" r="2.1"/><path class="ln" d="M1.7 12.2c0-1.9 1.5-3.3 3.4-3.3s3.4 1.4 3.4 3.3"/><circle class="ln" cx="10.3" cy="6.1" r="1.5"/><path class="ln" d="M9.1 9.1c1.8-.4 3.4.7 3.4 2.5"/></svg>'
+};
+function noteVisTag(rec){
+  const on = sharedState(rec);
+  const label = on ? '도반방에 나눈 글' : '나만 보는 글';
+  const el = document.createElement('span');
+  el.className = 'note-vis' + (on ? ' on' : '');
+  el.innerHTML = on ? VIS_SVG.share : VIS_SVG.lock;
+  el.title = label;
+  el.setAttribute('role', 'img');
+  el.setAttribute('aria-label', label);
+  return el;
+}
+
 let editKey = null;            // 지금 고쳐 쓰는 날 (null이면 오늘 새로 담기)
 const editDate = () => editKey || TODAY;
 
@@ -2014,6 +2039,8 @@ function renderTimeline(){
       sum.className = 'tl-sum' + (note ? '' : ' quiet');
       sum.textContent = note ? note.replace(/\s*\n+\s*/g, ' ') : tlSummary(rec);
       row.appendChild(sum);
+      /* 접힌 한 줄 끝에도 나만 보기/도반방 표식을 붙입니다 */
+      if (note) row.appendChild(noteVisTag(rec));
     }
     row.appendChild(tlIcons(rec));
     item.appendChild(row);
@@ -2022,6 +2049,7 @@ function renderTimeline(){
       /* 오늘 : 본문 전체 + 고쳐 쓰기 · 지우기. 누른 자리에서 풍선으로 고칩니다 */
       if (note){
         const p = document.createElement('p'); p.className = 'tl-body'; p.textContent = rec.note;
+        p.appendChild(noteVisTag(rec));
         item.appendChild(p);
         const acts = document.createElement('div'); acts.className = 'acts';
         const ed = document.createElement('button'); ed.type = 'button'; ed.textContent = '고쳐 쓰기';
@@ -2058,6 +2086,7 @@ function renderTimeline(){
       row.appendChild(chev);
       const more = document.createElement('div'); more.className = 'tl-more'; more.hidden = true;
       const p = document.createElement('p'); p.className = 'tl-body'; p.textContent = rec.note;
+      p.appendChild(noteVisTag(rec));
       const acts = document.createElement('div'); acts.className = 'acts';
       const del = document.createElement('button'); del.type = 'button'; del.className = 'del'; del.textContent = '지우기';
       del.addEventListener('click', ev=>{ ev.stopPropagation(); deleteNote(k); });
