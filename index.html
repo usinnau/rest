@@ -388,11 +388,17 @@
     animation:pickIn .16s cubic-bezier(.22,.7,.3,1)}
   .ym-picker[hidden]{display:none}
   @keyframes pickIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
-  .yp-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 8px}
-  .yp-year{display:inline-flex;align-items:center;gap:1px}
-  .yp-year .yp-arrow{width:27px;height:27px;border-radius:50%;color:var(--ink-soft);display:grid;place-items:center;font-size:14px}
-  .yp-year .yp-arrow:hover{background:var(--card-2);color:var(--ink)}
-  .yp-year b{font-family:var(--serif);font-weight:600;font-size:15px;letter-spacing:.03em;color:var(--ink);min-width:64px;text-align:center}
+  .yp-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}
+  /* 연도는 좌우로 부드럽게 넘겨 고릅니다(스냅). 이번 달 버튼은 늘 오른쪽 위에 둡니다. */
+  .yp-yearstrip{display:flex;align-items:center;gap:2px;flex:1 1 auto;min-width:0;height:32px;overflow-x:auto;overflow-y:hidden;
+    scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x;padding:0 2px;
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);
+    mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%)}
+  .yp-yearstrip::-webkit-scrollbar{display:none}
+  .yp-y{flex:0 0 auto;scroll-snap-align:center;height:30px;padding:0 9px;border-radius:999px;font-family:var(--serif);font-size:13.5px;letter-spacing:.02em;color:var(--ink-faint);white-space:nowrap;background:transparent;transition:color .15s,background .15s}
+  .yp-y:hover{color:var(--ink-soft);background:var(--card-2)}
+  .yp-y.sel{color:var(--ink);background:var(--gold-soft);font-weight:600}
+  .yp-y:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
   .yp-today{font-size:11.5px;line-height:1;padding:6px 9px;border-radius:999px;border:1px solid rgba(200,155,75,.45);background:var(--card);color:var(--gold);white-space:nowrap}
   .yp-today:hover{background:var(--gold-soft)}
   .yp-today:active{transform:translateY(1px)}
@@ -671,11 +677,7 @@
         </div>
         <div class="ym-picker" id="ymPicker" role="dialog" aria-label="연도와 달 고르기" hidden>
           <div class="yp-head">
-            <div class="yp-year">
-              <button type="button" class="yp-arrow" id="ypPrevYear" aria-label="이전 해">‹</button>
-              <b id="ypYear" aria-live="polite">2026년</b>
-              <button type="button" class="yp-arrow" id="ypNextYear" aria-label="다음 해">›</button>
-            </div>
+            <div class="yp-yearstrip" id="ypYearStrip" role="group" aria-label="연도 고르기" tabindex="0"></div>
             <button type="button" class="yp-today" id="ypToday" title="오늘 날짜의 달로 이동">이번 달</button>
           </div>
           <div class="yp-grid" id="ypGrid" role="group" aria-label="달 고르기"></div>
@@ -1830,7 +1832,6 @@ const ymPicker = $('#ymPicker');
 
 function paintYmPicker(){
   const cur = TODAY.slice(0,7);
-  $('#ypYear').textContent = `${ypYear}년`;
   const grid = $('#ypGrid'); grid.textContent = '';
   const monthsWithNotes = new Set(Object.keys(state.days).filter(k=>dayHas(k)).map(k=>k.slice(0,7)));
   for (let m=1; m<=12; m++){
@@ -1850,11 +1851,48 @@ function paintYmPicker(){
   }
 }
 
+/* 연도 고르개 : 지금 보는 해를 가운데 두고 앞뒤 10해씩, 옆으로 넘겨 고릅니다 */
+const YP_SPAN = 10;
+function buildYearStrip(center){
+  const strip = $('#ypYearStrip'); strip.textContent = '';
+  strip.dataset.min = center - YP_SPAN; strip.dataset.max = center + YP_SPAN;
+  for (let y = center - YP_SPAN; y <= center + YP_SPAN; y++){
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'yp-y'; b.dataset.y = y;
+    b.textContent = `${y}년`;
+    if (y === ypYear) b.classList.add('sel');
+    b.setAttribute('aria-current', y === ypYear ? 'true' : 'false');
+    b.addEventListener('click', ()=> selectYear(y));
+    strip.appendChild(b);
+  }
+}
+function selectYear(y, opts={}){
+  const strip = $('#ypYearStrip');
+  const min = Number(strip.dataset.min), max = Number(strip.dataset.max);
+  ypYear = y;
+  // 띠 끝에 닿으면 그 해를 가운데 두고 새로 깔아, 몇 년이고 이어서 넘겨 볼 수 있게 합니다.
+  if (y <= min + 1 || y >= max - 1){
+    buildYearStrip(y);
+  } else {
+    $$('#ypYearStrip .yp-y').forEach(el=>{
+      const on = Number(el.dataset.y) === y;
+      el.classList.toggle('sel', on);
+      el.setAttribute('aria-current', on ? 'true' : 'false');
+    });
+  }
+  paintYmPicker();
+  const btn = $('#ypYearStrip .yp-y.sel');
+  if (btn && btn.scrollIntoView) btn.scrollIntoView({ inline:'center', block:'nearest', behavior: opts.instant ? 'auto' : 'smooth' });
+}
+
 function openYmPicker(){
   ypYear = Number(state.month.slice(0,4));
+  buildYearStrip(ypYear);
   paintYmPicker();
   ymPicker.hidden = false;
   $('#ymBox').setAttribute('aria-expanded','true');
+  const selYear = $('#ypYearStrip .yp-y.sel');
+  if (selYear && selYear.scrollIntoView) selYear.scrollIntoView({ inline:'center', block:'nearest' });
   const curBtn = ymPicker.querySelector('.yp-m.cur') || ymPicker.querySelector('.yp-m');
   if (curBtn) curBtn.focus({ preventScroll:true });
 }
@@ -1880,12 +1918,17 @@ $('#ymBox').addEventListener('click', toggleYmPicker);
 $('#ymBox').addEventListener('keydown', e=>{
   if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar'){ e.preventDefault(); toggleYmPicker(); }
 });
-$('#ypPrevYear').addEventListener('click', ()=>{ ypYear--; paintYmPicker(); });
-$('#ypNextYear').addEventListener('click', ()=>{ ypYear++; paintYmPicker(); });
 $('#ypToday').addEventListener('click', ()=>{
   const y = Number(TODAY.slice(0,4)), m = Number(TODAY.slice(5,7));
   pickMonth(y, m);
   $('#ymBox').focus({ preventScroll:true });
+});
+/* 연도 띠에서 좌우 방향키로도 해를 옮길 수 있게 */
+$('#ypYearStrip').addEventListener('keydown', e=>{
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  e.preventDefault();
+  const next = ypYear + (e.key === 'ArrowRight' ? 1 : -1);
+  if ($(`#ypYearStrip .yp-y[data-y="${next}"]`)) selectYear(next);
 });
 
 /* 바깥을 누르거나 Esc를 누르면 닫힙니다 */
