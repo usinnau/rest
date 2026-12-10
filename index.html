@@ -891,7 +891,7 @@
             <button type="button" id="restoreOverwrite" class="danger">덮어쓰기</button>
             <button type="button" id="restoreCancel">그만두기</button>
           </div>
-          <p class="dt-warn" id="restoreWarn">합치기는 이 기기에 없는 기록만 더하고, 덮어쓰기는 이 기기의 마음 기록을 파일의 기록으로 바꿉니다.</p>
+          <p class="dt-warn" id="restoreWarn">합치기는 이 기기에 없는 기록만 더하고, 덮어쓰기는 이 기기의 마음 기록을 파일의 기록으로 바꿉니다. 복원한 글은 모두 ‘나만 보는 글(🔒)’로 돌아옵니다.</p>
         </div>
         <input type="file" id="restoreFileInput" class="sr" tabindex="-1" accept="application/json,.json" aria-label="백업 파일 고르기">
       </div>
@@ -2980,12 +2980,17 @@ async function likeNote(id, btn){
    브라우저를 정리하면 함께 사라집니다. 그래서 파일 하나로 내려받고 되살립니다.
    ============================================================ */
 const BACKUP_APP = '마음쉼터';
-const BACKUP_VERSION = 1;
+const BACKUP_VERSION = 2;   // 2 : 공유 흔적(shared·sharedDocId·sharedText·sharedAuthor)을 담지 않음
 const DAY_KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
 let pendingRestore = null;    // 고른 파일을 읽어 둔 것 (아직 어떻게 할지 안 정함)
 let overwriteArmed = false;   // 덮어쓰기는 한 번 더 눌러 확인합니다
 
-/* 하루 기록에서 아는 값만 골라 담습니다 (손상된 파일이 화면을 깨뜨리지 않게) */
+/* 하루 기록에서 아는 값만 골라 담습니다 (손상된 파일이 화면을 깨뜨리지 않게)
+   도반방 공유 흔적(shared·sharedDocId·sharedText·sharedAuthor)은 이 기기 안에만 두고
+   파일에는 담지 않습니다. 다른 기기의 열쇠·글 번호가 따라가면 복원한 기기에서
+   ‘나눈 글’로 잘못 보이거나 ‘잠금 전 글’ 오류가 나기 때문입니다.
+   그래서 백업 파일에도, 옛 백업 파일을 읽을 때에도 공유 흔적은 빠지고
+   복원되는 글은 모두 ‘🔒 나만 보는 글’이 됩니다. */
 function cleanDayRecord(rec){
   const o = {};
   if (!rec || typeof rec !== 'object' || Array.isArray(rec)) return o;
@@ -2994,10 +2999,6 @@ function cleanDayRecord(rec){
   if (isFinite(b) && b > 0) o.breath = Math.min(b, 9999);
   if (rec.thought === true) o.thought = true;
   if (typeof rec.note === 'string' && rec.note.trim()) o.note = rec.note.slice(0, 1000);
-  if (rec.shared === true) o.shared = true;
-  if (typeof rec.sharedDocId === 'string' && rec.sharedDocId) o.sharedDocId = rec.sharedDocId.slice(0, 200);
-  if (typeof rec.sharedText === 'string' && rec.sharedText.trim()) o.sharedText = rec.sharedText.slice(0, 1000);
-  if (typeof rec.sharedAuthor === 'string' && rec.sharedAuthor.trim()) o.sharedAuthor = rec.sharedAuthor.trim().slice(0, 20);
   return o;
 }
 
@@ -3083,7 +3084,7 @@ function showRestorePanel(info, fileName){
       + (info.nickname ? ` · 도반방 이름 ‘${info.nickname}’` : '')
     : '이 파일에는 되살릴 마음 기록이 없습니다';
   $('#restoreQ').textContent = has ? '이 기기의 기록과 어떻게 할까요?' : '다른 파일을 골라 주세요';
-  $('#restoreWarn').textContent = '합치기는 이 기기에 없는 기록만 더하고, 덮어쓰기는 이 기기의 마음 기록을 파일의 기록으로 바꿉니다.';
+  $('#restoreWarn').textContent = '합치기는 이 기기에 없는 기록만 더하고, 덮어쓰기는 이 기기의 마음 기록을 파일의 기록으로 바꿉니다. 복원한 글은 모두 ‘나만 보는 글(🔒)’로 돌아옵니다.';
   $('#restoreOverwrite').textContent = '덮어쓰기';
   $('#restoreMerge').disabled = !has;
   $('#restoreOverwrite').disabled = !has;
@@ -3124,6 +3125,8 @@ function applyRestore(mode){
     Object.keys(inc.days).forEach(k => { state.days[k] = Object.assign({}, inc.days[k]); });
   } else {
     // 합치기 : 이 기기의 기록을 우선하고, 비어 있는 자리만 파일로 채웁니다
+    // (이미 이 기기에 있는 기록은 도반방 공유 표시까지 그대로 둡니다.
+    //  파일에서 새로 더하는 기록에는 공유 흔적이 없어 ‘나만 보는 글’이 됩니다)
     Object.keys(inc.days).forEach(k=>{
       const add = inc.days[k];
       const cur = state.days[k];
@@ -3132,16 +3135,6 @@ function applyRestore(mode){
       if (add.thought === true) cur.thought = true;
       if ((add.breath || 0) > (cur.breath || 0)) cur.breath = add.breath;
       if (!(cur.note || '').trim() && add.note) cur.note = add.note;
-      // 공유 흔적은, 글과 나눈 글이 같을 때만 (도반방에 같은 글이 두 번 뜨지 않게)
-      if (!cur.shared && add.shared){
-        const sharedText = (add.sharedText || add.note || '').trim();
-        if (sharedText && (cur.note || '').trim() === sharedText){
-          cur.shared = true;
-          cur.sharedText = cur.note;
-          if (add.sharedDocId) cur.sharedDocId = add.sharedDocId;
-          if (add.sharedAuthor) cur.sharedAuthor = add.sharedAuthor;
-        }
-      }
     });
   }
 
