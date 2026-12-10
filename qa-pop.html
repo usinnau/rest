@@ -16,10 +16,14 @@
 <body>
 <div id="log">ready</div>
 <div class="row">
-  <div class="col"><div class="cap">360px</div><iframe id="f360" src="index.html" width="360" height="740"></iframe></div>
-  <div class="col"><div class="cap">390px</div><iframe id="f390" src="index.html" width="390" height="740"></iframe></div>
-  <div class="col"><div class="cap">430px</div><iframe id="f430" src="index.html" width="430" height="740"></iframe></div>
+  <div class="col"><div class="cap">360px</div><iframe id="f360" width="360" height="740" title="360px"></iframe></div>
+  <div class="col"><div class="cap">390px</div><iframe id="f390" width="390" height="740" title="390px"></iframe></div>
+  <div class="col"><div class="cap">430px</div><iframe id="f430" width="430" height="740" title="430px"></iframe></div>
 </div>
+<script>
+  const V = new URLSearchParams(location.search).get('v') || String(Date.now());
+  ['f360','f390','f430'].forEach(id => { document.getElementById(id).src = 'index.html?v=' + V; });
+</script>
 <script>
   const logEl = document.getElementById('log');
   const log = (...a) => { logEl.textContent += '\n' + a.map(String).join(' '); };
