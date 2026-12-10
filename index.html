@@ -497,14 +497,15 @@
   .tl-sum.quiet{color:var(--ink-faint)}
   .tl-icons{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px}
   .tl-icons .ti{display:inline-flex;align-items:center;justify-content:center;opacity:.32;transition:opacity .18s ease}
-  .tl-icons .ti.on{opacity:1}
+  .tl-icons .ti.on{opacity:1;filter:drop-shadow(0 0 2px rgba(200,155,75,.4))}
   .tl-icons svg{width:15px;height:15px;flex:0 0 auto;overflow:visible}
   .tl-icons .ln{fill:none;stroke:var(--ink-soft);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:stroke .18s ease}
   .tl-icons .fc{fill:transparent;transition:fill .18s ease}
   .tl-icons .ti.on .ln{stroke:var(--sage)}
   .tl-icons .ti.on .fc{fill:var(--sage-soft)}
   .tl-item.is-today .tl-icons{margin-left:auto}
-  .tl-chev{flex:0 0 auto;font-size:10px;line-height:1;color:var(--ink-faint);transition:transform .18s ease}
+  .tl-chev{flex:0 0 auto;display:inline-flex;align-items:center;color:var(--ink-faint);transition:transform .18s ease}
+  .tl-chev svg{width:12px;height:12px;display:block}
   .tl-item.open .tl-chev{transform:rotate(180deg)}
   .tl-body{margin:9px 0 0;font-family:var(--serif);font-size:14.5px;line-height:1.9;white-space:pre-line;color:var(--ink-soft);word-break:break-word}
   .tl-more[hidden]{display:none}
@@ -1277,8 +1278,9 @@ function renderNote(){
   }
   const card = $('#noteCard');
   card.classList.toggle('saved-only', showSaved);
-  // 리스트 모드에서는 위 ‘기록한 날들’의 오늘 카드에 같은 글이 있으므로 카드 자체를 숨깁니다
-  card.hidden = state.view === 'list' && showSaved;
+  // 같은 오늘 글이 두 번 나오지 않도록 : 리스트 모드이거나, 달력에서 오늘 날짜를 골라 위에 글이 보일 때 카드를 접습니다
+  const ddOpen = $('#dayDetail') && !$('#dayDetail').hidden;
+  card.hidden = showSaved && (state.view === 'list' || (ddOpen && selDay === TODAY));
 }
 
 /* k 날의 글을 쓰기 공간으로 불러와 고쳐 씁니다 (오늘·지난날 모두) */
@@ -1665,6 +1667,8 @@ function renderDayDetail(k){
   $('#ddGoEdit').hidden = !(isToday && hasNote);
   $('#ddDelete').hidden = !hasNote;
   paintShareTag($('#ddShareTag'), hasNote, sharedState(rec));
+  // 오늘 날짜를 골라 위에 오늘 글이 보이면 아래 ‘오늘 담아 둔 마음’ 카드는 접습니다
+  renderNote();
 }
 $('#ddGoEdit').addEventListener('click', ()=> startEdit(TODAY));
 $('#ddDelete').addEventListener('click', ()=>{ if (selDay) deleteNote(selDay); });
@@ -1804,7 +1808,8 @@ function renderTimeline(){
       }
     } else if (note){
       /* 지난날 : 한 줄 → 누르면 전체 글 + 지우기 */
-      const chev = document.createElement('span'); chev.className = 'tl-chev'; chev.textContent = '▾';
+      const chev = document.createElement('span'); chev.className = 'tl-chev';
+      chev.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.6 4.4 6 7.8l3.4-3.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       row.appendChild(chev);
       const more = document.createElement('div'); more.className = 'tl-more'; more.hidden = true;
       const p = document.createElement('p'); p.className = 'tl-body'; p.textContent = rec.note;
