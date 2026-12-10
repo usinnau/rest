@@ -472,35 +472,50 @@
     position:fixed;left:0;top:0;z-index:70;width:min(352px, calc(100vw - 24px));
     padding:15px 16px 13px;border-radius:16px;border:1.5px solid var(--pop-border);
     background:var(--card);color:var(--ink);
-    /* 그림자를 본체+꼬리 윤곽선 둘레로만 깔아, 꼬리 옆에 희끄무레한 띠가 끼지 않게 합니다 */
-    filter:drop-shadow(0 1px 2px rgba(36,33,29,.10)) drop-shadow(0 16px 22px rgba(36,33,29,.16));
+    /* 그림자는 box-shadow 로만 깝니다. filter:drop-shadow 는 꼬리(clip-path)와 겹치면
+       삼성 인터넷 등 일부 안드로이드 GPU 합성에서 꼬리만 검게 그려지는 문제가 있어 쓰지 않습니다. */
+    box-shadow:0 1px 3px rgba(36,33,29,.10), 0 16px 26px -8px rgba(36,33,29,.20);
     opacity:0;transform:translateY(-5px);
     transition:opacity .15s ease, transform .15s cubic-bezier(.22,.7,.3,1)
   }
-  html[data-theme="dark"] .pop{filter:drop-shadow(0 1px 3px rgba(0,0,0,.5)) drop-shadow(0 16px 24px rgba(0,0,0,.55))}
+  html[data-theme="dark"] .pop{box-shadow:0 1px 3px rgba(0,0,0,.5), 0 16px 28px -8px rgba(0,0,0,.6)}
   .pop[hidden]{display:none}
   .pop.in{opacity:1;transform:none}
-  /* 꼬리 : 본체와 똑같은 배경색(var(--card))으로 채운 V자 삼각 꼬리.
-     바깥 층이 테두리 색, 안쪽 층이 바탕색이고, 두 층 모두 HTML 배경색이라
-     테마(라이트/다크)가 바뀌어도 본체와 색·선이 갈리지 않습니다. */
+  /* 꼬리 : clip-path 없이 순수 CSS border 이중 삼각형으로만 그립니다.
+     바깥 층(tip-line)이 테두리 색 삼각형, 안쪽 층(tip-fill)이 바탕색 삼각형이고,
+     두 층 모두 HTML 색상값이라 테마(라이트/다크)가 바뀌어도 본체와 색이 갈리지 않습니다.
+     바깥 삼각형의 밑변은 본체 테두리 바깥 모서리에, 안쪽 삼각형의 밑변은 본체 테두리 안쪽까지
+     2px 겹치게 두어 본체 1.5px 테두리를 끊김 없이 덮습니다. */
   .pop-tip{
-    position:absolute;top:-14px;left:50%;width:26px;height:14px;margin-left:-13px;pointer-events:none
+    position:absolute;top:-15.5px;left:50%;width:26px;height:14px;margin-left:-13px;pointer-events:none
   }
+  /* width/height 0 + border 로 만드는 삼각형이라 content-box 여야 합니다(전역 border-box 무효화) */
+  .pop-tip .tip-line,.pop-tip .tip-fill{
+    position:absolute;width:0;height:0;background:transparent;box-sizing:content-box
+  }
+  /* 위쪽 꼬리(기본) : 꼭짓점이 위, 밑변이 본체 위 테두리 바깥 모서리(= 컨테이너 아래끝)에 닿습니다 */
   .pop-tip .tip-line{
-    position:absolute;left:0;top:0;right:0;bottom:0;
-    background:var(--pop-border);clip-path:polygon(50% 0,100% 100%,0 100%)
+    left:0;bottom:0;
+    border-left:13px solid transparent;border-right:13px solid transparent;
+    border-bottom:13px solid var(--pop-border)
   }
+  /* 안쪽 바탕색 삼각형 : 변이 바깥 삼각형과 같은 45° 라 선 굵기가 꼭짓점부터 밑변까지 1.5px 로 일정합니다 */
   .pop-tip .tip-fill{
-    position:absolute;left:2px;right:2px;top:2px;bottom:-2px;
-    background:var(--card);clip-path:polygon(50% 0,100% 100%,0 100%)
+    left:.1px;bottom:-2px;
+    border-left:12.9px solid transparent;border-right:12.9px solid transparent;
+    border-bottom:12.9px solid var(--card)
   }
   .pop-tip[hidden]{display:none}
   /* 본체가 위에 있을 때는 꼬리가 아래를 향합니다 */
-  .pop.up .pop-tip{top:auto;bottom:-14px}
-  .pop.up .pop-tip .tip-line{clip-path:polygon(0 0,100% 0,50% 100%)}
+  .pop.up .pop-tip{top:auto;bottom:-15.5px}
+  /* 아래쪽 꼬리 : 꼭짓점이 아래, 밑변이 본체 아래 테두리 바깥 모서리(= 컨테이너 위끝)에 닿습니다 */
+  .pop.up .pop-tip .tip-line{
+    left:0;top:0;bottom:auto;border-bottom:0;
+    border-top:13px solid var(--pop-border)
+  }
   .pop.up .pop-tip .tip-fill{
-    top:-2px;bottom:2px;
-    clip-path:polygon(0 0,100% 0,50% 100%)
+    left:.1px;top:-2px;bottom:auto;border-bottom:0;
+    border-top:12.9px solid var(--card)
   }
   .pop-x{
     position:absolute;top:5px;right:5px;z-index:2;width:28px;height:28px;border-radius:50%;
