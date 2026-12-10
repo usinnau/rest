@@ -32,6 +32,8 @@
     --gold-soft:rgba(200,155,75,.16);
     --line:rgba(36,33,29,.12);
     --line-soft:rgba(36,33,29,.07);
+    /* 풍선 말풍선 테두리 : 고해상도 모바일 화면에서도 선이 뭉개지지 않게 조금 더 진하게 */
+    --pop-border:rgba(74,68,58,.36);
     --shadow:0 1px 2px rgba(36,33,29,.04), 0 12px 30px -18px rgba(36,33,29,.35);
     --shadow-lift:0 2px 4px rgba(36,33,29,.05), 0 22px 44px -24px rgba(36,33,29,.42);
     --radius:18px;
@@ -56,6 +58,7 @@
     --gold-soft:rgba(217,183,111,.15);
     --line:rgba(240,234,224,.14);
     --line-soft:rgba(240,234,224,.07);
+    --pop-border:rgba(236,228,214,.36);
     --shadow:0 1px 2px rgba(0,0,0,.3), 0 14px 34px -20px rgba(0,0,0,.8);
     --shadow-lift:0 2px 6px rgba(0,0,0,.34), 0 26px 50px -26px rgba(0,0,0,.9);
     color-scheme:dark;
@@ -460,7 +463,7 @@
   /* ---------- 풍선 팝업 : 누른 달력 칸·단추 자리에 꼬리를 두고 뜹니다 ---------- */
   .pop{
     position:fixed;left:0;top:0;z-index:70;width:min(352px, calc(100vw - 24px));
-    padding:15px 16px 13px;border-radius:16px;border:1px solid var(--line);
+    padding:15px 16px 13px;border-radius:16px;border:1.5px solid var(--pop-border);
     background:var(--card);color:var(--ink);
     /* 그림자를 본체+꼬리 윤곽선 둘레로만 깔아, 꼬리 옆에 희끄무레한 띠가 끼지 않게 합니다 */
     filter:drop-shadow(0 1px 2px rgba(36,33,29,.10)) drop-shadow(0 16px 22px rgba(36,33,29,.16));
@@ -474,22 +477,22 @@
      바깥 층이 테두리 색, 안쪽 층이 바탕색이고, 두 층 모두 HTML 배경색이라
      테마(라이트/다크)가 바뀌어도 본체와 색·선이 갈리지 않습니다. */
   .pop-tip{
-    position:absolute;top:-15px;left:50%;width:26px;height:14px;margin-left:-13px;pointer-events:none
+    position:absolute;top:-14px;left:50%;width:26px;height:14px;margin-left:-13px;pointer-events:none
   }
   .pop-tip .tip-line{
     position:absolute;left:0;top:0;right:0;bottom:0;
-    background:var(--line);clip-path:polygon(50% 0,100% 100%,0 100%)
+    background:var(--pop-border);clip-path:polygon(50% 0,100% 100%,0 100%)
   }
   .pop-tip .tip-fill{
-    position:absolute;left:1.3px;right:1.3px;top:1.5px;bottom:-2px;
+    position:absolute;left:2px;right:2px;top:2px;bottom:-2px;
     background:var(--card);clip-path:polygon(50% 0,100% 100%,0 100%)
   }
   .pop-tip[hidden]{display:none}
   /* 본체가 위에 있을 때는 꼬리가 아래를 향합니다 */
-  .pop.up .pop-tip{top:auto;bottom:-15px}
+  .pop.up .pop-tip{top:auto;bottom:-14px}
   .pop.up .pop-tip .tip-line{clip-path:polygon(0 0,100% 0,50% 100%)}
   .pop.up .pop-tip .tip-fill{
-    top:-2px;bottom:1.5px;
+    top:-2px;bottom:2px;
     clip-path:polygon(0 0,100% 0,50% 100%)
   }
   .pop-x{
