@@ -649,6 +649,62 @@
   .data-tools .dt-acts button.danger:hover{border-color:var(--coral);color:var(--coral);background:var(--coral-soft)}
   .data-tools .dt-warn{margin:8px 0 0;font-size:10.8px;line-height:1.7;color:var(--ink-faint)}
 
+  /* ---------- 최하단 미니 라디오 바 (탭 바깥 · 자동재생 없음) ---------- */
+  .radio-bar{
+    margin:34px 0 0;padding:7px 8px;display:flex;align-items:center;gap:9px;min-width:0;
+    border:1px solid var(--line);border-radius:999px;
+    background:linear-gradient(180deg,var(--card),var(--card-2));box-shadow:var(--shadow)
+  }
+  .rb-play{
+    position:relative;width:34px;height:34px;flex:0 0 auto;border-radius:50%;
+    display:inline-flex;align-items:center;justify-content:center;
+    background:linear-gradient(180deg,var(--sage),#3F5A45);color:#fff;
+    box-shadow:0 4px 12px -6px rgba(36,33,29,.55);
+    transition:transform .18s ease,background .2s ease,box-shadow .2s ease
+  }
+  .rb-play:hover{transform:translateY(-1px)}
+  .rb-play:active{transform:scale(.96)}
+  .rb-play svg{width:15px;height:15px;display:block}
+  .rb-play .i-pause,.rb-play .i-load{display:none}
+  .rb-play[data-state="playing"] .i-play{display:none}
+  .rb-play[data-state="playing"] .i-pause{display:block}
+  .rb-play[data-state="loading"] .i-play{display:none}
+  .rb-play[data-state="loading"] .i-load{display:block}
+  /* 연결 중 : 단추 테두리를 도는 가는 호 */
+  .rb-play[data-state="loading"]::after{
+    content:"";position:absolute;inset:-3px;border-radius:50%;
+    border:1.5px solid transparent;border-top-color:var(--sage);border-right-color:var(--sage);
+    animation:rbSpin 1s linear infinite;opacity:.85
+  }
+  @keyframes rbSpin{to{transform:rotate(360deg)}}
+  html[data-theme="dark"] .rb-play{background:linear-gradient(180deg,#7FA287,#5E7F66);color:#10130F}
+  .rb-label{flex:0 0 auto;font-family:var(--serif);font-size:12.5px;letter-spacing:.14em;color:var(--ink-soft);padding-right:2px}
+  .rb-chans{
+    display:flex;align-items:center;gap:6px;flex:1 1 auto;min-width:0;
+    overflow-x:auto;overflow-y:hidden;padding:2px 1px;
+    scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch
+  }
+  .rb-chans::-webkit-scrollbar{display:none;width:0;height:0}
+  .rb-chan{
+    flex:0 0 auto;white-space:nowrap;padding:5px 12px;border-radius:999px;
+    border:1px solid var(--line-soft);background:var(--paper);color:var(--ink-faint);
+    font-family:var(--sans);font-size:12px;letter-spacing:.01em;transition:.2s ease
+  }
+  .rb-chan:hover{color:var(--ink);background:var(--card-2);border-color:var(--line)}
+  /* 마지막으로 골랐던 채널 : 작은 금빛 점 (자동재생은 하지 않습니다) */
+  .rb-chan[data-last="true"]::before{
+    content:"";display:inline-block;width:4px;height:4px;margin-right:5px;border-radius:50%;
+    background:var(--gold);vertical-align:2px;opacity:.85
+  }
+  .rb-chan[aria-pressed="true"]{border-color:var(--sage);background:var(--sage-soft);color:var(--sage);font-weight:500}
+  .radio-bar + footer{margin-top:18px}
+  @media (max-width:430px){
+    .radio-bar{gap:7px;padding:6px 7px}
+    .rb-play{width:32px;height:32px}
+    .rb-label{font-size:12px;letter-spacing:.1em}
+    .rb-chan{font-size:11.5px;padding:5px 10px}
+  }
+
   footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line-soft);color:var(--ink-faint);font-size:12px;line-height:1.9;text-align:center}
   footer .fm{font-family:var(--serif);letter-spacing:.16em;font-size:13px;color:var(--ink-soft);margin-bottom:6px}
 
@@ -897,6 +953,22 @@
       </div>
     </div>
   </section>
+
+  <!-- ============ 최하단 미니 라디오 : 탭 바깥에 두어 탭을 옮겨도 끊기지 않습니다.
+       자동재생 없음(preload="none") — 채널·재생 단추를 직접 누를 때만 연결합니다. ============ -->
+  <div class="radio-bar" id="radioBar" role="group" aria-label="쉼터 라디오">
+    <button class="rb-play" id="radioPlay" type="button" data-state="idle" aria-pressed="false" aria-label="라디오 재생" title="라디오 켜기 / 끄기">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path class="i-play" d="M8.6 5.2v13.6L19.2 12z" fill="currentColor"/>
+        <g class="i-pause" fill="currentColor"><rect x="7.3" y="5.1" width="3.4" height="13.8" rx="1.3"/><rect x="13.3" y="5.1" width="3.4" height="13.8" rx="1.3"/></g>
+        <circle class="i-load" cx="12" cy="12" r="2.4" fill="currentColor"/>
+      </svg>
+    </button>
+    <span class="rb-label" id="radioLabel">라디오</span>
+    <div class="rb-chans" id="radioChans" role="group" aria-label="라디오 채널"></div>
+    <span class="sr" id="radioState" aria-live="polite"></span>
+  </div>
+  <audio id="radioAudio" preload="none" playsinline></audio>
 
   <footer>
     <div class="fm">쉼터 · 休</div>
@@ -3210,6 +3282,143 @@ function renderPills(){
   $('#pillBreath').setAttribute('aria-pressed', String((d.breath||0) > 0));
   $('#pillThought').setAttribute('aria-pressed', String(!!d.thought));
 }
+
+/* ============================================================
+   최하단 미니 라디오
+   · 페이지를 열기만 해서는 절대 소리가 나지 않습니다 (preload="none", 자동재생 없음)
+   · 채널이나 재생 단추를 직접 누를 때만 연결·재생합니다
+   · HLS 는 기기가 네이티브로 재생하면 그대로, 아니면 처음 한 번만 hls.js 를 받아 씁니다
+   · 재생 중 탭을 옮겨도 <audio> 가 탭 패널 바깥에 있어 끊기지 않습니다
+   ============================================================ */
+const RADIO_CHANNELS = [
+  { name:'BBS 불교방송', src:'https://bbstv.clouducs.com/bbstv-live/livestream/playlist.m3u8', hls:true },
+  { name:'국악FM', src:'https://mgugaklive.nowcdn.co.kr/gugakradio/gugakradio.stream/playlist.m3u8', hls:true },
+  { name:'명상 음악', src:'https://stream.epic-lounge.com/sleep-meditation', hls:false },
+  { name:'자연의 소리', src:'https://stream.zeno.fm/3ac97ysh6f0uv.aac', hls:false },
+  { name:'CBS 음악FM', src:'https://m-aac.cbs.co.kr/cbs939/_definst_/cbs939.stream/playlist.m3u8', hls:true }
+];
+const RADIO_LS = 'shimteo.radio.chan';        // 마지막으로 고른 채널 이름만 기억
+const RADIO_HLS_JS = 'https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js';
+const RADIO_FAIL_MSG = '지금은 방송 연결이 고르지 않습니다. 잠시 뒤 다시 눌러 주세요';
+const radioAudio = $('#radioAudio');
+const radioPlayBtn = $('#radioPlay');
+let radioCur = null;      // 지금 고른 채널 (연결 중 포함)
+let radioHls = null;      // hls.js 인스턴스
+let radioHlsLoad = null;  // hls.js 를 한 번만 받아 두는 약속
+let radioSeq = 0;         // 연달아 누를 때 늦게 도착한 연결을 버리기 위한 표
+
+function radioLast(){
+  try { return localStorage.getItem(RADIO_LS) || ''; } catch(e){ return ''; }
+}
+function radioRemember(name){
+  try { localStorage.setItem(RADIO_LS, name); } catch(e){}
+}
+function radioPaintLast(){
+  const last = radioLast();
+  $$('#radioChans .rb-chan').forEach(b => { b.dataset.last = String(b.dataset.ch === last); });
+}
+function radioState(st, ch){
+  radioPlayBtn.dataset.state = st;
+  const playing = st === 'playing', loading = st === 'loading';
+  radioPlayBtn.setAttribute('aria-pressed', String(playing));
+  radioPlayBtn.setAttribute('aria-label', playing ? '라디오 정지' : (loading ? '라디오 연결 중 (누르면 멈춤)' : '라디오 재생'));
+  $$('#radioChans .rb-chan').forEach(b => b.setAttribute('aria-pressed', String(!!ch && b.dataset.ch === ch.name)));
+  const stEl = $('#radioState');
+  if (stEl) stEl.textContent = ch ? `${ch.name} ${playing ? '재생 중' : (loading ? '연결 중' : '정지')}` : (playing ? '라디오 재생 중' : '라디오 꺼짐');
+}
+function radioLoadHls(){
+  if (window.Hls) return Promise.resolve(window.Hls);
+  if (radioHlsLoad) return radioHlsLoad;
+  radioHlsLoad = new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = RADIO_HLS_JS; s.async = true;
+    s.onload = () => window.Hls ? resolve(window.Hls) : reject(new Error('hls.js 없음'));
+    s.onerror = () => reject(new Error('hls.js 를 받지 못했습니다'));
+    document.head.appendChild(s);
+  });
+  radioHlsLoad.catch(() => { radioHlsLoad = null; });   // 실패하면 다음에 다시 시도할 수 있게
+  return radioHlsLoad;
+}
+function radioStop(){
+  radioSeq++;                       // 진행 중이던 연결은 결과를 버리게 합니다
+  radioCur = null;
+  radioState('idle', null);
+  try { radioAudio.pause(); } catch(e){}
+  if (radioHls){ try { radioHls.destroy(); } catch(e){} radioHls = null; }
+  try { radioAudio.removeAttribute('src'); radioAudio.load(); } catch(e){}   // 빈 src 오류는 위에서 이미 꺼진 상태라 무시됩니다
+}
+function radioFail(){
+  toast(RADIO_FAIL_MSG);
+  radioStop();
+}
+async function radioStart(ch){
+  const my = ++radioSeq;
+  radioCur = ch;
+  radioState('loading', ch);
+  radioRemember(ch.name); radioPaintLast();
+  const nativeHls = !!radioAudio.canPlayType('application/vnd.apple.mpegurl');
+  try {
+    if (radioHls){ try { radioHls.destroy(); } catch(e){} radioHls = null; }
+    if (ch.hls && !nativeHls){
+      const Hls = await radioLoadHls();
+      if (my !== radioSeq) return;
+      if (!Hls.isSupported()) throw new Error('이 브라우저는 HLS 재생을 지원하지 않습니다');
+      const h = new Hls({ enableWorker:true, backBufferLength:60 });
+      radioHls = h;
+      h.on(Hls.Events.ERROR, (ev, data) => {
+        if (!data || !data.fatal) return;
+        console.warn('[쉼터 라디오] HLS 오류', data.type, data.details);
+        if (my === radioSeq) radioFail();
+      });
+      await new Promise((resolve, reject) => {
+        h.on(Hls.Events.MANIFEST_PARSED, resolve);
+        h.on(Hls.Events.ERROR, (ev, data) => { if (data && data.fatal) reject(new Error(data.details || 'HLS')); });
+        h.loadSource(ch.src);
+        h.attachMedia(radioAudio);
+      });
+      if (my !== radioSeq) return;
+    } else {
+      radioAudio.src = ch.src;
+    }
+    await radioAudio.play();
+    if (my !== radioSeq) return;
+    radioState('playing', ch);
+  } catch(e){
+    if (my !== radioSeq) return;
+    console.warn('[쉼터 라디오] 연결 실패 ·', ch.name, e);
+    radioFail();
+  }
+}
+function radioToggle(ch){
+  if (radioCur === ch){ radioStop(); return; }   // 재생 중인 같은 채널을 다시 누르면 정지
+  radioStart(ch);
+}
+function radioBuild(){
+  const box = $('#radioChans');
+  if (!box) return;
+  box.innerHTML = '';
+  RADIO_CHANNELS.forEach(ch => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'rb-chan';
+    b.dataset.ch = ch.name;
+    b.textContent = ch.name;
+    b.setAttribute('aria-pressed', 'false');
+    b.setAttribute('aria-label', `${ch.name} 듣기`);
+    b.addEventListener('click', () => radioToggle(ch));
+    box.appendChild(b);
+  });
+  radioPaintLast();
+  radioState('idle', null);
+}
+radioAudio.addEventListener('error', () => { if (radioCur && radioPlayBtn.dataset.state !== 'idle') radioFail(); });
+radioAudio.addEventListener('playing', () => { if (radioCur) radioState('playing', radioCur); });
+if (radioPlayBtn) radioPlayBtn.addEventListener('click', () => {
+  if (radioCur){ radioStop(); return; }                       // 켜져 있으면 끄기
+  const last = RADIO_CHANNELS.find(c => c.name === radioLast());  // 기억해 둔 채널(없으면 첫 채널)
+  radioStart(last || RADIO_CHANNELS[0]);
+});
+radioBuild();
 
 /* ============================================================
    boot
