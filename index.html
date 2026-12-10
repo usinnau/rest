@@ -2089,9 +2089,10 @@ function renderCalendar(){
 /* ---------- 마음 목록 : 나만의 글 · 도반방 ---------- */
 const PAGE_SIZE = 5;
 let sharedPage = 1;
-/* 리스트 모드에서 한 번에 펴 두는 날 수 (처음엔 최근 7일, 누를 때마다 7일씩) */
+/* 리스트 모드에서 한 번에 펴 두는 날 수 (그 달을 처음 볼 땐 최근 7일, 누를 때마다 7일씩) */
 const TL_STEP = 7;
-let tlLimit = TL_STEP;
+const tlLimitByMonth = Object.create(null);
+function tlLimitNow(){ return tlLimitByMonth[state.month] || TL_STEP; }
 
 function pageCount(n){ return Math.max(1, Math.ceil(n / PAGE_SIZE)); }
 
@@ -2169,7 +2170,7 @@ function renderTimeline(){
     box.appendChild(e); return;
   }
   /* 처음에는 오늘 포함 최근 7일만 펴 두고, 그 위의 기록은 버튼으로 한 묶음씩 더 봅니다 */
-  const shown = keys.slice(0, tlLimit);
+  const shown = keys.slice(0, tlLimitNow());
   const rest = keys.length - shown.length;
   shown.forEach(k=>{
     const rec = state.days[k] || {};
@@ -2278,8 +2279,9 @@ function renderTimeline(){
     more.appendChild(cnt);
     more.setAttribute('aria-label', `이전 기록 더 보기 · ${rest}일 남음`);
     more.addEventListener('click', ()=>{
-      const firstNewKey = keys[tlLimit];
-      tlLimit += TL_STEP;
+      const limitBefore = tlLimitNow();
+      const firstNewKey = keys[limitBefore];
+      tlLimitByMonth[state.month] = limitBefore + TL_STEP;
       renderTimeline();
       const t = firstNewKey ? document.querySelector(`#timeline .tl-item[data-k="${firstNewKey}"]`) : null;
       if (t && t.scrollIntoView){
