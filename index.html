@@ -301,6 +301,9 @@
 
   /* 마음 : 나만의 글 · 도반방 */
   .note-sect-h{margin:30px 0 14px}
+  .note-sort{border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer}
+  .note-sort[disabled]{cursor:default}
+  .note-sort:not([disabled]):hover{color:var(--sage)}
   .note-seg{max-width:420px;margin:0 auto 16px}
   .npane[hidden]{display:none}
   .npane.pane-in{animation:paneIn .26s ease}
@@ -670,7 +673,7 @@
 
     <!-- 마음 : 나만의 글 · 도반방 -->
     <div id="noteSect">
-      <div class="sect-h note-sect-h"><h2>마음</h2><span class="rule"></span><span class="sub" id="noteSectSub">나만의 글 · 최근 순</span></div>
+      <div class="sect-h note-sect-h"><h2>마음</h2><span class="rule"></span><button class="sub note-sort" type="button" id="noteSectSub">나만의 글 · 최근 순</button></div>
       <div class="seg note-seg" role="tablist" aria-label="마음 보기">
         <button type="button" role="tab" data-ntab="mine" aria-selected="true">나만의 글</button>
         <button type="button" role="tab" data-ntab="shared" aria-selected="false">도반방</button>
@@ -1716,11 +1719,20 @@ function showNoteTab(name){
   const mine = $('#minePane'), shared = $('#sharedPane');
   mine.hidden = noteTab !== 'mine';
   shared.hidden = noteTab !== 'shared';
-  $('#noteSectSub').textContent = noteTab === 'mine' ? '나만의 글 · 최근 순' : '도반방 · 최근 순';
+  paintNoteSort();
   animatePane(noteTab === 'mine' ? mine : shared);
   if (noteTab === 'mine') renderMine(); else loadShared();
 }
 $$('.note-seg [role=tab]').forEach(b => b.addEventListener('click', ()=> showNoteTab(b.dataset.ntab)));
+$('#noteSectSub').addEventListener('click', ()=>{
+  if (noteTab !== 'shared') return;
+  sharedSort = sharedSort === 'likes' ? 'new' : 'likes';
+  sharedPage = 1;
+  paintNoteSort();
+  renderShared();
+  animatePane($('#sharedPane'));
+  toast(sharedSort === 'likes' ? '공감이 많은 글부터 보여 드립니다' : '최신 글부터 보여 드립니다');
+});
 
 function setView(v, opts={}){
   state.view = v === 'list' ? 'list' : 'calendar';
@@ -1870,22 +1882,44 @@ async function loadShared(opts={}){
   }
 }
 
+let sharedSort = 'new';   // 'new' 최신 순 · 'likes' 공감 순
+
+function sortedSharedDocs(){
+  const list = sharedDocs.slice();
+  const when = x => new Date(x.at || 0).getTime() || 0;
+  if (sharedSort === 'likes') list.sort((a,b) => (b.likes - a.likes) || (when(b) - when(a)));
+  else list.sort((a,b) => when(b) - when(a));
+  return list;
+}
+
+function paintNoteSort(){
+  const el = $('#noteSectSub'); if (!el) return;
+  if (noteTab === 'mine'){
+    el.textContent = '나만의 글 · 최근 순';
+    el.disabled = true;
+  } else {
+    el.disabled = false;
+    el.textContent = `도반방 · ${sharedSort === 'likes' ? '공감 순' : '최신 순'} ⇄`;
+  }
+}
+
 function renderShared(){
   const box = $('#sharedList'); if (!box) return;
   box.textContent = '';
-  const pages = pageCount(sharedDocs.length);
+  const list = sortedSharedDocs();
+  const pages = pageCount(list.length);
   if (sharedPage > pages) sharedPage = pages;
-  buildPager($('#sharedPager'), sharedDocs.length, sharedPage, p=>{
+  buildPager($('#sharedPager'), list.length, sharedPage, p=>{
     sharedPage = p; renderShared(); animatePane($('#sharedPane'));
   });
-  if (!sharedDocs.length){
+  if (!list.length){
     const e = document.createElement('div'); e.className = 'empty';
     const b = document.createElement('b'); b.textContent = '아직 나눈 마음이 없습니다';
     e.append(b, document.createTextNode('‘도반방 함께 나누기’를 고르면 이곳에 올라갑니다.'));
     box.appendChild(e); return;
   }
   const liked = likedIds();
-  sharedDocs.slice((sharedPage-1)*PAGE_SIZE, sharedPage*PAGE_SIZE).forEach(d => {
+  list.slice((sharedPage-1)*PAGE_SIZE, sharedPage*PAGE_SIZE).forEach(d => {
     const item = document.createElement('div'); item.className = 'note-item';
     const nd = document.createElement('div'); nd.className = 'nd';
     const who = (d.author || '').trim() || '익명도반';
