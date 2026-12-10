@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>테스트 상태 심기</title></head>
+<body style="font-family:sans-serif;padding:24px;line-height:1.8">
+<p id="s">테스트 상태를 심는 중…</p>
+<script>
+(function(){
+  var days = {
+    '2026-12-10': { note: '오늘은 서두르지 않아도 괜찮다는 말이 오래 마음에 남았다. 창밖 바람 소리만 들어도 마음이 조금 가라앉는다.', thought: true, noteAt: '2026-12-10T09:10:00+09:00' },
+    '2026-12-09': { note: '아침에 일어나 창을 열었더니 공기가 어제와 달랐다. 서두르던 마음을 잠시 내려놓고 숨을 세 번 고르니, 하루가 조금 느리게 시작되었다. 저녁에는 오래 미뤄 둔 전화를 걸었다. 목소리를 듣는 것만으로도 마음 한 켠이 가벼워졌다.', thought: true, read: true, breath: 3 },
+    '2026-12-08': { read: true, breath: 2 },
+    '2026-12-07': { note: '짧게 한 줄.', thought: true, read: true, breath: 1 }
+  };
+  var state = { days: days, tab: 'cal', month: '2026-12', view: 'list', theme: null, seenShared: 0 };
+  try {
+    localStorage.setItem('shimteo.v1', JSON.stringify(state));
+    localStorage.setItem('shimteo_nickname', '익명도반');
+    document.getElementById('s').textContent = '심었습니다. 잠시 뒤 목록 화면으로 갑니다.';
+    setTimeout(function(){ location.replace('./?seed=' + Date.now()); }, 500);
+  } catch(e) {
+    document.getElementById('s').textContent = '심지 못했습니다: ' + e.message;
+  }
+})();
+</script>
+</body>
+</html>
