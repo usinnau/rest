@@ -299,7 +299,7 @@
   .saved-note .lb{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.1em;color:var(--ink-faint);margin-bottom:8px}
   .saved-note p{margin:0;font-family:var(--serif);font-size:15px;line-height:1.95;white-space:pre-line;color:var(--ink);word-break:break-word}
   .saved-note .foot{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px}
-  .saved-note .foot button{font-size:11.5px;padding:4px 12px;border-radius:999px;border:1px solid var(--line-soft);background:transparent;color:var(--ink-faint);letter-spacing:.02em;transition:.18s ease}
+  .saved-note .foot button{font-size:11px;padding:3px 10px;border-radius:999px;border:1px solid var(--line-soft);background:transparent;color:var(--ink-faint);letter-spacing:.02em;transition:.18s ease}
   .saved-note .foot button:hover{border-color:var(--sage);color:var(--sage);background:var(--sage-soft)}
   .saved-note .foot button.del:hover{border-color:var(--coral);color:var(--coral);background:var(--coral-soft)}
   /* 오늘 글이 있으면 ‘마음 남기기’라는 틀 없이, 둥근 직사각형 카드 하나에 글만 남깁니다 */
@@ -327,8 +327,8 @@
   .edit-hint{margin:0 0 10px;font-size:12.5px;color:var(--gold);letter-spacing:.02em}
   .edit-hint[hidden]{display:none}
   .mine-h{margin:26px 0 12px}
-  .tl-item .acts{display:flex;gap:7px;margin-top:9px;flex-wrap:wrap}
-  .tl-item .acts button{font-size:11.5px;padding:3px 11px;border-radius:999px;border:1px solid var(--line-soft);background:transparent;color:var(--ink-faint);letter-spacing:.02em;transition:.18s ease}
+  .tl-item .acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;align-items:center}
+  .tl-item .acts button{font-size:11px;padding:2px 9px;border-radius:999px;border:1px solid var(--line-soft);background:transparent;color:var(--ink-faint);letter-spacing:.02em;transition:.18s ease}
   .tl-item .acts button:hover{border-color:var(--sage);color:var(--sage);background:var(--sage-soft)}
   .tl-item .acts button.del:hover{border-color:var(--coral);color:var(--coral);background:var(--coral-soft)}
   .note-item .edit-mini{display:inline-flex;align-items:center;gap:4px;margin:9px 0 0 7px;padding:3px 11px;border-radius:999px;
@@ -469,6 +469,12 @@
   .day-detail{margin-top:14px;padding:16px;border-radius:16px;background:var(--card);border:1px solid var(--line-soft);box-shadow:var(--shadow)}
   .day-detail[hidden]{display:none}
   .day-detail .dh{display:flex;align-items:baseline;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+  /* 날짜 상세의 버튼은 글 아래에 아담하게 */
+  #dayDetail .btn{padding:6px 13px;font-size:12.5px;gap:5px}
+  #dayDetail .btn.ghost{color:var(--ink-faint);border-color:var(--line-soft);background:transparent}
+  #dayDetail .btn.ghost:hover{color:var(--sage);border-color:var(--sage);background:var(--sage-soft)}
+  #dayDetail #ddDelete.btn.ghost:hover{color:var(--coral);border-color:var(--coral);background:var(--coral-soft)}
+  #dayDetail .note-foot{margin-top:10px}
   .day-detail .dh b{font-family:var(--serif);font-size:15.5px}
   .day-detail .dh .w{font-size:12px;color:var(--ink-faint)}
   .day-detail .chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
