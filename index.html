@@ -1785,9 +1785,42 @@ async function saveNote(){
     return;
   }
 
-  // 도반방에 나누지 않은 글 : 이 기기에만 담고 마칩니다 (이미 나눈 글은 그대로 둠)
+  // 도반방에 나누지 않은 글 : 이 기기에만 담습니다.
+  // 이미 도반방에 나눈 글을 체크 해제하고 저장했다면, 그 글을 도반방(Firestore)에서 실제로 지웁니다.
   if (!share){
-    if (sharedBefore) msg.textContent = '고친 마음은 이 기기에만 담아 두었어요. 도반방에 나눈 글은 그대로 있습니다.';
+    if (!sharedBefore) return;
+    const btnU = $('#noteSave'); btnU.disabled = true;
+    const f = await initFirebase();
+    if (!f){
+      msg.className = 'msg err';
+      msg.textContent = '지금은 도반방에 연결하지 못해 내리지 못했습니다. 마음은 이 기기에 담아 두었습니다.';
+      btnU.disabled = false;
+      return;
+    }
+    try {
+      const docId = d.sharedDocId || await findSharedDocId(k, prevSharedText, prevAuthor);
+      if (docId){
+        await f.deleteDoc(f.doc(f.db, 'shared_notes', docId));
+        setLikedIds(likedIds().filter(x => x !== docId));
+        sharedDocs = sharedDocs.filter(x => x.id !== docId);
+      } else {
+        console.warn('[쉼터] 도반방에서 내릴 글을 찾지 못했습니다', k);
+      }
+      // 이 기기 기록 : 나눔 표시만 걷어 내고 글은 ‘나만 보기’로 남깁니다
+      d.shared = false; d.sharedDocId = ''; d.sharedText = ''; d.sharedAuthor = '';
+      save();
+      refreshNotes(); refreshPopView();
+      loadShared({ silent: true });
+      msg.className = 'msg';
+      msg.textContent = '도반방에서 내리고 이 기기에만 나만 보는 글로 남겼어요.';
+      toast('도반방에서 내렸습니다. 이 기기에는 나만 보는 글로 남아 있어요');
+    } catch(e){
+      console.warn('[쉼터] 도반방에서 글 내리기 실패', e);
+      msg.className = 'msg err';
+      msg.textContent = '도반방에서 내리지 못했습니다. 잠시 뒤 다시 눌러 주세요. 마음은 이 기기에 담아 두었습니다.';
+      refreshNotes();
+    }
+    btnU.disabled = false;
     return;
   }
 
