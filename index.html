@@ -296,17 +296,27 @@
     margin-top:16px;padding:14px 16px;border-radius:14px;background:var(--card-2);border:1px solid var(--line-soft);
     border-left:2px solid var(--gold)
   }
-  .saved-note .lb{font-size:11px;letter-spacing:.1em;color:var(--ink-faint);margin-bottom:6px}
-  .saved-note p{margin:0;font-family:var(--serif);font-size:14.5px;line-height:1.9;white-space:pre-line}
-  .saved-note .ed{margin-top:8px;margin-right:12px;font-size:12px;color:var(--sage)}
-  .saved-note .ed.del{color:var(--ink-faint)}
-  .saved-note .ed.del:hover{color:var(--coral)}
+  .saved-note .lb{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.1em;color:var(--ink-faint);margin-bottom:8px}
+  .saved-note p{margin:0;font-family:var(--serif);font-size:15px;line-height:1.95;white-space:pre-line;color:var(--ink);word-break:break-word}
+  .saved-note .foot{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px}
+  .saved-note .foot button{font-size:11.5px;padding:4px 12px;border-radius:999px;border:1px solid var(--line-soft);background:transparent;color:var(--ink-faint);letter-spacing:.02em;transition:.18s ease}
+  .saved-note .foot button:hover{border-color:var(--sage);color:var(--sage);background:var(--sage-soft)}
+  .saved-note .foot button.del:hover{border-color:var(--coral);color:var(--coral);background:var(--coral-soft)}
+  /* 오늘 글이 있으면 ‘마음 남기기’라는 틀 없이, 둥근 직사각형 카드 하나에 글만 남깁니다 */
+  #noteCard.saved-only{padding:18px 20px 16px}
+  #noteCard.saved-only > h3,
+  #noteCard.saved-only > .hint,
+  #noteCard.saved-only > .daily-hint,
+  #noteCard.saved-only > .edit-hint,
+  #noteCard.saved-only > .note-compose,
+  #noteCard.saved-only > #noteMsg:not(.err){display:none}
+  #noteCard.saved-only > .saved-note{margin:0;padding:0;border:0;background:transparent;border-radius:0}
+  #noteCard[hidden]{display:none}
   .share-tag{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;
     border:1px solid var(--line-soft);background:transparent;color:var(--ink-faint);
     font-family:var(--sans);font-size:10.5px;font-weight:400;letter-spacing:.02em;white-space:nowrap;vertical-align:middle}
   .share-tag[hidden]{display:none}
   .share-tag.on{color:var(--sage);border-color:rgba(76,107,83,.28);background:var(--sage-soft)}
-  .note-tag{margin-top:7px;display:flex}
 
   /* 마음 : 나만의 글 · 도반방 */
   .note-sort{border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer}
@@ -321,8 +331,6 @@
   .tl-item .acts button{font-size:11.5px;padding:3px 11px;border-radius:999px;border:1px solid var(--line-soft);background:transparent;color:var(--ink-faint);letter-spacing:.02em;transition:.18s ease}
   .tl-item .acts button:hover{border-color:var(--sage);color:var(--sage);background:var(--sage-soft)}
   .tl-item .acts button.del:hover{border-color:var(--coral);color:var(--coral);background:var(--coral-soft)}
-  .card-quiet{margin:14px 0 0;padding:12px 14px;text-align:center;font-size:12.5px;line-height:1.9;color:var(--ink-faint);border-radius:12px;background:var(--card-2)}
-  .card-quiet b{font-family:var(--serif);font-weight:600;color:var(--ink-soft)}
   .note-item .edit-mini{display:inline-flex;align-items:center;gap:4px;margin:9px 0 0 7px;padding:3px 11px;border-radius:999px;
     border:1px solid var(--line-soft);background:transparent;color:var(--ink-faint);font-family:var(--sans);
     font-size:11.5px;letter-spacing:.02em;cursor:pointer;transition:.18s ease}
@@ -469,27 +477,31 @@
   .day-detail textarea{min-height:88px;font-size:14px}
   .dd-note-text{margin:0 0 10px;padding:11px 13px;border-radius:12px;background:var(--card-2);border-left:2px solid var(--gold);font-family:var(--serif);font-size:14px;line-height:1.9;white-space:pre-line;color:var(--ink-soft)}
 
-  /* list view */
-  .tl{display:grid;gap:0;margin-top:6px}
-  .tl-item{position:relative;min-width:0;padding:0 0 20px 24px;border-left:1px solid var(--line)}
-  .tl-item:last-child{border-left-color:transparent}
-  .tl-item::before{content:"";position:absolute;left:-5px;top:5px;width:9px;height:9px;border-radius:50%;background:var(--card);border:1.5px solid var(--sage)}
-  .tl-item.done3::before{background:var(--gold);border-color:var(--gold)}
-  .tl-item .d{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-  .tl-item .d b{font-family:var(--serif);font-size:14.5px;font-weight:600}
-  .tl-item .d .w{font-size:11.5px;color:var(--ink-faint)}
-  .tl-item .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
-  .tl-item .qn{margin:10px 0 0;padding:11px 13px;border-radius:12px;background:var(--card-2);border-left:2px solid var(--gold);
-    font-family:var(--serif);font-size:14px;line-height:1.85;white-space:pre-line;color:var(--ink-soft)}
-  /* 지난날 글 : 한 줄 말줄임 → 누르면 그 항목만 펼침 */
-  .tl-item .qn.clamp{display:block;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .tl-item.fold{cursor:pointer}
-  .tl-item.fold:focus-visible{outline:2px solid var(--sage);outline-offset:4px;border-radius:10px}
-  .tl-item.fold.open .qn.clamp{white-space:pre-line;overflow:visible;text-overflow:clip}
-  .tl-item .fold-hint{display:none;margin-left:auto;font-family:var(--sans);font-size:11.5px;color:var(--sage);letter-spacing:.02em;white-space:nowrap}
-  .tl-item.fold .fold-hint{display:inline-flex;align-items:center;gap:3px}
-  .tl-item.fold .fold-hint::after{content:"▾";display:inline-block;font-size:10px;transition:transform .18s ease}
-  .tl-item.fold.open .fold-hint::after{transform:rotate(180deg)}
+  /* list view : 하루 = 군더더기 없는 둥근 직사각형 카드 하나 */
+  .tl{display:grid;gap:10px;margin-top:6px}
+  .tl-item{
+    position:relative;min-width:0;padding:13px 15px;border-radius:16px;
+    background:var(--card);border:1px solid var(--line-soft);box-shadow:var(--shadow);
+    transition:border-color .18s ease, background .18s ease
+  }
+  .tl-item.today{border-color:rgba(76,107,83,.32);background:linear-gradient(180deg,var(--card),var(--card-2))}
+  .tl-item.done3{border-color:rgba(200,155,75,.42)}
+  .tl-item.past{cursor:pointer}
+  .tl-item.past:hover{border-color:rgba(76,107,83,.28);background:var(--card-2)}
+  .tl-item:focus-visible{outline:2px solid var(--sage);outline-offset:3px}
+  .tl-row{display:flex;align-items:center;gap:9px;min-width:0}
+  .tl-date{flex:0 0 auto;font-family:var(--serif);font-size:13.8px;font-weight:600;color:var(--ink);letter-spacing:.01em;white-space:nowrap}
+  .tl-item.today .tl-date{font-size:15px}
+  .tl-today{flex:0 0 auto;font-size:10.5px;line-height:1.6;letter-spacing:.06em;color:var(--sage);background:var(--sage-soft);border:1px solid rgba(76,107,83,.26);border-radius:999px;padding:0 7px}
+  .tl-sum{flex:1 1 auto;min-width:0;font-size:13px;line-height:1.7;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tl-sum.quiet{color:var(--ink-faint)}
+  .tl-icons{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;font-size:12.5px;line-height:1}
+  .tl-icons i{font-style:normal;opacity:.2;filter:grayscale(1)}
+  .tl-icons i.on{opacity:1;filter:none}
+  .tl-chev{flex:0 0 auto;font-size:9px;line-height:1;color:var(--ink-faint);transition:transform .18s ease}
+  .tl-item.open .tl-chev{transform:rotate(180deg)}
+  .tl-body{margin:9px 0 0;font-family:var(--serif);font-size:14.5px;line-height:1.9;white-space:pre-line;color:var(--ink-soft);word-break:break-word}
+  .tl-more[hidden]{display:none}
   .empty{padding:26px 18px;text-align:center;color:var(--ink-faint);font-size:13.5px;line-height:1.9}
   .empty b{display:block;font-family:var(--serif);font-size:15px;color:var(--ink-soft);margin-bottom:4px;font-weight:600}
 
@@ -768,10 +780,11 @@
           <div class="saved-note" id="savedNote" hidden>
             <div class="lb"><span id="savedNoteLabel">오늘 담아 둔 마음</span> <span class="share-tag" id="savedShareTag" hidden></span></div>
             <p id="savedNoteText"></p>
-            <button class="ed" id="noteEdit" type="button">고쳐 쓰기</button>
-            <button class="ed del" id="noteDelete" type="button">지우기</button>
+            <div class="foot">
+              <button id="noteEdit" type="button">고쳐 쓰기</button>
+              <button class="del" id="noteDelete" type="button">지우기</button>
+            </div>
           </div>
-          <p class="card-quiet" id="cardQuiet" hidden>오늘의 마음은 위 <b>기록한 날들</b>에서 그대로 보고 고칠 수 있습니다.</p>
         </div>
 
       <!-- 도반방 -->
@@ -1247,9 +1260,8 @@ function renderNote(){
     hint.hidden = true; hint.textContent = '';
   }
   const box = $('#savedNote'), p = $('#savedNoteText');
-  // 리스트 모드에서는 오늘 글 전체가 위 ‘기록한 날들’에 있으므로 같은 글을 또 펼치지 않습니다
-  const listMode = state.view === 'list';
-  const showSaved = hasNote && !editKey && !listMode;
+  // 오늘 글이 있으면 ‘마음 남기기’ 틀 없이 글만 담긴 둥근 카드 하나로 보입니다
+  const showSaved = hasNote && !editKey;
   if (showSaved){
     box.hidden = false; p.textContent = d.note;
     paintShareTag($('#savedShareTag'), true, sharedState(d));
@@ -1257,8 +1269,10 @@ function renderNote(){
     box.hidden = true; p.textContent = '';
     paintShareTag($('#savedShareTag'), false, false);
   }
-  const cq = $('#cardQuiet');
-  if (cq) cq.hidden = !(listMode && hasNote && !editKey);
+  const card = $('#noteCard');
+  card.classList.toggle('saved-only', showSaved);
+  // 리스트 모드에서는 위 ‘기록한 날들’의 오늘 카드에 같은 글이 있으므로 카드 자체를 숨깁니다
+  card.hidden = state.view === 'list' && showSaved;
 }
 
 /* k 날의 글을 쓰기 공간으로 불러와 고쳐 씁니다 (오늘·지난날 모두) */
@@ -1339,6 +1353,8 @@ $('#noteCancel').addEventListener('click', ()=>{
 /* 호흡 탭에서 ‘나의 달력’의 마음 남기기로 건너가기 */
 $('#goWrite').addEventListener('click', ()=>{
   showTab('cal', { keepScroll: true });
+  // 리스트 모드에서 오늘 글 카드가 감춰져 있으면 달력 모드로 돌아가 카드를 보여 줍니다
+  if ($('#noteCard').hidden) setView('calendar', { silent: true });
   setTimeout(()=>{ $('#noteCard').scrollIntoView({ block:'center', behavior:'smooth' }); }, 60);
 });
 $('#ddGoWrite').addEventListener('click', ()=>{
@@ -1694,7 +1710,33 @@ function animatePane(el){
   el.classList.remove('pane-in'); void el.offsetWidth; el.classList.add('pane-in');
 }
 
-/* 상단 : 그달에 기록한 날들 (달력 대신 리스트로 볼 때) */
+/* 상단 : 그달에 기록한 날들 (달력 대신 리스트로 볼 때) — 하루에 둥근 카드 하나 */
+function tlIcons(rec){
+  const b = rec.breath || 0;
+  const wrap = document.createElement('span');
+  wrap.className = 'tl-icons';
+  [['📖', !!rec.read, '쉬는 글'], ['🌬️', b > 0, '호흡'], ['❤️', !!rec.thought, '마음']].forEach(([emoji, on, label])=>{
+    const i = document.createElement('i');
+    i.textContent = emoji;
+    if (on) i.className = 'on';
+    i.title = label + (on ? ' · 했어요' : ' · 아직');
+    wrap.appendChild(i);
+  });
+  const marks = [];
+  if (rec.read) marks.push('쉬는 글');
+  if (b > 0) marks.push(`호흡 ${b}회`);
+  if (rec.thought) marks.push('마음');
+  wrap.setAttribute('role','img');
+  wrap.setAttribute('aria-label', marks.length ? `한 수행: ${marks.join(', ')}` : '기록한 수행 없음');
+  return wrap;
+}
+function tlSummary(rec){
+  const parts = [];
+  if (rec.read) parts.push('쉬는 글');
+  if ((rec.breath||0) > 0) parts.push(`호흡 ${rec.breath}회`);
+  if (rec.thought) parts.push('마음');
+  return parts.join(' · ') || '기록';
+}
 function renderTimeline(){
   const box = $('#timeline'); if (!box) return;
   box.textContent = '';
@@ -1705,69 +1747,77 @@ function renderTimeline(){
     e.append(b, document.createTextNode('오늘의 글을 읽거나 1분 호흡을 해 보세요.'));
     box.appendChild(e); return;
   }
-  const folds = [];
   keys.forEach(k=>{
     const rec = state.days[k];
     const cnt = dayCount(k);
     const isToday = k === TODAY;
+    const note = (rec.note || '').trim();
     const item = document.createElement('div');
-    item.className = 'tl-item' + (cnt === 3 ? ' done3' : '');
-    const drow = document.createElement('div'); drow.className = 'd';
-    const b = document.createElement('b'); b.textContent = prettyDateFull(k);
-    const w = document.createElement('span'); w.className = 'w'; w.textContent = isToday ? '오늘' : '';
-    drow.append(b, w);
-    const chips = document.createElement('div'); chips.className = 'chips';
-    const mk = (label, on) => { const s2 = document.createElement('span'); s2.className = 'chip' + (on?' on':''); s2.textContent = label; chips.appendChild(s2); };
-    mk(rec.read ? '쉬는 글 ✓' : '쉬는 글 ·', !!rec.read);
-    mk(`호흡 ${rec.breath||0}회` + ((rec.breath||0) > 0 ? ' ✓' : ''), (rec.breath||0) > 0);
-    mk(rec.thought ? '마음 ✓' : '마음 ·', !!rec.thought);
-    if (cnt === 3){ const s2 = document.createElement('span'); s2.className = 'chip on'; s2.textContent = '🪷 만개'; chips.appendChild(s2); }
-    item.append(drow, chips);
-    if ((rec.note||'').trim()){
-      const q = document.createElement('p'); q.className = 'qn'; q.textContent = rec.note;
-      const tag = document.createElement('span');
-      paintShareTag(tag, true, sharedState(rec));
-      const tagRow = document.createElement('div'); tagRow.className = 'note-tag'; tagRow.appendChild(tag);
-      item.append(q, tagRow);
-      // 오늘 글은 ‘고쳐 쓰기·지우기’, 지난날 글은 ‘지우기’만 (수정은 오늘 글만 됩니다)
-      const acts = document.createElement('div'); acts.className = 'acts';
-      if (isToday){
+    item.className = 'tl-item' + (isToday ? ' today' : ' past') + (cnt === 3 ? ' done3' : '');
+    if (cnt === 3) item.dataset.all = '세 가지를 모두 채운 날';
+
+    /* 첫 줄 : [날짜 · 오늘] [글 한 줄 …] [수행 아이콘] */
+    const row = document.createElement('div'); row.className = 'tl-row';
+    const date = document.createElement('span'); date.className = 'tl-date';
+    date.textContent = `${prettyDate(k)} (${WD[parseKey(k).getDay()]})`;
+    row.appendChild(date);
+    if (isToday){
+      const tag = document.createElement('span'); tag.className = 'tl-today'; tag.textContent = '오늘';
+      row.appendChild(tag);
+    } else {
+      const sum = document.createElement('span');
+      sum.className = 'tl-sum' + (note ? '' : ' quiet');
+      sum.textContent = note ? note.replace(/\s*\n+\s*/g, ' ') : tlSummary(rec);
+      row.appendChild(sum);
+    }
+    row.appendChild(tlIcons(rec));
+    item.appendChild(row);
+
+    if (isToday){
+      /* 오늘 : 본문 전체 + 고쳐 쓰기 · 지우기 */
+      if (note){
+        const p = document.createElement('p'); p.className = 'tl-body'; p.textContent = rec.note;
+        item.appendChild(p);
+        const acts = document.createElement('div'); acts.className = 'acts';
         const ed = document.createElement('button'); ed.type = 'button'; ed.textContent = '고쳐 쓰기';
         ed.addEventListener('click', ev=>{ ev.stopPropagation(); startEdit(TODAY); });
-        acts.appendChild(ed);
+        const del = document.createElement('button'); del.type = 'button'; del.className = 'del'; del.textContent = '지우기';
+        del.addEventListener('click', ev=>{ ev.stopPropagation(); deleteNote(TODAY); });
+        acts.append(ed, del);
+        const st = sharedState(rec);
+        if (st){
+          const tg = document.createElement('span'); tg.className = 'share-tag on'; tg.textContent = '🤝 도반방에 나눈 글';
+          tg.style.marginLeft = 'auto';
+          acts.appendChild(tg);
+        }
+        item.appendChild(acts);
       }
+    } else if (note){
+      /* 지난날 : 한 줄 → 누르면 전체 글 + 지우기 */
+      const chev = document.createElement('span'); chev.className = 'tl-chev'; chev.textContent = '▾';
+      row.appendChild(chev);
+      const more = document.createElement('div'); more.className = 'tl-more'; more.hidden = true;
+      const p = document.createElement('p'); p.className = 'tl-body'; p.textContent = rec.note;
+      const acts = document.createElement('div'); acts.className = 'acts';
       const del = document.createElement('button'); del.type = 'button'; del.className = 'del'; del.textContent = '지우기';
       del.addEventListener('click', ev=>{ ev.stopPropagation(); deleteNote(k); });
       acts.appendChild(del);
-      item.append(acts);
-      // 오늘 글은 늘 전체, 지난날 글은 한 줄 말줄임으로 두고 접고 펴기
-      if (!isToday){ q.classList.add('clamp'); folds.push({ item, q, drow }); }
+      more.append(p, acts);
+      item.appendChild(more);
+      item.setAttribute('role','button');
+      item.setAttribute('tabindex','0');
+      item.setAttribute('aria-expanded','false');
+      const toggle = ()=>{
+        const open = item.classList.toggle('open');
+        more.hidden = !open;
+        item.setAttribute('aria-expanded', String(open));
+      };
+      item.addEventListener('click', ev=>{ if (ev.target.closest('button')) return; toggle(); });
+      item.addEventListener('keydown', ev=>{
+        if (ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); toggle(); }
+      });
     }
     box.appendChild(item);
-  });
-  // 실제로 한 줄을 넘는 글만 ‘펼치기’ 토글로 만듭니다 (짧은 글에 헛된 안내가 붙지 않게)
-  folds.forEach(({ item, q, drow })=>{
-    const cs = getComputedStyle(q);
-    const inner = q.clientWidth - parseFloat(cs.paddingLeft || 0) - parseFloat(cs.paddingRight || 0);
-    const r = document.createRange(); r.selectNodeContents(q);
-    const overflowing = inner <= 0 || r.getBoundingClientRect().width > inner + 1;
-    if (!overflowing) return;
-    item.classList.add('fold');
-    item.setAttribute('role','button');
-    item.setAttribute('tabindex','0');
-    item.setAttribute('aria-expanded','false');
-    const hint = document.createElement('span');
-    hint.className = 'fold-hint'; hint.textContent = '펼치기';
-    drow.appendChild(hint);
-    const toggle = ()=>{
-      const open = item.classList.toggle('open');
-      item.setAttribute('aria-expanded', String(open));
-      hint.textContent = open ? '접기' : '펼치기';
-    };
-    item.addEventListener('click', ev=>{ if (ev.target.closest('button')) return; toggle(); });
-    item.addEventListener('keydown', ev=>{
-      if (ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); toggle(); }
-    });
   });
 }
 
