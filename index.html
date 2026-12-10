@@ -1598,6 +1598,10 @@ if (window.visualViewport){
   window.visualViewport.addEventListener('resize', followAnchor);
   window.visualViewport.addEventListener('scroll', followAnchor);
 }
+// 풍선 안의 안내 문구나 별명 칸이 늘어나도 꼬리가 누른 자리를 계속 가리키게 합니다
+if (window.ResizeObserver){
+  new ResizeObserver(()=> followAnchor()).observe(notePop);
+}
 
 /* 호흡 탭에서 ‘나의 달력’의 오늘 마음 풍선으로 건너가기 */
 $('#goWrite').addEventListener('click', ()=>{
@@ -1956,6 +1960,8 @@ function renderTimeline(){
   const box = $('#timeline'); if (!box) return;
   box.textContent = '';
   const keys = Object.keys(state.days).filter(k => k.startsWith(state.month) && dayHas(k)).sort().reverse();
+  // 이번 달을 보고 있을 때는 오늘 칸을 늘 맨 위에 둘다 (오늘 마음을 남기는 자리)
+  if (state.month === TODAY.slice(0,7) && !keys.includes(TODAY)) keys.unshift(TODAY);
   if (!keys.length){
     const e = document.createElement('div'); e.className = 'empty';
     const b = document.createElement('b'); b.textContent = '이 달에는 아직 기록이 없습니다';
@@ -1963,7 +1969,7 @@ function renderTimeline(){
     box.appendChild(e); return;
   }
   keys.forEach(k=>{
-    const rec = state.days[k];
+    const rec = state.days[k] || {};
     const cnt = dayCount(k);
     const isToday = k === TODAY;
     const note = (rec.note || '').trim();
