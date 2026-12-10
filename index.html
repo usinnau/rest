@@ -328,6 +328,12 @@
     border:1px solid var(--line-soft);background:transparent;color:var(--ink-faint);font-family:var(--sans);
     font-size:11.5px;letter-spacing:.02em;cursor:pointer;transition:.18s ease}
   .note-item .edit-mini:hover{border-color:var(--sage);color:var(--sage);background:var(--sage-soft)}
+  /* 내가 쓴 도반방 글 지우기 : 수정 단추 옆에 같은 모양으로, 눌렀을 때만 붉게 */
+  .note-item .del-mini{display:inline-flex;align-items:center;gap:4px;margin:9px 0 0 7px;padding:3px 11px;border-radius:999px;
+    border:1px solid var(--line-soft);background:transparent;color:var(--ink-faint);font-family:var(--sans);
+    font-size:11.5px;letter-spacing:.02em;cursor:pointer;transition:.18s ease}
+  .note-item .del-mini:hover{border-color:var(--coral);color:var(--coral);background:var(--coral-soft)}
+  .note-item .del-mini:disabled{opacity:.55;cursor:default}
   .pager{display:flex;justify-content:center;align-items:center;gap:6px;margin:16px 0 6px;flex-wrap:wrap}
   .pager[hidden]{display:none}
   .pager button{min-width:32px;height:32px;padding:0 9px;border-radius:10px;border:1px solid var(--line-soft);background:var(--card);
@@ -2400,6 +2406,46 @@ function myNoteOf(doc){
   return null;
 }
 
+/* 도반방에서 내가 쓴 글 지우기 : 도반방(Firestore)의 그 글을 실제로 지우고,
+   이 기기 기록은 ‘나만 보기’로 되돌려 달력·리스트 표식(🔒)까지 함께 맞춥니다.
+   기기에 남은 글 자체는 지우지 않습니다(도반방에서만 걷어 냅니다). */
+async function deleteSharedNote(doc, mine, btn){
+  if (!doc || !doc.id) return;
+  const k = (mine && mine.k) || '';
+  const when = k ? prettyDateFull(k) : (doc.date ? prettyDateFull(doc.date) : '');
+  const ask = `도반방에 나눈 ${when ? when + ' ' : ''}마음을 지울까요?\n지우면 도반방에서 사라지고, 이 기기에만 나만 보는 글로 남습니다.`;
+  if (!confirm(ask)) return;
+  if (btn) btn.disabled = true;
+  const f = await initFirebase();
+  if (!f){
+    if (btn) btn.disabled = false;
+    toast('지금은 지우지 못했습니다. 잠시 뒤 다시 눌러 주세요.');
+    return;
+  }
+  try {
+    await f.deleteDoc(f.doc(f.db, 'shared_notes', doc.id));
+  } catch(e){
+    console.warn('[쉼터] 도반방 글 지우기 실패', e);
+    if (btn) btn.disabled = false;
+    toast('도반방 글을 지우지 못했습니다. 잠시 뒤 다시 눌러 주세요.');
+    return;
+  }
+  // 이 기기 기록 : 나눔 표시만 걷어 내고 글은 ‘나만 보기’로 남깁니다
+  if (k && state.days[k]){
+    const rec = state.days[k];
+    rec.shared = false; rec.sharedDocId = ''; rec.sharedText = '';
+    save();
+  }
+  setLikedIds(likedIds().filter(x => x !== doc.id));
+  sharedDocs = sharedDocs.filter(x => x.id !== doc.id);
+  renderShared();
+  if (typeof renderCalendar === 'function') renderCalendar();
+  if (typeof renderTimeline === 'function') renderTimeline();
+  if (typeof refreshNotes === 'function') refreshNotes();
+  if (!notePop.hidden && popState.mode === 'view') refreshPopView();
+  toast('도반방에서 지웠습니다. 이 기기에는 나만 보는 글로 남아 있어요');
+}
+
 async function loadShared(opts={}){
   const box = $('#sharedList');
   if (!box) return;
@@ -2486,6 +2532,12 @@ function renderShared(){
       ed.type = 'button'; ed.className = 'edit-mini'; ed.textContent = '수정';
       ed.addEventListener('click', ()=> startEdit(mine.k, { id: d.id, text: d.text, author: d.author }, ed, 'button'));
       item.appendChild(ed);
+    }
+    if (mine){
+      const del = document.createElement('button');
+      del.type = 'button'; del.className = 'del-mini'; del.textContent = '지우기';
+      del.addEventListener('click', ()=> deleteSharedNote(d, mine, del));
+      item.appendChild(del);
     }
     box.appendChild(item);
   });

@@ -37,7 +37,7 @@
 - 읽음 표시 · 호흡 횟수 · 마음 한 줄은 방문자의 브라우저(localStorage)에만 저장됩니다.
 - ‘오늘 함께 숨 고르는 중’ 숫자와 ‘함께 나눈 도반들의 마음’은 Firebase(Firestore, `shimteo-mind` 프로젝트)에 익명으로 쌓입니다.
 - 공용 카운터 `daily_stats/{YYYY-MM-DD}`: `readCount` · `breathCount` · `thoughtCount`
-- 나눈 마음 `shared_notes`: `{ date, text(≤1000자), createdAt, likes, author }` — 읽기와 새 글쓰기는 누구나, 수정은 `likes`를 1 늘리거나 줄이는 것과 `text`·`author`를 고치는 것만 허용, 삭제 불가
+- 나눈 마음 `shared_notes`: `{ date, text(≤1000자), createdAt, likes, author }` — 읽기와 새 글쓰기는 누구나, 수정은 `likes`를 1 늘리거나 줄이는 것과 `text`·`author`를 고치는 것만 허용. 삭제는 허용되어 있으며(규칙 `allow delete: if true`), 화면에서는 이 기기에서 나눈 글에만 `지우기` 단추가 보입니다. 지우면 도반방에서 그 글이 사라지고 이 기기에는 ‘나만 보는 글(🔒)’로 남습니다.
 - 도반방에 올리기 전에 인터넷 주소·연락처·불편한 표현·광고성 문구를 브라우저에서 걸러 냅니다(걸린 글은 내 기기에만 남습니다).
 
 쉼터 채널: https://pf.kakao.com/_xcxbSQs
