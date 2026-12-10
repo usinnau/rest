@@ -428,6 +428,7 @@
   .chip{font-size:12px;padding:4px 10px;border-radius:999px;background:var(--card-2);border:1px solid var(--line-soft);color:var(--ink-faint)}
   .chip.on{background:var(--sage-soft);border-color:rgba(76,107,83,.3);color:var(--sage)}
   .day-detail textarea{min-height:88px;font-size:14px}
+  .dd-note-text{margin:0 0 10px;padding:11px 13px;border-radius:12px;background:var(--card-2);border-left:2px solid var(--gold);font-family:var(--serif);font-size:14px;line-height:1.9;white-space:pre-line;color:var(--ink-soft)}
 
   /* list view */
   .tl{display:grid;gap:0;margin-top:6px}
@@ -652,7 +653,13 @@
       <div class="day-detail" id="dayDetail" hidden>
         <div class="dh"><b id="ddDate"></b><span class="w" id="ddWeek"></span><span class="share-tag" id="ddShareTag" hidden></span></div>
         <div class="chips" id="ddChips"></div>
-        <div id="ddEdit">
+        <div id="ddNoteView" hidden>
+          <p class="dd-note-text" id="ddNoteText"></p>
+          <div class="note-foot">
+            <div class="right"><button class="btn ghost" type="button" id="ddDelete">이 날의 마음 지우기</button></div>
+          </div>
+        </div>
+        <div id="ddEdit" hidden>
           <label class="sr" for="ddNote">그날의 마음</label>
           <textarea id="ddNote" maxlength="1000" placeholder="그날의 마음을 적어 보세요."></textarea>
           <div class="note-foot">
@@ -1196,6 +1203,11 @@ function renderNote(){
 /* k 날의 글을 쓰기 공간으로 불러와 고쳐 씁니다 (오늘·지난날 모두) */
 function startEdit(k, seed){
   k = k || TODAY;
+  if (k !== TODAY){
+    toast('오늘의 마음만 고칠 수 있어요. 지난날의 글은 지울 수 있습니다');
+    gotoDay(k);
+    return;
+  }
   const d = day(k);
   // 이 기기에 글이 없는데 도반방 글에서 들어온 경우, 그 글로 채워 둡니다
   if (!(d.note||'').trim() && seed && seed.text){
@@ -1559,13 +1571,18 @@ function renderDayDetail(k){
   mk(rec.breath ? `호흡 ${rec.breath}회 ✓` : '호흡 ·', (rec.breath||0) > 0);
   mk(rec.thought ? '마음 ✓' : '마음 ·', !!rec.thought);
   const isToday = k === TODAY;
-  $('#ddEdit').hidden = isToday;
+  const hasNote = !!((rec.note||'').trim());
+  // 오늘만 쓰고 고칠 수 있습니다. 지난날은 남긴 글을 보고 지울 수만 있어요.
+  $('#ddEdit').hidden = true;
   $('#ddToday').hidden = !isToday;
-  $('#ddNote').value = isToday ? '' : (rec.note || '');
-  paintShareTag($('#ddShareTag'), !!(rec.note||'').trim(), sharedState(rec));
+  $('#ddNoteView').hidden = isToday || !hasNote;
+  $('#ddNoteText').textContent = hasNote ? rec.note : '';
+  $('#ddDelete').hidden = !hasNote;
+  paintShareTag($('#ddShareTag'), hasNote, sharedState(rec));
 }
+$('#ddDelete').addEventListener('click', ()=>{ if (selDay) deleteNote(selDay); });
 $('#ddSave').addEventListener('click', ()=>{
-  const k = selDay; if (!k) return;
+  const k = selDay; if (!k || k !== TODAY) return;
   const text = $('#ddNote').value.trim();
   const rec = state.days[k] || (state.days[k] = {});
   const wasThought = !!rec.thought;
@@ -1691,11 +1708,6 @@ function renderMine(){
       const go = document.createElement('button'); go.type = 'button'; go.textContent = '달력에서 보기';
       go.addEventListener('click', ()=> gotoDay(k));
       acts.appendChild(go);
-      if (rec.shared){
-        const ed = document.createElement('button'); ed.type = 'button'; ed.textContent = '고쳐 쓰기';
-        ed.addEventListener('click', ()=> startEdit(k));
-        acts.appendChild(ed);
-      }
     }
     const del = document.createElement('button'); del.type = 'button'; del.className = 'del'; del.textContent = '지우기';
     del.addEventListener('click', ()=> deleteNote(k));
@@ -1937,7 +1949,7 @@ function renderShared(){
     like.addEventListener('click', () => likeNote(d.id, like));
     item.append(nd, p, like);
     const mine = myNoteOf(d);
-    if (mine){
+    if (mine && mine.k === TODAY){
       const ed = document.createElement('button');
       ed.type = 'button'; ed.className = 'edit-mini'; ed.textContent = '수정';
       ed.addEventListener('click', ()=> startEdit(mine.k, { id: d.id, text: d.text, author: d.author }));
