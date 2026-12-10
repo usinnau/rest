@@ -1738,12 +1738,14 @@ function showNoteTab(name){
 $$('.note-seg [role=tab]').forEach(b => b.addEventListener('click', ()=> showNoteTab(b.dataset.ntab)));
 $('#noteSectSub').addEventListener('click', ()=>{
   if (noteTab !== 'shared') return;
-  sharedSort = sharedSort === 'likes' ? 'new' : 'likes';
+  sharedSort = SORT_NEXT[sharedSort] || 'new';
   sharedPage = 1;
   paintNoteSort();
   renderShared();
   animatePane($('#sharedPane'));
-  toast(sharedSort === 'likes' ? '공감이 많은 글부터 보여 드립니다' : '최신 글부터 보여 드립니다');
+  toast(sharedSort === 'likes' ? '공감이 많은 글부터 보여 드립니다'
+      : sharedSort === 'today' ? '오늘 나눈 글만 보여 드립니다'
+      : '최신 글부터 보여 드립니다');
 });
 
 function setView(v, opts={}){
@@ -1894,11 +1896,14 @@ async function loadShared(opts={}){
   }
 }
 
-let sharedSort = 'new';   // 'new' 최신 순 · 'likes' 공감 순
+let sharedSort = 'new';   // 'new' 최신 순 · 'likes' 공감 순 · 'today' 오늘만
+const SORT_LABEL = { new: '최신 순', likes: '공감 순', today: '오늘만' };
+const SORT_NEXT = { new: 'likes', likes: 'today', today: 'new' };
 
 function sortedSharedDocs(){
-  const list = sharedDocs.slice();
   const when = x => new Date(x.at || 0).getTime() || 0;
+  let list = sharedDocs.slice();
+  if (sharedSort === 'today') list = list.filter(d => d.date === TODAY);
   if (sharedSort === 'likes') list.sort((a,b) => (b.likes - a.likes) || (when(b) - when(a)));
   else list.sort((a,b) => when(b) - when(a));
   return list;
@@ -1911,7 +1916,7 @@ function paintNoteSort(){
     el.disabled = true;
   } else {
     el.disabled = false;
-    el.textContent = `도반방 · ${sharedSort === 'likes' ? '공감 순' : '최신 순'} ⇄`;
+    el.textContent = `도반방 · ${SORT_LABEL[sharedSort] || '최신 순'} ⇄`;
   }
 }
 
@@ -1926,8 +1931,14 @@ function renderShared(){
   });
   if (!list.length){
     const e = document.createElement('div'); e.className = 'empty';
-    const b = document.createElement('b'); b.textContent = '아직 나눈 마음이 없습니다';
-    e.append(b, document.createTextNode('‘도반방 함께 나누기’를 고르면 이곳에 올라갑니다.'));
+    const b = document.createElement('b');
+    if (sharedSort === 'today' && sharedDocs.length){
+      b.textContent = '오늘 나눈 마음이 아직 없습니다';
+      e.append(b, document.createTextNode('왼쪽 위 글자를 다시 누르면 지난 마음도 볼 수 있어요.'));
+    } else {
+      b.textContent = '아직 나눈 마음이 없습니다';
+      e.append(b, document.createTextNode('‘도반방 함께 나누기’를 고르면 이곳에 올라갑니다.'));
+    }
     box.appendChild(e); return;
   }
   const liked = likedIds();
