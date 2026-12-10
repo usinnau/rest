@@ -1082,6 +1082,24 @@ function ensureUid(){
   return uidReady;
 }
 
+/* 내 열쇠(myUid)가 준비되면 도반방 목록을 다시 그립니다.
+   페이지를 새로 열면 열쇠를 받기 전에 목록이 먼저 그려져,
+   내 글의 ‘수정·내리기’ 버튼이 빠지던 문제를 막습니다. */
+function refreshSharedWhenSignedIn(){
+  ensureUidOrInit()
+    .then(uid => {
+      if (!uid) return;
+      if (typeof renderShared === 'function' && sharedDocs && sharedDocs.length) renderShared();
+    })
+    .catch(()=>{});
+}
+
+/* 연결(lazy)과 열쇠를 차례로 갖추고 uid 를 돌려줍니다 */
+function ensureUidOrInit(){
+  if (myUid) return Promise.resolve(myUid);
+  return initFirebase().then(() => ensureUid());
+}
+
 /* 도반방에 쓰기 전 : 연결과 열쇠를 먼저 갖춥니다 (열쇠 없이는 서버가 쓰기를 받지 않습니다) */
 async function readyForWrite(){
   const f = await initFirebase();
@@ -2806,6 +2824,9 @@ async function loadShared(opts={}){
   try {
     sharedDocs = await fetchSharedDocs();
     renderShared();
+    /* 열쇠를 아직 받기 전이면, 받는 대로 최신 열쇠로 다시 그려
+       내 글의 ‘수정·내리기’ 버튼이 바로 보이게 합니다 */
+    if (!myUid) refreshSharedWhenSignedIn();
   } catch(e){
     console.warn('[쉼터] 도반방 불러오기 실패', e);
     if (opts.silent) return;
@@ -3217,6 +3238,8 @@ async function loadPosts(){
 }
 
 (async function boot(){
+  // 열쇠(uid)는 글 목록을 불러오는 동안 미리 받아 둡니다 (다 받은 뒤 목록을 다시 그립니다)
+  refreshSharedWhenSignedIn();
   loadNickname(); syncNickRow();
   renderPills(); renderBreathStats(); renderReadState();
   await loadPosts();
