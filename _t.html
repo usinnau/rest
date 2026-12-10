@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<title>확인용 (임시)</title>
+<body>
+<h1 id="h">확인용 임시 페이지</h1>
+<pre id="out">…</pre>
+<script>
+(function(){
+  const out = document.getElementById('out');
+  const params = new URLSearchParams(location.search);
+  if (params.get('clear') === '1'){
+    const keys = Object.keys(localStorage).filter(k => k.indexOf('shimteo') === 0);
+    keys.forEach(k => localStorage.removeItem(k));
+    out.textContent = '지운 키: ' + (keys.join(', ') || '(없음)');
+    return;
+  }
+  const dump = {};
+  Object.keys(localStorage).sort().forEach(k => { if (k.indexOf('shimteo') === 0) dump[k] = localStorage.getItem(k); });
+  let json = JSON.stringify(dump, null, 2);
+  try {
+    const s = JSON.parse(dump['shimteo.v1'] || '{}');
+    if (s && s.days) {
+      const days = {};
+      Object.keys(s.days).sort().forEach(k => { days[k] = Object.keys(s.days[k]).sort(); });
+      json = JSON.stringify({ days, daysRaw: s.days }, null, 2);
+    }
+  } catch(e){}
+  out.textContent = json;
+})();
+</script>
+</body></html>
