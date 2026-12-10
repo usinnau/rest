@@ -629,6 +629,7 @@
       <span class="sub" id="arcCount"></span>
     </div>
     <div class="archive" id="archive"></div>
+    <div class="pager" id="arcPager" hidden></div>
   </section>
 
   <!-- ============ PANEL 2 : 호흡 · 마음 ============ -->
@@ -963,6 +964,7 @@ $$('nav.tabs .seg [role=tab]').forEach((b,i,arr)=>{
    ============================================================ */
 let posts = [];
 let currentPostId = null;
+let arcPage = 1;
 
 function slotClass(s){
   if (s === '아침') return 'morning'; if (s === '점심') return 'noon';
@@ -990,7 +992,12 @@ function renderArchive(){
   const box = $('#archive'); box.textContent = '';
   const rest = posts.filter(p => p.id !== currentPostId);
   $('#arcCount').textContent = `최근 ${posts.length}편`;
-  rest.forEach(p=>{
+  const pages = pageCount(rest.length);
+  if (arcPage > pages) arcPage = pages;
+  if (arcPage < 1) arcPage = 1;
+  buildPager($('#arcPager'), rest.length, arcPage, p => { arcPage = p; renderArchive(); });
+  const pageItems = rest.slice((arcPage - 1) * PAGE_SIZE, arcPage * PAGE_SIZE);
+  pageItems.forEach(p=>{
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'arc-item';
     const im = document.createElement('img'); im.src = p.img; im.alt = ''; im.loading = 'lazy';
