@@ -74,7 +74,7 @@
           ' pop=' + !!w.document.querySelector('#notePop'));
     } catch(e){ log('hook failed', e.message); }
   });
-  fr.src = 'index.html?v=' + Date.now();
+  fr.src = (q.get('src') || 'index.html') + '?v=' + Date.now();
   document.getElementById('host').appendChild(fr);
   window.__fr = fr;
 

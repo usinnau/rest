@@ -1486,6 +1486,8 @@ function paintPopView(k){
   const rec = state.days[k] || {};
   const isToday = k === TODAY;
   const note = (rec.note || '').trim();
+  // 다른 날짜를 열 때 지난 저장 안내 같은 문구가 남아 있지 않게 비웁니다
+  const msg = $('#noteMsg'); msg.className = 'msg'; msg.textContent = '';
   $('#ddDate').textContent = prettyDateFull(k);
   $('#ddWeek').textContent = isToday ? '오늘' : (k > TODAY ? '아직 오지 않은 날' : '');
   const chips = $('#ddChips'); chips.textContent = '';
@@ -1737,7 +1739,7 @@ async function saveNote(){
   if (isToday) showTodaySaved();
   msg.className = 'msg';
   msg.textContent = isToday
-    ? '오늘 마음을 담아 두었어요 · 아래 ‘고쳐 쓰기’로 다듬을 수 있어요.'
+    ? '오늘 마음을 담아 두었어요.'
     : `${prettyDate(k)}의 마음을 담아 두었어요.`;
   if (!blocked) toast(isToday ? '오늘의 마음을 담았습니다 🪷' : `${prettyDate(k)}의 마음을 담았습니다`);
 
