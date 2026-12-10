@@ -471,23 +471,24 @@
   .pop[hidden]{display:none}
   .pop.in{opacity:1;transform:none}
   /* 꼬리 : 본체와 똑같은 배경색(var(--card))으로 채운 V자 삼각 꼬리.
-     바깥 층이 테두리 색, 안쪽 층이 바탕색이라 선이 본체 테두리에서 꼬리 끝까지 한 몸으로 이어지고,
-     두 층 모두 HTML 배경색이라 테마(라이트/다크)가 바뀌어도 본체와 색이 갈리지 않습니다. */
+     바깥 층이 테두리 색, 안쪽 층이 바탕색이고, 두 층 모두 HTML 배경색이라
+     테마(라이트/다크)가 바뀌어도 본체와 색·선이 갈리지 않습니다. */
   .pop-tip{
-    position:absolute;top:-15px;left:50%;width:26px;height:14px;margin-left:-13px;
-    background:var(--line);clip-path:polygon(50% 0,100% 100%,0 100%);pointer-events:none
+    position:absolute;top:-15px;left:50%;width:26px;height:14px;margin-left:-13px;pointer-events:none
   }
-  .pop-tip > span{
+  .pop-tip .tip-line{
+    position:absolute;left:0;top:0;right:0;bottom:0;
+    background:var(--line);clip-path:polygon(50% 0,100% 100%,0 100%)
+  }
+  .pop-tip .tip-fill{
     position:absolute;left:1.3px;right:1.3px;top:1.5px;bottom:-2px;
     background:var(--card);clip-path:polygon(50% 0,100% 100%,0 100%)
   }
   .pop-tip[hidden]{display:none}
   /* 본체가 위에 있을 때는 꼬리가 아래를 향합니다 */
-  .pop.up .pop-tip{
-    top:auto;bottom:-15px;
-    clip-path:polygon(0 0,100% 0,50% 100%)
-  }
-  .pop.up .pop-tip > span{
+  .pop.up .pop-tip{top:auto;bottom:-15px}
+  .pop.up .pop-tip .tip-line{clip-path:polygon(0 0,100% 0,50% 100%)}
+  .pop.up .pop-tip .tip-fill{
     top:-2px;bottom:1.5px;
     clip-path:polygon(0 0,100% 0,50% 100%)
   }
@@ -823,7 +824,7 @@
 
 <!-- 풍선 팝업 : 누른 달력 칸·단추 자리에 꼬리를 두고 뜨는 마음 풍선 -->
 <div class="pop" id="notePop" role="dialog" aria-label="마음 풍선" tabindex="-1" hidden>
-  <i class="pop-tip" id="notePopTip" aria-hidden="true"><span></span></i>
+  <i class="pop-tip" id="notePopTip" aria-hidden="true"><span class="tip-line"></span><span class="tip-fill"></span></i>
   <button class="pop-x" id="notePopClose" type="button" aria-label="닫기" title="닫기">✕</button>
   <div class="pop-in" id="notePopIn">
     <div id="popCompose">
