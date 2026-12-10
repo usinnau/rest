@@ -289,7 +289,9 @@
   }
   .saved-note .lb{font-size:11px;letter-spacing:.1em;color:var(--ink-faint);margin-bottom:6px}
   .saved-note p{margin:0;font-family:var(--serif);font-size:14.5px;line-height:1.9;white-space:pre-line}
-  .saved-note .ed{margin-top:8px;font-size:12px;color:var(--sage)}
+  .saved-note .ed{margin-top:8px;margin-right:12px;font-size:12px;color:var(--sage)}
+  .saved-note .ed.del{color:var(--ink-faint)}
+  .saved-note .ed.del:hover{color:var(--coral)}
   .share-tag{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;
     border:1px solid var(--line-soft);background:transparent;color:var(--ink-faint);
     font-family:var(--sans);font-size:10.5px;font-weight:400;letter-spacing:.02em;white-space:nowrap;vertical-align:middle}
@@ -313,6 +315,7 @@
   .mine-item .acts{display:flex;gap:7px;margin-top:9px;flex-wrap:wrap}
   .mine-item .acts button{font-size:11.5px;padding:3px 11px;border-radius:999px;border:1px solid var(--line-soft);background:transparent;color:var(--ink-faint);letter-spacing:.02em;transition:.18s ease}
   .mine-item .acts button:hover{border-color:var(--sage);color:var(--sage);background:var(--sage-soft)}
+  .mine-item .acts button.del:hover{border-color:var(--coral);color:var(--coral);background:var(--coral-soft)}
   .note-item .edit-mini{display:inline-flex;align-items:center;gap:4px;margin:9px 0 0 7px;padding:3px 11px;border-radius:999px;
     border:1px solid var(--line-soft);background:transparent;color:var(--ink-faint);font-family:var(--sans);
     font-size:11.5px;letter-spacing:.02em;cursor:pointer;transition:.18s ease}
@@ -585,8 +588,8 @@
     <div class="breath-wrap">
       <div class="card breath-card">
         <div class="dur-row" role="group" aria-label="호흡 시간">
-          <button type="button" data-dur="60" aria-pressed="false">1분</button>
-          <button type="button" data-dur="180" aria-pressed="true">3분</button>
+          <button type="button" data-dur="60" aria-pressed="true">1분</button>
+          <button type="button" data-dur="180" aria-pressed="false">3분</button>
         </div>
         <div class="circle-stage">
           <div class="halo" id="halo"></div>
@@ -702,6 +705,7 @@
             <div class="lb"><span id="savedNoteLabel">오늘 담아 둔 마음</span> <span class="share-tag" id="savedShareTag" hidden></span></div>
             <p id="savedNoteText"></p>
             <button class="ed" id="noteEdit" type="button">고쳐 쓰기</button>
+            <button class="ed del" id="noteDelete" type="button">지우기</button>
           </div>
         </div>
 
@@ -1000,7 +1004,7 @@ const PHASES = [
 ];
 const CYCLE = PHASES.reduce((a,p)=>a+p.ms,0); // 12000
 
-let duration = 180;
+let duration = 60;
 let bRun = false, bRaf = null, bPhase = -1;
 let bAcc = 0;        // 지금까지 흐른 시간(ms)
 let bStartAt = 0;    // 이번 구간을 시작한 시각(Date.now)
@@ -1222,6 +1226,29 @@ function startEdit(k, seed){
 }
 
 $('#noteEdit').addEventListener('click', ()=> startEdit(TODAY));
+
+/* 이 기기에 남긴 마음 지우기 (도반방에 나눈 글은 그대로 둡니다) */
+function deleteNote(k){
+  k = k || TODAY;
+  const d = state.days[k];
+  if (!d || !(d.note || '').trim()) return;
+  const ask = k === TODAY ? '오늘 남긴 마음을 지울까요?' : `${prettyDate(k)}에 남긴 마음을 지울까요?`;
+  if (!confirm(ask)) return;
+  delete d.note; delete d.noteAt;
+  delete d.shared; delete d.sharedText; delete d.sharedAuthor; delete d.sharedDocId;
+  d.thought = false;
+  save();
+  if (editKey === k){
+    editKey = null;
+    noteText.value = ''; noteLen.textContent = '0';
+    $('#noteMsg').textContent = '';
+  }
+  $('#noteMsg').textContent = '';
+  renderPills(); renderCalendar(); refreshNotes(); renderNote();
+  if (noteTab === 'shared') loadShared({ silent: true });
+  toast('남긴 마음을 지웠습니다');
+}
+$('#noteDelete').addEventListener('click', ()=> deleteNote(TODAY));
 $('#noteCancel').addEventListener('click', ()=>{
   editKey = null;
   noteText.value = ''; noteLen.textContent = '0';
@@ -1667,6 +1694,9 @@ function renderMine(){
         acts.appendChild(ed);
       }
     }
+    const del = document.createElement('button'); del.type = 'button'; del.className = 'del'; del.textContent = '지우기';
+    del.addEventListener('click', ()=> deleteNote(k));
+    acts.appendChild(del);
     item.append(mh, p, acts);
     box.appendChild(item);
   });
