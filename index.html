@@ -595,6 +595,15 @@
   .tl-item.open .tl-chev{transform:rotate(180deg)}
   .tl-body{margin:9px 0 0;font-family:var(--serif);font-size:14.5px;line-height:1.9;white-space:pre-line;color:var(--ink-soft);word-break:break-word}
   .tl-more[hidden]{display:none}
+  /* 리스트 : 처음엔 최근 7일만 펴 두고, 더 볼 기록이 있을 때만 한 묶음씩 폅니다 */
+  .tl-more-row{display:flex;justify-content:center;margin:4px 0 2px}
+  .tl-more-btn{display:inline-flex;align-items:center;gap:5px;padding:8px 16px;border-radius:999px;
+    border:1px dashed var(--line);background:transparent;color:var(--ink-faint);
+    font-family:var(--sans);font-size:12.5px;letter-spacing:.02em;cursor:pointer;transition:.18s ease}
+  .tl-more-btn:hover{border-color:rgba(76,107,83,.42);color:var(--sage);background:var(--sage-soft)}
+  .tl-more-btn .n{font-family:var(--mono);font-size:11px;color:var(--ink-faint)}
+  .tl-more-btn:hover .n{color:var(--sage)}
+  .tl-more-btn:focus-visible{outline:2px solid var(--sage);outline-offset:3px}
   .empty{padding:26px 18px;text-align:center;color:var(--ink-faint);font-size:13.5px;line-height:1.9}
   .empty b{display:block;font-family:var(--serif);font-size:15px;color:var(--ink-soft);margin-bottom:4px;font-weight:600}
 
@@ -611,6 +620,34 @@
     font-size:11.5px;letter-spacing:.02em;cursor:pointer;transition:.18s ease}
   .note-item .like:hover{border-color:var(--coral);color:var(--coral);background:var(--coral-soft)}
   .note-item .like.on{border-color:var(--coral);color:var(--coral);background:var(--coral-soft);cursor:default}
+
+  /* 도반방 아래 : 내 기록 백업 · 복원 (작고 단정한 한 줄) */
+  .data-tools{margin:20px 0 4px;padding:14px 16px 13px;border-radius:14px;border:1px dashed var(--line);
+    background:linear-gradient(180deg,rgba(255,253,249,.7),rgba(255,253,249,0))}
+  html[data-theme="dark"] .data-tools{background:linear-gradient(180deg,rgba(38,34,27,.55),rgba(38,34,27,0))}
+  .data-tools .dt-row{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap}
+  .data-tools .dt-label{font-family:var(--serif);font-size:12.8px;color:var(--ink-soft);letter-spacing:.04em}
+  .data-tools .dt-btns{margin-left:auto;display:inline-flex;gap:6px;flex-wrap:wrap}
+  .data-tools button{border:1px solid var(--line-soft);background:var(--card);color:var(--ink-faint);
+    font-family:var(--sans);font-size:11.5px;letter-spacing:.02em;padding:5px 12px;border-radius:999px;
+    cursor:pointer;transition:.18s ease}
+  .data-tools button:hover{border-color:rgba(76,107,83,.38);color:var(--sage);background:var(--sage-soft)}
+  .data-tools button:focus-visible{outline:2px solid var(--sage);outline-offset:2px}
+  .data-tools button:disabled{opacity:.45;cursor:default;color:var(--ink-faint);background:var(--card);border-color:var(--line-soft)}
+  .data-tools .dt-note{margin:8px 0 0;font-size:11px;line-height:1.75;color:var(--ink-faint)}
+  .data-tools .dt-panel{margin-top:11px;padding-top:11px;border-top:1px dashed var(--line-soft)}
+  .data-tools .dt-panel[hidden]{display:none}
+  .data-tools .dt-file{margin:0;font-family:var(--mono);font-size:10.8px;color:var(--ink-soft);word-break:break-all}
+  .data-tools .dt-sum{margin:4px 0 0;font-size:12px;line-height:1.7;color:var(--ink-soft)}
+  .data-tools .dt-q{margin:9px 0 0;font-family:var(--serif);font-size:12.5px;color:var(--ink)}
+  .data-tools .dt-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+  .data-tools .dt-acts button{font-size:11.5px;padding:6px 13px}
+  .data-tools .dt-acts button.primary{border-color:transparent;background:linear-gradient(180deg,var(--sage),#3F5A45);color:#fff}
+  .data-tools .dt-acts button.primary:hover{border-color:transparent;color:#fff;background:linear-gradient(180deg,var(--sage),#3F5A45)}
+  html[data-theme="dark"] .data-tools .dt-acts button.primary{background:linear-gradient(180deg,#7FA287,#5E7F66);color:#10130F}
+  .data-tools .dt-acts button.danger{border-color:var(--coral);color:var(--coral);background:transparent}
+  .data-tools .dt-acts button.danger:hover{border-color:var(--coral);color:var(--coral);background:var(--coral-soft)}
+  .data-tools .dt-warn{margin:8px 0 0;font-size:10.8px;line-height:1.7;color:var(--ink-faint)}
 
   footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line-soft);color:var(--ink-faint);font-size:12px;line-height:1.9;text-align:center}
   footer .fm{font-family:var(--serif);letter-spacing:.16em;font-size:13px;color:var(--ink-soft);margin-bottom:6px}
@@ -834,6 +871,30 @@
         <div id="sharedList"><div class="empty">도반들의 마음을 불러오는 중…</div></div>
       </div>
       <div class="pager" id="sharedPager" hidden></div>
+
+      <!-- 내 기록 백업 · 복원 : 이 기기 브라우저에만 있는 마음 기록을 파일로 -->
+      <div class="data-tools" id="dataTools">
+        <div class="dt-row">
+          <span class="dt-label">내 기록 백업 · 복원</span>
+          <span class="dt-btns">
+            <button type="button" id="backupBtn">내 기록 백업</button>
+            <button type="button" id="restoreBtn">내 기록 복원</button>
+          </span>
+        </div>
+        <p class="dt-note" id="dataNote">마음 기록은 이 기기 브라우저에만 저장됩니다. 파일로 저장해 두면 폰을 바꾸거나 기록을 지워도 되살릴 수 있어요.</p>
+        <div class="dt-panel" id="restorePanel" hidden>
+          <p class="dt-file" id="restoreFileName"></p>
+          <p class="dt-sum" id="restoreSum"></p>
+          <p class="dt-q" id="restoreQ">이 기기의 기록과 어떻게 할까요?</p>
+          <div class="dt-acts">
+            <button type="button" id="restoreMerge" class="primary">합치기</button>
+            <button type="button" id="restoreOverwrite" class="danger">덮어쓰기</button>
+            <button type="button" id="restoreCancel">그만두기</button>
+          </div>
+          <p class="dt-warn" id="restoreWarn">합치기는 이 기기에 없는 기록만 더하고, 덮어쓰기는 이 기기의 마음 기록을 파일의 기록으로 바꿉니다.</p>
+        </div>
+        <input type="file" id="restoreFileInput" class="sr" tabindex="-1" accept="application/json,.json" aria-label="백업 파일 고르기">
+      </div>
     </div>
   </section>
 
@@ -2028,6 +2089,9 @@ function renderCalendar(){
 /* ---------- 마음 목록 : 나만의 글 · 도반방 ---------- */
 const PAGE_SIZE = 5;
 let sharedPage = 1;
+/* 리스트 모드에서 한 번에 펴 두는 날 수 (처음엔 최근 7일, 누를 때마다 7일씩) */
+const TL_STEP = 7;
+let tlLimit = TL_STEP;
 
 function pageCount(n){ return Math.max(1, Math.ceil(n / PAGE_SIZE)); }
 
@@ -2096,7 +2160,7 @@ function renderTimeline(){
   const box = $('#timeline'); if (!box) return;
   box.textContent = '';
   const keys = Object.keys(state.days).filter(k => k.startsWith(state.month) && dayHas(k)).sort().reverse();
-  // 이번 달을 보고 있을 때는 오늘 칸을 늘 맨 위에 둘다 (오늘 마음을 남기는 자리)
+  // 이번 달을 보고 있을 때는 오늘 칸을 늘 맨 위에 둔다 (오늘 마음을 남기는 자리)
   if (state.month === TODAY.slice(0,7) && !keys.includes(TODAY)) keys.unshift(TODAY);
   if (!keys.length){
     const e = document.createElement('div'); e.className = 'empty';
@@ -2104,7 +2168,10 @@ function renderTimeline(){
     e.append(b, document.createTextNode('오늘의 글을 읽거나 1분 호흡을 해 보세요.'));
     box.appendChild(e); return;
   }
-  keys.forEach(k=>{
+  /* 처음에는 오늘 포함 최근 7일만 펴 두고, 그 위의 기록은 버튼으로 한 묶음씩 더 봅니다 */
+  const shown = keys.slice(0, tlLimit);
+  const rest = keys.length - shown.length;
+  shown.forEach(k=>{
     const rec = state.days[k] || {};
     const cnt = dayCount(k);
     const isToday = k === TODAY;
@@ -2201,6 +2268,27 @@ function renderTimeline(){
     }
     box.appendChild(item);
   });
+
+  /* 이전 기록 더 보기 : 누를 때마다 7일씩 더 펴고, 남은 기록이 없으면 단추를 감춥니다 */
+  if (rest > 0){
+    const row = document.createElement('div'); row.className = 'tl-more-row';
+    const more = document.createElement('button'); more.type = 'button'; more.className = 'tl-more-btn';
+    more.textContent = '이전 기록 더 보기 ';
+    const cnt = document.createElement('span'); cnt.className = 'n'; cnt.textContent = `(${rest}일 남음)`;
+    more.appendChild(cnt);
+    more.setAttribute('aria-label', `이전 기록 더 보기 · ${rest}일 남음`);
+    more.addEventListener('click', ()=>{
+      const firstNewKey = keys[tlLimit];
+      tlLimit += TL_STEP;
+      renderTimeline();
+      const t = firstNewKey ? document.querySelector(`#timeline .tl-item[data-k="${firstNewKey}"]`) : null;
+      if (t && t.scrollIntoView){
+        try { t.scrollIntoView({ block:'center', behavior:'smooth' }); } catch(e){}
+      }
+    });
+    row.appendChild(more);
+    box.appendChild(row);
+  }
 }
 
 /* 위 목록과 열려 있는 풍선을 함께 새로 그립니다 */
@@ -2765,6 +2853,242 @@ async function likeNote(id, btn){
     btn.disabled = false;
   }
 }
+
+/* ============================================================
+   내 기록 백업 · 복원
+   마음 기록은 이 기기 브라우저(localStorage)에만 있어서, 폰을 바꾸거나
+   브라우저를 정리하면 함께 사라집니다. 그래서 파일 하나로 내려받고 되살립니다.
+   ============================================================ */
+const BACKUP_APP = '마음쉼터';
+const BACKUP_VERSION = 1;
+const DAY_KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
+let pendingRestore = null;    // 고른 파일을 읽어 둔 것 (아직 어떻게 할지 안 정함)
+let overwriteArmed = false;   // 덮어쓰기는 한 번 더 눌러 확인합니다
+
+/* 하루 기록에서 아는 값만 골라 담습니다 (손상된 파일이 화면을 깨뜨리지 않게) */
+function cleanDayRecord(rec){
+  const o = {};
+  if (!rec || typeof rec !== 'object' || Array.isArray(rec)) return o;
+  if (rec.read === true) o.read = true;
+  const b = Math.floor(Number(rec.breath));
+  if (isFinite(b) && b > 0) o.breath = Math.min(b, 9999);
+  if (rec.thought === true) o.thought = true;
+  if (typeof rec.note === 'string' && rec.note.trim()) o.note = rec.note.slice(0, 1000);
+  if (rec.shared === true) o.shared = true;
+  if (typeof rec.sharedDocId === 'string' && rec.sharedDocId) o.sharedDocId = rec.sharedDocId.slice(0, 200);
+  if (typeof rec.sharedText === 'string' && rec.sharedText.trim()) o.sharedText = rec.sharedText.slice(0, 1000);
+  if (typeof rec.sharedAuthor === 'string' && rec.sharedAuthor.trim()) o.sharedAuthor = rec.sharedAuthor.trim().slice(0, 20);
+  return o;
+}
+
+/* 백업 파일 내용 : 이 기기의 마음 기록 · 별명 · 공감 목록 */
+function backupData(){
+  const days = {};
+  Object.keys(state.days).forEach(k=>{
+    if (!DAY_KEY_RE.test(k)) return;
+    const rec = cleanDayRecord(state.days[k]);
+    if (Object.keys(rec).length) days[k] = rec;
+  });
+  return {
+    app: BACKUP_APP,
+    kind: 'backup',
+    version: BACKUP_VERSION,
+    exportedAt: new Date().toISOString(),
+    nickname: storedNick(),
+    liked: likedIds(),
+    state: { days, month: state.month, theme: state.theme, seenShared: state.seenShared || 0 }
+  };
+}
+
+function downloadBackup(){
+  const data = backupData();
+  const n = Object.keys(data.state.days).length;
+  const file = `마음쉼터-백업-${TODAY}.json`;
+  try {
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = file; a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(()=>{ try { URL.revokeObjectURL(url); } catch(e){} }, 2000);
+    toast(n ? `기록 ${n}일을 ${file} 파일로 저장했습니다` : `아직 기록이 없어 빈 백업 파일(${file})을 저장했습니다`);
+  } catch(e){
+    console.warn('[쉼터] 백업 파일을 만들지 못했습니다', e);
+    toast('백업 파일을 만들지 못했습니다. 잠시 뒤 다시 눌러 주세요.');
+  }
+}
+
+function readTextFile(file){
+  return new Promise((resolve, reject)=>{
+    try {
+      const r = new FileReader();
+      r.onload = () => resolve(String(r.result || ''));
+      r.onerror = () => reject(r.error || new Error('read'));
+      r.readAsText(file, 'utf-8');
+    } catch(e){ reject(e); }
+  });
+}
+
+/* 백업 파일인지 확인하고, 쓸 수 있는 값만 꺼냅니다. 아니면 null */
+function parseBackup(text){
+  let data;
+  try { data = JSON.parse(text); } catch(e){ return null; }
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
+  const box = (data.state && typeof data.state === 'object' && !Array.isArray(data.state)) ? data.state
+            : (data.days && typeof data.days === 'object' && !Array.isArray(data.days)) ? data
+            : null;
+  if (!box || !box.days || typeof box.days !== 'object' || Array.isArray(box.days)) return null;
+  const days = {};
+  Object.keys(box.days).forEach(k=>{
+    if (!DAY_KEY_RE.test(k)) return;
+    const rec = cleanDayRecord(box.days[k]);
+    if (Object.keys(rec).length) days[k] = rec;
+  });
+  const liked = Array.isArray(data.liked) ? data.liked.filter(x => typeof x === 'string' && x).slice(0, 3000) : [];
+  const nickname = (typeof data.nickname === 'string') ? data.nickname.trim().slice(0, 20) : '';
+  const exportedAt = (typeof data.exportedAt === 'string') ? data.exportedAt : '';
+  return { days, liked, nickname, exportedAt };
+}
+
+function showRestorePanel(info, fileName){
+  pendingRestore = info;
+  overwriteArmed = false;
+  const keys = Object.keys(info.days).sort();
+  const has = keys.length > 0;
+  $('#restoreFileName').textContent = fileName || '고른 파일';
+  $('#restoreSum').textContent = has
+    ? `기록 ${keys.length}일 · ${prettyDate(keys[0])} ~ ${prettyDate(keys[keys.length-1])}`
+      + (info.nickname ? ` · 도반방 이름 ‘${info.nickname}’` : '')
+    : '이 파일에는 되살릴 마음 기록이 없습니다';
+  $('#restoreQ').textContent = has ? '이 기기의 기록과 어떻게 할까요?' : '다른 파일을 골라 주세요';
+  $('#restoreWarn').textContent = '합치기는 이 기기에 없는 기록만 더하고, 덮어쓰기는 이 기기의 마음 기록을 파일의 기록으로 바꿉니다.';
+  $('#restoreOverwrite').textContent = '덮어쓰기';
+  $('#restoreMerge').disabled = !has;
+  $('#restoreOverwrite').disabled = !has;
+  $('#restorePanel').hidden = false;
+  const panel = $('#restorePanel');
+  if (panel.scrollIntoView){ try { panel.scrollIntoView({ block:'nearest', behavior:'smooth' }); } catch(e){} }
+}
+
+function hideRestorePanel(){
+  pendingRestore = null;
+  overwriteArmed = false;
+  $('#restorePanel').hidden = true;
+  $('#restoreOverwrite').textContent = '덮어쓰기';
+  const inp = $('#restoreFileInput');
+  if (inp){ try { inp.value = ''; } catch(e){} }
+}
+
+/* 복원 뒤 달력·리스트·상단 아이콘·호흡 통계를 그 자리에서 다시 그립니다 */
+function refreshAfterRestore(){
+  save();
+  renderPills();
+  renderBreathStats();
+  renderReadState();
+  renderCalendar();
+  renderTimeline();
+  loadShared({ silent: true });
+  if (popOpen()) closePop();
+}
+
+function applyRestore(mode){
+  if (!pendingRestore) return;
+  const inc = pendingRestore;
+  const before = Object.keys(state.days).filter(k => dayHas(k)).length;
+
+  if (mode === 'overwrite'){
+    // 이 기기의 기록을 파일의 기록으로 바꿉니다
+    state.days = {};
+    Object.keys(inc.days).forEach(k => { state.days[k] = Object.assign({}, inc.days[k]); });
+  } else {
+    // 합치기 : 이 기기의 기록을 우선하고, 비어 있는 자리만 파일로 채웁니다
+    Object.keys(inc.days).forEach(k=>{
+      const add = inc.days[k];
+      const cur = state.days[k];
+      if (!cur){ state.days[k] = Object.assign({}, add); return; }
+      if (add.read === true) cur.read = true;
+      if (add.thought === true) cur.thought = true;
+      if ((add.breath || 0) > (cur.breath || 0)) cur.breath = add.breath;
+      if (!(cur.note || '').trim() && add.note) cur.note = add.note;
+      // 공유 흔적은, 글과 나눈 글이 같을 때만 (도반방에 같은 글이 두 번 뜨지 않게)
+      if (!cur.shared && add.shared){
+        const sharedText = (add.sharedText || add.note || '').trim();
+        if (sharedText && (cur.note || '').trim() === sharedText){
+          cur.shared = true;
+          cur.sharedText = cur.note;
+          if (add.sharedDocId) cur.sharedDocId = add.sharedDocId;
+          if (add.sharedAuthor) cur.sharedAuthor = add.sharedAuthor;
+        }
+      }
+    });
+  }
+
+  // 별명은 이 기기에 아직 없을 때만 파일의 이름으로 (지금 쓰는 이름은 그대로)
+  if (!storedNick() && inc.nickname){ saveNickname(inc.nickname); loadNickname(); syncNickRow(); }
+  // 공감 목록은 둘을 겹치지 않게 합칩니다
+  if (inc.liked.length){
+    setLikedIds(Array.from(new Set(likedIds().concat(inc.liked))));
+  }
+
+  refreshAfterRestore();
+  hideRestorePanel();
+  const after = Object.keys(state.days).filter(k => dayHas(k)).length;
+  if (!after){ toast('되살린 기록이 없습니다'); return; }
+  if (mode === 'overwrite') toast(`파일의 기록 ${after}일로 바꿨습니다`);
+  else toast(before ? `파일의 기록을 더해 ${after}일이 되었습니다` : `기록 ${after}일을 되살렸습니다`);
+}
+
+$('#backupBtn').addEventListener('click', downloadBackup);
+$('#restoreBtn').addEventListener('click', ()=>{
+  if (pendingRestore) hideRestorePanel();
+  const inp = $('#restoreFileInput');
+  try { inp.value = ''; } catch(e){}
+  inp.click();
+});
+$('#restoreCancel').addEventListener('click', ()=>{
+  hideRestorePanel();
+  toast('복원을 그만두었습니다');
+});
+$('#restoreMerge').addEventListener('click', ()=> applyRestore('merge'));
+$('#restoreOverwrite').addEventListener('click', ()=>{
+  if (!pendingRestore) return;
+  if (!overwriteArmed){
+    // 되돌릴 수 없는 일이라 한 번 더 묻습니다
+    const cur = Object.keys(state.days).filter(k => dayHas(k)).length;
+    const inc = Object.keys(pendingRestore.days).length;
+    overwriteArmed = true;
+    $('#restoreWarn').textContent = `이 기기의 마음 기록 ${cur}일이 지워지고 파일의 기록 ${inc}일로 바뀝니다. 되돌릴 수 없어요.`;
+    $('#restoreOverwrite').textContent = '정말 덮어쓰기';
+    return;
+  }
+  applyRestore('overwrite');
+});
+$('#restoreFileInput').addEventListener('change', async ev=>{
+  const f = ev.target.files && ev.target.files[0];
+  if (!f) return;
+  if (f.size > 5 * 1024 * 1024){
+    toast('백업 파일이 너무 큽니다 (5MB 이하만 됩니다)');
+    try { ev.target.value = ''; } catch(e){}
+    return;
+  }
+  let text = '';
+  try { text = await readTextFile(f); }
+  catch(e){
+    console.warn('[쉼터] 백업 파일을 읽지 못했습니다', e);
+    toast('파일을 읽지 못했습니다. 다른 파일을 골라 주세요.');
+    try { ev.target.value = ''; } catch(e2){}
+    return;
+  }
+  const info = parseBackup(text);
+  if (!info){
+    toast('마음 쉼터 백업 파일이 아니에요. 파일을 다시 확인해 주세요.');
+    try { ev.target.value = ''; } catch(e){}
+    return;
+  }
+  showRestorePanel(info, f.name);
+});
 
 /* ---------- pills ---------- */
 function renderPills(){
