@@ -1864,6 +1864,11 @@ function storedNick(){ try { return String(localStorage.getItem(NICK_LS) || '').
 /* 화면을 다시 그려도 같은 날짜 칸을 새로 찾아, 꼬리가 그 자리를 계속 가리킵니다 */
 function popAnchorEl(){
   if (popState.anchor && popState.anchor.isConnected) return popState.anchor;
+  if (popState.anchorSel && popState.anchorSel.startsWith('shared:')){
+    const sid = popState.anchorSel.slice(7);
+    const sBtn = document.querySelector(`#sharedList .edit-mini[data-shared-id="${sid}"]`);
+    if (sBtn) return sBtn;
+  }
   const k = popState.key;
   if (!k) return null;
   if (state.view === 'calendar'){
@@ -2101,7 +2106,7 @@ function startEdit(k, seed, anchor, anchorSel){
     // 도반방 목록에서 ‘수정’을 누른 그 글을 그대로 고칠 수 있게 기억해 둡니다
     d.sharedDocId = seed.id; save();
   }
-  showTab('cal', { keepScroll: true });
+  if (state.tab !== 'cal') showTab('cal', { keepScroll: true });
   editKey = k;
   paintCompose(k);
   openPop(k, 'compose', anchor || popAnchorEl(), anchorSel);
@@ -3337,7 +3342,8 @@ function renderShared(){
     if (canManage && mine.k === TODAY){
       const ed = document.createElement('button');
       ed.type = 'button'; ed.className = 'edit-mini'; ed.textContent = '수정';
-      ed.addEventListener('click', ()=> startEdit(mine.k, { id: d.id, text: d.text, author: d.author }, ed, 'button'));
+      ed.dataset.sharedId = d.id;
+      ed.addEventListener('click', ()=> startEdit(mine.k, { id: d.id, text: d.text, author: d.author }, ed, 'shared:' + d.id));
       item.appendChild(ed);
     }
     if (canManage){
