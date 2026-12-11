@@ -1537,10 +1537,23 @@ function tick(){
   if (el >= duration * 1000){ finishBreath(); return; }
   bRaf = requestAnimationFrame(tick);
 }
+let breathWakeLock = null;
+async function keepScreenOn(){
+  try {
+    if ('wakeLock' in navigator && !breathWakeLock) {
+      breathWakeLock = await navigator.wakeLock.request('screen');
+      breathWakeLock.addEventListener('release', ()=>{ breathWakeLock = null; });
+    }
+  } catch(e){}
+}
+function releaseScreenLock(){
+  try { if (breathWakeLock) { breathWakeLock.release(); breathWakeLock = null; } } catch(e){}
+}
 function startBreath(){
   if (bRun) { pauseBreath(); return; }
   if (bElapsed() >= duration * 1000) { bAcc = 0; }
   bRun = true; bStartAt = Date.now(); bPhase = -1;
+  keepScreenOn();
   $('#breathStart').textContent = '잠시 멈춤';
   $('#breathCap').textContent = '어깨의 힘을 빼고, 들이쉬는 숨에 마음을 두세요.';
   bRaf = requestAnimationFrame(tick);
@@ -1548,11 +1561,13 @@ function startBreath(){
 function pauseBreath(){
   if (bRun) bAcc = bElapsed();
   bRun = false; if (bRaf) cancelAnimationFrame(bRaf); bRaf = null;
+  releaseScreenLock();
   $('#breathStart').textContent = bAcc > 0 ? '이어서 하기' : '호흡 시작';
   $('#breathCap').textContent = '잠시 멈췄습니다. 준비되면 이어서 하세요.';
 }
 function resetBreath(){
   bRun = false; if (bRaf) cancelAnimationFrame(bRaf); bRaf = null;
+  releaseScreenLock();
   bAcc = 0; bPhase = -1; bStartAt = 0;
   $('#breathStart').textContent = '호흡 시작';
   $('#progressBar').style.width = '0';
