@@ -258,6 +258,11 @@
   .breath-audio-sel{height:38px;padding:0 26px 0 12px;border-radius:999px;border:1px solid var(--line-soft);background:var(--card-2);color:var(--ink-soft);font-family:inherit;font-size:12.5px;cursor:pointer;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23888' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
   .breath-custom{display:inline-flex;align-items:center;gap:4px;height:38px;padding:0 12px;border-radius:999px;border:1px solid var(--line-soft);background:var(--card-2);color:var(--ink-soft);font-size:12.5px;cursor:pointer}
   .breath-custom[hidden]{display:none}
+  .breath-dur-wrap{position:relative;display:inline-block}
+  .breath-dur-menu{position:absolute;top:calc(100% + 6px);left:0;min-width:154px;padding:6px;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);z-index:25;display:grid;gap:2px;text-align:left}
+  .breath-dur-menu[hidden]{display:none}
+  .breath-dur-menu button{padding:8px 12px;border-radius:10px;font-size:13px;color:var(--ink-soft);text-align:left;width:100%}
+  .breath-dur-menu button:hover,.breath-dur-menu button[aria-current="true"]{background:var(--sage-soft);color:var(--sage);font-weight:600}
   .breath-modal{position:fixed;inset:0;z-index:75;display:grid;place-items:center;padding:18px;background:rgba(20,17,12,.38);backdrop-filter:blur(3px)}
   .breath-modal[hidden]{display:none}
   .breath-dlg{width:100%;max-width:340px;padding:20px 20px 18px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);text-align:center}
@@ -993,12 +998,14 @@
     <div class="breath-wrap">
       <div class="card breath-card">
         <div class="breath-top">
-          <select id="breathDurSel" class="breath-audio-sel" aria-label="호흡 시간">
-            <option value="60">1분 호흡하기</option>
-            <option value="180">3분 호흡하기</option>
-            <option value="custom">내 설정</option>
-          </select>
-          <button id="breathCustomWrap" type="button" class="breath-custom" hidden aria-label="내 설정 시간 바꾸기">5분 ✎</button>
+          <div class="breath-dur-wrap">
+            <button type="button" id="breathDurBtn" class="breath-audio-sel" aria-haspopup="true" aria-expanded="false">1분 호흡하기</button>
+            <div class="breath-dur-menu" id="breathDurMenu" role="menu" hidden>
+              <button type="button" role="menuitem" data-val="60" aria-current="true">1분 호흡하기</button>
+              <button type="button" role="menuitem" data-val="180">3분 호흡하기</button>
+              <button type="button" role="menuitem" data-val="custom" id="breathDurOptCustom">내 설정</button>
+            </div>
+          </div>
           <select id="breathAudioMode" class="breath-audio-sel" aria-label="호흡 중 소리 설정">
             <option value="keep">라디오 유지</option>
             <option value="stop">호흡 시 멈춤</option>
@@ -1719,22 +1726,32 @@ function finishBreath(){
 }
 const BREATH_DUR_LS = 'shimteo.breath.dur';
 const BREATH_MIN_LS = 'shimteo.breath.customMin';
-const breathDurSel = $('#breathDurSel');
-const breathCustomWrap = $('#breathCustomWrap');
+const breathDurBtn = $('#breathDurBtn');
+const breathDurMenu = $('#breathDurMenu');
+const breathDurOptCustom = $('#breathDurOptCustom');
 const breathModal = $('#breathModal');
 const breathDlgVal = $('#breathDlgVal');
 const breathDlgRange = $('#breathDlgRange');
 let breathCustomMinVal = 5;
+let breathModeVal = '60';
 function clampBreathMin(v){
   const n = Math.round(Number(v) || 5);
   return Math.max(5, Math.min(60, n));
 }
-function paintBreathCustomLabel(){
-  if (breathCustomWrap) breathCustomWrap.textContent = `${breathCustomMinVal}분 ✎`;
-  if (breathDurSel){
-    const opt = breathDurSel.querySelector('option[value="custom"]');
-    if (opt) opt.textContent = `내 설정 (${breathCustomMinVal}분)`;
+function paintBreathDurUI(){
+  if (breathDurOptCustom) breathDurOptCustom.textContent = `내 설정 (${breathCustomMinVal}분)`;
+  if (breathDurBtn){
+    breathDurBtn.textContent = breathModeVal === 'custom'
+      ? `내 설정 (${breathCustomMinVal}분)`
+      : (breathModeVal === '180' ? '3분 호흡하기' : '1분 호흡하기');
   }
+  if (breathDurMenu){
+    $$('#breathDurMenu button').forEach(b => b.setAttribute('aria-current', b.dataset.val === breathModeVal ? 'true' : 'false'));
+  }
+}
+function closeBreathDurMenu(){
+  if (breathDurMenu) breathDurMenu.hidden = true;
+  if (breathDurBtn) breathDurBtn.setAttribute('aria-expanded', 'false');
 }
 function paintBreathDlg(m){
   const v = clampBreathMin(m);
@@ -1750,46 +1767,45 @@ function openBreathModal(){
 function closeBreathModal(){
   if (breathModal) breathModal.hidden = true;
 }
-if (breathDurSel){
-  try {
-    const savedMin = localStorage.getItem(BREATH_MIN_LS);
-    if (savedMin) breathCustomMinVal = clampBreathMin(savedMin);
-    paintBreathCustomLabel();
-    const savedMode = localStorage.getItem(BREATH_DUR_LS);
-    if (savedMode === 'custom'){
-      breathDurSel.value = 'custom';
-      if (breathCustomWrap) breathCustomWrap.hidden = false;
-      duration = breathCustomMinVal * 60;
-    } else if (savedMode === '180' || savedMode === '60'){
-      breathDurSel.value = savedMode;
-      duration = Number(savedMode);
-    }
-  } catch(e){}
-  breathDurSel.addEventListener('change', ()=>{
-    if (breathDurSel.value === 'custom'){
-      openBreathModal();
-    } else {
-      setDuration(Number(breathDurSel.value));
-    }
+try {
+  const savedMin = localStorage.getItem(BREATH_MIN_LS);
+  if (savedMin) breathCustomMinVal = clampBreathMin(savedMin);
+  const savedMode = localStorage.getItem(BREATH_DUR_LS);
+  if (savedMode === 'custom'){
+    breathModeVal = 'custom';
+    duration = breathCustomMinVal * 60;
+  } else if (savedMode === '180' || savedMode === '60'){
+    breathModeVal = savedMode;
+    duration = Number(savedMode);
+  }
+} catch(e){}
+paintBreathDurUI();
+if (breathDurBtn && breathDurMenu){
+  breathDurBtn.addEventListener('click', e => {
+    e.stopPropagation();
+    const next = breathDurMenu.hidden;
+    breathDurMenu.hidden = !next;
+    breathDurBtn.setAttribute('aria-expanded', String(next));
+  });
+  $$('#breathDurMenu button').forEach(b => b.addEventListener('click', () => {
+    closeBreathDurMenu();
+    if (b.dataset.val === 'custom') openBreathModal();
+    else setDuration(Number(b.dataset.val));
+  }));
+  document.addEventListener('click', e => {
+    if (!breathDurMenu.hidden && !breathDurMenu.contains(e.target) && e.target !== breathDurBtn) closeBreathDurMenu();
   });
 }
-if (breathCustomWrap) breathCustomWrap.addEventListener('click', openBreathModal);
 if (breathDlgRange) breathDlgRange.addEventListener('input', ()=> paintBreathDlg(breathDlgRange.value));
 if ($('#breathDlgMinus')) $('#breathDlgMinus').addEventListener('click', ()=> paintBreathDlg(Number(breathDlgRange.value) - 1));
 if ($('#breathDlgPlus')) $('#breathDlgPlus').addEventListener('click', ()=> paintBreathDlg(Number(breathDlgRange.value) + 1));
 $$('#breathDlgChips button').forEach(b => b.addEventListener('click', ()=> paintBreathDlg(b.dataset.m)));
-if ($('#breathDlgCancel')) $('#breathDlgCancel').addEventListener('click', ()=>{
-  closeBreathModal();
-  if (breathDurSel && localStorage.getItem(BREATH_DUR_LS) !== 'custom'){
-    breathDurSel.value = String(duration === 180 ? 180 : 60);
-  }
-});
-if (breathModal) breathModal.addEventListener('click', e => { if (e.target === breathModal) $('#breathDlgCancel').click(); });
+if ($('#breathDlgCancel')) $('#breathDlgCancel').addEventListener('click', closeBreathModal);
+if (breathModal) breathModal.addEventListener('click', e => { if (e.target === breathModal) closeBreathModal(); });
 if ($('#breathDlgOk')) $('#breathDlgOk').addEventListener('click', ()=>{
   breathCustomMinVal = clampBreathMin(breathDlgRange.value);
-  paintBreathCustomLabel();
-  if (breathCustomWrap) breathCustomWrap.hidden = false;
-  if (breathDurSel) breathDurSel.value = 'custom';
+  breathModeVal = 'custom';
+  paintBreathDurUI();
   try { localStorage.setItem(BREATH_DUR_LS, 'custom'); localStorage.setItem(BREATH_MIN_LS, String(breathCustomMinVal)); } catch(e){}
   duration = breathCustomMinVal * 60;
   closeBreathModal();
@@ -1797,9 +1813,9 @@ if ($('#breathDlgOk')) $('#breathDlgOk').addEventListener('click', ()=>{
 });
 function setDuration(sec){
   duration = sec === 180 ? 180 : 60;
-  if (breathDurSel) breathDurSel.value = String(duration);
-  if (breathCustomWrap) breathCustomWrap.hidden = true;
-  try { localStorage.setItem(BREATH_DUR_LS, String(duration)); } catch(e){}
+  breathModeVal = String(duration);
+  paintBreathDurUI();
+  try { localStorage.setItem(BREATH_DUR_LS, breathModeVal); } catch(e){}
   resetBreath();
 }
 $('#breathStart').addEventListener('click', startBreath);
