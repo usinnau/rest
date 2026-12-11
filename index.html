@@ -739,11 +739,8 @@
   .tl-row > .dmark{width:14px;height:14px;margin-left:-2px}
   .tl-body .dmark{width:14px;height:14px;margin-right:5px;vertical-align:-2px}
   .note-item p .dmark{width:14px;height:14px;margin-right:5px;vertical-align:-2px}
-  /* 말풍선 : 칩 안에 합장 아이콘과 짧은 글 */
-  .chip.dharma{display:inline-flex;align-items:center;gap:5px;padding:3px 9px 3px 6px}
-  .chip.dharma .dmark{width:13px;height:13px;opacity:.55}
-  .chip.dharma.on{background:rgba(200,155,75,.13);border-color:rgba(200,155,75,.4);color:var(--gold)}
-  .chip.dharma.on .dmark{opacity:1}
+  /* 말풍선 : 글자 없이 합장 아이콘만 (설명은 title·aria-label 로) */
+  .pop .chips .dmark{width:17px;height:17px;margin:1px 0 0 2px}
 
   footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line-soft);color:var(--ink-faint);font-size:12px;line-height:1.9;text-align:center}
   footer .fm{font-family:var(--serif);letter-spacing:.16em;font-size:13px;color:var(--ink-soft);margin-bottom:6px}
@@ -1718,18 +1715,9 @@ function dharmaMark(rec, cls){
   el.setAttribute('aria-label', dharmaMarkLabel(st));
   return el;
 }
-/* 말풍선 : 칩 모양으로 합장 아이콘과 지금 상태를 짧게 */
+/* 말풍선 : 다른 칩들 옆에 합장 아이콘만 조용히 (보이는 글자 없이) */
 function dharmaChip(rec){
-  const st = dharmaMarkState(rec);
-  if (!st) return null;
-  const c = document.createElement('span');
-  c.className = 'chip dharma' + (st === 'on' ? ' on' : '');
-  const m = document.createElement('span');
-  m.className = 'dmark' + (st === 'on' ? ' on' : '');
-  m.innerHTML = DHARMA_PALM_SVG;
-  c.appendChild(m);
-  c.appendChild(document.createTextNode(st === 'on' ? '답장 도착' : '답변 기다리는 중'));
-  return c;
+  return dharmaMark(rec);
 }
 
 /* 답장함에서 이 사람의 답장을 받아 이 기기 기록에 맞춥니다.
