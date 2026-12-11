@@ -1372,6 +1372,7 @@ function showTab(name, opts={}){
   Object.entries(map).forEach(([k,id]) => { $('#'+id).hidden = (k !== name); });
   if (name === 'cal'){ renderCalendar(); refreshNotes(); loadShared(); syncDharmaReplies().catch(()=>{}); }
   else if (!notePop.hidden) closePop();
+  if (name !== 'breath' && bRun) pauseBreath();
   if (name === 'breath') renderBreathStats();
   if (!opts.keepScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
 }
