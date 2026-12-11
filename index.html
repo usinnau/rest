@@ -786,8 +786,8 @@
     .hero-body{padding:18px 16px 20px}
     .story{font-size:15.5px;line-height:1.98}
     .live{padding:11px 13px}
-    .perf-row{width:100%;margin-left:0;justify-content:flex-start;gap:12px;flex-wrap:nowrap}
-    .pills{width:auto;margin-left:0;flex-wrap:nowrap;min-width:0}
+    .perf-row{width:100%;margin-left:0;justify-content:flex-start;gap:14px;flex-wrap:wrap}
+    .pills{width:auto;margin-left:0;flex-wrap:nowrap;min-width:0;flex:0 0 auto}
     .today{font-size:10.5px;padding:6px 10px}
     .brand .nm{font-size:19px;letter-spacing:.04em}
     .sum .v{font-size:19px}
@@ -807,8 +807,8 @@
   }
   /* 좁은 폰(390px)에서도 수행 칩 세 개와 미니 라디오가 한 줄에 정갈하게 */
   @media (max-width:430px){
-    .perf-row{gap:9px}
-    .pills{gap:5px}
+    .perf-row{gap:14px}
+    .pills{gap:5px;flex:0 0 auto}
     .pill{gap:3px;padding:4px 6px;font-size:11px}
     .pill .lm{width:14px;height:14px}
     .radio-mini{gap:3px;padding:2px 3px 2px 2px}
