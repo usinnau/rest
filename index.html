@@ -128,7 +128,8 @@
   @keyframes ripple{0%{transform:scale(.6);opacity:.5}70%{transform:scale(1.4);opacity:0}100%{opacity:0}}
   .live .txt{font-size:14px;color:var(--ink)}
   .live .txt b{font-family:var(--serif);font-weight:600;font-size:17px;color:var(--sage);letter-spacing:.02em;margin:0 1px}
-  .pills{margin-left:auto;display:flex;gap:7px;flex-wrap:wrap}
+  .perf-row{margin-left:auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-width:0}
+  .pills{display:flex;gap:7px;flex-wrap:wrap}
   .pill{
     display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;
     border:1px solid var(--line);background:var(--paper);color:var(--ink-faint);
@@ -376,8 +377,6 @@
   .dharma-tone[hidden]{display:none}
   .dharma-tone:focus{outline:none;border-color:var(--sage);box-shadow:0 0 0 3px var(--sage-soft)}
   .dharma-tone:disabled{opacity:.5;cursor:default}
-  .dharma-hint{margin:7px 0 0;font-size:11px;letter-spacing:.01em;color:var(--ink-faint)}
-  .dharma-hint[hidden]{display:none}
   /* 받은 답장 : 내 글 아래 정갈한 구분선과 함께 */
   .dharma-answer{margin-top:13px;padding-top:12px;border-top:1px solid var(--line-soft)}
   .dharma-answer[hidden]{display:none}
@@ -677,68 +676,95 @@
   .data-tools .dt-acts button.danger:hover{border-color:var(--coral);color:var(--coral);background:var(--coral-soft)}
   .data-tools .dt-warn{margin:8px 0 0;font-size:10.8px;line-height:1.7;color:var(--ink-faint)}
 
-  /* ---------- 최하단 미니 라디오 바 (탭 바깥 · 자동재생 없음) ---------- */
-  .radio-bar{
-    margin:34px 0 0;padding:7px 8px;display:flex;align-items:center;gap:9px;min-width:0;
-    border:1px solid var(--line);border-radius:999px;
-    background:linear-gradient(180deg,var(--card),var(--card-2));box-shadow:var(--shadow)
+  /* ---------- 상단 미니 라디오 (수행 칩 옆 · 자동재생 없음) ---------- */
+  .radio-mini{
+    display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;min-width:0;
+    padding:3px 4px 3px 3px;border-radius:999px;border:1px solid var(--line-soft);
+    background:var(--paper)
   }
-  .rb-play{
-    position:relative;width:34px;height:34px;flex:0 0 auto;border-radius:50%;
+  .rm-play{
+    position:relative;width:25px;height:25px;flex:0 0 auto;border-radius:50%;
     display:inline-flex;align-items:center;justify-content:center;
     background:linear-gradient(180deg,var(--sage),#3F5A45);color:#fff;
-    box-shadow:0 4px 12px -6px rgba(36,33,29,.55);
-    transition:transform .18s ease,background .2s ease,box-shadow .2s ease
+    box-shadow:0 3px 9px -5px rgba(36,33,29,.6);
+    transition:transform .18s ease,background .2s ease
   }
-  .rb-play:hover{transform:translateY(-1px)}
-  .rb-play:active{transform:scale(.96)}
-  .rb-play svg{width:15px;height:15px;display:block}
-  .rb-play .i-pause,.rb-play .i-load{display:none}
-  .rb-play[data-state="playing"] .i-play{display:none}
-  .rb-play[data-state="playing"] .i-pause{display:block}
-  .rb-play[data-state="loading"] .i-play{display:none}
-  .rb-play[data-state="loading"] .i-load{display:block}
+  .rm-play:hover{transform:translateY(-1px)}
+  .rm-play:active{transform:scale(.95)}
+  .rm-play svg{width:11px;height:11px;display:block}
+  .rm-play .i-pause,.rm-play .i-load{display:none}
+  .rm-play[data-state="playing"] .i-play{display:none}
+  .rm-play[data-state="playing"] .i-pause{display:block}
+  .rm-play[data-state="loading"] .i-play{display:none}
+  .rm-play[data-state="loading"] .i-load{display:block}
   /* 연결 중 : 단추 테두리를 도는 가는 호 */
-  .rb-play[data-state="loading"]::after{
+  .rm-play[data-state="loading"]::after{
     content:"";position:absolute;inset:-3px;border-radius:50%;
     border:1.5px solid transparent;border-top-color:var(--sage);border-right-color:var(--sage);
     animation:rbSpin 1s linear infinite;opacity:.85
   }
   @keyframes rbSpin{to{transform:rotate(360deg)}}
-  html[data-theme="dark"] .rb-play{background:linear-gradient(180deg,#7FA287,#5E7F66);color:#10130F}
-  .rb-label{flex:0 0 auto;font-family:var(--serif);font-size:12.5px;letter-spacing:.14em;color:var(--ink-soft);padding-right:2px}
-  .rb-chans{
-    display:flex;align-items:center;gap:6px;flex:1 1 auto;min-width:0;
-    overflow-x:auto;overflow-y:hidden;padding:2px 1px;
-    scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch;
-    /* 오른쪽 끝이 스크롤로 이어진다는 표시 : 잘리는 알약이 살짝 사라지게 */
-    -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 14px),transparent 100%);
-    mask-image:linear-gradient(to right,#000 calc(100% - 14px),transparent 100%)
+  html[data-theme="dark"] .rm-play{background:linear-gradient(180deg,#7FA287,#5E7F66);color:#10130F}
+  .rm-sel-wrap{position:relative;display:inline-flex;align-items:center;min-width:0}
+  .rm-sel{
+    -webkit-appearance:none;appearance:none;min-width:0;max-width:112px;
+    padding:2px 16px 2px 4px;border:0;border-radius:999px;background:transparent;
+    font-family:var(--sans);font-size:12px;letter-spacing:.01em;color:var(--ink-soft);
+    text-overflow:ellipsis;cursor:pointer;transition:color .2s ease
   }
-  .rb-chans::-webkit-scrollbar{display:none;width:0;height:0}
-  .rb-chan{
-    flex:0 0 auto;white-space:nowrap;padding:5px 12px;border-radius:999px;
-    border:1px solid var(--line-soft);background:var(--paper);color:var(--ink-soft);
-    font-family:var(--sans);font-size:12px;letter-spacing:.01em;transition:.2s ease
-  }
-  .rb-chan:hover{color:var(--ink);background:var(--card-2);border-color:var(--line)}
-  /* 마지막으로 골랐던 채널 : 작은 금빛 점 (자동재생은 하지 않습니다) */
-  .rb-chan[data-last="true"]::before{
-    content:"";display:inline-block;width:4px;height:4px;margin-right:5px;border-radius:50%;
-    background:var(--gold);vertical-align:2px;opacity:.85
-  }
-  .rb-chan[aria-pressed="true"]{border-color:var(--sage);background:var(--sage-soft);color:var(--sage);font-weight:500}
-  .rb-chan[aria-pressed="true"][data-last="true"]::before{display:none}
-  .radio-bar + audio + footer, .radio-bar ~ footer{margin-top:18px}
-  @media (max-width:430px){
-    .radio-bar{gap:7px;padding:6px 7px}
-    .rb-play{width:32px;height:32px}
-    .rb-label{font-size:12px;letter-spacing:.1em}
-    .rb-chan{font-size:11.5px;padding:5px 10px}
-  }
+  .rm-sel:hover{color:var(--ink)}
+  .rm-sel:focus-visible{outline:2px solid var(--sage);outline-offset:1px}
+  .rm-sel.playing{color:var(--sage);font-weight:500}
+  html[data-theme="dark"] .rm-sel.playing{color:#93B398}
+  .rm-caret{position:absolute;right:3px;width:9px;height:9px;color:var(--ink-faint);pointer-events:none}
+
+  /* ---------- 부처님법 답장 표시 : 합장 아이콘 (신청만 = 은은한 회색 · 답장 도착 = 금빛) ---------- */
+  .dmark{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:15px;height:15px;line-height:0;color:var(--ink-faint);opacity:.45;transition:.25s ease}
+  .dmark svg{width:100%;height:100%;display:block;overflow:visible}
+  .dmark .palm{fill:transparent;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+  .dmark .seam{fill:none;stroke:currentColor;stroke-width:1.1;opacity:.65;stroke-linecap:round}
+  .dmark.on{color:var(--gold);opacity:1;filter:drop-shadow(0 0 3px rgba(200,155,75,.45))}
+  .dmark.on .palm{fill:rgba(200,155,75,.22)}
+  html[data-theme="dark"] .dmark{color:var(--ink-soft);opacity:.5}
+  html[data-theme="dark"] .dmark.on{color:#D9B76F;opacity:1;filter:drop-shadow(0 0 4px rgba(217,183,111,.5))}
+  html[data-theme="dark"] .dmark.on .palm{fill:rgba(217,183,111,.24)}
+  /* 달력 칸 : 숫자 왼쪽 위 모서리에 겹쳐 두어 칸 높이를 건드리지 않습니다 */
+  .cell .dmark{position:absolute;top:2px;left:2px;width:10px;height:10px}
+  /* 리스트 · 도반방 : 글 앞 */
+  .tl-row > .dmark{width:14px;height:14px;margin-left:-2px}
+  .tl-body .dmark{width:14px;height:14px;margin-right:5px;vertical-align:-2px}
+  .note-item p .dmark{width:14px;height:14px;margin-right:5px;vertical-align:-2px}
+  /* 말풍선 : 칩 안에 합장 아이콘과 짧은 글 */
+  .chip.dharma{display:inline-flex;align-items:center;gap:5px;padding:3px 9px 3px 6px}
+  .chip.dharma .dmark{width:13px;height:13px;opacity:.55}
+  .chip.dharma.on{background:rgba(200,155,75,.13);border-color:rgba(200,155,75,.4);color:var(--gold)}
+  .chip.dharma.on .dmark{opacity:1}
 
   footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line-soft);color:var(--ink-faint);font-size:12px;line-height:1.9;text-align:center}
   footer .fm{font-family:var(--serif);letter-spacing:.16em;font-size:13px;color:var(--ink-soft);margin-bottom:6px}
+
+  /* ---------- 최하단 푸터 : 손으로 건네는 마음 쉼터 QR ---------- */
+  footer .qr-foot{
+    margin:14px auto 2px;display:inline-flex;align-items:center;gap:11px;text-align:left;
+    padding:8px 13px 8px 8px;border-radius:14px;border:1px solid var(--line-soft);
+    background:linear-gradient(180deg,var(--card),var(--card-2))
+  }
+  footer .qr-box{
+    width:92px;height:92px;padding:6px;border-radius:10px;background:#fff;
+    display:flex;align-items:center;justify-content:center;flex:0 0 auto;
+    box-shadow:0 1px 2px rgba(36,33,29,.12)
+  }
+  footer .qr-box svg{width:100%;height:100%;display:block}
+  footer .qr-side{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+  footer .qr-cap{font-size:10.8px;line-height:1.65;color:var(--ink-faint);letter-spacing:.01em}
+  footer .qr-cap b{display:block;font-family:var(--serif);font-size:12.5px;font-weight:600;color:var(--ink-soft);letter-spacing:.03em}
+  footer .qr-save{
+    padding:4px 11px;border-radius:999px;border:1px solid var(--line-soft);background:var(--card);
+    color:var(--ink-soft);font-family:var(--sans);font-size:11px;letter-spacing:.02em;
+    cursor:pointer;transition:.18s ease
+  }
+  footer .qr-save:hover{border-color:rgba(76,107,83,.38);color:var(--sage);background:var(--sage-soft)}
+  footer .qr-save:focus-visible{outline:2px solid var(--sage);outline-offset:2px}
 
   /* toast */
   .toast{
@@ -755,7 +781,8 @@
     .hero-body{padding:18px 16px 20px}
     .story{font-size:15.5px;line-height:1.98}
     .live{padding:11px 13px}
-    .pills{width:100%;margin-left:0}
+    .perf-row{width:100%;margin-left:0;justify-content:space-between;gap:10px}
+    .pills{width:auto;margin-left:0;flex-wrap:nowrap;min-width:0}
     .today{font-size:10.5px;padding:6px 10px}
     .brand .nm{font-size:19px;letter-spacing:.04em}
     .sum .v{font-size:19px}
@@ -772,6 +799,13 @@
     .orb{width:132px;height:132px}
     .ring{width:186px;height:186px}.ring.r2{width:212px;height:212px}
     .halo{width:206px;height:206px}
+    .pill{gap:4px;padding:4px 8px;font-size:11.5px}
+    .pill .lm{width:15px;height:15px}
+    .radio-mini{gap:4px;padding:2px 3px 2px 2px}
+    .rm-play{width:23px;height:23px}
+    .rm-play svg{width:10px;height:10px}
+    .rm-sel{font-size:11.5px;max-width:98px;padding-right:14px}
+    .rm-caret{width:8px;height:8px;right:2px}
   }
   @media (prefers-reduced-motion:reduce){
     *{animation-duration:.001ms!important;transition-duration:.001ms!important}
@@ -807,10 +841,27 @@
     <div class="live">
       <span class="pulse" aria-hidden="true"></span>
       <div class="txt" id="liveCounter" aria-live="polite">오늘 함께 쉬어가는 분들을 세는 중…</div>
-      <div class="pills" role="group" aria-label="오늘의 세 가지 수행">
-        <button class="pill" type="button" data-goto="today" id="pillRead" aria-pressed="false"><svg class="lm" viewBox="0 0 24 24" aria-hidden="true"><circle class="glow" cx="12" cy="12" r="10.6"/><path class="ln fc" d="M12 6.6c-1.9-1.4-4.2-2-7-1.8v11.6c2.8-.2 5.1.4 7 1.8 1.9-1.4 4.2-2 7-1.8V4.8c-2.8-.2-5.1.4-7 1.8z"/><path class="ln" d="M12 6.6v11.6"/></svg>쉬는 글</button>
-        <button class="pill" type="button" data-goto="breath" id="pillBreath" aria-pressed="false"><svg class="lm" viewBox="0 0 24 24" aria-hidden="true"><circle class="glow" cx="12" cy="12" r="10.6"/><path class="ln" d="M3.4 8.9h8.9a3 3 0 1 0-3-3"/><path class="ln" d="M3.4 15.5h5.3a3 3 0 1 1-3 3"/></svg>호흡</button>
-        <button class="pill" type="button" data-goto="cal" id="pillThought" aria-pressed="false"><svg class="lm" viewBox="0 0 24 24" aria-hidden="true"><circle class="glow" cx="12" cy="12" r="10.6"/><path class="ln fc" d="M20.6 5.1a5.3 5.3 0 0 0-7.5 0l-1.1 1.1-1.1-1.1a5.3 5.3 0 0 0-7.5 7.5l1.1 1.1L12 21l7.5-7.3 1.1-1.1a5.3 5.3 0 0 0 0-7.5z"/></svg>마음</button>
+      <div class="perf-row">
+        <div class="pills" role="group" aria-label="오늘의 세 가지 수행">
+          <button class="pill" type="button" data-goto="today" id="pillRead" aria-pressed="false"><svg class="lm" viewBox="0 0 24 24" aria-hidden="true"><circle class="glow" cx="12" cy="12" r="10.6"/><path class="ln fc" d="M12 6.6c-1.9-1.4-4.2-2-7-1.8v11.6c2.8-.2 5.1.4 7 1.8 1.9-1.4 4.2-2 7-1.8V4.8c-2.8-.2-5.1.4-7 1.8z"/><path class="ln" d="M12 6.6v11.6"/></svg>쉬는 글</button>
+          <button class="pill" type="button" data-goto="breath" id="pillBreath" aria-pressed="false"><svg class="lm" viewBox="0 0 24 24" aria-hidden="true"><circle class="glow" cx="12" cy="12" r="10.6"/><path class="ln" d="M3.4 8.9h8.9a3 3 0 1 0-3-3"/><path class="ln" d="M3.4 15.5h5.3a3 3 0 1 1-3 3"/></svg>호흡</button>
+          <button class="pill" type="button" data-goto="cal" id="pillThought" aria-pressed="false"><svg class="lm" viewBox="0 0 24 24" aria-hidden="true"><circle class="glow" cx="12" cy="12" r="10.6"/><path class="ln fc" d="M20.6 5.1a5.3 5.3 0 0 0-7.5 0l-1.1 1.1-1.1-1.1a5.3 5.3 0 0 0-7.5 7.5l1.1 1.1L12 21l7.5-7.3 1.1-1.1a5.3 5.3 0 0 0 0-7.5z"/></svg>마음</button>
+        </div>
+        <!-- 미니 라디오 : 재생 단추 + 채널 고르기. 열기만 해서는 소리가 나지 않습니다 -->
+        <div class="radio-mini" role="group" aria-label="쉼터 라디오">
+          <button class="rm-play" id="radioPlay" type="button" data-state="idle" aria-pressed="false" aria-label="라디오 재생" title="라디오 켜기 / 끄기">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path class="i-play" d="M8.6 5.2v13.6L19.2 12z" fill="currentColor"/>
+              <g class="i-pause" fill="currentColor"><rect x="7.3" y="5.1" width="3.4" height="13.8" rx="1.3"/><rect x="13.3" y="5.1" width="3.4" height="13.8" rx="1.3"/></g>
+              <circle class="i-load" cx="12" cy="12" r="2.4" fill="currentColor"/>
+            </svg>
+          </button>
+          <span class="rm-sel-wrap">
+            <select class="rm-sel" id="radioSelect" aria-label="라디오 채널 고르기"><option value="">라디오</option></select>
+            <svg class="rm-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.4 4.3 6 7.9l3.6-3.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <span class="sr" id="radioState" aria-live="polite"></span>
+        </div>
       </div>
     </div>
   </header>
@@ -986,26 +1037,21 @@
     </div>
   </section>
 
-  <!-- ============ 최하단 미니 라디오 : 탭 바깥에 두어 탭을 옮겨도 끊기지 않습니다.
-       자동재생 없음(preload="none") — 채널·재생 단추를 직접 누를 때만 연결합니다. ============ -->
-  <div class="radio-bar" id="radioBar" role="group" aria-label="쉼터 라디오">
-    <button class="rb-play" id="radioPlay" type="button" data-state="idle" aria-pressed="false" aria-label="라디오 재생" title="라디오 켜기 / 끄기">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path class="i-play" d="M8.6 5.2v13.6L19.2 12z" fill="currentColor"/>
-        <g class="i-pause" fill="currentColor"><rect x="7.3" y="5.1" width="3.4" height="13.8" rx="1.3"/><rect x="13.3" y="5.1" width="3.4" height="13.8" rx="1.3"/></g>
-        <circle class="i-load" cx="12" cy="12" r="2.4" fill="currentColor"/>
-      </svg>
-    </button>
-    <span class="rb-label" id="radioLabel">라디오</span>
-    <div class="rb-chans" id="radioChans" role="group" aria-label="라디오 채널"></div>
-    <span class="sr" id="radioState" aria-live="polite"></span>
-  </div>
   <audio id="radioAudio" preload="none" playsinline></audio>
 
   <footer>
     <div class="fm">쉼터 · 休</div>
     <p>매일 아침·점심·저녁, 짧은 글 한 편과 함께.<br>
     카카오톡 채널 <a href="https://pf.kakao.com/_xcxbSQs" target="_blank" rel="noopener">쉼터</a>에서 새 글과 경전 말씀을 전합니다.</p>
+    <div class="qr-foot">
+      <div class="qr-box">
+        <svg id="qrSvg" viewBox="0 0 33 33" shape-rendering="crispEdges" role="img" aria-label="마음 쉼터 주소 QR코드 · https://usinnau.github.io/rest/"></svg>
+      </div>
+      <div class="qr-side">
+        <span class="qr-cap"><b>마음 쉼터</b>휴대폰 카메라로<br>찍으면 바로 열립니다</span>
+        <button class="qr-save" id="qrSave" type="button">QR 저장</button>
+      </div>
+    </div>
     <p style="margin-top:10px;opacity:.75">하루 한 편 남기는 마음은 내 폰에만 조용히 간직되고, ‘도반방 함께 나누기’를 누른 글만 정한 이름(기본 익명도반)으로 도반방에 올라갑니다.</p>
   </footer>
 </div>
@@ -1039,7 +1085,6 @@
           <option value="polite">부드러운 존댓말</option>
         </select>
       </div>
-      <p class="dharma-hint" id="dharmaHint" hidden>비공개 · 다음 날 새벽 도착</p>
       <div class="nick-row" id="nickRow" hidden>
         <label for="authorName">도반방에 보일 이름</label>
         <input id="authorName" type="text" maxlength="20" value="익명도반" placeholder="익명도반" autocomplete="off" spellcheck="false">
@@ -1608,11 +1653,10 @@ function dharmaToneValue(){
   return el && el.value === 'polite' ? 'polite' : 'buddha';
 }
 function dharmaDocIdFor(k){ return myUid ? `${myUid}_${k}` : ''; }
-/* 체크를 켰을 때만 작은 셀렉트와 한 줄 안내를 보입니다 */
+/* 체크를 켰을 때만 답변의 결을 고르는 셀렉트를 보입니다 */
 function syncDharmaRow(){
   const on = $('#noteDharma').checked;
   $('#dharmaTone').hidden = !on;
-  $('#dharmaHint').hidden = !on;
 }
 $('#noteDharma').addEventListener('change', syncDharmaRow);
 
@@ -1635,6 +1679,45 @@ function dharmaAnswerNode(rec){
   const s = document.createElement('p'); s.className = 'da-src'; s.textContent = String((rec && rec.dharmaSource) || '').trim();
   box.append(h, b, s);
   return box;
+}
+
+/* ---------- 부처님법 답변 상태 : 작은 합장 아이콘 ----------
+   답변을 신청만 하고 답장이 아직 없으면 은은한 회색 합장,
+   답장이 도착하면 따뜻한 금빛 합장으로 바뀝니다.
+   신청하지 않은 날의 글에는 아무 표시도 하지 않습니다. */
+const DHARMA_PALM_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="palm" d="M12 2.7c-1.5 1.7-2.4 3.4-2.4 5.2v8.8c0 1.7-.6 2.9-1.7 3.7 1.2.8 2.6 1.2 4.1 1.2s2.9-.4 4.1-1.2c-1.1-.8-1.7-2-1.7-3.7V7.9c0-1.8-.9-3.5-2.4-5.2z"/><path class="seam" d="M12 2.7v17.3"/></svg>';
+function dharmaMarkState(rec){
+  if (!rec) return '';
+  if (dharmaReplied(rec)) return 'on';
+  if (rec.dharmaReq) return 'wait';
+  return '';
+}
+function dharmaMarkLabel(st){
+  return st === 'on' ? '부처님법 답장 도착' : '부처님법 답변 기다리는 중';
+}
+function dharmaMark(rec, cls){
+  const st = dharmaMarkState(rec);
+  if (!st) return null;
+  const el = document.createElement('span');
+  el.className = 'dmark' + (st === 'on' ? ' on' : '') + (cls ? ' ' + cls : '');
+  el.innerHTML = DHARMA_PALM_SVG;
+  el.title = dharmaMarkLabel(st);
+  el.setAttribute('role', 'img');
+  el.setAttribute('aria-label', dharmaMarkLabel(st));
+  return el;
+}
+/* 말풍선 : 칩 모양으로 합장 아이콘과 지금 상태를 짧게 */
+function dharmaChip(rec){
+  const st = dharmaMarkState(rec);
+  if (!st) return null;
+  const c = document.createElement('span');
+  c.className = 'chip dharma' + (st === 'on' ? ' on' : '');
+  const m = document.createElement('span');
+  m.className = 'dmark' + (st === 'on' ? ' on' : '');
+  m.innerHTML = DHARMA_PALM_SVG;
+  c.appendChild(m);
+  c.appendChild(document.createTextNode(st === 'on' ? '답장 도착' : '답변 기다리는 중'));
+  return c;
 }
 
 /* 답장함에서 이 사람의 답장을 받아 이 기기 기록에 맞춥니다.
@@ -1669,7 +1752,9 @@ async function syncDharmaReplies(){
       }
     });
     if (changed){
-      save(); renderTimeline();
+      save(); renderTimeline(); renderCalendar();
+      // 도반방은 이미 불러온 글이 있을 때만 다시 그립니다 (아직 비어 있으면 그릴 것이 없습니다)
+      if (typeof sharedDocs !== 'undefined' && sharedDocs.length) renderShared();
       if (popOpen()) refreshPopView();
     }
     return true;
@@ -1922,6 +2007,8 @@ function paintPopView(k){
     mk((rec.breath || 0) > 0 ? `호흡 ${rec.breath}회 ✓` : '호흡 ·', (rec.breath || 0) > 0);
     mk(rec.thought ? '마음 ✓' : '마음 ·', !!rec.thought);
   }
+  // 부처님법 답변 상태 : 신청만 했으면 은은한 합장, 답장이 오면 금빛 합장
+  { const dchip = dharmaChip(rec); if (dchip) chips.appendChild(dchip); }
   const txt = $('#ddNoteText');
   txt.hidden = !note; txt.textContent = note;
   paintShareTag($('#ddShareTag'), !!note, sharedState(rec));
@@ -2428,6 +2515,7 @@ function renderCalendar(){
     const d = parseKey(k);
     const cnt = dayCount(k);
     const rec = state.days[k] || {};
+    const dmState = dharmaMarkState(rec);
     const btn = document.createElement('button');
     btn.type = 'button'; btn.className = 'cell'; btn.dataset.k = k;
     btn.setAttribute('role','gridcell');
@@ -2436,7 +2524,8 @@ function renderCalendar(){
     if (cnt === 3) btn.classList.add('done3');
     if (d.getDay() === 0) btn.classList.add('sun');
     if (k === selDay) btn.classList.add('sel');
-    const label = [`${prettyDateFull(k)}`, cnt ? `세 가지 중 ${cnt}가지` : '기록 없음'].join(' · ');
+    const label = [`${prettyDateFull(k)}`, cnt ? `세 가지 중 ${cnt}가지` : '기록 없음']
+      .concat(dmState ? [dharmaMarkLabel(dmState)] : []).join(' · ');
     btn.setAttribute('aria-label', label);
     const n = document.createElement('span'); n.className = 'n'; n.textContent = d.getDate();
     const dots = document.createElement('span'); dots.className = 'dots';
@@ -2446,6 +2535,8 @@ function renderCalendar(){
     const d3 = document.createElement('i'); if (rec.thought) d3.classList.add('on','m');
     dots.append(d1,d2,d3);
     btn.append(n, dots);
+    // 합장 아이콘 : 칸 모서리에 작게 겹쳐 두어 칸 높이와 점 세 개를 건드리지 않습니다
+    { const dm = dharmaMark(rec); if (dm) btn.appendChild(dm); }
     if (cnt === 3){ const b = document.createElement('span'); b.className = 'bloom'; b.textContent = '🪷'; btn.appendChild(b); }
     btn.addEventListener('click', ()=> pickDay(k, btn));
     grid.appendChild(btn);
@@ -2564,6 +2655,8 @@ function renderTimeline(){
       const sum = document.createElement('span');
       sum.className = 'tl-sum' + (note ? '' : ' quiet');
       sum.textContent = note ? note.replace(/\s*\n+\s*/g, ' ') : tlSummary(rec);
+      // 글 앞에 부처님법 답변 상태(합장)를 작게
+      if (note){ const dm = dharmaMark(rec); if (dm) row.appendChild(dm); }
       row.appendChild(sum);
       /* 접힌 한 줄 끝에도 나만 보기/도반방 표식을 붙입니다 */
       if (note) row.appendChild(noteVisTag(rec));
@@ -2575,6 +2668,7 @@ function renderTimeline(){
       /* 오늘 : 본문 전체 + 고쳐 쓰기 · 지우기. 누른 자리에서 풍선으로 고칩니다 */
       if (note){
         const p = document.createElement('p'); p.className = 'tl-body'; p.textContent = rec.note;
+        { const dm = dharmaMark(rec); if (dm) p.insertBefore(dm, p.firstChild); }
         p.appendChild(noteVisTag(rec));
         item.appendChild(p);
         const ans = dharmaAnswerNode(rec); if (ans) item.appendChild(ans);
@@ -3205,6 +3299,8 @@ function renderShared(){
     like.addEventListener('click', () => likeNote(d.id, like));
     item.append(nd, p, like);
     const mine = myNoteOf(d);
+    // 내 글임이 확인되는 항목에만 : 글 앞에 부처님법 답변 상태(합장)를 작게 (다른 사람에게는 보이지 않습니다)
+    if (mine && mine.rec){ const dm = dharmaMark(mine.rec); if (dm) p.insertBefore(dm, p.firstChild); }
     const canManage = !!mine && ownedByMe(d);      // 서버가 내 글임을 알아보는 글에만 수정·내리기
     if (canManage && mine.k === TODAY){
       const ed = document.createElement('button');
@@ -3532,11 +3628,101 @@ function renderPills(){
 }
 
 /* ============================================================
-   최하단 미니 라디오
-   · 페이지를 열기만 해서는 절대 소리가 나지 않습니다 (preload="none", 자동재생 없음)
-   · 채널이나 재생 단추를 직접 누를 때만 연결·재생합니다
+   푸터 QR : 마음 쉼터 주소를 손으로 건네는 작은 QR
+   · 화면에는 92px 남짓으로 아담하게, 흰 여백을 두어 어두운 테마에서도 잘 읽힙니다
+   · ‘QR 저장’을 누르면 흰 여백을 포함한 400×400 PNG(마음쉼터-QR.png)로 내려받습니다
+   · 표준 QR(29x29 · 오류정정 Q)이라 휴대폰 카메라로 찍으면 주소가 그대로 읽힙니다
+   ============================================================ */
+const QR_TARGET = 'https://usinnau.github.io/rest/';
+/* 마음 쉼터 QR : 위 주소를 담은 표준 QR(29×29, 오류정정 Q). 1 = 검은 칸 */
+const QR_MATRIX = [
+  '11111110101101111111101111111',
+  '10000010011001100010001000001',
+  '10111010010011111001001011101',
+  '10111010001110110100001011101',
+  '10111010101001110011101011101',
+  '10000010110010110000101000001',
+  '11111110101010101010101111111',
+  '00000000001110011001000000000',
+  '01111111001000001100100110001',
+  '10101100001010001101111010101',
+  '11100111000101001100111001000',
+  '01110100001000010011111011010',
+  '01111011100001000101110101111',
+  '01110100111010111011111011011',
+  '11010110000011001110101100000',
+  '01000101101101011000111011001',
+  '01100111000010010100000001100',
+  '10101000100101010101011111011',
+  '10010110000100010100101110000',
+  '10110000011111110011101111001',
+  '10100011011000110101111110101',
+  '00000000100001000011100011011',
+  '11111110101000111001101010000',
+  '10000010101101011011100011011',
+  '10111010110100110110111111101',
+  '10111010101100010011110100100',
+  '10111010110000111011111110010',
+  '10000010110101101000111011010',
+  '11111110001101001101000011100',
+];
+function drawFooterQr(){
+  const svg = $('#qrSvg'); if (!svg) return;
+  const n = QR_MATRIX.length, q = 2;                 // 화면 QR 의 여백(칸)
+  const box = n + q * 2;
+  const parts = [];
+  for (let y = 0; y < n; y++){
+    const row = QR_MATRIX[y];
+    for (let x = 0; x < n; x++){
+      if (row.charAt(x) === '1') parts.push(`M${x + q} ${y + q}h1v1h-1z`);
+    }
+  }
+  svg.setAttribute('viewBox', `0 0 ${box} ${box}`);
+  svg.innerHTML = `<rect width="${box}" height="${box}" fill="#fff"/><path d="${parts.join('')}" fill="#15140f"/>`;
+}
+function saveFooterQr(){
+  try {
+    const n = QR_MATRIX.length, q = 4;               // 저장 파일에는 규격만큼 넉넉한 여백(4칸)
+    const total = n + q * 2, px = 400;
+    const scale = Math.max(1, Math.floor(px / total));
+    const size = scale * total, off = Math.floor((px - size) / 2);
+    const cv = document.createElement('canvas');
+    cv.width = px; cv.height = px;
+    const g = cv.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, px, px);
+    g.fillStyle = '#15140f';
+    for (let y = 0; y < n; y++){
+      const row = QR_MATRIX[y];
+      for (let x = 0; x < n; x++){
+        if (row.charAt(x) === '1') g.fillRect(off + (q + x) * scale, off + (q + y) * scale, scale, scale);
+      }
+    }
+    const a = document.createElement('a');
+    a.href = cv.toDataURL('image/png');
+    a.download = '마음쉼터-QR.png';
+    document.body.appendChild(a); a.click(); a.remove();
+  } catch(e){
+    console.warn('[쉼터] QR 저장 실패', e);
+    toast('QR 그림을 저장하지 못했습니다');
+  }
+}
+if (document.readyState === 'loading'){
+  document.addEventListener('DOMContentLoaded', () => { drawFooterQr(); });
+} else {
+  drawFooterQr();
+}
+const qrSaveBtn = $('#qrSave');
+if (qrSaveBtn) qrSaveBtn.addEventListener('click', saveFooterQr);
+
+/* ============================================================
+   상단 미니 라디오 (수행 칩 옆 · 자동재생 없음)
+   · 페이지를 열기만 해서는 소리가 나지 않습니다 (preload="none")
+   · 셀렉트가 ‘라디오’(빈 값)일 때 ▶ 를 누르면 다섯 채널 중 하나를 골라 재생합니다
+   · 셀렉트에서 채널을 고르면 그 채널로 바로, ‘라디오’를 다시 고르면 정지합니다
+   · 새로고침으로 다시 열었고 듣고 있었다면 마지막 채널로 조용히 이어 듣습니다
+     (탭·브라우저를 닫았다 열면 늘 ‘라디오’ · 정지 상태)
    · HLS 는 기기가 네이티브로 재생하면 그대로, 아니면 처음 한 번만 hls.js 를 받아 씁니다
-   · 재생 중 탭을 옮겨도 <audio> 가 탭 패널 바깥에 있어 끊기지 않습니다
+   · <audio> 는 탭 패널 바깥에 있어 탭을 옮겨도 소리가 끊기지 않습니다
    ============================================================ */
 const RADIO_CHANNELS = [
   { name:'BBS 불교방송', src:'https://bbstv.clouducs.com/bbstv-live/livestream/playlist.m3u8', hls:true },
@@ -3545,27 +3731,37 @@ const RADIO_CHANNELS = [
   { name:'자연의 소리', src:'https://stream.zeno.fm/3ac97ysh6f0uv.aac', hls:false },
   { name:'CBS 음악FM', src:'https://m-aac.cbs.co.kr/cbs939/_definst_/cbs939.stream/playlist.m3u8', hls:true }
 ];
-const RADIO_LS = 'shimteo.radio.chan';        // 마지막으로 고른 채널 이름만 기억
-const RADIO_SESSION = 'shimteo.radio.playing';  // 새로고침해도 이어 들을지 (탭을 닫으면 비워집니다)
+const RADIO_SESSION = 'shimteo.radio.session';  // 새로고침해도 이어 들을 채널 (탭을 닫으면 비워집니다)
 const RADIO_HLS_JS = 'https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js';
 const RADIO_FAIL_MSG = '지금은 방송 연결이 고르지 않습니다. 잠시 뒤 다시 눌러 주세요';
 const radioAudio = $('#radioAudio');
 const radioPlayBtn = $('#radioPlay');
-let radioCur = null;      // 지금 고른 채널 (연결 중 포함)
+const radioSelect = $('#radioSelect');
+let radioCur = null;      // 지금 연결한 채널 (연결 중 포함)
 let radioHls = null;      // hls.js 인스턴스
 let radioHlsLoad = null;  // hls.js 를 한 번만 받아 두는 약속
 let radioSeq = 0;         // 연달아 누를 때 늦게 도착한 연결을 버리기 위한 표
 let radioWatch = null;    // 너무 오래 '연결 중'에 머물면 안내하고 되돌리는 시계
 
-function radioLast(){
-  try { return localStorage.getItem(RADIO_LS) || ''; } catch(e){ return ''; }
+function radioByName(name){ return RADIO_CHANNELS.find(c => c.name === name) || null; }
+function radioRandom(){ return RADIO_CHANNELS[Math.floor(Math.random() * RADIO_CHANNELS.length)]; }
+function radioPaintSelect(name){
+  if (radioSelect && radioSelect.value !== name) radioSelect.value = name;
 }
-function radioRemember(name){
-  try { localStorage.setItem(RADIO_LS, name); } catch(e){}
+/* 이어 듣기 표시 : 재생 중일 때만 sessionStorage 에 채널 이름을 남깁니다.
+   탭·브라우저를 닫으면 비워지므로 다음에 열면 조용히 ‘라디오’ · 정지 상태입니다. */
+function radioMarkPlaying(on, name){
+  try {
+    if (on && name) sessionStorage.setItem(RADIO_SESSION, name);
+    else sessionStorage.removeItem(RADIO_SESSION);
+  } catch(e){}
 }
-function radioPaintLast(){
-  const last = radioLast();
-  $$('#radioChans .rb-chan').forEach(b => { b.dataset.last = String(b.dataset.ch === last); });
+function radioWasPlaying(){ try { return sessionStorage.getItem(RADIO_SESSION) || ''; } catch(e){ return ''; } }
+function radioIsReload(){
+  try {
+    const nav = performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
+    return !!nav && nav.type === 'reload';
+  } catch(e){ return false; }
 }
 function radioState(st, ch){
   radioPlayBtn.dataset.state = st;
@@ -3573,9 +3769,10 @@ function radioState(st, ch){
   if (playing) clearTimeout(radioWatch);
   radioPlayBtn.setAttribute('aria-pressed', String(playing));
   radioPlayBtn.setAttribute('aria-label', playing ? '라디오 정지' : (loading ? '라디오 연결 중 (누르면 멈춤)' : '라디오 재생'));
-  $$('#radioChans .rb-chan').forEach(b => b.setAttribute('aria-pressed', String(!!ch && b.dataset.ch === ch.name)));
+  radioPlayBtn.title = playing ? '라디오 끄기' : '라디오 켜기';
+  if (radioSelect) radioSelect.classList.toggle('playing', playing);
   const stEl = $('#radioState');
-  if (stEl) stEl.textContent = ch ? `${ch.name} ${playing ? '재생 중' : (loading ? '연결 중' : '정지')}` : (playing ? '라디오 재생 중' : '라디오 꺼짐');
+  if (stEl) stEl.textContent = ch ? `${ch.name} ${playing ? '재생 중' : (loading ? '연결 중' : '정지')}` : (loading ? '라디오 연결 중' : '라디오 꺼짐');
 }
 function radioLoadHls(){
   if (window.Hls) return Promise.resolve(window.Hls);
@@ -3590,29 +3787,14 @@ function radioLoadHls(){
   radioHlsLoad.catch(() => { radioHlsLoad = null; });   // 실패하면 다음에 다시 시도할 수 있게
   return radioHlsLoad;
 }
-/* 이어 듣기 표시 : 새로고침으로 페이지를 다시 열었을 때만 이어 듭니다.
-   탭·브라우저를 닫으면 sessionStorage 가 비워지므로 다음에 열면 조용히 정지 상태입니다. */
-function radioMarkPlaying(on){
-  try {
-    if (on) sessionStorage.setItem(RADIO_SESSION, '1');
-    else sessionStorage.removeItem(RADIO_SESSION);
-  } catch(e){}
-}
-function radioWasPlaying(){
-  try { return sessionStorage.getItem(RADIO_SESSION) === '1'; } catch(e){ return false; }
-}
-function radioIsReload(){
-  try {
-    const nav = performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
-    return !!nav && nav.type === 'reload';
-  } catch(e){ return false; }
-}
+/* 정지 : 셀렉트도 ‘라디오’로 돌려, 멈춘 상태가 한눈에 보이게 합니다 */
 function radioStop(){
   radioSeq++;                       // 진행 중이던 연결은 결과를 버리게 합니다
   clearTimeout(radioWatch);
   radioCur = null;
   radioMarkPlaying(false);
   radioState('idle', null);
+  radioPaintSelect('');
   try { radioAudio.pause(); } catch(e){}
   if (radioHls){ try { radioHls.destroy(); } catch(e){} radioHls = null; }
   try { radioAudio.removeAttribute('src'); radioAudio.load(); } catch(e){}   // 빈 src 오류는 위에서 이미 꺼진 상태라 무시됩니다
@@ -3622,14 +3804,14 @@ function radioFail(){
   radioStop();
 }
 /* opts.silentAuto : 새로고침 뒤 이어 듣기 시도.
-   브라우저가 자동재생을 막으면(NotAllowedError) 안내 없이 조용히 꺼진 상태로 둡니다. */
+   브라우저가 자동재생을 막거나(NotAllowedError) 응답이 없으면 안내 없이 조용히 정지 상태로 둡니다. */
 async function radioStart(ch, opts){
   const silent = !!(opts && opts.silentAuto);
   const my = ++radioSeq;
   radioCur = ch;
+  radioPaintSelect(ch.name);
   radioState('loading', ch);
-  radioRemember(ch.name); radioPaintLast();
-  // 방송이 응답하지 않은 채로 계속 '연결 중'에 머무르지 않게 : 15초까지 소리가 나지 않으면 안내하고 되돌립니다
+  // 방송이 응답하지 않은 채로 계속 '연결 중'에 머무르지 않게 : 15초까지 소리가 나지 않으면 되돌립니다
   clearTimeout(radioWatch);
   radioWatch = setTimeout(() => {
     if (my !== radioSeq || radioPlayBtn.dataset.state !== 'loading') return;
@@ -3661,53 +3843,56 @@ async function radioStart(ch, opts){
     }
     await radioAudio.play();
     if (my !== radioSeq) return;
-    radioMarkPlaying(true);
+    radioMarkPlaying(true, ch.name);
     radioState('playing', ch);
   } catch(e){
     if (my !== radioSeq) return;
+    const blocked = !!e && e.name === 'NotAllowedError';
     console.warn('[쉼터 라디오] 연결 실패 ·', ch.name, e);
-    if (silent) radioStop(); else radioFail();
+    if (silent || blocked) radioStop(); else radioFail();
   }
 }
-function radioToggle(ch){
-  if (radioCur === ch){ radioStop(); return; }   // 재생 중인 같은 채널을 다시 누르면 정지
+/* 셀렉트에서 고른 채널 : ‘라디오’(빈 값)면 정지, 채널이면 그 채널을 재생 */
+function radioChoose(name){
+  const ch = radioByName(name);
+  if (!ch){ radioStop(); return; }
+  if (radioCur === ch && radioPlayBtn.dataset.state === 'playing') return;
   radioStart(ch);
 }
 function radioBuild(){
-  const box = $('#radioChans');
-  if (!box) return;
-  box.innerHTML = '';
+  if (!radioSelect) return;
+  radioSelect.textContent = '';
+  const none = document.createElement('option');
+  none.value = ''; none.textContent = '라디오';
+  radioSelect.appendChild(none);
   RADIO_CHANNELS.forEach(ch => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'rb-chan';
-    b.dataset.ch = ch.name;
-    b.textContent = ch.name;
-    b.setAttribute('aria-pressed', 'false');
-    b.setAttribute('aria-label', `${ch.name} 듣기`);
-    b.addEventListener('click', () => radioToggle(ch));
-    box.appendChild(b);
+    const o = document.createElement('option');
+    o.value = ch.name; o.textContent = ch.name;
+    radioSelect.appendChild(o);
   });
-  radioPaintLast();
+  radioSelect.value = '';
   radioState('idle', null);
 }
 /* 새로고침으로 이 페이지를 다시 열었고, 닫기 전에 듣고 있었다면 마지막 채널로 조용히 이어 듭니다.
-   (탭·브라우저를 닫았다 열면 표시가 비어 있어 정지 상태로 시작합니다) */
+   (탭·브라우저를 닫았다 열면 표시가 비어 있어 ‘라디오’ · 정지 상태로 시작합니다) */
 function radioResumeOnReload(){
-  if (!radioWasPlaying() || !radioIsReload()) return;
-  const last = RADIO_CHANNELS.find(c => c.name === radioLast()) || RADIO_CHANNELS[0];
-  radioStart(last, { silentAuto: true });
+  const name = radioWasPlaying();
+  if (!name || !radioIsReload()) return;
+  const ch = radioByName(name);
+  if (!ch) return;
+  radioStart(ch, { silentAuto: true });
 }
+if (radioSelect) radioSelect.addEventListener('change', () => radioChoose(radioSelect.value));
 radioAudio.addEventListener('error', () => { if (radioCur && radioPlayBtn.dataset.state !== 'idle') radioFail(); });
 radioAudio.addEventListener('playing', () => {
   if (!radioCur) return;
-  radioMarkPlaying(true);
+  radioMarkPlaying(true, radioCur.name);
   radioState('playing', radioCur);
 });
 if (radioPlayBtn) radioPlayBtn.addEventListener('click', () => {
-  if (radioCur){ radioStop(); return; }                       // 켜져 있으면 끄기
-  const last = RADIO_CHANNELS.find(c => c.name === radioLast());  // 기억해 둔 채널(없으면 첫 채널)
-  radioStart(last || RADIO_CHANNELS[0]);
+  if (radioCur){ radioStop(); return; }                        // 켜져 있으면 끄기
+  const picked = radioByName(radioSelect ? radioSelect.value : '');
+  radioStart(picked || radioRandom());                         // ‘라디오’면 다섯 채널 중 하나를 골라 재생
 });
 radioBuild();
 radioResumeOnReload();
