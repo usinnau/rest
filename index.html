@@ -1381,7 +1381,7 @@ function showTab(name, opts={}){
   Object.entries(map).forEach(([k,id]) => { $('#'+id).hidden = (k !== name); });
   if (name === 'cal'){ renderCalendar(); refreshNotes(); loadShared(); syncDharmaReplies().catch(()=>{}); }
   else if (!notePop.hidden) closePop();
-  if (name !== 'breath' && bRun) pauseBreath();
+  if (name !== 'breath' && bRun) pauseBreath({ keepAudio: true });
   if (name === 'breath') renderBreathStats();
   if (!opts.keepScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -1599,11 +1599,11 @@ function startBreath(){
   $('#breathCap').textContent = '어깨의 힘을 빼고, 들이쉬는 숨에 마음을 두세요.';
   bRaf = requestAnimationFrame(tick);
 }
-function pauseBreath(){
+function pauseBreath(opts){
   if (bRun) bAcc = bElapsed();
   bRun = false; if (bRaf) cancelAnimationFrame(bRaf); bRaf = null;
   releaseScreenLock();
-  applyBreathAudioStop();
+  if (!(opts && opts.keepAudio)) applyBreathAudioStop();
   $('#breathStart').textContent = bAcc > 0 ? '이어서 하기' : '호흡 시작';
   $('#breathCap').textContent = '잠시 멈췄습니다. 준비되면 이어서 하세요.';
 }
