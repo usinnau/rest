@@ -31,7 +31,7 @@ service cloud.firestore {
 
       // 새 글 : 이 브라우저의 익명 열쇠(uid)를 함께 적어야 하고, 그 열쇠는 자기 것이어야 합니다
       allow create: if request.auth != null
-        && request.resource.data.keys().hasOnly(['date','text','createdAt','likes','author','uid'])
+        && request.resource.data.keys().hasOnly(['date','text','createdAt','likes','author','uid','dharmaStatus'])
         && request.resource.data.uid is string
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.text is string
@@ -40,6 +40,7 @@ service cloud.firestore {
         && request.resource.data.date is string
         && request.resource.data.date.size() <= 32
         && (!request.resource.data.keys().hasAny(['likes']) || request.resource.data.likes == 0)
+        && (!request.resource.data.keys().hasAny(['dharmaStatus']) || request.resource.data.dharmaStatus in ['', 'waiting', 'replied'])
         && (!request.resource.data.keys().hasAny(['author']) || (request.resource.data.author is string && request.resource.data.author.size() >= 1 && request.resource.data.author.size() <= 24));
 
       // 공감 : 로그인한(익명 열쇠를 받은) 방문자라면 누구나, 좋아요만 1씩 오르내리게
@@ -49,16 +50,19 @@ service cloud.firestore {
         && (request.resource.data.likes == resource.data.get('likes', 0) + 1
         || (resource.data.get('likes', 0) > 0 && request.resource.data.likes == resource.data.get('likes', 0) - 1));
 
-      // 본문·별명 고치기 : 그 글을 쓴 익명 열쇠와 같은 열쇠로만 (uid 는 바꿀 수 없습니다)
+      // 본문·별명·부처님법 답변 표시 고치기 : 그 글을 쓴 익명 열쇠와 같은 열쇠로만 (uid 는 바꿀 수 없습니다)
+      // dharmaStatus 는 답장 본문 없이 상태(신청중·도착)만 알리는 공개 표시입니다.
       allow update: if request.auth != null
         && resource.data.get('uid', '') == request.auth.uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text','author'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text','author','dharmaStatus'])
         && request.resource.data.text is string
         && request.resource.data.text.size() >= 1
         && request.resource.data.text.size() <= 1000
         && request.resource.data.author is string
         && request.resource.data.author.size() >= 1
-        && request.resource.data.author.size() <= 24;
+        && request.resource.data.author.size() <= 24
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['dharmaStatus'])
+            || request.resource.data.dharmaStatus in ['', 'waiting', 'replied']);
 
       // 내리기 : 그 글을 쓴 익명 열쇠로만
       allow delete: if request.auth != null

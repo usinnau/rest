@@ -1698,16 +1698,30 @@ function dharmaMarkState(rec){
 function dharmaMarkLabel(st){
   return st === 'on' ? '부처님법 답장 도착' : '부처님법 답변 기다리는 중';
 }
-function dharmaMark(rec, cls){
-  const st = dharmaMarkState(rec);
-  if (!st) return null;
+/* 상태값만으로 합장 아이콘을 만듭니다 ('on'·'replied' = 컬러, 'wait'·'waiting' = 흑백) */
+function dharmaMarkByState(st, cls){
+  const on = st === 'on' || st === 'replied';
+  const wait = st === 'wait' || st === 'waiting';
+  if (!on && !wait) return null;
   const el = document.createElement('span');
-  el.className = 'dmark' + (st === 'on' ? ' on' : '') + (cls ? ' ' + cls : '');
+  el.className = 'dmark' + (on ? ' on' : '') + (cls ? ' ' + cls : '');
   el.textContent = DHARMA_PALM;
-  el.title = dharmaMarkLabel(st);
+  el.title = dharmaMarkLabel(on ? 'on' : 'wait');
   el.setAttribute('role', 'img');
-  el.setAttribute('aria-label', dharmaMarkLabel(st));
+  el.setAttribute('aria-label', dharmaMarkLabel(on ? 'on' : 'wait'));
   return el;
+}
+function dharmaMark(rec, cls){
+  return dharmaMarkByState(dharmaMarkState(rec), cls);
+}
+/* 서버(shared_notes)에 함께 적어 두는 공개 상태값 : '' | 'waiting' | 'replied'
+   답장 본문은 비공개 답장함에만 있고, 도반방 글에는 이 표시만 붙습니다. */
+function dharmaStatusValue(rec){
+  const st = dharmaMarkState(rec);
+  return st === 'on' ? 'replied' : (st === 'wait' ? 'waiting' : '');
+}
+function dharmaStatusToMark(v){
+  return v === 'replied' ? 'on' : (v === 'waiting' ? 'wait' : '');
 }
 /* 말풍선 : 다른 칩들 옆에 합장 아이콘만 조용히 (보이는 글자 없이) */
 
@@ -1725,6 +1739,7 @@ async function syncDharmaReplies(){
   try {
     const snap = await f.getDocs(f.query(f.collection(f.db, 'dharma_requests'), f.where('uid', '==', myUid)));
     let changed = false;
+    const markKeys = [];
     snap.forEach(docSnap => {
       const x = docSnap.data() || {};
       const k = String(x.date || '');
@@ -1741,12 +1756,15 @@ async function syncDharmaReplies(){
         const tone = x.tone === 'polite' ? 'polite' : 'buddha';
         if (rec.dharmaTone !== tone){ rec.dharmaTone = tone; changed = true; }
       }
+      markKeys.push(k);
     });
     if (changed){
       save(); renderTimeline(); renderCalendar();
       // 도반방은 이미 불러온 글이 있을 때만 다시 그립니다 (아직 비어 있으면 그릴 것이 없습니다)
       if (typeof sharedDocs !== 'undefined' && sharedDocs.length) renderShared();
       if (popOpen()) refreshPopView();
+      // 도반방 글에도 합장 표시 상태를 맞춰, 다른 브라우저에서도 보이게 합니다
+      markKeys.forEach(k => { syncSharedDharmaStatus(k).catch(()=>{}); });
     }
     return true;
   } catch(e){
@@ -1776,6 +1794,7 @@ async function pushDharma(k, text, want, tone, had){
     const docId = d.dharmaDocId || (had ? dharmaDocIdFor(k) : '');
     delete d.dharmaReq; d.dharmaDocId = ''; d.dharmaTone = '';
     save();
+    syncSharedDharmaStatus(k).catch(()=>{});
     if (docId && !(await cancelDharmaRequest(docId))){
       return '부처님법 답변 신청을 서버에서 거두지 못했습니다. 잠시 뒤 ‘고쳐 쓰기’에서 다시 한 번 풀어 주세요.';
     }
@@ -1809,6 +1828,22 @@ async function pushDharma(k, text, want, tone, had){
       return '부처님법 답변 신청을 서버에 보내지 못했습니다. 잠시 뒤 ‘고쳐 쓰기’에서 한 번 더 담아 주세요.';
     }
   }
+}
+
+/* 이 기기의 신청·답장 상태를 도반방 글(shared_notes)의 dharmaStatus 에도 맞춥니다.
+   그러면 localStorage 가 빈 다른 브라우저에서도 글 앞에 합장 표시가 보입니다.
+   내 글(서버가 알아보는 uid)에만 쓰고, 값이 같으면 서버를 건드리지 않습니다. */
+async function syncSharedDharmaStatus(k){
+  const d = state.days[k];
+  if (!d || !d.shared || !d.sharedDocId) return;
+  const known = sharedDocById(d.sharedDocId);
+  if (!known || !ownedByMe(known)) return;
+  const val = dharmaStatusValue(d);
+  if (String(known.dharmaStatus || '') === val) return;
+  const f = await readyForWrite();
+  if (!f) return;
+  await f.updateDoc(f.doc(f.db, 'shared_notes', d.sharedDocId), { dharmaStatus: val });
+  known.dharmaStatus = val;
 }
 
 let editKey = null;            // 지금 고쳐 쓰는 날 (null이면 오늘 새로 담기)
@@ -2359,13 +2394,13 @@ async function saveNote(){
     if (legacy) docId = null;
     if (docId){
       // 이미 나눈 글은 새로 올리지 않고 그 글을 그 자리에서 고칩니다
-      await f.updateDoc(f.doc(f.db, 'shared_notes', docId), { text: text.slice(0, 1000), author });
+      await f.updateDoc(f.doc(f.db, 'shared_notes', docId), { text: text.slice(0, 1000), author, dharmaStatus: dharmaStatusValue(d) });
       d.sharedDocId = docId; d.shared = true; d.sharedText = text; d.sharedAuthor = author; save();
       setMsg('msg', '고친 글과 별명을 도반방에도 함께 반영했습니다.');
       toast('도반방의 내 글도 함께 고쳤습니다 🪷');
     } else {
       const ref = await f.addDoc(f.collection(f.db, 'shared_notes'), {
-        date: k, text: text.slice(0, 1000), createdAt: f.serverTimestamp(), author, uid: myUid
+        date: k, text: text.slice(0, 1000), createdAt: f.serverTimestamp(), author, uid: myUid, dharmaStatus: dharmaStatusValue(d)
       });
       d.sharedDocId = ref.id; d.shared = true; d.sharedText = text; d.sharedAuthor = author; save();
       setMsg('msg', legacy
@@ -2972,7 +3007,8 @@ function mapSharedDoc(d){
     author: (d.fields && d.fields.author && d.fields.author.stringValue) || '',
     likes: Number((d.fields && d.fields.likes && (d.fields.likes.integerValue || d.fields.likes.doubleValue)) || 0),
     at: (d.fields && d.fields.createdAt && d.fields.createdAt.timestampValue) || d.createTime || '',
-    uid: (d.fields && d.fields.uid && d.fields.uid.stringValue) || ''
+    uid: (d.fields && d.fields.uid && d.fields.uid.stringValue) || '',
+    dharmaStatus: (d.fields && d.fields.dharmaStatus && d.fields.dharmaStatus.stringValue) || ''
   };
 }
 
@@ -3190,7 +3226,7 @@ async function toggleShareNote(k, btn){
   }
   try {
     const ref = await f.addDoc(f.collection(f.db, 'shared_notes'), {
-      date: k, text: text.slice(0, 1000), createdAt: f.serverTimestamp(), author, uid: myUid
+      date: k, text: text.slice(0, 1000), createdAt: f.serverTimestamp(), author, uid: myUid, dharmaStatus: dharmaStatusValue(rec)
     });
     rec.shared = true; rec.sharedDocId = ref.id; rec.sharedText = text; rec.sharedAuthor = author;
     saveNickname(author);
@@ -3290,8 +3326,13 @@ function renderShared(){
     like.addEventListener('click', () => likeNote(d.id, like));
     item.append(nd, p, like);
     const mine = myNoteOf(d);
-    // 내 글임이 확인되는 항목에만 : 글 앞에 부처님법 답변 상태(합장)를 작게 (다른 사람에게는 보이지 않습니다)
-    if (mine && mine.rec){ const dm = dharmaMark(mine.rec); if (dm) p.insertBefore(dm, p.firstChild); }
+    // 부처님법 답변 상태(합장) : 도반방 글에 함께 적힌 상태를 먼저 보고,
+    // 이 기기 기록에 남은 신청·답장이 있으면 그것으로 채웁니다.
+    // (그래서 localStorage 가 빈 다른 브라우저에서도 🙏 가 보입니다)
+    const dmSt = d.dharmaStatus
+      ? dharmaStatusToMark(d.dharmaStatus)
+      : (mine && mine.rec ? dharmaMarkState(mine.rec) : '');
+    { const dm = dharmaMarkByState(dmSt); if (dm) p.insertBefore(dm, p.firstChild); }
     const canManage = !!mine && ownedByMe(d);      // 서버가 내 글임을 알아보는 글에만 수정·내리기
     if (canManage && mine.k === TODAY){
       const ed = document.createElement('button');

@@ -38,7 +38,8 @@
 - 읽음 표시 · 호흡 횟수 · 마음 한 줄은 방문자의 브라우저(localStorage)에만 저장됩니다.
 - ‘오늘 함께 숨 고르는 중’ 숫자와 ‘함께 나눈 도반들의 마음’은 Firebase(Firestore, `shimteo-mind` 프로젝트)에 익명으로 쌓입니다.
 - 공용 카운터 `daily_stats/{YYYY-MM-DD}`: `readCount` · `breathCount` · `thoughtCount`
-- 나눈 마음 `shared_notes`: `{ date, text(≤1000자), createdAt, likes, author }` — 읽기와 새 글쓰기는 누구나, 수정은 `likes`를 1 늘리거나 줄이는 것과 `text`·`author`를 고치는 것만 허용. 삭제는 허용되어 있으며(규칙 `allow delete: if true`), 화면에서는 이 기기에서 나눈 글에만 `지우기` 단추가 보입니다. 지우면 도반방에서 그 글이 사라지고 이 기기에는 ‘나만 보는 글(🔒)’로 남습니다.
+- 나눈 마음 `shared_notes`: `{ date, text(≤1000자), createdAt, likes, author, uid, dharmaStatus }` — 읽기는 누구나, 새 글쓰기는 익명 열쇠(`uid`)를 함께 적어야 하고, 수정은 `likes`를 1 늘리거나 줄이는 것, 본인이 `text`·`author`·`dharmaStatus`(`''` | `'waiting'` | `'replied'`)를 고치는 것만 허용합니다. 삭제는 그 글을 쓴 익명 열쇠로만 됩니다(잠금 전 `uid` 없는 옛 글은 읽기·공감만). 화면에서는 이 기기에서 나눈 글에만 `내리기` 단추가 보입니다. 내리면 도반방에서 그 글이 사라지고 이 기기에는 ‘나만 보는 글(🔒)’로 남습니다.
+- `dharmaStatus`는 답장 본문 없이 ‘부처님법 답변 신청중/도착’만 알리는 공개 표시입니다. 그래서 로그인도 기기 기록도 없는 다른 브라우저에서도 도반방 글 앞에 `🙏`(신청=흑백, 도착=컬러)가 보입니다.
 - 도반방에 올리기 전에 인터넷 주소·연락처·불편한 표현·광고성 문구를 브라우저에서 걸러 냅니다(걸린 글은 내 기기에만 남습니다).
 - 부처님법 답변 신청 `dharma_requests/{uid}_{YYYY-MM-DD}`: `{ uid, date, text, tone('buddha'|'polite'), reply(""), source(""), createdAt }` — 작성자 본인의 익명 열쇠로만 읽기·쓰기가 열리고, 답장이 오기 전에는 `text`·`tone`만 고칠 수 있습니다. 답장(`reply`·`source`·`repliedAt`)은 도반이 Firebase 콘솔/Admin으로 채웁니다. 받은 답장은 이 기기 기록(`dharmaReply`·`dharmaSource`·`dharmaTone`)과 백업 파일에 기록으로 남습니다.
 
