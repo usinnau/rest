@@ -729,13 +729,12 @@
     font-size:13px;line-height:1;filter:grayscale(1);opacity:.35;transition:filter .25s ease,opacity .25s ease}
   .dmark.on{filter:none;opacity:1}
   /* 달력 칸 : 숫자 왼쪽 위 모서리에 겹쳐 두어 칸 높이를 건드리지 않습니다 */
-  .cell .dmark{position:absolute;top:1px;left:1px;width:11px;height:11px;font-size:10px}
-  /* 리스트 · 도반방 : 글 앞 */
+  .cell .dmark{position:absolute;top:0;left:1px;width:12px;height:12px;font-size:11px}
+  /* 리스트 · 도반방 · 말풍선 : 글 바로 앞 */
   .tl-row > .dmark{width:15px;height:15px;margin-left:-2px}
   .tl-body .dmark{width:15px;height:15px;margin-right:4px;vertical-align:-2px}
   .note-item p .dmark{width:15px;height:15px;margin-right:4px;vertical-align:-2px}
-  /* 말풍선 : 글자 없이 합장 아이콘만 (설명은 title·aria-label 로) */
-  .pop .chips .dmark{width:18px;height:18px;font-size:16px;margin:0 0 0 2px}
+  .pop .dd-note-text .dmark{width:17px;height:17px;font-size:16px;margin-right:4px;vertical-align:-3px}
 
   footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line-soft);color:var(--ink-faint);font-size:12px;line-height:1.9;text-align:center}
   footer .fm{font-family:var(--serif);letter-spacing:.16em;font-size:13px;color:var(--ink-soft);margin-bottom:6px}
@@ -1999,10 +1998,10 @@ function paintPopView(k){
     mk((rec.breath || 0) > 0 ? `호흡 ${rec.breath}회 ✓` : '호흡 ·', (rec.breath || 0) > 0);
     mk(rec.thought ? '마음 ✓' : '마음 ·', !!rec.thought);
   }
-  // 부처님법 답변 상태 : 신청만 했으면 은은한 합장, 답장이 오면 금빛 합장
-  { const dm = dharmaMark(rec); if (dm) chips.appendChild(dm); }
+  // 부처님법 답변 상태는 칩 줄이 아니라 글 바로 앞에 합장 아이콘으로만
   const txt = $('#ddNoteText');
   txt.hidden = !note; txt.textContent = note;
+  { const dm = dharmaMark(rec); if (dm) txt.insertBefore(dm, txt.firstChild); }
   paintShareTag($('#ddShareTag'), !!note, sharedState(rec));
   const rep = String(rec.dharmaReply || '').trim();
   paintDharmaAnswer(rec);
