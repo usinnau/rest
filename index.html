@@ -3620,14 +3620,14 @@ function renderShared(){
   const grid = sharedView === 'grid';
   const list = sortedSharedDocs();
   const pager = $('#sharedPager');
-  if (!list.length && sharedSort !== 'recent'){
+  if (!list.length && sharedSort !== 'new'){
     if (pager){ pager.textContent = ''; pager.hidden = true; }
     sharedEmpty(box);
     return;
   }
   const shown = list.slice(0, sharedShown);
-  if (sharedSort === 'recent') shown.unshift(SHARED_NOTICE);
   const rest = list.length - shown.length;
+  if (sharedSort === 'new') shown.unshift(SHARED_NOTICE);
   const wrap = document.createElement('div');
   wrap.className = grid ? 'shared-grid' : 'shared-list';
   box.appendChild(wrap);
