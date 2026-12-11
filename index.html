@@ -4393,7 +4393,6 @@ async function radioStart(ch, opts){
   }
 }
 /* 셀렉트에서 고른 채널 : ‘라디오’(빈 값)면 정지, 채널이면 그 채널을 재생 */
-function radioChoose(name){
 function radioSaveChannel(name){
   try {
     if (name) localStorage.setItem(RADIO_LS, name);
