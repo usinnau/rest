@@ -1151,8 +1151,14 @@ try {
 if (!state.days || typeof state.days !== 'object') state.days = {};
 if (!state.month || !/^\d{4}-\d{2}$/.test(state.month)) state.month = TODAY.slice(0,7);
 
-/* ===== 검증용 임시 씨앗 (dharmatest) : 합장 아이콘 상태 확인 뒤 이 파일은 지웁니다 ===== */
-if (location.search.indexOf('dharmatest') >= 0){
+/* ===== 검증용 임시 페이지 : 확인 뒤 이 파일은 지웁니다 ===== */
+if (location.search.indexOf('dharmareset') >= 0){
+  // 검증용으로 심은 두 날만 지우고 실제 페이지로 돌아갑니다
+  delete state.days['2026-12-10'];
+  delete state.days['2026-12-11'];
+  save();
+  location.replace('/rest/');
+} else if (location.search.indexOf('dharmatest') >= 0){
   const K10 = '2026-12-10';
   state.days[TODAY] = { note:'오늘은 서두르지 않아도 괜찮다는 말이 오래 남았다.', thought:true, dharmaReq:true, dharmaDocId:'test-today' };
   state.days[K10] = { note:'지난일을 생각하면 아쉬움만 남고 오지 않은 날을 생각하면 걱정만 앞서네',
