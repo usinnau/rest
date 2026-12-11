@@ -287,13 +287,17 @@
   }
   textarea::placeholder{color:var(--ink-faint);font-family:var(--sans);font-size:13.5px}
   textarea:focus{outline:none;border-color:var(--sage);box-shadow:0 0 0 3px var(--sage-soft)}
-  .note-foot{display:flex;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap}
+  /* 마음 쓰기 풍선 : 체크 항목은 왼쪽에 세로로, 저장 버튼 줄은 그 아래 오른쪽에 */
+  .note-foot{margin-top:12px}
+  .note-opts{display:flex;flex-direction:column;align-items:flex-start;gap:9px}
+  .note-opts .dharma-row{margin-top:0}
+  .note-opts .nick-row{margin-top:1px;width:100%}
+  .note-btns{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:11px;flex-wrap:wrap}
   .chk{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-soft);cursor:pointer;user-select:none}
   .chk input{appearance:none;width:18px;height:18px;border-radius:5px;border:1.4px solid var(--line);background:var(--paper);display:grid;place-items:center;transition:.18s}
   .chk input:checked{background:var(--sage);border-color:var(--sage)}
   .chk input:checked::after{content:"✓";color:#fff;font-size:12px;line-height:1}
   html[data-theme="dark"] .chk input:checked::after{color:#10130F}
-  .note-foot .right{margin-left:auto;display:flex;align-items:center;gap:12px}
   .counter{font-family:var(--mono);font-size:11.5px;color:var(--ink-faint)}
   .msg{font-size:12.5px;color:var(--sage);min-height:18px;margin-top:8px}
   .msg.err{color:var(--coral)}
@@ -557,7 +561,8 @@
     min-height:0;resize:none;overflow-y:hidden;padding:11px 13px;font-size:14.5px;line-height:1.8;
     display:block
   }
-  .pop .note-foot{margin-top:10px;gap:8px}
+  .pop .note-foot{margin-top:10px}
+  .pop .note-btns{gap:8px;margin-top:10px}
   .pop .btn.mini{padding:6px 13px;font-size:12px;border-radius:999px;gap:5px}
   .pop .btn.ghost{color:var(--ink-faint);border-color:var(--line-soft);background:transparent}
   .pop .btn.ghost:hover{color:var(--sage);border-color:var(--sage);background:var(--sage-soft)}
@@ -781,7 +786,7 @@
     .hero-body{padding:18px 16px 20px}
     .story{font-size:15.5px;line-height:1.98}
     .live{padding:11px 13px}
-    .perf-row{width:100%;margin-left:0;justify-content:space-between;gap:10px}
+    .perf-row{width:100%;margin-left:0;justify-content:flex-start;gap:12px}
     .pills{width:auto;margin-left:0;flex-wrap:nowrap;min-width:0}
     .today{font-size:10.5px;padding:6px 10px}
     .brand .nm{font-size:19px;letter-spacing:.04em}
@@ -799,12 +804,17 @@
     .orb{width:132px;height:132px}
     .ring{width:186px;height:186px}.ring.r2{width:212px;height:212px}
     .halo{width:206px;height:206px}
-    .pill{gap:4px;padding:4px 8px;font-size:11.5px}
-    .pill .lm{width:15px;height:15px}
-    .radio-mini{gap:4px;padding:2px 3px 2px 2px}
-    .rm-play{width:23px;height:23px}
-    .rm-play svg{width:10px;height:10px}
-    .rm-sel{font-size:11.5px;max-width:98px;padding-right:14px}
+  }
+  /* 좁은 폰(390px)에서도 수행 칩 세 개와 미니 라디오가 한 줄에 정갈하게 */
+  @media (max-width:430px){
+    .perf-row{gap:9px}
+    .pills{gap:5px}
+    .pill{gap:3px;padding:4px 6px;font-size:11px}
+    .pill .lm{width:14px;height:14px}
+    .radio-mini{gap:3px;padding:2px 3px 2px 2px}
+    .rm-play{width:22px;height:22px}
+    .rm-play svg{width:9px;height:9px}
+    .rm-sel{font-size:11px;max-width:90px;padding-right:13px}
     .rm-caret{width:8px;height:8px;right:2px}
   }
   @media (prefers-reduced-motion:reduce){
@@ -1071,24 +1081,26 @@
       <label class="sr" for="noteText">오늘의 마음</label>
       <textarea id="noteText" rows="3" maxlength="1000" placeholder="지금 마음에 떠오르는 것을 가만히 적어 보세요. 예) 오늘은 서두르지 않아도 괜찮다는 말이 오래 남았다."></textarea>
       <div class="note-foot">
-        <label class="chk"><input type="checkbox" id="noteShare"><span>도반방 함께 나누기</span></label>
-        <div class="right">
+        <div class="note-opts">
+          <label class="chk"><input type="checkbox" id="noteShare"><span>도반방 함께 나누기</span></label>
+          <div class="dharma-row" id="dharmaRow">
+            <label class="chk"><input type="checkbox" id="noteDharma"><span>부처님법 답변받기</span></label>
+            <select class="dharma-tone" id="dharmaTone" hidden aria-label="답변의 결">
+              <option value="buddha">부처님 말씀</option>
+              <option value="polite">부드러운 존댓말</option>
+            </select>
+          </div>
+          <div class="nick-row" id="nickRow" hidden>
+            <label for="authorName">도반방에 보일 이름</label>
+            <input id="authorName" type="text" maxlength="20" value="익명도반" placeholder="익명도반" autocomplete="off" spellcheck="false">
+            <span class="hint">이 이름은 이 기기에 기억됩니다.</span>
+          </div>
+        </div>
+        <div class="note-btns">
           <span class="counter"><span id="noteLen">0</span>/1000</span>
           <button class="btn ghost mini" id="noteCancel" type="button" hidden>그만두기</button>
           <button class="btn primary mini" id="noteSave" type="button">마음 담기</button>
         </div>
-      </div>
-      <div class="dharma-row" id="dharmaRow">
-        <label class="chk"><input type="checkbox" id="noteDharma"><span>부처님법 답변받기</span></label>
-        <select class="dharma-tone" id="dharmaTone" hidden aria-label="답변의 결">
-          <option value="buddha">부처님 말씀</option>
-          <option value="polite">부드러운 존댓말</option>
-        </select>
-      </div>
-      <div class="nick-row" id="nickRow" hidden>
-        <label for="authorName">도반방에 보일 이름</label>
-        <input id="authorName" type="text" maxlength="20" value="익명도반" placeholder="익명도반" autocomplete="off" spellcheck="false">
-        <span class="hint">이 이름은 이 기기에 기억됩니다.</span>
       </div>
     </div>
     <div id="popView" hidden>
