@@ -4202,6 +4202,7 @@ const RADIO_CHANNELS = [
   { name:'CBS 음악FM', src:'https://m-aac.cbs.co.kr/cbs939/_definst_/cbs939.stream/playlist.m3u8', hls:true }
 ];
 const RADIO_SESSION = 'shimteo.radio.session';  // 새로고침해도 이어 들을 채널 (탭을 닫으면 비워집니다)
+const RADIO_LS = 'shimteo.radio.channel';       // 나갔다 들어와도 고른 채널 기억 (정지 상태 유지)
 const RADIO_HLS_JS = 'https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js';
 const RADIO_FAIL_MSG = '지금은 방송 연결이 고르지 않습니다. 잠시 뒤 다시 눌러 주세요';
 const radioAudio = $('#radioAudio');
@@ -4327,8 +4328,16 @@ async function radioStart(ch, opts){
 }
 /* 셀렉트에서 고른 채널 : ‘라디오’(빈 값)면 정지, 채널이면 그 채널을 재생 */
 function radioChoose(name){
+function radioSaveChannel(name){
+  try {
+    if (name) localStorage.setItem(RADIO_LS, name);
+    else localStorage.removeItem(RADIO_LS);
+  } catch(e){}
+}
+function radioChoose(name){
   const ch = radioByName(name);
-  if (!ch){ radioStop(); return; }
+  if (!ch){ radioSaveChannel(''); radioStop(); return; }
+  radioSaveChannel(ch.name);
   if (radioCur === ch && radioPlayBtn.dataset.state === 'playing') return;
   radioStart(ch);
 }
@@ -4343,7 +4352,9 @@ function radioBuild(){
     o.value = ch.name; o.textContent = ch.name;
     radioSelect.appendChild(o);
   });
-  radioSelect.value = '';
+  let saved = '';
+  try { saved = localStorage.getItem(RADIO_LS) || ''; } catch(e){}
+  radioSelect.value = radioByName(saved) ? saved : '';
   radioState('idle', null);
 }
 /* 새로고침으로 이 페이지를 다시 열었고, 닫기 전에 듣고 있었다면 마지막 채널로 조용히 이어 듭니다.
@@ -4363,9 +4374,11 @@ radioAudio.addEventListener('playing', () => {
   radioState('playing', radioCur);
 });
 if (radioPlayBtn) radioPlayBtn.addEventListener('click', () => {
-  if (radioCur){ radioStop(); return; }                        // 켜져 있으면 끄기
+  if (radioCur){ radioStop({ keep: true }); return; }            // 켜져 있으면 끄되 고른 채널은 유지
   const picked = radioByName(radioSelect ? radioSelect.value : '');
-  radioStart(picked || radioRandom());                         // ‘라디오’면 다섯 채널 중 하나를 골라 재생
+  const ch = picked || radioRandom();
+  radioSaveChannel(ch.name);
+  radioStart(ch);                                              // ‘라디오’면 다섯 채널 중 하나를 골라 재생
 });
 radioBuild();
 radioResumeOnReload();
