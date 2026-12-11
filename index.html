@@ -1589,6 +1589,14 @@ async function keepScreenOn(){
 function releaseScreenLock(){
   try { if (breathWakeLock) { breathWakeLock.release(); breathWakeLock = null; } } catch(e){}
 }
+const BREATH_CAPS = [
+  '어깨의 힘을 빼고, 들이쉬는 숨에 마음을 두세요.',
+  '미간을 부드럽게 풀고, 지금 이 한 숨만 느껴 보세요.',
+  '지나간 생각은 잠시 내려두고, 숨이 나가는 자리로 돌아오세요.',
+  '서두를 것 없습니다. 내쉬는 숨마다 마음의 짐도 함께 놓아 보세요.',
+  '고요히, 들어오고 나가는 숨을 있는 그대로 지켜보세요.'
+];
+const BREATH_START_CAP = BREATH_CAPS[Math.floor(Math.random() * BREATH_CAPS.length)];
 function startBreath(){
   if (bRun) { pauseBreath(); return; }
   if (bElapsed() >= duration * 1000) { bAcc = 0; }
@@ -1596,7 +1604,7 @@ function startBreath(){
   keepScreenOn();
   applyBreathAudioStart();
   $('#breathStart').textContent = '잠시 멈춤';
-  $('#breathCap').textContent = '어깨의 힘을 빼고, 들이쉬는 숨에 마음을 두세요.';
+  $('#breathCap').textContent = BREATH_START_CAP;
   bRaf = requestAnimationFrame(tick);
 }
 function pauseBreath(opts){
