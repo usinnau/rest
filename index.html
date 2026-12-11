@@ -256,6 +256,9 @@
   .dur-row button{padding:7px 18px;border-radius:999px;font-size:13px;color:var(--ink-soft);letter-spacing:.02em}
   .dur-row button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:var(--shadow);font-weight:500}
   .breath-audio-sel{height:38px;padding:0 26px 0 12px;border-radius:999px;border:1px solid var(--line-soft);background:var(--card-2);color:var(--ink-soft);font-family:inherit;font-size:12.5px;cursor:pointer;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23888' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+  .breath-custom{display:inline-flex;align-items:center;gap:4px;height:38px;padding:0 11px;border-radius:999px;border:1px solid var(--line-soft);background:var(--card-2);color:var(--ink-soft);font-size:12.5px}
+  .breath-custom[hidden]{display:none}
+  .breath-custom input{width:38px;border:0;background:transparent;color:var(--ink);font-family:var(--mono);font-size:13px;font-weight:600;text-align:center;outline:none;padding:0}
   .circle-stage{position:relative;height:280px;display:grid;place-items:center;margin:4px 0 6px}
   .halo{position:absolute;width:250px;height:250px;border-radius:50%;background:radial-gradient(circle,rgba(76,107,83,.16),rgba(76,107,83,0) 68%);transition:transform 1s ease}
   .ring{position:absolute;border-radius:50%;border:1px solid var(--line);width:228px;height:228px}
@@ -979,10 +982,14 @@
     <div class="breath-wrap">
       <div class="card breath-card">
         <div class="breath-top">
-          <div class="dur-row" role="group" aria-label="호흡 시간">
-            <button type="button" data-dur="60" aria-pressed="true">1분</button>
-            <button type="button" data-dur="180" aria-pressed="false">3분</button>
-          </div>
+          <select id="breathDurSel" class="breath-audio-sel" aria-label="호흡 시간">
+            <option value="60">1분 호흡하기</option>
+            <option value="180">3분 호흡하기</option>
+            <option value="custom">내 설정</option>
+          </select>
+          <span id="breathCustomWrap" class="breath-custom" hidden>
+            <input id="breathCustomMin" type="number" min="1" max="60" inputmode="numeric" value="5" aria-label="호흡 시간(분)"><span>분</span>
+          </span>
           <select id="breathAudioMode" class="breath-audio-sel" aria-label="호흡 중 소리 설정">
             <option value="keep">라디오 유지</option>
             <option value="stop">호흡 시 멈춤</option>
@@ -1678,12 +1685,57 @@ function finishBreath(){
   toast(`숨을 고르셨습니다 · 오늘 ${n}회 🪷`);
   if (navigator.vibrate) { try { navigator.vibrate(30); } catch(e){} }
 }
+const BREATH_DUR_LS = 'shimteo.breath.dur';
+const BREATH_MIN_LS = 'shimteo.breath.customMin';
+const breathDurSel = $('#breathDurSel');
+const breathCustomWrap = $('#breathCustomWrap');
+const breathCustomMin = $('#breathCustomMin');
+function clampBreathMin(v){
+  const n = Math.round(Number(v) || 5);
+  return Math.max(1, Math.min(60, n));
+}
+if (breathDurSel){
+  try {
+    const savedMin = localStorage.getItem(BREATH_MIN_LS);
+    if (savedMin && breathCustomMin) breathCustomMin.value = String(clampBreathMin(savedMin));
+    const savedMode = localStorage.getItem(BREATH_DUR_LS);
+    if (savedMode === 'custom'){
+      breathDurSel.value = 'custom';
+      if (breathCustomWrap) breathCustomWrap.hidden = false;
+      duration = clampBreathMin(breathCustomMin ? breathCustomMin.value : 5) * 60;
+    } else if (savedMode === '180' || savedMode === '60'){
+      breathDurSel.value = savedMode;
+      duration = Number(savedMode);
+    }
+  } catch(e){}
+  breathDurSel.addEventListener('change', ()=>{
+    if (breathDurSel.value === 'custom'){
+      if (breathCustomWrap) breathCustomWrap.hidden = false;
+      const m = clampBreathMin(breathCustomMin ? breathCustomMin.value : 5);
+      if (breathCustomMin) breathCustomMin.value = String(m);
+      try { localStorage.setItem(BREATH_DUR_LS, 'custom'); localStorage.setItem(BREATH_MIN_LS, String(m)); } catch(e){}
+      duration = m * 60;
+      resetBreath();
+    } else {
+      setDuration(Number(breathDurSel.value));
+    }
+  });
+}
+if (breathCustomMin){
+  breathCustomMin.addEventListener('change', ()=>{
+    const m = clampBreathMin(breathCustomMin.value);
+    breathCustomMin.value = String(m);
+    try { localStorage.setItem(BREATH_DUR_LS, 'custom'); localStorage.setItem(BREATH_MIN_LS, String(m)); } catch(e){}
+    if (breathDurSel && breathDurSel.value === 'custom'){ duration = m * 60; resetBreath(); }
+  });
+}
 function setDuration(sec){
-  duration = sec;
-  $$('.dur-row button').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.dur) === sec)));
+  duration = sec === 180 ? 180 : 60;
+  if (breathDurSel) breathDurSel.value = String(duration);
+  if (breathCustomWrap) breathCustomWrap.hidden = true;
+  try { localStorage.setItem(BREATH_DUR_LS, String(duration)); } catch(e){}
   resetBreath();
 }
-$$('.dur-row button').forEach(b => b.addEventListener('click', ()=> setDuration(Number(b.dataset.dur))));
 $('#breathStart').addEventListener('click', startBreath);
 $('#breathReset').addEventListener('click', resetBreath);
 // 다른 앱으로 넘어가거나 화면을 끄면 호흡을 잠시 멈춥니다
