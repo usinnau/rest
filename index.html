@@ -3799,21 +3799,24 @@ function radioLoadHls(){
   radioHlsLoad.catch(() => { radioHlsLoad = null; });   // 실패하면 다음에 다시 시도할 수 있게
   return radioHlsLoad;
 }
-/* 정지 : 셀렉트도 ‘라디오’로 돌려, 멈춘 상태가 한눈에 보이게 합니다 */
-function radioStop(){
+/* 정지 : 셀렉트도 ‘라디오’로 돌려, 멈춘 상태가 한눈에 보이게 합니다.
+   opts.keep 가 있으면 고른 채널 이름은 그대로 두어(브라우저가 자동재생을 막았거나 방송이 잠시
+   응답하지 않을 때) ▶ 한 번으로 그 채널을 다시 이어 들을 수 있게 합니다. */
+function radioStop(opts){
+  const keep = !!(opts && opts.keep);
   radioSeq++;                       // 진행 중이던 연결은 결과를 버리게 합니다
   clearTimeout(radioWatch);
   radioCur = null;
   radioMarkPlaying(false);
   radioState('idle', null);
-  radioPaintSelect('');
+  if (!keep) radioPaintSelect('');
   try { radioAudio.pause(); } catch(e){}
   if (radioHls){ try { radioHls.destroy(); } catch(e){} radioHls = null; }
   try { radioAudio.removeAttribute('src'); radioAudio.load(); } catch(e){}   // 빈 src 오류는 위에서 이미 꺼진 상태라 무시됩니다
 }
 function radioFail(){
   toast(RADIO_FAIL_MSG);
-  radioStop();
+  radioStop({ keep: true });        // 실패한 채널은 그대로 두어 ▶ 로 다시 시도할 수 있게
 }
 /* opts.silentAuto : 새로고침 뒤 이어 듣기 시도.
    브라우저가 자동재생을 막거나(NotAllowedError) 응답이 없으면 안내 없이 조용히 정지 상태로 둡니다. */
@@ -3827,7 +3830,7 @@ async function radioStart(ch, opts){
   clearTimeout(radioWatch);
   radioWatch = setTimeout(() => {
     if (my !== radioSeq || radioPlayBtn.dataset.state !== 'loading') return;
-    if (silent) radioStop(); else radioFail();
+    if (silent) radioStop({ keep: true }); else radioFail();
   }, 15000);
   const nativeHls = !!radioAudio.canPlayType('application/vnd.apple.mpegurl');
   try {
@@ -3861,7 +3864,7 @@ async function radioStart(ch, opts){
     if (my !== radioSeq) return;
     const blocked = !!e && e.name === 'NotAllowedError';
     console.warn('[쉼터 라디오] 연결 실패 ·', ch.name, e);
-    if (silent || blocked) radioStop(); else radioFail();
+    if (silent || blocked) radioStop({ keep: true }); else radioFail();
   }
 }
 /* 셀렉트에서 고른 채널 : ‘라디오’(빈 값)면 정지, 채널이면 그 채널을 재생 */
