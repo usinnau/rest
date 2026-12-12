@@ -861,10 +861,15 @@
   .adm-ta{min-height:84px;resize:vertical;line-height:1.55}
   .adm-item{background:var(--card-2);border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:12.5px;line-height:1.5}
   .adm-item-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;color:var(--ink-faint);font-size:11.5px}
-  .adm-tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
-  .adm-tabs button{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink-soft);font:inherit;font-size:12.5px;cursor:pointer}
+  .adm-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+  .adm-tabs button{padding:7px 4px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink-soft);font:inherit;font-size:12px;white-space:nowrap;text-align:center;cursor:pointer}
   .adm-tabs button[aria-selected="true"]{background:var(--sage);color:#fff;border-color:var(--sage)}
-  @media(max-width:480px){.adm-stats{grid-template-columns:repeat(2,1fr)}}
+  .adm-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .adm-tile{background:var(--card-2);border:1px solid var(--line-soft);border-radius:12px;padding:9px 10px;display:flex;flex-direction:column;gap:5px;min-width:0}
+  .adm-tile-top{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:10.5px;color:var(--ink-faint)}
+  .adm-tile-txt{font-family:var(--serif);font-size:12px;line-height:1.5;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;word-break:break-word;flex:1}
+  .adm-tile-del{align-self:flex-end;font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--coral);cursor:pointer}
+  @media(max-width:480px){.adm-stats{grid-template-columns:repeat(2,1fr)}.adm-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
   /* toast */
   .toast{
@@ -1195,8 +1200,8 @@
             <input class="adm-in" id="admPostNick" placeholder="작성자 이름 (기본: 도반)" value="도반">
             <textarea class="adm-ta" id="admPostText" style="min-height:60px" placeholder="도반방에 올릴 글"></textarea>
             <button class="btn primary mini" id="admPostAdd" type="button" style="margin-bottom:12px">도반방에 올리기</button>
-            <div id="admSharedList"></div>
-            <div style="display:flex;justify-content:center;margin-top:8px"><button class="btn ghost mini" id="admSharedMore" type="button" hidden>5개 더 보기</button></div>
+            <div id="admSharedList" class="adm-grid"></div>
+            <div style="display:flex;justify-content:center;margin-top:10px"><button class="btn ghost mini" id="admSharedMore" type="button" hidden>더 보기</button></div>
           </div>
         </div>
         <div id="admTabDharma" hidden>
@@ -4995,15 +5000,17 @@ async function initAdminPanel(){
   $('#admLogoutBtn').addEventListener('click', ()=> f.authMod.signOut(f.auth));
   $('#admNoticeSave').addEventListener('click', async ()=>{
     try {
+      const active = $('#admNoticeOn').checked;
+      const title = $('#admNoticeTitle').value.trim() || SHARED_NOTICE.author;
+      const text = $('#admNoticeText').value.trim() || SHARED_NOTICE.text;
       await f.setDoc(f.doc(f.db, 'meta', 'notice'), {
-        active: $('#admNoticeOn').checked,
-        title: $('#admNoticeTitle').value.trim() || SHARED_NOTICE.author,
-        text: $('#admNoticeText').value.trim() || SHARED_NOTICE.text,
-        updatedAt: f.serverTimestamp()
+        active, title, text, updatedAt: f.serverTimestamp()
       });
+      liveNotice = { id: '__notice__', notice: true, active, author: title, text };
+      clearSharedCache();
       touchSharedStamp(f);
-      toast('공지를 저장했습니다');
-      loadShared({ force: true });
+      renderShared();
+      toast(active ? '공지를 저장해 도반방에 반영했습니다' : '도반방 공지를 내렸습니다');
     } catch(e){ setStatus('공지 저장 실패: ' + (e.message || ''), true); }
   });
   $('#admPostAdd').addEventListener('click', async ()=>{
@@ -5023,17 +5030,18 @@ async function initAdminPanel(){
   });
 }
 
-let admSharedRows = [], admSharedShown = 5;
+let admSharedRows = [], admSharedShown = 6;
 let admDharmaRows = [], admDharmaShown = 5;
 
 function renderAdmShared(f){
   const sBox = $('#admSharedList'); sBox.textContent = '';
   const list = admSharedRows.slice(0, admSharedShown);
   list.forEach(doc => {
-    const row = document.createElement('div'); row.className = 'adm-item';
-    const top = document.createElement('div'); top.className = 'adm-item-top';
-    top.textContent = `${doc.date} · ${doc.author || '익명도반'} · ♥ ${doc.likes || 0}`;
-    const del = document.createElement('button'); del.type = 'button'; del.className = 'btn ghost mini'; del.textContent = '내리기';
+    const row = document.createElement('div'); row.className = 'adm-tile';
+    const top = document.createElement('div'); top.className = 'adm-tile-top';
+    top.textContent = `${sharedTileDate(doc.date)} · ${doc.author || '익명'}`;
+    const body = document.createElement('div'); body.className = 'adm-tile-txt'; body.textContent = doc.text;
+    const del = document.createElement('button'); del.type = 'button'; del.className = 'adm-tile-del'; del.textContent = '내리기';
     del.addEventListener('click', async ()=>{
       if (!confirm('이 도반방 글을 내릴까요?')) return;
       await f.deleteDoc(f.doc(f.db, 'shared_notes', doc.id));
@@ -5042,9 +5050,7 @@ function renderAdmShared(f){
       loadAdminData(f);
       loadShared({ force: true });
     });
-    top.appendChild(del);
-    const body = document.createElement('div'); body.textContent = doc.text;
-    row.append(top, body);
+    row.append(top, body, del);
     sBox.appendChild(row);
   });
   const more = $('#admSharedMore');
@@ -5054,7 +5060,7 @@ function renderAdmShared(f){
 function renderAdmDharma(f){
   const dBox = $('#admDharmaList'); dBox.textContent = '';
   const waitOnly = $('#admDharmaWaitOnly') && $('#admDharmaWaitOnly').checked;
-  const filtered = waitOnly ? admDharmaRows.filter(x => !x.reply) : admDharmaRows;
+  const filtered = waitOnly ? admDharmaRows.filter(x => !(x.v && x.v.reply)) : admDharmaRows;
   if (!filtered.length){
     dBox.innerHTML = '<div style="font-size:12.5px;color:var(--ink-faint);padding:8px 0">해당하는 글이 없습니다.</div>';
     if ($('#admDharmaMore')) $('#admDharmaMore').hidden = true;
