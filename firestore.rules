@@ -111,6 +111,15 @@ service cloud.firestore {
         && resource.data.uid == request.auth.uid;
     }
 
+    // 도반방 변경 도장 : 문서 1개에 updatedAt 타임스탬프만 허용 (글 내용·목록 쓰기 불가)
+    match /meta/shared_stamp {
+      allow read: if true;
+      allow create, update: if request.auth != null
+        && request.resource.data.keys().hasOnly(['updatedAt'])
+        && request.resource.data.updatedAt is timestamp;
+      allow delete: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
