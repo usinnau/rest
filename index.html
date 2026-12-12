@@ -1825,8 +1825,11 @@ function finishBreath(){
   bRun = false; if (bRaf) cancelAnimationFrame(bRaf); bRaf = null;
   bAcc = 0;
   const d = day(TODAY);
-  d.breath = (d.breath||0) + 1; save();
-  bump('breathCount');
+  const firstBreathToday = !d.breathCounted;
+  d.breath = (d.breath||0) + 1;
+  if (firstBreathToday) d.breathCounted = true;
+  save();
+  if (firstBreathToday) bump('breathCount');
   renderBreathStats(); renderPills(); renderCalendar();
   resetBreath({ keepAudio: true });
   const n = d.breath;
@@ -2769,9 +2772,11 @@ async function saveNote(){
 
   d.note = text; d.thought = true; d.noteAt = new Date().toISOString();
   if (share && !blocked){ d.shared = true; d.sharedAuthor = author; }
+  const firstThoughtToday = isToday && !wasThought && !d.thoughtCounted;
+  if (firstThoughtToday) d.thoughtCounted = true;
   save();
   maybeTipFirstRecord();
-  if (isToday && !wasThought) bump('thoughtCount');
+  if (firstThoughtToday) bump('thoughtCount');
   renderPills(); renderCalendar(); refreshNotes();
 
   // 부처님법 답변 신청 : 글을 담은 뒤 서버의 비공개 답장함과 맞춥니다
