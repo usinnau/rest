@@ -1180,7 +1180,12 @@
         </div>
         <div id="admTabStat">
           <div class="adm-sec" style="border-top:none;padding-top:0;margin-top:0">
-            <h3>📊 오늘의 쉼터 현황</h3>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+              <h3 style="margin:0">📊 쉼터 현황</h3>
+              <div style="display:flex;align-items:center;gap:6px">
+                <input type="date" id="admStatDate" class="adm-in" style="width:auto;margin:0;padding:4px 8px;font-size:12px" aria-label="현황 날짜 선택">
+              </div>
+            </div>
             <div class="adm-stats" id="admTodayStats"></div>
             <div id="admRecentStats" style="font-size:11.5px;color:var(--ink-faint);line-height:1.6"></div>
           </div>
@@ -5092,36 +5097,59 @@ function renderAdmDharma(f){
 }
 
 let admUnsubs = [];
-function clearAdmUnsubs(){ admUnsubs.forEach(u => { try { u(); } catch(e){} }); admUnsubs = []; }
+let admStatUnsub = null;
+function clearAdmUnsubs(){
+  admUnsubs.forEach(u => { try { u(); } catch(e){} }); admUnsubs = [];
+  if (admStatUnsub){ try { admStatUnsub(); } catch(e){} admStatUnsub = null; }
+}
 
 async function loadAdminData(f){
   clearAdmUnsubs();
-  // 1. 최근 7일 통계 (오늘은 실시간 반영, 이전 6일은 1회 조회)
+  // 1. 날짜별 현황 (기본 오늘 실시간 반영, 날짜 선택 시 해당 날짜 조회)
+  const dateIn = $('#admStatDate');
+  const paintStats = (d, isToday)=>{
+    const tBox = $('#admTodayStats'); tBox.textContent = '';
+    const pre = isToday ? '오늘 ' : '';
+    [['방문', d.visitCount||0], ['쉬는 글', d.readCount||0], ['호흡', d.breathCount||0], ['마음 적기', d.thoughtCount||0]].forEach(([lbl, num])=>{
+      const el = document.createElement('div'); el.className = 'adm-stat';
+      el.innerHTML = `<b>${Number(num).toLocaleString('ko-KR')}</b><span>${pre}${lbl}</span>`;
+      tBox.appendChild(el);
+    });
+  };
+  const watchStatDay = async (k)=>{
+    if (admStatUnsub){ try { admStatUnsub(); } catch(e){} admStatUnsub = null; }
+    paintStats({}, k === TODAY);
+    if (k === TODAY){
+      admStatUnsub = f.onSnapshot(f.doc(f.db, 'daily_stats', TODAY), ds => {
+        paintStats((ds && ds.exists()) ? (ds.data() || {}) : {}, true);
+      });
+    } else {
+      try {
+        const ds = await f.getDoc(f.doc(f.db, 'daily_stats', k));
+        paintStats((ds && ds.exists()) ? (ds.data() || {}) : {}, false);
+      } catch(e){}
+    }
+  };
+  if (dateIn){
+    dateIn.max = TODAY;
+    if (!dateIn.value) dateIn.value = TODAY;
+    dateIn.onchange = ()=> watchStatDay(dateIn.value || TODAY);
+  }
+  watchStatDay((dateIn && dateIn.value) || TODAY);
+
   const dayKeys = [];
   const base = parseKey(TODAY);
-  for (let i = 0; i < 7; i++){
+  for (let i = 1; i < 7; i++){
     const dt = new Date(base); dt.setDate(dt.getDate() - i);
     dayKeys.push(`${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`);
   }
-  const paintTodayStats = (todayD)=>{
-    const tBox = $('#admTodayStats'); tBox.textContent = '';
-    [['방문', todayD.visitCount||0], ['쉬는 글', todayD.readCount||0], ['호흡', todayD.breathCount||0], ['마음 적기', todayD.thoughtCount||0]].forEach(([lbl, num])=>{
-      const d = document.createElement('div'); d.className = 'adm-stat';
-      d.innerHTML = `<b>${Number(num).toLocaleString('ko-KR')}</b><span>오늘 ${lbl}</span>`;
-      tBox.appendChild(d);
-    });
-  };
-  paintTodayStats({});
-  admUnsubs.push(f.onSnapshot(f.doc(f.db, 'daily_stats', TODAY), ds => {
-    paintTodayStats((ds && ds.exists()) ? (ds.data() || {}) : {});
-  }));
   const lines = [];
   try {
-    const snaps = await Promise.all(dayKeys.slice(1).map(k => f.getDoc(f.doc(f.db, 'daily_stats', k))));
+    const snaps = await Promise.all(dayKeys.map(k => f.getDoc(f.doc(f.db, 'daily_stats', k))));
     snaps.forEach((ds, idx) => {
       if (ds && ds.exists()){
         const v = ds.data() || {};
-        lines.push(`${dayKeys[idx+1]}: 방문 ${v.visitCount||0} · 글 ${v.readCount||0} · 호흡 ${v.breathCount||0} · 마음 ${v.thoughtCount||0}`);
+        lines.push(`${dayKeys[idx]}: 방문 ${v.visitCount||0} · 글 ${v.readCount||0} · 호흡 ${v.breathCount||0} · 마음 ${v.thoughtCount||0}`);
       }
     });
   } catch(e){}
