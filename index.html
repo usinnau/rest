@@ -284,8 +284,10 @@
     background:radial-gradient(circle at 34% 30%, rgba(255,255,255,.55), rgba(255,255,255,0) 58%), linear-gradient(160deg,#6E8F75,#3F5A47);
     box-shadow:0 18px 40px -18px rgba(63,90,71,.85), inset 0 0 0 1px rgba(255,255,255,.18);
     display:grid;place-items:center;color:#fff;transition:transform 4s cubic-bezier(.4,0,.6,1), box-shadow .6s ease;
-    transform:scale(.82);cursor:pointer
+    transform:scale(.82);cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none
   }
+  .orb:focus{outline:none}
+  .orb:focus-visible{outline:2px solid rgba(255,255,255,.55);outline-offset:4px}
   html[data-theme="dark"] .orb{background:radial-gradient(circle at 34% 30%, rgba(255,255,255,.32), rgba(255,255,255,0) 58%), linear-gradient(160deg,#8FAE93,#4E6B55);color:#0F120F}
   .orb .ph{font-family:var(--serif);font-size:23px;letter-spacing:.18em;text-indent:.18em;font-weight:600;opacity:.98}
   .orb .cnt{font-family:var(--mono);font-size:14.5px;letter-spacing:.04em;opacity:.9;margin-top:6px;white-space:nowrap;font-weight:500}
@@ -488,16 +490,17 @@
 
   .cal-card{position:relative;padding:14px 12px 8px}
   .cal-nudge{
-    position:absolute;z-index:25;max-width:228px;padding:9px 12px;border-radius:12px;
-    background:var(--sage-deep);color:#fff;box-shadow:0 10px 24px -10px rgba(20,30,22,.45);
+    position:absolute;z-index:25;max-width:228px;padding:10px 13px;border-radius:12px;
+    background:#364D3B;color:#fff;box-shadow:0 12px 26px -10px rgba(20,30,22,.55);
+    border:1px solid rgba(255,255,255,.16);
     font-size:12px;line-height:1.45;cursor:pointer;opacity:1;transition:opacity .6s ease
   }
   .cal-nudge.fade{opacity:0;pointer-events:none}
   .cal-nudge b{display:block;font-weight:600;margin-bottom:2px}
-  .cal-nudge span{display:block;font-size:11px;opacity:.9}
+  .cal-nudge span{display:block;font-size:11px;opacity:.92}
   .cal-nudge::after{
     content:"";position:absolute;left:var(--ax,50%);bottom:-5px;width:10px;height:10px;
-    background:var(--sage-deep);transform:translateX(-50%) rotate(45deg)
+    background:#364D3B;transform:translateX(-50%) rotate(45deg)
   }
   .cal-nudge.below::after{bottom:auto;top:-5px}
   #calGrid{-webkit-user-select:none;user-select:none}
@@ -2458,18 +2461,35 @@ function pickDay(k, anchor){
   openView(k, anchor);
 }
 
-/* 이 기기에 남긴 마음 지우기 (도반방에 나눈 글은 그대로 둡니다)
-   부처님법 답변을 신청한 글은 서버의 신청(받은 답장 포함)도 함께 거두어
-   지운 글에 옛 답장이 남아 있지 않게 합니다. */
+/* 이 기기에 남긴 마음 지우기 :
+   도반방에 함께 나눈 글과 부처님법 답변 신청(받은 답장 포함)도 함께 지워
+   지운 글이 도반방이나 답장함에 남아 있지 않게 합니다. */
 async function deleteNote(k){
   k = k || TODAY;
   const d = state.days[k];
   if (!d || !(d.note || '').trim()) return;
   const dharmaDocId = d.dharmaDocId || (d.dharmaReq ? dharmaDocIdFor(k) : '');
   const hadDharma = !!(d.dharmaReq || dharmaDocId);
+  const hadShared = !!(d.shared || d.sharedDocId);
+  const prevSharedText = d.sharedText || d.note || '';
+  const prevAuthor = d.sharedAuthor || '';
+  const prevSharedDocId = d.sharedDocId || '';
   const ask = (k === TODAY ? '오늘 남긴 마음을 지울까요?' : `${prettyDate(k)}에 남긴 마음을 지울까요?`)
+    + (hadShared ? '\n도반방에 나눈 글도 함께 내려갑니다.' : '')
     + (hadDharma ? '\n부처님법 답변 신청(받은 답장 포함)도 함께 사라집니다.' : '');
   if (!confirm(ask)) return;
+  if (hadShared){
+    try {
+      const f = await readyForWrite();
+      const docId = prevSharedDocId || (typeof findSharedDocId === 'function' ? await findSharedDocId(k, prevSharedText, prevAuthor) : '');
+      if (f && docId){
+        await f.deleteDoc(f.doc(f.db, 'shared_notes', docId));
+        touchSharedStamp(f);
+        setLikedIds(likedIds().filter(x => x !== docId));
+        sharedDocs = sharedDocs.filter(x => x.id !== docId);
+      }
+    } catch(e){ console.warn('[쉼터] 달력 삭제 시 도반방 글 내리기 실패', e); }
+  }
   delete d.note; delete d.noteAt;
   delete d.shared; delete d.sharedText; delete d.sharedAuthor; delete d.sharedDocId;
   delete d.dharmaReq; delete d.dharmaDocId; delete d.dharmaTone;
@@ -2580,6 +2600,15 @@ function storageWritable(){
   try { const k = '__shimteo_t'; localStorage.setItem(k, '1'); localStorage.removeItem(k); return true; }
   catch(e){ return false; }
 }
+async function likelyIncognito(){
+  try {
+    if (navigator.storage && navigator.storage.estimate){
+      const est = await navigator.storage.estimate();
+      if (est && typeof est.quota === 'number' && est.quota > 0 && est.quota < 350 * 1024 * 1024) return true;
+    }
+  } catch(e){}
+  return false;
+}
 
 async function saveNote(){
   const k = editDate();
@@ -2589,9 +2618,9 @@ async function saveNote(){
   const share = $('#noteShare').checked;
   const msg = $('#noteMsg');
   if (!text){ msg.className = 'msg err'; msg.textContent = '아직 마음이 비어 있습니다. 한 줄이라도 좋아요.'; noteText.focus(); return; }
-  if (!storageWritable()){
+  if (!storageWritable() || await likelyIncognito()){
     msg.className = 'msg err';
-    msg.textContent = '브라우저 저장 공간이 막혀 있어 글을 저장할 수 없습니다. 시크릿 모드이거나 저장 제한 설정일 수 있으니 일반 브라우저에서 열어 주세요.';
+    msg.textContent = '브라우저 시크릿 모드이거나 저장 공간이 제한되어 있어 글을 남길 수 없습니다. 일반 브라우저에서 열어 주세요. (시크릿 모드에서는 창을 닫으면 본인 열쇠와 기록이 사라집니다.)';
     return;
   }
 
@@ -2904,8 +2933,10 @@ function renderCalendar(){
 
 const CAL_NUDGE_LS = 'shimteo.cal.nudge';
 let calNudgeTimer = null;
+let calNudgeObs = null;
 function dismissCalNudge(){
   if (calNudgeTimer){ clearTimeout(calNudgeTimer); calNudgeTimer = null; }
+  if (calNudgeObs){ calNudgeObs.disconnect(); calNudgeObs = null; }
   try { localStorage.setItem(CAL_NUDGE_LS, TODAY); } catch(e){}
   const el = $('#calNudge');
   if (el) el.remove();
@@ -2920,7 +2951,7 @@ function hasRecentReflection(days = 3){
   }
   return false;
 }
-function maybeShowCalNudge(){
+function showCalNudgeNow(){
   if (state.tab !== 'cal' || state.view === 'list') return;
   try { if (localStorage.getItem(CAL_NUDGE_LS) === TODAY) return; } catch(e){}
   if (hasRecentReflection(3)) return;
@@ -2952,7 +2983,26 @@ function maybeShowCalNudge(){
   calNudgeTimer = setTimeout(()=>{
     el.classList.add('fade');
     setTimeout(()=> el.remove(), 650);
-  }, 5000);
+  }, 10000);
+}
+function maybeShowCalNudge(){
+  if (state.tab !== 'cal' || state.view === 'list') return;
+  try { if (localStorage.getItem(CAL_NUDGE_LS) === TODAY) return; } catch(e){}
+  if (hasRecentReflection(3)) return;
+  const card = $('#calCard');
+  if (!card) return;
+  if (calNudgeObs){ calNudgeObs.disconnect(); calNudgeObs = null; }
+  if ('IntersectionObserver' in window){
+    calNudgeObs = new IntersectionObserver(entries => {
+      if (entries.some(e => e.isIntersecting)){
+        calNudgeObs.disconnect(); calNudgeObs = null;
+        showCalNudgeNow();
+      }
+    }, { threshold: 0.35 });
+    calNudgeObs.observe(card);
+  } else {
+    showCalNudgeNow();
+  }
 }
 
 /* ---------- 마음 목록 : 나만의 글 · 도반방 ---------- */
