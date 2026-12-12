@@ -2147,13 +2147,14 @@ async function syncDharmaReplies(){
     const snap = await f.getDocs(f.query(f.collection(f.db, 'dharma_requests'), f.where('uid', '==', myUid)));
     let changed = false;
     const markKeys = [];
-    snap.forEach(docSnap => {
-      const x = docSnap.data() || {};
+    const seenIds = new Set();
+    const applyDoc = (docId, x) => {
+      seenIds.add(docId);
       const k = String(x.date || '');
       if (!DHARMA_DATE_RE.test(k)) return;
       const rec = state.days[k];
       if (!rec) return;                        // 이 기기에서 지운 날은 그대로 둡니다
-      if (rec.dharmaDocId !== docSnap.id){ rec.dharmaDocId = docSnap.id; changed = true; }
+      if (rec.dharmaDocId !== docId){ rec.dharmaDocId = docId; changed = true; }
       if (!rec.dharmaReq){ rec.dharmaReq = true; changed = true; }
       const rep = String(x.reply || '');
       if (rep){
@@ -2164,7 +2165,15 @@ async function syncDharmaReplies(){
         if (rec.dharmaTone !== tone){ rec.dharmaTone = tone; changed = true; }
       }
       markKeys.push(k);
-    });
+    };
+    snap.forEach(docSnap => applyDoc(docSnap.id, docSnap.data() || {}));
+    const orphanIds = Object.values(state.days)
+      .map(r => r && r.dharmaDocId)
+      .filter(id => id && !seenIds.has(id));
+    if (orphanIds.length){
+      const extras = await Promise.all(orphanIds.map(id => f.getDoc(f.doc(f.db, 'dharma_requests', id)).catch(()=>null)));
+      extras.forEach(ds => { if (ds && ds.exists()) applyDoc(ds.id, ds.data() || {}); });
+    }
     if (changed){
       save(); renderTimeline(); renderCalendar();
       // 도반방은 이미 불러온 글이 있을 때만 다시 그립니다 (아직 비어 있으면 그릴 것이 없습니다)
