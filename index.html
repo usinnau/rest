@@ -3561,6 +3561,7 @@ function clearSharedCache(){
   try { localStorage.removeItem(SHARED_STAMP_LS); } catch(e){}
 }
 
+const FS_BASE = `https://firestore.googleapis.com/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents`;
 async function fetchSharedStamp(){
   try {
     const r = await fetch(`${FS_BASE}/meta/shared_stamp`, { cache: 'no-store' });
@@ -5090,30 +5091,40 @@ function renderAdmDharma(f){
   if (more) more.hidden = admDharmaShown >= filtered.length;
 }
 
+let admUnsubs = [];
+function clearAdmUnsubs(){ admUnsubs.forEach(u => { try { u(); } catch(e){} }); admUnsubs = []; }
+
 async function loadAdminData(f){
-  // 1. 최근 7일 통계 (문서 키로 직접 조회해 인덱스/정렬 오류 없이 확실히 표시)
+  clearAdmUnsubs();
+  // 1. 최근 7일 통계 (오늘은 실시간 반영, 이전 6일은 1회 조회)
   const dayKeys = [];
   const base = parseKey(TODAY);
   for (let i = 0; i < 7; i++){
     const dt = new Date(base); dt.setDate(dt.getDate() - i);
     dayKeys.push(`${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`);
   }
-  let todayD = {};
+  const paintTodayStats = (todayD)=>{
+    const tBox = $('#admTodayStats'); tBox.textContent = '';
+    [['방문', todayD.visitCount||0], ['쉬는 글', todayD.readCount||0], ['호흡', todayD.breathCount||0], ['마음 적기', todayD.thoughtCount||0]].forEach(([lbl, num])=>{
+      const d = document.createElement('div'); d.className = 'adm-stat';
+      d.innerHTML = `<b>${Number(num).toLocaleString('ko-KR')}</b><span>오늘 ${lbl}</span>`;
+      tBox.appendChild(d);
+    });
+  };
+  paintTodayStats({});
+  admUnsubs.push(f.onSnapshot(f.doc(f.db, 'daily_stats', TODAY), ds => {
+    paintTodayStats((ds && ds.exists()) ? (ds.data() || {}) : {});
+  }));
   const lines = [];
   try {
-    const snaps = await Promise.all(dayKeys.map(k => f.getDoc(f.doc(f.db, 'daily_stats', k))));
+    const snaps = await Promise.all(dayKeys.slice(1).map(k => f.getDoc(f.doc(f.db, 'daily_stats', k))));
     snaps.forEach((ds, idx) => {
-      const v = (ds && ds.exists()) ? (ds.data() || {}) : {};
-      if (idx === 0) todayD = v;
-      else if (ds && ds.exists()) lines.push(`${dayKeys[idx]}: 방문 ${v.visitCount||0} · 글 ${v.readCount||0} · 호흡 ${v.breathCount||0} · 마음 ${v.thoughtCount||0}`);
+      if (ds && ds.exists()){
+        const v = ds.data() || {};
+        lines.push(`${dayKeys[idx+1]}: 방문 ${v.visitCount||0} · 글 ${v.readCount||0} · 호흡 ${v.breathCount||0} · 마음 ${v.thoughtCount||0}`);
+      }
     });
   } catch(e){}
-  const tBox = $('#admTodayStats'); tBox.textContent = '';
-  [['방문', todayD.visitCount||0], ['쉬는 글', todayD.readCount||0], ['호흡', todayD.breathCount||0], ['마음 적기', todayD.thoughtCount||0]].forEach(([lbl, num])=>{
-    const d = document.createElement('div'); d.className = 'adm-stat';
-    d.innerHTML = `<b>${Number(num).toLocaleString('ko-KR')}</b><span>오늘 ${lbl}</span>`;
-    tBox.appendChild(d);
-  });
   $('#admRecentStats').textContent = lines.length ? lines.join(' / ') : '이전 날 통계 기록이 아직 없습니다.';
 
   // 2. 공지 불러오기
@@ -5122,21 +5133,36 @@ async function loadAdminData(f){
   $('#admNoticeTitle').value = liveNotice.author || '';
   $('#admNoticeText').value = liveNotice.text || '';
 
-  // 3. 도반방 글 목록 (5개씩 더 보기)
-  try {
-    const res = await fetchSharedDocs('new');
-    admSharedRows = res.docs || [];
-    renderAdmShared(f);
-  } catch(e){}
+  // 3. 도반방 글 목록 (실시간 반영 + 바둑판형 + 더 보기)
+  admUnsubs.push(f.onSnapshot(
+    f.query(f.collection(f.db, 'shared_notes'), f.orderBy('createdAt', 'desc'), f.limit(45)),
+    snap => {
+      admSharedRows = [];
+      snap.forEach(ds => {
+        const v = ds.data() || {};
+        admSharedRows.push({
+          id: ds.id,
+          text: v.text || '',
+          date: v.date || '',
+          author: v.author || '',
+          likes: Number(v.likes || 0),
+          uid: v.uid || '',
+          dharmaStatus: v.dharmaStatus || ''
+        });
+      });
+      renderAdmShared(f);
+    }
+  ));
 
-  // 4. 부처님법 답변함 (대기 중 필터 + 5개씩 더 보기)
-  try {
-    const dq = f.query(f.collection(f.db, 'dharma_requests'), f.orderBy('createdAt', 'desc'), f.limit(30));
-    const dsnap = await f.getDocs(dq);
-    admDharmaRows = [];
-    dsnap.forEach(ds => admDharmaRows.push({ id: ds.id, v: ds.data() || {} }));
-    renderAdmDharma(f);
-  } catch(e){}
+  // 4. 부처님법 답변함 (실시간 반영 + 대기 중 필터 + 5개씩 더 보기)
+  admUnsubs.push(f.onSnapshot(
+    f.query(f.collection(f.db, 'dharma_requests'), f.orderBy('createdAt', 'desc'), f.limit(30)),
+    dsnap => {
+      admDharmaRows = [];
+      dsnap.forEach(ds => admDharmaRows.push({ id: ds.id, v: ds.data() || {} }));
+      renderAdmDharma(f);
+    }
+  ));
 }
 </script>
 </body>
