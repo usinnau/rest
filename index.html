@@ -1457,7 +1457,12 @@ function initFirebase(){
       ]);
       const app = appMod.initializeApp(FIREBASE_CONFIG);
       const db = fsMod.getFirestore(app);
-      const auth = authMod.getAuth(app);
+      const auth = IS_ADMIN_URL
+        ? authMod.initializeAuth(app, {
+            persistence: authMod.browserSessionPersistence,
+            popupRedirectResolver: authMod.browserPopupRedirectResolver
+          })
+        : authMod.getAuth(app);
       fb = { db, auth, authMod, ...fsMod };
       if (!IS_ADMIN_URL) ensureUid(); // 관리자 URL에선 구글 로그인을 덮어쓰지 않음
       return fb;
