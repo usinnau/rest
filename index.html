@@ -284,7 +284,7 @@
     background:radial-gradient(circle at 34% 30%, rgba(255,255,255,.55), rgba(255,255,255,0) 58%), linear-gradient(160deg,#6E8F75,#3F5A47);
     box-shadow:0 18px 40px -18px rgba(63,90,71,.85), inset 0 0 0 1px rgba(255,255,255,.18);
     display:grid;place-items:center;color:#fff;transition:transform 4s cubic-bezier(.4,0,.6,1), box-shadow .6s ease;
-    transform:scale(.82)
+    transform:scale(.82);cursor:pointer
   }
   html[data-theme="dark"] .orb{background:radial-gradient(circle at 34% 30%, rgba(255,255,255,.32), rgba(255,255,255,0) 58%), linear-gradient(160deg,#8FAE93,#4E6B55);color:#0F120F}
   .orb .ph{font-family:var(--serif);font-size:23px;letter-spacing:.18em;text-indent:.18em;font-weight:600;opacity:.98}
@@ -486,7 +486,20 @@
   .lotus-box p{margin:0;font-family:var(--serif);font-size:14px;line-height:1.8;color:var(--ink-soft)}
   .lotus-box p b{color:var(--ink);font-weight:600}
 
-  .cal-card{padding:14px 12px 8px}
+  .cal-card{position:relative;padding:14px 12px 8px}
+  .cal-nudge{
+    position:absolute;z-index:25;max-width:228px;padding:9px 12px;border-radius:12px;
+    background:var(--sage-deep);color:#fff;box-shadow:0 10px 24px -10px rgba(20,30,22,.45);
+    font-size:12px;line-height:1.45;cursor:pointer;opacity:1;transition:opacity .6s ease
+  }
+  .cal-nudge.fade{opacity:0;pointer-events:none}
+  .cal-nudge b{display:block;font-weight:600;margin-bottom:2px}
+  .cal-nudge span{display:block;font-size:11px;opacity:.9}
+  .cal-nudge::after{
+    content:"";position:absolute;left:var(--ax,50%);bottom:-5px;width:10px;height:10px;
+    background:var(--sage-deep);transform:translateX(-50%) rotate(45deg)
+  }
+  .cal-nudge.below::after{bottom:auto;top:-5px}
   #calGrid{-webkit-user-select:none;user-select:none}
   #calCard{touch-action:pan-y}
   .swipe-hint{margin:10px 0 0;text-align:center;font-size:11.5px;color:var(--ink-faint);letter-spacing:.02em}
@@ -698,7 +711,7 @@
   .sd-tile:focus-visible{outline:2px solid var(--sage);outline-offset:2px}
   .sd-tile .st-top{display:flex;align-items:center;gap:3px;min-height:14px;font-family:var(--mono);font-size:10px;
     color:var(--ink-faint);letter-spacing:.02em}
-  .sd-tile .st-dm{font-size:10.5px;line-height:1}
+  .sd-tile .st-dm{width:auto;height:auto;font-size:10.5px;line-height:1}
   .sd-tile .st-like{margin-left:auto;font-family:var(--sans);font-size:10px;color:var(--coral);letter-spacing:0}
   .sd-tile .st-text{font-family:var(--serif);font-size:12px;line-height:1.6;white-space:pre-line;word-break:break-word;
     display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
@@ -1015,7 +1028,7 @@
           <div class="halo" id="halo"></div>
           <div class="ring"></div>
           <div class="ring r2"></div>
-          <div class="orb" id="orb">
+          <div class="orb" id="orb" role="button" tabindex="0" aria-label="호흡 시작 또는 일시정지">
             <div style="text-align:center">
               <div class="ph" id="orbPhase">준비</div>
               <div class="cnt" id="orbCount">4초 · 2초 · 6초</div>
@@ -1461,7 +1474,8 @@ function showTab(name, opts={}){
   state.tab = name; save();
   $$('nav.tabs .seg [role=tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
   Object.entries(map).forEach(([k,id]) => { $('#'+id).hidden = (k !== name); });
-  if (name === 'cal'){ renderCalendar(); refreshNotes(); loadShared(); syncDharmaReplies().catch(()=>{}); }
+  if (name === 'today') refreshPostsIfStale();
+  if (name === 'cal'){ renderCalendar(); refreshNotes(); loadShared(); syncDharmaReplies().catch(()=>{}); maybeShowCalNudge(); }
   else if (!notePop.hidden) closePop();
   if (name !== 'breath' && bRun) pauseBreath({ keepAudio: true });
   if (name === 'breath') renderBreathStats();
@@ -1821,6 +1835,8 @@ function setDuration(sec){
   resetBreath();
 }
 $('#breathStart').addEventListener('click', startBreath);
+$('#orb').addEventListener('click', startBreath);
+$('#orb').addEventListener('keydown', e=>{ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); startBreath(); }});
 $('#breathReset').addEventListener('click', resetBreath);
 // 다른 앱으로 넘어가거나 화면을 끄면 호흡을 잠시 멈춥니다
 document.addEventListener('visibilitychange', ()=>{ if (document.hidden && bRun) pauseBreath(); });
@@ -2560,6 +2576,11 @@ function blockedReason(text){
   return null;
 }
 
+function storageWritable(){
+  try { const k = '__shimteo_t'; localStorage.setItem(k, '1'); localStorage.removeItem(k); return true; }
+  catch(e){ return false; }
+}
+
 async function saveNote(){
   const k = editDate();
   const d = day(k);
@@ -2568,8 +2589,21 @@ async function saveNote(){
   const share = $('#noteShare').checked;
   const msg = $('#noteMsg');
   if (!text){ msg.className = 'msg err'; msg.textContent = '아직 마음이 비어 있습니다. 한 줄이라도 좋아요.'; noteText.focus(); return; }
+  if (!storageWritable()){
+    msg.className = 'msg err';
+    msg.textContent = '브라우저 저장 공간이 막혀 있어 글을 저장할 수 없습니다. 시크릿 모드이거나 저장 제한 설정일 수 있으니 일반 브라우저에서 열어 주세요.';
+    return;
+  }
 
   const wantDharma = $('#noteDharma').checked && !dharmaReplied(d);
+  if (share || wantDharma){
+    const fCheck = await readyForWrite();
+    if (!fCheck){
+      msg.className = 'msg err';
+      msg.textContent = '브라우저 시크릿 모드이거나 익명 인증키를 받지 못해 도반방 글쓰기·답변 신청을 할 수 없습니다. 일반 브라우저에서 열어 주세요. (시크릿 모드에서는 창을 닫으면 본인 열쇠가 사라져 내 글 수정이나 답장 확인이 되지 않습니다.)';
+      return;
+    }
+  }
   const tone = dharmaToneValue();
   const hadDharma = !!d.dharmaReq;
   let dharmaWarn = '';
@@ -2690,6 +2724,7 @@ async function saveNote(){
     if (docId){
       // 이미 나눈 글은 새로 올리지 않고 그 글을 그 자리에서 고칩니다
       await f.updateDoc(f.doc(f.db, 'shared_notes', docId), { text: text.slice(0, 1000), author, dharmaStatus: dharmaStatusValue(d) });
+      touchSharedStamp(f);
       d.sharedDocId = docId; d.shared = true; d.sharedText = text; d.sharedAuthor = author; save();
       setMsg('msg', '고친 글과 별명을 도반방에도 함께 반영했습니다.');
       toast('도반방의 내 글도 함께 고쳤습니다 🪷');
@@ -2697,6 +2732,7 @@ async function saveNote(){
       const ref = await f.addDoc(f.collection(f.db, 'shared_notes'), {
         date: k, text: text.slice(0, 1000), createdAt: f.serverTimestamp(), author, uid: myUid, dharmaStatus: dharmaStatusValue(d)
       });
+      touchSharedStamp(f);
       d.sharedDocId = ref.id; d.shared = true; d.sharedText = text; d.sharedAuthor = author; save();
       setMsg('msg', legacy
         ? '잠금 전에 올린 옛 글은 그대로 두고, 고친 마음을 새 글로 나눴습니다.'
@@ -2864,6 +2900,59 @@ function renderCalendar(){
   for (let i=0; i<tail; i++){ const c = document.createElement('div'); c.className='cell other'; c.setAttribute('aria-hidden','true'); grid.appendChild(c); }
   renderSummary();
   if (popOpen()) placePop();
+}
+
+const CAL_NUDGE_LS = 'shimteo.cal.nudge';
+let calNudgeTimer = null;
+function dismissCalNudge(){
+  if (calNudgeTimer){ clearTimeout(calNudgeTimer); calNudgeTimer = null; }
+  try { localStorage.setItem(CAL_NUDGE_LS, TODAY); } catch(e){}
+  const el = $('#calNudge');
+  if (el) el.remove();
+}
+function hasRecentReflection(days = 3){
+  const base = parseKey(TODAY);
+  for (let i = 0; i < days; i++){
+    const dt = new Date(base); dt.setDate(dt.getDate() - i);
+    const k = `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+    const rec = state.days && state.days[k];
+    if (rec && (rec.thought || (rec.note && rec.note.trim()))) return true;
+  }
+  return false;
+}
+function maybeShowCalNudge(){
+  if (state.tab !== 'cal' || state.view === 'list') return;
+  try { if (localStorage.getItem(CAL_NUDGE_LS) === TODAY) return; } catch(e){}
+  if (hasRecentReflection(3)) return;
+  const cell = $('#calGrid .cell.today');
+  const card = $('#calCard');
+  if (!cell || !card || $('#calNudge')) return;
+  const el = document.createElement('div');
+  el.id = 'calNudge';
+  el.className = 'cal-nudge';
+  el.setAttribute('role', 'status');
+  const b = document.createElement('b'); b.textContent = '여기에 마음을 담아보세요';
+  const s = document.createElement('span'); s.textContent = '오늘 날짜를 누르면 짧은 글을 남길 수 있어요';
+  el.append(b, s);
+  el.addEventListener('click', ()=>{ dismissCalNudge(); pickDay(TODAY, cell); });
+  card.appendChild(el);
+  const cr = card.getBoundingClientRect();
+  const tr = cell.getBoundingClientRect();
+  const bw = el.offsetWidth || 210;
+  const bh = el.offsetHeight || 52;
+  const cx = tr.left - cr.left + tr.width / 2;
+  const left = Math.max(8, Math.min(cr.width - bw - 8, cx - bw / 2));
+  const topAbove = tr.top - cr.top - bh - 8;
+  const useBelow = topAbove < 6;
+  if (useBelow) el.classList.add('below');
+  el.style.left = `${left}px`;
+  el.style.top = `${useBelow ? (tr.bottom - cr.top + 8) : topAbove}px`;
+  el.style.setProperty('--ax', `${Math.max(16, Math.min(bw - 16, cx - left))}px`);
+  try { localStorage.setItem(CAL_NUDGE_LS, TODAY); } catch(e){}
+  calNudgeTimer = setTimeout(()=>{
+    el.classList.add('fade');
+    setTimeout(()=> el.remove(), 650);
+  }, 5000);
 }
 
 /* ---------- 마음 목록 : 나만의 글 · 도반방 ---------- */
@@ -3320,6 +3409,7 @@ function sharedDocById(id){
 }
 
 const SHARED_FETCH_SIZE = 15;
+const SHARED_STAMP_LS = 'shimteo_shared_stamp_v1';
 let sharedCache = { new: null, likes: null, today: null, mine: null };
 let sharedHasMore = false;
 let sharedCursorAt = '';
@@ -3327,6 +3417,39 @@ let sharedLoadingMore = false;
 
 function clearSharedCache(){
   sharedCache = { new: null, likes: null, today: null, mine: null };
+  try { localStorage.removeItem(SHARED_STAMP_LS); } catch(e){}
+}
+
+async function fetchSharedStamp(){
+  try {
+    const r = await fetch(`${FS_BASE}/meta/shared_stamp`, { cache: 'no-store' });
+    if (!r.ok) return '';
+    const j = await r.json();
+    return (j.fields && j.fields.updatedAt && j.fields.updatedAt.timestampValue) || j.updateTime || '';
+  } catch(e){ return ''; }
+}
+function touchSharedStamp(f){
+  if (!f || !f.setDoc) return;
+  try { localStorage.removeItem(SHARED_STAMP_LS); } catch(e){}
+  f.setDoc(f.doc(f.db, 'meta', 'shared_stamp'), { updatedAt: f.serverTimestamp() }).catch(()=>{});
+}
+function readStampCache(stamp){
+  if (!stamp) return null;
+  try {
+    const raw = localStorage.getItem(SHARED_STAMP_LS);
+    if (!raw) return null;
+    const obj = JSON.parse(raw);
+    if (obj && obj.stamp === stamp && Array.isArray(obj.docs)) return obj;
+  } catch(e){}
+  return null;
+}
+function writeStampCache(stamp, res){
+  if (!stamp || !res || !Array.isArray(res.docs)) return;
+  try {
+    localStorage.setItem(SHARED_STAMP_LS, JSON.stringify({
+      stamp, docs: res.docs, hasMore: !!res.hasMore, cursorAt: res.cursorAt || ''
+    }));
+  } catch(e){}
 }
 
 async function runSharedQuery(structuredQuery){
@@ -3470,6 +3593,7 @@ async function deleteSharedNote(doc, mine, btn){
   }
   try {
     await f.deleteDoc(f.doc(f.db, 'shared_notes', doc.id));
+    touchSharedStamp(f);
   } catch(e){
     console.warn('[쉼터] 도반방 글 지우기 실패', e);
     if (btn) btn.disabled = false;
@@ -3578,13 +3702,14 @@ async function toggleShareNote(k, btn){
   const f = await readyForWrite();
   if (!f){
     if (btn) btn.disabled = false;
-    toast('지금은 도반방에 연결하지 못했습니다. 마음은 이 기기에 그대로 있습니다.');
+    toast('브라우저 시크릿 모드이거나 익명 인증키를 받지 못해 도반방에 올릴 수 없습니다. 일반 브라우저에서 열어 주세요.');
     return;
   }
   try {
     const ref = await f.addDoc(f.collection(f.db, 'shared_notes'), {
       date: k, text: text.slice(0, 1000), createdAt: f.serverTimestamp(), author, uid: myUid, dharmaStatus: dharmaStatusValue(rec)
     });
+    touchSharedStamp(f);
     rec.shared = true; rec.sharedDocId = ref.id; rec.sharedText = text; rec.sharedAuthor = author;
     saveNickname(author);
     save();
@@ -3618,8 +3743,26 @@ async function loadShared(opts={}){
     loading.textContent = '도반들의 마음을 불러오는 중…'; box.appendChild(loading);
   }
   try {
+    let stamp = '';
+    if (mode === 'new' && !opts.force){
+      stamp = await fetchSharedStamp();
+      const hit = readStampCache(stamp);
+      if (hit){
+        sharedCache.new = { docs: hit.docs, hasMore: hit.hasMore, cursorAt: hit.cursorAt };
+        sharedDocs = hit.docs;
+        sharedHasMore = hit.hasMore;
+        sharedCursorAt = hit.cursorAt;
+        renderShared();
+        if (!myUid) refreshSharedWhenSignedIn();
+        return;
+      }
+    }
     const res = await fetchSharedDocs(mode);
     if (!(mode === 'mine' && !myUid)) sharedCache[mode] = res;
+    if (mode === 'new'){
+      if (!stamp) stamp = await fetchSharedStamp();
+      writeStampCache(stamp, res);
+    }
     sharedDocs = res.docs;
     sharedHasMore = res.hasMore;
     sharedCursorAt = res.cursorAt;
@@ -3859,9 +4002,8 @@ function sharedTile(doc, liked){
   } else {
     dt.textContent = sharedTileDate(doc.date);
     top.appendChild(dt);
-    if (dharmaStateOf(doc, mine)){
-      const s = document.createElement('span'); s.className = 'st-dm'; s.textContent = '🙏'; top.appendChild(s);
-    }
+    const dm = dharmaMarkOf(doc, mine);
+    if (dm){ dm.classList.add('st-dm'); top.appendChild(dm); }
     const n = Number(doc.likes || 0);
     if (n > 0){
       const lk = document.createElement('span'); lk.className = 'st-like'; lk.textContent = `♥ ${n}`; top.appendChild(lk);
@@ -4020,6 +4162,7 @@ async function likeNote(id, btn){
   }
   try {
     await f.updateDoc(f.doc(f.db, 'shared_notes', id), { likes: f.increment(on ? -1 : 1) });
+    touchSharedStamp(f);
     toast(on ? '공감을 거두었습니다' : '마음에 공감을 보냈습니다');
   } catch(e){
     console.warn('[쉼터] 공감 보내기 실패', e);
@@ -4587,9 +4730,27 @@ radioResumeOnReload();
 /* ============================================================
    boot
    ============================================================ */
+let lastPostsCheck = Date.now();
+async function refreshPostsIfStale(){
+  if (Date.now() - lastPostsCheck < 180000) return;
+  lastPostsCheck = Date.now();
+  try {
+    const r = await fetch('posts.json', { cache: 'no-cache' });
+    if (!r.ok) return;
+    const list = await r.json();
+    if (!Array.isArray(list) || !list.length) return;
+    if (!posts.length || posts[0].id !== list[0].id || posts.length !== list.length){
+      posts = list;
+      renderHero(posts[0]);
+      renderArchive();
+      toast('새 쉼터 소식이 도착했습니다 🪷');
+    }
+  } catch(e){}
+}
 async function loadPosts(){
   try {
     const r = await fetch('posts.json', { cache: 'no-cache' });
+    lastPostsCheck = Date.now();
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const list = await r.json();
     if (!Array.isArray(list) || !list.length) throw new Error('empty');
