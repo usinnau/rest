@@ -4980,6 +4980,7 @@ async function initAdminPanel(){
   const setStatus = (t, err)=>{ const m = $('#admMsg'); m.className = err ? 'msg err' : 'msg'; m.textContent = t || ''; };
   const paintAuth = async (user)=>{
     if (!user || user.isAnonymous){
+      clearAdmUnsubs();
       $('#admUser').textContent = '로그인 필요';
       $('#admLoginBtn').hidden = false;
       $('#admLogoutBtn').hidden = true;
@@ -4996,6 +4997,7 @@ async function initAdminPanel(){
       setStatus('');
       loadAdminData(f);
     } catch(e){
+      clearAdmUnsubs();
       $('#admUser').textContent = '권한 없음';
       $('#admLoginBtn').hidden = false;
       $('#admLogoutBtn').hidden = false;
