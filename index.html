@@ -467,8 +467,6 @@
   .ym-picker .yp-m:focus-visible,.ym-picker .yp-arrow:focus-visible,.ym-picker .yp-today:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
   @media (max-width:430px){.ym-picker{width:min(288px, calc(100vw - 48px))}}
   .mon-badge{font-family:var(--sans);font-size:9.5px;font-weight:400;letter-spacing:.16em;color:var(--gold);line-height:1.35;white-space:nowrap}
-  .mon-badge.pop{animation:badgeIn .5s cubic-bezier(.22,.7,.3,1)}
-  @keyframes badgeIn{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
   .view-toggle{
     margin-left:auto;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:7px 10px;border-radius:999px;
     min-width:108px;border:1px solid var(--line);background:var(--card);color:var(--ink-soft);font-size:12.5px;box-shadow:var(--shadow);
@@ -2820,10 +2818,7 @@ function renderCalendar(){
   // 달 이름은 늘 눌러서 연도·달을 고를 수 있습니다.
   const ymBox = $('#ymBox');
   if (ymBox) ymBox.setAttribute('aria-label', `${y}년 ${m}월 · 연도와 달 고르기`);
-  if (badge && badge.textContent !== note){
-    badge.textContent = note;
-    badge.classList.remove('pop'); void badge.offsetWidth; badge.classList.add('pop');
-  }
+  if (badge && badge.textContent !== note) badge.textContent = note;
   const { keys, first } = monthKeys(state.month);
   const grid = $('#calGrid'); grid.textContent = '';
   const lead = first.getDay();
