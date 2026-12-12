@@ -1171,7 +1171,7 @@
           <ul>
             <li><b>연꽃 피우기</b>: 쉬는 글 읽기, 호흡, 마음 적기 세 가지를 다 하시면 달력에 연꽃이 한 장씩 핍니다.</li>
             <li><b>부처님 말씀 답장(🙏)</b>: 마음 글에 ‘부처님법 답변받기’를 눌러 두시면, 다음 날 아침 나만 볼 수 있는 답장이 도착합니다.</li>
-            <li><b>내 기록 보관</b>: 내 글은 지금 쓰시는 폰에만 저장되니, 폰을 바꾸실 땐 ‘내 기록 백업’으로 저장해 두세요.</li>
+            <li><b>내 기록 보관</b>: 내 글은 지금 쓰시는 일반 브라우저에만 저장됩니다. <b>시크릿(비밀) 모드</b>에서는 창을 닫으면 기록과 답장 열쇠가 사라지니, 일반 브라우저로 열어 주세요. 폰을 바꾸실 땐 ‘내 기록 백업’으로 저장해 두세요.</li>
             <li><b>잔잔한 라디오</b>: 맨 위 ▶ 버튼을 누르시면 불교방송이나 자연의 소리가 바로 나옵니다.</li>
           </ul>
         </div>
@@ -1741,7 +1741,16 @@ function finishBreath(){
   const mins = Math.round(duration/60);
   $('#breathCap').textContent = `${mins}분 호흡을 마치셨습니다. 오늘 ${n}번째 숨이었습니다. 다시 시작해도 좋아요.`;
   toast(`숨을 고르셨습니다 · 오늘 ${n}회 🪷`);
+  maybeTipFirstRecord();
   if (navigator.vibrate) { try { navigator.vibrate(30); } catch(e){} }
+}
+const FIRST_REC_LS = 'shimteo.first.tip';
+function maybeTipFirstRecord(){
+  try {
+    if (localStorage.getItem(FIRST_REC_LS)) return;
+    localStorage.setItem(FIRST_REC_LS, '1');
+    setTimeout(()=> toast('이 브라우저에 저장돼요 · 시크릿 모드에선 창을 닫으면 지워집니다'), 1400);
+  } catch(e){}
 }
 const BREATH_DUR_LS = 'shimteo.breath.dur';
 const BREATH_MIN_LS = 'shimteo.breath.customMin';
@@ -2662,6 +2671,7 @@ async function saveNote(){
   d.note = text; d.thought = true; d.noteAt = new Date().toISOString();
   if (share && !blocked){ d.shared = true; d.sharedAuthor = author; }
   save();
+  maybeTipFirstRecord();
   if (isToday && !wasThought) bump('thoughtCount');
   renderPills(); renderCalendar(); refreshNotes();
 
