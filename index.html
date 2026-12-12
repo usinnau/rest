@@ -5025,12 +5025,11 @@ async function initAdminPanel(){
     const author = ($('#admPostNick').value || '도반').trim().slice(0, 20);
     try {
       await f.addDoc(f.collection(f.db, 'shared_notes'), {
-        date: TODAY, text: text.slice(0, 1000), createdAt: f.serverTimestamp(), author, uid: f.auth.currentUser.uid, dharmaStatus: ''
+        date: TODAY, text: text.slice(0, 1000), createdAt: f.serverTimestamp(), likes: 0, author, uid: f.auth.currentUser.uid, dharmaStatus: ''
       });
       $('#admPostText').value = '';
       touchSharedStamp(f);
       toast('도반방에 글을 올렸습니다');
-      loadAdminData(f);
       loadShared({ force: true });
     } catch(e){ setStatus('글 올리기 실패: ' + (e.message || ''), true); }
   });
@@ -5053,7 +5052,6 @@ function renderAdmShared(f){
       await f.deleteDoc(f.doc(f.db, 'shared_notes', doc.id));
       touchSharedStamp(f);
       toast('도반방에서 내렸습니다');
-      loadAdminData(f);
       loadShared({ force: true });
     });
     row.append(top, body, del);
@@ -5081,13 +5079,29 @@ function renderAdmDharma(f){
     const sIn = document.createElement('input'); sIn.className = 'adm-in'; sIn.placeholder = '출처 (예: 『숫타니파타 · 자애경』 Sn 1.8)'; sIn.value = v.source || '';
     const saveB = document.createElement('button'); saveB.type = 'button'; saveB.className = 'btn primary mini'; saveB.textContent = '답변 저장';
     saveB.addEventListener('click', async ()=>{
-      await f.updateDoc(f.doc(f.db, 'dharma_requests', id), {
-        reply: rIn.value.trim(),
-        source: sIn.value.trim(),
-        repliedAt: rIn.value.trim() ? new Date().toISOString() : ''
-      });
-      toast('답변을 저장했습니다');
-      loadAdminData(f);
+      saveB.disabled = true;
+      try {
+        const rep = rIn.value.trim();
+        const src = sIn.value.trim();
+        await f.updateDoc(f.doc(f.db, 'dharma_requests', id), {
+          reply: rep,
+          source: src,
+          repliedAt: rep ? new Date().toISOString() : ''
+        });
+        if (v.uid && v.date){
+          const sq = f.query(f.collection(f.db, 'shared_notes'), f.where('uid', '==', v.uid), f.where('date', '==', v.date));
+          const ss = await f.getDocs(sq);
+          await Promise.all(ss.docs.map(sd => f.updateDoc(f.doc(f.db, 'shared_notes', sd.id), {
+            dharmaStatus: rep ? 'replied' : 'waiting'
+          })));
+          if (ss.docs.length) touchSharedStamp(f);
+        }
+        toast('답변을 저장했습니다');
+      } catch(e){
+        toast('답변 저장 실패: ' + (e.message || '권한을 확인해 주세요'));
+      } finally {
+        saveB.disabled = false;
+      }
     });
     row.append(top, qEl, rIn, sIn, saveB);
     dBox.appendChild(row);
