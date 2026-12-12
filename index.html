@@ -861,6 +861,9 @@
   .adm-ta{min-height:84px;resize:vertical;line-height:1.55}
   .adm-item{background:var(--card-2);border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:12.5px;line-height:1.5}
   .adm-item-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;color:var(--ink-faint);font-size:11.5px}
+  .adm-tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+  .adm-tabs button{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink-soft);font:inherit;font-size:12.5px;cursor:pointer}
+  .adm-tabs button[aria-selected="true"]{background:var(--sage);color:#fff;border-color:var(--sage)}
   @media(max-width:480px){.adm-stats{grid-template-columns:repeat(2,1fr)}}
 
   /* toast */
@@ -1165,30 +1168,46 @@
       </div>
       <div id="admMsg" class="msg" style="margin-bottom:10px"></div>
       <div id="admBody" hidden>
-        <div class="adm-sec" style="border-top:none;padding-top:0;margin-top:0">
-          <h3>📊 오늘의 쉼터 현황</h3>
-          <div class="adm-stats" id="admTodayStats"></div>
-          <div id="admRecentStats" style="font-size:11.5px;color:var(--ink-faint)"></div>
+        <div class="adm-tabs" role="tablist">
+          <button type="button" role="tab" data-admtab="stat" aria-selected="true">📊 현황·공지</button>
+          <button type="button" role="tab" data-admtab="shared" aria-selected="false">🪷 도반방 글</button>
+          <button type="button" role="tab" data-admtab="dharma" aria-selected="false">🙏 부처님법 답변</button>
         </div>
-        <div class="adm-sec">
-          <h3>🔔 도반방 공지 관리</h3>
-          <label style="display:flex;align-items:center;gap:6px;font-size:13px;margin-bottom:8px;cursor:pointer">
-            <input type="checkbox" id="admNoticeOn"> 도반방 맨 위에 공지 표시
-          </label>
-          <input class="adm-in" id="admNoticeTitle" placeholder="공지 제목 (예: 금강경 사구게(四句偈))">
-          <textarea class="adm-ta" id="admNoticeText" placeholder="공지 내용"></textarea>
-          <button class="btn primary mini" id="admNoticeSave" type="button">공지 저장</button>
+        <div id="admTabStat">
+          <div class="adm-sec" style="border-top:none;padding-top:0;margin-top:0">
+            <h3>📊 오늘의 쉼터 현황</h3>
+            <div class="adm-stats" id="admTodayStats"></div>
+            <div id="admRecentStats" style="font-size:11.5px;color:var(--ink-faint);line-height:1.6"></div>
+          </div>
+          <div class="adm-sec">
+            <h3>🔔 도반방 공지 관리</h3>
+            <label style="display:flex;align-items:center;gap:6px;font-size:13px;margin-bottom:8px;cursor:pointer">
+              <input type="checkbox" id="admNoticeOn"> 도반방 맨 위에 공지 표시
+            </label>
+            <input class="adm-in" id="admNoticeTitle" placeholder="공지 제목 (예: 금강경 사구게(四句偈))">
+            <textarea class="adm-ta" id="admNoticeText" placeholder="공지 내용"></textarea>
+            <button class="btn primary mini" id="admNoticeSave" type="button">공지 저장</button>
+          </div>
         </div>
-        <div class="adm-sec">
-          <h3>🪷 도반방 글 올리기 · 관리</h3>
-          <input class="adm-in" id="admPostNick" placeholder="작성자 이름 (기본: 도반)" value="도반">
-          <textarea class="adm-ta" id="admPostText" style="min-height:60px" placeholder="도반방에 올릴 글"></textarea>
-          <button class="btn primary mini" id="admPostAdd" type="button" style="margin-bottom:12px">도반방에 올리기</button>
-          <div id="admSharedList"></div>
+        <div id="admTabShared" hidden>
+          <div class="adm-sec" style="border-top:none;padding-top:0;margin-top:0">
+            <h3>🪷 도반방 글 올리기 · 관리</h3>
+            <input class="adm-in" id="admPostNick" placeholder="작성자 이름 (기본: 도반)" value="도반">
+            <textarea class="adm-ta" id="admPostText" style="min-height:60px" placeholder="도반방에 올릴 글"></textarea>
+            <button class="btn primary mini" id="admPostAdd" type="button" style="margin-bottom:12px">도반방에 올리기</button>
+            <div id="admSharedList"></div>
+            <div style="display:flex;justify-content:center;margin-top:8px"><button class="btn ghost mini" id="admSharedMore" type="button" hidden>5개 더 보기</button></div>
+          </div>
         </div>
-        <div class="adm-sec">
-          <h3>🙏 부처님법 답변함 (최근 20건)</h3>
-          <div id="admDharmaList"></div>
+        <div id="admTabDharma" hidden>
+          <div class="adm-sec" style="border-top:none;padding-top:0;margin-top:0">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+              <h3 style="margin:0">🙏 부처님법 답변함</h3>
+              <label style="font-size:12px;color:var(--ink-soft);cursor:pointer"><input type="checkbox" id="admDharmaWaitOnly" checked> 대기 중만 보기</label>
+            </div>
+            <div id="admDharmaList"></div>
+            <div style="display:flex;justify-content:center;margin-top:8px"><button class="btn ghost mini" id="admDharmaMore" type="button" hidden>5개 더 보기</button></div>
+          </div>
         </div>
       </div>
     </div>
@@ -4931,16 +4950,42 @@ async function initAdminPanel(){
   const f = await initFirebase();
   if (!f){ $('#admMsg').textContent = 'Firebase 연결에 실패했습니다.'; return; }
   const setStatus = (t, err)=>{ const m = $('#admMsg'); m.className = err ? 'msg err' : 'msg'; m.textContent = t || ''; };
-  const paintAuth = (user)=>{
-    const ok = !!(user && user.email === 'removed@example.invalid');
-    $('#admUser').textContent = user ? (user.email || '익명') : '로그인 필요';
-    $('#admLoginBtn').hidden = ok;
-    $('#admLogoutBtn').hidden = !user;
-    $('#admBody').hidden = !ok;
-    if (user && !ok) setStatus('관리자 계정(removed@example.invalid)으로 로그인해 주세요.', true);
-    else if (ok){ setStatus(''); loadAdminData(f); }
+  const paintAuth = async (user)=>{
+    if (!user || user.isAnonymous){
+      $('#admUser').textContent = '로그인 필요';
+      $('#admLoginBtn').hidden = false;
+      $('#admLogoutBtn').hidden = true;
+      $('#admBody').hidden = true;
+      setStatus('');
+      return;
+    }
+    try {
+      await f.getDocs(f.query(f.collection(f.db, 'dharma_requests'), f.limit(1)));
+      $('#admUser').textContent = '관리자 인증됨';
+      $('#admLoginBtn').hidden = true;
+      $('#admLogoutBtn').hidden = false;
+      $('#admBody').hidden = false;
+      setStatus('');
+      loadAdminData(f);
+    } catch(e){
+      $('#admUser').textContent = '권한 없음';
+      $('#admLoginBtn').hidden = false;
+      $('#admLogoutBtn').hidden = false;
+      $('#admBody').hidden = true;
+      setStatus('등록된 관리자 구글 계정으로 로그인해 주세요.', true);
+    }
   };
   f.authMod.onAuthStateChanged(f.auth, paintAuth);
+  $$('#adminPanel [data-admtab]').forEach(btn => btn.addEventListener('click', ()=>{
+    const t = btn.dataset.admtab;
+    $$('#adminPanel [data-admtab]').forEach(b => b.setAttribute('aria-selected', String(b === btn)));
+    $('#admTabStat').hidden = t !== 'stat';
+    $('#admTabShared').hidden = t !== 'shared';
+    $('#admTabDharma').hidden = t !== 'dharma';
+  }));
+  $('#admDharmaWaitOnly').addEventListener('change', ()=> renderAdmDharma(f));
+  $('#admSharedMore').addEventListener('click', ()=>{ admSharedShown += 5; renderAdmShared(f); });
+  $('#admDharmaMore').addEventListener('click', ()=>{ admDharmaShown += 5; renderAdmDharma(f); });
   $('#admLoginBtn').addEventListener('click', async ()=>{
     try {
       const prov = new f.authMod.GoogleAuthProvider();
@@ -4978,79 +5023,113 @@ async function initAdminPanel(){
   });
 }
 
-async function loadAdminData(f){
-  try {
-    const q = f.query(f.collection(f.db, 'daily_stats'), f.orderBy(f.documentId(), 'desc'), f.limit(7));
-    const snap = await f.getDocs(q);
-    let todayD = {};
-    const lines = [];
-    snap.forEach(ds => {
-      const v = ds.data() || {};
-      if (ds.id === TODAY) todayD = v;
-      lines.push(`${ds.id}: 방문 ${v.visitCount||0} · 글 ${v.readCount||0} · 호흡 ${v.breathCount||0} · 마음 ${v.thoughtCount||0}`);
-    });
-    const tBox = $('#admTodayStats'); tBox.textContent = '';
-    [['방문', todayD.visitCount||0], ['쉬는 글', todayD.readCount||0], ['호흡', todayD.breathCount||0], ['마음 적기', todayD.thoughtCount||0]].forEach(([lbl, num])=>{
-      const d = document.createElement('div'); d.className = 'adm-stat';
-      d.innerHTML = `<b>${Number(num).toLocaleString('ko-KR')}</b><span>오늘 ${lbl}</span>`;
-      tBox.appendChild(d);
-    });
-    $('#admRecentStats').textContent = lines.slice(1).join(' / ');
-  } catch(e){}
+let admSharedRows = [], admSharedShown = 5;
+let admDharmaRows = [], admDharmaShown = 5;
 
+function renderAdmShared(f){
+  const sBox = $('#admSharedList'); sBox.textContent = '';
+  const list = admSharedRows.slice(0, admSharedShown);
+  list.forEach(doc => {
+    const row = document.createElement('div'); row.className = 'adm-item';
+    const top = document.createElement('div'); top.className = 'adm-item-top';
+    top.textContent = `${doc.date} · ${doc.author || '익명도반'} · ♥ ${doc.likes || 0}`;
+    const del = document.createElement('button'); del.type = 'button'; del.className = 'btn ghost mini'; del.textContent = '내리기';
+    del.addEventListener('click', async ()=>{
+      if (!confirm('이 도반방 글을 내릴까요?')) return;
+      await f.deleteDoc(f.doc(f.db, 'shared_notes', doc.id));
+      touchSharedStamp(f);
+      toast('도반방에서 내렸습니다');
+      loadAdminData(f);
+      loadShared({ force: true });
+    });
+    top.appendChild(del);
+    const body = document.createElement('div'); body.textContent = doc.text;
+    row.append(top, body);
+    sBox.appendChild(row);
+  });
+  const more = $('#admSharedMore');
+  if (more) more.hidden = admSharedShown >= admSharedRows.length;
+}
+
+function renderAdmDharma(f){
+  const dBox = $('#admDharmaList'); dBox.textContent = '';
+  const waitOnly = $('#admDharmaWaitOnly') && $('#admDharmaWaitOnly').checked;
+  const filtered = waitOnly ? admDharmaRows.filter(x => !x.reply) : admDharmaRows;
+  if (!filtered.length){
+    dBox.innerHTML = '<div style="font-size:12.5px;color:var(--ink-faint);padding:8px 0">해당하는 글이 없습니다.</div>';
+    if ($('#admDharmaMore')) $('#admDharmaMore').hidden = true;
+    return;
+  }
+  filtered.slice(0, admDharmaShown).forEach(({ id, v }) => {
+    const row = document.createElement('div'); row.className = 'adm-item';
+    const top = document.createElement('div'); top.className = 'adm-item-top';
+    top.textContent = `${v.date || ''} · ${v.tone === 'buddha' ? '부처님 말씀' : '도반'} · ${v.reply ? '답변완료' : '대기중'}`;
+    const qEl = document.createElement('div'); qEl.style.fontWeight = '600'; qEl.style.marginBottom = '6px'; qEl.textContent = v.text || '';
+    const rIn = document.createElement('textarea'); rIn.className = 'adm-ta'; rIn.style.minHeight = '56px'; rIn.placeholder = '부처님법 답장'; rIn.value = v.reply || '';
+    const sIn = document.createElement('input'); sIn.className = 'adm-in'; sIn.placeholder = '출처 (예: 『숫타니파타 · 자애경』 Sn 1.8)'; sIn.value = v.source || '';
+    const saveB = document.createElement('button'); saveB.type = 'button'; saveB.className = 'btn primary mini'; saveB.textContent = '답변 저장';
+    saveB.addEventListener('click', async ()=>{
+      await f.updateDoc(f.doc(f.db, 'dharma_requests', id), {
+        reply: rIn.value.trim(),
+        source: sIn.value.trim(),
+        repliedAt: rIn.value.trim() ? new Date().toISOString() : ''
+      });
+      toast('답변을 저장했습니다');
+      loadAdminData(f);
+    });
+    row.append(top, qEl, rIn, sIn, saveB);
+    dBox.appendChild(row);
+  });
+  const more = $('#admDharmaMore');
+  if (more) more.hidden = admDharmaShown >= filtered.length;
+}
+
+async function loadAdminData(f){
+  // 1. 최근 7일 통계 (문서 키로 직접 조회해 인덱스/정렬 오류 없이 확실히 표시)
+  const dayKeys = [];
+  const base = parseKey(TODAY);
+  for (let i = 0; i < 7; i++){
+    const dt = new Date(base); dt.setDate(dt.getDate() - i);
+    dayKeys.push(`${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`);
+  }
+  let todayD = {};
+  const lines = [];
+  try {
+    const snaps = await Promise.all(dayKeys.map(k => f.getDoc(f.doc(f.db, 'daily_stats', k))));
+    snaps.forEach((ds, idx) => {
+      const v = (ds && ds.exists()) ? (ds.data() || {}) : {};
+      if (idx === 0) todayD = v;
+      else if (ds && ds.exists()) lines.push(`${dayKeys[idx]}: 방문 ${v.visitCount||0} · 글 ${v.readCount||0} · 호흡 ${v.breathCount||0} · 마음 ${v.thoughtCount||0}`);
+    });
+  } catch(e){}
+  const tBox = $('#admTodayStats'); tBox.textContent = '';
+  [['방문', todayD.visitCount||0], ['쉬는 글', todayD.readCount||0], ['호흡', todayD.breathCount||0], ['마음 적기', todayD.thoughtCount||0]].forEach(([lbl, num])=>{
+    const d = document.createElement('div'); d.className = 'adm-stat';
+    d.innerHTML = `<b>${Number(num).toLocaleString('ko-KR')}</b><span>오늘 ${lbl}</span>`;
+    tBox.appendChild(d);
+  });
+  $('#admRecentStats').textContent = lines.length ? lines.join(' / ') : '이전 날 통계 기록이 아직 없습니다.';
+
+  // 2. 공지 불러오기
   await fetchNoticeDoc();
   $('#admNoticeOn').checked = liveNotice.active !== false;
   $('#admNoticeTitle').value = liveNotice.author || '';
   $('#admNoticeText').value = liveNotice.text || '';
 
+  // 3. 도반방 글 목록 (5개씩 더 보기)
   try {
     const res = await fetchSharedDocs('new');
-    const sBox = $('#admSharedList'); sBox.textContent = '';
-    res.docs.forEach(doc => {
-      const row = document.createElement('div'); row.className = 'adm-item';
-      const top = document.createElement('div'); top.className = 'adm-item-top';
-      top.textContent = `${doc.date} · ${doc.author || '익명도반'} · ♥ ${doc.likes || 0}`;
-      const del = document.createElement('button'); del.type = 'button'; del.className = 'btn ghost mini'; del.textContent = '내리기';
-      del.addEventListener('click', async ()=>{
-        if (!confirm('이 도반방 글을 내릴까요?')) return;
-        await f.deleteDoc(f.doc(f.db, 'shared_notes', doc.id));
-        touchSharedStamp(f);
-        toast('도반방에서 내렸습니다');
-        loadAdminData(f);
-        loadShared({ force: true });
-      });
-      top.appendChild(del);
-      const body = document.createElement('div'); body.textContent = doc.text;
-      row.append(top, body);
-      sBox.appendChild(row);
-    });
+    admSharedRows = res.docs || [];
+    renderAdmShared(f);
   } catch(e){}
 
+  // 4. 부처님법 답변함 (대기 중 필터 + 5개씩 더 보기)
   try {
-    const dq = f.query(f.collection(f.db, 'dharma_requests'), f.orderBy('createdAt', 'desc'), f.limit(20));
+    const dq = f.query(f.collection(f.db, 'dharma_requests'), f.orderBy('createdAt', 'desc'), f.limit(30));
     const dsnap = await f.getDocs(dq);
-    const dBox = $('#admDharmaList'); dBox.textContent = '';
-    dsnap.forEach(ds => {
-      const v = ds.data() || {};
-      const row = document.createElement('div'); row.className = 'adm-item';
-      const top = document.createElement('div'); top.className = 'adm-item-top';
-      top.textContent = `${v.date || ''} · ${v.tone === 'buddha' ? '부처님 말씀' : '도반'} · ${v.reply ? '답변완료' : '대기중'}`;
-      const qEl = document.createElement('div'); qEl.style.fontWeight = '600'; qEl.style.marginBottom = '6px'; qEl.textContent = v.text || '';
-      const rIn = document.createElement('textarea'); rIn.className = 'adm-ta'; rIn.style.minHeight = '56px'; rIn.placeholder = '부처님법 답장'; rIn.value = v.reply || '';
-      const sIn = document.createElement('input'); sIn.className = 'adm-in'; sIn.placeholder = '출처 (예: 『숫타니파타 · 자애경』 Sn 1.8)'; sIn.value = v.source || '';
-      const saveB = document.createElement('button'); saveB.type = 'button'; saveB.className = 'btn primary mini'; saveB.textContent = '답변 저장';
-      saveB.addEventListener('click', async ()=>{
-        await f.updateDoc(f.doc(f.db, 'dharma_requests', ds.id), {
-          reply: rIn.value.trim(),
-          source: sIn.value.trim(),
-          repliedAt: rIn.value.trim() ? new Date().toISOString() : ''
-        });
-        toast('답변을 저장했습니다');
-        loadAdminData(f);
-      });
-      row.append(top, qEl, rIn, sIn, saveB);
-      dBox.appendChild(row);
-    });
+    admDharmaRows = [];
+    dsnap.forEach(ds => admDharmaRows.push({ id: ds.id, v: ds.data() || {} }));
+    renderAdmDharma(f);
   } catch(e){}
 }
 </script>
