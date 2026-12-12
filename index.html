@@ -2998,7 +2998,7 @@ function maybeShowCalNudge(){
         calNudgeObs.disconnect(); calNudgeObs = null;
         showCalNudgeNow();
       }
-    }, { threshold: 0.35 });
+    }, { threshold: 0.85 });
     calNudgeObs.observe(card);
   } else {
     showCalNudgeNow();
