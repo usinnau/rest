@@ -2157,13 +2157,11 @@ async function syncDharmaReplies(){
       if (rec.dharmaDocId !== docId){ rec.dharmaDocId = docId; changed = true; }
       if (!rec.dharmaReq){ rec.dharmaReq = true; changed = true; }
       const rep = String(x.reply || '');
-      if (rep){
-        if (rec.dharmaReply !== rep){ rec.dharmaReply = rep; changed = true; }
-        const src = String(x.source || '');
-        if (rec.dharmaSource !== src){ rec.dharmaSource = src; changed = true; }
-        const tone = x.tone === 'polite' ? 'polite' : 'buddha';
-        if (rec.dharmaTone !== tone){ rec.dharmaTone = tone; changed = true; }
-      }
+      const src = String(x.source || '');
+      const tone = x.tone === 'polite' ? 'polite' : 'buddha';
+      if (rec.dharmaReply !== rep){ rec.dharmaReply = rep; changed = true; }
+      if (rec.dharmaSource !== src){ rec.dharmaSource = src; changed = true; }
+      if (rec.dharmaTone !== tone){ rec.dharmaTone = tone; changed = true; }
       markKeys.push(k);
     };
     snap.forEach(docSnap => applyDoc(docSnap.id, docSnap.data() || {}));
