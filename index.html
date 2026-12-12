@@ -2774,7 +2774,10 @@ async function saveNote(){
   renderPills(); renderCalendar(); refreshNotes();
 
   // 부처님법 답변 신청 : 글을 담은 뒤 서버의 비공개 답장함과 맞춥니다
-  if (wantDharma || hadDharma) dharmaWarn = await pushDharma(k, text, wantDharma, tone, hadDharma);
+  if (wantDharma || hadDharma){
+    dharmaWarn = await pushDharma(k, text, wantDharma, tone, hadDharma);
+    renderCalendar(); refreshNotes();
+  }
 
   // 이름이 거름에 걸린 경우 : 마음은 기기에 담고, 적은 글은 그대로 둠
   if (share && nickBlocked){
