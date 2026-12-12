@@ -3115,7 +3115,7 @@ $('#noteSectSub').addEventListener('click', ()=>{
   sharedSort = SORT_NEXT[sharedSort] || 'new';
   sharedShown = SHARED_STEP[sharedView];
   paintNoteSort();
-  renderShared();
+  loadShared();
   animatePane($('#sharedPane'));
   toast(sharedSort === 'likes' ? '공감이 많은 글부터 보여 드립니다'
       : sharedSort === 'today' ? '오늘 나눈 글만 보여 드립니다'
@@ -3319,16 +3319,71 @@ function sharedDocById(id){
   return (sharedDocs || []).find(x => x.id === id) || null;
 }
 
-async function fetchSharedDocs(){
-  const base = `https://firestore.googleapis.com/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents/shared_notes`;
-  const url = `${base}?pageSize=50&key=${encodeURIComponent(FIREBASE_CONFIG.apiKey)}`;
-  const r = await fetch(url, { cache: 'no-store' });
+const SHARED_FETCH_SIZE = 15;
+let sharedCache = { new: null, likes: null, today: null, mine: null };
+let sharedHasMore = false;
+let sharedCursorAt = '';
+let sharedLoadingMore = false;
+
+function clearSharedCache(){
+  sharedCache = { new: null, likes: null, today: null, mine: null };
+}
+
+async function runSharedQuery(structuredQuery){
+  const url = `https://firestore.googleapis.com/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents:runQuery?key=${encodeURIComponent(FIREBASE_CONFIG.apiKey)}`;
+  const r = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ structuredQuery })
+  });
   if (!r.ok) throw new Error('HTTP ' + r.status);
-  const j = await r.json();
-  return (j.documents || [])
-    .map(mapSharedDoc)
-    .filter(d => d.text && d.id)
-    .sort((a,b) => (new Date(b.at || 0).getTime() || 0) - (new Date(a.at || 0).getTime() || 0));
+  const rows = await r.json();
+  return (Array.isArray(rows) ? rows : [])
+    .filter(x => x && x.document)
+    .map(x => mapSharedDoc(x.document))
+    .filter(d => d.text && d.id);
+}
+
+async function fetchSharedDocs(sortMode = 'new', afterAt = ''){
+  if (sortMode === 'today'){
+    const docs = await runSharedQuery({
+      from: [{ collectionId: 'shared_notes' }],
+      where: { fieldFilter: { field: { fieldPath: 'date' }, op: 'EQUAL', value: { stringValue: TODAY } } },
+      limit: 50
+    });
+    docs.sort((a,b) => (new Date(b.at || 0).getTime() || 0) - (new Date(a.at || 0).getTime() || 0));
+    return { docs, hasMore: false, cursorAt: '' };
+  }
+  if (sortMode === 'mine'){
+    if (!myUid) return { docs: [], hasMore: false, cursorAt: '' };
+    const docs = await runSharedQuery({
+      from: [{ collectionId: 'shared_notes' }],
+      where: { fieldFilter: { field: { fieldPath: 'uid' }, op: 'EQUAL', value: { stringValue: myUid } } },
+      limit: 50
+    });
+    docs.sort((a,b) => (new Date(b.at || 0).getTime() || 0) - (new Date(a.at || 0).getTime() || 0));
+    return { docs, hasMore: false, cursorAt: '' };
+  }
+  if (sortMode === 'likes'){
+    const docs = await runSharedQuery({
+      from: [{ collectionId: 'shared_notes' }],
+      orderBy: [{ field: { fieldPath: 'likes' }, direction: 'DESCENDING' }],
+      limit: SHARED_FETCH_SIZE
+    });
+    docs.sort((a,b) => (b.likes - a.likes) || ((new Date(b.at || 0).getTime() || 0) - (new Date(a.at || 0).getTime() || 0)));
+    return { docs, hasMore: false, cursorAt: '' };
+  }
+  const q = {
+    from: [{ collectionId: 'shared_notes' }],
+    orderBy: [{ field: { fieldPath: 'createdAt' }, direction: 'DESCENDING' }],
+    limit: SHARED_FETCH_SIZE
+  };
+  if (afterAt){
+    q.startAt = { values: [{ timestampValue: afterAt }], before: false };
+  }
+  const docs = await runSharedQuery(q);
+  const last = docs[docs.length - 1];
+  return { docs, hasMore: docs.length === SHARED_FETCH_SIZE, cursorAt: last ? last.at : '' };
 }
 
 /* 그날(date)의 도반방 글을 바로 찾습니다 (목록 50편 밖으로 밀렸을 때) */
@@ -3366,9 +3421,6 @@ async function findSharedDocId(dateKey, prevText, prevAuthor){
   let hit = pickSharedDoc(sharedDocs, dateKey, prevText, prevAuthor);
   if (hit) return hit.id;
   try {
-    sharedDocs = await fetchSharedDocs();
-    hit = pickSharedDoc(sharedDocs, dateKey, prevText, prevAuthor);
-    if (hit) return hit.id;
     const dated = await fetchSharedByDate(dateKey);
     hit = pickSharedDoc(dated, dateKey, prevText, prevAuthor);
     if (hit) return hit.id;
@@ -3544,13 +3596,27 @@ async function toggleShareNote(k, btn){
 async function loadShared(opts={}){
   const box = $('#sharedList');
   if (!box) return;
+  const mode = sharedSort || 'new';
+  if (opts.force || opts.silent) clearSharedCache();
+  if (!opts.force && !opts.silent && sharedCache[mode]){
+    const c = sharedCache[mode];
+    sharedDocs = c.docs;
+    sharedHasMore = c.hasMore;
+    sharedCursorAt = c.cursorAt;
+    renderShared();
+    return;
+  }
   if (!opts.silent){
     box.textContent = '';
     const loading = document.createElement('div'); loading.className = 'empty';
     loading.textContent = '도반들의 마음을 불러오는 중…'; box.appendChild(loading);
   }
   try {
-    sharedDocs = await fetchSharedDocs();
+    const res = await fetchSharedDocs(mode);
+    sharedCache[mode] = res;
+    sharedDocs = res.docs;
+    sharedHasMore = res.hasMore;
+    sharedCursorAt = res.cursorAt;
     renderShared();
     /* 열쇠를 아직 받기 전이면, 받는 대로 최신 열쇠로 다시 그려
        내 글의 ‘수정·내리기’ 버튼이 바로 보이게 합니다 */
@@ -3563,6 +3629,28 @@ async function loadShared(opts={}){
     const b = document.createElement('b'); b.textContent = '도반방을 읽지 못했습니다';
     el.append(b, document.createTextNode('잠시 뒤 새로고침을 눌러 주세요.'));
     box.appendChild(el);
+  }
+}
+
+async function loadMoreShared(){
+  if (sharedLoadingMore || !sharedHasMore || sharedSort !== 'new' || !sharedCursorAt) return;
+  sharedLoadingMore = true;
+  try {
+    const res = await fetchSharedDocs('new', sharedCursorAt);
+    const seen = new Set(sharedDocs.map(d => d.id));
+    const added = res.docs.filter(d => !seen.has(d.id));
+    sharedDocs = [...sharedDocs, ...added];
+    sharedHasMore = res.hasMore && added.length > 0;
+    sharedCursorAt = res.cursorAt || sharedCursorAt;
+    sharedCache.new = { docs: sharedDocs, hasMore: sharedHasMore, cursorAt: sharedCursorAt };
+    sharedShown += SHARED_STEP[sharedView];
+    renderShared();
+    animatePane($('#sharedPane'));
+  } catch(e){
+    console.warn('[쉼터] 도반방 더 불러오기 실패', e);
+    toast('글을 더 불러오지 못했습니다. 잠시 뒤 다시 눌러 주세요.');
+  } finally {
+    sharedLoadingMore = false;
   }
 }
 
@@ -3807,15 +3895,22 @@ function renderShared(){
   });
   if (!pager) return;
   pager.textContent = '';
-  pager.hidden = rest <= 0;
-  if (rest > 0){
+  const canMoreServer = sharedSort === 'new' && sharedHasMore;
+  pager.hidden = rest <= 0 && !canMoreServer;
+  if (rest > 0 || canMoreServer){
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'more-btn';
-    b.textContent = `더 보기 (${rest}개 더)`;
+    b.textContent = canMoreServer ? '더 보기' : `더 보기 (${rest}개 더)`;
     b.addEventListener('click', ()=>{
-      sharedShown += SHARED_STEP[sharedView];
-      renderShared();
-      animatePane($('#sharedPane'));
+      if (rest > 0){
+        sharedShown += SHARED_STEP[sharedView];
+        renderShared();
+        animatePane($('#sharedPane'));
+      } else if (canMoreServer){
+        b.disabled = true;
+        b.textContent = '불러오는 중…';
+        loadMoreShared();
+      }
     });
     pager.appendChild(b);
   }
@@ -3872,7 +3967,7 @@ $('#sdDown').addEventListener('click', ()=>{
 });
 paintSharedViewBtn();
 
-$('#sharedRefresh').addEventListener('click', ()=>{ loadShared(); toast('도반들의 마음을 다시 불러옵니다'); });
+$('#sharedRefresh').addEventListener('click', ()=>{ loadShared({ force: true }); toast('도반들의 마음을 다시 불러옵니다'); });
 
 /* ---------- 공감(하트) ---------- */
 const LIKED_LS = 'shimteo_liked_notes';
