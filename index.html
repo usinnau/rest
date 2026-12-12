@@ -3370,6 +3370,12 @@ async function fetchSharedDocs(sortMode = 'new', afterAt = ''){
       orderBy: [{ field: { fieldPath: 'likes' }, direction: 'DESCENDING' }],
       limit: SHARED_FETCH_SIZE
     });
+    if (docs.length < SHARED_FETCH_SIZE && sharedCache.new && sharedCache.new.docs){
+      const have = new Set(docs.map(d => d.id));
+      for (const d of sharedCache.new.docs){
+        if (!have.has(d.id) && docs.length < SHARED_FETCH_SIZE) docs.push(d);
+      }
+    }
     docs.sort((a,b) => (b.likes - a.likes) || ((new Date(b.at || 0).getTime() || 0) - (new Date(a.at || 0).getTime() || 0)));
     return { docs, hasMore: false, cursorAt: '' };
   }
@@ -3613,7 +3619,7 @@ async function loadShared(opts={}){
   }
   try {
     const res = await fetchSharedDocs(mode);
-    sharedCache[mode] = res;
+    if (!(mode === 'mine' && !myUid)) sharedCache[mode] = res;
     sharedDocs = res.docs;
     sharedHasMore = res.hasMore;
     sharedCursorAt = res.cursorAt;
