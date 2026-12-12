@@ -4913,7 +4913,7 @@ async function refreshPostsIfStale(){
   if (Date.now() - lastPostsCheck < 30000) return;
   lastPostsCheck = Date.now();
   try {
-    const r = await fetch('posts.json', { cache: 'no-cache' });
+    const r = await fetch('posts.json', { cache: 'no-store' });
     if (!r.ok) return;
     const list = await r.json();
     if (!Array.isArray(list) || !list.length) return;
