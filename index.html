@@ -1544,7 +1544,8 @@ function setLive(d){
   const el = $('#liveCounter');
   const readers = d && typeof d.readCount === 'number' ? d.readCount : 0;
   const breathers = d && typeof d.breathCount === 'number' ? d.breathCount : 0;
-  const peoples = Math.max(readers, 0);
+  const thoughts = d && typeof d.thoughtCount === 'number' ? d.thoughtCount : 0;
+  const peoples = Math.max(readers, breathers, thoughts, 0);
   if (peoples > 0) {
     el.innerHTML = `오늘 <b>${peoples.toLocaleString('ko-KR')}</b>분이 함께 쉬어가고 있어요`;
   } else {
