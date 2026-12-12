@@ -1801,7 +1801,6 @@ function pauseBreath(opts){
   if (bRun) bAcc = bElapsed();
   bRun = false; if (bRaf) cancelAnimationFrame(bRaf); bRaf = null;
   releaseScreenLock();
-  if (!(opts && opts.keepAudio)) applyBreathAudioStop();
   $('#breathStart').textContent = bAcc > 0 ? '이어서 하기' : '호흡 시작';
   $('#breathCap').textContent = '잠시 멈췄습니다. 준비되면 이어서 하세요.';
 }
