@@ -4910,7 +4910,7 @@ radioResumeOnReload();
    ============================================================ */
 let lastPostsCheck = Date.now();
 async function refreshPostsIfStale(){
-  if (Date.now() - lastPostsCheck < 180000) return;
+  if (Date.now() - lastPostsCheck < 30000) return;
   lastPostsCheck = Date.now();
   try {
     const r = await fetch('posts.json', { cache: 'no-cache' });
@@ -4921,10 +4921,15 @@ async function refreshPostsIfStale(){
       posts = list;
       renderHero(posts[0]);
       renderArchive();
+      renderReadState();
+      armReadSentinel();
       toast('새 쉼터 소식이 도착했습니다 🪷');
     }
   } catch(e){}
 }
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && state.tab === 'today') refreshPostsIfStale();
+});
 async function loadPosts(){
   try {
     const r = await fetch('posts.json', { cache: 'no-cache' });
