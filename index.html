@@ -1805,10 +1805,10 @@ function pauseBreath(opts){
   $('#breathStart').textContent = bAcc > 0 ? '이어서 하기' : '호흡 시작';
   $('#breathCap').textContent = '잠시 멈췄습니다. 준비되면 이어서 하세요.';
 }
-function resetBreath(){
+function resetBreath(opts){
   bRun = false; if (bRaf) cancelAnimationFrame(bRaf); bRaf = null;
   releaseScreenLock();
-  applyBreathAudioStop();
+  if (!(opts && opts.keepAudio)) applyBreathAudioStop();
   bAcc = 0; bPhase = -1; bStartAt = 0;
   $('#breathStart').textContent = '호흡 시작';
   $('#progressBar').style.width = '0';
@@ -1827,7 +1827,7 @@ function finishBreath(){
   d.breath = (d.breath||0) + 1; save();
   bump('breathCount');
   renderBreathStats(); renderPills(); renderCalendar();
-  resetBreath();
+  resetBreath({ keepAudio: true });
   const n = d.breath;
   const mins = Math.round(duration/60);
   $('#breathCap').textContent = `${mins}분 호흡을 마치셨습니다. 오늘 ${n}번째 숨이었습니다. 다시 시작해도 좋아요.`;
