@@ -1008,6 +1008,13 @@
   .lantern-bg-scene img{width:100%;height:100%;display:block;object-fit:cover;object-position:center 26%}
   .lantern-bg-veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(24,18,10,.10),rgba(24,18,10,.16) 55%,rgba(24,18,10,.30))}
   .lantern-yard>*:not(.lantern-bg-scene){position:relative;z-index:1}
+  .lantern-yard[data-bg="starry"]{background:#040713;border-color:rgba(232,199,102,.28);color:#FFF3D6}
+  .lantern-yard[data-bg="starry"] .lantern-cnt,
+  .lantern-yard[data-bg="starry"] .lantern-author-1,
+  .lantern-yard[data-bg="starry"] .lantern-empty{color:rgba(255,243,214,.72)}
+  .lantern-yard[data-bg="starry"] .lantern-wish-1{color:#FFF7DF;text-shadow:0 1px 8px rgba(0,0,0,.85)}
+  .lantern-yard[data-bg="starry"] .lantern-svg{filter:drop-shadow(0 0 14px rgba(255,176,66,.72)) drop-shadow(0 6px 16px rgba(255,140,40,.38))}
+  .lantern-yard[data-bg="starry"] .lantern-item:hover{background:rgba(255,190,90,.10)}
   .lantern-center{border:0!important;background:transparent!important;box-shadow:none!important}
   .lantern-center.unlit{border:0!important;background:transparent!important}
   .lantern-center:focus-visible,.lantern-item:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
@@ -1391,6 +1398,7 @@
             <option value="bhaisajya">약사여래부처님</option>
             <option value="avalokitesvara">관세음보살님</option>
             <option value="ksitigarbha">지장보살님</option>
+            <option value="jeseok">제석천왕님</option>
             <option value="starry">반짝이는 밤하늘</option>
           </select>
         </div>
@@ -1438,7 +1446,7 @@
             <li><b>오늘의 쉼터</b>: 아침·점심·저녁으로 올라오는 짧은 글을 읽는 곳입니다.</li>
             <li><b>호흡</b>: 1분·3분 호흡은 화면이 꺼지지 않게 유지됩니다. 긴 내 설정은 아몰레드 화면 보호를 위해 ‘화면 꺼짐’이 기본으로 켜져 있어 화면이 꺼질 수 있고, 원하시면 체크를 꺼서 화면이 꺼지지 않게 할 수 있습니다.</li>
             <li><b>나의 달력</b>: 매일의 수행으로 연꽃을 피우고, 마음을 적거나 도반들과 나누는 곳입니다.</li>
-            <li><b>연등</b>: 소원 연등을 밝히는 곳입니다. 시작 날짜 바로 아래에서 기본·석가모니부처님·아미타부처님·약사여래부처님·관세음보살님·지장보살님·반짝이는 밤하늘 배경을 고를 수 있습니다. 배경은 다른 사람의 배경이 아니라 내 연등을 켜는 내 배경이며, 새로고침해도 내 연등이 내려질 때까지 이 기기에서 유지됩니다. 이미 시작된 연등은 날짜를 바꿀 수 없고, 아직 시작 전인 예약 연등은 날짜를 다시 정할 수 있습니다.</li>
+            <li><b>연등</b>: 소원 연등을 밝히는 곳입니다. 시작 날짜 바로 아래에서 기본·석가모니부처님·아미타부처님·약사여래부처님·관세음보살님·지장보살님·제석천왕님·반짝이는 밤하늘 배경을 고를 수 있습니다. 배경은 다른 사람의 배경이 아니라 내 연등을 켜는 내 배경이며, 새로고침해도 내 연등이 내려질 때까지 이 기기에서 유지됩니다. 이미 시작된 연등은 날짜를 바꿀 수 없고, 아직 시작 전인 예약 연등은 날짜를 다시 정할 수 있습니다.</li>
           </ul>
         </div>
         <div class="guide-sec">
@@ -5044,7 +5052,7 @@ let lanternList = null;
 let activeLantern = null;
 
 const LANTERN_BG_LS = 'shimteo.lantern.bg';
-const LANTERN_BG_VALUES = ['default','sakyamuni','amitabha','bhaisajya','avalokitesvara','ksitigarbha','starry'];
+const LANTERN_BG_VALUES = ['default','sakyamuni','amitabha','bhaisajya','avalokitesvara','ksitigarbha','jeseok','starry'];
 function validYmd(v){ return /^\d{4}-\d{2}-\d{2}$/.test(v || ''); }
 function lanternEnd(item){
   if (item && validYmd(item.endDate)) return item.endDate;
@@ -5078,7 +5086,8 @@ const LANTERN_BG_IMAGES = {
   amitabha:'images/lantern-bg-amitabha.jpg',
   bhaisajya:'images/lantern-bg-bhaisajyaguru.jpg',
   avalokitesvara:'images/lantern-bg-avalokitesvara.jpg',
-  ksitigarbha:'images/lantern-bg-ksitigarbha.jpg'
+  ksitigarbha:'images/lantern-bg-ksitigarbha.jpg',
+  jeseok:'images/lantern-bg-jeseok.jpg'
 };
 function lanternBgSceneHtml(bg){
   if (!bg || bg === 'default') return '';
@@ -5088,17 +5097,34 @@ function lanternBgSceneHtml(bg){
   const src = LANTERN_BG_IMAGES[bg];
   if (src) return `<img src="${src}" alt="" loading="lazy" decoding="async"><div class="lantern-bg-veil"></div>`;
   if (bg === 'starry'){
-    const stars = Array.from({length:52},(_,i)=>{
-      const x=(i*47+13)%400, y=(i*31+9)%250+8, r=(i%3)*0.7+0.8, o=0.30+(i%5)*0.12;
-      return `<circle cx="${x}" cy="${y}" r="${r}" fill="#FFF7DF" opacity="${o}"><animate attributeName="opacity" values="${o};.12;${o}" dur="${2.6+(i%5)*0.45}s" repeatCount="indefinite"/></circle>`;
+    // 절의 어두운 밤: 깊은 남색 하늘 아래 산·절 지붕·소나무는 실루엣으로 가라앉히고,
+    // 마당 연등의 따뜻한 빛이 도드라지게 합니다.
+    const stars = Array.from({length:64},(_,i)=>{
+      const x=(i*47+13)%400, y=(i*31+9)%240+6, r=(i%3)*0.55+0.65, o=0.22+(i%5)*0.10;
+      return `<circle cx="${x}" cy="${y}" r="${r}" fill="#FFF7DF" opacity="${o}"><animate attributeName="opacity" values="${o};.08;${o}" dur="${3.2+(i%5)*0.5}s" repeatCount="indefinite"/></circle>`;
     }).join('');
-    return `<svg viewBox="0 0 400 460" preserveAspectRatio="xMidYMid slice" role="img" aria-label="내 연등 배경 · 반짝이는 밤하늘">
-      <defs><linearGradient id="lanternBgGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0D1430"/><stop offset="1" stop-color="#2B3464"/></linearGradient></defs>
+    return `<svg viewBox="0 0 400 460" preserveAspectRatio="xMidYMid slice" role="img" aria-label="내 연등 배경 · 어두운 밤하늘">
+      <defs>
+        <linearGradient id="lanternBgGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#02040F"/><stop offset=".55" stop-color="#070D24"/><stop offset="1" stop-color="#0A1028"/></linearGradient>
+        <radialGradient id="lanternNightGlow" cx=".5" cy=".78" r=".62"><stop offset="0" stop-color="#FFB84D" stop-opacity=".20"/><stop offset=".55" stop-color="#FF9A3D" stop-opacity=".07"/><stop offset="1" stop-color="#FF9A3D" stop-opacity="0"/></radialGradient>
+        <radialGradient id="lanternMoonGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFF3C4" stop-opacity=".34"/><stop offset="1" stop-color="#FFF3C4" stop-opacity="0"/></radialGradient>
+      </defs>
       <rect width="400" height="460" fill="url(#lanternBgGrad)"/>
       ${stars}
-      <circle cx="316" cy="86" r="40" fill="#FFF3C4"/><circle cx="316" cy="86" r="52" fill="none" stroke="#E8C766" stroke-width="2" opacity=".55"/><circle cx="299" cy="75" r="36" fill="#0D1430" opacity=".92"/>
-      <path d="M0 336c58-52 108-24 154-48s92-30 140-8 76 10 106-16v196H0z" fill="#1B2347" opacity=".78"/>
-      <path d="M0 392c64-30 112 10 168-10s104-22 154-6 56 2 78-10v94H0z" fill="#111733" opacity=".94"/>
+      <circle cx="322" cy="74" r="58" fill="url(#lanternMoonGlow)"/>
+      <circle cx="322" cy="74" r="27" fill="#F7E7B8" opacity=".92"/><circle cx="311" cy="66" r="24" fill="#050A1E" opacity=".88"/>
+      <path d="M0 318c46-44 86-58 126-42s62 8 96-14 76-18 112 4 52 8 66-4v198H0z" fill="#0B122E" opacity=".88"/>
+      <path d="M0 372c54-26 96-8 140-22s88-16 132-4 88 4 128-14v128H0z" fill="#050816"/>
+      <g fill="#02040C">
+        <path d="M238 398l84-30 84 30-14 4h-140z"/>
+        <path d="M252 402h116v58H252z"/>
+        <path d="M226 402c32-8 64-12 96-12s64 4 96 12l-10 8H236z"/>
+      </g>
+      <g stroke="#02040C" stroke-width="7" stroke-linecap="round" fill="none">
+        <path d="M42 460c4-52 2-92-8-132"/><path d="M36 356c-18-14-34-20-52-20M37 340c16-18 34-28 56-30M35 322c-12-20-28-32-48-38"/>
+      </g>
+      <g fill="#030612"><ellipse cx="12" cy="330" rx="42" ry="15"/><ellipse cx="86" cy="306" rx="48" ry="16"/><ellipse cx="28" cy="282" rx="40" ry="14"/></g>
+      <rect width="400" height="460" fill="url(#lanternNightGlow)"/>
     </svg><div class="lantern-bg-veil"></div>`;
   }
   return '';

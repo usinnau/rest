@@ -36,6 +36,7 @@
 - `images/lantern-bg-bhaisajyaguru.jpg` (약 106KB)
 - `images/lantern-bg-avalokitesvara.jpg` (약 108KB)
 - `images/lantern-bg-ksitigarbha.jpg` (약 105KB)
+- `images/lantern-bg-jeseok.jpg` (약 186KB)
 - `firestore.rules` (규칙 사본. Firebase 콘솔에 게시해야 실제로 적용됩니다)
 - `HANDOFF.md` (이 파일)
 
@@ -52,6 +53,7 @@
   - 약사여래부처님
   - 관세음보살님
   - 지장보살님
+  - 제석천왕님
   - 반짝이는 밤하늘
 - 배경은 길벗이 생성한 수채화·수묵화 탱화 이미지 파일로 구현했습니다. 쉼터 아침·점심·저녁 그림의 차분한 사찰 수채화 느낌을 참고했고 특정 탱화를 베끼지 않았습니다. 셀렉트바 선택에 맞는 불보살님 **한 분만** 중앙에 등장하고, 협시나 다른 불보살님 형상은 없습니다. 이미지는 너비 640px, JPG 품질 80으로 줄였고 선택했을 때만 불러옵니다. `object-fit:cover`, `object-position:center 26%`로 얼굴이 잘리지 않게 하며, 연등 가독성은 옅은 어둠 베일로 조절하되 탱화가 또렷이 보이게 했습니다.
   - 석가모니부처님: `images/lantern-bg-shakyamuni.jpg` (약 107KB)
@@ -59,7 +61,8 @@
   - 약사여래부처님: `images/lantern-bg-bhaisajyaguru.jpg` (약 106KB)
   - 관세음보살님: `images/lantern-bg-avalokitesvara.jpg` (약 108KB)
   - 지장보살님: `images/lantern-bg-ksitigarbha.jpg` (약 105KB)
-  - 기본·반짝이는 밤하늘: 불보살님 없이 기본 배경 / 기존 밤하늘 장면
+  - 제석천왕님: `images/lantern-bg-jeseok.jpg` (약 186KB, 지장보살님 바로 아래·반짝이는 밤하늘 위 선택지)
+  - 기본·반짝이는 밤하늘: 불보살님 없이 기본 배경 / 절의 어두운 밤처럼 깊은 남색 하늘, 은은한 별과 달빛, 산·절 지붕·소나무 실루엣, 따뜻한 연등 빛이 도드라지는 밤하늘 장면
 - 이 배경은 다른 사람의 배경이 아니라 **내 연등을 켜는 내 배경**입니다. 그래서 기존 Firestore 연등 문서 구조를 바꾸지 않고 `localStorage`의 `shimteo.lantern.bg`에 내 uid와 함께 저장합니다. 새로고침 후에도 내 연등이 있으면 같은 배경이 적용되고, 내 연등을 내리면 지워집니다.
 - 종료일은 `endDate`가 있으면 그 값을, 없으면 기존처럼 시작일 + 6일을 사용합니다. 기존 연등 데이터와 호환됩니다.
 
