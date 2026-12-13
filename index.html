@@ -1329,6 +1329,7 @@
             <input id="authorName" type="text" maxlength="20" value="익명도반" placeholder="익명도반" autocomplete="off" spellcheck="false">
             <span class="hint">이 이름은 이 기기에 기억됩니다.</span>
           </div>
+          <p class="hint" id="offlineComposeHint" hidden style="color:var(--coral)">📡 인터넷이 연결되어 있지 않아 내 달력에만 저장됩니다.</p>
         </div>
         <div class="note-btns">
           <span class="counter"><span id="noteLen">0</span>/1000</span>
@@ -2425,6 +2426,32 @@ function openPop(key, mode, anchor, anchorSel){
 }
 
 /* ---------- 풍선 안의 모습 ---------- */
+function isOffline(){ return typeof navigator !== 'undefined' && navigator.onLine === false; }
+function syncComposeOffline(d){
+  const off = isOffline();
+  const h = $('#offlineComposeHint');
+  if (h) h.hidden = !off;
+  if (off){
+    $('#noteShare').checked = false;
+    $('#noteShare').disabled = true;
+    $('#noteDharma').checked = false;
+    $('#noteDharma').disabled = true;
+    $('#dharmaTone').disabled = true;
+  } else {
+    $('#noteShare').disabled = false;
+    const replied = d ? dharmaReplied(d) : false;
+    $('#noteDharma').disabled = replied;
+    $('#dharmaTone').disabled = replied;
+  }
+  syncNickRow();
+  syncDharmaRow();
+}
+window.addEventListener('online', () => {
+  if (!notePop.hidden && popState.mode === 'compose') syncComposeOffline(day(popState.key || TODAY));
+});
+window.addEventListener('offline', () => {
+  if (!notePop.hidden && popState.mode === 'compose') syncComposeOffline(day(popState.key || TODAY));
+});
 function paintCompose(k){
   const d = day(k);
   const editing = !!editKey;
@@ -2447,6 +2474,7 @@ function paintCompose(k){
   $('#dharmaTone').value = dharmaToneOf(d);
   $('#dharmaTone').disabled = replied;
   syncDharmaRow();
+  syncComposeOffline(d);
   noteText.value = editing ? (d.note || '') : '';
   noteLen.textContent = String(noteText.value.length);
   sizeTextarea();
@@ -3753,6 +3781,7 @@ function myNoteOf(doc){
    기기에 남은 글 자체는 지우지 않습니다(도반방에서만 걷어 냅니다). */
 async function deleteSharedNote(doc, mine, btn){
   if (!doc || !doc.id) return;
+  if (isOffline()){ toast('인터넷이 연결되면 도반방에서 내릴 수 있어요'); return; }
   const k = (mine && mine.k) || '';
   const when = k ? prettyDateFull(k) : (doc.date ? prettyDateFull(doc.date) : '');
   // 잠금 전에 올린 글(서버에 열쇠가 없는 글)은 이 기기에서 내릴 수 없습니다
@@ -3919,6 +3948,19 @@ async function loadShared(opts={}){
     box.textContent = '';
     const loading = document.createElement('div'); loading.className = 'empty';
     loading.textContent = '도반들의 마음을 불러오는 중…'; box.appendChild(loading);
+  }
+  if (isOffline()){
+    const cached = sharedCache[mode] || (mode === 'new' ? readStampCache('') : null);
+    if (cached && cached.docs && cached.docs.length){
+      sharedDocs = cached.docs; sharedHasMore = cached.hasMore; sharedCursorAt = cached.cursorAt;
+      renderShared();
+      if (opts.force) toast('오프라인이라 저장된 도반방 글을 보여드려요');
+    } else {
+      box.textContent = '';
+      const em = document.createElement('div'); em.className = 'empty';
+      em.textContent = '인터넷이 연결되면 도반방 글을 볼 수 있어요.'; box.appendChild(em);
+    }
+    return;
   }
   try {
     let stamp = '';
@@ -4330,6 +4372,7 @@ function paintLike(btn, n, on){
 }
 async function likeNote(id, btn){
   if (!id || !btn) return;
+  if (isOffline()){ toast('인터넷이 연결되면 공감을 남길 수 있어요'); return; }
   const before = likedIds();
   const on = before.includes(id);            // 지금 이 기기에서 공감한 상태인가
   const prev = Number(btn.dataset.likes || 0);
@@ -4873,6 +4916,11 @@ function radioFail(){
    브라우저가 자동재생을 막거나(NotAllowedError) 응답이 없으면 안내 없이 조용히 정지 상태로 둡니다. */
 async function radioStart(ch, opts){
   const silent = !!(opts && opts.silentAuto);
+  if (isOffline()){
+    if (!silent) toast('인터넷이 연결되어야 라디오를 들을 수 있어요 · 자연의 소리는 가능합니다');
+    radioStop({ keep: true });
+    return;
+  }
   const my = ++radioSeq;
   radioCur = ch;
   radioPaintSelect(ch.name);
