@@ -219,7 +219,7 @@
   .lantern-center:hover{transform:translateY(-2px)}
   .lantern-center.unlit{border-style:dashed;border-color:var(--line);background:transparent}
   .lantern-svg{width:54px;height:66px;display:block;filter:drop-shadow(0 6px 14px rgba(232,145,48,.35));animation:lsway 4.4s ease-in-out infinite}
-  .lantern-center:not(.unlit) .lantern-svg{width:68px;height:82px;animation:myLanternBreathe 4.8s ease-in-out infinite}
+  .lantern-center:not(.unlit) .lantern-svg{width:86px;height:104px;animation:myLanternBreathe 4.8s ease-in-out infinite}
   @keyframes myLanternBreathe{
     0%,100%{opacity:1;transform:translateY(0);filter:drop-shadow(0 6px 14px rgba(232,145,48,.40))}
     50%{opacity:.74;transform:translateY(-2px);filter:drop-shadow(0 3px 7px rgba(232,145,48,.20))}
@@ -5019,9 +5019,12 @@ const SEED_LANTERN_POOL = [
   { id:'seed-9', seed:true, author:'이*준', wish:'먼 길 오가는 가족들 언제나 안전하고 마음 편히 다녀오기를 빕니다.' },
   { id:'seed-10', seed:true, author:'산책자', wish:'남과 비교하지 않고 오늘 내가 가진 작은 복에 감사할 줄 알기를.' },
   { id:'seed-11', seed:true, author:'정*숙', wish:'손주들 밝고 건강하게 자라고 온 집안에 웃음소리 끊이지 않기를.' },
-  { id:'seed-12', seed:true, author:'연꽃길', wish:'어려운 시기 지나는 모든 분들에게도 따뜻한 숨 쉴 틈이 생기기를.' }
+  { id:'seed-12', seed:true, author:'연꽃길', wish:'어려운 시기 지나는 모든 분들에게도 따뜻한 숨 쉴 틈이 생기기를.' },
+  { id:'seed-13', seed:true, author:'최*영', wish:'어깨 뭉친 일들 차근차근 풀리고 오늘 밤 편안히 쉴 수 있기를.' },
+  { id:'seed-14', seed:true, author:'송림', wish:'욕심 조금 내려놓고 지금 곁에 있는 사람들과 다정히 지내기를.' },
+  { id:'seed-15', seed:true, author:'한*민', wish:'새로운 시작 앞에 떨리는 마음 가라앉고 차분히 한 걸음 내딛기를.' }
 ];
-const SEED_LANTERNS = SEED_LANTERN_POOL.slice().sort(()=> Math.random() - 0.5).slice(0, 6);
+const SEED_LANTERNS = SEED_LANTERN_POOL.slice().sort(()=> Math.random() - 0.5).slice(0, 9);
 function addDaysStr(ymd, n){
   const [y,m,d] = (ymd || TODAY).split('-').map(Number);
   const dt = new Date(y, (m||1)-1, (d||1) + n);
@@ -5057,12 +5060,12 @@ function renderLanterns(){
   if (!cntEl || !mineEl || !othersEl) return;
   const mine = items.find(x => (myUid && x.uid === myUid));
   const realOthers = items.filter(x => !(myUid && x.uid === myUid));
-  const activeCount = realOthers.length + (mine && (mine.date || TODAY) <= TODAY ? 1 : 0);
-  const needSeeds = Math.max(0, 6 - activeCount);
+  const needSeeds = Math.max(0, 9 - realOthers.length);
   const displayOthers = realOthers.concat(SEED_LANTERNS.slice(0, needSeeds));
-  cntEl.textContent = activeCount
-    ? `이번 주 ${activeCount}개의 연등이 밝혀져 있습니다`
-    : '마당에 따뜻한 등불이 켜져 있습니다';
+  if (realOthers.length > 0 && needSeeds > 0){
+    displayOthers.sort((a, b) => hashOffset(a.id || a.uid || '').y - hashOffset(b.id || b.uid || '').y);
+  }
+  cntEl.textContent = '따뜻한 등불들이 마당을 밝히고 있습니다';
   if (footCta) footCta.hidden = !!mine;
 
   mineEl.innerHTML = '';
