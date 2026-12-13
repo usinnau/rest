@@ -1327,7 +1327,12 @@
         <label class="sr" for="lanternWishInput">소원 한 줄</label>
         <textarea id="lanternWishInput" rows="3" maxlength="120" placeholder="예) 오늘 하루 모두 평안하고 건강하기를" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;font-size:14px;resize:none;margin-bottom:10px"></textarea>
         <label class="sr" for="lanternNickInput">이름</label>
-        <input id="lanternNickInput" type="text" maxlength="20" placeholder="익명도반" style="width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;font-size:13.5px;margin-bottom:14px">
+        <input id="lanternNickInput" type="text" maxlength="20" placeholder="익명도반" style="width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;font-size:13.5px;margin-bottom:10px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;border:1px solid var(--line-soft);background:var(--card-2);margin-bottom:6px">
+          <label for="lanternStartDate" style="font-size:13px;color:var(--ink-soft);font-weight:500">🕯️ 시작 날짜</label>
+          <input id="lanternStartDate" type="date" style="border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:var(--paper);color:var(--ink);font:inherit;font-size:13px">
+        </div>
+        <div id="lanternPeriodNote" style="font-size:12px;color:var(--ink-faint);margin-bottom:14px">오늘부터 7일간 마당에 켜집니다.</div>
         <div style="display:flex;gap:8px;justify-content:flex-end">
           <button class="btn ghost mini" id="lanternWriteCancel" type="button">취소</button>
           <button class="btn primary mini" id="lanternWriteSave" type="button">등불 밝히기</button>
@@ -4985,6 +4990,32 @@ const SEED_LANTERNS = [
   { id:'seed-3', seed:true, author:'쉼터 등불', wish:'작은 친절과 미소 하나가 오늘 누군가의 큰 위로가 되기를 바랍니다.' },
   { id:'seed-4', seed:true, author:'쉼터 등불', wish:'어디에 계시든 몸도 마음도 아프지 않고 스스로를 따뜻이 안아 주기를.' }
 ];
+function addDaysStr(ymd, n){
+  const [y,m,d] = (ymd || TODAY).split('-').map(Number);
+  const dt = new Date(y, (m||1)-1, (d||1) + n);
+  return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+}
+function fmtShortMD(ymd){
+  const p = (ymd || '').split('-');
+  return p.length === 3 ? `${Number(p[1])}/${Number(p[2])}` : ymd;
+}
+function isLanternVisible(d, uid){
+  const start = d.date || TODAY;
+  const end = addDaysStr(start, 6);
+  if (end < TODAY) return false;
+  if (start > TODAY) return !!(uid && d.uid === uid);
+  return true;
+}
+function updateLanternPeriodNote(){
+  const inp = $('#lanternStartDate');
+  const note = $('#lanternPeriodNote');
+  if (!inp || !note) return;
+  const s = inp.value || TODAY;
+  const e = addDaysStr(s, 6);
+  note.textContent = s > TODAY
+    ? `${fmtShortMD(s)}부터 7일간(${fmtShortMD(e)}까지) 마당에 켜집니다.`
+    : `오늘(${fmtShortMD(s)})부터 7일간(${fmtShortMD(e)}까지) 마당에 켜집니다.`;
+}
 function renderLanterns(){
   const items = Array.isArray(lanternList) ? lanternList : [];
   const cntEl = $('#lanternCount');
@@ -4994,21 +5025,25 @@ function renderLanterns(){
   if (!cntEl || !mineEl || !othersEl) return;
   const mine = items.find(x => (myUid && x.uid === myUid));
   const realOthers = items.filter(x => !(myUid && x.uid === myUid));
-  const needSeeds = Math.max(0, 4 - items.length);
+  const activeCount = realOthers.length + (mine && (mine.date || TODAY) <= TODAY ? 1 : 0);
+  const needSeeds = Math.max(0, 4 - activeCount);
   const displayOthers = realOthers.concat(SEED_LANTERNS.slice(0, needSeeds));
-  cntEl.textContent = items.length
-    ? `오늘 ${items.length}개의 연등이 밝혀져 있습니다`
+  cntEl.textContent = activeCount
+    ? `이번 주 ${activeCount}개의 연등이 밝혀져 있습니다`
     : '마당에 먼저 켜진 4개의 등불 · 첫 연등을 밝혀 보세요';
   if (footCta) footCta.hidden = !!mine;
 
   mineEl.innerHTML = '';
   if (mine){
+    const scheduled = (mine.date || TODAY) > TODAY;
     const centerCard = document.createElement('button');
     centerCard.type = 'button';
-    centerCard.className = 'lantern-center';
-    centerCard.innerHTML = `${lanternSvgHtml(true)}<div class="lantern-wish-1"></div><div class="lantern-author-1"></div>`;
+    centerCard.className = 'lantern-center' + (scheduled ? ' unlit' : '');
+    centerCard.innerHTML = `${lanternSvgHtml(!scheduled)}<div class="lantern-wish-1"></div><div class="lantern-author-1"></div>`;
     centerCard.querySelector('.lantern-wish-1').textContent = mine.wish || '고요한 발원';
-    centerCard.querySelector('.lantern-author-1').textContent = `내 연등 · ${mine.author || '익명도반'}`;
+    centerCard.querySelector('.lantern-author-1').textContent = scheduled
+      ? `내 연등 (${fmtShortMD(mine.date)}부터 7일간 켜짐) · ${mine.author || '익명도반'}`
+      : `내 연등 · ${mine.author || '익명도반'} (${fmtShortMD(mine.date || TODAY)}~${fmtShortMD(addDaysStr(mine.date || TODAY, 6))})`;
     centerCard.addEventListener('click', ()=> openLanternRead(mine));
     mineEl.appendChild(centerCard);
   }
@@ -5045,7 +5080,7 @@ async function loadLanterns(force){
     const list = [];
     snap.forEach(docSnap => {
       const d = docSnap.data();
-      if (d.date === TODAY) list.push(Object.assign({ id: docSnap.id }, d));
+      if (isLanternVisible(d, myUid)) list.push(Object.assign({ id: docSnap.id }, d));
     });
     lanternList = list;
     renderLanterns();
@@ -5059,8 +5094,12 @@ function openLanternRead(item){
   activeLantern = item;
   const bg = $('#lanternReadBg');
   if (!bg) return;
-  $('#lanternReadSvg').innerHTML = lanternSvgHtml(true);
-  $('#lanternReadAuthor').textContent = `${item.author || '익명도반'} · ${item.date || TODAY}`;
+  const s = item.date || TODAY;
+  const e = addDaysStr(s, 6);
+  $('#lanternReadSvg').innerHTML = lanternSvgHtml(s <= TODAY);
+  $('#lanternReadAuthor').textContent = item.seed
+    ? `${item.author || '쉼터 등불'}`
+    : `${item.author || '익명도반'} · ${fmtShortMD(s)} ~ ${fmtShortMD(e)} (7일간)`;
   $('#lanternReadWish').textContent = item.wish || '고요한 발원';
   const isMine = !!(myUid && item.uid === myUid);
   $('#lanternReadEdit').hidden = !isMine;
@@ -5078,9 +5117,16 @@ function openLanternWrite(){
   const mine = (lanternList || []).find(x => (myUid && x.uid === myUid));
   $('#lanternWishInput').value = mine ? (mine.wish || '') : '';
   $('#lanternNickInput').value = mine ? (mine.author || '') : (storedNick() || '');
+  const sd = $('#lanternStartDate');
+  if (sd){
+    sd.min = TODAY;
+    sd.value = (mine && mine.date && mine.date >= TODAY) ? mine.date : TODAY;
+  }
+  updateLanternPeriodNote();
   bg.hidden = false; bg.style.display = 'flex';
   setTimeout(()=> $('#lanternWishInput').focus(), 40);
 }
+$('#lanternStartDate')?.addEventListener('change', updateLanternPeriodNote);
 function closeLanternWrite(){
   const bg = $('#lanternWriteBg');
   if (bg){ bg.hidden = true; bg.style.display = 'none'; }
@@ -5115,16 +5161,19 @@ $('#lanternWriteSave')?.addEventListener('click', async ()=>{
   const f = await initFirebase();
   const uid = await ensureUidOrInit();
   if (!f || !uid){ toast('잠시 후 다시 시도해 주세요'); return; }
-  const docId = `${uid}_${TODAY}`;
+  const startDate = ($('#lanternStartDate')?.value || TODAY).slice(0, 16);
+  const useDate = startDate >= TODAY ? startDate : TODAY;
+  const mine = (lanternList || []).find(x => (myUid && x.uid === myUid));
+  const docId = (mine && mine.id) ? mine.id : uid;
   try {
-    const payload = { uid, date: TODAY, wish, author, createdAt: f.serverTimestamp() };
+    const payload = { uid, date: useDate, wish, author, createdAt: f.serverTimestamp() };
     await f.setDoc(f.doc(f.db, 'lanterns', docId), payload);
     saveNickname(author);
     const updated = Object.assign({ id: docId }, payload);
     lanternList = [updated].concat((lanternList || []).filter(x => x.id !== docId));
     closeLanternWrite();
     renderLanterns();
-    toast('오늘의 연등을 밝혔습니다 🏮');
+    toast(useDate > TODAY ? `${fmtShortMD(useDate)}부터 7일간 연등이 켜집니다 🏮` : '연등을 밝혔습니다 (7일간 유지) 🏮');
   } catch(e){
     console.warn('[쉼터] 연등 저장 실패', e);
     toast('연등을 밝히지 못했습니다');
