@@ -68,7 +68,7 @@
     color-scheme:dark;
   }
   *{box-sizing:border-box}
-  html,body{margin:0;padding:0;overscroll-behavior-y:contain}
+  html,body{margin:0;padding:0}
   html{-webkit-text-size-adjust:100%}
   body{
     background:
@@ -2446,10 +2446,21 @@ function syncComposeOffline(d){
   syncNickRow();
   syncDharmaRow();
 }
+function syncOverscrollOffline(notify){
+  const off = isOffline();
+  document.documentElement.style.overscrollBehaviorY = off ? 'contain' : '';
+  if (document.body) document.body.style.overscrollBehaviorY = off ? 'contain' : '';
+  if (notify){
+    toast(off ? '📡 오프라인 모드입니다 · 호흡과 내 달력은 그대로 쓰실 수 있어요' : '인터넷이 다시 연결되었습니다 🪷');
+  }
+}
+syncOverscrollOffline(false);
 window.addEventListener('online', () => {
+  syncOverscrollOffline(true);
   if (!notePop.hidden && popState.mode === 'compose') syncComposeOffline(day(popState.key || TODAY));
 });
 window.addEventListener('offline', () => {
+  syncOverscrollOffline(true);
   if (!notePop.hidden && popState.mode === 'compose') syncComposeOffline(day(popState.key || TODAY));
 });
 function paintCompose(k){
