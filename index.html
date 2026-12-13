@@ -1842,7 +1842,8 @@ function setLive(d){
   const readers = d && typeof d.readCount === 'number' ? d.readCount : 0;
   const breathers = d && typeof d.breathCount === 'number' ? d.breathCount : 0;
   const thoughts = d && typeof d.thoughtCount === 'number' ? d.thoughtCount : 0;
-  const peoples = Math.max(readers, breathers, thoughts, 0);
+  const actives = d && typeof d.activeCount === 'number' ? d.activeCount : 0;
+  const peoples = Math.max(actives, readers, breathers, thoughts, 0);
   if (peoples > 0) {
     el.innerHTML = `오늘 <b>${peoples.toLocaleString('ko-KR')}</b>분이 함께 쉬어가고 있어요`;
   } else {
@@ -1851,11 +1852,18 @@ function setLive(d){
   const ab = $('#allBreath');
   if (ab) ab.textContent = d && typeof d.breathCount === 'number' ? d.breathCount.toLocaleString('ko-KR') : '–';
 }
-async function bump(field){
+async function bump(field, alsoActive){
   const f = await initFirebase(); if (!f) return;
   try {
-    await f.setDoc(f.doc(f.db, 'daily_stats', TODAY), { [field]: f.increment(1) }, { merge: true });
+    const patch = { [field]: f.increment(1) };
+    if (alsoActive) patch.activeCount = f.increment(1);
+    await f.setDoc(f.doc(f.db, 'daily_stats', TODAY), patch, { merge: true });
   } catch(e){ console.warn('[쉼터] 카운터 올리기 실패', field, e); }
+}
+function bumpWithActive(d, field){
+  const needActive = !d.activeCounted;
+  if (needActive){ d.activeCounted = true; save(); }
+  bump(field, needActive);
 }
 
 /* ============================================================
@@ -1965,7 +1973,7 @@ function markRead(silent){
   if (d.read) { renderPills(); return; }
   d.read = true; save();
   renderReadState(); renderCalendar();
-  bump('readCount');
+  bumpWithActive(d, 'readCount');
   if (!silent) toast('오늘의 글을 마음에 담았습니다 🪷');
 }
 $('#readBtn').addEventListener('click', ()=> {
@@ -2175,7 +2183,7 @@ function finishBreath(){
   d.breath = (d.breath||0) + 1;
   if (firstBreathToday) d.breathCounted = true;
   save();
-  if (firstBreathToday) bump('breathCount');
+  if (firstBreathToday) bumpWithActive(d, 'breathCount');
   renderBreathStats(); renderPills(); renderCalendar();
   resetBreath({ keepAudio: true });
   const n = d.breath;
@@ -3187,7 +3195,7 @@ async function saveNote(){
   if (firstThoughtToday) d.thoughtCounted = true;
   save();
   maybeTipFirstRecord();
-  if (firstThoughtToday) bump('thoughtCount');
+  if (firstThoughtToday) bumpWithActive(d, 'thoughtCount');
   renderPills(); renderCalendar(); refreshNotes();
 
   // 부처님법 답변 신청 : 글을 담은 뒤 서버의 비공개 답장함과 맞춥니다
