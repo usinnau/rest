@@ -1299,7 +1299,6 @@
           <h2>🏮 오늘의 연등 마당</h2>
           <div class="lantern-cnt" id="lanternCount">등불을 살펴보는 중…</div>
         </div>
-        <button class="btn primary mini" id="lanternOpenBtn" type="button">연등 밝히기</button>
       </div>
       <div id="lanternMine"></div>
       <div class="lantern-grid" id="lanternOthers"></div>
@@ -4991,7 +4990,6 @@ function renderLanterns(){
   const cntEl = $('#lanternCount');
   const mineEl = $('#lanternMine');
   const othersEl = $('#lanternOthers');
-  const openBtn = $('#lanternOpenBtn');
   const footCta = $('#lanternFootCta');
   if (!cntEl || !mineEl || !othersEl) return;
   const mine = items.find(x => (myUid && x.uid === myUid));
@@ -5001,7 +4999,6 @@ function renderLanterns(){
   cntEl.textContent = items.length
     ? `오늘 ${items.length}개의 연등이 밝혀져 있습니다`
     : '마당에 먼저 켜진 4개의 등불 · 첫 연등을 밝혀 보세요';
-  if (openBtn) openBtn.textContent = mine ? '내 연등 고치기' : '연등 밝히기';
   if (footCta) footCta.hidden = !!mine;
 
   mineEl.innerHTML = '';
@@ -5088,7 +5085,6 @@ function closeLanternWrite(){
   const bg = $('#lanternWriteBg');
   if (bg){ bg.hidden = true; bg.style.display = 'none'; }
 }
-$('#lanternOpenBtn')?.addEventListener('click', openLanternWrite);
 $('#lanternFootBtn')?.addEventListener('click', openLanternWrite);
 $('#lanternReadClose')?.addEventListener('click', closeLanternRead);
 $('#lanternReadBg')?.addEventListener('click', e=>{ if (e.target.id === 'lanternReadBg') closeLanternRead(); });
