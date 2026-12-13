@@ -1083,6 +1083,7 @@
         <div class="ctrl">
           <button class="btn primary" id="breathStart" type="button">호흡 시작</button>
           <button class="btn ghost" id="breathReset" type="button">다시</button>
+          <button class="btn ghost" id="breathBellTest" type="button">🔔 소리</button>
         </div>
         <div class="breath-stat">
           <span>오늘 내 호흡 <b id="myBreath">0</b>회</span>
@@ -1845,9 +1846,44 @@ function resetBreath(opts){
   $('#breathCap').textContent = '버튼을 누르면 들숨 4초 · 멈춤 2초 · 날숨 6초로 안내합니다.';
   paintCountdown();
 }
+let bellCtx = null;
+function warmBellAudio(){
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return null;
+  try {
+    if (!bellCtx || bellCtx.state === 'closed') bellCtx = new AC();
+    if (bellCtx.state === 'suspended') bellCtx.resume().catch(()=>{});
+    return bellCtx;
+  } catch(e){ return null; }
+}
+function playTempleBell(){
+  const ctx = warmBellAudio();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    const parts = [
+      { f: 528, g: 0.45, d: 2.8 },
+      { f: 1056, g: 0.24, d: 2.0 },
+      { f: 1584, g: 0.14, d: 1.4 },
+      { f: 2210, g: 0.08, d: 0.9 }
+    ];
+    parts.forEach(p => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(p.f, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(p.g, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + p.d);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(now); osc.stop(now + p.d + 0.05);
+    });
+  } catch(e){}
+}
 function finishBreath(){
   bRun = false; if (bRaf) cancelAnimationFrame(bRaf); bRaf = null;
   bAcc = 0;
+  playTempleBell();
   const d = day(TODAY);
   const firstBreathToday = !d.breathCounted;
   d.breath = (d.breath||0) + 1;
@@ -1965,10 +2001,12 @@ function setDuration(sec){
   try { localStorage.setItem(BREATH_DUR_LS, breathModeVal); } catch(e){}
   resetBreath();
 }
-$('#breathStart').addEventListener('click', startBreath);
-$('#orb').addEventListener('click', startBreath);
-$('#orb').addEventListener('keydown', e=>{ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); startBreath(); }});
+$('#breathStart').addEventListener('click', ()=>{ warmBellAudio(); startBreath(); });
+$('#orb').addEventListener('click', ()=>{ warmBellAudio(); startBreath(); });
+$('#orb').addEventListener('keydown', e=>{ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); warmBellAudio(); startBreath(); }});
 $('#breathReset').addEventListener('click', resetBreath);
+const bellTestBtn = $('#breathBellTest');
+if (bellTestBtn) bellTestBtn.addEventListener('click', playTempleBell);
 // 다른 앱으로 넘어가거나 화면을 끄면 호흡을 잠시 멈춥니다
 document.addEventListener('visibilitychange', ()=>{ if (document.hidden && bRun) pauseBreath(); });
 $$('[data-quick]').forEach(b => b.addEventListener('click', ()=>{
