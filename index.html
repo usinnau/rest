@@ -1076,6 +1076,9 @@
   .lantern-bg-row label{font-size:13px;color:var(--ink-soft);font-weight:500;white-space:nowrap}
   #lanternWriteBg>div,#lanternReadBg>div{max-height:calc(100dvh - 36px);overflow-y:auto}
   .lantern-bg-row select{max-width:190px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--paper);color:var(--ink);font:inherit;font-size:13px}
+  .lantern-bg-preview{position:relative;height:94px;border-radius:10px;overflow:hidden;border:1px solid var(--line-soft);background:#070D24;margin-bottom:8px}
+  .lantern-bg-preview img,.lantern-bg-preview svg{width:100%;height:100%;display:block;object-fit:cover;object-position:center 18%}
+  .lantern-bg-preview span{position:absolute;left:8px;bottom:6px;font-size:11px;color:#FFF5DE;background:rgba(12,9,6,.58);padding:2px 8px;border-radius:999px;pointer-events:none}
   .breath-wake-row{display:grid;justify-items:center;gap:5px;margin:2px 0 14px}
   .breath-wake-row .chk{padding:8px 12px;border-radius:999px;background:var(--card-2);border:1px solid var(--line-soft);font-size:13px}
   .breath-wake-note{margin:0;color:var(--ink-faint);font-size:11.5px;line-height:1.55}
@@ -1486,6 +1489,7 @@
             <option value="starry">반짝이는 밤하늘</option>
           </select>
         </div>
+        <div id="lanternBgPreview" class="lantern-bg-preview" hidden></div>
         <div id="lanternPeriodNote" style="font-size:12px;color:var(--ink-faint);margin-bottom:14px">오늘부터 7일간 마당에 켜집니다. 고른 배경은 다른 사람의 배경이 아니라 내 연등의 배경으로, 내 연등이 내려질 때까지 이 기기에 머뭅니다.</div>
         <div class="lantern-read-acts">
           <button class="btn ghost mini unified" id="lanternWriteCancel" type="button">취소</button>
@@ -2283,7 +2287,10 @@ $('#orb').addEventListener('click', ()=>{ warmBellAudio(); startBreath(); });
 $('#orb').addEventListener('keydown', e=>{ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); warmBellAudio(); startBreath(); }});
 $('#breathReset').addEventListener('click', resetBreath);
 // 다른 앱으로 넘어가거나 화면을 끄면 호흡을 잠시 멈춥니다
-document.addEventListener('visibilitychange', ()=>{ if (document.hidden && bRun) pauseBreath(); });
+document.addEventListener('visibilitychange', ()=>{
+  if (document.hidden && bRun) pauseBreath();
+  else if (!document.hidden && bRun && breathKeepScreenOn()) keepScreenOn();
+});
 $$('[data-quick]').forEach(b => b.addEventListener('click', ()=>{
   const sec = Number(b.dataset.quick);
   setDuration(sec);
@@ -5406,6 +5413,13 @@ function closeLanternRead(){
   const bg = $('#lanternReadBg');
   if (bg){ bg.hidden = true; bg.style.display = 'none'; }
 }
+function updateLanternBgPreview(bg){
+  const pv = $('#lanternBgPreview'); if (!pv) return;
+  const val = LANTERN_BG_VALUES.includes(bg) ? bg : 'default';
+  if (val === 'default'){ pv.hidden = true; pv.innerHTML = ''; return; }
+  pv.innerHTML = `${lanternBgSceneHtml(val)}<span>선택한 배경 미리보기</span>`;
+  pv.hidden = false;
+}
 function openLanternWrite(){
   if (isOffline()){ toast('인터넷 연결 후 연등을 밝힐 수 있습니다'); return; }
   const bg = $('#lanternWriteBg');
@@ -5427,13 +5441,18 @@ function openLanternWrite(){
     sd.setAttribute('aria-describedby', 'lanternPeriodNote');
   }
   const bgSel = $('#lanternBgSelect');
-  if (bgSel) bgSel.value = mine ? lanternBgOf(mine) : 'default';
+  const curBg = mine ? lanternBgOf(mine) : 'default';
+  if (bgSel) bgSel.value = curBg;
+  updateLanternBgPreview(curBg);
   updateLanternPeriodNote();
   bg.hidden = false; bg.style.display = 'flex';
   setTimeout(()=> $('#lanternWishInput').focus(), 40);
 }
 $('#lanternStartDate')?.addEventListener('change', updateLanternPeriodNote);
-$('#lanternBgSelect')?.addEventListener('change', e=> applyLanternBg(e.target.value));
+$('#lanternBgSelect')?.addEventListener('change', e=>{
+  applyLanternBg(e.target.value);
+  updateLanternBgPreview(e.target.value);
+});
 function closeLanternWrite(){
   const bg = $('#lanternWriteBg');
   if (bg){ bg.hidden = true; bg.style.display = 'none'; }
@@ -5931,7 +5950,7 @@ async function initAdminPanel(){
 }
 
 let admSharedRows = [], admSharedShown = 6;
-let admLanternRows = [];
+let admLanternRows = [], admLanternShown = 10;
 let admDharmaRows = [], admDharmaShown = 5;
 
 
@@ -5948,7 +5967,7 @@ function renderAdmLanterns(f){
   box.textContent = '';
   const rows = admLanternRows.filter(item => item && !item.seed && !String(item.id || '').startsWith('seed-'));
   if (!rows.length){ box.innerHTML = '<div class="adm-recent">등록된 연등이 없습니다.</div>'; return; }
-  rows.forEach(item => {
+  rows.slice(0, admLanternShown).forEach(item => {
     const start = validYmd(item.date) ? item.date : TODAY;
     const end = lanternEnd(item);
     const row = document.createElement('div'); row.className = 'adm-row';
@@ -5985,6 +6004,13 @@ function renderAdmLanterns(f){
     row.append(main, delB, edit);
     box.appendChild(row);
   });
+  if (rows.length > admLanternShown){
+    const more = document.createElement('div'); more.className = 'adm-more';
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ghost mini';
+    b.textContent = `더 보기 (${rows.length - admLanternShown}건 더)`;
+    b.addEventListener('click', ()=>{ admLanternShown += 10; renderAdmLanterns(f); });
+    more.appendChild(b); box.appendChild(more);
+  }
 }
 function renderAdmShared(f){
   const sBox = $('#admSharedList'); sBox.textContent = '';
