@@ -5067,73 +5067,185 @@ function saveLanternBg(uid, bg, date){
 }
 function lanternBgSceneHtml(bg){
   if (!bg || bg === 'default') return '';
-  // 길벗이 새로 그린 독자적 인라인 SVG 장면입니다.
-  // 기존 탱화나 도반 그림을 그대로 따라 하지 않고, 수채·수묵의 번짐과
-  // 탱화의 후광·구름·연꽃·산수·금빛 선만 가볍게 빌려 상징과 색으로 구분합니다.
+  // 길벗이 새로 그린 독자적 인라인 SVG 탱화 장면입니다.
+  // 특정 탱화를 베끼지 않고 전통 도상의 공통 요소(중앙 불보살님 한 분, 후광·광배,
+  // 법의·수인·연화좌, 금빛 선과 단청 색)만 참고했습니다. 수채·수묵 번짐은 배경 질감으로 유지합니다.
+  // 선택한 한 분만 등장하며, 협시나 다른 불보살님 형상은 넣지 않습니다.
   const palettes = {
-    sakyamuni:{sky1:'#FFF0C8',sky2:'#CFE0BE',wash:'#8FAE7A',halo:'#E3A93E',robe:'#7A5426',inner:'#F6D98B',accent:'#3F6248',ink:'#4A3A24',label:'석가모니부처님'},
-    amitabha:{sky1:'#FFE3C2',sky2:'#E9A87E',wash:'#C96F4A',halo:'#F2A541',robe:'#8E3F2B',inner:'#F7C873',accent:'#7A4A2E',ink:'#4A2C20',label:'아미타부처님'},
-    bhaisajya:{sky1:'#D8EDF2',sky2:'#8FB8C9',wash:'#4E8296',halo:'#8FD0DC',robe:'#214E66',inner:'#BFE6EC',accent:'#2E6B73',ink:'#203A44',label:'약사여래부처님'},
-    avalokitesvara:{sky1:'#F2F3DF',sky2:'#BFD8C2',wash:'#7FA287',halo:'#D8E6B8',robe:'#E9DFC8',inner:'#FFF8E8',accent:'#4C6B53',ink:'#3E4A3A',label:'관세음보살님'},
-    ksitigarbha:{sky1:'#F0DEC4',sky2:'#B9926B',wash:'#7A5636',halo:'#D9A441',robe:'#4E3423',inner:'#C89B4B',accent:'#5E4630',ink:'#33241A',label:'지장보살님'},
-    starry:{sky1:'#101733',sky2:'#2B3464',wash:'#46539A',halo:'#FFE29A',robe:'#2B3464',inner:'#FFE29A',accent:'#8FA3E8',ink:'#E8ECFF',label:'반짝이는 밤하늘'}
+    sakyamuni:{sky1:'#F7E3B0',sky2:'#9DBE8C',deep:'#33513B',wash:'#7FA36B',halo:'#F2C14E',halo2:'#D9822B',robe:'#9A5A24',robe2:'#6E3E18',inner:'#E8B34B',skin:'#F3D3AC',hair:'#2E3B52',accent:'#2F6B4F',gold:'#C9962E',ink:'#43301C',label:'석가모니부처님'},
+    amitabha:{sky1:'#FFE0B8',sky2:'#D98A68',deep:'#6E3428',wash:'#C96F4A',halo:'#FFC65C',halo2:'#E06A35',robe:'#A63D2A',robe2:'#73261C',inner:'#F2A541',skin:'#F3D3AC',hair:'#2E3B52',accent:'#7A4A2E',gold:'#D9A441',ink:'#47261C',label:'아미타부처님'},
+    bhaisajya:{sky1:'#CDEAF2',sky2:'#5E93AC',deep:'#173F57',wash:'#4E8296',halo:'#A8E0EA',halo2:'#2E7FA3',robe:'#1D5C7A',robe2:'#123C55',inner:'#7FC4D4',skin:'#F0D2AE',hair:'#22364F',accent:'#1F6B6B',gold:'#C9962E',ink:'#1D3442',label:'약사여래부처님'},
+    avalokitesvara:{sky1:'#F3EFD2',sky2:'#9FC3A4',deep:'#33513B',wash:'#7FA287',halo:'#EAF0C0',halo2:'#8FB573',robe:'#EFE3C8',robe2:'#CBB98F',inner:'#B7CFA5',skin:'#F6DCC0',hair:'#2B2B33',accent:'#3E6B4F',gold:'#C9962E',ink:'#37402F',label:'관세음보살님'},
+    ksitigarbha:{sky1:'#F0DDB8',sky2:'#A97C50',deep:'#4A3220',wash:'#8A6238',halo:'#F2C14E',halo2:'#B87333',robe:'#6B4423',robe2:'#472A16',inner:'#C89B4B',skin:'#F0D2AE',hair:'#3A2A1E',accent:'#5E4630',gold:'#D9A441',ink:'#33241A',label:'지장보살님'},
+    starry:{sky1:'#0D1430',sky2:'#2B3464',deep:'#111733',wash:'#46539A',halo:'#FFE29A',halo2:'#F2C14E',robe:'#2B3464',robe2:'#1B2347',inner:'#FFE29A',skin:'#F3D3AC',hair:'#2E3B52',accent:'#8FA3E8',gold:'#E8C766',ink:'#E8ECFF',label:'반짝이는 밤하늘'}
   };
   const c = palettes[bg] || palettes.sakyamuni;
-  const stars = Array.from({length:46},(_,i)=>{
-    const x=(i*47+13)%400, y=(i*29+9)%185+6, r=(i%3)*0.65+0.75, o=0.28+(i%5)*0.11;
+  const gold = c.gold;
+  const stars = Array.from({length:52},(_,i)=>{
+    const x=(i*47+13)%400, y=(i*31+9)%250+8, r=(i%3)*0.7+0.8, o=0.30+(i%5)*0.12;
     return `<circle cx="${x}" cy="${y}" r="${r}" fill="${bg==='starry'?'#FFF7DF':c.halo}" opacity="${o}"><animate attributeName="opacity" values="${o};.12;${o}" dur="${2.6+(i%5)*0.45}s" repeatCount="indefinite"/></circle>`;
   }).join('');
-  const petals = Array.from({length:9},(_,i)=>{
-    const x=42+i*40, y=258+(i%3)*10, r=(i%2? -18:18);
-    return `<ellipse cx="${x}" cy="${y}" rx="23" ry="8" fill="${i%2?'#E8A7B8':'#F2C4CE'}" opacity=".55" transform="rotate(${r} ${x} ${y})"/>`;
+  // 탱화식 소용돌이 구름 (인물 없음)
+  const cloud = (x,y,s,col,o)=>`<g transform="translate(${x} ${y}) scale(${s})" opacity="${o}" fill="${col}"><path d="M0 0c14-16 38-16 48-2 16-8 34 2 36 16 2 16-14 26-32 24H14C-4 38-12 14 0 0z"/><path d="M18 22c8-10 24-10 30 0-8 6-22 6-30 0z" fill="none" stroke="${gold}" stroke-width="2.4"/></g>`;
+  const clouds = cloud(6,86,.9,'#FFF6E0',.55)+cloud(306,70,.95,'#FFF6E0',.5)+cloud(-16,300,.8,'#FFF6E0',.38)+cloud(322,292,.82,'#FFF6E0',.38)+cloud(18,392,.7,'#FFF6E0',.3)+cloud(314,398,.7,'#FFF6E0',.3);
+  const lotusRow = (cy,scale)=>Array.from({length:9},(_,i)=>{
+    const x=104+i*24, h=(i%2?26:34)*scale;
+    return `<path d="M${x} ${cy}c-9-${h*.55}-7-${h} 0-${h}c7 0 9 ${h*.45} 0 ${h}z" fill="${i%2?'#E58CA6':'#F2B8C6'}" stroke="${gold}" stroke-width="1.6" opacity=".95"/>`;
   }).join('');
-  const motif = {
-    sakyamuni:'<path d="M248 150c22-18 34-38 34-62" fill="none" stroke="#3F6248" stroke-width="5" stroke-linecap="round"/><path d="M282 88c-18 2-28 12-30 28 16-2 26-12 30-28zM252 118c16 0 26-8 30-24-16 2-26 10-30 24z" fill="#6E9A62" opacity=".85"/><path d="M132 224c18 10 34 12 50 8" fill="none" stroke="#F2D5B8" stroke-width="9" stroke-linecap="round"/>',
-    amitabha:'<circle cx="200" cy="58" r="27" fill="#FFD98A" opacity=".9"/><circle cx="200" cy="58" r="39" fill="none" stroke="#F2A541" stroke-width="2" opacity=".45"/><ellipse cx="200" cy="222" rx="34" ry="11" fill="#7A4A2E" opacity=".35"/><path d="M174 218c16 10 36 10 52 0" fill="none" stroke="#F2D5B8" stroke-width="8" stroke-linecap="round"/>',
-    bhaisajya:'<path d="M176 214h48c-3 18-13 27-24 27s-21-9-24-27z" fill="#BFE6EC" stroke="#2E6B73" stroke-width="3"/><circle cx="200" cy="207" r="13" fill="#8FD0DC" opacity=".9"/><path d="M200 198v18M191 207h18" stroke="#EAF7FA" stroke-width="4" stroke-linecap="round"/>',
-    avalokitesvara:'<path d="M246 132c20 28 18 62-2 92" fill="none" stroke="#4C6B53" stroke-width="5" stroke-linecap="round"/><path d="M246 132c-14-18-12-38 2-54 12 18 11 38-2 54z" fill="#7FA287" opacity=".9"/><path d="M154 206c-8 18-4 34 8 44h18c10-12 12-28 4-44z" fill="#DCE8D2" stroke="#4C6B53" stroke-width="3"/>',
-    ksitigarbha:'<path d="M250 104v132" stroke="#4E3423" stroke-width="6" stroke-linecap="round"/><circle cx="250" cy="94" r="17" fill="none" stroke="#D9A441" stroke-width="4"/><circle cx="250" cy="94" r="4" fill="#D9A441"/><circle cx="232" cy="112" r="6" fill="none" stroke="#D9A441" stroke-width="3"/><circle cx="268" cy="112" r="6" fill="none" stroke="#D9A441" stroke-width="3"/><circle cx="168" cy="220" r="14" fill="#F2C14E" opacity=".92"/>',
-    starry:''
+  const groundPetals = Array.from({length:11},(_,i)=>{
+    const x=28+i*36, y=428+(i%3)*9;
+    return `<ellipse cx="${x}" cy="${y}" rx="19" ry="6.5" fill="${i%2?'#E8A7B8':'#F2C4CE'}" opacity=".5" transform="rotate(${i%2?-16:16} ${x} ${y})"/>`;
+  }).join('');
+
+  if (bg === 'starry'){
+    return `<svg viewBox="0 0 400 460" preserveAspectRatio="xMidYMid slice" role="img" aria-label="내 연등 배경 · 반짝이는 밤하늘">
+      <defs><linearGradient id="lanternBgGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.sky1}"/><stop offset="1" stop-color="${c.sky2}"/></linearGradient>
+      <filter id="lanternWash" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="18"/></filter></defs>
+      <rect width="400" height="460" fill="url(#lanternBgGrad)"/>
+      <g filter="url(#lanternWash)" opacity=".5"><ellipse cx="90" cy="110" rx="110" ry="52" fill="${c.wash}"/><ellipse cx="330" cy="190" rx="100" ry="58" fill="#5A6BB0"/></g>
+      ${stars}
+      <circle cx="316" cy="86" r="40" fill="#FFF3C4"/><circle cx="316" cy="86" r="52" fill="none" stroke="${gold}" stroke-width="2" opacity=".55"/><circle cx="299" cy="75" r="36" fill="${c.sky1}" opacity=".92"/>
+      ${cloud(8,150,.85,'#C9D4F5',.28)}${cloud(300,210,.8,'#C9D4F5',.24)}
+      <path d="M0 336c58-52 108-24 154-48s92-30 140-8 76 10 106-16v196H0z" fill="#1B2347" opacity=".78"/>
+      <path d="M0 392c64-30 112 10 168-10s104-22 154-6 56 2 78-10v94H0z" fill="#111733" opacity=".94"/>
+      <g>${groundPetals}</g>
+      <path d="M14 14h372v432H14z" fill="none" stroke="${gold}" stroke-width="2.4" opacity=".5"/><path d="M23 23h354v414H23z" fill="none" stroke="${gold}" stroke-width="1.1" opacity=".32"/>
+    </svg>`;
+  }
+
+  // 선택별 배경 장식 (다른 인물 형상 없음)
+  const backdrop = {
+    sakyamuni:`<g stroke="#2F6B4F" stroke-width="6" fill="none" stroke-linecap="round"><path d="M52 118c26-44 62-70 104-82"/><path d="M348 118c-26-44-62-70-104-82"/></g>
+      ${Array.from({length:14},(_,i)=>{const x=i<7?58+i*22:342-(i-7)*22,y=104-Math.abs(3-(i%7))*13;return `<path d="M${x} ${y}c-10-16-6-30 6-40 10 12 8 28-6 40z" fill="#5E9463" stroke="${gold}" stroke-width="1.4" opacity=".9"/>`}).join('')}`,
+    amitabha:`<circle cx="200" cy="66" r="34" fill="#FFD98A" opacity=".95"/><circle cx="200" cy="66" r="48" fill="none" stroke="${gold}" stroke-width="2.4" opacity=".6"/>
+      <g fill="#7FB3A8" opacity=".55"><ellipse cx="62" cy="414" rx="58" ry="14"/><ellipse cx="338" cy="414" rx="58" ry="14"/></g>${lotusRow(424,.8)}`,
+    bhaisajya:`<path d="M0 330l62-92 48 58 42-76 34 110zM400 330l-62-92-48 58-42-76-34 110z" fill="${c.deep}" opacity=".28"/>
+      <g stroke="#2E7D5B" stroke-width="3.4" fill="none" stroke-linecap="round"><path d="M54 398c-4-26 4-44 20-58M346 398c4-26-4-44-20-58"/></g>
+      <g fill="#5E9463"><ellipse cx="70" cy="348" rx="14" ry="7" transform="rotate(-32 70 348)"/><ellipse cx="330" cy="348" rx="14" ry="7" transform="rotate(32 330 348)"/><ellipse cx="58" cy="372" rx="13" ry="6" transform="rotate(24 58 372)"/><ellipse cx="342" cy="372" rx="13" ry="6" transform="rotate(-24 342 372)"/></g>`,
+    avalokitesvara:`<g stroke="#3E6B4F" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"><path d="M36 40c10 70 6 140-10 208M364 40c-10 70-6 140 10 208M64 34c6 58 2 112-10 166M336 34c-6 58-2 112 10 166"/></g>
+      <g fill="#7FB3A8" opacity=".5"><ellipse cx="70" cy="420" rx="66" ry="13"/><ellipse cx="330" cy="420" rx="66" ry="13"/></g>`,
+    ksitigarbha:`<path d="M0 356l54-120 52 72 30-54 24 102zM400 356l-54-120-52 72-30-54-24 102z" fill="${c.deep}" opacity=".30"/>
+      <g stroke="#3E5A3A" stroke-width="5" fill="none" stroke-linecap="round"><path d="M48 392c2-34 12-58 32-78M352 392c-2-34-12-58-32-78"/></g>
+      <g fill="#4E7A4A" opacity=".9"><ellipse cx="84" cy="312" rx="30" ry="11"/><ellipse cx="316" cy="312" rx="30" ry="11"/><ellipse cx="66" cy="336" rx="24" ry="9"/><ellipse cx="334" cy="336" rx="24" ry="9"/></g>`
   }[bg] || '';
-  const figure = bg === 'starry'
-    ? `<circle cx="320" cy="62" r="31" fill="#FFF3C4" opacity=".96"/><circle cx="307" cy="53" r="28" fill="${c.sky1}" opacity=".9"/>${stars}
-       <path d="M0 232c58-42 104-18 150-38s92-26 140-6 76 8 110-14v126H0z" fill="#1B2347" opacity=".72"/>
-       <path d="M0 262c64-24 112 8 168-8s104-18 154-4 58 2 78-8v58H0z" fill="#111733" opacity=".9"/>`
-    : `${stars}
-      <g filter="url(#lanternWash)" opacity=".55">
-        <ellipse cx="82" cy="74" rx="96" ry="42" fill="${c.wash}"/>
-        <ellipse cx="330" cy="96" rx="104" ry="48" fill="${c.halo}"/>
-        <ellipse cx="200" cy="238" rx="168" ry="52" fill="${c.wash}"/>
+
+  // 머리: 부처님 육계·나발 / 관세음 보관 / 지장 삭발
+  const curls = Array.from({length:26},(_,i)=>{
+    const a=Math.PI*(0.08+0.84*(i%13)/12), row=Math.floor(i/13);
+    const x=200+Math.cos(a)*(34-row*7), y=112-Math.sin(a)*(30-row*8);
+    return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.6" fill="${c.hair}" stroke="${gold}" stroke-width=".7"/>`;
+  }).join('');
+  const headTop = bg==='avalokitesvara'
+    ? `<path d="M164 150c-8 54-4 104 14 148M236 150c8 54 4 104-14 148" fill="none" stroke="${c.hair}" stroke-width="13" stroke-linecap="round"/>
+       <path d="M168 116c4-30 60-30 64 0l-8 10H176z" fill="${c.hair}"/>
+       <path d="M164 112l12-34 14 22 10-38 10 38 14-22 12 34c-22 10-52 10-72 0z" fill="url(#lanternGold)" stroke="${c.ink}" stroke-width="2"/>
+       <circle cx="200" cy="92" r="8" fill="#C0392B" stroke="${gold}" stroke-width="2.4"/><circle cx="176" cy="104" r="5" fill="#2E7FA3"/><circle cx="224" cy="104" r="5" fill="#2E7FA3"/>
+       <circle cx="200" cy="62" r="7" fill="${c.hair}"/>`
+    : bg==='ksitigarbha'
+    ? `<path d="M166 122c2-30 66-30 68 0-12-12-56-12-68 0z" fill="${c.hair}" opacity=".92"/>
+       <path d="M172 108c14-10 42-10 56 0" fill="none" stroke="${gold}" stroke-width="1.6" opacity=".6"/>`
+    : `<path d="M164 124c2-34 70-34 72 0-14-13-58-13-72 0z" fill="${c.hair}"/>${curls}
+       <circle cx="200" cy="84" r="13" fill="${c.hair}" stroke="${gold}" stroke-width="1.6"/>
+       <circle cx="200" cy="84" r="5" fill="${gold}"/>`;
+
+  // 손과 지물 (수인)
+  const hand = (x,y,r)=>`<ellipse cx="${x}" cy="${y}" rx="${15*r}" ry="${10*r}" fill="${c.skin}" stroke="${c.ink}" stroke-width="1.8"/><path d="M${x-9*r} ${y-2}c6 4 12 4 18 0M${x-7*r} ${y+3}c5 3 9 3 14 0" fill="none" stroke="${c.ink}" stroke-width="1.3" opacity=".55"/>`;
+  const mudra = {
+    sakyamuni:`<path d="M258 226c22 34 26 72 14 112" fill="none" stroke="${c.robe2}" stroke-width="25" stroke-linecap="round"/>
+      ${hand(272,344,1)}<path d="M272 352v14M262 350l-4 12M282 350l4 12" stroke="${c.skin}" stroke-width="6" stroke-linecap="round"/>
+      <path d="M142 226c-8 40 8 76 38 94" fill="none" stroke="${c.robe2}" stroke-width="25" stroke-linecap="round"/>${hand(188,324,1)}`,
+    amitabha:`<path d="M142 226c-6 46 16 84 48 98M258 226c6 46-16 84-48 98" fill="none" stroke="${c.robe2}" stroke-width="25" stroke-linecap="round"/>
+      <ellipse cx="200" cy="326" rx="34" ry="15" fill="${c.skin}" stroke="${c.ink}" stroke-width="1.8"/>
+      <path d="M176 322c14 8 34 8 48 0M184 332c10 5 22 5 32 0" fill="none" stroke="${c.ink}" stroke-width="1.4" opacity=".55"/>`,
+    bhaisajya:`<path d="M142 226c-6 46 16 84 48 98M258 226c6 46-16 84-48 98" fill="none" stroke="${c.robe2}" stroke-width="25" stroke-linecap="round"/>
+      <path d="M164 314h72c-4 26-20 40-36 40s-32-14-36-40z" fill="#BFE6EC" stroke="${gold}" stroke-width="3.4"/>
+      <ellipse cx="200" cy="314" rx="36" ry="9" fill="#EAF7FA" stroke="${gold}" stroke-width="2.4"/>
+      <circle cx="200" cy="306" r="13" fill="#7FC4D4"/><path d="M200 296v20M190 306h20" stroke="#EAF7FA" stroke-width="4" stroke-linecap="round"/>`,
+    avalokitesvara:`<path d="M258 226c24 26 32 58 26 94" fill="none" stroke="${c.robe2}" stroke-width="23" stroke-linecap="round"/>${hand(286,324,.95)}
+      <path d="M286 318c4-44 16-80 38-110" fill="none" stroke="#3E6B4F" stroke-width="5" stroke-linecap="round"/>
+      <path d="M324 208c-16-4-26-18-26-36 16 6 26 20 26 36zM312 240c-16 0-28-10-32-26 16 2 28 12 32 26z" fill="#6FA287" stroke="${gold}" stroke-width="1.4"/>
+      <path d="M142 226c-18 34-16 72 2 106" fill="none" stroke="${c.robe2}" stroke-width="23" stroke-linecap="round"/>${hand(146,336,.95)}
+      <path d="M132 330c-10 24-4 46 12 58h16c14-14 16-36 6-58z" fill="#DCE8D2" stroke="${gold}" stroke-width="2.6"/><ellipse cx="149" cy="330" rx="17" ry="6" fill="#FFF8E8" stroke="${gold}" stroke-width="2"/>`,
+    ksitigarbha:`<path d="M258 226c24 26 32 58 26 94" fill="none" stroke="${c.robe2}" stroke-width="25" stroke-linecap="round"/>${hand(286,324,.95)}
+      <path d="M292 150v226" stroke="#5A3A1E" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="292" cy="134" r="21" fill="none" stroke="${gold}" stroke-width="5"/><circle cx="292" cy="134" r="5" fill="${gold}"/>
+      <circle cx="266" cy="152" r="8" fill="none" stroke="${gold}" stroke-width="3.4"/><circle cx="318" cy="152" r="8" fill="none" stroke="${gold}" stroke-width="3.4"/>
+      <circle cx="274" cy="168" r="6" fill="none" stroke="${gold}" stroke-width="3"/><circle cx="310" cy="168" r="6" fill="none" stroke="${gold}" stroke-width="3"/>
+      <path d="M142 226c-14 40-4 80 26 102" fill="none" stroke="${c.robe2}" stroke-width="25" stroke-linecap="round"/>${hand(172,330,.95)}
+      <circle cx="172" cy="312" r="17" fill="#F2C14E" stroke="${gold}" stroke-width="3"/><path d="M172 290c5 7 5 13 0 19c-5-6-5-12 0-19z" fill="#FFE29A"/>`
+  }[bg] || '';
+
+  const patchwork = bg==='ksitigarbha'
+    ? `<g fill="none" stroke="${gold}" stroke-width="1.8" opacity=".65"><path d="M150 240h100M146 282h108M176 206v128M224 206v128"/></g>` : '';
+  const jewelry = bg==='avalokitesvara'
+    ? `<path d="M172 196c16 18 40 18 56 0M166 210c20 24 48 24 68 0" fill="none" stroke="${gold}" stroke-width="3.4"/>
+       <circle cx="200" cy="222" r="7" fill="#C0392B" stroke="${gold}" stroke-width="2"/>
+       <circle cx="158" cy="168" r="6" fill="${gold}"/><circle cx="242" cy="168" r="6" fill="${gold}"/>` : '';
+
+  const figure = `
+    <g opacity=".96">
+      <!-- 큰 광배: 탱화의 뾰족한 배광 -->
+      <path d="M200 22c58 44 96 116 96 202c0 98-44 164-96 190c-52-26-96-92-96-190c0-86 38-158 96-202z" fill="url(#lanternHalo)" stroke="${gold}" stroke-width="4"/>
+      <path d="M200 40c50 40 82 104 82 184c0 88-38 146-82 170c-44-24-82-82-82-170c0-80 32-144 82-184z" fill="none" stroke="${gold}" stroke-width="2" opacity=".75"/>
+      <path d="M200 56c42 36 68 92 68 168c0 78-32 130-68 152c-36-22-68-74-68-152c0-76 26-132 68-168z" fill="${c.halo}" opacity=".28"/>
+      ${Array.from({length:17},(_,i)=>{const a=Math.PI*(0.06+0.88*i/16);const x1=200+Math.cos(a)*86,y1=224-Math.sin(a)*150,x2=200+Math.cos(a)*96,y2=224-Math.sin(a)*168;return `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="${gold}" stroke-width="3" stroke-linecap="round" opacity=".8"/>`}).join('')}
+      <!-- 두광 -->
+      <circle cx="200" cy="132" r="63" fill="${c.halo}" opacity=".9" stroke="${gold}" stroke-width="3.4"/>
+      <circle cx="200" cy="132" r="53" fill="none" stroke="${gold}" stroke-width="1.8" stroke-dasharray="4 6" opacity=".85"/>
+      <circle cx="200" cy="132" r="45" fill="#FFF6E0" opacity=".55"/>
+      <!-- 결가부좌와 법의 -->
+      <path d="M112 366c12-44 46-66 88-66s76 22 88 66c-34 18-142 18-176 0z" fill="url(#lanternRobe)" stroke="${c.ink}" stroke-width="2.6"/>
+      <path d="M132 352c24-24 52-34 68-34s44 10 68 34M124 368c46 12 106 12 152 0" fill="none" stroke="${gold}" stroke-width="2.4" opacity=".8"/>
+      <path d="M146 190c16-12 92-12 108 0l22 128c-46 16-106 16-152 0z" fill="url(#lanternRobe)" stroke="${c.ink}" stroke-width="2.6"/>
+      <path d="M168 182l32 44 32-44-8 132H176z" fill="${c.inner}" opacity=".92"/>
+      <path d="M146 196l108 92M254 196L150 300" stroke="${gold}" stroke-width="3" opacity=".55"/>
+      <g fill="none" stroke="${c.ink}" stroke-width="2" opacity=".42">
+        <path d="M158 224c14 30 16 62 8 96M242 224c-14 30-16 62-8 96M184 248c6 26 6 52 0 76M216 248c-6 26-6 52 0 76"/>
+        <path d="M138 330c34 14 90 14 124 0M150 306c28 12 72 12 100 0"/>
       </g>
-      <path d="M-10 214c54-54 92-34 132-66 34-27 66-22 96 4 38 33 76 18 112-8 28-20 52-18 80 2v154H-10z" fill="${c.wash}" opacity=".20"/>
-      <path d="M-10 238c62-34 104-8 154-28 48-19 86-12 126 8 44 22 88 8 140-18v100H-10z" fill="${c.accent}" opacity=".18"/>
-      <g fill="none" stroke="#FFF8E8" stroke-width="7" stroke-linecap="round" opacity=".42">
-        <path d="M28 92c28-16 54-14 78 2M292 78c30-14 58-10 82 8M44 176c24-12 48-10 70 4M286 172c26-12 52-10 76 6"/>
-      </g>
-      <circle cx="200" cy="122" r="82" fill="${c.halo}" opacity=".18"/>
-      <circle cx="200" cy="122" r="66" fill="none" stroke="${c.halo}" stroke-width="2.5" opacity=".55"/>
-      <circle cx="200" cy="122" r="56" fill="none" stroke="#C89B4B" stroke-width="1.4" stroke-dasharray="3 7" opacity=".65"/>
-      <path d="M200 190c-54 0-82 38-90 88h180c-8-50-36-88-90-88z" fill="${c.robe}" opacity=".94"/>
-      <path d="M200 190c-34 0-54 28-62 88h124c-8-60-28-88-62-88z" fill="${c.inner}" opacity=".28"/>
-      <path d="M158 214c26 20 58 20 84 0M146 248c34 18 74 18 108 0" fill="none" stroke="#C89B4B" stroke-width="2" opacity=".55"/>
-      <circle cx="200" cy="132" r="27" fill="#F2D5B8"/>
-      <path d="M174 124c3-27 49-27 52 0-10-10-42-10-52 0z" fill="${c.ink}"/>
-      <circle cx="200" cy="99" r="9" fill="${c.ink}"/>
-      <path d="M186 138c8 5 20 5 28 0" fill="none" stroke="${c.ink}" stroke-width="2" stroke-linecap="round" opacity=".45"/>
-      <ellipse cx="200" cy="272" rx="76" ry="16" fill="${c.accent}" opacity=".30"/>
-      ${motif}`;
-  return `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="내 연등 배경 · ${c.label}">
+      <g fill="${gold}" opacity=".75">${Array.from({length:12},(_,i)=>`<circle cx="${150+(i%4)*34}" cy="${238+Math.floor(i/4)*34}" r="3.2"/>`).join('')}</g>
+      ${patchwork}${jewelry}
+      <!-- 목과 얼굴 -->
+      <path d="M184 168h32l4 24c-12 8-28 8-40 0z" fill="${c.skin}" stroke="${c.ink}" stroke-width="1.8"/>
+      <path d="M186 180c8 5 20 5 28 0" fill="none" stroke="${c.ink}" stroke-width="1.4" opacity=".5"/>
+      <path d="M158 132c-10 2-13 20-8 38c4 15 12 24 18 22l2-56zM242 132c10 2 13 20 8 38c-4 15-12 24-18 22l-2-56z" fill="${c.skin}" stroke="${c.ink}" stroke-width="2"/>
+      <ellipse cx="200" cy="134" rx="38" ry="46" fill="${c.skin}" stroke="${c.ink}" stroke-width="2.4"/>
+      ${headTop}
+      <circle cx="200" cy="126" r="3.4" fill="${gold}" stroke="${c.ink}" stroke-width="1"/>
+      <path d="M172 132c7-5 16-5 22 0M206 132c6-5 15-5 22 0" fill="none" stroke="${c.ink}" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M174 142c6 4 13 4 18 0M208 142c5 4 12 4 18 0" fill="none" stroke="${c.ink}" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M200 142c-2 9-3 14-6 19c4 3 9 3 12 0" fill="none" stroke="${c.ink}" stroke-width="1.8" stroke-linecap="round" opacity=".7"/>
+      <path d="M188 168c7 5 17 5 24 0c-7 7-17 7-24 0z" fill="#B85C4E"/>
+      <ellipse cx="176" cy="156" rx="8" ry="5" fill="#E8A7A0" opacity=".45"/><ellipse cx="224" cy="156" rx="8" ry="5" fill="#E8A7A0" opacity=".45"/>
+      ${mudra}
+      <!-- 연화좌 -->
+      <path d="M104 392h192l-16 30H120z" fill="${c.deep}" stroke="${gold}" stroke-width="2.6"/>
+      ${lotusRow(398,1)}
+      <path d="M118 424h164" stroke="${gold}" stroke-width="3" stroke-linecap="round"/>
+    </g>`;
+
+  return `<svg viewBox="0 0 400 460" preserveAspectRatio="xMidYMid slice" role="img" aria-label="내 연등 배경 · ${c.label} 탱화">
     <defs>
       <linearGradient id="lanternBgGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.sky1}"/><stop offset="1" stop-color="${c.sky2}"/></linearGradient>
-      <filter id="lanternWash" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="16"/></filter>
-      <filter id="lanternInk" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".012 .09" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3"/></filter>
+      <radialGradient id="lanternHalo" cx=".5" cy=".38" r=".72"><stop offset="0" stop-color="#FFF3C4"/><stop offset=".55" stop-color="${c.halo}"/><stop offset="1" stop-color="${c.halo2}"/></radialGradient>
+      <linearGradient id="lanternRobe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.robe}"/><stop offset="1" stop-color="${c.robe2}"/></linearGradient>
+      <linearGradient id="lanternGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2D98B"/><stop offset="1" stop-color="${gold}"/></linearGradient>
+      <filter id="lanternWash" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="17"/></filter>
+      <filter id="lanternInk" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".012 .09" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2"/></filter>
     </defs>
-    <rect width="400" height="300" fill="url(#lanternBgGrad)" opacity=".88"/>
+    <rect width="400" height="460" fill="url(#lanternBgGrad)"/>
+    <g filter="url(#lanternWash)" opacity=".52">
+      <ellipse cx="76" cy="96" rx="104" ry="48" fill="${c.wash}"/>
+      <ellipse cx="336" cy="128" rx="104" ry="54" fill="${c.halo}"/>
+      <ellipse cx="200" cy="404" rx="180" ry="56" fill="${c.wash}"/>
+    </g>
+    ${stars}${backdrop}${clouds}
     <g filter="url(#lanternInk)">${figure}</g>
-    <path d="M0 270c55-20 92 8 142-8s88-18 132-4 82 4 126-10v52H0z" fill="${c.accent}" opacity=".18"/>
-    <g>${petals}</g>
-    <path d="M14 14h372v272H14z" fill="none" stroke="#C89B4B" stroke-width="2" opacity=".34"/>
-    <path d="M22 22h356v256H22z" fill="none" stroke="#C89B4B" stroke-width="1" opacity=".22"/>
+    <rect width="400" height="460" fill="#FFF8E8" opacity=".07"/>
+    <g>${groundPetals}</g>
+    <path d="M14 14h372v432H14z" fill="none" stroke="${gold}" stroke-width="2.6" opacity=".55"/>
+    <path d="M23 23h354v414H23z" fill="none" stroke="${gold}" stroke-width="1.1" opacity=".34"/>
+    <g fill="${gold}" opacity=".8"><circle cx="14" cy="14" r="4"/><circle cx="386" cy="14" r="4"/><circle cx="14" cy="446" r="4"/><circle cx="386" cy="446" r="4"/></g>
   </svg>`;
 }
 function applyLanternBg(bg){
