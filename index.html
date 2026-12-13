@@ -996,6 +996,32 @@
     .rm-sel{font-size:11px;max-width:90px;padding-right:13px}
     .rm-caret{width:8px;height:8px;right:2px}
   }
+
+  /* ---------- 길벗 수정: 버튼 일체감 · 내 연등 배경 ---------- */
+  .btn.mini{padding:8px 14px;font-size:13px;min-height:38px}
+  .btn.unified{min-width:92px;min-height:42px;padding:9px 16px;border-radius:999px;font-size:13.5px}
+  .lantern-read-acts,.breath-dlg-acts,.ctrl{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .lantern-read-acts .btn,.breath-dlg-acts .btn,.ctrl .btn{flex:1 1 0;max-width:150px}
+  .lantern-yard{position:relative;overflow:hidden;isolation:isolate;transition:background .6s ease}
+  .lantern-bg-scene{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.92}
+  .lantern-bg-scene svg{width:100%;height:100%;display:block}
+  .lantern-yard>*:not(.lantern-bg-scene){position:relative;z-index:1}
+  .lantern-center{border:0!important;background:transparent!important;box-shadow:none!important}
+  .lantern-center.unlit{border:0!important;background:transparent!important}
+  .lantern-center:focus-visible,.lantern-item:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+  .lantern-bg-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;border:1px solid var(--line-soft);background:var(--card-2);margin-bottom:6px}
+  .lantern-bg-row label{font-size:13px;color:var(--ink-soft);font-weight:500;white-space:nowrap}
+  #lanternWriteBg>div,#lanternReadBg>div{max-height:calc(100dvh - 36px);overflow-y:auto}
+  .lantern-bg-row select{max-width:190px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--paper);color:var(--ink);font:inherit;font-size:13px}
+  .breath-wake-row{display:grid;justify-items:center;gap:5px;margin:2px 0 14px}
+  .breath-wake-row .chk{padding:8px 12px;border-radius:999px;background:var(--card-2);border:1px solid var(--line-soft);font-size:13px}
+  .breath-wake-note{margin:0;color:var(--ink-faint);font-size:11.5px;line-height:1.55}
+  .adm-tabs{grid-template-columns:repeat(4,1fr)}
+  .adm-lantern-row{display:grid;gap:8px}
+  .adm-lantern-dates{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;align-items:end}
+  .adm-lantern-dates label{font-size:11.5px;color:var(--ink-faint);display:grid;gap:3px}
+  .adm-lantern-dates input{width:100%;border:1px solid var(--line);border-radius:8px;padding:6px;background:var(--paper);color:var(--ink);font:inherit;font-size:12.5px}
+  @media(max-width:560px){.adm-tabs{grid-template-columns:repeat(2,1fr)}.adm-lantern-dates{grid-template-columns:1fr 1fr}.adm-lantern-dates .btn{grid-column:1/-1}}
   @media (prefers-reduced-motion:reduce){
     *{animation-duration:.001ms!important;transition-duration:.001ms!important}
   }
@@ -1139,8 +1165,8 @@
         <p class="breath-cap" id="breathCap" aria-live="polite">버튼을 누르면 들숨 4초 · 멈춤 2초 · 날숨 6초로 안내합니다.</p>
         <div class="progress"><i id="progressBar"></i></div>
         <div class="ctrl">
-          <button class="btn primary" id="breathStart" type="button">호흡 시작</button>
-          <button class="btn ghost" id="breathReset" type="button">다시</button>
+          <button class="btn primary unified" id="breathStart" type="button">호흡 시작</button>
+          <button class="btn ghost unified" id="breathReset" type="button">다시</button>
         </div>
         <div class="breath-stat">
           <span>오늘 내 호흡 <b id="myBreath">0</b>회</span>
@@ -1188,7 +1214,7 @@
         <div class="dow"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
         <div class="grid" id="calGrid" role="grid" aria-label="월별 수행 달력"></div>
       </div>
-      <p class="swipe-hint"><span>← 좌우로 밀면 달이 바뀝니다 →</span><span class="dot">·</span><span>날짜를 누르면 그날의 마음이 풍선으로 열립니다</span></p>
+      <p class="swipe-hint">← 밀어 달 바꾸기 · 날짜를 누르면 마음 열기 →</p>
     </div>
 
     <div id="listView" hidden>
@@ -1252,6 +1278,7 @@
           <button type="button" role="tab" data-admtab="stat" aria-selected="true">📊 현황·공지</button>
           <button type="button" role="tab" data-admtab="shared" aria-selected="false">🪷 도반방 글</button>
           <button type="button" role="tab" data-admtab="dharma" aria-selected="false">🙏 부처님법 답변</button>
+          <button type="button" role="tab" data-admtab="lantern" aria-selected="false">🏮 연등</button>
         </div>
         <div id="admTabStat">
           <div class="adm-sec" style="border-top:none;padding-top:0;margin-top:0">
@@ -1284,6 +1311,13 @@
             <div style="display:flex;justify-content:center;margin-top:10px"><button class="btn ghost mini" id="admSharedMore" type="button" hidden>더 보기</button></div>
           </div>
         </div>
+        <div id="admTabLantern" hidden>
+          <div class="adm-sec" style="border-top:none;padding-top:0;margin-top:0">
+            <h3>🏮 연등 날짜 관리</h3>
+            <p style="font-size:12px;color:var(--ink-faint);line-height:1.6;margin:0 0 10px">관리자 계정으로만 시작일과 종료일을 바꿀 수 있습니다. 이미 시작된 연등도 바꿀 수 있고, 7일보다 긴 기간도 정할 수 있습니다. 종료일이 비어 있는 기존 연등은 시작일부터 7일간으로 표시됩니다.</p>
+            <div id="admLanternList"></div>
+          </div>
+        </div>
         <div id="admTabDharma" hidden>
           <div class="adm-sec" style="border-top:none;padding-top:0;margin-top:0">
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
@@ -1300,7 +1334,8 @@
 
   <!-- ============ PANEL 4 : 연등 마당 ============ -->
   <section class="panel" id="panel-lantern" role="tabpanel" aria-labelledby="tab-lantern" tabindex="0" hidden>
-    <div class="lantern-yard">
+    <div class="lantern-yard" id="lanternYard">
+      <div class="lantern-bg-scene" id="lanternBgScene" aria-hidden="true"></div>
       <div class="lantern-top">
         <div>
           <h2>🏮 오늘의 연등 마당</h2>
@@ -1319,10 +1354,10 @@
         <div id="lanternReadSvg" style="display:flex;justify-content:center;margin-bottom:8px"></div>
         <div id="lanternReadAuthor" style="font-size:12.5px;color:var(--ink-faint);margin-bottom:8px"></div>
         <p id="lanternReadWish" style="font-size:15px;line-height:1.7;margin:0 0 16px;white-space:pre-wrap;word-break:break-word"></p>
-        <div style="display:flex;gap:8px;justify-content:center">
-          <button class="btn ghost mini" id="lanternReadEdit" type="button" hidden>고치기</button>
-          <button class="btn ghost mini" id="lanternReadDel" type="button" hidden>내리기</button>
-          <button class="btn primary mini" id="lanternReadClose" type="button">닫기</button>
+        <div class="lantern-read-acts">
+          <button class="btn ghost mini unified" id="lanternReadEdit" type="button" hidden>고치기</button>
+          <button class="btn ghost mini unified" id="lanternReadDel" type="button" hidden>내리기</button>
+          <button class="btn primary mini unified" id="lanternReadClose" type="button">닫기</button>
         </div>
       </div>
     </div>
@@ -1339,7 +1374,19 @@
           <label for="lanternStartDate" style="font-size:13px;color:var(--ink-soft);font-weight:500">🕯️ 시작 날짜</label>
           <input id="lanternStartDate" type="date" style="border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:var(--paper);color:var(--ink);font:inherit;font-size:13px">
         </div>
-        <div id="lanternPeriodNote" style="font-size:12px;color:var(--ink-faint);margin-bottom:14px">오늘부터 7일간 마당에 켜집니다.</div>
+        <div class="lantern-bg-row">
+          <label for="lanternBgSelect">🌌 배경 선택</label>
+          <select id="lanternBgSelect" aria-label="내 연등 배경 선택">
+            <option value="default">기본</option>
+            <option value="sakyamuni">석가모니부처님</option>
+            <option value="amitabha">아미타부처님</option>
+            <option value="bhaisajya">약사여래부처님</option>
+            <option value="avalokitesvara">관세음보살님</option>
+            <option value="ksitigarbha">지장보살님</option>
+            <option value="starry">반짝이는 밤하늘</option>
+          </select>
+        </div>
+        <div id="lanternPeriodNote" style="font-size:12px;color:var(--ink-faint);margin-bottom:14px">오늘부터 7일간 마당에 켜집니다. 고른 배경은 다른 사람의 배경이 아니라 내 연등의 배경으로, 내 연등이 내려질 때까지 이 기기에 머뭅니다.</div>
         <div style="display:flex;gap:8px;justify-content:flex-end">
           <button class="btn ghost mini" id="lanternWriteCancel" type="button">취소</button>
           <button class="btn primary mini" id="lanternWriteSave" type="button">등불 밝히기</button>
@@ -1347,6 +1394,8 @@
       </div>
     </div>
   </section>
+
+
 
   <footer>
     <div class="fm">쉼터 · 休</div>
@@ -1379,8 +1428,9 @@
           <h4>1. 메뉴 안내</h4>
           <ul>
             <li><b>오늘의 쉼터</b>: 아침·점심·저녁으로 올라오는 짧은 글을 읽는 곳입니다.</li>
-            <li><b>호흡</b>: 1분·3분 동안 천천히 숨을 고르며 마음을 쉬는 곳입니다.</li>
+            <li><b>호흡</b>: 1분·3분 호흡은 화면이 꺼지지 않게 유지됩니다. 긴 내 설정은 아몰레드 화면 보호를 위해 ‘화면 꺼짐’이 기본으로 켜져 있어 화면이 꺼질 수 있고, 원하시면 체크를 꺼서 화면이 꺼지지 않게 할 수 있습니다.</li>
             <li><b>나의 달력</b>: 매일의 수행으로 연꽃을 피우고, 마음을 적거나 도반들과 나누는 곳입니다.</li>
+            <li><b>연등</b>: 소원 연등을 밝히는 곳입니다. 배경은 다른 사람의 배경이 아니라 내 연등을 켜는 내 배경이며, 내 연등이 내려질 때까지 이 기기에서 유지됩니다.</li>
           </ul>
         </div>
         <div class="guide-sec">
@@ -1394,7 +1444,7 @@
         </div>
       </div>
     </details>
-    <p style="margin-top:10px;opacity:.75">하루 한 편 남기는 마음은 내 폰에만 조용히 간직되고, ‘도반방 함께 나누기’를 누른 글만 정한 이름(기본 익명도반)으로 도반방에 올라갑니다.</p>
+    <p style="margin-top:10px;opacity:.75">마음 기록은 이 기기 브라우저에만 저장됩니다. 파일로 저장해 두면 폰을 바꾸거나 기록을 지워도 되살릴 수 있어요. ‘도반방 함께 나누기’를 고른 글만 정한 이름으로 도반방에 올라갑니다.</p>
   </footer>
 </div>
 
@@ -1416,9 +1466,13 @@
       <button type="button" data-m="20">20분</button>
       <button type="button" data-m="30">30분</button>
     </div>
+    <div class="breath-wake-row">
+      <label class="chk"><input type="checkbox" id="breathScreenOffCheck" checked><span>화면 꺼짐</span></label>
+      <p class="breath-wake-note">켜 두면 긴 호흡 중 화면이 꺼질 수 있어 아몰레드 화면을 보호합니다.<br>화면이 꺼지지 않길 원하시면 체크를 꺼 주세요.</p>
+    </div>
     <div class="breath-dlg-acts">
-      <button type="button" class="btn ghost" id="breathDlgCancel">닫기</button>
-      <button type="button" class="btn primary" id="breathDlgOk">확인</button>
+      <button type="button" class="btn ghost unified" id="breathDlgCancel">닫기</button>
+      <button type="button" class="btn primary unified" id="breathDlgOk">확인</button>
     </div>
   </div>
 </div>
@@ -1872,6 +1926,15 @@ function tick(){
   bRaf = requestAnimationFrame(tick);
 }
 let breathWakeLock = null;
+const BREATH_SCREEN_OFF_LS = 'shimteo.breath.screenOffCustom';
+function breathKeepScreenOn(){
+  // 1분·3분은 현재처럼 화면이 꺼지지 않게 유지합니다.
+  if (typeof breathModeVal !== 'undefined' && breathModeVal !== 'custom') return true;
+  // 긴 내 설정은 ‘화면 꺼짐’ 체크가 기본 on이라 Wake Lock을 걸지 않습니다.
+  // 방문자가 체크를 끄면 화면이 꺼지지 않게 유지합니다.
+  const chk = $('#breathScreenOffCheck');
+  return chk ? !chk.checked : false;
+}
 let breathStartedNature = false;
 const BREATH_AUDIO_LS = 'shimteo.breath.audio';
 const breathAudioSel = $('#breathAudioMode');
@@ -1930,7 +1993,7 @@ function startBreath(){
     if (navigator.vibrate) { try { navigator.vibrate(140); } catch(e){} }
   }
   bRun = true; bStartAt = Date.now(); bPhase = -1;
-  keepScreenOn();
+  if (breathKeepScreenOn()) keepScreenOn(); else releaseScreenLock();
   applyBreathAudioStart();
   $('#breathStart').textContent = '잠시 멈춤';
   $('#breathCap').textContent = BREATH_START_CAP;
@@ -2056,6 +2119,8 @@ function paintBreathDlg(m){
 }
 function openBreathModal(){
   if (!breathModal) return;
+  const screenOffChk = $('#breathScreenOffCheck');
+  if (screenOffChk){ try { screenOffChk.checked = localStorage.getItem(BREATH_SCREEN_OFF_LS) !== '0'; } catch(e){ screenOffChk.checked = true; } }
   paintBreathDlg(breathCustomMinVal);
   breathModal.hidden = false;
 }
@@ -2101,12 +2166,13 @@ if ($('#breathDlgOk')) $('#breathDlgOk').addEventListener('click', ()=>{
   breathCustomMinVal = clampBreathMin(breathDlgRange.value);
   breathModeVal = 'custom';
   paintBreathDurUI();
-  try { localStorage.setItem(BREATH_DUR_LS, 'custom'); localStorage.setItem(BREATH_MIN_LS, String(breathCustomMinVal)); } catch(e){}
+  try { localStorage.setItem(BREATH_DUR_LS, 'custom'); localStorage.setItem(BREATH_MIN_LS, String(breathCustomMinVal)); localStorage.setItem(BREATH_SCREEN_OFF_LS, $('#breathScreenOffCheck')?.checked ? '1' : '0'); } catch(e){}
   duration = breathCustomMinVal * 60;
   closeBreathModal();
   resetBreath();
 });
 function setDuration(sec){
+  releaseScreenLock(); // 시간을 바꾸는 동안 잠시 풀고, 1분·3분 시작 시 다시 화면 유지
   duration = sec === 180 ? 180 : 60;
   breathModeVal = String(duration);
   paintBreathDurUI();
@@ -4968,6 +5034,115 @@ if (siteShareBtn) siteShareBtn.addEventListener('click', async () => {
 /* ---------- 연등 마당 ---------- */
 let lanternList = null;
 let activeLantern = null;
+
+const LANTERN_BG_LS = 'shimteo.lantern.bg';
+const LANTERN_BG_VALUES = ['default','sakyamuni','amitabha','bhaisajya','avalokitesvara','ksitigarbha','starry'];
+function validYmd(v){ return /^\d{4}-\d{2}-\d{2}$/.test(v || ''); }
+function lanternEnd(item){
+  if (item && validYmd(item.endDate)) return item.endDate;
+  return addDaysStr((item && item.date) || TODAY, 6);
+}
+/* 연등 날짜 규칙: 시작일이 오늘 이하이면 이미 개시된 연등이라
+   사용자는 날짜를 바꿀 수 없습니다(글·이름·배경은 수정 가능).
+   시작일이 내일 이후인 예약 연등만 본인이 날짜를 다시 정할 수 있고,
+   그때는 본인 시작일 기준 7일(시작일+6)로 기간을 새로 계산합니다.
+   관리자는 개시 여부와 상관없이 시작일~종료일을 바꿀 수 있습니다. */
+function lanternStarted(item){
+  const start = (item && validYmd(item.date)) ? item.date : TODAY;
+  return start <= TODAY;
+}
+function lanternBgOf(item){
+  if (item && LANTERN_BG_VALUES.includes(item.bg)) return item.bg;
+  try {
+    const saved = JSON.parse(localStorage.getItem(LANTERN_BG_LS) || 'null');
+    if (saved && item && saved.uid && item.uid && saved.uid === item.uid && LANTERN_BG_VALUES.includes(saved.bg)) return saved.bg;
+  } catch(e){}
+  return 'default';
+}
+function saveLanternBg(uid, bg, date){
+  try {
+    if (!uid || !LANTERN_BG_VALUES.includes(bg) || bg === 'default') localStorage.removeItem(LANTERN_BG_LS);
+    else localStorage.setItem(LANTERN_BG_LS, JSON.stringify({ uid, bg, date: date || TODAY }));
+  } catch(e){}
+}
+function lanternBgSceneHtml(bg){
+  if (!bg || bg === 'default') return '';
+  // 길벗이 새로 그린 독자적 인라인 SVG 장면입니다.
+  // 기존 탱화나 도반 그림을 그대로 따라 하지 않고, 수채·수묵의 번짐과
+  // 탱화의 후광·구름·연꽃·산수·금빛 선만 가볍게 빌려 상징과 색으로 구분합니다.
+  const palettes = {
+    sakyamuni:{sky1:'#FFF0C8',sky2:'#CFE0BE',wash:'#8FAE7A',halo:'#E3A93E',robe:'#7A5426',inner:'#F6D98B',accent:'#3F6248',ink:'#4A3A24',label:'석가모니부처님'},
+    amitabha:{sky1:'#FFE3C2',sky2:'#E9A87E',wash:'#C96F4A',halo:'#F2A541',robe:'#8E3F2B',inner:'#F7C873',accent:'#7A4A2E',ink:'#4A2C20',label:'아미타부처님'},
+    bhaisajya:{sky1:'#D8EDF2',sky2:'#8FB8C9',wash:'#4E8296',halo:'#8FD0DC',robe:'#214E66',inner:'#BFE6EC',accent:'#2E6B73',ink:'#203A44',label:'약사여래부처님'},
+    avalokitesvara:{sky1:'#F2F3DF',sky2:'#BFD8C2',wash:'#7FA287',halo:'#D8E6B8',robe:'#E9DFC8',inner:'#FFF8E8',accent:'#4C6B53',ink:'#3E4A3A',label:'관세음보살님'},
+    ksitigarbha:{sky1:'#F0DEC4',sky2:'#B9926B',wash:'#7A5636',halo:'#D9A441',robe:'#4E3423',inner:'#C89B4B',accent:'#5E4630',ink:'#33241A',label:'지장보살님'},
+    starry:{sky1:'#101733',sky2:'#2B3464',wash:'#46539A',halo:'#FFE29A',robe:'#2B3464',inner:'#FFE29A',accent:'#8FA3E8',ink:'#E8ECFF',label:'반짝이는 밤하늘'}
+  };
+  const c = palettes[bg] || palettes.sakyamuni;
+  const stars = Array.from({length:46},(_,i)=>{
+    const x=(i*47+13)%400, y=(i*29+9)%185+6, r=(i%3)*0.65+0.75, o=0.28+(i%5)*0.11;
+    return `<circle cx="${x}" cy="${y}" r="${r}" fill="${bg==='starry'?'#FFF7DF':c.halo}" opacity="${o}"><animate attributeName="opacity" values="${o};.12;${o}" dur="${2.6+(i%5)*0.45}s" repeatCount="indefinite"/></circle>`;
+  }).join('');
+  const petals = Array.from({length:9},(_,i)=>{
+    const x=42+i*40, y=258+(i%3)*10, r=(i%2? -18:18);
+    return `<ellipse cx="${x}" cy="${y}" rx="23" ry="8" fill="${i%2?'#E8A7B8':'#F2C4CE'}" opacity=".55" transform="rotate(${r} ${x} ${y})"/>`;
+  }).join('');
+  const motif = {
+    sakyamuni:'<path d="M248 150c22-18 34-38 34-62" fill="none" stroke="#3F6248" stroke-width="5" stroke-linecap="round"/><path d="M282 88c-18 2-28 12-30 28 16-2 26-12 30-28zM252 118c16 0 26-8 30-24-16 2-26 10-30 24z" fill="#6E9A62" opacity=".85"/><path d="M132 224c18 10 34 12 50 8" fill="none" stroke="#F2D5B8" stroke-width="9" stroke-linecap="round"/>',
+    amitabha:'<circle cx="200" cy="58" r="27" fill="#FFD98A" opacity=".9"/><circle cx="200" cy="58" r="39" fill="none" stroke="#F2A541" stroke-width="2" opacity=".45"/><ellipse cx="200" cy="222" rx="34" ry="11" fill="#7A4A2E" opacity=".35"/><path d="M174 218c16 10 36 10 52 0" fill="none" stroke="#F2D5B8" stroke-width="8" stroke-linecap="round"/>',
+    bhaisajya:'<path d="M176 214h48c-3 18-13 27-24 27s-21-9-24-27z" fill="#BFE6EC" stroke="#2E6B73" stroke-width="3"/><circle cx="200" cy="207" r="13" fill="#8FD0DC" opacity=".9"/><path d="M200 198v18M191 207h18" stroke="#EAF7FA" stroke-width="4" stroke-linecap="round"/>',
+    avalokitesvara:'<path d="M246 132c20 28 18 62-2 92" fill="none" stroke="#4C6B53" stroke-width="5" stroke-linecap="round"/><path d="M246 132c-14-18-12-38 2-54 12 18 11 38-2 54z" fill="#7FA287" opacity=".9"/><path d="M154 206c-8 18-4 34 8 44h18c10-12 12-28 4-44z" fill="#DCE8D2" stroke="#4C6B53" stroke-width="3"/>',
+    ksitigarbha:'<path d="M250 104v132" stroke="#4E3423" stroke-width="6" stroke-linecap="round"/><circle cx="250" cy="94" r="17" fill="none" stroke="#D9A441" stroke-width="4"/><circle cx="250" cy="94" r="4" fill="#D9A441"/><circle cx="232" cy="112" r="6" fill="none" stroke="#D9A441" stroke-width="3"/><circle cx="268" cy="112" r="6" fill="none" stroke="#D9A441" stroke-width="3"/><circle cx="168" cy="220" r="14" fill="#F2C14E" opacity=".92"/>',
+    starry:''
+  }[bg] || '';
+  const figure = bg === 'starry'
+    ? `<circle cx="320" cy="62" r="31" fill="#FFF3C4" opacity=".96"/><circle cx="307" cy="53" r="28" fill="${c.sky1}" opacity=".9"/>${stars}
+       <path d="M0 232c58-42 104-18 150-38s92-26 140-6 76 8 110-14v126H0z" fill="#1B2347" opacity=".72"/>
+       <path d="M0 262c64-24 112 8 168-8s104-18 154-4 58 2 78-8v58H0z" fill="#111733" opacity=".9"/>`
+    : `${stars}
+      <g filter="url(#lanternWash)" opacity=".55">
+        <ellipse cx="82" cy="74" rx="96" ry="42" fill="${c.wash}"/>
+        <ellipse cx="330" cy="96" rx="104" ry="48" fill="${c.halo}"/>
+        <ellipse cx="200" cy="238" rx="168" ry="52" fill="${c.wash}"/>
+      </g>
+      <path d="M-10 214c54-54 92-34 132-66 34-27 66-22 96 4 38 33 76 18 112-8 28-20 52-18 80 2v154H-10z" fill="${c.wash}" opacity=".20"/>
+      <path d="M-10 238c62-34 104-8 154-28 48-19 86-12 126 8 44 22 88 8 140-18v100H-10z" fill="${c.accent}" opacity=".18"/>
+      <g fill="none" stroke="#FFF8E8" stroke-width="7" stroke-linecap="round" opacity=".42">
+        <path d="M28 92c28-16 54-14 78 2M292 78c30-14 58-10 82 8M44 176c24-12 48-10 70 4M286 172c26-12 52-10 76 6"/>
+      </g>
+      <circle cx="200" cy="122" r="82" fill="${c.halo}" opacity=".18"/>
+      <circle cx="200" cy="122" r="66" fill="none" stroke="${c.halo}" stroke-width="2.5" opacity=".55"/>
+      <circle cx="200" cy="122" r="56" fill="none" stroke="#C89B4B" stroke-width="1.4" stroke-dasharray="3 7" opacity=".65"/>
+      <path d="M200 190c-54 0-82 38-90 88h180c-8-50-36-88-90-88z" fill="${c.robe}" opacity=".94"/>
+      <path d="M200 190c-34 0-54 28-62 88h124c-8-60-28-88-62-88z" fill="${c.inner}" opacity=".28"/>
+      <path d="M158 214c26 20 58 20 84 0M146 248c34 18 74 18 108 0" fill="none" stroke="#C89B4B" stroke-width="2" opacity=".55"/>
+      <circle cx="200" cy="132" r="27" fill="#F2D5B8"/>
+      <path d="M174 124c3-27 49-27 52 0-10-10-42-10-52 0z" fill="${c.ink}"/>
+      <circle cx="200" cy="99" r="9" fill="${c.ink}"/>
+      <path d="M186 138c8 5 20 5 28 0" fill="none" stroke="${c.ink}" stroke-width="2" stroke-linecap="round" opacity=".45"/>
+      <ellipse cx="200" cy="272" rx="76" ry="16" fill="${c.accent}" opacity=".30"/>
+      ${motif}`;
+  return `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="내 연등 배경 · ${c.label}">
+    <defs>
+      <linearGradient id="lanternBgGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.sky1}"/><stop offset="1" stop-color="${c.sky2}"/></linearGradient>
+      <filter id="lanternWash" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="16"/></filter>
+      <filter id="lanternInk" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".012 .09" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3"/></filter>
+    </defs>
+    <rect width="400" height="300" fill="url(#lanternBgGrad)" opacity=".88"/>
+    <g filter="url(#lanternInk)">${figure}</g>
+    <path d="M0 270c55-20 92 8 142-8s88-18 132-4 82 4 126-10v52H0z" fill="${c.accent}" opacity=".18"/>
+    <g>${petals}</g>
+    <path d="M14 14h372v272H14z" fill="none" stroke="#C89B4B" stroke-width="2" opacity=".34"/>
+    <path d="M22 22h356v256H22z" fill="none" stroke="#C89B4B" stroke-width="1" opacity=".22"/>
+  </svg>`;
+}
+function applyLanternBg(bg){
+  const yard = $('#lanternYard');
+  const scene = $('#lanternBgScene');
+  const value = LANTERN_BG_VALUES.includes(bg) ? bg : 'default';
+  if (yard) yard.dataset.bg = value;
+  if (scene) scene.innerHTML = lanternBgSceneHtml(value);
+}
 function lanternSvgHtml(lit){
   const body = lit ? '#F39C4F' : '#9C9488';
   const hi = lit ? '#FFE29A' : '#BEB7AC';
@@ -4995,7 +5170,7 @@ function candleSvgHtml(){
   </svg>`;
 }
 function lanternIconHtml(item, lit){
-  const isLastDay = !!(item && !item.seed && addDaysStr(item.date || TODAY, 6) === TODAY);
+  const isLastDay = !!(item && !item.seed && lanternEnd(item) === TODAY);
   if (isLastDay && lit) return candleSvgHtml();
   return lanternSvgHtml(lit);
 }
@@ -5036,7 +5211,7 @@ function fmtShortMD(ymd){
 }
 function isLanternVisible(d, uid){
   const start = d.date || TODAY;
-  const end = addDaysStr(start, 6);
+  const end = lanternEnd(d);
   if (end < TODAY) return false;
   if (start > TODAY) return !!(uid && d.uid === uid);
   return true;
@@ -5046,10 +5221,17 @@ function updateLanternPeriodNote(){
   const note = $('#lanternPeriodNote');
   if (!inp || !note) return;
   const s = inp.value || TODAY;
-  const e = addDaysStr(s, 6);
-  note.textContent = s > TODAY
-    ? `${fmtShortMD(s)}부터 7일간(${fmtShortMD(e)}까지) 마당에 켜집니다.`
-    : `오늘(${fmtShortMD(s)})부터 7일간(${fmtShortMD(e)}까지) 마당에 켜집니다.`;
+  const savedEnd = inp.dataset.endDate;
+  if (inp.dataset.locked === '1'){
+    const e = (validYmd(savedEnd) && savedEnd >= s) ? savedEnd : addDaysStr(s, 6);
+    note.textContent = `이미 시작된 연등이라 날짜는 바꿀 수 없어요. ${fmtShortMD(s)}부터 ${fmtShortMD(e)}까지 마당에 켜집니다. 글과 배경은 고칠 수 있습니다.`;
+    return;
+  }
+  // 예약 연등의 날짜를 그대로 두면 관리자 종료일을 유지하고,
+  // 본인이 날짜를 다시 정하면 본인 시작일 기준 7일로 새로 계산합니다.
+  const unchanged = inp.dataset.originalDate && s === inp.dataset.originalDate;
+  const e = (unchanged && validYmd(savedEnd) && savedEnd >= s) ? savedEnd : addDaysStr(s, 6);
+  note.textContent = `${fmtShortMD(s)}부터 ${fmtShortMD(e)}까지 마당에 켜집니다. 고른 배경은 내 연등이 내려질 때까지 이 기기의 마당에 머뭅니다.`;
 }
 function renderLanterns(){
   const items = Array.isArray(lanternList) ? lanternList : [];
@@ -5059,6 +5241,7 @@ function renderLanterns(){
   const footCta = $('#lanternFootCta');
   if (!cntEl || !mineEl || !othersEl) return;
   const mine = items.find(x => (myUid && x.uid === myUid));
+  applyLanternBg(mine ? lanternBgOf(mine) : 'default');
   const realOthers = items.filter(x => !(myUid && x.uid === myUid));
   const needSeeds = Math.max(0, 9 - realOthers.length);
   const displayOthers = realOthers.concat(SEED_LANTERNS.slice(0, needSeeds));
@@ -5071,15 +5254,15 @@ function renderLanterns(){
   mineEl.innerHTML = '';
   if (mine){
     const scheduled = (mine.date || TODAY) > TODAY;
-    const isLast = addDaysStr(mine.date || TODAY, 6) === TODAY;
+    const isLast = lanternEnd(mine) === TODAY;
     const centerCard = document.createElement('button');
     centerCard.type = 'button';
     centerCard.className = 'lantern-center' + (scheduled ? ' unlit' : '');
     centerCard.innerHTML = `${lanternIconHtml(mine, !scheduled)}<div class="lantern-wish-1"></div><div class="lantern-author-1"></div>`;
     centerCard.querySelector('.lantern-wish-1').textContent = mine.wish || '고요한 발원';
     centerCard.querySelector('.lantern-author-1').textContent = scheduled
-      ? `내 연등 (${fmtShortMD(mine.date)}부터 7일간 켜짐) · ${mine.author || '익명도반'}`
-      : `내 ${isLast ? '촛불(마지막 날)' : '연등'} · ${mine.author || '익명도반'} (${fmtShortMD(mine.date || TODAY)}~${fmtShortMD(addDaysStr(mine.date || TODAY, 6))})`;
+      ? `내 연등 (${fmtShortMD(mine.date)}부터 ${fmtShortMD(lanternEnd(mine))}까지 켜짐) · ${mine.author || '익명도반'}`
+      : `내 ${isLast ? '촛불(마지막 날)' : '연등'} · ${mine.author || '익명도반'} (${fmtShortMD(mine.date || TODAY)}~${fmtShortMD(lanternEnd(mine))})`;
     centerCard.addEventListener('click', ()=> openLanternRead(mine));
     mineEl.appendChild(centerCard);
   }
@@ -5132,11 +5315,11 @@ function openLanternRead(item){
   const bg = $('#lanternReadBg');
   if (!bg) return;
   const s = item.date || TODAY;
-  const e = addDaysStr(s, 6);
+  const e = lanternEnd(item);
   $('#lanternReadSvg').innerHTML = lanternIconHtml(item, s <= TODAY);
   $('#lanternReadAuthor').textContent = item.seed
     ? `${item.author || '쉼터 등불'}`
-    : `${item.author || '익명도반'} · ${fmtShortMD(s)} ~ ${fmtShortMD(e)} (7일간)`;
+    : `${item.author || '익명도반'} · ${fmtShortMD(s)} ~ ${fmtShortMD(e)}`;
   $('#lanternReadWish').textContent = item.wish || '고요한 발원';
   const isMine = !!(myUid && item.uid === myUid);
   $('#lanternReadEdit').hidden = !isMine;
@@ -5156,17 +5339,30 @@ function openLanternWrite(){
   $('#lanternNickInput').value = mine ? (mine.author || '') : (storedNick() || '');
   const sd = $('#lanternStartDate');
   if (sd){
-    sd.min = TODAY;
-    sd.value = (mine && mine.date && mine.date >= TODAY) ? mine.date : TODAY;
+    const locked = !!(mine && lanternStarted(mine));
+    sd.disabled = locked;
+    sd.dataset.locked = locked ? '1' : '';
+    sd.dataset.originalDate = (mine && validYmd(mine.date)) ? mine.date : '';
+    sd.dataset.endDate = mine ? lanternEnd(mine) : '';
+    sd.value = (mine && validYmd(mine.date)) ? mine.date : TODAY;
+    // 개시된 연등은 지난 시작일을 그대로 보여 주고, 예약·새 연등은 오늘 이전을 고를 수 없게 합니다.
+    if (locked) sd.removeAttribute('min'); else sd.min = TODAY;
+    sd.title = locked ? '이미 시작된 연등이라 날짜는 바꿀 수 없어요' : '';
+    sd.setAttribute('aria-describedby', 'lanternPeriodNote');
   }
+  const bgSel = $('#lanternBgSelect');
+  if (bgSel) bgSel.value = mine ? lanternBgOf(mine) : 'default';
   updateLanternPeriodNote();
   bg.hidden = false; bg.style.display = 'flex';
   setTimeout(()=> $('#lanternWishInput').focus(), 40);
 }
 $('#lanternStartDate')?.addEventListener('change', updateLanternPeriodNote);
+$('#lanternBgSelect')?.addEventListener('change', e=> applyLanternBg(e.target.value));
 function closeLanternWrite(){
   const bg = $('#lanternWriteBg');
   if (bg){ bg.hidden = true; bg.style.display = 'none'; }
+  const mine = (lanternList || []).find(x => (myUid && x.uid === myUid));
+  applyLanternBg(mine ? lanternBgOf(mine) : 'default');
 }
 $('#lanternFootBtn')?.addEventListener('click', openLanternWrite);
 $('#lanternReadClose')?.addEventListener('click', closeLanternRead);
@@ -5181,6 +5377,7 @@ $('#lanternReadDel')?.addEventListener('click', async ()=>{
   if (!f) return;
   try {
     await f.deleteDoc(f.doc(f.db, 'lanterns', activeLantern.id));
+    saveLanternBg(myUid, 'default');
     lanternList = (lanternList || []).filter(x => x.id !== activeLantern.id);
     closeLanternRead();
     renderLanterns();
@@ -5200,18 +5397,33 @@ $('#lanternWriteSave')?.addEventListener('click', async ()=>{
     const f = await initFirebase();
     const uid = await ensureUidOrInit();
     if (!f || !uid){ toast('잠시 후 다시 시도해 주세요'); return; }
-    const startDate = ($('#lanternStartDate')?.value || TODAY).slice(0, 16);
-    const useDate = startDate >= TODAY ? startDate : TODAY;
     const mine = (lanternList || []).find(x => (myUid && x.uid === myUid));
+    const started = !!(mine && lanternStarted(mine));
+    // 개시된 연등은 입력값을 무시하고 기존 시작일을 그대로 저장합니다(우회 방지).
+    // 예약 연등은 본인이 다시 정한 시작일을 쓰고, 관리자 종료일 때문에 막지 않습니다.
+    const startDate = ($('#lanternStartDate')?.value || TODAY).slice(0, 16);
+    const useDate = started
+      ? (validYmd(mine.date) ? mine.date : TODAY)
+      : ((validYmd(startDate) && startDate >= TODAY) ? startDate : TODAY);
+    const dateChanged = !!(mine && !started && useDate !== mine.date);
     const docId = (mine && mine.id) ? mine.id : uid;
     const payload = { uid, date: useDate, wish, author, createdAt: f.serverTimestamp() };
-    await f.setDoc(f.doc(f.db, 'lanterns', docId), payload);
+    if ((dateChanged || !mine) && typeof f.deleteField === 'function'){
+      // 본인이 예약 날짜를 다시 정하면 관리자 종료일을 지워
+      // 본인 시작일 기준 7일(시작일+6)로 기간이 새로 계산되게 합니다.
+      // 기간이 끝나 다시 다는 경우에도 옛 종료일이 남아 연등이 숨지 않게 지웁니다.
+      payload.endDate = f.deleteField();
+    }
+    // merge:true 로 날짜를 바꾸지 않을 때는 관리자 종료일(endDate)을 지우지 않습니다.
+    await f.setDoc(f.doc(f.db, 'lanterns', docId), payload, { merge: true });
     saveNickname(author);
-    const updated = Object.assign({ id: docId }, payload);
+    saveLanternBg(uid, $('#lanternBgSelect')?.value || 'default', useDate);
+    const updated = Object.assign({}, mine || {}, { id: docId }, payload);
+    if (dateChanged || !mine) delete updated.endDate;
     lanternList = [updated].concat((lanternList || []).filter(x => x.id !== docId));
     closeLanternWrite();
     renderLanterns();
-    toast(useDate > TODAY ? `${fmtShortMD(useDate)}부터 7일간 연등이 켜집니다 🏮` : '연등을 밝혔습니다 (7일간 유지) 🏮');
+    toast(useDate > TODAY ? `${fmtShortMD(useDate)}부터 연등이 켜집니다 🏮` : '연등을 밝혔습니다 🏮');
   } catch(e){
     console.warn('[쉼터] 연등 저장 실패', e);
     toast('연등을 밝히지 못했습니다');
@@ -5267,6 +5479,8 @@ if (appHelpClose && appHelpBg){
   appHelpClose.addEventListener('click', closeHelp);
   appHelpBg.addEventListener('click', (e) => { if (e.target === appHelpBg) closeHelp(); });
 }
+
+
 
 /* ============================================================
    상단 미니 라디오 (수행 칩 옆 · 자동재생 없음)
@@ -5597,6 +5811,7 @@ async function initAdminPanel(){
     $('#admTabStat').hidden = t !== 'stat';
     $('#admTabShared').hidden = t !== 'shared';
     $('#admTabDharma').hidden = t !== 'dharma';
+    $('#admTabLantern').hidden = t !== 'lantern';
   }));
   $('#admDharmaWaitOnly').addEventListener('change', ()=> renderAdmDharma(f));
   $('#admSharedMore').addEventListener('click', ()=>{ admSharedShown += 5; renderAdmShared(f); });
@@ -5640,8 +5855,46 @@ async function initAdminPanel(){
 }
 
 let admSharedRows = [], admSharedShown = 6;
+let admLanternRows = [];
 let admDharmaRows = [], admDharmaShown = 5;
 
+
+function renderAdmLanterns(f){
+  const box = $('#admLanternList'); if (!box) return;
+  box.textContent = '';
+  if (!admLanternRows.length){
+    box.innerHTML = '<div style="font-size:12.5px;color:var(--ink-faint);padding:8px 0">등록된 연등이 없습니다.</div>';
+    return;
+  }
+  admLanternRows.forEach(item => {
+    const row = document.createElement('div'); row.className = 'adm-item adm-lantern-row';
+    const top = document.createElement('div'); top.className = 'adm-item-top';
+    top.textContent = `${item.author || '익명도반'} · ${item.id}`;
+    const wish = document.createElement('div'); wish.textContent = item.wish || '';
+    const dates = document.createElement('div'); dates.className = 'adm-lantern-dates';
+    const startLabel = document.createElement('label'); startLabel.textContent = '시작일';
+    const startIn = document.createElement('input'); startIn.type = 'date'; startIn.value = validYmd(item.date) ? item.date : TODAY;
+    startLabel.appendChild(startIn);
+    const endLabel = document.createElement('label'); endLabel.textContent = '종료일';
+    const endIn = document.createElement('input'); endIn.type = 'date'; endIn.value = lanternEnd(item);
+    endLabel.appendChild(endIn);
+    const saveB = document.createElement('button'); saveB.type = 'button'; saveB.className = 'btn primary mini'; saveB.textContent = '날짜 저장';
+    saveB.addEventListener('click', async ()=>{
+      const date = startIn.value, endDate = endIn.value;
+      if (!validYmd(date) || !validYmd(endDate) || endDate < date){ toast('시작일과 종료일을 확인해 주세요'); return; }
+      saveB.disabled = true;
+      try {
+        await f.updateDoc(f.doc(f.db, 'lanterns', item.id), { date, endDate });
+        toast('연등 날짜를 저장했습니다');
+        if (lanternList) loadLanterns(true);
+      } catch(e){ toast('연등 날짜 저장 실패: ' + (e.message || '권한을 확인해 주세요')); }
+      finally { saveB.disabled = false; }
+    });
+    dates.append(startLabel, endLabel, saveB);
+    row.append(top, wish, dates);
+    box.appendChild(row);
+  });
+}
 function renderAdmShared(f){
   const sBox = $('#admSharedList'); sBox.textContent = '';
   const list = admSharedRows.slice(0, admSharedShown);
@@ -5800,7 +6053,17 @@ async function loadAdminData(f){
     }
   ));
 
-  // 4. 부처님법 답변함 (실시간 반영 + 대기 중 필터 + 5개씩 더 보기)
+  // 4. 연등 날짜 관리 (관리자 인증 뒤에만 이 데이터가 로드됩니다)
+  admUnsubs.push(f.onSnapshot(
+    f.query(f.collection(f.db, 'lanterns'), f.orderBy('createdAt', 'desc'), f.limit(60)),
+    snap => {
+      admLanternRows = [];
+      snap.forEach(ds => admLanternRows.push(Object.assign({ id: ds.id }, ds.data() || {})));
+      renderAdmLanterns(f);
+    }
+  ));
+
+  // 5. 부처님법 답변함 (실시간 반영 + 대기 중 필터 + 5개씩 더 보기)
   admUnsubs.push(f.onSnapshot(
     f.query(f.collection(f.db, 'dharma_requests'), f.orderBy('createdAt', 'desc'), f.limit(30)),
     dsnap => {
