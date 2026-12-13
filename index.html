@@ -213,8 +213,9 @@
     padding:18px 14px 16px;margin:6px auto 18px;max-width:300px;
     border-radius:18px;border:1px solid rgba(212,148,62,.32);
     background:radial-gradient(circle at 50% 35%, rgba(255,204,112,.18), transparent 72%);
-    cursor:pointer;transition:transform .2s ease
+    cursor:pointer;transition:transform .2s ease;-webkit-tap-highlight-color:transparent;outline:none
   }
+  .lantern-center:focus,.lantern-item:focus{outline:none}
   .lantern-center:hover{transform:translateY(-2px)}
   .lantern-center.unlit{border-style:dashed;border-color:var(--line);background:transparent}
   .lantern-svg{width:54px;height:66px;display:block;filter:drop-shadow(0 6px 14px rgba(232,145,48,.35));animation:lsway 4.4s ease-in-out infinite}
@@ -234,7 +235,7 @@
   .lantern-item{
     display:flex;flex-direction:column;align-items:center;text-align:center;
     padding:8px 6px;border-radius:14px;cursor:pointer;background:transparent;border:0;color:inherit;
-    transition:background .2s ease
+    transition:background .2s ease;-webkit-tap-highlight-color:transparent;outline:none
   }
   .lantern-item:hover{background:rgba(212,148,62,.08)}
   .lantern-item .lantern-wish-1{font-size:12px;width:100%}
