@@ -12,6 +12,9 @@
 <meta property="og:description" content="오늘의 글 한 편, 1분 호흡, 그리고 마음에 남은 한 줄. 매일의 작은 수행이 모여 연꽃이 됩니다.">
 <meta property="og:image" content="images/2026-12-10-morning.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23FAF7F2'/%3E%3Cpath d='M16 25c-5 0-9-3.4-9-3.4S11 18 16 18s9 3.6 9 3.6S21 25 16 25z' fill='%234C6B53'/%3E%3Cpath d='M16 18c-2.6-1.6-4-4.2-4-6.6C12 8.6 13.8 7 16 7s4 1.6 4 4.4c0 2.4-1.4 5-4 6.6z' fill='%23C4765C'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="images/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
@@ -1237,6 +1240,7 @@
         <div class="qr-btns">
           <button class="qr-save" id="qrSave" type="button">QR 저장</button>
           <button class="qr-save" id="siteShare" type="button">공유</button>
+          <button class="qr-save" id="appInstallBtn" type="button">홈에 추가</button>
         </div>
       </div>
     </div>
@@ -4714,6 +4718,38 @@ if (siteShareBtn) siteShareBtn.addEventListener('click', async () => {
     }
   } catch(e){}
   toast(url);
+});
+let deferredInstallPrompt = null;
+const appInstallBtn = $('#appInstallBtn');
+const isStandaloneApp = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+if (appInstallBtn && isStandaloneApp) appInstallBtn.hidden = true;
+if ('serviceWorker' in navigator && !IS_ADMIN_URL){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+});
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  if (appInstallBtn) appInstallBtn.hidden = true;
+  toast('바탕화면에 마음 쉼터가 추가되었습니다 🪷');
+});
+if (appInstallBtn) appInstallBtn.addEventListener('click', async () => {
+  if (deferredInstallPrompt){
+    try {
+      deferredInstallPrompt.prompt();
+      const res = await deferredInstallPrompt.userChoice;
+      if (res && res.outcome === 'accepted') deferredInstallPrompt = null;
+      return;
+    } catch(e){}
+  }
+  const ua = navigator.userAgent || '';
+  if (/iPhone|iPad|iPod/i.test(ua)){
+    toast('하단 공유(□↑) → \'홈 화면에 추가\'를 눌러 주세요');
+  } else {
+    toast('브라우저 메뉴(≡ 또는 ⋮) → \'현재 페이지 추가\' → \'홈 화면\'을 눌러 주세요');
+  }
 });
 
 /* ============================================================
