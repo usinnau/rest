@@ -219,7 +219,13 @@
   .lantern-center:hover{transform:translateY(-2px)}
   .lantern-center.unlit{border-style:dashed;border-color:var(--line);background:transparent}
   .lantern-svg{width:54px;height:66px;display:block;filter:drop-shadow(0 6px 14px rgba(232,145,48,.35));animation:lsway 4.4s ease-in-out infinite}
-  .lantern-center .lantern-svg{width:68px;height:82px}
+  .lantern-center:not(.unlit) .lantern-svg{width:68px;height:82px;animation:myLanternBreathe 4.8s ease-in-out infinite}
+  @keyframes myLanternBreathe{
+    0%,100%{opacity:1;transform:translateY(0);filter:drop-shadow(0 6px 14px rgba(232,145,48,.40))}
+    50%{opacity:.74;transform:translateY(-2px);filter:drop-shadow(0 3px 7px rgba(232,145,48,.20))}
+  }
+  .lantern-item.aged{opacity:.78}
+  .lantern-item.aged .lantern-svg{width:44px;height:54px;filter:drop-shadow(0 4px 8px rgba(232,145,48,.24))}
   .lantern-center.unlit .lantern-svg{filter:none;opacity:.45;animation:none}
   @keyframes lsway{0%,100%{transform:rotate(-1.8deg) translateY(0)}50%{transform:rotate(1.8deg) translateY(-3px)}}
   .lantern-wish-1{
@@ -4977,6 +4983,22 @@ function lanternSvgHtml(lit){
     <circle cx="32" cy="74" r="2.2" fill="${rim}"/>
   </svg>`;
 }
+function candleSvgHtml(){
+  return `<svg class="lantern-svg" viewBox="0 0 64 78" aria-hidden="true">
+    <ellipse cx="32" cy="24" rx="11" ry="12" fill="#FFE29A" opacity=".32"/>
+    <path d="M32 14c3.6 5.2 4.2 9.4 0 13.2c-4.2-3.8-3.6-8 0-13.2z" fill="#FFB347"/>
+    <path d="M32 18c1.9 2.9 2.2 5.2 0 7.4c-2.2-2.2-1.9-4.5 0-7.4z" fill="#FFF7DF"/>
+    <line x1="32" y1="27" x2="32" y2="30" stroke="#5A4634" stroke-width="1.6" stroke-linecap="round"/>
+    <rect x="24" y="30" width="16" height="33" rx="3" fill="#F8EFE0" stroke="#C8A984" stroke-width="1.5"/>
+    <path d="M24 34c3 2.5 5 1 8 2.8c3 1.8 5 0 8-1.5" fill="none" stroke="#E8D8BE" stroke-width="1.4"/>
+    <ellipse cx="32" cy="65" rx="13" ry="3.2" fill="#B88B5A" opacity=".8"/>
+  </svg>`;
+}
+function lanternIconHtml(item, lit){
+  const isLastDay = !!(item && !item.seed && addDaysStr(item.date || TODAY, 6) === TODAY);
+  if (isLastDay && lit) return candleSvgHtml();
+  return lanternSvgHtml(lit);
+}
 function hashOffset(str){
   let h = 0;
   for (let i = 0; i < str.length; i++) h = ((h << 5) - h + str.charCodeAt(i)) | 0;
@@ -5046,26 +5068,28 @@ function renderLanterns(){
   mineEl.innerHTML = '';
   if (mine){
     const scheduled = (mine.date || TODAY) > TODAY;
+    const isLast = addDaysStr(mine.date || TODAY, 6) === TODAY;
     const centerCard = document.createElement('button');
     centerCard.type = 'button';
     centerCard.className = 'lantern-center' + (scheduled ? ' unlit' : '');
-    centerCard.innerHTML = `${lanternSvgHtml(!scheduled)}<div class="lantern-wish-1"></div><div class="lantern-author-1"></div>`;
+    centerCard.innerHTML = `${lanternIconHtml(mine, !scheduled)}<div class="lantern-wish-1"></div><div class="lantern-author-1"></div>`;
     centerCard.querySelector('.lantern-wish-1').textContent = mine.wish || '고요한 발원';
     centerCard.querySelector('.lantern-author-1').textContent = scheduled
       ? `내 연등 (${fmtShortMD(mine.date)}부터 7일간 켜짐) · ${mine.author || '익명도반'}`
-      : `내 연등 · ${mine.author || '익명도반'} (${fmtShortMD(mine.date || TODAY)}~${fmtShortMD(addDaysStr(mine.date || TODAY, 6))})`;
+      : `내 ${isLast ? '촛불(마지막 날)' : '연등'} · ${mine.author || '익명도반'} (${fmtShortMD(mine.date || TODAY)}~${fmtShortMD(addDaysStr(mine.date || TODAY, 6))})`;
     centerCard.addEventListener('click', ()=> openLanternRead(mine));
     mineEl.appendChild(centerCard);
   }
 
   othersEl.innerHTML = '';
-  displayOthers.forEach(item => {
+  displayOthers.forEach((item, idx) => {
     const off = hashOffset(item.id || item.uid || '0');
+    const aged = idx >= 9;
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'lantern-item';
+    btn.className = 'lantern-item' + (aged ? ' aged' : '');
     btn.style.transform = `translateY(${off.y}px) rotate(${off.r}deg)`;
-    btn.innerHTML = `${lanternSvgHtml(true)}<div class="lantern-wish-1"></div><div class="lantern-author-1"></div>`;
+    btn.innerHTML = `${lanternIconHtml(item, true)}<div class="lantern-wish-1"></div><div class="lantern-author-1"></div>`;
     const svg = btn.querySelector('.lantern-svg');
     if (svg) svg.style.animationDelay = `${off.d}s`;
     btn.querySelector('.lantern-wish-1').textContent = item.wish || '마음의 평안';
@@ -5106,7 +5130,7 @@ function openLanternRead(item){
   if (!bg) return;
   const s = item.date || TODAY;
   const e = addDaysStr(s, 6);
-  $('#lanternReadSvg').innerHTML = lanternSvgHtml(s <= TODAY);
+  $('#lanternReadSvg').innerHTML = lanternIconHtml(item, s <= TODAY);
   $('#lanternReadAuthor').textContent = item.seed
     ? `${item.author || '쉼터 등불'}`
     : `${item.author || '익명도반'} · ${fmtShortMD(s)} ~ ${fmtShortMD(e)} (7일간)`;
