@@ -1375,7 +1375,7 @@
         <h2>관리자</h2>
         <div style="display:flex;gap:8px;align-items:center">
           <span id="admUser" style="font-size:12px;color:var(--ink-faint)"></span>
-          <button class="btn primary mini" id="admLoginBtn" type="button">구글 로그인</button>
+          <button class="btn primary mini" id="admLoginBtn" type="button">로그인</button>
           <button class="btn ghost mini" id="admLogoutBtn" type="button" hidden>로그아웃</button>
         </div>
       </div>
@@ -5894,7 +5894,7 @@ async function initAdminPanel(){
   const paintAuth = async (user)=>{
     if (!user || user.isAnonymous){
       clearAdmUnsubs();
-      $('#admUser').textContent = '로그인 필요';
+      $('#admUser').textContent = '';
       $('#admLoginBtn').hidden = false;
       $('#admLogoutBtn').hidden = true;
       $('#admBody').hidden = true;
@@ -5903,7 +5903,7 @@ async function initAdminPanel(){
     }
     try {
       await f.getDocs(f.query(f.collection(f.db, 'dharma_requests'), f.limit(1)));
-      $('#admUser').textContent = '관리자 인증됨';
+      $('#admUser').textContent = '';
       $('#admLoginBtn').hidden = true;
       $('#admLogoutBtn').hidden = false;
       $('#admBody').hidden = false;
