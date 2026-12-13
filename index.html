@@ -2455,6 +2455,27 @@ function syncOverscrollOffline(notify){
   }
 }
 syncOverscrollOffline(false);
+let pullStartY = 0, lastOfflinePullToast = 0;
+window.addEventListener('touchstart', (e) => {
+  if (isOffline() && window.scrollY <= 2 && e.touches && e.touches.length === 1){
+    pullStartY = e.touches[0].clientY;
+  } else {
+    pullStartY = 0;
+  }
+}, { passive: true });
+window.addEventListener('touchmove', (e) => {
+  if (!pullStartY || !isOffline() || window.scrollY > 2) return;
+  if (e.touches && e.touches.length === 1 && e.touches[0].clientY - pullStartY > 36){
+    pullStartY = 0;
+    if (Date.now() - lastOfflinePullToast > 4000){
+      lastOfflinePullToast = Date.now();
+      toast('📡 오프라인 모드입니다 · 호흡과 내 달력은 그대로 쓰실 수 있어요');
+    }
+  }
+}, { passive: true });
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) syncOverscrollOffline(false);
+});
 window.addEventListener('online', () => {
   syncOverscrollOffline(true);
   if (!notePop.hidden && popState.mode === 'compose') syncComposeOffline(day(popState.key || TODAY));
