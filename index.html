@@ -1478,7 +1478,8 @@
         <h3 style="margin:0 0 6px;font-family:var(--serif);font-size:16px">🏮 오늘의 연등 밝히기</h3>
         <p style="margin:0 0 12px;font-size:13px;color:var(--ink-soft)">가벼운 한 줄 소원이나 발원을 적어 연등을 밝혀 보세요.</p>
         <label class="sr" for="lanternWishInput">소원 한 줄</label>
-        <textarea id="lanternWishInput" rows="3" maxlength="120" placeholder="예) 오늘 하루 모두 평안하고 건강하기를" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;font-size:14px;resize:none;margin-bottom:10px"></textarea>
+        <textarea id="lanternWishInput" rows="3" maxlength="120" placeholder="예) 오늘 하루 모두 평안하고 건강하기를" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;font-size:14px;line-height:1.5;min-height:80px;max-height:160px;overflow-y:auto;resize:none;margin-bottom:4px"></textarea>
+        <div id="lanternWishCount" style="text-align:right;font-size:11.5px;color:var(--ink-faint);margin-bottom:8px">0 / 120자</div>
         <label class="sr" for="lanternNickInput">이름</label>
         <input id="lanternNickInput" type="text" maxlength="20" placeholder="익명도반" style="width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;font-size:13.5px;margin-bottom:10px">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;border:1px solid var(--line-soft);background:var(--card-2);margin-bottom:6px">
@@ -5445,6 +5446,7 @@ function openLanternWrite(){
   if (!bg) return;
   const mine = (lanternList || []).find(x => (myUid && x.uid === myUid));
   $('#lanternWishInput').value = mine ? (mine.wish || '') : '';
+  syncLanternWishBox();
   $('#lanternNickInput').value = mine ? (mine.author || '') : (storedNick() || '');
   const sd = $('#lanternStartDate');
   if (sd){
@@ -5467,6 +5469,14 @@ function openLanternWrite(){
   bg.hidden = false; bg.style.display = 'flex';
   setTimeout(()=> $('#lanternWishInput').focus(), 40);
 }
+function syncLanternWishBox(){
+  const el = $('#lanternWishInput'), cnt = $('#lanternWishCount');
+  if (!el) return;
+  el.style.height = 'auto';
+  el.style.height = Math.min(Math.max(el.scrollHeight, 80), 160) + 'px';
+  if (cnt) cnt.textContent = `${(el.value || '').length} / 120자`;
+}
+$('#lanternWishInput')?.addEventListener('input', syncLanternWishBox);
 $('#lanternStartDate')?.addEventListener('change', updateLanternPeriodNote);
 $('#lanternBgSelect')?.addEventListener('change', e=>{
   applyLanternBg(e.target.value);
