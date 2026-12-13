@@ -189,6 +189,56 @@
   html[data-theme="dark"] .seg button[aria-selected="true"][data-done="true"] .tab-dot{
     background:#2E9E52;border-color:#10130F;box-shadow:0 0 0 2px rgba(16,19,15,.18)
   }
+  @media (max-width:430px){
+    .seg button{font-size:12.5px;padding:8px 4px;gap:4px}
+    .seg button .tab-dot{width:6px;height:6px}
+  }
+
+  /* ---------- panel: lantern (연등 마당) ---------- */
+  .lantern-yard{
+    padding:18px 16px 22px;border-radius:var(--radius);border:1px solid var(--line-soft);
+    background:radial-gradient(circle at 50% 18%, rgba(235,168,78,.14), transparent 62%),
+               linear-gradient(180deg, var(--card), var(--card-2));
+    box-shadow:var(--shadow)
+  }
+  html[data-theme="dark"] .lantern-yard{
+    background:radial-gradient(circle at 50% 18%, rgba(235,168,78,.16), transparent 62%),
+               linear-gradient(180deg, #1E1A14, #16130E)
+  }
+  .lantern-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .lantern-top h2{font-family:var(--serif);font-size:17px;font-weight:600;margin:0}
+  .lantern-cnt{font-size:12.5px;color:var(--ink-soft);margin-top:2px}
+  .lantern-center{
+    display:flex;flex-direction:column;align-items:center;text-align:center;
+    padding:18px 14px 16px;margin:6px auto 18px;max-width:300px;
+    border-radius:18px;border:1px solid rgba(212,148,62,.32);
+    background:radial-gradient(circle at 50% 35%, rgba(255,204,112,.18), transparent 72%);
+    cursor:pointer;transition:transform .2s ease
+  }
+  .lantern-center:hover{transform:translateY(-2px)}
+  .lantern-center.unlit{border-style:dashed;border-color:var(--line);background:transparent}
+  .lantern-svg{width:54px;height:66px;display:block;filter:drop-shadow(0 6px 14px rgba(232,145,48,.35));animation:lsway 4.4s ease-in-out infinite}
+  .lantern-center .lantern-svg{width:68px;height:82px}
+  .lantern-center.unlit .lantern-svg{filter:none;opacity:.45;animation:none}
+  @keyframes lsway{0%,100%{transform:rotate(-1.8deg) translateY(0)}50%{transform:rotate(1.8deg) translateY(-3px)}}
+  .lantern-wish-1{
+    margin-top:8px;font-size:13px;color:var(--ink);font-weight:500;max-width:100%;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.45
+  }
+  .lantern-author-1{margin-top:2px;font-size:11.5px;color:var(--ink-faint)}
+  .lantern-grid{
+    display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:14px 10px;
+    padding:8px 2px 6px;align-items:start
+  }
+  @media (min-width:640px){.lantern-grid{grid-template-columns:repeat(4, minmax(0, 1fr));gap:18px 14px}}
+  .lantern-item{
+    display:flex;flex-direction:column;align-items:center;text-align:center;
+    padding:8px 6px;border-radius:14px;cursor:pointer;background:transparent;border:0;color:inherit;
+    transition:background .2s ease
+  }
+  .lantern-item:hover{background:rgba(212,148,62,.08)}
+  .lantern-item .lantern-wish-1{font-size:12px;width:100%}
+  .lantern-empty{text-align:center;padding:24px 10px;font-size:13.5px;color:var(--ink-faint)}
   .seg button[aria-selected="true"]{
     background:linear-gradient(180deg,var(--sage),#3F5A45);color:#fff;box-shadow:0 6px 16px -8px rgba(76,107,83,.9)
   }
@@ -995,9 +1045,10 @@
 
   <nav class="tabs" aria-label="쉼터 메뉴">
     <div class="seg" role="tablist">
-      <button role="tab" id="tab-today" aria-controls="panel-today" aria-selected="true" data-tab="today" data-done="false">오늘의 쉼터<span class="tab-dot" aria-hidden="true"></span></button>
+      <button role="tab" id="tab-today" aria-controls="panel-today" aria-selected="true" data-tab="today" data-done="false">쉼터<span class="tab-dot" aria-hidden="true"></span></button>
       <button role="tab" id="tab-breath" aria-controls="panel-breath" aria-selected="false" data-tab="breath" data-done="false">호흡<span class="tab-dot" aria-hidden="true"></span></button>
-      <button role="tab" id="tab-cal" aria-controls="panel-cal" aria-selected="false" data-tab="cal" data-done="false">나의 달력<span class="tab-dot" aria-hidden="true"></span></button>
+      <button role="tab" id="tab-cal" aria-controls="panel-cal" aria-selected="false" data-tab="cal" data-done="false">달력<span class="tab-dot" aria-hidden="true"></span></button>
+      <button role="tab" id="tab-lantern" aria-controls="panel-lantern" aria-selected="false" data-tab="lantern">연등 🏮</button>
     </div>
   </nav>
 
@@ -1235,6 +1286,49 @@
             <div id="admDharmaList"></div>
             <div style="display:flex;justify-content:center;margin-top:8px"><button class="btn ghost mini" id="admDharmaMore" type="button" hidden>5개 더 보기</button></div>
           </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PANEL 4 : 연등 마당 ============ -->
+  <section class="panel" id="panel-lantern" role="tabpanel" aria-labelledby="tab-lantern" tabindex="0" hidden>
+    <div class="lantern-yard">
+      <div class="lantern-top">
+        <div>
+          <h2>🏮 오늘의 연등 마당</h2>
+          <div class="lantern-cnt" id="lanternCount">등불을 살펴보는 중…</div>
+        </div>
+        <button class="btn primary mini" id="lanternOpenBtn" type="button">연등 밝히기</button>
+      </div>
+      <div id="lanternMine"></div>
+      <div class="lantern-grid" id="lanternOthers"></div>
+    </div>
+
+    <div id="lanternReadBg" hidden style="position:fixed;inset:0;z-index:1200;background:rgba(20,18,14,.56);display:none;align-items:center;justify-content:center;padding:18px">
+      <div role="dialog" aria-modal="true" style="background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;max-width:360px;width:100%;padding:20px;box-shadow:0 16px 40px rgba(0,0,0,.24);text-align:center">
+        <div id="lanternReadSvg" style="display:flex;justify-content:center;margin-bottom:8px"></div>
+        <div id="lanternReadAuthor" style="font-size:12.5px;color:var(--ink-faint);margin-bottom:8px"></div>
+        <p id="lanternReadWish" style="font-size:15px;line-height:1.7;margin:0 0 16px;white-space:pre-wrap;word-break:break-word"></p>
+        <div style="display:flex;gap:8px;justify-content:center">
+          <button class="btn ghost mini" id="lanternReadEdit" type="button" hidden>고치기</button>
+          <button class="btn ghost mini" id="lanternReadDel" type="button" hidden>내리기</button>
+          <button class="btn primary mini" id="lanternReadClose" type="button">닫기</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="lanternWriteBg" hidden style="position:fixed;inset:0;z-index:1200;background:rgba(20,18,14,.56);display:none;align-items:center;justify-content:center;padding:18px">
+      <div role="dialog" aria-modal="true" style="background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;max-width:360px;width:100%;padding:20px;box-shadow:0 16px 40px rgba(0,0,0,.24)">
+        <h3 style="margin:0 0 6px;font-family:var(--serif);font-size:16px">🏮 오늘의 연등 밝히기</h3>
+        <p style="margin:0 0 12px;font-size:13px;color:var(--ink-soft)">가벼운 한 줄 소원이나 발원을 적어 연등을 밝혀 보세요.</p>
+        <label class="sr" for="lanternWishInput">소원 한 줄</label>
+        <textarea id="lanternWishInput" rows="3" maxlength="120" placeholder="예) 오늘 하루 모두 평안하고 건강하기를" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;font-size:14px;resize:none;margin-bottom:10px"></textarea>
+        <label class="sr" for="lanternNickInput">이름</label>
+        <input id="lanternNickInput" type="text" maxlength="20" placeholder="익명도반" style="width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;font-size:13.5px;margin-bottom:14px">
+        <div style="display:flex;gap:8px;justify-content:flex-end">
+          <button class="btn ghost mini" id="lanternWriteCancel" type="button">취소</button>
+          <button class="btn primary mini" id="lanternWriteSave" type="button">등불 밝히기</button>
         </div>
       </div>
     </div>
@@ -1589,7 +1683,7 @@ async function bump(field){
    Tabs
    ============================================================ */
 function showTab(name, opts={}){
-  const map = { today:'panel-today', breath:'panel-breath', cal:'panel-cal' };
+  const map = { today:'panel-today', breath:'panel-breath', cal:'panel-cal', lantern:'panel-lantern' };
   if (!map[name]) name = 'today';
   state.tab = name; save();
   $$('nav.tabs .seg [role=tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
@@ -1597,6 +1691,7 @@ function showTab(name, opts={}){
   if (name === 'today') refreshPostsIfStale();
   if (name === 'cal'){ renderCalendar(); refreshNotes(); loadShared(); syncDharmaReplies().catch(()=>{}); maybeShowCalNudge(); }
   else if (!notePop.hidden) closePop();
+  if (name === 'lantern') loadLanterns();
   if (name !== 'breath' && bRun) pauseBreath({ keepAudio: true });
   if (name === 'breath') renderBreathStats();
   if (!opts.keepScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1816,7 +1911,10 @@ const BREATH_START_CAP = BREATH_CAPS[Math.floor(Math.random() * BREATH_CAPS.leng
 function startBreath(){
   if (bRun) { pauseBreath(); return; }
   if (bElapsed() >= duration * 1000) { bAcc = 0; }
-  if (bAcc === 0) playTempleBell();
+  if (bAcc === 0){
+    playTempleBell();
+    if (navigator.vibrate) { try { navigator.vibrate(140); } catch(e){} }
+  }
   bRun = true; bStartAt = Date.now(); bPhase = -1;
   keepScreenOn();
   applyBreathAudioStart();
@@ -4853,6 +4951,185 @@ if (siteShareBtn) siteShareBtn.addEventListener('click', async () => {
   } catch(e){}
   toast(url);
 });
+/* ---------- 연등 마당 ---------- */
+let lanternList = null;
+let activeLantern = null;
+function lanternSvgHtml(lit){
+  const body = lit ? '#F39C4F' : '#9C9488';
+  const hi = lit ? '#FFE29A' : '#BEB7AC';
+  const rim = lit ? '#C86428' : '#736C62';
+  return `<svg class="lantern-svg" viewBox="0 0 64 78" aria-hidden="true">
+    <line x1="32" y1="2" x2="32" y2="12" stroke="${rim}" stroke-width="2" stroke-linecap="round"/>
+    <rect x="23" y="11" width="18" height="5" rx="2.5" fill="${rim}"/>
+    <ellipse cx="32" cy="36" rx="20" ry="21" fill="${body}" stroke="${rim}" stroke-width="1.6"/>
+    <ellipse cx="32" cy="36" rx="12" ry="20.5" fill="none" stroke="${hi}" stroke-width="1.2" opacity=".72"/>
+    ${lit ? `<circle cx="32" cy="36" r="7.5" fill="${hi}" opacity=".85"/><path d="M32 29c3 4 3.5 7.5 0 10.5c-3.5-3-3-6.5 0-10.5z" fill="#FFF7DF"/>` : ''}
+    <rect x="24" y="56" width="16" height="4.5" rx="2" fill="${rim}"/>
+    <line x1="32" y1="60.5" x2="32" y2="73" stroke="${rim}" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="32" cy="74" r="2.2" fill="${rim}"/>
+  </svg>`;
+}
+function hashOffset(str){
+  let h = 0;
+  for (let i = 0; i < str.length; i++) h = ((h << 5) - h + str.charCodeAt(i)) | 0;
+  const y = ((Math.abs(h) % 19) - 7); // -7px ~ +11px
+  const r = (((Math.abs(h >> 4) % 5) - 2) * 0.9); // -1.8deg ~ +1.8deg
+  const d = ((Math.abs(h >> 8) % 24) * 0.15).toFixed(2);
+  return { y, r, d };
+}
+function renderLanterns(){
+  const items = Array.isArray(lanternList) ? lanternList : [];
+  const cntEl = $('#lanternCount');
+  const mineEl = $('#lanternMine');
+  const othersEl = $('#lanternOthers');
+  const openBtn = $('#lanternOpenBtn');
+  if (!cntEl || !mineEl || !othersEl) return;
+  const mine = items.find(x => (myUid && x.uid === myUid));
+  const others = items.filter(x => !(myUid && x.uid === myUid));
+  cntEl.textContent = items.length ? `오늘 ${items.length}개의 연등이 밝혀져 있습니다` : '오늘 첫 번째 연등을 밝혀 보세요';
+  if (openBtn) openBtn.textContent = mine ? '내 연등 고치기' : '연등 밝히기';
+
+  mineEl.innerHTML = '';
+  const centerCard = document.createElement('button');
+  centerCard.type = 'button';
+  centerCard.className = 'lantern-center' + (mine ? '' : ' unlit');
+  if (mine){
+    centerCard.innerHTML = `${lanternSvgHtml(true)}<div class="lantern-wish-1"></div><div class="lantern-author-1"></div>`;
+    centerCard.querySelector('.lantern-wish-1').textContent = mine.wish || '고요한 발원';
+    centerCard.querySelector('.lantern-author-1').textContent = `내 연등 · ${mine.author || '익명도반'}`;
+    centerCard.addEventListener('click', ()=> openLanternRead(mine));
+  } else {
+    centerCard.innerHTML = `${lanternSvgHtml(false)}<div class="lantern-wish-1">아직 내 연등이 비어 있어요</div><div class="lantern-author-1">눌러서 오늘의 소원 한 줄을 밝혀 보세요</div>`;
+    centerCard.addEventListener('click', openLanternWrite);
+  }
+  mineEl.appendChild(centerCard);
+
+  othersEl.innerHTML = '';
+  if (!others.length){
+    const empty = document.createElement('div');
+    empty.className = 'lantern-empty';
+    empty.style.gridColumn = '1 / -1';
+    empty.textContent = mine ? '다른 도반의 연등이 올라오면 마당에 함께 걸립니다.' : '도반들의 연등이 여기에 하나씩 켜집니다.';
+    othersEl.appendChild(empty);
+    return;
+  }
+  others.forEach(item => {
+    const off = hashOffset(item.id || item.uid || '0');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'lantern-item';
+    btn.style.transform = `translateY(${off.y}px) rotate(${off.r}deg)`;
+    btn.innerHTML = `${lanternSvgHtml(true)}<div class="lantern-wish-1"></div><div class="lantern-author-1"></div>`;
+    const svg = btn.querySelector('.lantern-svg');
+    if (svg) svg.style.animationDelay = `${off.d}s`;
+    btn.querySelector('.lantern-wish-1').textContent = item.wish || '마음의 평안';
+    btn.querySelector('.lantern-author-1').textContent = item.author || '익명도반';
+    btn.addEventListener('click', ()=> openLanternRead(item));
+    othersEl.appendChild(btn);
+  });
+}
+async function loadLanterns(force){
+  if (lanternList !== null && !force){ renderLanterns(); return; }
+  if (isOffline()){
+    if (lanternList === null) lanternList = [];
+    renderLanterns();
+    return;
+  }
+  const f = await initFirebase();
+  if (!f){ lanternList = []; renderLanterns(); return; }
+  try {
+    await ensureUidOrInit();
+    const q = f.query(f.collection(f.db, 'lanterns'), f.orderBy('createdAt', 'desc'), f.limit(60));
+    const snap = await f.getDocs(q);
+    const list = [];
+    snap.forEach(docSnap => {
+      const d = docSnap.data();
+      if (d.date === TODAY) list.push(Object.assign({ id: docSnap.id }, d));
+    });
+    lanternList = list;
+    renderLanterns();
+  } catch(e){
+    console.warn('[쉼터] 연등 불러오기 실패', e);
+    if (lanternList === null) lanternList = [];
+    renderLanterns();
+  }
+}
+function openLanternRead(item){
+  activeLantern = item;
+  const bg = $('#lanternReadBg');
+  if (!bg) return;
+  $('#lanternReadSvg').innerHTML = lanternSvgHtml(true);
+  $('#lanternReadAuthor').textContent = `${item.author || '익명도반'} · ${item.date || TODAY}`;
+  $('#lanternReadWish').textContent = item.wish || '고요한 발원';
+  const isMine = !!(myUid && item.uid === myUid);
+  $('#lanternReadEdit').hidden = !isMine;
+  $('#lanternReadDel').hidden = !isMine;
+  bg.hidden = false; bg.style.display = 'flex';
+}
+function closeLanternRead(){
+  const bg = $('#lanternReadBg');
+  if (bg){ bg.hidden = true; bg.style.display = 'none'; }
+}
+function openLanternWrite(){
+  if (isOffline()){ toast('인터넷 연결 후 연등을 밝힐 수 있습니다'); return; }
+  const bg = $('#lanternWriteBg');
+  if (!bg) return;
+  const mine = (lanternList || []).find(x => (myUid && x.uid === myUid));
+  $('#lanternWishInput').value = mine ? (mine.wish || '') : '';
+  $('#lanternNickInput').value = mine ? (mine.author || '') : (storedNick() || '');
+  bg.hidden = false; bg.style.display = 'flex';
+  setTimeout(()=> $('#lanternWishInput').focus(), 40);
+}
+function closeLanternWrite(){
+  const bg = $('#lanternWriteBg');
+  if (bg){ bg.hidden = true; bg.style.display = 'none'; }
+}
+$('#lanternOpenBtn')?.addEventListener('click', openLanternWrite);
+$('#lanternReadClose')?.addEventListener('click', closeLanternRead);
+$('#lanternReadBg')?.addEventListener('click', e=>{ if (e.target.id === 'lanternReadBg') closeLanternRead(); });
+$('#lanternWriteCancel')?.addEventListener('click', closeLanternWrite);
+$('#lanternWriteBg')?.addEventListener('click', e=>{ if (e.target.id === 'lanternWriteBg') closeLanternWrite(); });
+$('#lanternReadEdit')?.addEventListener('click', ()=>{ closeLanternRead(); openLanternWrite(); });
+$('#lanternReadDel')?.addEventListener('click', async ()=>{
+  if (isOffline()){ toast('인터넷 연결 후 내릴 수 있습니다'); return; }
+  if (!activeLantern || !myUid || activeLantern.uid !== myUid) return;
+  const f = await initFirebase();
+  if (!f) return;
+  try {
+    await f.deleteDoc(f.doc(f.db, 'lanterns', activeLantern.id));
+    lanternList = (lanternList || []).filter(x => x.id !== activeLantern.id);
+    closeLanternRead();
+    renderLanterns();
+    toast('내 연등을 내렸습니다');
+  } catch(e){
+    toast('연등을 내리지 못했습니다');
+  }
+});
+$('#lanternWriteSave')?.addEventListener('click', async ()=>{
+  if (isOffline()){ toast('인터넷 연결 후 연등을 밝힐 수 있습니다'); return; }
+  const wish = ($('#lanternWishInput').value || '').trim().slice(0, 120);
+  if (!wish){ toast('가벼운 소원 한 줄을 적어 주세요'); return; }
+  const author = ($('#lanternNickInput').value || '').trim().slice(0, 20) || '익명도반';
+  if (hasBadNick(author)){ toast('별명을 다시 확인해 주세요'); return; }
+  const f = await initFirebase();
+  const uid = await ensureUidOrInit();
+  if (!f || !uid){ toast('잠시 후 다시 시도해 주세요'); return; }
+  const docId = `${uid}_${TODAY}`;
+  try {
+    const payload = { uid, date: TODAY, wish, author, createdAt: f.serverTimestamp() };
+    await f.setDoc(f.doc(f.db, 'lanterns', docId), payload);
+    saveNickname(author);
+    const updated = Object.assign({ id: docId }, payload);
+    lanternList = [updated].concat((lanternList || []).filter(x => x.id !== docId));
+    closeLanternWrite();
+    renderLanterns();
+    toast('오늘의 연등을 밝혔습니다 🏮');
+  } catch(e){
+    console.warn('[쉼터] 연등 저장 실패', e);
+    toast('연등을 밝히지 못했습니다');
+  }
+});
+
 let deferredInstallPrompt = null;
 const appInstallBtn = $('#appInstallBtn');
 const isStandaloneApp = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
