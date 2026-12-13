@@ -4985,14 +4985,21 @@ function hashOffset(str){
   const d = ((Math.abs(h >> 8) % 24) * 0.15).toFixed(2);
   return { y, r, d };
 }
-const SEED_LANTERNS = [
+const SEED_LANTERN_POOL = [
   { id:'seed-1', seed:true, author:'연화심', wish:'부모님 건강하시고 우리 가족 모두 탈 없이 평안한 한 주 되기를 빕니다.' },
   { id:'seed-2', seed:true, author:'맑은샘', wish:'요즘 생각이 많아 밤잠을 설치는데, 심신이 안정되고 마음이 고요해지기를.' },
   { id:'seed-3', seed:true, author:'쉼터 등불', wish:'작은 친절과 미소 하나가 오늘 누군가의 큰 위로가 되기를 바랍니다.' },
   { id:'seed-4', seed:true, author:'박*수', wish:'딸아이 시험 준비하는 동안 아프지 않고 제 실력 편히 다 발휘하기를.' },
   { id:'seed-5', seed:true, author:'쉼터 등불', wish:'지나간 일에 매이지 않고 지금 이 한 걸음에 온전한 평화가 깃들기를.' },
-  { id:'seed-6', seed:true, author:'해인', wish:'하는 일 순조롭게 풀리고, 만나는 인연마다 서로 웃으며 지낼 수 있기를.' }
+  { id:'seed-6', seed:true, author:'해인', wish:'하는 일 순조롭게 풀리고, 만나는 인연마다 서로 웃으며 지낼 수 있기를.' },
+  { id:'seed-7', seed:true, author:'김*희', wish:'무릎 아프신 어머님 이번 겨울 따뜻하고 가볍게 잘 나시길 발원합니다.' },
+  { id:'seed-8', seed:true, author:'보리', wish:'화나는 일이 올라와도 한 번 깊게 숨 고르고 부드럽게 넘길 수 있기를.' },
+  { id:'seed-9', seed:true, author:'이*준', wish:'먼 길 오가는 가족들 언제나 안전하고 마음 편히 다녀오기를 빕니다.' },
+  { id:'seed-10', seed:true, author:'산책자', wish:'남과 비교하지 않고 오늘 내가 가진 작은 복에 감사할 줄 알기를.' },
+  { id:'seed-11', seed:true, author:'정*숙', wish:'손주들 밝고 건강하게 자라고 온 집안에 웃음소리 끊이지 않기를.' },
+  { id:'seed-12', seed:true, author:'연꽃길', wish:'어려운 시기 지나는 모든 분들에게도 따뜻한 숨 쉴 틈이 생기기를.' }
 ];
+const SEED_LANTERNS = SEED_LANTERN_POOL.slice().sort(()=> Math.random() - 0.5).slice(0, 6);
 function addDaysStr(ymd, n){
   const [y,m,d] = (ymd || TODAY).split('-').map(Number);
   const dt = new Date(y, (m||1)-1, (d||1) + n);
