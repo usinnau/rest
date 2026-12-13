@@ -129,7 +129,7 @@
   .pulse{position:relative;width:9px;height:9px;border-radius:50%;background:var(--sage);flex:0 0 auto}
   .pulse::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:1px solid var(--sage);opacity:.45;animation:ripple 2.8s ease-out infinite}
   @keyframes ripple{0%{transform:scale(.6);opacity:.5}70%{transform:scale(1.4);opacity:0}100%{opacity:0}}
-  .live .txt{font-size:14px;color:var(--ink)}
+  .live .txt{font-size:14px;color:var(--ink);flex:1;min-width:0}
   .live .txt b{font-family:var(--serif);font-weight:600;font-size:17px;color:var(--sage);letter-spacing:.02em;margin:0 1px}
   .perf-row{margin-left:auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-width:0}
   .pills{display:flex;gap:7px;flex-wrap:wrap}
@@ -172,19 +172,22 @@
     display:inline-flex;align-items:center;justify-content:center;gap:6px
   }
   .seg button .tab-dot{
-    width:7px;height:7px;border-radius:50%;border:1.5px solid var(--ink-faint);opacity:.45;flex:0 0 auto;transition:.22s ease
+    width:8px;height:8px;border-radius:50%;background:rgba(128,128,128,.28);border:1px solid rgba(128,128,128,.35);flex:0 0 auto;transition:.22s ease
   }
   .seg button[data-done="true"] .tab-dot{
-    background:var(--sage);border-color:var(--sage);opacity:1;box-shadow:0 0 0 3px var(--sage-soft)
+    background:#3E8E55;border-color:#2F7443;box-shadow:0 0 0 3px rgba(62,142,85,.20)
   }
   .seg button[aria-selected="true"] .tab-dot{
-    border-color:rgba(255,255,255,.72)
+    background:rgba(255,255,255,.32);border-color:rgba(255,255,255,.55)
   }
   .seg button[aria-selected="true"][data-done="true"] .tab-dot{
-    background:#FFE7A3;border-color:#FFE7A3;box-shadow:0 0 0 3px rgba(255,231,163,.28)
+    background:#57D17A;border-color:#FFFFFF;box-shadow:0 0 0 2px rgba(255,255,255,.28)
+  }
+  html[data-theme="dark"] .seg button[aria-selected="true"] .tab-dot{
+    background:rgba(16,19,15,.24);border-color:rgba(16,19,15,.4)
   }
   html[data-theme="dark"] .seg button[aria-selected="true"][data-done="true"] .tab-dot{
-    background:#10130F;border-color:#10130F;box-shadow:0 0 0 3px rgba(16,19,15,.22)
+    background:#2E9E52;border-color:#10130F;box-shadow:0 0 0 2px rgba(16,19,15,.18)
   }
   .seg button[aria-selected="true"]{
     background:linear-gradient(180deg,var(--sage),#3F5A45);color:#fff;box-shadow:0 6px 16px -8px rgba(76,107,83,.9)
@@ -969,7 +972,7 @@
 
     <div class="live">
       <span class="pulse" aria-hidden="true"></span>
-      <div class="txt" id="liveCounter" aria-live="polite">오늘 함께 쉬어가는 분들을 세는 중…</div>
+      <div class="txt" id="liveCounter" aria-live="polite">함께 쉬어가는 중…</div>
       <div class="perf-row">
         <!-- 미니 라디오 : 재생 단추 + 채널 고르기. 열기만 해서는 소리가 나지 않습니다 -->
         <div class="radio-mini" role="group" aria-label="쉼터 라디오">
