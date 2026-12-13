@@ -1232,15 +1232,14 @@
     <p>매일 아침·점심·저녁, 짧은 글 한 편과 함께.<br>
     카카오톡 채널 <a href="https://pf.kakao.com/_xcxbSQs" target="_blank" rel="noopener">쉼터</a>에서 새 글과 경전 말씀을 전합니다.</p>
     <div class="qr-foot">
-      <div class="qr-box">
+      <div class="qr-box" id="qrBox" role="button" tabindex="0" title="눌러서 QR코드 저장" style="cursor:pointer">
         <svg id="qrSvg" viewBox="0 0 33 33" shape-rendering="crispEdges" role="img" aria-label="마음 쉼터 주소 QR코드 · https://usinnau.github.io/rest/"></svg>
       </div>
       <div class="qr-side">
-        <span class="qr-cap"><b>마음 쉼터</b>휴대폰 카메라로<br>찍으면 바로 열립니다</span>
+        <span class="qr-cap"><b>마음 쉼터</b>카메라로 찍거나 QR을<br>누르면 바로 저장됩니다</span>
         <div class="qr-btns">
-          <button class="qr-save" id="qrSave" type="button">QR 저장</button>
+          <button class="qr-save" id="appInstallBtn" type="button">바로가기 앱</button>
           <button class="qr-save" id="siteShare" type="button">공유</button>
-          <button class="qr-save" id="appInstallBtn" type="button">홈에 추가</button>
         </div>
       </div>
     </div>
@@ -4697,8 +4696,11 @@ if (document.readyState === 'loading'){
 } else {
   drawFooterQr();
 }
-const qrSaveBtn = $('#qrSave');
-if (qrSaveBtn) qrSaveBtn.addEventListener('click', saveFooterQr);
+const qrBoxEl = $('#qrBox');
+if (qrBoxEl){
+  qrBoxEl.addEventListener('click', saveFooterQr);
+  qrBoxEl.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); saveFooterQr(); } });
+}
 const siteShareBtn = $('#siteShare');
 if (siteShareBtn) siteShareBtn.addEventListener('click', async () => {
   const url = 'https://usinnau.github.io/rest/';
