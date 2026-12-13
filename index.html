@@ -1243,6 +1243,13 @@
         </div>
       </div>
     </div>
+    <div id="appHelpBg" hidden style="position:fixed;inset:0;z-index:1200;background:rgba(20,18,14,.56);display:none;align-items:center;justify-content:center;padding:18px">
+      <div role="dialog" aria-modal="true" aria-labelledby="appHelpTitle" style="background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;max-width:360px;width:100%;padding:20px;box-shadow:0 16px 40px rgba(0,0,0,.22);line-height:1.6">
+        <div id="appHelpTitle" style="font-size:16px;font-weight:700;margin-bottom:10px">📲 바로가기 앱 추가 안내</div>
+        <div id="appHelpBody" style="font-size:14px;color:var(--ink-soft);white-space:pre-line;margin-bottom:16px"></div>
+        <button id="appHelpClose" type="button" style="width:100%;padding:11px 0;border:0;border-radius:11px;background:var(--sage);color:#fff;font-size:14px;font-weight:600;cursor:pointer">확인</button>
+      </div>
+    </div>
     <details class="guide-wrap">
       <summary class="guide-btn">📖 마음 쉼터 안내</summary>
       <div class="guide-card">
@@ -4747,12 +4754,27 @@ if (appInstallBtn) appInstallBtn.addEventListener('click', async () => {
     } catch(e){}
   }
   const ua = navigator.userAgent || '';
-  if (/iPhone|iPad|iPod/i.test(ua)){
-    toast('하단 공유(□↑) → \'홈 화면에 추가\'를 눌러 주세요');
-  } else {
-    toast('브라우저 메뉴(≡ 또는 ⋮) → \'현재 페이지 추가\' → \'홈 화면\'을 눌러 주세요');
+  const bodyEl = $('#appHelpBody');
+  const bgEl = $('#appHelpBg');
+  if (bodyEl && bgEl){
+    if (/KAKAOTALK/i.test(ua)){
+      bodyEl.textContent = '카카오톡 안에서는 바로 추가가 되지 않아요.\n\n1. 오른쪽 아래 점 세 개(⋮)를 눌러 주세요.\n2. \'다른 브라우저로 열기\'를 누른 뒤, 맨 아래 \'바로가기 앱\'을 다시 눌러 주세요.';
+    } else if (/iPhone|iPad|iPod/i.test(ua)){
+      bodyEl.textContent = '아이폰에서는 아래 순서대로 누르시면 됩니다.\n\n1. 화면 아래 공유(□↑) 버튼을 눌러 주세요.\n2. 아래로 내려 \'홈 화면에 추가\'를 누르면 바탕화면에 연꽃 아이콘이 생깁니다.';
+    } else {
+      bodyEl.textContent = '이미 바탕화면에 앱이 깔려 있거나, 이 브라우저에서는 메뉴에서 직접 추가해야 해요.\n\n브라우저 메뉴(≡ 또는 ⋮) → \'현재 페이지 추가\' 또는 \'홈 화면에 추가\'를 눌러 주세요.';
+    }
+    bgEl.hidden = false;
+    bgEl.style.display = 'flex';
   }
 });
+const appHelpBg = $('#appHelpBg');
+const appHelpClose = $('#appHelpClose');
+if (appHelpClose && appHelpBg){
+  const closeHelp = () => { appHelpBg.hidden = true; appHelpBg.style.display = 'none'; };
+  appHelpClose.addEventListener('click', closeHelp);
+  appHelpBg.addEventListener('click', (e) => { if (e.target === appHelpBg) closeHelp(); });
+}
 
 /* ============================================================
    상단 미니 라디오 (수행 칩 옆 · 자동재생 없음)
