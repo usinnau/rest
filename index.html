@@ -1025,7 +1025,7 @@
   .breath-wake-row{display:grid;justify-items:center;gap:5px;margin:2px 0 14px}
   .breath-wake-row .chk{padding:8px 12px;border-radius:999px;background:var(--card-2);border:1px solid var(--line-soft);font-size:13px}
   .breath-wake-note{margin:0;color:var(--ink-faint);font-size:11.5px;line-height:1.55}
-  .adm-tabs{grid-template-columns:repeat(4,1fr)}
+  .adm-tabs{grid-template-columns:1.1fr 1fr 1.45fr .7fr}
   .adm-lantern-row{display:grid;gap:7px}
   .adm-lantern-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
   .adm-lantern-name{font-weight:600;color:var(--ink);font-size:13px}
@@ -1036,13 +1036,13 @@
   .adm-lantern-dates label{font-size:11.5px;color:var(--ink-faint);display:grid;gap:3px}
   .adm-lantern-dates input{width:100%;border:1px solid var(--line);border-radius:8px;padding:6px;background:var(--paper);color:var(--ink);font:inherit;font-size:12.5px}
   .adm-lantern-del{color:var(--coral)!important}
-  @media(max-width:560px){.adm-tabs{grid-template-columns:repeat(2,1fr)}.adm-lantern-dates{grid-template-columns:1fr 1fr}.adm-lantern-dates .btn{width:100%}}
+  @media(max-width:560px){.adm-lantern-dates{grid-template-columns:1fr 1fr}.adm-lantern-dates .btn{width:100%}}
 
   /* 관리자모드: 간단·실용·한 줄 처리 */
   .adm-card{padding:14px}
   .adm-head{margin-bottom:10px}.adm-head h2{font-size:16px}
-  .adm-tabs{gap:5px;margin-bottom:8px}
-  .adm-tabs button{min-height:40px;padding:6px 2px;font-size:12.5px}
+  .adm-tabs{gap:4px;margin-bottom:8px}
+  .adm-tabs button{min-width:0;min-height:40px;padding:6px 1px;font-size:clamp(10.5px,3.1vw,12.5px);letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis}
   .adm-sec{padding-top:10px;margin-top:10px}.adm-sec h3{font-size:13px;margin-bottom:6px}
   .adm-stats{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:6px}
   .adm-stat{background:none;padding:0;display:flex;align-items:baseline;gap:5px;text-align:left}
