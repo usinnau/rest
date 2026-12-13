@@ -226,6 +226,11 @@
   }
   .lantern-item.aged{opacity:.78}
   .lantern-item.aged .lantern-svg{width:44px;height:54px;filter:drop-shadow(0 4px 8px rgba(232,145,48,.24))}
+  .lantern-svg.candle-svg{width:62px;height:76px;animation:none!important}
+  .lantern-center:not(.unlit) .lantern-svg.candle-svg{width:96px;height:116px;animation:none!important}
+  .lantern-item.aged .lantern-svg.candle-svg{width:52px;height:64px}
+  .candle-flame{transform-origin:32px 24px;animation:candleFlameFade 3.4s ease-in-out infinite}
+  @keyframes candleFlameFade{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.54;transform:scale(.93)}}
   .lantern-center.unlit .lantern-svg{filter:none;opacity:.45;animation:none}
   @keyframes lsway{0%,100%{transform:rotate(-1.8deg) translateY(0)}50%{transform:rotate(1.8deg) translateY(-3px)}}
   .lantern-wish-1{
@@ -1047,6 +1052,9 @@
   }
   .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"]) .lantern-center:not(.unlit) .lantern-svg{
     width:72px;height:88px;filter:drop-shadow(0 0 16px rgba(255,176,66,.68)) drop-shadow(0 8px 18px rgba(0,0,0,.42))
+  }
+  .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"]) .lantern-center:not(.unlit) .lantern-svg.candle-svg{
+    width:84px;height:102px;animation:none!important
   }
   .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"]) .lantern-grid{
     padding:6px 2px 8px;gap:16px 10px;
@@ -5242,10 +5250,12 @@ function lanternSvgHtml(lit){
   </svg>`;
 }
 function candleSvgHtml(){
-  return `<svg class="lantern-svg" viewBox="0 0 64 78" aria-hidden="true">
-    <ellipse cx="32" cy="24" rx="11" ry="12" fill="#FFE29A" opacity=".32"/>
-    <path d="M32 14c3.6 5.2 4.2 9.4 0 13.2c-4.2-3.8-3.6-8 0-13.2z" fill="#FFB347"/>
-    <path d="M32 18c1.9 2.9 2.2 5.2 0 7.4c-2.2-2.2-1.9-4.5 0-7.4z" fill="#FFF7DF"/>
+  return `<svg class="lantern-svg candle-svg" viewBox="0 0 64 78" aria-hidden="true">
+    <g class="candle-flame">
+      <ellipse cx="32" cy="23" rx="13" ry="13" fill="#FFE29A" opacity=".38"/>
+      <path d="M32 13c3.8 5.4 4.4 9.8 0 13.8c-4.4-4-3.8-8.4 0-13.8z" fill="#FFB347"/>
+      <path d="M32 17.5c2 3 2.3 5.4 0 7.6c-2.3-2.2-2-4.6 0-7.6z" fill="#FFF7DF"/>
+    </g>
     <line x1="32" y1="27" x2="32" y2="30" stroke="#5A4634" stroke-width="1.6" stroke-linecap="round"/>
     <rect x="24" y="30" width="16" height="33" rx="3" fill="#F8EFE0" stroke="#C8A984" stroke-width="1.5"/>
     <path d="M24 34c3 2.5 5 1 8 2.8c3 1.8 5 0 8-1.5" fill="none" stroke="#E8D8BE" stroke-width="1.4"/>
