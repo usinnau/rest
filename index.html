@@ -605,10 +605,14 @@
   .cell .dots i{width:5px;height:5px;border-radius:50%;background:var(--line);display:block}
   /* 안 한 수행은 회색, 채운 수행은 쉬는 글·호흡·마음 모두 한 가지 세이지색 */
   .cell .dots i.on{background:var(--sage)}
+  .cell .ev-ico{font-size:13px;line-height:1;display:block}
+  .cell .ev-ico.sub{font-size:9.5px;line-height:1;opacity:.92}
+  .cell.has-ev-sub{gap:2px;padding:2px}
   .cell .bloom{position:absolute;top:2px;right:3px;font-size:9px;line-height:1}
   .cell:hover{background:var(--card-2)}
   .cell.other{opacity:.32}
   .cell.future{opacity:.42}
+  .cell.future.has-ev{opacity:.72;cursor:pointer}
   .cell.sel{border-color:var(--sage);box-shadow:0 0 0 3px var(--sage-soft)}
   .cell.done3{background:radial-gradient(circle at 50% 40%,var(--gold-soft),transparent 72%);border-color:rgba(200,155,75,.45);color:var(--ink)}
   .cell.done3 .n{color:var(--gold);font-weight:500}
@@ -1625,7 +1629,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261214-1915b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-0730a</p>
   </footer>
 </div>
 
@@ -2902,8 +2906,9 @@ window.addEventListener('offline', () => {
 });
 function paintCompose(k){
   const d = day(k);
+  const ev = calEventFor(k);
   const editing = !!editKey;
-  $('#popComposeHead').textContent = editing ? '오늘의 마음 고쳐 쓰기' : '마음 남기기';
+  $('#popComposeHead').textContent = (editing ? '오늘의 마음 고쳐 쓰기' : '마음 남기기') + (ev ? ` · ${ev.icon} ${ev.name}` : '');
   $('#popOnce').hidden = editing;
   $('#popComposeHint').hidden = false;
   $('#dailyHint').hidden = editing;
@@ -2934,8 +2939,11 @@ function paintPopView(k){
   const note = (rec.note || '').trim();
   // 다른 날짜를 열 때 지난 저장 안내 같은 문구가 남아 있지 않게 비웁니다
   const msg = $('#noteMsg'); msg.className = 'msg'; msg.textContent = '';
+  const ev = calEventFor(k);
   $('#ddDate').textContent = prettyDateFull(k);
-  $('#ddWeek').textContent = isToday ? '오늘' : (k > TODAY ? '아직 오지 않은 날' : '');
+  $('#ddWeek').textContent = ev
+    ? (isToday ? `오늘 · ${ev.icon} ${ev.name}` : `${ev.icon} ${ev.name}`)
+    : (isToday ? '오늘' : (k > TODAY ? '아직 오지 않은 날' : ''));
   const chips = $('#ddChips'); chips.textContent = '';
   // 오늘 날짜에도 다른 날짜와 똑같이 세 가지 수행 칩을 보입니다
   {
@@ -2965,7 +2973,9 @@ function paintPopView(k){
   }
   const empty = $('#ddNoNote');
   empty.hidden = !!note || isToday;
-  empty.textContent = (k > TODAY) ? '아직 오지 않은 날입니다.' : '이 날은 남긴 마음이 없습니다.';
+  empty.textContent = ev
+    ? `${ev.icon} ${ev.name} · ${ev.desc}`
+    : ((k > TODAY) ? '아직 오지 않은 날입니다.' : '이 날은 남긴 마음이 없습니다.');
 }
 
 /* 오늘 마음 쓰기 풍선 */
@@ -3477,6 +3487,79 @@ function monthStep(delta){
   if (state.view === 'list') renderTimeline();
 }
 
+/* 달력 주요 명절·절기 실시간 계산 (음력 평달 + 태양 황경 4절기 + 양력 고정) */
+const _calEvCache = new Map();
+const _termYearCache = new Map();
+const _lunarFmt = (() => {
+  try { return new Intl.DateTimeFormat('en-u-ca-chinese', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric' }); }
+  catch (e) { return null; }
+})();
+function _solarLonKST(jd){
+  const T = (jd - 2451545.0) / 36525.0;
+  const L0 = (280.46646 + 36000.76983 * T + 0.0003032 * T * T) % 360;
+  const M = (357.52911 + 35999.05029 * T - 0.0001537 * T * T) * Math.PI / 180;
+  const C = (1.914602 - 0.004817 * T - 0.000014 * T * T) * Math.sin(M)
+          + (0.019993 - 0.000101 * T) * Math.sin(2 * M)
+          + 0.000289 * Math.sin(3 * M);
+  return ((L0 + C) % 360 + 360) % 360;
+}
+function _termDay(y, m, approxD, targetLon){
+  for (let d = approxD - 2; d <= approxD + 2; d++){
+    const jd0 = Date.UTC(y, m - 1, d) / 86400000 + 2440587.5 - 9 / 24;
+    const jd1 = jd0 + 1;
+    let l0 = _solarLonKST(jd0), l1 = _solarLonKST(jd1);
+    if (l1 < l0) l1 += 360;
+    const t = (targetLon < l0 && l1 >= 360) ? targetLon + 360 : targetLon;
+    if (l0 <= t && t < l1) return d;
+  }
+  return approxD;
+}
+function _termsForYear(y){
+  if (_termYearCache.has(y)) return _termYearCache.get(y);
+  const map = {
+    [`2-${_termDay(y,2,4,315)}`]:  { icon:'🌱', name:'입춘', desc:'차가운 땅 아래 새봄의 기운이 고요히 움트는 날' },
+    [`6-${_termDay(y,6,21,90)}`]:  { icon:'☀️', name:'하지', desc:'일 년 중 낮이 가장 긴 날, 밝은 볕 아래 숨 고르기' },
+    [`9-${_termDay(y,9,23,180)}`]: { icon:'🍂', name:'추분', desc:'낮과 밤이 같아지는 날, 마음의 균형을 살피는 절기' },
+    [`12-${_termDay(y,12,22,270)}`]:{ icon:'🥣', name:'동지', desc:'밤이 가장 긴 날, 묵은 해를 보내고 새 빛을 맞는 절기' }
+  };
+  _termYearCache.set(y, map);
+  return map;
+}
+const LUNAR_EVENTS = {
+  '1-1':  { icon:'🎍', name:'설날', desc:'새해 첫아침, 웃어른께 인사드리고 복을 나누는 날' },
+  '1-15': { icon:'🌕', name:'정월대보름', desc:'한 해 첫 보름달 아래 모두의 평안을 비는 날' },
+  '2-8':  { icon:'🚶', name:'출가재일', desc:'부처님이 괴로움의 끝을 찾아 길을 떠나신 날' },
+  '2-15': { icon:'🍃', name:'열반재일', desc:'부처님이 모든 집착을 내려놓고 고요히 드신 날' },
+  '4-8':  { icon:'🪷', name:'부처님오신날', desc:'지혜와 자비의 등불을 함께 밝히는 날' },
+  '7-15': { icon:'🙏', name:'백중 (우란분절)', desc:'부모와 조상의 은혜를 기리며 정진 회향하는 날' },
+  '8-15': { icon:'🥮', name:'한가위 (추석)', desc:'둥근 보름달 아래 가족과 감사를 나누는 날' },
+  '12-8': { icon:'✨', name:'성도재일', desc:'부처님이 새벽별을 보며 깨달음을 이루신 날' }
+};
+const SOLAR_EVENTS = {
+  '1-1':  { icon:'🌅', name:'새해 첫날', desc:'묵은 마음을 비우고 고요히 새해를 여는 날' },
+  '5-5':  { icon:'🎈', name:'어린이날', desc:'아이들의 맑은 웃음처럼 순수한 마음을 돌아보는 날' },
+  '5-8':  { icon:'🌺', name:'어버이날', desc:'낳아 주고 길러 주신 은혜에 고개 숙여 감사하는 날' },
+  '6-6':  { icon:'🕯️', name:'현충일', desc:'나라를 위해 몸 바친 이들을 조용히 기리는 날' },
+  '8-15': { icon:'🇰🇷', name:'광복절', desc:'빛을 되찾은 날, 오늘의 평화에 감사하는 날' },
+  '12-25':{ icon:'🎄', name:'성탄절', desc:'서로에게 따뜻한 빛과 온기를 건네는 날' }
+};
+function calEventFor(k){
+  if (_calEvCache.has(k)) return _calEvCache.get(k);
+  const [y, m, d] = k.split('-').map(Number);
+  let ev = null;
+  if (_lunarFmt){
+    try {
+      const parts = _lunarFmt.formatToParts(new Date(Date.UTC(y, m - 1, d, 3, 0, 0)));
+      const lm = (parts.find(p => p.type === 'month') || {}).value || '';
+      const ld = (parts.find(p => p.type === 'day') || {}).value || '';
+      if (/^\d+$/.test(lm) && /^\d+$/.test(ld)) ev = LUNAR_EVENTS[`${Number(lm)}-${Number(ld)}`] || null;
+    } catch (e){}
+  }
+  if (!ev) ev = SOLAR_EVENTS[`${m}-${d}`] || _termsForYear(y)[`${m}-${d}`] || null;
+  _calEvCache.set(k, ev);
+  return ev;
+}
+
 function renderCalendar(){
   const [y,m] = state.month.split('-').map(Number);
   $('#monLabel').textContent = `${y}년 ${m}월`;
@@ -3497,6 +3580,7 @@ function renderCalendar(){
     const d = parseKey(k);
     const cnt = dayCount(k);
     const rec = state.days[k] || {};
+    const ev = calEventFor(k);
     const dmState = dharmaMarkState(rec);
     const btn = document.createElement('button');
     btn.type = 'button'; btn.className = 'cell'; btn.dataset.k = k;
@@ -3506,17 +3590,30 @@ function renderCalendar(){
     if (cnt === 3) btn.classList.add('done3');
     if (d.getDay() === 0) btn.classList.add('sun');
     if (k === selDay) btn.classList.add('sel');
+    if (ev) btn.classList.add('has-ev');
     const label = [`${prettyDateFull(k)}`, cnt ? `세 가지 중 ${cnt}가지` : '기록 없음']
+      .concat(ev ? [ev.name] : [])
       .concat(dmState ? [dharmaMarkLabel(dmState)] : []).join(' · ');
     btn.setAttribute('aria-label', label);
     const n = document.createElement('span'); n.className = 'n'; n.textContent = d.getDate();
-    const dots = document.createElement('span'); dots.className = 'dots';
-    // b·m은 몇 번째 수행인지 표시만 하고, 색은 완료 여부 하나로 통일합니다.
-    const d1 = document.createElement('i'); if (rec.read) d1.classList.add('on');
-    const d2 = document.createElement('i'); if ((rec.breath||0)>0) d2.classList.add('on','b');
-    const d3 = document.createElement('i'); if (rec.thought) d3.classList.add('on','m');
-    dots.append(d1,d2,d3);
-    btn.append(n, dots);
+    const iconOnly = !!(ev && k >= TODAY && cnt === 0);
+    if (iconOnly){
+      const ico = document.createElement('span'); ico.className = 'ev-ico'; ico.textContent = ev.icon;
+      btn.append(n, ico);
+    } else {
+      const dots = document.createElement('span'); dots.className = 'dots';
+      // b·m은 몇 번째 수행인지 표시만 하고, 색은 완료 여부 하나로 통일합니다.
+      const d1 = document.createElement('i'); if (rec.read) d1.classList.add('on');
+      const d2 = document.createElement('i'); if ((rec.breath||0)>0) d2.classList.add('on','b');
+      const d3 = document.createElement('i'); if (rec.thought) d3.classList.add('on','m');
+      dots.append(d1,d2,d3);
+      btn.append(n, dots);
+      if (ev){
+        btn.classList.add('has-ev-sub');
+        const ico = document.createElement('span'); ico.className = 'ev-ico sub'; ico.textContent = ev.icon;
+        btn.appendChild(ico);
+      }
+    }
     // 합장 아이콘 : 칸 모서리에 작게 겹쳐 두어 칸 높이와 점 세 개를 건드리지 않습니다
     { const dm = dharmaMark(rec); if (dm) btn.appendChild(dm); }
     if (cnt === 3){ const b = document.createElement('span'); b.className = 'bloom'; b.textContent = '🪷'; btn.appendChild(b); }
