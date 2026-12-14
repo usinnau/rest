@@ -1049,14 +1049,14 @@
     50%{opacity:.85}
   }
   /* 탱화 배경: 얼굴·후광은 위쪽에 남기고, 아래 마당은 어둡게 분리해 소원글을 살립니다. */
-  .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"]){
+  .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"],[data-bg="sinjung"]){
     background:linear-gradient(180deg,#2A2118 0%,#1D1710 46%,#120E09 100%);
     border-color:rgba(232,199,102,.30);color:#FFF7DF
   }
-  .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"]) .lantern-bg-scene{
+  .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"],[data-bg="sinjung"]) .lantern-bg-scene{
     background:linear-gradient(180deg,transparent 0%,transparent 34%,rgba(18,13,8,.72) 62%,#120E09 82%)
   }
-  .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"]) .lantern-bg-scene img{
+  .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"],[data-bg="sinjung"]) .lantern-bg-scene img{
     position:absolute;left:0;top:0;width:100%;height:clamp(330px,88vw,470px);
     object-fit:cover;object-position:center 16%;
     -webkit-mask-image:linear-gradient(180deg,#000 0%,#000 68%,transparent 100%);
@@ -1066,49 +1066,53 @@
   .lantern-yard[data-bg="jeseok"] .lantern-bg-scene img{
     transform:translateY(-18px) scale(1.04);transform-origin:center top
   }
-  .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"]) .lantern-bg-veil{
+  /* 신중탱화: 상단 위엄있는 신중님들이 시원하게 보이도록 배치 */
+  .lantern-yard[data-bg="sinjung"] .lantern-bg-scene img{
+    transform:translateY(-10px) scale(1.02);transform-origin:center top
+  }
+  .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"],[data-bg="sinjung"]) .lantern-bg-veil{
     background:linear-gradient(180deg,rgba(20,14,8,.04) 0%,rgba(20,14,8,.08) 30%,rgba(18,13,8,.48) 52%,rgba(15,11,7,.86) 72%,rgba(15,11,7,.94) 100%)
   }
-  .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"]) .lantern-top{
+  .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"],[data-bg="sinjung"]) .lantern-top{
     margin-bottom:0
   }
-  .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"]) .lantern-top>div{
+  .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"],[data-bg="sinjung"]) .lantern-top>div{
     margin:-6px auto 0 -4px;max-width:168px;padding:6px 10px;border-radius:12px;background:rgba(18,13,8,.56);
     border:1px solid rgba(255,226,154,.22);box-shadow:0 6px 18px rgba(0,0,0,.22);
     -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)
   }
-  .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"]) .lantern-top h2{font-size:14px}
-  .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"]) .lantern-cnt{color:rgba(255,243,214,.82);font-size:11px;line-height:1.35}
-  .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"]) .lantern-center{
+  .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"],[data-bg="sinjung"]) .lantern-top h2{font-size:14px}
+  .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"],[data-bg="sinjung"]) .lantern-cnt{color:rgba(255,243,214,.82);font-size:11px;line-height:1.35}
+  .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"],[data-bg="sinjung"]) .lantern-center{
     margin-top:clamp(156px,40vw,220px);margin-bottom:10px;padding-top:8px
   }
-  .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"]) .lantern-center:not(.unlit) .lantern-svg{
+  .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"],[data-bg="sinjung"]) .lantern-center:not(.unlit) .lantern-svg{
     width:72px;height:88px;filter:drop-shadow(0 0 16px rgba(255,176,66,.68)) drop-shadow(0 8px 18px rgba(0,0,0,.42))
   }
-  .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"]) .lantern-center:not(.unlit) .lantern-svg.candle-svg{
+  .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"],[data-bg="sinjung"]) .lantern-center:not(.unlit) .lantern-svg.candle-svg{
     width:84px;height:102px;animation:none!important
   }
-  .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"]) .lantern-grid{
+  .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"],[data-bg="sinjung"]) .lantern-grid{
     padding:6px 2px 8px;gap:16px 10px;
     background:linear-gradient(180deg,transparent,rgba(10,8,5,.34) 18%,rgba(10,8,5,.42));
     border-radius:18px
   }
-  .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"]) .lantern-svg{
+  .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"],[data-bg="sinjung"]) .lantern-svg{
     filter:drop-shadow(0 0 13px rgba(255,176,66,.62)) drop-shadow(0 7px 15px rgba(0,0,0,.42))
   }
-  .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"]) .lantern-wish-1{
+  .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"],[data-bg="sinjung"]) .lantern-wish-1{
     box-sizing:border-box;padding:4px 8px;border-radius:999px;
     background:rgba(14,10,6,.74);border:1px solid rgba(255,226,154,.24);
     color:#FFF7DF;text-shadow:0 1px 5px rgba(0,0,0,.9);
     box-shadow:0 4px 12px rgba(0,0,0,.24);
     -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)
   }
-  .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"]) .lantern-author-1{
+  .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"],[data-bg="sinjung"]) .lantern-author-1{
     padding:2px 7px;border-radius:999px;background:rgba(14,10,6,.58);
     color:rgba(255,243,214,.88);text-shadow:0 1px 5px rgba(0,0,0,.9)
   }
-  .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"]) .lantern-item:hover{background:rgba(255,190,90,.10)}
-  .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"]) .lantern-empty{color:rgba(255,243,214,.78)}
+  .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"],[data-bg="sinjung"]) .lantern-item:hover{background:rgba(255,190,90,.10)}
+  .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"],[data-bg="sinjung"]) .lantern-empty{color:rgba(255,243,214,.78)}
   .lantern-center{border:0!important;background:transparent!important;box-shadow:none!important}
   .lantern-center.unlit{border:0!important;background:transparent!important}
   .lantern-center:focus-visible,.lantern-item:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
@@ -1528,6 +1532,7 @@
             <option value="avalokitesvara">관세음보살님</option>
             <option value="ksitigarbha">지장보살님</option>
             <option value="jeseok">제석천왕님</option>
+            <option value="sinjung">신중탱화</option>
             <option value="starry">반짝이는 밤하늘</option>
           </select>
         </div>
@@ -1590,7 +1595,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261214-1041a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261214-1058a</p>
   </footer>
 </div>
 
@@ -5187,7 +5192,7 @@ let lanternList = null;
 let activeLantern = null;
 
 const LANTERN_BG_LS = 'shimteo.lantern.bg';
-const LANTERN_BG_VALUES = ['default','sakyamuni','amitabha','bhaisajya','avalokitesvara','ksitigarbha','jeseok','starry'];
+const LANTERN_BG_VALUES = ['default','sakyamuni','amitabha','bhaisajya','avalokitesvara','ksitigarbha','jeseok','sinjung','starry'];
 function validYmd(v){ return /^\d{4}-\d{2}-\d{2}$/.test(v || ''); }
 function lanternEnd(item){
   if (item && validYmd(item.endDate)) return item.endDate;
@@ -5223,6 +5228,7 @@ const LANTERN_BG_IMAGES = {
   avalokitesvara:'images/lantern-bg-avalokitesvara.jpg',
   ksitigarbha:'images/lantern-bg-ksitigarbha.jpg',
   jeseok:'images/lantern-bg-jeseok.jpg',
+  sinjung:'images/lantern-bg-sinjung.jpg',
   starry:'images/lantern-bg-starry.jpg'
 };
 function lanternBgSceneHtml(bg){
