@@ -1629,7 +1629,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-0745a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-0750a</p>
   </footer>
 </div>
 
@@ -3543,6 +3543,82 @@ const SOLAR_EVENTS = {
   '8-15': { icon:'🇰🇷', name:'광복절', desc:'빛을 되찾은 날, 오늘의 평화에 감사하는 날', holiday:true },
   '12-25':{ icon:'🎄', name:'성탄절', desc:'서로에게 따뜻한 빛과 온기를 건네는 날', holiday:true }
 };
+const _holidayYearCache = new Map();
+function _ymdStr(dt){
+  return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth()+1).padStart(2,'0')}-${String(dt.getUTCDate()).padStart(2,'0')}`;
+}
+function _lunarMD(y, m, d){
+  if (!_lunarFmt) return null;
+  try {
+    const parts = _lunarFmt.formatToParts(new Date(Date.UTC(y, m - 1, d, 3, 0, 0)));
+    const lm = (parts.find(p => p.type === 'month') || {}).value || '';
+    const ld = (parts.find(p => p.type === 'day') || {}).value || '';
+    if (/^\d+$/.test(lm) && /^\d+$/.test(ld)) return [Number(lm), Number(ld)];
+  } catch (e){}
+  return null;
+}
+function _holidaysForYear(y){
+  if (_holidayYearCache.has(y)) return _holidayYearCache.get(y);
+  const base = new Set();
+  const seenKey = new Map();
+  const add = (dt) => { const s = _ymdStr(dt); base.add(s); seenKey.set(s, (seenKey.get(s) || 0) + 1); };
+  const fixedNoSub = [[1,1],[6,6]];
+  const fixedSub = [[3,1],[5,5],[8,15],[10,3],[10,9],[12,25]];
+  fixedNoSub.forEach(([m,d])=> add(new Date(Date.UTC(y, m - 1, d))));
+  const subTargets = [];
+  fixedSub.forEach(([m,d])=>{
+    const dt = new Date(Date.UTC(y, m - 1, d));
+    add(dt);
+    subTargets.push({ dt, sat: true });
+  });
+  // 음력 공휴일(설날 전날~다음날, 부처님오신날, 추석 전날~다음날) 스캔
+  for (let m = 1; m <= 12; m++){
+    const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    for (let d = 1; d <= days; d++){
+      const lm = _lunarMD(y, m, d);
+      if (!lm) continue;
+      const [lmo, lda] = lm;
+      const dt = new Date(Date.UTC(y, m - 1, d));
+      if (lmo === 1 && lda === 1){
+        const prev = new Date(dt.getTime() - 86400000);
+        const next = new Date(dt.getTime() + 86400000);
+        [prev, dt, next].forEach(x=>{
+          if (x.getUTCFullYear() === y){ add(x); subTargets.push({ dt: x, sat: false }); }
+        });
+      } else if (lmo === 8 && lda === 15){
+        const prev = new Date(dt.getTime() - 86400000);
+        const next = new Date(dt.getTime() + 86400000);
+        [prev, dt, next].forEach(x=>{
+          if (x.getUTCFullYear() === y){ add(x); subTargets.push({ dt: x, sat: false }); }
+        });
+      } else if (lmo === 4 && lda === 8){
+        add(dt);
+        subTargets.push({ dt, sat: true });
+      }
+    }
+  }
+  const all = new Set(base);
+  // 대체공휴일 계산 (토/일 또는 다른 기본 공휴일과 겹칠 때 다음 비공휴일 평일)
+  subTargets.sort((a,b)=> a.dt - b.dt).forEach(({ dt, sat })=>{
+    const key = _ymdStr(dt);
+    const dow = dt.getUTCDay();
+    const overlap = (dow === 0) || (sat && dow === 6) || ((seenKey.get(key) || 0) > 1);
+    if (!overlap) return;
+    let cur = new Date(dt.getTime() + 86400000);
+    while (cur.getUTCFullYear() === y){
+      const ck = _ymdStr(cur);
+      const cdow = cur.getUTCDay();
+      if (cdow !== 0 && cdow !== 6 && !all.has(ck)){ all.add(ck); break; }
+      cur = new Date(cur.getTime() + 86400000);
+    }
+  });
+  _holidayYearCache.set(y, all);
+  return all;
+}
+function isKoreanHoliday(k){
+  const y = Number(k.slice(0, 4));
+  return _holidaysForYear(y).has(k);
+}
 function calEventFor(k){
   if (_calEvCache.has(k)) return _calEvCache.get(k);
   const [y, m, d] = k.split('-').map(Number);
@@ -3590,7 +3666,8 @@ function renderCalendar(){
     if (cnt === 3) btn.classList.add('done3');
     if (d.getDay() === 0) btn.classList.add('sun');
     if (k === selDay) btn.classList.add('sel');
-    if (ev){ btn.classList.add('has-ev'); if (ev.holiday) btn.classList.add('holiday'); }
+    if (ev) btn.classList.add('has-ev');
+    if ((ev && ev.holiday) || isKoreanHoliday(k)) btn.classList.add('holiday');
     const label = [`${prettyDateFull(k)}`, cnt ? `세 가지 중 ${cnt}가지` : '기록 없음']
       .concat(ev ? [ev.name] : [])
       .concat(dmState ? [dharmaMarkLabel(dmState)] : []).join(' · ');
