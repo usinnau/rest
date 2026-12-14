@@ -219,6 +219,7 @@
   .lantern-center:hover{transform:translateY(-2px)}
   .lantern-center.unlit{border-style:dashed;border-color:var(--line);background:transparent}
   .lantern-svg{width:54px;height:66px;display:block;filter:drop-shadow(0 6px 14px rgba(232,145,48,.35));animation:lsway 4.4s ease-in-out infinite}
+  .lantern-item .lantern-svg{animation:none}
   .lantern-center:not(.unlit) .lantern-svg{width:86px;height:104px;animation:myLanternBreathe 4.8s ease-in-out infinite}
   @keyframes myLanternBreathe{
     0%,100%{opacity:1;transform:translateY(0);filter:drop-shadow(0 6px 14px rgba(232,145,48,.40))}
@@ -233,6 +234,10 @@
   @keyframes candleFlameFade{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.54;transform:scale(.93)}}
   .lantern-center.unlit .lantern-svg{filter:none;opacity:.45;animation:none}
   @keyframes lsway{0%,100%{transform:rotate(-1.8deg) translateY(0)}50%{transform:rotate(1.8deg) translateY(-3px)}}
+  @keyframes lanternDrift{
+    0%,100%{transform:translateY(var(--ly,0px)) rotate(var(--lr,3deg))}
+    50%{transform:translateY(calc(var(--ly,0px) - 7px)) rotate(calc(var(--lr,3deg) * -1))}
+  }
   .lantern-wish-1{
     margin-top:8px;font-size:13px;color:var(--ink);font-weight:500;max-width:100%;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.45
@@ -246,6 +251,8 @@
   .lantern-item{
     display:flex;flex-direction:column;align-items:center;text-align:center;
     padding:8px 6px;border-radius:14px;cursor:pointer;background:transparent;border:0;color:inherit;
+    transform-origin:50% 14%;
+    animation:lanternDrift var(--ldur,7.6s) ease-in-out infinite;
     transition:background .2s ease;-webkit-tap-highlight-color:transparent;outline:none
   }
   .lantern-item:hover{background:rgba(212,148,62,.08)}
@@ -1629,7 +1636,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-0750a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-0832a</p>
   </footer>
 </div>
 
@@ -5495,9 +5502,12 @@ function hashOffset(str){
   let h = 0;
   for (let i = 0; i < str.length; i++) h = ((h << 5) - h + str.charCodeAt(i)) | 0;
   const y = ((Math.abs(h) % 19) - 7); // -7px ~ +11px
-  const r = (((Math.abs(h >> 4) % 5) - 2) * 0.9); // -1.8deg ~ +1.8deg
-  const d = ((Math.abs(h >> 8) % 24) * 0.15).toFixed(2);
-  return { y, r, d };
+  const mag = 2.4 + ((Math.abs(h >> 4) % 7) * 0.4); // 2.4deg ~ 4.8deg
+  const sign = ((h >> 3) & 1) ? 1 : -1;
+  const r = Number((mag * sign).toFixed(1));
+  const dur = (6.4 + ((Math.abs(h >> 7) % 10) * 0.28)).toFixed(2); // 6.4s ~ 8.92s
+  const d = ((Math.abs(h >> 11) % 30) * 0.25).toFixed(2);
+  return { y, r, dur, d };
 }
 const SEED_LANTERN_POOL = [
   { id:'seed-1', seed:true, author:'연화심', wish:'부모님 건강하시고 우리 가족 모두 탈 없이 평안한 한 주 되기를 빕니다.' },
@@ -5591,10 +5601,11 @@ function renderLanterns(){
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'lantern-item' + (aged ? ' aged' : '');
-    btn.style.transform = `translateY(${off.y}px) rotate(${off.r}deg)`;
+    btn.style.setProperty('--ly', `${off.y}px`);
+    btn.style.setProperty('--lr', `${off.r}deg`);
+    btn.style.setProperty('--ldur', `${off.dur}s`);
+    btn.style.animationDelay = `-${off.d}s`;
     btn.innerHTML = `${lanternIconHtml(item, true)}<div class="lantern-wish-1"></div><div class="lantern-author-1"></div>`;
-    const svg = btn.querySelector('.lantern-svg');
-    if (svg) svg.style.animationDelay = `${off.d}s`;
     btn.querySelector('.lantern-wish-1').textContent = item.wish || '마음의 평안';
     btn.querySelector('.lantern-author-1').textContent = item.author || '익명도반';
     btn.addEventListener('click', ()=> openLanternRead(item));
