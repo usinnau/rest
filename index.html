@@ -619,7 +619,7 @@
 
   /* ---------- 풍선 팝업 : 누른 달력 칸·단추 자리에 꼬리를 두고 뜹니다 ---------- */
   .pop{
-    position:fixed;left:0;top:0;z-index:70;width:min(352px, calc(100vw - 24px));
+    position:absolute;left:0;top:0;z-index:70;width:min(352px, calc(100vw - 24px));
     padding:15px 16px 13px;border-radius:16px;border:1.5px solid var(--pop-border);
     background:var(--card);color:var(--ink);
     /* 그림자는 box-shadow 로만 깝니다. filter:drop-shadow 는 꼬리(clip-path)와 겹치면
@@ -1562,7 +1562,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261214-0928</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261214-0936</p>
   </footer>
 </div>
 
@@ -2677,13 +2677,16 @@ function placePop(){
   const anchor = popAnchorEl();
   if (!anchor){ placePopCenter(); return; }
   const vv = window.visualViewport;
+  const zoomed = !!(vv && vv.scale > 1.05);
   const vw = document.documentElement.clientWidth || window.innerWidth;
   const vh = vv ? vv.height : window.innerHeight;
   const vTop = vv ? vv.offsetTop : 0;
+  const sx = window.scrollX || window.pageXOffset || 0;
+  const sy = window.scrollY || window.pageYOffset || 0;
   const r = anchor.getBoundingClientRect();
   const held = notePop.contains(document.activeElement);
-  // 누른 칸이 화면 밖으로 밀려나면 풍선도 닫습니다 (글을 쓰는 중에는 닫지 않음)
-  if (!held && (r.bottom < vTop + 1 || r.top > vTop + vh - 1)){ closePop(); return; }
+  // 누른 칸이 화면 밖으로 밀려나면 풍선도 닫습니다 (글을 쓰는 중이거나 확대 중에는 닫지 않음)
+  if (!held && !zoomed && (r.bottom < vTop + 1 || r.top > vTop + vh - 1)){ closePop(); return; }
 
   const M = 10, GAP = 16, EDGE = 16;
   const w = notePop.offsetWidth;
@@ -2711,8 +2714,8 @@ function placePop(){
   }
   let left = r.left + r.width / 2 - w / 2;
   left = Math.max(M, Math.min(left, vw - w - M));
-  notePop.style.left = Math.round(left) + 'px';
-  notePop.style.top = Math.round(top) + 'px';
+  notePop.style.left = Math.round(left + sx) + 'px';
+  notePop.style.top = Math.round(top + sy) + 'px';
   notePop.classList.toggle('up', !below);
   // 꼬리는 누른 칸의 한가운데를 가리키되 풍선 밖으로 나가지 않게
   // (긴 글이라 풍선이 누른 자리를 덮은 경우에는 꼬리 없이 띄웁니다)
@@ -2733,14 +2736,16 @@ function placePopCenter(){
   const vw = document.documentElement.clientWidth || window.innerWidth;
   const vh = vv ? vv.height : window.innerHeight;
   const vTop = vv ? vv.offsetTop : 0;
+  const sx = window.scrollX || window.pageXOffset || 0;
+  const sy = window.scrollY || window.pageYOffset || 0;
   const M = 10;
   notePopIn.style.maxHeight = 'none';
   const natural = notePop.offsetHeight;
   const chrome = Math.max(0, notePop.offsetHeight - notePopIn.offsetHeight);
   notePopIn.style.maxHeight = Math.max(120, Math.round(Math.min(natural, vh - 2*M) - chrome)) + 'px';
   const w = notePop.offsetWidth, h = notePop.offsetHeight;
-  notePop.style.left = Math.round(Math.max(M, (vw - w) / 2)) + 'px';
-  notePop.style.top = Math.round(Math.max(vTop + M, vTop + (vh - h) / 2)) + 'px';
+  notePop.style.left = Math.round(Math.max(M, (vw - w) / 2) + sx) + 'px';
+  notePop.style.top = Math.round(Math.max(vTop + M, vTop + (vh - h) / 2) + sy) + 'px';
   notePop.classList.remove('up');
   notePopTip.hidden = true;
 }
@@ -3084,15 +3089,11 @@ document.addEventListener('keydown', e=>{
 let popRaf = null;
 function followAnchor(){
   if (notePop.hidden) return;
+  if (window.visualViewport && window.visualViewport.scale > 1.05) return;
   if (popRaf) cancelAnimationFrame(popRaf);
   popRaf = requestAnimationFrame(()=>{ popRaf = null; if (!notePop.hidden) placePop(); });
 }
-window.addEventListener('scroll', followAnchor, { passive:true });
 window.addEventListener('resize', followAnchor);
-if (window.visualViewport){
-  window.visualViewport.addEventListener('resize', followAnchor);
-  window.visualViewport.addEventListener('scroll', followAnchor);
-}
 // 풍선 안의 안내 문구나 별명 칸이 늘어나도 꼬리가 누른 자리를 계속 가리키게 합니다
 if (window.ResizeObserver){
   new ResizeObserver(()=> followAnchor()).observe(notePop);
