@@ -216,7 +216,12 @@
     cursor:pointer;transition:transform .2s ease;-webkit-tap-highlight-color:transparent;outline:none
   }
   .lantern-center:focus,.lantern-item:focus{outline:none}
-  .lantern-center:hover{transform:translateY(-2px)}
+  .lantern-center:not(.unlit){transform-origin:50% 18%;animation:centerLanternSway 12s ease-in-out infinite}
+  .lantern-center.unlit:hover{transform:translateY(-2px)}
+  @keyframes centerLanternSway{
+    0%,100%{transform:rotate(-1.6deg)}
+    50%{transform:rotate(1.6deg)}
+  }
   .lantern-center.unlit{border-style:dashed;border-color:var(--line);background:transparent}
   .lantern-svg{width:54px;height:66px;display:block;filter:drop-shadow(0 6px 14px rgba(232,145,48,.35));animation:lsway 4.4s ease-in-out infinite}
   .lantern-item .lantern-svg{animation:none}
@@ -1636,7 +1641,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-0832a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-0842a</p>
   </footer>
 </div>
 
