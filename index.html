@@ -1013,13 +1013,6 @@
   .lantern-bg-scene img{width:100%;height:100%;display:block;object-fit:cover;object-position:center 26%}
   .lantern-bg-veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(24,18,10,.10),rgba(24,18,10,.16) 55%,rgba(24,18,10,.30))}
   .lantern-yard>*:not(.lantern-bg-scene){position:relative;z-index:1}
-  .lantern-yard[data-bg="starry"]{background:#040713;border-color:rgba(232,199,102,.28);color:#FFF3D6}
-  .lantern-yard[data-bg="starry"] .lantern-cnt,
-  .lantern-yard[data-bg="starry"] .lantern-author-1,
-  .lantern-yard[data-bg="starry"] .lantern-empty{color:rgba(255,243,214,.72)}
-  .lantern-yard[data-bg="starry"] .lantern-wish-1{color:#FFF7DF;text-shadow:0 1px 8px rgba(0,0,0,.85)}
-  .lantern-yard[data-bg="starry"] .lantern-svg{filter:drop-shadow(0 0 14px rgba(255,176,66,.72)) drop-shadow(0 6px 16px rgba(255,140,40,.38))}
-  .lantern-yard[data-bg="starry"] .lantern-item:hover{background:rgba(255,190,90,.10)}
   .lantern-yard[data-bg="starry"]{
     background:#060914;border-color:rgba(232,199,102,.32);color:#FFF3D6
   }
@@ -1027,7 +1020,7 @@
     width:100%;height:100%;object-fit:cover;object-position:center bottom
   }
   .lantern-yard[data-bg="starry"] .lantern-bg-veil{
-    background:linear-gradient(180deg,rgba(8,12,26,.14) 0%,rgba(8,12,26,.28) 55%,rgba(6,9,20,.54) 100%)
+    background:linear-gradient(180deg,rgba(8,12,26,.10) 0%,rgba(8,12,26,.22) 55%,rgba(6,9,20,.48) 100%)
   }
   .lantern-yard[data-bg="starry"] .lantern-cnt,
   .lantern-yard[data-bg="starry"] .lantern-author-1,
@@ -1035,6 +1028,21 @@
   .lantern-yard[data-bg="starry"] .lantern-wish-1{color:#FFF7DF;text-shadow:0 1px 8px rgba(0,0,0,.88)}
   .lantern-yard[data-bg="starry"] .lantern-svg{filter:drop-shadow(0 0 14px rgba(255,176,66,.72)) drop-shadow(0 6px 16px rgba(255,140,40,.38))}
   .lantern-yard[data-bg="starry"] .lantern-item:hover{background:rgba(255,190,90,.10)}
+  .lantern-starry-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .starry-moon{
+    position:absolute;right:18%;top:4.2%;width:24%;aspect-ratio:1;border-radius:50%;
+    background:radial-gradient(circle,rgba(255,232,154,.24) 0%,rgba(255,210,120,.10) 48%,transparent 72%);
+    mix-blend-mode:screen;pointer-events:none;
+    animation:moonPulse 7.2s ease-in-out infinite
+  }
+  @keyframes moonPulse{
+    0%,100%{opacity:.25;transform:scale(.98)}
+    50%{opacity:.75;transform:scale(1.03)}
+  }
+  @keyframes starTwinkle{
+    0%,100%{opacity:.20}
+    50%{opacity:.85}
+  }
   /* 탱화 배경: 얼굴·후광은 위쪽에 남기고, 아래 마당은 어둡게 분리해 소원글을 살립니다. */
   .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"]){
     background:linear-gradient(180deg,#2A2118 0%,#1D1710 46%,#120E09 100%);
@@ -1577,7 +1585,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261214-1012a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261214-1022a</p>
   </footer>
 </div>
 
@@ -5215,8 +5223,18 @@ const LANTERN_BG_IMAGES = {
 function lanternBgSceneHtml(bg){
   if (!bg || bg === 'default') return '';
   const src = LANTERN_BG_IMAGES[bg];
-  if (src) return `<img src="${src}" alt="" loading="lazy" decoding="async"><div class="lantern-bg-veil"></div>`;
-  return '';
+  if (!src) return '';
+  if (bg === 'starry'){
+    const stars = [
+      [28,8,1.2,3.2],[62,14,1.0,4.1],[15,22,1.3,3.6],[82,25,1.1,4.5],[45,18,0.9,3.8],
+      [36,32,1.0,4.2],[74,38,1.2,3.4],[18,44,0.8,4.8],[55,42,1.1,3.9],[88,48,0.9,4.4],
+      [42,52,1.0,3.5],[68,58,0.8,4.6],[25,62,1.1,4.0],[80,68,1.0,3.7]
+    ].map(([x,y,r,dur])=>`<circle cx="${x}%" cy="${y}%" r="${r}" fill="#FFF7DF" style="animation:starTwinkle ${dur}s ease-in-out infinite"/>`).join('');
+    return `<img src="${src}" alt="" loading="lazy" decoding="async">
+      <div class="lantern-starry-fx"><div class="starry-moon"></div><svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%">${stars}</svg></div>
+      <div class="lantern-bg-veil"></div>`;
+  }
+  return `<img src="${src}" alt="" loading="lazy" decoding="async"><div class="lantern-bg-veil"></div>`;
 }
 function applyLanternBg(bg){
   const yard = $('#lanternYard');
