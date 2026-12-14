@@ -224,11 +224,15 @@
   }
   .lantern-center.unlit{border-style:dashed;border-color:var(--line);background:transparent}
   .lantern-svg{width:54px;height:66px;display:block;filter:drop-shadow(0 6px 14px rgba(232,145,48,.35));animation:lsway 4.4s ease-in-out infinite}
-  .lantern-item .lantern-svg{animation:none}
-  .lantern-center:not(.unlit) .lantern-svg{width:86px;height:104px;animation:myLanternBreathe 4.8s ease-in-out infinite}
+  .lantern-item .lantern-svg{animation:lanternGlow var(--gdur,4.6s) ease-in-out var(--gd,0s) infinite}
+  @keyframes lanternGlow{
+    0%,100%{opacity:1;filter:drop-shadow(0 8px 20px rgba(255,176,64,.65)) brightness(1.12)}
+    50%{opacity:.70;filter:drop-shadow(0 2px 6px rgba(232,145,48,.18)) brightness(.86)}
+  }
+  .lantern-center:not(.unlit) .lantern-svg{width:86px;height:104px;animation:myLanternBreathe 5.2s ease-in-out infinite}
   @keyframes myLanternBreathe{
-    0%,100%{opacity:1;transform:translateY(0);filter:drop-shadow(0 6px 14px rgba(232,145,48,.40))}
-    50%{opacity:.74;transform:translateY(-2px);filter:drop-shadow(0 3px 7px rgba(232,145,48,.20))}
+    0%,100%{opacity:1;transform:translateY(0);filter:drop-shadow(0 8px 22px rgba(255,176,64,.64)) brightness(1.12)}
+    50%{opacity:.70;transform:translateY(-2px);filter:drop-shadow(0 2px 6px rgba(232,145,48,.18)) brightness(.86)}
   }
   .lantern-item.aged{opacity:.78}
   .lantern-item.aged .lantern-svg{width:44px;height:54px;filter:drop-shadow(0 4px 8px rgba(232,145,48,.24))}
@@ -1641,7 +1645,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-0842a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-0857a</p>
   </footer>
 </div>
 
@@ -5512,7 +5516,9 @@ function hashOffset(str){
   const r = Number((mag * sign).toFixed(1));
   const dur = (6.4 + ((Math.abs(h >> 7) % 10) * 0.28)).toFixed(2); // 6.4s ~ 8.92s
   const d = ((Math.abs(h >> 11) % 30) * 0.25).toFixed(2);
-  return { y, r, dur, d };
+  const gdur = (3.4 + ((Math.abs(h >> 14) % 11) * 0.26)).toFixed(2); // 3.4s ~ 6.0s
+  const gd = ((Math.abs(h >> 18) % 24) * 0.23).toFixed(2);
+  return { y, r, dur, d, gdur, gd };
 }
 const SEED_LANTERN_POOL = [
   { id:'seed-1', seed:true, author:'연화심', wish:'부모님 건강하시고 우리 가족 모두 탈 없이 평안한 한 주 되기를 빕니다.' },
@@ -5609,6 +5615,8 @@ function renderLanterns(){
     btn.style.setProperty('--ly', `${off.y}px`);
     btn.style.setProperty('--lr', `${off.r}deg`);
     btn.style.setProperty('--ldur', `${off.dur}s`);
+    btn.style.setProperty('--gdur', `${off.gdur}s`);
+    btn.style.setProperty('--gd', `-${off.gd}s`);
     btn.style.animationDelay = `-${off.d}s`;
     btn.innerHTML = `${lanternIconHtml(item, true)}<div class="lantern-wish-1"></div><div class="lantern-author-1"></div>`;
     btn.querySelector('.lantern-wish-1').textContent = item.wish || '마음의 평안';
