@@ -2,7 +2,7 @@
 <html lang="ko" data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, user-scalable=yes, viewport-fit=cover">
 <title>마음 쉼터 — 매일의 작은 수행</title>
 <meta name="description" content="마음 쉼터 — 매일 아침·점심·저녁 짧은 글 한 편과 1분 호흡. 오늘의 글을 읽고, 숨을 고르고, 마음을 남겨 보세요.">
 <meta name="theme-color" content="#FAF7F2" media="(prefers-color-scheme: light)">
@@ -68,7 +68,7 @@
     color-scheme:dark;
   }
   *{box-sizing:border-box}
-  html,body{margin:0;padding:0}
+  html,body{margin:0;padding:0;touch-action:pan-x pan-y pinch-zoom}
   html{-webkit-text-size-adjust:100%}
   body{
     background:
@@ -587,7 +587,7 @@
   }
   .cal-nudge.below::after{bottom:auto;top:-5px}
   #calGrid{-webkit-user-select:none;user-select:none}
-  #calCard{touch-action:pan-y}
+  #calCard{touch-action:pan-x pan-y pinch-zoom}
   .swipe-hint{margin:10px 0 0;text-align:center;font-size:11.5px;color:var(--ink-faint);letter-spacing:.02em}
   .swipe-hint span{opacity:.72}
   .swipe-hint .dot{opacity:.4;margin:0 2px}
@@ -672,7 +672,7 @@
     display:grid;place-items:center;color:var(--ink-faint);font-size:12.5px;line-height:1;transition:.18s ease
   }
   .pop-x:hover{background:var(--card-2);color:var(--ink)}
-  .pop-in{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-gutter:stable}
+  .pop-in{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-gutter:stable;touch-action:pan-x pan-y pinch-zoom}
   .pop h3{font-family:var(--serif);font-size:15.5px;font-weight:600;margin:0 0 4px;letter-spacing:.03em;padding-right:26px;line-height:1.5}
   .pop h3 .h3-note{font-family:var(--sans);font-size:11.5px;font-weight:400;color:var(--ink-faint);letter-spacing:.02em;margin-left:4px}
   .pop .hint{font-size:12.5px;color:var(--ink-faint);margin:0 0 11px;padding-right:20px}
@@ -2745,6 +2745,7 @@ function placePopCenter(){
 }
 
 function closePop(){
+  if (typeof resetCustomZoom === 'function') resetCustomZoom();
   if (notePop.hidden) return;
   notePop.classList.remove('in');
   notePop.hidden = true;
@@ -3954,6 +3955,7 @@ let sw = null;
 const calView = $('#calCard');
 calView.addEventListener('pointerdown', e=>{
   if (e.pointerType === 'mouse' && e.button !== 0) return;
+  if ((window.visualViewport && window.visualViewport.scale > 1.05) || (window._customZoomScale || 1) > 1.02) return;
   sw = { x:e.clientX, y:e.clientY, id:e.pointerId, horiz:false };
 });
 calView.addEventListener('pointermove', e=>{
@@ -6219,6 +6221,129 @@ async function loadAdminData(f){
     }
   ));
 }
+
+/* ---------- 브라우저 설정·단독 앱에서도 동작하는 두 손가락 확대·축소 + 상하좌우 이동 ---------- */
+let resetCustomZoom = ()=>{};
+(function initSmartPinchZoom(){
+  const shellEl = document.querySelector('.shell');
+  if (!shellEl) return;
+  let target = null, s = 1, tx = 0, ty = 0;
+  let mode = '', startDist = 0, startS = 1, startTx = 0, startTy = 0, midX = 0, midY = 0;
+  let panStartX = 0, panStartY = 0;
+  window._customZoomScale = 1;
+
+  function activeTarget(){
+    return (notePop && !notePop.hidden) ? notePop : shellEl;
+  }
+  function clampPan(el){
+    if (!el) return;
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const bw = el.offsetWidth || vw, bh = el.offsetHeight || vh;
+    const sw = bw * s, sh = bh * s;
+    if (el === notePop){
+      const L = parseFloat(el.style.left) || 0, T = parseFloat(el.style.top) || 0;
+      const minTx = Math.min(0, vw - L - sw - 12);
+      const maxTx = Math.max(0, 12 - L);
+      const minTy = Math.min(0, vh - T - sh - 12);
+      const maxTy = Math.max(0, 12 - T);
+      tx = Math.max(minTx, Math.min(maxTx, tx));
+      ty = Math.max(minTy, Math.min(maxTy, ty));
+    } else {
+      const L = el.offsetLeft || 0, T = (el.offsetTop || 0) - window.scrollY;
+      const minTx = Math.min(0, vw - L - sw);
+      const maxTx = Math.max(0, -L);
+      const minTy = Math.min(0, vh - T - sh);
+      const maxTy = Math.max(0, -T);
+      tx = Math.max(minTx, Math.min(maxTx, tx));
+      ty = Math.max(minTy, Math.min(maxTy, ty));
+    }
+  }
+  function apply(){
+    if (!target) return;
+    window._customZoomScale = s;
+    if (s <= 1.01){
+      target.style.transform = '';
+      target.style.transformOrigin = '';
+      target.style.touchAction = '';
+      if (target === notePop && notePopIn) notePopIn.style.touchAction = '';
+      s = 1; tx = 0; ty = 0; window._customZoomScale = 1;
+      target = null;
+      return;
+    }
+    clampPan(target);
+    target.style.transformOrigin = '0 0';
+    target.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${s.toFixed(3)})`;
+    target.style.touchAction = 'none';
+    if (target === notePop && notePopIn) notePopIn.style.touchAction = 'none';
+  }
+  resetCustomZoom = function(){
+    if (target){
+      s = 1; tx = 0; ty = 0;
+      apply();
+    }
+  };
+  function dist2(t0, t1){
+    return Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
+  }
+
+  document.addEventListener('touchstart', e => {
+    const vvScale = (window.visualViewport && window.visualViewport.scale) || 1;
+    if (vvScale > 1.04){
+      if (s > 1.01) resetCustomZoom();
+      return;
+    }
+    if (e.touches.length === 2){
+      const nextTarget = activeTarget();
+      if (target && target !== nextTarget) resetCustomZoom();
+      target = nextTarget;
+      mode = 'pinch';
+      startDist = dist2(e.touches[0], e.touches[1]) || 1;
+      startS = s;
+      startTx = tx;
+      startTy = ty;
+      const r = target.getBoundingClientRect();
+      midX = (e.touches[0].clientX + e.touches[1].clientX) / 2 - (s === 1 ? r.left : 0);
+      midY = (e.touches[0].clientY + e.touches[1].clientY) / 2 - (s === 1 ? r.top : 0);
+    } else if (e.touches.length === 1 && s > 1.02 && target){
+      mode = 'pan';
+      panStartX = e.touches[0].clientX - tx;
+      panStartY = e.touches[0].clientY - ty;
+    }
+  }, { passive: true });
+
+  document.addEventListener('touchmove', e => {
+    const vvScale = (window.visualViewport && window.visualViewport.scale) || 1;
+    if (vvScale > 1.04){
+      if (s > 1.01) resetCustomZoom();
+      mode = '';
+      return;
+    }
+    if (mode === 'pinch' && e.touches.length === 2 && target){
+      const d = dist2(e.touches[0], e.touches[1]);
+      const nextS = Math.max(1, Math.min(2.8, startS * (d / startDist)));
+      if (nextS > 1.03 && e.cancelable) e.preventDefault();
+      const ratio = nextS / startS;
+      tx = midX - (midX - startTx) * ratio;
+      ty = midY - (midY - startTy) * ratio;
+      s = nextS;
+      apply();
+    } else if (mode === 'pan' && e.touches.length === 1 && s > 1.02 && target){
+      if (e.cancelable) e.preventDefault();
+      tx = e.touches[0].clientX - panStartX;
+      ty = e.touches[0].clientY - panStartY;
+      apply();
+    }
+  }, { passive: false });
+
+  document.addEventListener('touchend', e => {
+    if (e.touches.length < 2 && mode === 'pinch'){
+      if (s <= 1.05){ s = 1; apply(); }
+      mode = '';
+    } else if (e.touches.length === 0 && mode === 'pan'){
+      mode = '';
+    }
+  }, { passive: true });
+})();
 </script>
 </body>
 </html>
