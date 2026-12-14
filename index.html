@@ -672,7 +672,7 @@
     display:grid;place-items:center;color:var(--ink-faint);font-size:12.5px;line-height:1;transition:.18s ease
   }
   .pop-x:hover{background:var(--card-2);color:var(--ink)}
-  .pop-in{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-gutter:stable;touch-action:pan-x pan-y pinch-zoom}
+  .pop-in{overflow:visible;touch-action:pan-x pan-y pinch-zoom}
   .pop h3{font-family:var(--serif);font-size:15.5px;font-weight:600;margin:0 0 4px;letter-spacing:.03em;padding-right:26px;line-height:1.5}
   .pop h3 .h3-note{font-family:var(--sans);font-size:11.5px;font-weight:400;color:var(--ink-faint);letter-spacing:.02em;margin-left:4px}
   .pop .hint{font-size:12.5px;color:var(--ink-faint);margin:0 0 11px;padding-right:20px}
@@ -1562,7 +1562,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261214-0941a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261214-0954a</p>
   </footer>
 </div>
 
@@ -2692,23 +2692,18 @@ function placePop(){
   const w = notePop.offsetWidth;
   notePopIn.style.maxHeight = 'none';
   const natural = notePop.offsetHeight;
-  const chrome = Math.max(0, notePop.offsetHeight - notePopIn.offsetHeight);
   const spaceBelow = vTop + vh - (r.bottom + GAP) - M;
   const spaceAbove = (r.top - GAP) - vTop - M;
   const below = spaceBelow >= spaceAbove;
   const space = Math.max(120, below ? spaceBelow : spaceAbove);
-  const roomy = Math.max(220, vTop + vh - 2 * EDGE);   // 화면 안에서 쓸 수 있는 가장 큰 높이
 
-  // 긴 글 : 한쪽 자리에 들지 않으면 화면 높이(위·아래 16px 뺀 만큼)까지 넉넉히
+  // 긴 글도 내부 스크롤로 가두지 않고 페이지 위에 그대로 펼쳐, 확대 후 한 손가락 상하좌우 이동이 되게 합니다
   const tall = natural > space;
-  const fit = tall ? Math.min(natural, roomy) : natural;
-  notePopIn.style.maxHeight = Math.max(96, Math.round(fit - chrome)) + 'px';
-  const h = notePop.offsetHeight;
+  const h = natural;
 
   let top = below ? (r.bottom + GAP) : (r.top - GAP - h);
   if (tall){
-    // 누른 자리 쪽에 붙이되 화면 위·아래 16px 안으로 옮겨 세웁니다
-    top = Math.max(vTop + EDGE, Math.min(top, vTop + vh - EDGE - h));
+    top = Math.max(vTop + EDGE, Math.min(top, vTop + vh - EDGE - Math.min(h, vh - 2 * EDGE)));
   } else {
     top = Math.max(vTop + M, Math.min(top, vTop + vh - M - h));
   }
@@ -2740,12 +2735,9 @@ function placePopCenter(){
   const sy = window.scrollY || window.pageYOffset || 0;
   const M = 10;
   notePopIn.style.maxHeight = 'none';
-  const natural = notePop.offsetHeight;
-  const chrome = Math.max(0, notePop.offsetHeight - notePopIn.offsetHeight);
-  notePopIn.style.maxHeight = Math.max(120, Math.round(Math.min(natural, vh - 2*M) - chrome)) + 'px';
   const w = notePop.offsetWidth, h = notePop.offsetHeight;
   notePop.style.left = Math.round(Math.max(M, (vw - w) / 2) + sx) + 'px';
-  notePop.style.top = Math.round(Math.max(vTop + M, vTop + (vh - h) / 2) + sy) + 'px';
+  notePop.style.top = Math.round(Math.max(vTop + M, vTop + Math.max(M, (vh - h) / 2)) + sy) + 'px';
   notePop.classList.remove('up');
   notePopTip.hidden = true;
 }
