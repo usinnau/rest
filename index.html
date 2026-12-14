@@ -1501,10 +1501,17 @@
         <div id="lanternReadSvg" style="display:flex;justify-content:center;margin-bottom:8px"></div>
         <div id="lanternReadAuthor" style="font-size:12.5px;color:var(--ink-faint);margin-bottom:8px"></div>
         <p id="lanternReadWish" style="font-size:15px;line-height:1.7;margin:0 0 16px;white-space:pre-wrap;word-break:break-word"></p>
-        <div class="lantern-read-acts">
+        <div class="lantern-read-acts" id="lanternReadActs">
           <button class="btn ghost mini unified" id="lanternReadEdit" type="button" hidden>고치기</button>
           <button class="btn ghost mini unified" id="lanternReadDel" type="button" hidden>내리기</button>
           <button class="btn primary mini unified" id="lanternReadClose" type="button">닫기</button>
+        </div>
+        <div id="lanternDelConfirm" hidden style="margin-top:4px;padding:12px;border-radius:12px;background:var(--paper);border:1px solid var(--line)">
+          <p style="margin:0 0 10px;font-size:13.5px;color:var(--ink)">정말 내 연등을 내리시겠어요?</p>
+          <div class="lantern-read-acts">
+            <button class="btn ghost mini unified" id="lanternDelNo" type="button">아니오</button>
+            <button class="btn primary mini unified" id="lanternDelYes" type="button">예</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1595,7 +1602,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261214-1716a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261214-1830a</p>
   </footer>
 </div>
 
@@ -5437,9 +5444,19 @@ function openLanternRead(item){
   const isMine = !!(myUid && item.uid === myUid);
   $('#lanternReadEdit').hidden = !isMine;
   $('#lanternReadDel').hidden = !isMine;
+  resetLanternDelConfirm();
   bg.hidden = false; bg.style.display = 'flex';
 }
+function resetLanternDelConfirm(){
+  const acts = $('#lanternReadActs');
+  const box = $('#lanternDelConfirm');
+  const yes = $('#lanternDelYes');
+  if (acts) acts.hidden = false;
+  if (box) box.hidden = true;
+  if (yes) yes.disabled = false;
+}
 function closeLanternRead(){
+  resetLanternDelConfirm();
   const bg = $('#lanternReadBg');
   if (bg){ bg.hidden = true; bg.style.display = 'none'; }
 }
@@ -5504,11 +5521,22 @@ $('#lanternReadBg')?.addEventListener('click', e=>{ if (e.target.id === 'lantern
 $('#lanternWriteCancel')?.addEventListener('click', closeLanternWrite);
 $('#lanternWriteBg')?.addEventListener('click', e=>{ if (e.target.id === 'lanternWriteBg') closeLanternWrite(); });
 $('#lanternReadEdit')?.addEventListener('click', ()=>{ closeLanternRead(); openLanternWrite(); });
-$('#lanternReadDel')?.addEventListener('click', async ()=>{
+$('#lanternReadDel')?.addEventListener('click', ()=>{
   if (isOffline()){ toast('인터넷 연결 후 내릴 수 있습니다'); return; }
   if (!activeLantern || !myUid || activeLantern.uid !== myUid) return;
+  const acts = $('#lanternReadActs');
+  const box = $('#lanternDelConfirm');
+  if (acts) acts.hidden = true;
+  if (box) box.hidden = false;
+});
+$('#lanternDelNo')?.addEventListener('click', resetLanternDelConfirm);
+$('#lanternDelYes')?.addEventListener('click', async ()=>{
+  if (isOffline()){ toast('인터넷 연결 후 내릴 수 있습니다'); return; }
+  if (!activeLantern || !myUid || activeLantern.uid !== myUid) return;
+  const yes = $('#lanternDelYes');
+  if (yes) yes.disabled = true;
   const f = await initFirebase();
-  if (!f) return;
+  if (!f){ if (yes) yes.disabled = false; return; }
   try {
     await f.deleteDoc(f.doc(f.db, 'lanterns', activeLantern.id));
     saveLanternBg(myUid, 'default');
@@ -5517,6 +5545,7 @@ $('#lanternReadDel')?.addEventListener('click', async ()=>{
     renderLanterns();
     toast('내 연등을 내렸습니다');
   } catch(e){
+    if (yes) yes.disabled = false;
     toast('연등을 내리지 못했습니다');
   }
 });
