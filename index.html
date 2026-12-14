@@ -618,7 +618,7 @@
   .cell.done3 .n{color:var(--gold);font-weight:500}
   .cell.today,.cell.today.done3{border:2px solid var(--sage);box-shadow:0 0 0 2px var(--sage-soft)}
   .cell.today{background:var(--sage-soft)}
-  .cell.sun .n{color:var(--coral)}
+  .cell.sun .n,.cell.holiday .n{color:var(--coral)}
   .cell:not(.other):not(.future):hover{cursor:pointer}
 
   /* ---------- 풍선 팝업 : 누른 달력 칸·단추 자리에 꼬리를 두고 뜹니다 ---------- */
@@ -1629,7 +1629,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-0738a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-0740a</p>
   </footer>
 </div>
 
@@ -3532,22 +3532,22 @@ function _termsForYear(y){
   return map;
 }
 const LUNAR_EVENTS = {
-  '1-1':  { icon:'🎍', name:'설날', desc:'새해 첫아침, 웃어른께 인사드리고 복을 나누는 날' },
+  '1-1':  { icon:'🎍', name:'설날', desc:'새해 첫아침, 웃어른께 인사드리고 복을 나누는 날', holiday:true },
   '1-15': { icon:'🌕', name:'정월대보름', desc:'한 해 첫 보름달 아래 모두의 평안을 비는 날' },
   '2-8':  { icon:'🚶', name:'출가재일', desc:'부처님이 괴로움의 끝을 찾아 길을 떠나신 날' },
   '2-15': { icon:'🍃', name:'열반재일', desc:'부처님이 모든 집착을 내려놓고 고요히 드신 날' },
-  '4-8':  { icon:'🪷', name:'부처님오신날', desc:'지혜와 자비의 등불을 함께 밝히는 날' },
+  '4-8':  { icon:'🪷', name:'부처님오신날', desc:'지혜와 자비의 등불을 함께 밝히는 날', holiday:true },
   '7-15': { icon:'🙏', name:'백중 (우란분절)', desc:'부모와 조상의 은혜를 기리며 정진 회향하는 날' },
-  '8-15': { icon:'🥮', name:'한가위 (추석)', desc:'둥근 보름달 아래 가족과 감사를 나누는 날' },
+  '8-15': { icon:'🥮', name:'한가위 (추석)', desc:'둥근 보름달 아래 가족과 감사를 나누는 날', holiday:true },
   '12-8': { icon:'✨', name:'성도재일', desc:'부처님이 새벽별을 보며 깨달음을 이루신 날' }
 };
 const SOLAR_EVENTS = {
-  '1-1':  { icon:'🌅', name:'새해 첫날', desc:'묵은 마음을 비우고 고요히 새해를 여는 날' },
-  '5-5':  { icon:'🎈', name:'어린이날', desc:'아이들의 맑은 웃음처럼 순수한 마음을 돌아보는 날' },
+  '1-1':  { icon:'🌅', name:'새해 첫날', desc:'묵은 마음을 비우고 고요히 새해를 여는 날', holiday:true },
+  '5-5':  { icon:'🎈', name:'어린이날', desc:'아이들의 맑은 웃음처럼 순수한 마음을 돌아보는 날', holiday:true },
   '5-8':  { icon:'🌺', name:'어버이날', desc:'낳아 주고 길러 주신 은혜에 고개 숙여 감사하는 날' },
-  '6-6':  { icon:'🕯️', name:'현충일', desc:'나라를 위해 몸 바친 이들을 조용히 기리는 날' },
-  '8-15': { icon:'🇰🇷', name:'광복절', desc:'빛을 되찾은 날, 오늘의 평화에 감사하는 날' },
-  '12-25':{ icon:'🎄', name:'성탄절', desc:'서로에게 따뜻한 빛과 온기를 건네는 날' }
+  '6-6':  { icon:'🕯️', name:'현충일', desc:'나라를 위해 몸 바친 이들을 조용히 기리는 날', holiday:true },
+  '8-15': { icon:'🇰🇷', name:'광복절', desc:'빛을 되찾은 날, 오늘의 평화에 감사하는 날', holiday:true },
+  '12-25':{ icon:'🎄', name:'성탄절', desc:'서로에게 따뜻한 빛과 온기를 건네는 날', holiday:true }
 };
 function calEventFor(k){
   if (_calEvCache.has(k)) return _calEvCache.get(k);
@@ -3596,7 +3596,7 @@ function renderCalendar(){
     if (cnt === 3) btn.classList.add('done3');
     if (d.getDay() === 0) btn.classList.add('sun');
     if (k === selDay) btn.classList.add('sel');
-    if (ev) btn.classList.add('has-ev');
+    if (ev){ btn.classList.add('has-ev'); if (ev.holiday) btn.classList.add('holiday'); }
     const label = [`${prettyDateFull(k)}`, cnt ? `세 가지 중 ${cnt}가지` : '기록 없음']
       .concat(ev ? [ev.name] : [])
       .concat(dmState ? [dharmaMarkLabel(dmState)] : []).join(' · ');
