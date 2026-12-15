@@ -1746,7 +1746,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-2000a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-2010a</p>
   </footer>
 </div>
 
@@ -2346,12 +2346,14 @@ function syncTtsBgUi(){
   if (ttsCfgBtn) ttsCfgBtn.textContent = `🎵 ${TTS_BG_SHORT[ttsBgMode] || '끄기'} ▾`;
   $$('#ttsPop [data-tts-bg]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ttsBg === ttsBgMode)));
 }
+function postDayKey(p){ return String((p && p.date) || '').slice(0, 10); }
 function updateTtsContLabel(post){
   if (!ttsContWrap || !ttsContTxt || !post) return;
-  const cnt = posts.filter(x => x.date === post.date).length;
+  const dk = postDayKey(post);
+  const cnt = posts.filter(x => postDayKey(x) === dk).length;
   if (cnt <= 1) { ttsContWrap.hidden = true; return; }
   ttsContWrap.hidden = false;
-  ttsContTxt.textContent = (post.date === TODAY) ? `오늘 ${cnt}편 이어 듣기` : `이날 ${cnt}편 이어 듣기`;
+  ttsContTxt.textContent = (dk === TODAY) ? `오늘 ${cnt}편 이어 듣기` : `이날 ${cnt}편 이어 듣기`;
 }
 const hasSpeech = ('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window);
 if (ttsBar && hasSpeech) {
@@ -2446,7 +2448,8 @@ function nextTtsPost(){
   if (!posts.length || !currentPostId) return null;
   const cur = posts.find(x => x.id === currentPostId);
   if (!cur) return null;
-  const sameDay = posts.filter(x => x.date === cur.date);
+  const dk = postDayKey(cur);
+  const sameDay = posts.filter(x => postDayKey(x) === dk);
   return sameDay.find(x => x.id !== cur.id && !ttsHeardIds.has(x.id)) || null;
 }
 function speakNextChunk(){
