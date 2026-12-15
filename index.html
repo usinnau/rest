@@ -1680,7 +1680,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-0958a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-1002a</p>
   </footer>
 </div>
 
@@ -1813,7 +1813,7 @@ try {
   if (raw) state = Object.assign(state, JSON.parse(raw));
 } catch(e){}
 if (!state.days || typeof state.days !== 'object') state.days = {};
-if (!state.month || !/^\d{4}-\d{2}$/.test(state.month)) state.month = TODAY.slice(0,7);
+state.month = TODAY.slice(0,7);
 
 function save(){
   try { localStorage.setItem(LS, JSON.stringify(state)); } catch(e){}
