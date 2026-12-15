@@ -1758,7 +1758,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-0550a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-0652a</p>
   </footer>
 </div>
 
@@ -3175,6 +3175,7 @@ async function syncSharedDharmaStatus(k){
   if (!f) return;
   await f.updateDoc(f.doc(f.db, 'shared_notes', d.sharedDocId), { dharmaStatus: val });
   known.dharmaStatus = val;
+  touchSharedStamp(f);
 }
 
 let editKey = null;            // 지금 고쳐 쓰는 날 (null이면 오늘 새로 담기)
