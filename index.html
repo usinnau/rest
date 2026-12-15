@@ -1715,7 +1715,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-1824a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-1832a</p>
   </footer>
 </div>
 
@@ -2237,6 +2237,7 @@ function releaseTtsWakeLock(){
   try { if (ttsWakeLock) { ttsWakeLock.release(); ttsWakeLock = null; } } catch(e){}
 }
 document.addEventListener('visibilitychange', ()=>{
+  if (document.visibilityState === 'hidden' && ttsPlaying) { pauseTts(); return; }
   if (document.visibilityState === 'visible' && ttsPlaying) acquireTtsWakeLock();
 });
 function splitTtsChunks(post){
@@ -2298,7 +2299,7 @@ function speakNextChunk(){
   const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
   u.lang = 'ko-KR'; u.rate = 0.94; u.pitch = 1;
   u.onend = ()=>{ if (!ttsPlaying) return; ttsIdx++; speakNextChunk(); };
-  u.onerror = ()=>{ if (!ttsPlaying) return; stopTts(); toast('이 브라우저에서는 음성 재생이 제한되어 있어요'); };
+  u.onerror = ()=>{ if (!ttsPlaying) return; pauseTts(); };
   try { window.speechSynthesis.speak(u); } catch(e){ stopTts(); }
 }
 function startTtsForCurrent(){
