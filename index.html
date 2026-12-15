@@ -1746,7 +1746,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-1955a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-2000a</p>
   </footer>
 </div>
 
@@ -2283,7 +2283,9 @@ function stopRadioForTts(){
   }
   if (typeof radioPlayBtn !== 'undefined' && radioPlayBtn && (radioPlayBtn.dataset.state === 'playing' || radioPlayBtn.dataset.state === 'loading')) {
     if (typeof radioStop === 'function') radioStop({ keep: true });
-    toast('글 듣기를 위해 상단 라디오를 멈추었습니다', 4000);
+    if (ttsBgMode === 'meditation') toast('라디오를 멈추고 명상 배경음으로 바꿔 들려드려요', 4000);
+    else if (ttsBgMode === 'nature') toast('라디오를 멈추고 자연 배경음으로 바꿔 들려드려요', 4000);
+    else toast('글 듣기를 위해 라디오를 멈추었습니다', 4000);
   }
 }
 ['touchstart','touchmove','wheel'].forEach(ev => window.addEventListener(ev, ()=>{ if (ttsPlaying) ttsUserScrollUntil = Date.now() + 5000; }, { passive: true }));
