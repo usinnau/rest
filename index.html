@@ -1713,7 +1713,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-1812a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-1815a</p>
   </footer>
 </div>
 
@@ -2205,7 +2205,7 @@ function armReadSentinel(){
 
 /* ---------- 글 듣기 (브라우저 기본 TTS + 화면 꺼짐 방지 + 자동 읽음/이어 듣기) ---------- */
 const TTS_CONT_LS = 'shimteo.tts.cont';
-let ttsPlaying = false, ttsQueue = [], ttsIdx = 0, ttsWakeLock = null, ttsNextTimer = null;
+let ttsPlaying = false, ttsQueue = [], ttsIdx = 0, ttsWakeLock = null, ttsNextTimer = null, ttsHeardIds = new Set();
 const ttsBar = $('#ttsBar'), ttsPlayBtn = $('#ttsPlayBtn'), ttsContChk = $('#ttsContChk');
 const hasSpeech = ('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window);
 if (ttsBar && hasSpeech) {
@@ -2248,7 +2248,7 @@ function updateTtsBtn(){
 }
 function stopTts(){
   clearTimeout(ttsNextTimer); ttsNextTimer = null;
-  ttsPlaying = false; ttsQueue = []; ttsIdx = 0;
+  ttsPlaying = false; ttsQueue = []; ttsIdx = 0; ttsHeardIds.clear();
   if (hasSpeech) { try { window.speechSynthesis.cancel(); } catch(e){} }
   releaseTtsWakeLock();
   updateTtsBtn();
@@ -2257,17 +2257,13 @@ function nextTtsPost(){
   if (!posts.length || !currentPostId) return null;
   const cur = posts.find(x => x.id === currentPostId);
   if (!cur) return null;
-  if (cur.date === TODAY) {
-    const todays = posts.filter(x => x.date === TODAY);
-    const i = todays.findIndex(x => x.id === cur.id);
-    return (i >= 0 && i + 1 < todays.length) ? todays[i + 1] : null;
-  }
-  const i = posts.findIndex(x => x.id === cur.id);
-  return (i >= 0 && i + 1 < posts.length) ? posts[i + 1] : null;
+  const sameDay = posts.filter(x => x.date === cur.date);
+  return sameDay.find(x => x.id !== cur.id && !ttsHeardIds.has(x.id)) || null;
 }
 function speakNextChunk(){
   if (!ttsPlaying) return;
   if (ttsIdx >= ttsQueue.length) {
+    if (currentPostId) ttsHeardIds.add(currentPostId);
     if (!day(TODAY).read) markRead();
     if (ttsContChk && ttsContChk.checked) {
       const nxt = nextTtsPost();
@@ -2276,7 +2272,7 @@ function speakNextChunk(){
         ttsNextTimer = setTimeout(()=>{ if (ttsPlaying) startTtsForCurrent(); }, 1100);
         return;
       }
-      toast('오늘의 글을 모두 들었습니다 🪷');
+      toast('선택한 날의 글을 모두 들었습니다 🪷');
     }
     stopTts();
     return;
