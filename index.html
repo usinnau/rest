@@ -1432,9 +1432,9 @@
             </div>
           </div>
           <select id="breathAudioMode" class="breath-audio-sel" aria-label="호흡 중 소리 설정">
-            <option value="keep">라디오 유지</option>
             <option value="stop">호흡 시 멈춤</option>
             <option value="nature">자연의 소리</option>
+            <option value="keep">라디오 유지</option>
           </select>
         </div>
         <div class="circle-stage">
@@ -1746,7 +1746,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-2020a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-2025a</p>
   </footer>
 </div>
 
@@ -2594,7 +2594,7 @@ if (breathAudioSel){
   });
 }
 function applyBreathAudioStart(){
-  const mode = breathAudioSel ? breathAudioSel.value : 'keep';
+  const mode = breathAudioSel ? breathAudioSel.value : 'stop';
   breathStartedNature = false;
   if (mode === 'stop'){
     if (typeof radioCur !== 'undefined' && radioCur) radioStop({ keep: true });
