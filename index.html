@@ -17,6 +17,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+<link rel="preload" as="fetch" href="posts.json" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js">
 <link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
 <style>
   :root{
@@ -260,7 +266,7 @@
   .lantern-item{
     display:flex;flex-direction:column;align-items:center;text-align:center;
     padding:8px 6px;border-radius:14px;cursor:pointer;background:transparent;border:0;color:inherit;
-    transform-origin:50% 14%;
+    transform-origin:50% 14%;contain:layout style;will-change:transform;
     animation:lanternDrift var(--ldur,7.6s) ease-in-out infinite;
     transition:background .2s ease;-webkit-tap-highlight-color:transparent;outline:none
   }
@@ -1309,7 +1315,7 @@
   <section class="panel" id="panel-today" role="tabpanel" aria-labelledby="tab-today" tabindex="0">
     <article class="card hero" id="hero">
       <div class="hero-art">
-        <img id="heroImg" src="images/2026-12-10-morning.jpg" alt="오늘의 글 그림" decoding="async">
+        <img id="heroImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="오늘의 글 그림" decoding="async" fetchpriority="high">
         <div class="hero-meta">
           <span class="seal" id="heroSlot">아침</span>
           <span class="date mono" id="heroDate"></span>
@@ -1322,7 +1328,7 @@
         <div class="read-row">
           <button class="btn primary" id="readBtn" type="button">오늘의 글 마음으로 읽었습니다 ✓</button>
         </div>
-        <div class="read-note" id="readNote">글을 끝까지 읽고 이 버튼을 누르면 오늘의 ‘쉬는 글’이 채워집니다.</div>
+        <div class="read-note" id="readNote">글을 끝까지 읽고 이 버튼을 누르면 오늘의 ‘글 읽기’가 채워집니다.</div>
         <div id="readSentinel" aria-hidden="true" style="height:1px"></div>
       </div>
     </article>
@@ -1394,7 +1400,7 @@
         </div>
       </div>
 
-      <p class="breath-aside">숨을 고른 뒤 마음에 남은 한 줄은 <button type="button" class="textlink" id="goWrite">‘나의 달력’ 탭</button>에서 적어 두실 수 있습니다.</p>
+      <p class="breath-aside">숨을 고른 뒤 마음에 남은 한 줄은 <button type="button" class="textlink" id="goWrite">‘달력’ 탭</button>에서 적어 두실 수 있습니다.</p>
     </div>
   </section>
 
@@ -1663,24 +1669,24 @@
         <div class="guide-sec">
           <h4>1. 메뉴 안내</h4>
           <ul>
-            <li><b>오늘의 쉼터</b>: 아침·점심·저녁으로 올라오는 짧은 글을 읽는 곳입니다.</li>
-            <li><b>호흡</b>: 1분·3분 호흡은 화면이 꺼지지 않게 유지됩니다. 긴 내 설정은 아몰레드 화면 보호를 위해 ‘화면 꺼짐’이 기본으로 켜져 있어 화면이 꺼질 수 있고, 원하시면 체크를 꺼서 화면이 꺼지지 않게 할 수 있습니다.</li>
-            <li><b>나의 달력</b>: 매일의 수행으로 연꽃을 피우고, 마음을 적거나 도반들과 나누는 곳입니다.</li>
-            <li><b>연등</b>: 소원 연등을 밝히는 곳입니다. 불보살님·밤하늘 배경을 고를 수 있으며, 고른 배경은 내 마당과 내 연등 팝업에 함께 유지됩니다. 시작된 연등은 날짜를 바꿀 수 없고, 예약 연등만 다시 정할 수 있습니다.</li>
+            <li><b>쉼터</b>: 아침·점심·저녁으로 올라오는 짧은 글을 읽는 곳입니다. 아래 지난 글은 목록형과 바둑판형으로 바꾸어 볼 수 있어요.</li>
+            <li><b>호흡</b>: 1분·3분 호흡은 화면이 꺼지지 않게 유지됩니다. 호흡 시간 ‘내 설정’에서는 아몰레드 화면 보호를 위해 ‘화면 꺼짐’이 기본으로 켜져 있어 화면이 꺼질 수 있고, 원하시면 체크를 꺼서 화면이 꺼지지 않게 할 수 있습니다.</li>
+            <li><b>달력</b>: 매일의 수행으로 연꽃을 피우고, 마음을 적거나 도반들과 나누는 곳입니다.</li>
+            <li><b>연등</b>: 소원 연등을 밝히는 곳입니다. 불보살님·신중탱화·밤하늘 배경을 고를 수 있으며, 고른 배경은 내 마당과 내 연등 팝업에 함께 유지됩니다. 시작된 연등은 날짜를 바꿀 수 없고, 예약 연등만 다시 정할 수 있습니다.</li>
           </ul>
         </div>
         <div class="guide-sec">
           <h4>2. 알아두실 점</h4>
           <ul>
-            <li><b>연꽃 피우기</b>: 쉬는 글 읽기, 호흡, 마음 적기 세 가지를 다 하시면 달력에 연꽃이 한 장씩 핍니다.</li>
-            <li><b>부처님 말씀 답장(🙏)</b>: 마음 글에 ‘부처님법 답변받기’를 눌러 두시면, 다음 날 아침 나만 볼 수 있는 답장이 도착합니다.</li>
+            <li><b>연꽃 피우기</b>: 오늘의 글 읽기, 호흡, 마음 적기 세 가지를 다 하시면 달력에 연꽃이 한 장씩 핍니다.</li>
+            <li><b>부처님 말씀 답장(🙏)</b>: 마음 글에 ‘부처님법 답변받기’를 눌러 두시면, 다음 날 새벽·아침에 나만 볼 수 있는 답장이 도착합니다.</li>
             <li><b>내 기록 보관</b>: <b>시크릿(비밀) 모드</b>에서는 창을 닫으면 기록과 답장 열쇠가 사라지니, 일반 브라우저로 열어 주세요.</li>
-            <li><b>잔잔한 라디오</b>: 맨 위 ▶ 버튼을 누르시면 불교방송이나 자연의 소리가 바로 나옵니다.</li>
+            <li><b>잔잔한 라디오</b>: 맨 위 라디오에서 채널을 고르거나 ▶ 버튼을 누르시면 불교방송이나 자연의 소리가 바로 나옵니다.</li>
           </ul>
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-1038a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-1050a</p>
   </footer>
 </div>
 
@@ -2132,12 +2138,12 @@ function renderReadState(){
     btn.classList.remove('primary'); btn.classList.add('done');
     btn.textContent = '✓ 오늘의 글을 마음으로 읽었습니다';
     btn.setAttribute('aria-disabled','true');
-    note.textContent = '오늘의 ‘쉬는 글’이 채워졌습니다. 지난 글도 언제든 다시 읽어 보세요.';
+    note.textContent = '오늘의 ‘글 읽기’가 채워졌습니다. 지난 글도 언제든 다시 읽어 보세요.';
     btn.disabled = false;
   } else {
     btn.classList.add('primary'); btn.classList.remove('done');
     btn.textContent = '오늘의 글 마음으로 읽었습니다 ✓';
-    note.textContent = '글을 끝까지 읽고 이 버튼을 누르면 오늘의 ‘쉬는 글’이 채워집니다.';
+    note.textContent = '글을 끝까지 읽고 이 버튼을 누르면 오늘의 ‘글 읽기’가 채워집니다.';
   }
   renderPills();
 }
@@ -3048,7 +3054,7 @@ function paintPopView(k){
   // 오늘 날짜에도 다른 날짜와 똑같이 세 가지 수행 칩을 보입니다
   {
     const mk = (label, on) => { const s = document.createElement('span'); s.className = 'chip' + (on ? ' on' : ''); s.textContent = label; chips.appendChild(s); };
-    mk(rec.read ? '쉬는 글 ✓' : '쉬는 글 ·', !!rec.read);
+    mk(rec.read ? '글 읽기 ✓' : '글 읽기 ·', !!rec.read);
     mk((rec.breath || 0) > 0 ? `호흡 ${rec.breath}회 ✓` : '호흡 ·', (rec.breath || 0) > 0);
     mk(rec.thought ? '마음 ✓' : '마음 ·', !!rec.thought);
   }
@@ -3918,7 +3924,7 @@ function animatePane(el){
 
 /* 상단 : 그달에 기록한 날들 (달력 대신 리스트로 볼 때) — 하루에 둥근 카드 하나 */
 const TL_ICON_SVG = {
-  '쉬는 글': '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="ln fc" d="M12 6.6c-1.9-1.4-4.2-2-7-1.8v11.6c2.8-.2 5.1.4 7 1.8 1.9-1.4 4.2-2 7-1.8V4.8c-2.8-.2-5.1.4-7 1.8z"/><path class="ln" d="M12 6.6v11.6"/></svg>',
+  '글 읽기': '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="ln fc" d="M12 6.6c-1.9-1.4-4.2-2-7-1.8v11.6c2.8-.2 5.1.4 7 1.8 1.9-1.4 4.2-2 7-1.8V4.8c-2.8-.2-5.1.4-7 1.8z"/><path class="ln" d="M12 6.6v11.6"/></svg>',
   '호흡': '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="ln" d="M3.4 8.9h8.9a3 3 0 1 0-3-3"/><path class="ln" d="M3.4 15.5h5.3a3 3 0 1 1-3 3"/></svg>',
   '마음': '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="ln fc" d="M20.6 5.1a5.3 5.3 0 0 0-7.5 0l-1.1 1.1-1.1-1.1a5.3 5.3 0 0 0-7.5 7.5l1.1 1.1L12 21l7.5-7.3 1.1-1.1a5.3 5.3 0 0 0 0-7.5z"/></svg>'
 };
@@ -3926,7 +3932,7 @@ function tlIcons(rec){
   const b = rec.breath || 0;
   const wrap = document.createElement('span');
   wrap.className = 'tl-icons';
-  [['쉬는 글', !!rec.read], ['호흡', b > 0], ['마음', !!rec.thought]].forEach(([label, on])=>{
+  [['글 읽기', !!rec.read], ['호흡', b > 0], ['마음', !!rec.thought]].forEach(([label, on])=>{
     const t = document.createElement('span');
     t.className = 'ti' + (on ? ' on' : '');
     t.innerHTML = TL_ICON_SVG[label];
@@ -3934,7 +3940,7 @@ function tlIcons(rec){
     wrap.appendChild(t);
   });
   const marks = [];
-  if (rec.read) marks.push('쉬는 글');
+  if (rec.read) marks.push('글 읽기');
   if (b > 0) marks.push(`호흡 ${b}회`);
   if (rec.thought) marks.push('마음');
   wrap.setAttribute('role','img');
@@ -3943,7 +3949,7 @@ function tlIcons(rec){
 }
 function tlSummary(rec){
   const parts = [];
-  if (rec.read) parts.push('쉬는 글');
+  if (rec.read) parts.push('글 읽기');
   if ((rec.breath||0) > 0) parts.push(`호흡 ${rec.breath}회`);
   if (rec.thought) parts.push('마음');
   return parts.join(' · ') || '기록';
@@ -5709,18 +5715,30 @@ function renderLanterns(){
     othersEl.appendChild(btn);
   });
 }
+const LANTERN_CACHE_LS = 'shimteo.lantern.cache.v1';
 async function loadLanterns(force){
   if (lanternList !== null && !force){ renderLanterns(); return; }
+  if (lanternList === null){
+    try {
+      const raw = localStorage.getItem(LANTERN_CACHE_LS);
+      if (raw){
+        const cached = JSON.parse(raw);
+        if (cached && Array.isArray(cached.items) && (Date.now() - (cached.ts || 0) < 30 * 60 * 1000)){
+          lanternList = cached.items;
+          renderLanterns();
+        }
+      }
+    } catch (e){}
+  }
   if (isOffline()){
     if (lanternList === null) lanternList = [];
     renderLanterns();
     return;
   }
   const f = await initFirebase();
-  if (!f){ lanternList = []; renderLanterns(); return; }
+  if (!f){ if (lanternList === null) lanternList = []; renderLanterns(); return; }
   try {
-    await ensureUidOrInit();
-    const q = f.query(f.collection(f.db, 'lanterns'), f.orderBy('createdAt', 'desc'), f.limit(60));
+    const q = f.query(f.collection(f.db, 'lanterns'), f.orderBy('createdAt', 'desc'), f.limit(40));
     const snap = await f.getDocs(q);
     const list = [];
     snap.forEach(docSnap => {
@@ -5728,6 +5746,7 @@ async function loadLanterns(force){
       if (isLanternVisible(d, myUid)) list.push(Object.assign({ id: docSnap.id }, d));
     });
     lanternList = list;
+    try { localStorage.setItem(LANTERN_CACHE_LS, JSON.stringify({ ts: Date.now(), items: list })); } catch (e){}
     renderLanterns();
   } catch(e){
     console.warn('[쉼터] 연등 불러오기 실패', e);
@@ -6362,13 +6381,18 @@ function renderAdmLanterns(f){
     const summary = document.createElement('span'); summary.className = 'adm-summary'; summary.textContent = item.wish || '';
     main.append(meta, summary);
 
+    const delBox = document.createElement('span'); delBox.style.cssText = 'display:inline-flex;gap:4px;align-items:center;flex:0 0 auto';
     const delB = document.createElement('button'); delB.type = 'button'; delB.className = 'btn ghost mini adm-del'; delB.textContent = '내리기';
-    delB.addEventListener('click', async ()=>{
-      if (!confirm(`${item.author || '익명도반'}님의 연등을 내릴까요?`)) return;
-      delB.disabled = true;
+    const delYes = document.createElement('button'); delYes.type = 'button'; delYes.className = 'btn danger mini'; delYes.textContent = '예'; delYes.hidden = true;
+    const delNo = document.createElement('button'); delNo.type = 'button'; delNo.className = 'btn ghost mini'; delNo.textContent = '아니오'; delNo.hidden = true;
+    delB.addEventListener('click', ()=>{ delB.hidden = true; delYes.hidden = false; delNo.hidden = false; });
+    delNo.addEventListener('click', ()=>{ delB.hidden = false; delYes.hidden = true; delNo.hidden = true; });
+    delYes.addEventListener('click', async ()=>{
+      delYes.disabled = true; delNo.disabled = true;
       try { await f.deleteDoc(f.doc(f.db, 'lanterns', item.id)); toast('연등을 내렸습니다'); if (lanternList) loadLanterns(true); }
-      catch(e){ toast('연등 내리기 실패: ' + (e.message || '권한을 확인해 주세요')); delB.disabled = false; }
+      catch(e){ toast('연등 내리기 실패: ' + (e.message || '권한을 확인해 주세요')); delYes.disabled = false; delNo.disabled = false; }
     });
+    delBox.append(delB, delYes, delNo);
 
     const edit = document.createElement('div'); edit.className = 'adm-edit adm-lantern-dates'; edit.hidden = true;
     const startIn = document.createElement('input'); startIn.type = 'date'; startIn.value = start; startIn.setAttribute('aria-label', '시작일');
@@ -6385,7 +6409,7 @@ function renderAdmLanterns(f){
     });
     edit.append(startIn, sep, endIn, saveB);
     main.addEventListener('click', ()=>{ edit.hidden = !edit.hidden; main.setAttribute('aria-expanded', String(!edit.hidden)); });
-    row.append(main, delB, edit);
+    row.append(main, delBox, edit);
     box.appendChild(row);
   });
   if (rows.length > admLanternShown){
@@ -6407,13 +6431,21 @@ function renderAdmShared(f){
     main.append(meta, summary);
     const full = document.createElement('div'); full.className = 'adm-full'; full.textContent = doc.text || ''; full.hidden = true;
     main.addEventListener('click', ()=>{ full.hidden = !full.hidden; main.setAttribute('aria-expanded', String(!full.hidden)); });
+    const delBox = document.createElement('span'); delBox.style.cssText = 'display:inline-flex;gap:4px;align-items:center;flex:0 0 auto';
     const del = document.createElement('button'); del.type = 'button'; del.className = 'btn ghost mini adm-del'; del.textContent = '내리기';
-    del.addEventListener('click', async ()=>{
-      if (!confirm('이 도반방 글을 내릴까요?')) return;
-      await f.deleteDoc(f.doc(f.db, 'shared_notes', doc.id));
-      touchSharedStamp(f); toast('도반방에서 내렸습니다'); loadShared({ force: true });
+    const delYes = document.createElement('button'); delYes.type = 'button'; delYes.className = 'btn danger mini'; delYes.textContent = '예'; delYes.hidden = true;
+    const delNo = document.createElement('button'); delNo.type = 'button'; delNo.className = 'btn ghost mini'; delNo.textContent = '아니오'; delNo.hidden = true;
+    del.addEventListener('click', ()=>{ del.hidden = true; delYes.hidden = false; delNo.hidden = false; });
+    delNo.addEventListener('click', ()=>{ del.hidden = false; delYes.hidden = true; delNo.hidden = true; });
+    delYes.addEventListener('click', async ()=>{
+      delYes.disabled = true; delNo.disabled = true;
+      try {
+        await f.deleteDoc(f.doc(f.db, 'shared_notes', doc.id));
+        touchSharedStamp(f); toast('도반방에서 내렸습니다'); loadShared({ force: true });
+      } catch(e){ toast('내리기 실패: ' + (e.message || '권한을 확인해 주세요')); delYes.disabled = false; delNo.disabled = false; }
     });
-    row.append(main, del, full);
+    delBox.append(del, delYes, delNo);
+    row.append(main, delBox, full);
     sBox.appendChild(row);
   });
   const more = $('#admSharedMore');
@@ -6433,7 +6465,7 @@ function renderAdmDharma(f){
     const row = document.createElement('div'); row.className = 'adm-row';
     const main = document.createElement('button'); main.type = 'button'; main.className = 'adm-main'; main.setAttribute('aria-expanded','false');
     const meta = document.createElement('span'); meta.className = 'adm-meta';
-    meta.textContent = `${v.reply ? '완료' : '대기'} · ${v.date || ''} · ${v.tone === 'buddha' ? '부처님 말씀' : '도반'}`;
+    meta.textContent = `${v.reply ? '완료' : '대기'} · ${v.date || ''} · ${v.tone === 'buddha' ? '🪷 부처님 말씀' : '🪷 도반의 말씀'}`;
     const summary = document.createElement('span'); summary.className = 'adm-summary'; summary.textContent = v.text || '';
     main.append(meta, summary);
 
@@ -6479,7 +6511,7 @@ async function loadAdminData(f){
   const dateIn = $('#admStatDate');
   const paintStats = (d, isToday)=>{
     const tBox = $('#admTodayStats'); tBox.textContent = '';
-    [['방문', d.visitCount||0], ['쉬는 글', d.readCount||0], ['호흡', d.breathCount||0], ['마음 적기', d.thoughtCount||0]].forEach(([lbl, num])=>{
+    [['방문', d.visitCount||0], ['글 읽기', d.readCount||0], ['호흡', d.breathCount||0], ['마음 적기', d.thoughtCount||0]].forEach(([lbl, num])=>{
       const el = document.createElement('div'); el.className = 'adm-stat';
       el.innerHTML = `<span>${lbl}</span><b>${Number(num).toLocaleString('ko-KR')}</b>`;
       tBox.appendChild(el);
