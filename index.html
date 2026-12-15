@@ -1758,7 +1758,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-0435a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-0515a</p>
   </footer>
 </div>
 
@@ -3139,7 +3139,10 @@ async function pushDharma(k, text, want, tone, had){
   const ref = f.doc(f.db, 'dharma_requests', docId);
   try {
     if (had) await f.updateDoc(ref, body);
-    else await f.setDoc(ref, Object.assign({ uid: myUid, date: k, reply: '', source: '', createdAt: f.serverTimestamp() }, body));
+    else {
+      await f.setDoc(ref, Object.assign({ uid: myUid, date: k, reply: '', source: '', createdAt: f.serverTimestamp() }, body));
+      touchDharmaStamp(f);
+    }
     d.dharmaReq = true; d.dharmaDocId = docId; d.dharmaTone = tone; save();
     return '';
   } catch(e){
@@ -4732,6 +4735,10 @@ function touchSharedStamp(f){
   if (!f || !f.setDoc) return;
   try { localStorage.removeItem(SHARED_STAMP_LS); } catch(e){}
   f.setDoc(f.doc(f.db, 'meta', 'shared_stamp'), { updatedAt: f.serverTimestamp() }).catch(()=>{});
+}
+function touchDharmaStamp(f){
+  if (!f || !f.setDoc) return;
+  f.setDoc(f.doc(f.db, 'meta', 'dharma_stamp'), { updatedAt: f.serverTimestamp() }).catch(()=>{});
 }
 function readStampCache(stamp){
   if (!stamp) return null;
@@ -6834,7 +6841,7 @@ function renderAdmDharma(f){
     const row = document.createElement('div'); row.className = 'adm-row';
     const main = document.createElement('button'); main.type = 'button'; main.className = 'adm-main'; main.setAttribute('aria-expanded','false');
     const meta = document.createElement('span'); meta.className = 'adm-meta';
-    meta.textContent = `${v.reply ? '완료' : '대기'} · ${v.date || ''} · 🪷 부처님 말씀`;
+    meta.textContent = `${v.reply ? '완료' : '대기'} · ${v.date || ''} · ${DHARMA_TONE_LABEL[dharmaToneOf(v)]}`;
     const summary = document.createElement('span'); summary.className = 'adm-summary'; summary.textContent = v.text || '';
     main.append(meta, summary);
 
