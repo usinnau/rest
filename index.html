@@ -1746,7 +1746,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-2015a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-2020a</p>
   </footer>
 </div>
 
@@ -2348,12 +2348,19 @@ function syncTtsBgUi(){
 }
 function postDayKey(p){ return String((p && p.date) || '').slice(0, 10); }
 function updateTtsContLabel(post){
-  if (!ttsContWrap || !ttsContTxt || !post) return;
-  const dk = postDayKey(post);
+  if (!ttsContWrap || !ttsContTxt) return;
+  const cur = post || posts.find(x => x.id === currentPostId);
+  if (!cur) return;
+  const dk = postDayKey(cur);
   const cnt = posts.filter(x => postDayKey(x) === dk).length;
   if (cnt <= 1) { ttsContWrap.hidden = true; return; }
   ttsContWrap.hidden = false;
-  ttsContTxt.textContent = (dk === TODAY) ? `오늘 ${cnt}편 이어 듣기` : `이날 ${cnt}편 이어 듣기`;
+  if ((ttsPlaying || ttsPaused) && ttsContChk && ttsContChk.checked) {
+    const step = Math.min(cnt, ttsHeardIds.size + 1);
+    ttsContTxt.textContent = `${step}/${cnt} 이어 듣기`;
+  } else {
+    ttsContTxt.textContent = (dk === TODAY) ? `오늘 ${cnt}편 이어 듣기` : `이날 ${cnt}편 이어 듣기`;
+  }
 }
 const hasSpeech = ('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window);
 if (ttsBar && hasSpeech) {
@@ -2363,6 +2370,7 @@ if (ttsBar && hasSpeech) {
   syncTtsBgUi();
   ttsContChk.addEventListener('change', ()=>{
     try { localStorage.setItem(TTS_CONT_LS, ttsContChk.checked ? '1' : '0'); } catch(e){}
+    updateTtsContLabel();
   });
   if (ttsCfgBtn && ttsPop) {
     ttsCfgBtn.addEventListener('click', (e)=>{
@@ -2422,6 +2430,7 @@ function updateTtsBtn(){
   ttsPlayBtn.classList.toggle('playing', ttsPlaying);
   ttsPlayBtn.setAttribute('aria-pressed', String(ttsPlaying));
   ttsPlayBtn.textContent = ttsPlaying ? '⏸ 잠깐 멈춤' : (ttsPaused ? '▶ 이어 읽기' : '🔊 글 듣기');
+  updateTtsContLabel();
 }
 function pauseTts(){
   ttsGen++;
