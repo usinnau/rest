@@ -1758,7 +1758,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-0659a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-0704a</p>
   </footer>
 </div>
 
@@ -2495,8 +2495,8 @@ function speakNextChunk(){
       toast('선택한 날의 글을 모두 들었습니다 🪷');
     }
     stopTts();
-    const vToday = $('#view-today'), quickEl = document.querySelector('.card.quick');
-    if (vToday && !vToday.hidden && quickEl){
+    const quickEl = document.querySelector('.card.quick');
+    if (state.tab === 'today' && quickEl){
       setTimeout(()=>{
         const y = quickEl.getBoundingClientRect().top + window.scrollY - 76;
         window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
