@@ -1746,7 +1746,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-2030a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-2115b</p>
   </footer>
 </div>
 
@@ -2249,9 +2249,12 @@ const TTS_BG_SHORT = { off: '끄기', meditation: '명상', nature: '자연', ke
 let ttsPlaying = false, ttsPaused = false, ttsQueue = [], ttsIdx = 0, ttsGen = 0, ttsWakeLock = null, ttsNextTimer = null, ttsHeardIds = new Set(), ttsLineEls = [], ttsUserScrollUntil = 0, ttsBgMode = 'off';
 let ttsRadioDucked = false, ttsRadioOrigVol = 1, ttsRadioFadeTimer = null;
 function duckExistingRadioForTts(){
+  /* 복원 페이드 도중 다시 덕킹하면(처음부터 다시 듣기 등) 현재 낮아진 볼륨을
+     원래 볼륨으로 덮어쓰지 않습니다. 페이드가 향하던 원래 볼륨을 그대로 둡니다. */
+  const restoring = !!ttsRadioFadeTimer;
   clearInterval(ttsRadioFadeTimer); ttsRadioFadeTimer = null;
   if (!radioAudio || radioAudio.paused || !radioPlayBtn || radioPlayBtn.dataset.state !== 'playing') return;
-  if (!ttsRadioDucked) ttsRadioOrigVol = typeof radioAudio.volume === 'number' ? radioAudio.volume : 1;
+  if (!ttsRadioDucked && !restoring) ttsRadioOrigVol = typeof radioAudio.volume === 'number' ? radioAudio.volume : 1;
   ttsRadioDucked = true;
   const target = Math.max(0, Math.min(1, ttsRadioOrigVol * 0.15));
   try { radioAudio.volume = target; } catch(e){}
