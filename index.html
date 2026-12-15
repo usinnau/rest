@@ -353,9 +353,9 @@
   .arc-item.arc-toss{
     pointer-events:none;
     position:relative;z-index:5;
-    transform:translateY(-180px) rotate(-14deg) scale(.82)!important;
+    transform:translateY(-260px) rotate(-16deg) scale(.78)!important;
     opacity:0!important;
-    transition:transform .38s cubic-bezier(.18,.86,.32,1),opacity .36s ease!important
+    transition:transform .34s cubic-bezier(.16,.86,.32,1),opacity .32s ease!important
   }
   .arc-more-wrap{display:flex;justify-content:center;margin-top:14px}
   .arc-more-btn{
@@ -1673,7 +1673,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-0936a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-0942a</p>
   </footer>
 </div>
 
@@ -2082,11 +2082,11 @@ function renderArchive(){
     b.append(im, wrap, go);
     b.addEventListener('click', ()=>{
       b.classList.add('arc-toss');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
       setTimeout(()=>{
         renderHero(p);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
         armReadSentinel();
-      }, 310);
+      }, 280);
     });
     box.appendChild(b);
   });
