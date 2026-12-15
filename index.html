@@ -1349,6 +1349,7 @@
         <p class="hero-src"><span class="tick"></span><span id="heroSrc"></span></p>
         <div class="tts-bar" id="ttsBar" hidden>
           <button class="tts-btn" id="ttsPlayBtn" type="button" aria-pressed="false">🔊 글 듣기</button>
+          <button class="tts-btn" id="ttsResetBtn" type="button" hidden>↺ 처음부터</button>
           <label class="tts-cont"><input type="checkbox" id="ttsContChk"><span>이어 듣기</span></label>
         </div>
         <div class="story" id="heroBody"></div>
@@ -1713,7 +1714,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-1815a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-1820a</p>
   </footer>
 </div>
 
@@ -2205,8 +2206,8 @@ function armReadSentinel(){
 
 /* ---------- 글 듣기 (브라우저 기본 TTS + 화면 꺼짐 방지 + 자동 읽음/이어 듣기) ---------- */
 const TTS_CONT_LS = 'shimteo.tts.cont';
-let ttsPlaying = false, ttsQueue = [], ttsIdx = 0, ttsWakeLock = null, ttsNextTimer = null, ttsHeardIds = new Set();
-const ttsBar = $('#ttsBar'), ttsPlayBtn = $('#ttsPlayBtn'), ttsContChk = $('#ttsContChk');
+let ttsPlaying = false, ttsPaused = false, ttsQueue = [], ttsIdx = 0, ttsWakeLock = null, ttsNextTimer = null, ttsHeardIds = new Set();
+const ttsBar = $('#ttsBar'), ttsPlayBtn = $('#ttsPlayBtn'), ttsResetBtn = $('#ttsResetBtn'), ttsContChk = $('#ttsContChk');
 const hasSpeech = ('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window);
 if (ttsBar && hasSpeech) {
   ttsBar.hidden = false;
@@ -2244,11 +2245,19 @@ function updateTtsBtn(){
   if (!ttsPlayBtn) return;
   ttsPlayBtn.classList.toggle('playing', ttsPlaying);
   ttsPlayBtn.setAttribute('aria-pressed', String(ttsPlaying));
-  ttsPlayBtn.textContent = ttsPlaying ? '⏹ 멈춤' : '🔊 글 듣기';
+  ttsPlayBtn.textContent = ttsPlaying ? '⏸ 잠깐 멈춤' : (ttsPaused ? '▶ 이어 읽기' : '🔊 글 듣기');
+  if (ttsResetBtn) ttsResetBtn.hidden = !(ttsPlaying || ttsPaused);
+}
+function pauseTts(){
+  clearTimeout(ttsNextTimer); ttsNextTimer = null;
+  ttsPlaying = false; ttsPaused = true;
+  if (hasSpeech) { try { window.speechSynthesis.cancel(); } catch(e){} }
+  releaseTtsWakeLock();
+  updateTtsBtn();
 }
 function stopTts(){
   clearTimeout(ttsNextTimer); ttsNextTimer = null;
-  ttsPlaying = false; ttsQueue = []; ttsIdx = 0; ttsHeardIds.clear();
+  ttsPlaying = false; ttsPaused = false; ttsQueue = []; ttsIdx = 0; ttsHeardIds.clear();
   if (hasSpeech) { try { window.speechSynthesis.cancel(); } catch(e){} }
   releaseTtsWakeLock();
   updateTtsBtn();
@@ -2294,13 +2303,23 @@ function startTtsForCurrent(){
 if (ttsPlayBtn) {
   ttsPlayBtn.addEventListener('click', ()=>{
     if (!hasSpeech) { toast('이 기기에서는 글 듣기를 지원하지 않아요'); return; }
-    if (ttsPlaying) { stopTts(); return; }
+    if (ttsPlaying) { pauseTts(); return; }
     try { const rm = $('#rmPlay'); if (rm && rm.getAttribute('aria-pressed') === 'true') rm.click(); } catch(e){}
-    ttsPlaying = true;
+    if (ttsPaused && ttsQueue.length && ttsIdx < ttsQueue.length) {
+      ttsPlaying = true; ttsPaused = false;
+      updateTtsBtn();
+      acquireTtsWakeLock();
+      speakNextChunk();
+      return;
+    }
+    ttsPlaying = true; ttsPaused = false;
     updateTtsBtn();
     acquireTtsWakeLock();
     startTtsForCurrent();
   });
+}
+if (ttsResetBtn) {
+  ttsResetBtn.addEventListener('click', ()=>{ stopTts(); });
 }
 
 /* ============================================================
