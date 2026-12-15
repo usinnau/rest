@@ -1745,7 +1745,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-1925a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-1935a</p>
   </footer>
 </div>
 
@@ -2344,6 +2344,7 @@ if (ttsBar && hasSpeech) {
         try { localStorage.setItem(TTS_BG_LS, ttsBgMode); } catch(e){}
         syncTtsBgUi();
         if (ttsPlaying) { if (ttsBgMode === 'off') stopTtsBg(); else startTtsBg(); }
+        ttsPop.hidden = true; ttsCfgBtn.setAttribute('aria-expanded', 'false');
       });
     });
   }
@@ -2460,14 +2461,9 @@ if (ttsResetBtn) {
     if (!ttsResetBtn.checked) return;
     ttsResetBtn.checked = false;
     if (ttsPop) { ttsPop.hidden = true; if (ttsCfgBtn) ttsCfgBtn.setAttribute('aria-expanded', 'false'); }
-    const wasPlaying = ttsPlaying;
     stopTts();
-    if (wasPlaying) {
-      stopRadioForTts(); startTtsBg();
-      ttsPlaying = true; updateTtsBtn(); acquireTtsWakeLock(); startTtsForCurrent();
-    } else {
-      toast('처음부터 다시 들을 수 있게 준비했어요');
-    }
+    stopRadioForTts(); startTtsBg();
+    ttsPlaying = true; updateTtsBtn(); acquireTtsWakeLock(); startTtsForCurrent();
   });
 }
 
