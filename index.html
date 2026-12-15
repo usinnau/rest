@@ -353,10 +353,12 @@
   .arc-item.arc-toss{
     pointer-events:none;
     position:relative;z-index:5;
-    transform:translateY(-260px) rotate(-16deg) scale(.78)!important;
+    transform:translateY(-160px) rotate(-11deg) scale(.86)!important;
     opacity:0!important;
-    transition:transform .34s cubic-bezier(.16,.86,.32,1),opacity .32s ease!important
+    transition:transform .34s cubic-bezier(.22,.8,.36,1),opacity .30s ease!important
   }
+  @keyframes heroLand{from{opacity:.35;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+  .hero.hero-land{animation:heroLand .32s cubic-bezier(.22,.8,.36,1)}
   .arc-more-wrap{display:flex;justify-content:center;margin-top:14px}
   .arc-more-btn{
     padding:8px 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);
@@ -1673,7 +1675,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-0942a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-0948a</p>
   </footer>
 </div>
 
@@ -2082,11 +2084,13 @@ function renderArchive(){
     b.append(im, wrap, go);
     b.addEventListener('click', ()=>{
       b.classList.add('arc-toss');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       setTimeout(()=>{
         renderHero(p);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        const h = $('.hero');
+        if (h){ h.classList.remove('hero-land'); void h.offsetWidth; h.classList.add('hero-land'); }
         armReadSentinel();
-      }, 280);
+      }, 240);
     });
     box.appendChild(b);
   });
