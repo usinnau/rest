@@ -352,9 +352,10 @@
   .archive.grid .arc-item .d{font-size:10px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
   .arc-item.arc-toss{
     pointer-events:none;
-    transform:translateY(-48px) rotate(-8deg) scale(.92)!important;
-    opacity:.15!important;
-    transition:transform .26s cubic-bezier(.22,.8,.36,1),opacity .26s ease!important
+    position:relative;z-index:5;
+    transform:translateY(-180px) rotate(-14deg) scale(.82)!important;
+    opacity:0!important;
+    transition:transform .38s cubic-bezier(.18,.86,.32,1),opacity .36s ease!important
   }
   .arc-more-wrap{display:flex;justify-content:center;margin-top:14px}
   .arc-more-btn{
@@ -1672,7 +1673,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-0930a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-0936a</p>
   </footer>
 </div>
 
@@ -2085,7 +2086,7 @@ function renderArchive(){
       setTimeout(()=>{
         renderHero(p);
         armReadSentinel();
-      }, 210);
+      }, 310);
     });
     box.appendChild(b);
   });
