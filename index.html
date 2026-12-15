@@ -1686,7 +1686,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-1050a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-1118a</p>
   </footer>
 </div>
 
@@ -1736,10 +1736,6 @@
           <label class="chk"><input type="checkbox" id="noteShare"><span>도반방 함께 나누기</span></label>
           <div class="dharma-row" id="dharmaRow">
             <label class="chk"><input type="checkbox" id="noteDharma"><span>부처님법 답변받기</span></label>
-            <select class="dharma-tone" id="dharmaTone" hidden aria-label="답변의 결">
-              <option value="buddha">부처님 말씀</option>
-              <option value="polite">부드러운 존댓말</option>
-            </select>
           </div>
           <div class="nick-row" id="nickRow" hidden>
             <label for="authorName">도반방에 보일 이름</label>
@@ -2598,21 +2594,15 @@ function noteVisTag(rec){
    ‘나만의 글’이어도 답장을 받으려면 그 날의 글만 서버에 올라갑니다.
    문서 ID 는 `{uid}_{date}` 로 정해 두어 같은 날 두 번 만들어지지 않고,
    서버 규칙은 그 열쇠의 주인에게만 읽기·쓰기를 열어 둡니다. */
-const DHARMA_TONE_LABEL = { buddha: '🪷 부처님 말씀', polite: '🪷 도반의 말씀' };
+const DHARMA_TONE_LABEL = { buddha: '🪷 부처님 말씀', polite: '🪷 부처님 말씀' };
 const DHARMA_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const dharmaReplied = rec => !!String((rec && rec.dharmaReply) || '').trim();
-const dharmaToneOf = rec => (rec && rec.dharmaTone === 'polite') ? 'polite' : 'buddha';
+const dharmaToneOf = () => 'buddha';
 function dharmaToneValue(){
-  const el = $('#dharmaTone');
-  return el && el.value === 'polite' ? 'polite' : 'buddha';
+  return 'buddha';
 }
 function dharmaDocIdFor(k){ return myUid ? `${myUid}_${k}` : ''; }
-/* 체크를 켰을 때만 답변의 결을 고르는 셀렉트를 보입니다 */
-function syncDharmaRow(){
-  const on = $('#noteDharma').checked;
-  $('#dharmaTone').hidden = !on;
-}
-$('#noteDharma').addEventListener('change', syncDharmaRow);
+function syncDharmaRow(){}
 
 /* 받은 답장 영역 (말풍선·리스트에서 함께 씁니다) */
 function paintDharmaAnswer(rec){
@@ -2962,12 +2952,10 @@ function syncComposeOffline(d){
     $('#noteShare').disabled = true;
     $('#noteDharma').checked = false;
     $('#noteDharma').disabled = true;
-    $('#dharmaTone').disabled = true;
   } else {
     $('#noteShare').disabled = false;
     const replied = d ? dharmaReplied(d) : false;
     $('#noteDharma').disabled = replied;
-    $('#dharmaTone').disabled = replied;
   }
   syncNickRow();
   syncDharmaRow();
@@ -3030,9 +3018,6 @@ function paintCompose(k){
   const replied = dharmaReplied(d);
   $('#noteDharma').checked = !replied && !!d.dharmaReq;
   $('#noteDharma').disabled = replied;
-  $('#dharmaTone').value = dharmaToneOf(d);
-  $('#dharmaTone').disabled = replied;
-  syncDharmaRow();
   syncComposeOffline(d);
   noteText.value = editing ? (d.note || '') : '';
   noteLen.textContent = String(noteText.value.length);
@@ -6465,7 +6450,7 @@ function renderAdmDharma(f){
     const row = document.createElement('div'); row.className = 'adm-row';
     const main = document.createElement('button'); main.type = 'button'; main.className = 'adm-main'; main.setAttribute('aria-expanded','false');
     const meta = document.createElement('span'); meta.className = 'adm-meta';
-    meta.textContent = `${v.reply ? '완료' : '대기'} · ${v.date || ''} · ${v.tone === 'buddha' ? '🪷 부처님 말씀' : '🪷 도반의 말씀'}`;
+    meta.textContent = `${v.reply ? '완료' : '대기'} · ${v.date || ''} · 🪷 부처님 말씀`;
     const summary = document.createElement('span'); summary.className = 'adm-summary'; summary.textContent = v.text || '';
     main.append(meta, summary);
 
