@@ -313,24 +313,26 @@
   }
   .hero-src{font-size:12.5px;color:var(--ink-faint);margin:0 0 14px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
   .hero-src .tick{width:16px;height:1px;background:var(--coral);display:inline-block}
-  .tts-wrap{margin:0 0 18px}
+  .tts-wrap{position:relative;margin:0 0 18px}
   .tts-wrap[hidden]{display:none}
-  .tts-bar{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap}
-  .tts-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card-2);color:var(--ink);font-size:13px;font-weight:500;letter-spacing:.01em;transition:.18s ease;cursor:pointer}
+  .tts-bar{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}
+  .tts-btn{display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card-2);color:var(--ink);font-size:12px;font-weight:500;letter-spacing:-.01em;white-space:nowrap;flex-shrink:0;transition:.18s ease;cursor:pointer}
   .tts-btn:hover{border-color:var(--sage);color:var(--sage);background:var(--sage-soft)}
   .tts-btn.playing{background:var(--sage);color:#fff;border-color:var(--sage);box-shadow:0 6px 16px -10px rgba(76,107,83,.9)}
   html[data-theme="dark"] .tts-btn.playing{background:#7FA287;color:#10130F;border-color:#7FA287}
-  .tts-cont{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-soft);cursor:pointer;user-select:none}
+  .tts-cont{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--ink-soft);white-space:nowrap;cursor:pointer;user-select:none;margin-left:auto}
   .tts-cont[hidden]{display:none}
-  .tts-cont input{width:15px;height:15px;accent-color:var(--sage);cursor:pointer}
-  .tts-pop{margin-top:9px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow);display:grid;gap:10px;max-width:340px}
+  .tts-cont input{width:14px;height:14px;accent-color:var(--sage);cursor:pointer;flex-shrink:0}
+  .tts-pop{position:absolute;top:calc(100% + 6px);left:0;z-index:20;min-width:176px;padding:6px;border-radius:12px;border:1px solid var(--line);background:var(--card);box-shadow:0 12px 28px -8px rgba(0,0,0,.22);display:flex;flex-direction:column;gap:2px}
   .tts-pop[hidden]{display:none}
-  .tts-pop-opts{display:flex;gap:6px;flex-wrap:wrap}
-  .tts-opt{padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card-2);color:var(--ink-soft);font-size:12.5px;cursor:pointer;transition:.16s}
-  .tts-opt[aria-pressed="true"]{background:var(--sage-soft);color:var(--sage);border-color:var(--sage);font-weight:600}
-  .tts-pop-foot{padding-top:8px;border-top:1px dashed var(--line-soft);display:flex;align-items:center;justify-content:space-between;gap:8px}
-  .tts-restart{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-soft);background:transparent;border:1px solid var(--line);padding:5px 12px;border-radius:999px;cursor:pointer}
-  .tts-restart:hover{border-color:var(--sage);color:var(--sage);background:var(--sage-soft)}
+  .tts-pop-opts{display:flex;flex-direction:column;gap:2px}
+  .tts-opt{width:100%;text-align:left;padding:8px 10px;border-radius:8px;border:0;background:transparent;color:var(--ink);font-size:13px;cursor:pointer;transition:.14s;display:flex;align-items:center;justify-content:space-between}
+  .tts-opt:hover{background:var(--sage-soft)}
+  .tts-opt[aria-pressed="true"]{background:var(--sage-soft);color:var(--sage);font-weight:600}
+  .tts-opt[aria-pressed="true"]::after{content:"✓";font-size:12px}
+  .tts-pop-foot{margin-top:4px;padding-top:6px;border-top:1px dashed var(--line-soft)}
+  .tts-restart{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink-soft);padding:6px 10px;border-radius:8px;cursor:pointer}
+  .tts-restart:hover{background:var(--sage-soft);color:var(--sage)}
   .tts-restart input{width:14px;height:14px;accent-color:var(--sage);cursor:pointer}
   .story{font-family:var(--serif);font-size:16.5px;line-height:2.02;color:var(--ink);white-space:pre-line;letter-spacing:.005em}
   .story .tts-line{transition:background .3s ease,color .3s ease;border-radius:4px;padding:2px 3px;margin:0 -3px}
@@ -1075,6 +1077,8 @@
     .pill{padding:3px 5px;font-size:10.5px}
     .pill .lm{width:13px;height:13px}
     .rm-sel{max-width:68px;font-size:10.5px}
+    .tts-btn{padding:5px 8px;font-size:11px}
+    .tts-cont{font-size:11px}
   }
   @media (max-width:305px){
     .brand{gap:7px}
@@ -1741,7 +1745,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-1920a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-1925a</p>
   </footer>
 </div>
 
@@ -2240,6 +2244,7 @@ const TTS_BG_SRCS = {
   nature: 'https://stream.zeno.fm/3ac97ysh6f0uv.aac'
 };
 const TTS_BG_LABELS = { off: '라디오 끄기', meditation: '라디오 명상', nature: '라디오 자연' };
+const TTS_BG_SHORT = { off: '끄기', meditation: '명상', nature: '자연' };
 let ttsPlaying = false, ttsPaused = false, ttsQueue = [], ttsIdx = 0, ttsWakeLock = null, ttsNextTimer = null, ttsHeardIds = new Set(), ttsLineEls = [], ttsUserScrollUntil = 0, ttsBgMode = 'off';
 function stopRadioForTts(){
   if (typeof radioPlayBtn !== 'undefined' && radioPlayBtn && (radioPlayBtn.dataset.state === 'playing' || radioPlayBtn.dataset.state === 'loading')) {
@@ -2302,7 +2307,7 @@ function stopTtsBg(){
   try { ttsBgAudio.pause(); ttsBgAudio.removeAttribute('src'); ttsBgAudio.load(); } catch(e){}
 }
 function syncTtsBgUi(){
-  if (ttsCfgBtn) ttsCfgBtn.textContent = `🎵 ${TTS_BG_LABELS[ttsBgMode] || '라디오 끄기'} ▾`;
+  if (ttsCfgBtn) ttsCfgBtn.textContent = `🎵 ${TTS_BG_SHORT[ttsBgMode] || '끄기'} ▾`;
   $$('#ttsPop [data-tts-bg]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ttsBg === ttsBgMode)));
 }
 function updateTtsContLabel(post){
@@ -2325,6 +2330,7 @@ if (ttsBar && hasSpeech) {
     ttsCfgBtn.addEventListener('click', (e)=>{
       e.stopPropagation();
       const open = !ttsPop.hidden;
+      if (!open) ttsPop.style.left = Math.max(0, ttsCfgBtn.offsetLeft) + 'px';
       ttsPop.hidden = open;
       ttsCfgBtn.setAttribute('aria-expanded', String(!open));
     });
