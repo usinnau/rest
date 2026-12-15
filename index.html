@@ -554,6 +554,18 @@
   /* 부처님법 답변받기 : 체크 옆에 작은 셀렉트, 아래에 아주 짧은 안내 한 줄 */
   .dharma-row{margin-top:9px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .dharma-row[hidden]{display:none}
+  .dharma-tone{
+    appearance:none;-webkit-appearance:none;-moz-appearance:none;
+    font-family:var(--sans);font-size:11.5px;letter-spacing:.01em;line-height:1.5;
+    color:var(--ink-soft);background-color:var(--card);border:1px solid var(--line-soft);
+    border-radius:999px;padding:4px 24px 4px 11px;cursor:pointer;
+    background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
+    background-position:calc(100% - 13px) 56%,calc(100% - 9px) 56%;
+    background-size:4px 4px,4px 4px;background-repeat:no-repeat
+  }
+  .dharma-tone[hidden]{display:none}
+  .dharma-tone:focus{outline:none;border-color:var(--sage);box-shadow:0 0 0 3px var(--sage-soft)}
+  .dharma-tone:disabled{opacity:.5;cursor:default}
   /* 받은 답장 : 내 글 아래 정갈한 구분선과 함께 */
   .dharma-answer{margin-top:13px;padding-top:12px;border-top:1px solid var(--line-soft)}
   .dharma-answer[hidden]{display:none}
@@ -1746,7 +1758,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-2122b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-2207b</p>
   </footer>
 </div>
 
@@ -1796,6 +1808,10 @@
           <label class="chk"><input type="checkbox" id="noteShare"><span>도반방 함께 나누기</span></label>
           <div class="dharma-row" id="dharmaRow">
             <label class="chk"><input type="checkbox" id="noteDharma"><span>부처님법 답변받기</span></label>
+            <select class="dharma-tone" id="dharmaTone" hidden aria-label="답변의 결">
+              <option value="buddha">부처님 말씀</option>
+              <option value="polite">부드러운 존댓말</option>
+            </select>
           </div>
           <div class="nick-row" id="nickRow" hidden>
             <label for="authorName">도반방에 보일 이름</label>
@@ -2951,15 +2967,21 @@ function noteVisTag(rec){
    ‘나만의 글’이어도 답장을 받으려면 그 날의 글만 서버에 올라갑니다.
    문서 ID 는 `{uid}_{date}` 로 정해 두어 같은 날 두 번 만들어지지 않고,
    서버 규칙은 그 열쇠의 주인에게만 읽기·쓰기를 열어 둡니다. */
-const DHARMA_TONE_LABEL = { buddha: '🪷 부처님 말씀', polite: '🪷 부처님 말씀' };
+const DHARMA_TONE_LABEL = { buddha: '🪷 부처님 말씀', polite: '🪷 도반의 말씀' };
 const DHARMA_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const dharmaReplied = rec => !!String((rec && rec.dharmaReply) || '').trim();
-const dharmaToneOf = () => 'buddha';
+const dharmaToneOf = rec => (rec && rec.dharmaTone === 'polite') ? 'polite' : 'buddha';
 function dharmaToneValue(){
-  return 'buddha';
+  const el = $('#dharmaTone');
+  return el && el.value === 'polite' ? 'polite' : 'buddha';
 }
 function dharmaDocIdFor(k){ return myUid ? `${myUid}_${k}` : ''; }
-function syncDharmaRow(){}
+/* 체크를 켰을 때만 답변의 결을 고르는 셀렉트를 보입니다 */
+function syncDharmaRow(){
+  const on = $('#noteDharma').checked;
+  $('#dharmaTone').hidden = !on;
+}
+$('#noteDharma').addEventListener('change', syncDharmaRow);
 
 /* 받은 답장 영역 (말풍선·리스트에서 함께 씁니다) */
 function paintDharmaAnswer(rec){
@@ -3309,10 +3331,12 @@ function syncComposeOffline(d){
     $('#noteShare').disabled = true;
     $('#noteDharma').checked = false;
     $('#noteDharma').disabled = true;
+    $('#dharmaTone').disabled = true;
   } else {
     $('#noteShare').disabled = false;
     const replied = d ? dharmaReplied(d) : false;
     $('#noteDharma').disabled = replied;
+    $('#dharmaTone').disabled = replied;
   }
   syncNickRow();
   syncDharmaRow();
@@ -3375,6 +3399,9 @@ function paintCompose(k){
   const replied = dharmaReplied(d);
   $('#noteDharma').checked = !replied && !!d.dharmaReq;
   $('#noteDharma').disabled = replied;
+  $('#dharmaTone').value = dharmaToneOf(d);
+  $('#dharmaTone').disabled = replied;
+  syncDharmaRow();
   syncComposeOffline(d);
   noteText.value = editing ? (d.note || '') : '';
   noteLen.textContent = String(noteText.value.length);
