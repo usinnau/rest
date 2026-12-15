@@ -1758,7 +1758,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-0535a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-0550a</p>
   </footer>
 </div>
 
@@ -6577,6 +6577,10 @@ function expectedLatestPostId(){
   if (hm >= 6 * 60 + 5) return `${dayStr}-morning`;
   return null;
 }
+function filterVisiblePosts(list){
+  const now = Date.now();
+  return list.filter(p => !p.publishAt || new Date(p.publishAt).getTime() <= now);
+}
 async function refreshPostsIfStale(){
   const exp = expectedLatestPostId();
   if (!exp) return;
@@ -6586,8 +6590,10 @@ async function refreshPostsIfStale(){
   try {
     const r = await fetch(`posts.json?v=${Math.floor(Date.now()/60000)}`, { cache: 'no-store' });
     if (!r.ok) return;
-    const list = await r.json();
-    if (!Array.isArray(list) || !list.length) return;
+    const raw = await r.json();
+    if (!Array.isArray(raw) || !raw.length) return;
+    const list = filterVisiblePosts(raw);
+    if (!list.length) return;
     if (!posts.length || posts[0].id !== list[0].id || posts.length !== list.length){
       posts = list;
       renderHero(posts[0]);
@@ -6610,8 +6616,10 @@ async function loadPosts(){
     const r = await fetch(`posts.json?v=${tag}`, { cache: 'no-cache' });
     lastPostsCheck = Date.now();
     if (!r.ok) throw new Error('HTTP ' + r.status);
-    const list = await r.json();
-    if (!Array.isArray(list) || !list.length) throw new Error('empty');
+    const raw = await r.json();
+    if (!Array.isArray(raw) || !raw.length) throw new Error('empty');
+    const list = filterVisiblePosts(raw);
+    if (!list.length) throw new Error('empty');
     posts = list;
     renderHero(posts[0]);
     armReadSentinel();
