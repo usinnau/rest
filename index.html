@@ -1758,7 +1758,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-0515a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-0535a</p>
   </footer>
 </div>
 
@@ -3141,7 +3141,7 @@ async function pushDharma(k, text, want, tone, had){
     if (had) await f.updateDoc(ref, body);
     else {
       await f.setDoc(ref, Object.assign({ uid: myUid, date: k, reply: '', source: '', createdAt: f.serverTimestamp() }, body));
-      touchDharmaStamp(f);
+      await touchDharmaStamp(f);
     }
     d.dharmaReq = true; d.dharmaDocId = docId; d.dharmaTone = tone; save();
     return '';
@@ -3150,6 +3150,7 @@ async function pushDharma(k, text, want, tone, had){
     // 서버에 아직 문서가 없던 경우(연결이 끊겼다 돌아온 때)에는 새로 만듭니다
     try {
       await f.setDoc(ref, Object.assign({ uid: myUid, date: k, reply: '', source: '', createdAt: f.serverTimestamp() }, body));
+      await touchDharmaStamp(f);
       d.dharmaReq = true; d.dharmaDocId = docId; d.dharmaTone = tone; save();
       return '';
     } catch(e2){
@@ -4737,8 +4738,8 @@ function touchSharedStamp(f){
   f.setDoc(f.doc(f.db, 'meta', 'shared_stamp'), { updatedAt: f.serverTimestamp() }).catch(()=>{});
 }
 function touchDharmaStamp(f){
-  if (!f || !f.setDoc) return;
-  f.setDoc(f.doc(f.db, 'meta', 'dharma_stamp'), { updatedAt: f.serverTimestamp() }).catch(()=>{});
+  if (!f || !f.setDoc) return Promise.resolve();
+  return f.setDoc(f.doc(f.db, 'meta', 'dharma_stamp'), { updatedAt: f.serverTimestamp() }).catch(()=>{});
 }
 function readStampCache(stamp){
   if (!stamp) return null;
