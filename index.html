@@ -320,6 +320,7 @@
   .tts-btn.playing{background:var(--sage);color:#fff;border-color:var(--sage);box-shadow:0 6px 16px -10px rgba(76,107,83,.9)}
   html[data-theme="dark"] .tts-btn.playing{background:#7FA287;color:#10130F;border-color:#7FA287}
   .tts-cont{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-soft);cursor:pointer;user-select:none}
+  .tts-cont[hidden]{display:none}
   .tts-cont input{width:15px;height:15px;accent-color:var(--sage);cursor:pointer}
   .story{font-family:var(--serif);font-size:16.5px;line-height:2.02;color:var(--ink);white-space:pre-line;letter-spacing:.005em}
   .story::first-letter{font-size:1.06em}
@@ -1350,7 +1351,7 @@
         <div class="tts-bar" id="ttsBar" hidden>
           <button class="tts-btn" id="ttsPlayBtn" type="button" aria-pressed="false">🔊 글 듣기</button>
           <button class="tts-btn" id="ttsResetBtn" type="button" hidden>↺ 처음부터</button>
-          <label class="tts-cont"><input type="checkbox" id="ttsContChk"><span>이어 듣기</span></label>
+          <label class="tts-cont" id="ttsContWrap"><input type="checkbox" id="ttsContChk"><span id="ttsContTxt">오늘 글 이어 듣기</span></label>
         </div>
         <div class="story" id="heroBody"></div>
         <div class="read-row">
@@ -1714,7 +1715,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-1820a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-1824a</p>
   </footer>
 </div>
 
@@ -2077,6 +2078,7 @@ function renderHero(p, opts){
   $('#heroBody').textContent = p.body;
   renderArchive();
   renderReadState();
+  if (typeof updateTtsContLabel === 'function') updateTtsContLabel(p);
 }
 
 const ARC_VIEW_LS = 'shimteo.arc.view';
@@ -2207,7 +2209,14 @@ function armReadSentinel(){
 /* ---------- 글 듣기 (브라우저 기본 TTS + 화면 꺼짐 방지 + 자동 읽음/이어 듣기) ---------- */
 const TTS_CONT_LS = 'shimteo.tts.cont';
 let ttsPlaying = false, ttsPaused = false, ttsQueue = [], ttsIdx = 0, ttsWakeLock = null, ttsNextTimer = null, ttsHeardIds = new Set();
-const ttsBar = $('#ttsBar'), ttsPlayBtn = $('#ttsPlayBtn'), ttsResetBtn = $('#ttsResetBtn'), ttsContChk = $('#ttsContChk');
+const ttsBar = $('#ttsBar'), ttsPlayBtn = $('#ttsPlayBtn'), ttsResetBtn = $('#ttsResetBtn'), ttsContChk = $('#ttsContChk'), ttsContWrap = $('#ttsContWrap'), ttsContTxt = $('#ttsContTxt');
+function updateTtsContLabel(post){
+  if (!ttsContWrap || !ttsContTxt || !post) return;
+  const cnt = posts.filter(x => x.date === post.date).length;
+  if (cnt <= 1) { ttsContWrap.hidden = true; return; }
+  ttsContWrap.hidden = false;
+  ttsContTxt.textContent = (post.date === TODAY) ? `오늘 ${cnt}편 이어 듣기` : `이날 ${cnt}편 이어 듣기`;
+}
 const hasSpeech = ('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window);
 if (ttsBar && hasSpeech) {
   ttsBar.hidden = false;
