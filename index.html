@@ -1718,7 +1718,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-1855a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-1905a</p>
   </footer>
 </div>
 
@@ -1865,9 +1865,9 @@ function dayCount(k){
 
 /* ---------- toast ---------- */
 let toastT = null;
-function toast(msg){
+function toast(msg, ms){
   const t = $('#toast'); t.textContent = msg; t.classList.add('show');
-  clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove('show'), 2600);
+  clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove('show'), ms || 2600);
 }
 
 /* ---------- theme ---------- */
@@ -2213,38 +2213,11 @@ function armReadSentinel(){
 /* ---------- 글 듣기 (브라우저 기본 TTS + 화면 꺼짐 방지 + 자동 읽음/이어 듣기) ---------- */
 const TTS_CONT_LS = 'shimteo.tts.cont';
 let ttsPlaying = false, ttsPaused = false, ttsQueue = [], ttsIdx = 0, ttsWakeLock = null, ttsNextTimer = null, ttsHeardIds = new Set(), ttsLineEls = [], ttsUserScrollUntil = 0;
-let ttsRadioDucked = false, ttsRadioOrigVol = 1, ttsRadioPausedByTts = false, ttsRadioFadeTimer = null;
-function duckRadioForTts(){
-  clearInterval(ttsRadioFadeTimer); ttsRadioFadeTimer = null;
-  if (!radioAudio || radioAudio.paused || !radioPlayBtn || radioPlayBtn.dataset.state !== 'playing') return;
-  if (!ttsRadioDucked) ttsRadioOrigVol = typeof radioAudio.volume === 'number' ? radioAudio.volume : 1;
-  ttsRadioDucked = true; ttsRadioPausedByTts = false;
-  const target = Math.max(0, Math.min(1, ttsRadioOrigVol * 0.2));
-  try { radioAudio.volume = target; } catch(e){}
-  if (Math.abs(radioAudio.volume - target) > 0.05) {
-    ttsRadioPausedByTts = true;
-    try { radioAudio.pause(); } catch(e){}
+function stopRadioForTts(){
+  if (typeof radioPlayBtn !== 'undefined' && radioPlayBtn && (radioPlayBtn.dataset.state === 'playing' || radioPlayBtn.dataset.state === 'loading')) {
+    if (typeof radioStop === 'function') radioStop({ keep: true });
+    toast('글 듣기를 위해 라디오를 멈추었습니다', 5000);
   }
-}
-function restoreRadioForTts(){
-  clearInterval(ttsRadioFadeTimer); ttsRadioFadeTimer = null;
-  if (!ttsRadioDucked) return;
-  ttsRadioDucked = false;
-  if (ttsRadioPausedByTts) {
-    ttsRadioPausedByTts = false;
-    try { radioAudio.play(); } catch(e){}
-    return;
-  }
-  const start = typeof radioAudio.volume === 'number' ? radioAudio.volume : 0.2;
-  const end = ttsRadioOrigVol;
-  let step = 0; const steps = 50;
-  ttsRadioFadeTimer = setInterval(()=>{
-    step++;
-    if (!radioAudio || radioAudio.paused || ttsPlaying) { clearInterval(ttsRadioFadeTimer); ttsRadioFadeTimer = null; return; }
-    const v = start + (end - start) * (step / steps);
-    try { radioAudio.volume = Math.max(0, Math.min(1, v)); } catch(e){}
-    if (step >= steps) { clearInterval(ttsRadioFadeTimer); ttsRadioFadeTimer = null; }
-  }, 100);
 }
 ['touchstart','touchmove','wheel'].forEach(ev => window.addEventListener(ev, ()=>{ if (ttsPlaying) ttsUserScrollUntil = Date.now() + 5000; }, { passive: true }));
 function renderHeroBodyTts(post){
@@ -2334,7 +2307,6 @@ function pauseTts(){
   ttsPlaying = false; ttsPaused = true;
   if (hasSpeech) { try { window.speechSynthesis.cancel(); } catch(e){} }
   releaseTtsWakeLock();
-  restoreRadioForTts();
   updateTtsBtn();
 }
 function stopTts(){
@@ -2343,7 +2315,6 @@ function stopTts(){
   $$('#heroBody .tts-line.active').forEach(el => el.classList.remove('active'));
   if (hasSpeech) { try { window.speechSynthesis.cancel(); } catch(e){} }
   releaseTtsWakeLock();
-  restoreRadioForTts();
   updateTtsBtn();
 }
 function nextTtsPost(){
@@ -2389,7 +2360,7 @@ if (ttsPlayBtn) {
   ttsPlayBtn.addEventListener('click', ()=>{
     if (!hasSpeech) { toast('이 기기에서는 글 듣기를 지원하지 않아요'); return; }
     if (ttsPlaying) { pauseTts(); return; }
-    duckRadioForTts();
+    stopRadioForTts();
     if (ttsPaused && ttsQueue.length && ttsIdx < ttsQueue.length) {
       ttsPlaying = true; ttsPaused = false;
       updateTtsBtn();
