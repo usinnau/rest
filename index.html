@@ -1745,7 +1745,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-1940a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-1945a</p>
   </footer>
 </div>
 
@@ -2245,7 +2245,7 @@ const TTS_BG_SRCS = {
 };
 const TTS_BG_LABELS = { off: '라디오 끄기', meditation: '라디오 명상', nature: '라디오 자연' };
 const TTS_BG_SHORT = { off: '끄기', meditation: '명상', nature: '자연' };
-let ttsPlaying = false, ttsPaused = false, ttsQueue = [], ttsIdx = 0, ttsWakeLock = null, ttsNextTimer = null, ttsHeardIds = new Set(), ttsLineEls = [], ttsUserScrollUntil = 0, ttsBgMode = 'off';
+let ttsPlaying = false, ttsPaused = false, ttsQueue = [], ttsIdx = 0, ttsGen = 0, ttsWakeLock = null, ttsNextTimer = null, ttsHeardIds = new Set(), ttsLineEls = [], ttsUserScrollUntil = 0, ttsBgMode = 'off';
 function stopRadioForTts(){
   if (typeof radioPlayBtn !== 'undefined' && radioPlayBtn && (radioPlayBtn.dataset.state === 'playing' || radioPlayBtn.dataset.state === 'loading')) {
     if (typeof radioStop === 'function') radioStop({ keep: true });
@@ -2382,6 +2382,7 @@ function updateTtsBtn(){
   ttsPlayBtn.textContent = ttsPlaying ? '⏸ 잠깐 멈춤' : (ttsPaused ? '▶ 이어 읽기' : '🔊 글 듣기');
 }
 function pauseTts(){
+  ttsGen++;
   clearTimeout(ttsNextTimer); ttsNextTimer = null;
   ttsPlaying = false; ttsPaused = true;
   if (hasSpeech) { try { window.speechSynthesis.cancel(); } catch(e){} }
@@ -2390,6 +2391,7 @@ function pauseTts(){
   updateTtsBtn();
 }
 function stopTts(){
+  ttsGen++;
   clearTimeout(ttsNextTimer); ttsNextTimer = null;
   ttsPlaying = false; ttsPaused = false; ttsQueue = []; ttsIdx = 0; ttsHeardIds.clear();
   $$('#heroBody .tts-line.active').forEach(el => el.classList.remove('active'));
@@ -2423,10 +2425,11 @@ function speakNextChunk(){
     return;
   }
   highlightTtsChunk(ttsIdx);
+  const myGen = ++ttsGen;
   const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
   u.lang = 'ko-KR'; u.rate = 0.94; u.pitch = 1;
-  u.onend = ()=>{ if (!ttsPlaying) return; ttsIdx++; speakNextChunk(); };
-  u.onerror = ()=>{ if (!ttsPlaying) return; pauseTts(); };
+  u.onend = ()=>{ if (!ttsPlaying || myGen !== ttsGen) return; ttsIdx++; speakNextChunk(); };
+  u.onerror = ()=>{ if (!ttsPlaying || myGen !== ttsGen) return; pauseTts(); };
   try { window.speechSynthesis.speak(u); } catch(e){ stopTts(); }
 }
 function startTtsForCurrent(){
