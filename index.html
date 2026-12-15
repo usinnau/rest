@@ -1758,7 +1758,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-2207b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-0435a</p>
   </footer>
 </div>
 
@@ -2967,7 +2967,7 @@ function noteVisTag(rec){
    ‘나만의 글’이어도 답장을 받으려면 그 날의 글만 서버에 올라갑니다.
    문서 ID 는 `{uid}_{date}` 로 정해 두어 같은 날 두 번 만들어지지 않고,
    서버 규칙은 그 열쇠의 주인에게만 읽기·쓰기를 열어 둡니다. */
-const DHARMA_TONE_LABEL = { buddha: '🪷 부처님 말씀', polite: '🪷 도반의 말씀' };
+const DHARMA_TONE_LABEL = { buddha: '🪷 부처님 말씀', polite: '🪷 따뜻한 말씀' };
 const DHARMA_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const dharmaReplied = rec => !!String((rec && rec.dharmaReply) || '').trim();
 const dharmaToneOf = rec => (rec && rec.dharmaTone === 'polite') ? 'polite' : 'buddha';
