@@ -1746,7 +1746,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-2115b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-2122b</p>
   </footer>
 </div>
 
@@ -2598,12 +2598,15 @@ if (breathAudioSel){
 }
 function applyBreathAudioStart(){
   const mode = breathAudioSel ? breathAudioSel.value : 'stop';
+  const wasStartedNature = breathStartedNature;
   breathStartedNature = false;
   if (mode === 'stop'){
     if (typeof radioCur !== 'undefined' && radioCur) radioStop({ keep: true });
   } else if (mode === 'nature'){
     const ch = typeof radioByName === 'function' ? radioByName('자연의 소리') : null;
-    if (ch && (!radioCur || radioCur.name !== ch.name)){
+    if (ch && radioCur && radioCur.name === ch.name){
+      breathStartedNature = wasStartedNature;   // 이미 같은 소리가 재생 중이면 끊거나 다시 로드하지 않습니다
+    } else if (ch){
       breathStartedNature = true;
       radioStart(ch);
     }
@@ -2831,7 +2834,7 @@ function setDuration(sec){
 $('#breathStart').addEventListener('click', ()=>{ warmBellAudio(); startBreath(); });
 $('#orb').addEventListener('click', ()=>{ warmBellAudio(); startBreath(); });
 $('#orb').addEventListener('keydown', e=>{ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); warmBellAudio(); startBreath(); }});
-$('#breathReset').addEventListener('click', resetBreath);
+$('#breathReset').addEventListener('click', ()=>resetBreath({ keepAudio: true }));   // ‘다시’를 눌러도 자연의 소리는 끊기지 않고 계속 재생됩니다
 // 다른 앱으로 넘어가거나 화면을 끄면 호흡을 잠시 멈춥니다
 document.addEventListener('visibilitychange', ()=>{
   if (document.hidden && bRun) pauseBreath();
