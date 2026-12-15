@@ -311,8 +311,16 @@
     font-family:var(--serif);font-weight:600;font-size:clamp(22px,4.4vw,30px);line-height:1.42;
     margin:0 0 8px;letter-spacing:-.01em
   }
-  .hero-src{font-size:12.5px;color:var(--ink-faint);margin:0 0 18px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .hero-src{font-size:12.5px;color:var(--ink-faint);margin:0 0 14px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
   .hero-src .tick{width:16px;height:1px;background:var(--coral);display:inline-block}
+  .tts-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 18px}
+  .tts-bar[hidden]{display:none}
+  .tts-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card-2);color:var(--ink);font-size:13px;font-weight:500;letter-spacing:.01em;transition:.18s ease;cursor:pointer}
+  .tts-btn:hover{border-color:var(--sage);color:var(--sage);background:var(--sage-soft)}
+  .tts-btn.playing{background:var(--sage);color:#fff;border-color:var(--sage);box-shadow:0 6px 16px -10px rgba(76,107,83,.9)}
+  html[data-theme="dark"] .tts-btn.playing{background:#7FA287;color:#10130F;border-color:#7FA287}
+  .tts-cont{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-soft);cursor:pointer;user-select:none}
+  .tts-cont input{width:15px;height:15px;accent-color:var(--sage);cursor:pointer}
   .story{font-family:var(--serif);font-size:16.5px;line-height:2.02;color:var(--ink);white-space:pre-line;letter-spacing:.005em}
   .story::first-letter{font-size:1.06em}
   .read-row{margin-top:24px;display:flex;justify-content:center}
@@ -1339,6 +1347,10 @@
       <div class="hero-body">
         <h1 class="hero-title" id="heroTitle">오늘의 글을 불러오는 중…</h1>
         <p class="hero-src"><span class="tick"></span><span id="heroSrc"></span></p>
+        <div class="tts-bar" id="ttsBar" hidden>
+          <button class="tts-btn" id="ttsPlayBtn" type="button" aria-pressed="false">🔊 글 듣기</button>
+          <label class="tts-cont"><input type="checkbox" id="ttsContChk"><span>이어 듣기</span></label>
+        </div>
         <div class="story" id="heroBody"></div>
         <div class="read-row">
           <button class="btn primary" id="readBtn" type="button">오늘의 글 마음으로 읽었습니다 ✓</button>
@@ -1701,7 +1713,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-1748a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-1812a</p>
   </footer>
 </div>
 
@@ -2052,7 +2064,8 @@ function slotKey(s){
   return c ? `seal ${c}` : 'seal';
 }
 
-function renderHero(p){
+function renderHero(p, opts){
+  if (!(opts && opts.keepTts) && typeof stopTts === 'function') stopTts();
   currentPostId = p.id;
   const img = $('#heroImg');
   img.src = p.img; img.alt = `${p.title} 그림`;
@@ -2188,6 +2201,110 @@ function armReadSentinel(){
     });
   }, { threshold: 0.9 });
   readObserver.observe(target);
+}
+
+/* ---------- 글 듣기 (브라우저 기본 TTS + 화면 꺼짐 방지 + 자동 읽음/이어 듣기) ---------- */
+const TTS_CONT_LS = 'shimteo.tts.cont';
+let ttsPlaying = false, ttsQueue = [], ttsIdx = 0, ttsWakeLock = null, ttsNextTimer = null;
+const ttsBar = $('#ttsBar'), ttsPlayBtn = $('#ttsPlayBtn'), ttsContChk = $('#ttsContChk');
+const hasSpeech = ('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window);
+if (ttsBar && hasSpeech) {
+  ttsBar.hidden = false;
+  try { ttsContChk.checked = localStorage.getItem(TTS_CONT_LS) === '1'; } catch(e){}
+  ttsContChk.addEventListener('change', ()=>{
+    try { localStorage.setItem(TTS_CONT_LS, ttsContChk.checked ? '1' : '0'); } catch(e){}
+  });
+}
+async function acquireTtsWakeLock(){
+  try {
+    if ('wakeLock' in navigator && !ttsWakeLock) {
+      ttsWakeLock = await navigator.wakeLock.request('screen');
+      ttsWakeLock.addEventListener('release', ()=>{ ttsWakeLock = null; });
+    }
+  } catch(e){}
+}
+function releaseTtsWakeLock(){
+  try { if (ttsWakeLock) { ttsWakeLock.release(); ttsWakeLock = null; } } catch(e){}
+}
+document.addEventListener('visibilitychange', ()=>{
+  if (document.visibilityState === 'visible' && ttsPlaying) acquireTtsWakeLock();
+});
+function splitTtsChunks(post){
+  const chunks = [];
+  if (post.title) chunks.push(post.title + '.');
+  const raw = String(post.body || '').replace(/\n+/g, '\n');
+  raw.split('\n').forEach(line => {
+    const t = line.trim(); if (!t) return;
+    const parts = t.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [t];
+    parts.forEach(s => { const x = s.trim(); if (x) chunks.push(x); });
+  });
+  return chunks;
+}
+function updateTtsBtn(){
+  if (!ttsPlayBtn) return;
+  ttsPlayBtn.classList.toggle('playing', ttsPlaying);
+  ttsPlayBtn.setAttribute('aria-pressed', String(ttsPlaying));
+  ttsPlayBtn.textContent = ttsPlaying ? '⏹ 멈춤' : '🔊 글 듣기';
+}
+function stopTts(){
+  clearTimeout(ttsNextTimer); ttsNextTimer = null;
+  ttsPlaying = false; ttsQueue = []; ttsIdx = 0;
+  if (hasSpeech) { try { window.speechSynthesis.cancel(); } catch(e){} }
+  releaseTtsWakeLock();
+  updateTtsBtn();
+}
+function nextTtsPost(){
+  if (!posts.length || !currentPostId) return null;
+  const cur = posts.find(x => x.id === currentPostId);
+  if (!cur) return null;
+  if (cur.date === TODAY) {
+    const todays = posts.filter(x => x.date === TODAY);
+    const i = todays.findIndex(x => x.id === cur.id);
+    return (i >= 0 && i + 1 < todays.length) ? todays[i + 1] : null;
+  }
+  const i = posts.findIndex(x => x.id === cur.id);
+  return (i >= 0 && i + 1 < posts.length) ? posts[i + 1] : null;
+}
+function speakNextChunk(){
+  if (!ttsPlaying) return;
+  if (ttsIdx >= ttsQueue.length) {
+    if (!day(TODAY).read) markRead();
+    if (ttsContChk && ttsContChk.checked) {
+      const nxt = nextTtsPost();
+      if (nxt) {
+        renderHero(nxt, { keepTts: true });
+        ttsNextTimer = setTimeout(()=>{ if (ttsPlaying) startTtsForCurrent(); }, 1100);
+        return;
+      }
+      toast('오늘의 글을 모두 들었습니다 🪷');
+    }
+    stopTts();
+    return;
+  }
+  const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+  u.lang = 'ko-KR'; u.rate = 0.94; u.pitch = 1;
+  u.onend = ()=>{ if (!ttsPlaying) return; ttsIdx++; speakNextChunk(); };
+  u.onerror = ()=>{ if (!ttsPlaying) return; stopTts(); toast('이 브라우저에서는 음성 재생이 제한되어 있어요'); };
+  try { window.speechSynthesis.speak(u); } catch(e){ stopTts(); }
+}
+function startTtsForCurrent(){
+  const cur = posts.find(x => x.id === currentPostId);
+  if (!cur) { stopTts(); return; }
+  ttsQueue = splitTtsChunks(cur); ttsIdx = 0;
+  if (!ttsQueue.length) { stopTts(); return; }
+  if (hasSpeech) { try { window.speechSynthesis.cancel(); } catch(e){} }
+  speakNextChunk();
+}
+if (ttsPlayBtn) {
+  ttsPlayBtn.addEventListener('click', ()=>{
+    if (!hasSpeech) { toast('이 기기에서는 글 듣기를 지원하지 않아요'); return; }
+    if (ttsPlaying) { stopTts(); return; }
+    try { const rm = $('#rmPlay'); if (rm && rm.getAttribute('aria-pressed') === 'true') rm.click(); } catch(e){}
+    ttsPlaying = true;
+    updateTtsBtn();
+    acquireTtsWakeLock();
+    startTtsForCurrent();
+  });
 }
 
 /* ============================================================
