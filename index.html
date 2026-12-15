@@ -1746,7 +1746,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-2010a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-2015a</p>
   </footer>
 </div>
 
@@ -2489,6 +2489,7 @@ if (ttsPlayBtn) {
   ttsPlayBtn.addEventListener('click', ()=>{
     if (!hasSpeech) { toast('이 기기에서는 글 듣기를 지원하지 않아요'); return; }
     if (ttsPlaying) { pauseTts(); return; }
+    ttsUserScrollUntil = 0;
     stopRadioForTts();
     startTtsBg();
     if (ttsPaused && ttsQueue.length && ttsIdx < ttsQueue.length) {
