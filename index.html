@@ -1758,7 +1758,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-0722a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-0726a</p>
   </footer>
 </div>
 
@@ -1911,7 +1911,7 @@ function dayCount(k){
 let toastT = null;
 function toast(msg, ms){
   const t = $('#toast'); t.textContent = msg; t.classList.add('show');
-  clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove('show'), ms || 2600);
+  clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove('show'), ms || 4000);
 }
 
 /* ---------- theme ---------- */
@@ -2213,7 +2213,7 @@ function renderReadState(){
     btn.classList.remove('primary'); btn.classList.add('done');
     btn.textContent = '✓ 오늘의 글을 마음으로 읽었습니다';
     btn.setAttribute('aria-disabled','true');
-    note.textContent = '오늘의 ‘글 읽기’를 채웠습니다 🪷';
+    note.textContent = '지난 글도 언제든 다시 보실 수 있어요 🪷';
     btn.disabled = false;
   } else {
     btn.classList.add('primary'); btn.classList.remove('done');
