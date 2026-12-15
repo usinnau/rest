@@ -323,6 +323,9 @@
   .tts-cont[hidden]{display:none}
   .tts-cont input{width:15px;height:15px;accent-color:var(--sage);cursor:pointer}
   .story{font-family:var(--serif);font-size:16.5px;line-height:2.02;color:var(--ink);white-space:pre-line;letter-spacing:.005em}
+  .story .tts-line{transition:background .35s ease;border-radius:4px;padding:1px 2px;margin:0 -2px}
+  .story .tts-line.active{background:rgba(76,107,83,.14)}
+  html[data-theme="dark"] .story .tts-line.active{background:rgba(127,162,135,.20)}
   .story::first-letter{font-size:1.06em}
   .read-row{margin-top:24px;display:flex;justify-content:center}
   .btn{
@@ -1715,7 +1718,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-1832a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261215-1840a</p>
   </footer>
 </div>
 
@@ -2075,7 +2078,8 @@ function renderHero(p, opts){
   $('#heroDate').textContent = p.date.replace(/-/g,'.').replace(' ', ' · ');
   $('#heroTitle').textContent = p.title;
   $('#heroSrc').textContent = p.sourceDetail || p.source;
-  $('#heroBody').textContent = p.body;
+  if (typeof renderHeroBodyTts === 'function') renderHeroBodyTts(p);
+  else $('#heroBody').textContent = p.body;
   renderArchive();
   renderReadState();
   if (typeof updateTtsContLabel === 'function') updateTtsContLabel(p);
@@ -2208,7 +2212,41 @@ function armReadSentinel(){
 
 /* ---------- 글 듣기 (브라우저 기본 TTS + 화면 꺼짐 방지 + 자동 읽음/이어 듣기) ---------- */
 const TTS_CONT_LS = 'shimteo.tts.cont';
-let ttsPlaying = false, ttsPaused = false, ttsQueue = [], ttsIdx = 0, ttsWakeLock = null, ttsNextTimer = null, ttsHeardIds = new Set();
+let ttsPlaying = false, ttsPaused = false, ttsQueue = [], ttsIdx = 0, ttsWakeLock = null, ttsNextTimer = null, ttsHeardIds = new Set(), ttsLineEls = [], ttsUserScrollUntil = 0;
+['touchstart','touchmove','wheel'].forEach(ev => window.addEventListener(ev, ()=>{ if (ttsPlaying) ttsUserScrollUntil = Date.now() + 5000; }, { passive: true }));
+function renderHeroBodyTts(post){
+  const box = $('#heroBody');
+  if (!box) return;
+  box.textContent = '';
+  ttsLineEls = [];
+  if (post && post.title) ttsLineEls.push($('#heroTitle'));
+  const lines = String((post && post.body) || '').split('\n');
+  lines.forEach((line, li) => {
+    if (li > 0) box.appendChild(document.createTextNode('\n'));
+    const t = line.trim();
+    if (!t) return;
+    const parts = t.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [t];
+    parts.forEach((s, pi) => {
+      const x = s.trim();
+      if (!x) return;
+      if (pi > 0) box.appendChild(document.createTextNode(' '));
+      const sp = document.createElement('span');
+      sp.className = 'tts-line';
+      sp.textContent = x;
+      box.appendChild(sp);
+      ttsLineEls.push(sp);
+    });
+  });
+}
+function highlightTtsChunk(idx){
+  $$('#heroBody .tts-line.active').forEach(el => el.classList.remove('active'));
+  const el = ttsLineEls[idx];
+  if (!el) return;
+  if (idx > 0) el.classList.add('active');
+  if (state.tab === 'today' && Date.now() >= ttsUserScrollUntil) {
+    try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch(e){}
+  }
+}
 const ttsBar = $('#ttsBar'), ttsPlayBtn = $('#ttsPlayBtn'), ttsResetBtn = $('#ttsResetBtn'), ttsContChk = $('#ttsContChk'), ttsContWrap = $('#ttsContWrap'), ttsContTxt = $('#ttsContTxt');
 function updateTtsContLabel(post){
   if (!ttsContWrap || !ttsContTxt || !post) return;
@@ -2268,6 +2306,7 @@ function pauseTts(){
 function stopTts(){
   clearTimeout(ttsNextTimer); ttsNextTimer = null;
   ttsPlaying = false; ttsPaused = false; ttsQueue = []; ttsIdx = 0; ttsHeardIds.clear();
+  $$('#heroBody .tts-line.active').forEach(el => el.classList.remove('active'));
   if (hasSpeech) { try { window.speechSynthesis.cancel(); } catch(e){} }
   releaseTtsWakeLock();
   updateTtsBtn();
@@ -2296,6 +2335,7 @@ function speakNextChunk(){
     stopTts();
     return;
   }
+  highlightTtsChunk(ttsIdx);
   const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
   u.lang = 'ko-KR'; u.rate = 0.94; u.pitch = 1;
   u.onend = ()=>{ if (!ttsPlaying) return; ttsIdx++; speakNextChunk(); };
