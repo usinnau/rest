@@ -653,11 +653,12 @@
   .cal-card{position:relative;padding:14px 12px 8px;container-type:inline-size}
   /* 달을 넘길 때 상단쪽에 크게 떠올랐다 사라지는 월 숫자 */
   .cal-month-flash{
-    position:absolute;inset:0;z-index:20;display:flex;align-items:flex-start;justify-content:center;padding-top:8cqw;
+    position:absolute;inset:0;z-index:20;display:flex;align-items:flex-start;justify-content:center;padding-top:3cqw;
     pointer-events:none;opacity:0;font-family:var(--serif);font-weight:600;line-height:1;
     font-size:clamp(110px,34vw,175px);font-size:33cqw;color:var(--sage);
     text-shadow:0 2px 18px var(--card),0 0 42px var(--card)
   }
+  .cal-month-flash.year{font-size:clamp(64px,20vw,104px);font-size:19cqw;padding-top:5cqw}
   .cal-nudge{
     position:absolute;z-index:25;max-width:270px;padding:10px 14px;border-radius:12px;
     background:#364D3B;color:#fff;box-shadow:0 12px 26px -10px rgba(20,30,22,.55);
@@ -1769,7 +1770,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-1338b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-1340b</p>
   </footer>
 </div>
 
@@ -4009,19 +4010,24 @@ function paintLotus(bloom){
 
 let selDay = TODAY;
 
-/* 달이 바뀔 때 달력 가운데에 월 숫자를 크게 띄웠다 사라지게 합니다 */
+/* 달이 바뀔 때 달력 최상단쪽에 월 숫자를 크게 띄웠다 사라지게 합니다.
+   해가 바뀌면 연도까지 조금 작게 보여줍니다 */
 let calMonthFlashAnim = null;
-function showCalMonthFlash(){
+function showCalMonthFlash(prevMonth){
   if (state.view === 'list') return;
   const el = $('#calMonthFlash'); if (!el) return;
-  el.textContent = Number(state.month.slice(5,7));
+  const yearChanged = prevMonth && prevMonth.slice(0,4) !== state.month.slice(0,4);
+  el.classList.toggle('year', !!yearChanged);
+  el.textContent = yearChanged
+    ? `${state.month.slice(0,4)}.${Number(state.month.slice(5,7))}`
+    : Number(state.month.slice(5,7));
   if (calMonthFlashAnim) calMonthFlashAnim.cancel();
   if (!el.animate){ el.style.opacity = '0'; return; }
   calMonthFlashAnim = el.animate([
-    { opacity:0, transform:'translateY(22px)' },
+    { opacity:0, transform:'translateY(16px)' },
     { opacity:.9, transform:'translateY(0)', offset:.28 },
-    { opacity:.9, transform:'translateY(-6px)', offset:.65 },
-    { opacity:0, transform:'translateY(-16px)' }
+    { opacity:.9, transform:'translateY(-4px)', offset:.65 },
+    { opacity:0, transform:'translateY(-10px)' }
   ], { duration:950, easing:'cubic-bezier(.22,.7,.3,1)' });
 }
 
@@ -4030,6 +4036,7 @@ function monthStep(delta){
   const d = new Date(y, m - 1 + delta, 1);
   const next = `${d.getFullYear()}-${pad(d.getMonth()+1)}`;
   if (next === state.month) return;
+  const prevMonth = state.month;
   state.month = next; save();
   if (popOpen()) closePop();
   const grid = $('#calGrid');
@@ -4040,7 +4047,7 @@ function monthStep(delta){
     );
   }
   renderCalendar();
-  showCalMonthFlash();
+  showCalMonthFlash(prevMonth);
   if (state.view === 'list') renderTimeline();
 }
 
@@ -4690,13 +4697,14 @@ function toggleYmPicker(){
 
 function pickMonth(y, m){
   const next = `${y}-${pad(m)}`;
+  const prevMonth = state.month;
   const changed = next !== state.month;
   state.month = next; save();
   if (state.month === TODAY.slice(0,7)) selDay = TODAY;
   closeYmPickerReal();
   if (popOpen()) closePop();
   renderCalendar();
-  if (changed) showCalMonthFlash();
+  if (changed) showCalMonthFlash(prevMonth);
   if (state.view === 'list') renderTimeline();
 }
 
