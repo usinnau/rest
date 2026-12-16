@@ -1761,7 +1761,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-1122b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-1132b</p>
   </footer>
 </div>
 
@@ -4769,6 +4769,7 @@ const SHARED_FETCH_SIZE = 15;
 const SHARED_STAMP_LS = 'shimteo_shared_stamp_v3';
 let sharedCache = { new: null, likes: null, today: null, mine: null };
 let sharedHasMore = false;
+let sharedTotal = null;   /* 도반방 전체 글 수 (더 보기 괄호 개수용, 공지 제외) */
 let sharedCursorAt = '';
 let sharedLoadingMore = false;
 
@@ -4809,7 +4810,8 @@ function writeStampCache(stamp, res){
   if (!stamp || !res || !Array.isArray(res.docs)) return;
   try {
     localStorage.setItem(SHARED_STAMP_LS, JSON.stringify({
-      stamp, docs: res.docs, hasMore: !!res.hasMore, cursorAt: res.cursorAt || ''
+      stamp, docs: res.docs, hasMore: !!res.hasMore, cursorAt: res.cursorAt || '',
+      total: (typeof res.total === 'number' ? res.total : sharedTotal)
     }));
   } catch(e){}
 }
@@ -4827,6 +4829,27 @@ async function runSharedQuery(structuredQuery){
     .filter(x => x && x.document)
     .map(x => mapSharedDoc(x.document))
     .filter(d => d.text && d.id);
+}
+
+/* 전체 글 수만 세는 가벼운 집계 조회 (글 본문은 가져오지 않음).
+   도장 캐시가 맞으면 이 조회도 하지 않습니다. */
+async function fetchSharedTotal(){
+  try {
+    const url = `https://firestore.googleapis.com/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents:runAggregationQuery?key=${encodeURIComponent(FIREBASE_CONFIG.apiKey)}`;
+    const r = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ structuredAggregationQuery: {
+        structuredQuery: { from: [{ collectionId: 'shared_notes' }] },
+        aggregations: [{ alias: 'total', count: {} }]
+      } })
+    });
+    if (!r.ok) return null;
+    const rows = await r.json();
+    const f = rows && rows[0] && rows[0].result && rows[0].result.aggregateFields && rows[0].result.aggregateFields.total;
+    const n = f ? Number(f.integerValue ?? f.doubleValue) : NaN;
+    return Number.isFinite(n) ? n : null;
+  } catch(e){ return null; }
 }
 
 async function fetchSharedDocs(sortMode = 'new', afterAt = ''){
@@ -4872,9 +4895,12 @@ async function fetchSharedDocs(sortMode = 'new', afterAt = ''){
   if (afterAt){
     q.startAt = { values: [{ timestampValue: afterAt }], before: false };
   }
-  const docs = await runSharedQuery(q);
+  const [docs, total] = await Promise.all([
+    runSharedQuery(q),
+    afterAt ? Promise.resolve(null) : fetchSharedTotal()
+  ]);
   const last = docs[docs.length - 1];
-  return { docs, hasMore: docs.length === SHARED_FETCH_SIZE, cursorAt: last ? last.at : '' };
+  return { docs, hasMore: docs.length === SHARED_FETCH_SIZE, cursorAt: last ? last.at : '', total };
 }
 
 /* 그날(date)의 도반방 글을 바로 찾습니다 (목록 50편 밖으로 밀렸을 때) */
@@ -4973,6 +4999,7 @@ async function deleteSharedNote(doc, mine, btn){
   }
   setLikedIds(likedIds().filter(x => x !== doc.id));
   sharedDocs = sharedDocs.filter(x => x.id !== doc.id);
+  if (typeof sharedTotal === 'number' && sharedTotal > 0) sharedTotal -= 1;
   renderShared();
   if (typeof renderCalendar === 'function') renderCalendar();
   if (typeof renderTimeline === 'function') renderTimeline();
@@ -5097,6 +5124,7 @@ async function loadShared(opts={}){
     const c = sharedCache[mode];
     sharedDocs = c.docs;
     sharedHasMore = c.hasMore;
+    if (typeof c.total === 'number') sharedTotal = c.total;
     sharedCursorAt = c.cursorAt;
     renderShared();
     return;
@@ -5110,6 +5138,7 @@ async function loadShared(opts={}){
     const cached = sharedCache[mode] || (mode === 'new' ? readStampCache('') : null);
     if (cached && cached.docs && cached.docs.length){
       sharedDocs = cached.docs; sharedHasMore = cached.hasMore; sharedCursorAt = cached.cursorAt;
+      if (typeof cached.total === 'number') sharedTotal = cached.total;
       renderShared();
       if (opts.force) toast('오프라인이라 저장된 도반방 글을 보여드려요');
     } else {
@@ -5126,7 +5155,9 @@ async function loadShared(opts={}){
       stamp = await fetchSharedStamp();
       const hit = readStampCache(stamp);
       if (hit){
-        sharedCache.new = { docs: hit.docs, hasMore: hit.hasMore, cursorAt: hit.cursorAt };
+        sharedTotal = (typeof hit.total === 'number') ? hit.total : await fetchSharedTotal();
+        if (typeof hit.total !== 'number' && sharedTotal !== null) writeStampCache(stamp, hit);
+        sharedCache.new = { docs: hit.docs, hasMore: hit.hasMore, cursorAt: hit.cursorAt, total: sharedTotal };
         sharedDocs = hit.docs;
         sharedHasMore = hit.hasMore;
         sharedCursorAt = hit.cursorAt;
@@ -5143,6 +5174,7 @@ async function loadShared(opts={}){
     }
     sharedDocs = res.docs;
     sharedHasMore = res.hasMore;
+    if (mode === 'new') sharedTotal = (typeof res.total === 'number') ? res.total : null;
     sharedCursorAt = res.cursorAt;
     renderShared();
     /* 열쇠를 아직 받기 전이면, 받는 대로 최신 열쇠로 다시 그려
@@ -5169,7 +5201,7 @@ async function loadMoreShared(){
     sharedDocs = [...sharedDocs, ...added];
     sharedHasMore = res.hasMore && added.length > 0;
     sharedCursorAt = res.cursorAt || sharedCursorAt;
-    sharedCache.new = { docs: sharedDocs, hasMore: sharedHasMore, cursorAt: sharedCursorAt };
+    sharedCache.new = { docs: sharedDocs, hasMore: sharedHasMore, cursorAt: sharedCursorAt, total: sharedTotal };
     sharedShown += SHARED_STEP[sharedView];
     renderShared();
     animatePane($('#sharedPane'));
@@ -5429,6 +5461,10 @@ function renderShared(){
   const docLimitFor = n => grid ? n - (noticeOn ? 1 : 0) : n;
   const shown = list.slice(0, docLimitFor(sharedShown));
   const rest = list.length - shown.length;
+  /* 전체 수를 알면 아직 안 가져온 글까지 세어 처음부터 괄호 개수를 보여줍니다
+     (공지는 shown에 넣기 전이라 개수에서 빠집니다) */
+  const knownRest = (sharedSort === 'new' && typeof sharedTotal === 'number')
+    ? Math.max(0, sharedTotal - shown.length) : rest;
   if (noticeOn) shown.unshift(liveNotice);
   const wrap = document.createElement('div');
   wrap.className = grid ? 'shared-grid' : 'shared-list';
@@ -5442,12 +5478,13 @@ function renderShared(){
   });
   if (!pager) return;
   pager.textContent = '';
-  const canMoreServer = sharedSort === 'new' && sharedHasMore;
-  pager.hidden = rest <= 0 && !canMoreServer;
-  if (rest > 0 || canMoreServer){
+  const canMoreServer = sharedSort === 'new' && sharedHasMore && knownRest > 0;
+  pager.hidden = knownRest <= 0 && !canMoreServer;
+  if (knownRest > 0 || canMoreServer){
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'more-btn';
-    b.textContent = canMoreServer ? '더 보기' : `더 보기 (${rest}개 더)`;
+    b.textContent = (canMoreServer && typeof sharedTotal !== 'number')
+      ? '더 보기' : `더 보기 (${knownRest}개 더)`;
     b.addEventListener('click', ()=>{
       /* 바둑판형 다음 15칸을 채울 글이 아직 안 왔으면 먼저 서버에서 더 가져옵니다
          (loadMoreShared가 sharedShown을 한 단계 늘려 다시 그립니다) */
