@@ -429,6 +429,7 @@
   .arc-saved-layer button{display:flex;align-items:center;gap:9px;width:100%;padding:11px 13px;border-radius:11px;font-size:14px;color:var(--ink);text-align:left;cursor:pointer}
   .arc-saved-layer button:hover,.arc-saved-layer button:focus-visible{background:var(--sage-soft)}
   .arc-saved-layer button.del{color:var(--coral)}
+  .arc-saved-layer button svg{width:1.05em;height:1.05em;flex:0 0 auto}
   .arc-saved-layer button.del:hover,.arc-saved-layer button.del:focus-visible{background:var(--coral-soft)}
 
   /* ---------- panel: breath ---------- */
@@ -1878,7 +1879,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-0837b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-0843b</p>
   </footer>
 </div>
 
@@ -2330,13 +2331,16 @@ function showArcSavedLayer(x, y, id){
     arcSavedLayer.className = 'arc-saved-layer';
     arcSavedLayer.setAttribute('role', 'menu');
     arcSavedLayer.setAttribute('aria-label', '저장된 글');
+    const arcIcon = paths => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
     const delAllBtn = document.createElement('button');
     arcSavedDelAllBtn = delAllBtn;
-    delAllBtn.type = 'button'; delAllBtn.className = 'del'; delAllBtn.textContent = '저장 전체 해제';
+    delAllBtn.type = 'button'; delAllBtn.className = 'del';
+    delAllBtn.innerHTML = arcIcon('<path d="M8 4h9a2 2 0 0 1 2 2v13l-4.5-3L10 19V6"/><path d="M5 7v13l3-2"/>') + '<span>전체 저장 해제</span>';
     delAllBtn.setAttribute('role', 'menuitem');
     delAllBtn.addEventListener('click', clearTtsSaved);
     const delOneBtn = document.createElement('button');
-    delOneBtn.type = 'button'; delOneBtn.className = 'del'; delOneBtn.textContent = '이 글 저장 해제';
+    delOneBtn.type = 'button'; delOneBtn.className = 'del';
+    delOneBtn.innerHTML = arcIcon('<path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/><path d="M9.5 9.5h5"/>') + '<span>이 글 저장 해제</span>';
     delOneBtn.setAttribute('role', 'menuitem');
     delOneBtn.addEventListener('click', ()=>{
       hideArcSavedLayer();
@@ -2361,12 +2365,12 @@ function showArcSavedLayer(x, y, id){
     window.addEventListener('resize', hideArcSavedLayer);
   }
   if (arcSavedDelAllBtn) arcSavedDelAllBtn.style.display = ttsSavedIds.length >= 2 ? '' : 'none';
-  if (arcSavedPlayBtn) arcSavedPlayBtn.textContent = ttsSavedIds.length >= 2 ? `▶ 저장된 글 ${ttsSavedIds.length}편 재생` : '▶ 저장된 글 재생';
+  if (arcSavedPlayBtn) arcSavedPlayBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.6"/><rect x="17" y="14" width="4" height="6" rx="1.6"/></svg><span>' + (ttsSavedIds.length >= 2 ? `저장된 글 ${ttsSavedIds.length}편 듣기` : '저장된 글 듣기') + '</span>';
   arcSavedLayer.hidden = false;
   arcSavedLayerShownAt = Date.now();
   const w = arcSavedLayer.offsetWidth, h = arcSavedLayer.offsetHeight;
   const left = Math.min(Math.max(8, x - w / 2), Math.max(8, window.innerWidth - w - 8));
-  const fingerGap = 56;
+  const fingerGap = 40;
   let top = y - h - fingerGap;
   if (top < 8) top = y + fingerGap;
   if (top + h > window.innerHeight - 8) top = window.innerHeight - h - 8;
