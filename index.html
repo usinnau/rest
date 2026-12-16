@@ -1759,7 +1759,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-1055a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-1100a</p>
   </footer>
 </div>
 
@@ -6986,15 +6986,29 @@ async function loadAdminData(f){
   }
   watchStatDay((dateIn && dateIn.value) || TODAY);
 
-  let startLine = '';
+  let startLine = '', totLine = '';
   try {
-    const ds = await f.getDoc(f.doc(f.db, 'daily_stats', START_DAY));
-    if (ds && ds.exists()){
+    const snap = await f.getDocs(f.collection(f.db, 'daily_stats'));
+    let tv = 0, tr = 0, tb = 0, tt = 0;
+    snap.forEach(ds => {
       const v = ds.data() || {};
-      startLine = `시작일(${START_DAY.slice(5)}) 방문 ${v.visitCount||0} · 글 ${v.readCount||0} · 호흡 ${v.breathCount||0} · 마음 ${v.thoughtCount||0}`;
+      tv += Number(v.visitCount || 0);
+      tr += Number(v.readCount || 0);
+      tb += Number(v.breathCount || 0);
+      tt += Number(v.thoughtCount || 0);
+      if (ds.id === START_DAY){
+        startLine = `시작일(${START_DAY.slice(5)}) 방문 ${v.visitCount||0} · 글 ${v.readCount||0} · 호흡 ${v.breathCount||0} · 마음 ${v.thoughtCount||0}`;
+      }
+    });
+    if (snap.size){
+      totLine = `총 누적 방문 ${tv.toLocaleString('ko-KR')} · 글 ${tr.toLocaleString('ko-KR')} · 호흡 ${tb.toLocaleString('ko-KR')} · 마음 ${tt.toLocaleString('ko-KR')}`;
     }
   } catch(e){}
-  $('#admRecentStats').textContent = startLine || `시작일(${START_DAY.slice(5)}) 기록이 없습니다.`;
+  const recEl = $('#admRecentStats');
+  if (recEl){
+    recEl.style.whiteSpace = 'pre-line';
+    recEl.textContent = [startLine || `시작일(${START_DAY.slice(5)}) 기록이 없습니다.`, totLine].filter(Boolean).join('\n');
+  }
 
   // 2. 공지 불러오기
   await fetchNoticeDoc();
