@@ -1878,7 +1878,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-2304b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-2316b</p>
   </footer>
 </div>
 
@@ -2280,6 +2280,14 @@ function removeTtsSaved(id, markDone){
   persistTtsSaved();
   if (typeof updateTtsContLabel === 'function') updateTtsContLabel();
   return true;
+}
+/* 저장 여부와 상관없이 듣기가 끝나면 초록으로 표시합니다(메모리만, 새로고침하면 사라짐).
+   저장 목록에 있던 글은 다 들은 것으로 보고 목록에서 뺍니다. */
+function markTtsDone(id){
+  if (!id) return;
+  if (ttsSavedIds.includes(id)) { removeTtsSaved(id, true); return; }
+  ttsSavedDoneIds.add(id);
+  syncTtsSavedMark(id);
 }
 function toggleTtsSaved(id){
   if (ttsSavedIds.includes(id)) {
@@ -2805,11 +2813,11 @@ function scrollToQuickAfterTts(){
 function speakNextChunk(){
   if (!ttsPlaying) return;
   if (ttsIdx >= ttsQueue.length) {
-    if (currentPostId) ttsHeardIds.add(currentPostId);
+    const hadSaved = ttsSavedIds.length > 0;
+    if (currentPostId) { ttsHeardIds.add(currentPostId); markTtsDone(currentPostId); }
     if (!day(TODAY).read) markRead();
     if (ttsSavedMode) {
-      /* 다 들은 글은 저장 목록에서 빼고, 표기는 남은 개수 기준으로 맞춥니다 */
-      if (!ttsSavedCurrentRemoved && currentPostId) removeTtsSaved(currentPostId, true);
+      /* 다 들은 글은 위에서 저장 목록에서 빼고 초록으로 표시했습니다 */
       ttsSavedCurrentRemoved = false;
       if (!ttsContChk || !ttsContChk.checked) {
         toast('저장된 글을 들었습니다 🪷');
@@ -2838,7 +2846,7 @@ function speakNextChunk(){
       scrollToQuickAfterTts();
       return;
     }
-    if (!ttsSavedIds.length && ttsContChk && ttsContChk.checked) {
+    if (!hadSaved && ttsContChk && ttsContChk.checked) {
       const nxt = nextTtsPost();
       if (nxt) {
         if (state.tab === 'today') window.scrollTo({ top: 0, behavior: 'smooth' });
