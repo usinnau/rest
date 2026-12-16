@@ -773,6 +773,8 @@
   .pop .dh b{font-family:var(--serif);font-size:14.5px;font-weight:600;letter-spacing:.01em}
   .pop .dh .w{font-size:11.5px;color:var(--ink-faint)}
   .pop .dh .w:empty{display:none}
+  /* 오늘 상세 : 요일 자리에 (수)↔(오늘)을 번갈아 보여 너비를 고정해 줄이 흔들리지 않게 */
+  .pop .dh .dd-alt{display:inline-block;min-width:3.1em;text-align:center}
   .pop .chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
   .pop .chips:empty{display:none}
   .pop .dd-note-text{font-size:13.5px;line-height:1.85;margin:0}
@@ -1759,7 +1761,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-1100a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-1117b</p>
   </footer>
 </div>
 
@@ -3205,6 +3207,11 @@ const notePop = $('#notePop'), notePopIn = $('#notePopIn'), notePopTip = $('#not
 const popCompose = $('#popCompose'), popView = $('#popView'), popShared = $('#popShared');
 
 let popState = { key:null, mode:'compose', anchor:null, anchorSel:null };
+/* 오늘 상세 요일 자리 (수)↔(오늘) 교대 타이머 : 상세 풍선이 열려 있을 때만 돕니다 */
+let ddAltTimer = null;
+function stopDdAlt(){
+  if (ddAltTimer){ clearInterval(ddAltTimer); ddAltTimer = null; }
+}
 
 const popOpen = () => !notePop.hidden;
 function hasNote(k){ const d = state.days[k]; return !!(d && (d.note || '').trim()); }
@@ -3308,6 +3315,7 @@ function placePopCenter(){
 
 function closePop(){
   if (notePop.hidden) return;
+  stopDdAlt();
   notePop.classList.remove('in');
   notePop.hidden = true;
   notePopTip.hidden = true;
@@ -3319,6 +3327,7 @@ function closePop(){
 }
 
 function openPop(key, mode, anchor, anchorSel){
+  if (mode !== 'view') stopDdAlt();
   popState = { key, mode, anchor: anchor || null, anchorSel: anchorSel || null };
   popCompose.hidden = mode !== 'compose';
   popView.hidden = mode !== 'view';
@@ -3402,6 +3411,7 @@ window.addEventListener('offline', () => {
   if (!notePop.hidden && popState.mode === 'compose') syncComposeOffline(day(popState.key || TODAY));
 });
 function paintCompose(k){
+  stopDdAlt();
   const d = day(k);
   const ev = calEventFor(k);
   const editing = !!editKey;
@@ -3437,10 +3447,34 @@ function paintPopView(k){
   // 다른 날짜를 열 때 지난 저장 안내 같은 문구가 남아 있지 않게 비웁니다
   const msg = $('#noteMsg'); msg.className = 'msg'; msg.textContent = '';
   const ev = calEventFor(k);
-  $('#ddDate').textContent = prettyDateFull(k);
-  $('#ddWeek').textContent = ev
-    ? (isToday ? `오늘 · ${ev.icon} ${ev.name}` : `${ev.icon} ${ev.name}`)
-    : (isToday ? '오늘' : (k > TODAY ? '아직 오지 않은 날' : ''));
+  stopDdAlt();
+  if (isToday){
+    /* '오늘'을 따로 붙이면 도반방 표식이 다음 줄로 떨어지므로,
+       요일 자리에서 (수)↔(오늘)을 번갈아 보여 한 줄을 지킵니다 */
+    const d = parseKey(k);
+    const ddDate = $('#ddDate');
+    ddDate.textContent = `${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일 `;
+    ddDate.setAttribute('aria-label', `${prettyDateFull(k)} 오늘`);
+    const alt = document.createElement('span');
+    alt.className = 'dd-alt'; alt.setAttribute('aria-hidden', 'true');
+    alt.textContent = `(${WD[d.getDay()]})`;
+    ddDate.appendChild(alt);
+    let showToday = false;
+    ddAltTimer = setInterval(()=>{
+      if (notePop.hidden || popView.hidden || popState.mode !== 'view' || popState.key !== TODAY){
+        stopDdAlt(); return;
+      }
+      showToday = !showToday;
+      alt.textContent = showToday ? '(오늘)' : `(${WD[d.getDay()]})`;
+    }, 1800);
+    $('#ddWeek').textContent = ev ? `${ev.icon} ${ev.name}` : '';
+  } else {
+    $('#ddDate').textContent = prettyDateFull(k);
+    $('#ddDate').removeAttribute('aria-label');
+    $('#ddWeek').textContent = ev
+      ? `${ev.icon} ${ev.name}`
+      : (k > TODAY ? '아직 오지 않은 날' : '');
+  }
   const chips = $('#ddChips'); chips.textContent = '';
   // 오늘 날짜에도 다른 날짜와 똑같이 세 가지 수행 칩을 보입니다
   {
@@ -4730,8 +4764,9 @@ function sharedDocById(id){
   return (sharedDocs || []).find(x => x.id === id) || null;
 }
 
-const SHARED_FETCH_SIZE = 15;
-const SHARED_STAMP_LS = 'shimteo_shared_stamp_v1';
+/* 바둑판형 첫 화면은 공지 포함 18칸(글 17개)이 차야 줄이 맞으므로 한 번에 18개씩 가져옵니다 */
+const SHARED_FETCH_SIZE = 18;
+const SHARED_STAMP_LS = 'shimteo_shared_stamp_v2';
 let sharedCache = { new: null, likes: null, today: null, mine: null };
 let sharedHasMore = false;
 let sharedCursorAt = '';
@@ -5388,9 +5423,15 @@ function renderShared(){
     sharedEmpty(box);
     return;
   }
-  const shown = list.slice(0, sharedShown);
+  const noticeOn = sharedSort === 'new' && liveNotice.active !== false;
+  /* 바둑판형은 공지까지 합쳐 3의 배수가 되게 글 개수를 재계산합니다
+     (공지 있으면 17·32…개, 없으면 15·30…개 → 전체 18·33… / 15·30…칸) */
+  const docLimitFor = n => grid
+    ? Math.ceil((n + (noticeOn ? 1 : 0)) / 3) * 3 - (noticeOn ? 1 : 0)
+    : n;
+  const shown = list.slice(0, docLimitFor(sharedShown));
   const rest = list.length - shown.length;
-  if (sharedSort === 'new' && liveNotice.active !== false) shown.unshift(liveNotice);
+  if (noticeOn) shown.unshift(liveNotice);
   const wrap = document.createElement('div');
   wrap.className = grid ? 'shared-grid' : 'shared-list';
   box.appendChild(wrap);
@@ -5410,7 +5451,11 @@ function renderShared(){
     b.type = 'button'; b.className = 'more-btn';
     b.textContent = canMoreServer ? '더 보기' : `더 보기 (${rest}개 더)`;
     b.addEventListener('click', ()=>{
-      if (rest > 0){
+      /* 바둑판형 다음 줄(3의 배수)을 채울 글이 아직 안 왔으면 먼저 서버에서 더 가져옵니다
+         (loadMoreShared가 sharedShown을 한 단계 늘려 다시 그립니다) */
+      const needFetch = grid && canMoreServer
+        && list.length < docLimitFor(sharedShown + SHARED_STEP[sharedView]);
+      if (rest > 0 && !needFetch){
         sharedShown += SHARED_STEP[sharedView];
         renderShared();
         animatePane($('#sharedPane'));
