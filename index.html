@@ -1761,7 +1761,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-1117b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-1122b</p>
   </footer>
 </div>
 
@@ -4764,9 +4764,9 @@ function sharedDocById(id){
   return (sharedDocs || []).find(x => x.id === id) || null;
 }
 
-/* 바둑판형 첫 화면은 공지 포함 18칸(글 17개)이 차야 줄이 맞으므로 한 번에 18개씩 가져옵니다 */
-const SHARED_FETCH_SIZE = 18;
-const SHARED_STAMP_LS = 'shimteo_shared_stamp_v2';
+/* 바둑판형은 공지 포함 전체 15칸씩 보여주므로 한 번에 15개씩 가져옵니다 */
+const SHARED_FETCH_SIZE = 15;
+const SHARED_STAMP_LS = 'shimteo_shared_stamp_v3';
 let sharedCache = { new: null, likes: null, today: null, mine: null };
 let sharedHasMore = false;
 let sharedCursorAt = '';
@@ -5424,11 +5424,9 @@ function renderShared(){
     return;
   }
   const noticeOn = sharedSort === 'new' && liveNotice.active !== false;
-  /* 바둑판형은 공지까지 합쳐 3의 배수가 되게 글 개수를 재계산합니다
-     (공지 있으면 17·32…개, 없으면 15·30…개 → 전체 18·33… / 15·30…칸) */
-  const docLimitFor = n => grid
-    ? Math.ceil((n + (noticeOn ? 1 : 0)) / 3) * 3 - (noticeOn ? 1 : 0)
-    : n;
+  /* 바둑판형은 공지 포함 전체가 15·30·45…칸이 되게 글 개수를 재계산합니다
+     (공지 있으면 글 14·29…개+공지, 없으면 글 15·30…개) */
+  const docLimitFor = n => grid ? n - (noticeOn ? 1 : 0) : n;
   const shown = list.slice(0, docLimitFor(sharedShown));
   const rest = list.length - shown.length;
   if (noticeOn) shown.unshift(liveNotice);
@@ -5451,7 +5449,7 @@ function renderShared(){
     b.type = 'button'; b.className = 'more-btn';
     b.textContent = canMoreServer ? '더 보기' : `더 보기 (${rest}개 더)`;
     b.addEventListener('click', ()=>{
-      /* 바둑판형 다음 줄(3의 배수)을 채울 글이 아직 안 왔으면 먼저 서버에서 더 가져옵니다
+      /* 바둑판형 다음 15칸을 채울 글이 아직 안 왔으면 먼저 서버에서 더 가져옵니다
          (loadMoreShared가 sharedShown을 한 단계 늘려 다시 그립니다) */
       const needFetch = grid && canMoreServer
         && list.length < docLimitFor(sharedShown + SHARED_STEP[sharedView]);
