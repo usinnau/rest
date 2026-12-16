@@ -136,6 +136,7 @@
   .pulse::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:1px solid var(--sage);opacity:.45;animation:ripple 2.8s ease-out infinite}
   @keyframes ripple{0%{transform:scale(.6);opacity:.5}70%{transform:scale(1.4);opacity:0}100%{opacity:0}}
   .live .txt{font-size:14px;color:var(--ink);flex:1;min-width:0}
+  .live .live-short{display:none}
   .live .txt b{font-family:var(--serif);font-weight:600;font-size:17px;color:var(--sage);letter-spacing:.02em;margin:0 1px}
   .perf-row{margin-left:auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-width:0}
   .pills{display:flex;gap:7px;flex-wrap:wrap}
@@ -602,7 +603,7 @@
   .mon-nav button:hover{background:var(--card-2);color:var(--ink)}
   .mon-wrap{position:relative;display:inline-flex}
   .mon-nav .ym-box{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0 10px;min-width:132px;border-radius:10px;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
-  .mon-nav .ym{font-family:var(--serif);font-weight:600;font-size:15.5px;letter-spacing:.04em;text-align:center;line-height:1.3;transition:color .18s}
+  .mon-nav .ym{font-family:var(--serif);font-weight:600;font-size:clamp(13px,4.1vw,15.5px);letter-spacing:.04em;text-align:center;line-height:1.3;transition:color .18s}
   /* 달 이름은 지금처럼 글자 그대로 두고, 누르면 연도·달 고르개가 열립니다. */
   .mon-nav .ym-box:hover .ym{color:var(--gold)}
   .mon-nav .ym-box:active .ym{color:var(--gold);opacity:.8}
@@ -1089,7 +1090,7 @@
     .mon-nav{gap:0;padding:3px}
     .mon-nav button{width:28px;height:32px;flex:0 0 auto}
     .mon-nav .ym-box{min-width:0;padding:0 5px}
-    .mon-nav .ym{font-size:14px;letter-spacing:.01em;white-space:nowrap}
+    .mon-nav .ym{letter-spacing:.01em;white-space:nowrap}
     .mon-badge{font-size:9px;letter-spacing:.08em}
     .view-toggle{min-width:0;min-height:38px;padding:7px 8px;gap:5px;font-size:12px;white-space:nowrap;flex:0 0 auto}
     .sum-row{gap:7px}
@@ -1123,7 +1124,6 @@
     .tts-cont{font-size:11px}
     .cal-top{gap:4px}
     .mon-nav button{width:26px}
-    .mon-nav .ym{font-size:13px}
     .view-toggle{padding:7px 6px;gap:4px;font-size:11.5px}
     .sum-row{gap:5px}
     .sum{padding:11px 3px}
@@ -1140,7 +1140,12 @@
   }
   /* 좁은 폰(390px)에서도 수행 칩 세 개와 미니 라디오가 한 줄에 정갈하게 */
   @media (max-width:430px){
-    .perf-row{gap:14px}
+    .live{flex-wrap:nowrap;gap:8px}
+    .live .txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(12.5px,3.6vw,14px)}
+    .live .txt b{font-size:clamp(15px,4.4vw,17px)}
+    .live .live-full{display:none}
+    .live .live-short{display:inline}
+    .perf-row{flex:0 0 auto;gap:14px}
     .pills{gap:5px;flex:0 0 auto}
     .pill{gap:3px;padding:4px 6px;font-size:11px}
     .pill .lm{width:14px;height:14px}
@@ -1858,7 +1863,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-1818b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-1834b</p>
   </footer>
 </div>
 
@@ -2148,7 +2153,7 @@ function setLive(d){
   const actives = d && typeof d.activeCount === 'number' ? d.activeCount : 0;
   const peoples = actives > 0 ? actives : Math.max(readers, breathers, thoughts, 0);
   if (peoples > 0) {
-    el.innerHTML = `오늘 <b>${peoples.toLocaleString('ko-KR')}</b>분이 함께 쉬어가고 있어요`;
+    el.innerHTML = `<span class="live-full">오늘 <b>${peoples.toLocaleString('ko-KR')}</b>분이 함께 쉬어가고 있어요</span><span class="live-short">오늘 <b>${peoples.toLocaleString('ko-KR')}</b>분 함께 쉬는 중</span>`;
   } else {
     el.textContent = '잠시 머물러 쉬어 보세요';
   }
