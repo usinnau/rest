@@ -1879,7 +1879,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-0843b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-0849b</p>
   </footer>
 </div>
 
@@ -2674,8 +2674,7 @@ function updateTtsContLabel(post){
   if (ttsSavedIds.length) {
     if (ttsSavedBtn) ttsSavedBtn.hidden = true;
     ttsContWrap.hidden = false;
-    const cur = ttsSavedMode ? Math.min(ttsSavedIds.length, ttsSavedIdx + 1) : 1;
-    ttsContTxt.textContent = `${cur}/${ttsSavedIds.length} 저장글 이어재생`;
+    ttsContTxt.textContent = ttsSavedIds.length >= 2 ? `저장된 ${ttsSavedIds.length}편 이어듣기` : '저장된 글 듣기';
     return;
   }
   if (ttsSavedBtn) ttsSavedBtn.hidden = true;
