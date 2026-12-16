@@ -1878,7 +1878,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-2316b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-0827b</p>
   </footer>
 </div>
 
@@ -2305,6 +2305,7 @@ function toggleTtsSaved(id){
 /* 저장 직후 누른 자리에 띄우는 레이어 : 전체 삭제 / 해당 글 삭제 / 재생 */
 let arcSavedLayer = null;
 let arcSavedDelAllBtn = null;
+let arcSavedPlayBtn = null;
 let arcSavedTargetId = null;
 function hideArcSavedLayer(){
   if (arcSavedLayer) arcSavedLayer.hidden = true;
@@ -2342,7 +2343,8 @@ function showArcSavedLayer(x, y, id){
       arcSavedTargetId = null;
     });
     const playBtn = document.createElement('button');
-    playBtn.type = 'button'; playBtn.textContent = '▶ 저장된 글 재생';
+    arcSavedPlayBtn = playBtn;
+    playBtn.type = 'button';
     playBtn.setAttribute('role', 'menuitem');
     playBtn.addEventListener('click', ()=>{ hideArcSavedLayer(); if (typeof startSavedTts === 'function') startSavedTts(); });
     arcSavedLayer.append(delAllBtn, delOneBtn, playBtn);
@@ -2355,6 +2357,7 @@ function showArcSavedLayer(x, y, id){
     window.addEventListener('resize', hideArcSavedLayer);
   }
   if (arcSavedDelAllBtn) arcSavedDelAllBtn.style.display = ttsSavedIds.length >= 2 ? '' : 'none';
+  if (arcSavedPlayBtn) arcSavedPlayBtn.textContent = `▶ 저장된 글 재생 (${ttsSavedIds.length}편)`;
   arcSavedLayer.hidden = false;
   const w = arcSavedLayer.offsetWidth, h = arcSavedLayer.offsetHeight;
   const left = Math.min(Math.max(8, x - w / 2), Math.max(8, window.innerWidth - w - 8));
