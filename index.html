@@ -1879,7 +1879,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-0849b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-0851b</p>
   </footer>
 </div>
 
@@ -2371,7 +2371,7 @@ function showArcSavedLayer(x, y, id){
   const w = arcSavedLayer.offsetWidth, h = arcSavedLayer.offsetHeight;
   const left = Math.min(Math.max(8, x - w / 2), Math.max(8, window.innerWidth - w - 8));
   const fingerGap = 40;
-  let top = y - h - fingerGap;
+  let top = y - h - fingerGap - 5;
   if (top < 8) top = y + fingerGap;
   if (top + h > window.innerHeight - 8) top = window.innerHeight - h - 8;
   arcSavedLayer.style.left = left + 'px';
