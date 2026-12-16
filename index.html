@@ -1878,7 +1878,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-2246b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-2300b</p>
   </footer>
 </div>
 
@@ -2676,6 +2676,17 @@ if (ttsBar && hasSpeech) {
       try { localStorage.setItem(TTS_CONT_LS, ttsContChk.checked ? '1' : '0'); } catch(e){}
     }
     updateTtsContLabel();
+  });
+  /* 저장글이 남아 있는데 저장글 재생 중이 아니면, 체크 영역을 누르는 것만으로
+     체크와 함께 첫 저장 글 재생을 시작합니다(다른 글 듣기 중이면 전환). */
+  if (ttsContWrap) ttsContWrap.addEventListener('click', (e)=>{
+    if (!ttsSavedIds.length) return;
+    if (ttsSavedMode && (ttsPlaying || ttsPaused)) return;
+    e.preventDefault();
+    ttsContChk.checked = true;
+    ttsSavedCont = true;
+    persistTtsSaved();
+    startSavedTts();
   });
   if (ttsCfgBtn && ttsPop) {
     ttsCfgBtn.addEventListener('click', (e)=>{
