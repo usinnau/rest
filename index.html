@@ -1877,7 +1877,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-2202b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-2210b</p>
   </footer>
 </div>
 
@@ -2284,8 +2284,9 @@ function showArcSavedLayer(x, y){
   arcSavedLayer.hidden = false;
   const w = arcSavedLayer.offsetWidth, h = arcSavedLayer.offsetHeight;
   const left = Math.min(Math.max(8, x - w / 2), Math.max(8, window.innerWidth - w - 8));
-  let top = y + 14;
-  if (top + h > window.innerHeight - 8) top = y - h - 14;
+  let top = y - h - 18;
+  if (top < 8) top = y + 18;
+  if (top + h > window.innerHeight - 8) top = window.innerHeight - h - 8;
   arcSavedLayer.style.left = left + 'px';
   arcSavedLayer.style.top = Math.max(8, top) + 'px';
 }
@@ -2303,7 +2304,7 @@ function attachArcLongPress(b, post){
       b.setAttribute('aria-pressed', String(ttsSavedIds.includes(post.id)));
       if (added && ttsSavedIds.length) showArcSavedLayer(sx, sy);
       try { if (navigator.vibrate) navigator.vibrate(15); } catch(err){}
-    }, 550);
+    }, 400);
   });
   b.addEventListener('pointermove', e=>{
     if (timer && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) cancel();
@@ -2585,7 +2586,7 @@ function updateTtsContLabel(post){
     if (ttsSavedBtn) ttsSavedBtn.hidden = true;
     ttsContWrap.hidden = false;
     const cur = ttsSavedMode ? Math.min(ttsSavedIds.length, ttsSavedIdx + 1) : 1;
-    ttsContTxt.textContent = `${cur}/${ttsSavedIds.length} 저장된 글 이어재생`;
+    ttsContTxt.textContent = `${cur}/${ttsSavedIds.length} 저장글 이어재생`;
     return;
   }
   if (ttsSavedBtn) ttsSavedBtn.hidden = true;
@@ -2771,13 +2772,16 @@ function startTtsForCurrent(){
   ttsQueue = splitTtsChunks(cur); ttsIdx = 0;
   if (!ttsQueue.length) { stopTts(); return; }
   if (hasSpeech) { try { window.speechSynthesis.cancel(); } catch(e){} }
-  speakNextChunk();
+  /* cancel 직후 바로 speak하면 일부 브라우저가 다음 글을 버려, 잠깐 쉬고 시작합니다 */
+  clearTimeout(ttsNextTimer);
+  ttsNextTimer = setTimeout(()=>{ if (ttsPlaying) speakNextChunk(); }, 80);
 }
 function startSavedTts(){
   if (!hasSpeech) { toast('이 기기에서는 글 듣기를 지원하지 않아요'); return; }
   const first = posts.find(x => x.id === ttsSavedIds[0]);
   if (!first) return;
   stopTts();
+  if (ttsContChk) ttsContChk.checked = true;
   ttsSavedMode = true; ttsSavedIdx = 0; ttsSavedCurrentRemoved = false;
   ttsUserScrollUntil = 0;
   stopRadioForTts();
