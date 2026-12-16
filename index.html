@@ -422,8 +422,8 @@
   .arc-item[aria-current="true"]{border-color:rgba(76,107,83,.4);background:linear-gradient(180deg,var(--card),var(--sage-soft))}
   .arc-item{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
   .arc-item img{-webkit-user-drag:none;pointer-events:none}
-  .arc-item.saved-done,.arc-item.saved-done:hover{border-color:#7FA287;box-shadow:0 0 0 1.5px #7FA287,var(--shadow)}
-  .arc-item.saved,.arc-item.saved:hover{border-color:#E3B505;box-shadow:0 0 0 1.5px #E3B505,var(--shadow)}
+  .arc-item.saved-done,.arc-item.saved-done:hover{background:linear-gradient(rgba(127,162,135,.30),rgba(127,162,135,.30)),var(--card)}
+  .arc-item.saved,.arc-item.saved:hover{background:linear-gradient(rgba(227,181,5,.28),rgba(227,181,5,.28)),var(--card)}
   .arc-saved-layer{position:fixed;z-index:80;min-width:188px;padding:6px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:0 18px 44px -18px rgba(36,33,29,.45);display:grid;gap:2px}
   .arc-saved-layer[hidden]{display:none}
   .arc-saved-layer button{display:flex;align-items:center;gap:9px;width:100%;padding:11px 13px;border-radius:11px;font-size:14px;color:var(--ink);text-align:left;cursor:pointer}
@@ -1878,7 +1878,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-2233b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-2245b</p>
   </footer>
 </div>
 
@@ -2222,10 +2222,26 @@ $$('nav.tabs .seg [role=tab]').forEach((b,i,arr)=>{
    ============================================================ */
 let posts = [];
 let currentPostId = null;
-/* 지난 글 글 듣기 저장 : 새로고침하면 사라지도록 메모리에만 둡니다 */
+/* 지난 글 글 듣기 저장 : 이 기기 브라우저에만 저장합니다(DB 아님) */
+const TTS_SAVED_LS = 'shimteo.tts.saved';
 let ttsSavedIds = [];
-/* 저장 재생을 마친 글 표시도 메모리에만 둡니다 */
 let ttsSavedDoneIds = new Set();
+let ttsSavedCont = false;
+try {
+  const savedState = JSON.parse(localStorage.getItem(TTS_SAVED_LS) || 'null');
+  if (savedState && Array.isArray(savedState.ids)) ttsSavedIds = [...new Set(savedState.ids.filter(id => typeof id === 'string' && id))];
+  if (savedState && Array.isArray(savedState.done)) ttsSavedDoneIds = new Set(savedState.done.filter(id => typeof id === 'string' && id));
+  ttsSavedCont = !!(savedState && savedState.cont);
+} catch(e){}
+function persistTtsSaved(){
+  try {
+    localStorage.setItem(TTS_SAVED_LS, JSON.stringify({
+      ids: ttsSavedIds,
+      done: [...ttsSavedDoneIds],
+      cont: ttsSavedCont
+    }));
+  } catch(e){}
+}
 let ttsSavedMode = false;
 let ttsSavedIdx = 0;
 let ttsSavedCurrentRemoved = false;
@@ -2252,6 +2268,7 @@ function removeTtsSaved(id, markDone){
     /* 재생 중이면 끝날 때 저장 재생으로 마무리하도록 모드를 유지합니다 */
     if (!ttsPlaying && !ttsPaused) ttsSavedMode = false;
   }
+  persistTtsSaved();
   if (typeof updateTtsContLabel === 'function') updateTtsContLabel();
   return true;
 }
@@ -2263,6 +2280,7 @@ function toggleTtsSaved(id){
   }
   ttsSavedDoneIds.delete(id);
   ttsSavedIds.push(id);
+  persistTtsSaved();
   syncTtsSavedMark(id);
   if (typeof updateTtsContLabel === 'function') updateTtsContLabel();
   return true;
@@ -2276,6 +2294,7 @@ function hideArcSavedLayer(){
 }
 function clearTtsSaved(){
   ttsSavedIds = [];
+  persistTtsSaved();
   ttsSavedIdx = 0; ttsSavedCurrentRemoved = false;
   $$('.arc-item.saved').forEach(b => { b.classList.remove('saved'); b.setAttribute('aria-pressed', 'false'); });
   hideArcSavedLayer();
@@ -2628,6 +2647,9 @@ function updateTtsContLabel(post){
     return;
   }
   if (ttsSavedBtn) ttsSavedBtn.hidden = true;
+  if (!ttsSavedMode && ttsContChk) {
+    try { ttsContChk.checked = localStorage.getItem(TTS_CONT_LS) === '1'; } catch(e){}
+  }
   const cur = post || posts.find(x => x.id === currentPostId);
   if (!cur) return;
   const dk = postDayKey(cur);
@@ -2647,8 +2669,14 @@ if (ttsBar && hasSpeech) {
   try { ttsContChk.checked = localStorage.getItem(TTS_CONT_LS) === '1'; } catch(e){}
   try { const m = localStorage.getItem(TTS_BG_LS); if (m && TTS_BG_LABELS[m]) ttsBgMode = m; } catch(e){}
   syncTtsBgUi();
+  if (ttsSavedIds.length) ttsContChk.checked = ttsSavedCont;
   ttsContChk.addEventListener('change', ()=>{
-    try { localStorage.setItem(TTS_CONT_LS, ttsContChk.checked ? '1' : '0'); } catch(e){}
+    if (ttsSavedIds.length) {
+      ttsSavedCont = ttsContChk.checked;
+      persistTtsSaved();
+    } else {
+      try { localStorage.setItem(TTS_CONT_LS, ttsContChk.checked ? '1' : '0'); } catch(e){}
+    }
     updateTtsContLabel();
   });
   if (ttsCfgBtn && ttsPop) {
@@ -2830,6 +2858,8 @@ function startSavedTts(){
   const first = posts.find(x => x.id === ttsSavedIds[0]);
   if (!first) return;
   stopTts();
+  ttsSavedCont = true;
+  persistTtsSaved();
   if (ttsContChk) ttsContChk.checked = true;
   ttsSavedMode = true; ttsSavedIdx = 0; ttsSavedCurrentRemoved = false;
   ttsUserScrollUntil = 0;
@@ -7103,6 +7133,27 @@ function filterVisiblePosts(list){
   const now = Date.now();
   return list.filter(p => !p.publishAt || new Date(p.publishAt).getTime() <= now);
 }
+function pruneTtsSavedToPosts(){
+  const valid = new Set(posts.map(x => x.id));
+  const before = ttsSavedIds.length + ttsSavedDoneIds.size;
+  ttsSavedIds = ttsSavedIds.filter(id => valid.has(id));
+  ttsSavedDoneIds = new Set([...ttsSavedDoneIds].filter(id => valid.has(id)));
+  if (ttsSavedIds.length + ttsSavedDoneIds.size !== before) persistTtsSaved();
+}
+function renderInitialHero(){
+  pruneTtsSavedToPosts();
+  const firstSaved = posts.find(x => x.id === ttsSavedIds[0]);
+  if (firstSaved) {
+    /* 저장된 글이 있으면 본래 쉼터 글 대신 저장 글 재생 대기로 엽니다 */
+    renderHero(firstSaved, { keepTts: true });
+    ttsSavedMode = true; ttsSavedIdx = 0; ttsSavedCurrentRemoved = false;
+    if (ttsContChk) ttsContChk.checked = ttsSavedCont;
+    updateTtsContLabel();
+    return;
+  }
+  ttsSavedMode = false;
+  renderHero(posts[0]);
+}
 async function refreshPostsIfStale(){
   const exp = expectedLatestPostId();
   if (!exp) return;
@@ -7118,7 +7169,22 @@ async function refreshPostsIfStale(){
     if (!list.length) return;
     if (!posts.length || posts[0].id !== list[0].id || posts.length !== list.length){
       posts = list;
-      renderHero(posts[0]);
+      if (ttsSavedMode && ttsSavedIds.length) {
+        pruneTtsSavedToPosts();
+        const curSaved = posts.find(x => x.id === currentPostId) || posts.find(x => x.id === ttsSavedIds[0]);
+        if (curSaved) {
+          renderHero(curSaved, { keepTts: true });
+          ttsSavedMode = true;
+          ttsSavedIdx = Math.max(0, ttsSavedIds.indexOf(curSaved.id));
+          if (ttsContChk) ttsContChk.checked = ttsSavedCont;
+          updateTtsContLabel();
+        } else {
+          ttsSavedMode = false;
+          renderHero(posts[0]);
+        }
+      } else {
+        renderHero(posts[0]);
+      }
       renderArchive();
       renderReadState();
       armReadSentinel();
@@ -7143,7 +7209,7 @@ async function loadPosts(){
     const list = filterVisiblePosts(raw);
     if (!list.length) throw new Error('empty');
     posts = list;
-    renderHero(posts[0]);
+    renderInitialHero();
     armReadSentinel();
   } catch(e){
     console.warn('[쉼터] posts.json을 읽지 못했습니다', e);
