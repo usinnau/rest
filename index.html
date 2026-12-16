@@ -1878,7 +1878,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-2245b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-2246b</p>
   </footer>
 </div>
 
@@ -2225,19 +2225,17 @@ let currentPostId = null;
 /* 지난 글 글 듣기 저장 : 이 기기 브라우저에만 저장합니다(DB 아님) */
 const TTS_SAVED_LS = 'shimteo.tts.saved';
 let ttsSavedIds = [];
-let ttsSavedDoneIds = new Set();
+let ttsSavedDoneIds = new Set(); /* 완료 초록 표시는 메모리에만 둡니다(새로고침하면 사라짐) */
 let ttsSavedCont = false;
 try {
   const savedState = JSON.parse(localStorage.getItem(TTS_SAVED_LS) || 'null');
   if (savedState && Array.isArray(savedState.ids)) ttsSavedIds = [...new Set(savedState.ids.filter(id => typeof id === 'string' && id))];
-  if (savedState && Array.isArray(savedState.done)) ttsSavedDoneIds = new Set(savedState.done.filter(id => typeof id === 'string' && id));
   ttsSavedCont = !!(savedState && savedState.cont);
 } catch(e){}
 function persistTtsSaved(){
   try {
     localStorage.setItem(TTS_SAVED_LS, JSON.stringify({
       ids: ttsSavedIds,
-      done: [...ttsSavedDoneIds],
       cont: ttsSavedCont
     }));
   } catch(e){}
@@ -7135,10 +7133,10 @@ function filterVisiblePosts(list){
 }
 function pruneTtsSavedToPosts(){
   const valid = new Set(posts.map(x => x.id));
-  const before = ttsSavedIds.length + ttsSavedDoneIds.size;
+  const before = ttsSavedIds.length;
   ttsSavedIds = ttsSavedIds.filter(id => valid.has(id));
   ttsSavedDoneIds = new Set([...ttsSavedDoneIds].filter(id => valid.has(id)));
-  if (ttsSavedIds.length + ttsSavedDoneIds.size !== before) persistTtsSaved();
+  if (ttsSavedIds.length !== before) persistTtsSaved();
 }
 function renderInitialHero(){
   pruneTtsSavedToPosts();
