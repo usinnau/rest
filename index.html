@@ -423,6 +423,12 @@
   .arc-item{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
   .arc-item img{-webkit-user-drag:none;pointer-events:none}
   .arc-item.saved,.arc-item.saved:hover{border-color:#E3B505;box-shadow:0 0 0 1.5px #E3B505,var(--shadow)}
+  .arc-saved-layer{position:fixed;z-index:80;min-width:188px;padding:6px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:0 18px 44px -18px rgba(36,33,29,.45);display:grid;gap:2px}
+  .arc-saved-layer[hidden]{display:none}
+  .arc-saved-layer button{display:flex;align-items:center;gap:9px;width:100%;padding:11px 13px;border-radius:11px;font-size:14px;color:var(--ink);text-align:left;cursor:pointer}
+  .arc-saved-layer button:hover,.arc-saved-layer button:focus-visible{background:var(--sage-soft)}
+  .arc-saved-layer button.del{color:var(--coral)}
+  .arc-saved-layer button.del:hover,.arc-saved-layer button.del:focus-visible{background:var(--coral-soft)}
 
   /* ---------- panel: breath ---------- */
   .breath-wrap{display:grid;gap:18px;margin-top:6px}
@@ -1871,7 +1877,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-2155b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-2202b</p>
   </footer>
 </div>
 
@@ -2227,13 +2233,61 @@ function toggleTtsSaved(id){
     ttsSavedIds.splice(i, 1);
     if (ttsSavedMode && i < ttsSavedIdx) ttsSavedIdx--;
     else if (ttsSavedMode && i === ttsSavedIdx) ttsSavedCurrentRemoved = true;
-    if (!ttsSavedIds.length) ttsSavedMode = false;
+    if (!ttsSavedIds.length) { ttsSavedMode = false; hideArcSavedLayer(); }
     toast('글 듣기 저장을 취소했어요');
-  } else {
-    ttsSavedIds.push(id);
-    toast(`글 듣기에 저장했어요 (${ttsSavedIds.length}편)`);
+    if (typeof updateTtsContLabel === 'function') updateTtsContLabel();
+    return false;
   }
+  ttsSavedIds.push(id);
   if (typeof updateTtsContLabel === 'function') updateTtsContLabel();
+  return true;
+}
+/* 저장 직후 누른 자리에 띄우는 레이어 : 저장된 글 삭제 / 재생 */
+let arcSavedLayer = null;
+function hideArcSavedLayer(){
+  if (arcSavedLayer) arcSavedLayer.hidden = true;
+}
+function clearTtsSaved(){
+  ttsSavedIds = [];
+  ttsSavedIdx = 0; ttsSavedCurrentRemoved = false;
+  $$('.arc-item.saved').forEach(b => { b.classList.remove('saved'); b.setAttribute('aria-pressed', 'false'); });
+  hideArcSavedLayer();
+  if (ttsSavedMode && typeof stopTts === 'function') stopTts();
+  ttsSavedMode = false;
+  if (typeof updateTtsContLabel === 'function') updateTtsContLabel();
+  toast('저장된 글을 모두 지웠어요');
+}
+function showArcSavedLayer(x, y){
+  if (!ttsSavedIds.length) return;
+  if (!arcSavedLayer) {
+    arcSavedLayer = document.createElement('div');
+    arcSavedLayer.className = 'arc-saved-layer';
+    arcSavedLayer.setAttribute('role', 'menu');
+    arcSavedLayer.setAttribute('aria-label', '저장된 글');
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button'; delBtn.className = 'del'; delBtn.textContent = '🗑 저장된 글 삭제';
+    delBtn.setAttribute('role', 'menuitem');
+    delBtn.addEventListener('click', clearTtsSaved);
+    const playBtn = document.createElement('button');
+    playBtn.type = 'button'; playBtn.textContent = '▶ 저장된 글 재생';
+    playBtn.setAttribute('role', 'menuitem');
+    playBtn.addEventListener('click', ()=>{ hideArcSavedLayer(); if (typeof startSavedTts === 'function') startSavedTts(); });
+    arcSavedLayer.append(delBtn, playBtn);
+    document.body.appendChild(arcSavedLayer);
+    document.addEventListener('pointerdown', e=>{
+      if (!arcSavedLayer.hidden && !arcSavedLayer.contains(e.target)) hideArcSavedLayer();
+    }, true);
+    document.addEventListener('keydown', e=>{ if (e.key === 'Escape') hideArcSavedLayer(); });
+    window.addEventListener('scroll', hideArcSavedLayer, { passive:true });
+    window.addEventListener('resize', hideArcSavedLayer);
+  }
+  arcSavedLayer.hidden = false;
+  const w = arcSavedLayer.offsetWidth, h = arcSavedLayer.offsetHeight;
+  const left = Math.min(Math.max(8, x - w / 2), Math.max(8, window.innerWidth - w - 8));
+  let top = y + 14;
+  if (top + h > window.innerHeight - 8) top = y - h - 14;
+  arcSavedLayer.style.left = left + 'px';
+  arcSavedLayer.style.top = Math.max(8, top) + 'px';
 }
 function attachArcLongPress(b, post){
   let timer = null, sx = 0, sy = 0;
@@ -2244,9 +2298,10 @@ function attachArcLongPress(b, post){
     timer = setTimeout(()=>{
       timer = null;
       arcLongPressSuppressUntil = Date.now() + 700;
-      toggleTtsSaved(post.id);
+      const added = toggleTtsSaved(post.id);
       b.classList.toggle('saved', ttsSavedIds.includes(post.id));
       b.setAttribute('aria-pressed', String(ttsSavedIds.includes(post.id)));
+      if (added && ttsSavedIds.length) showArcSavedLayer(sx, sy);
       try { if (navigator.vibrate) navigator.vibrate(15); } catch(err){}
     }, 550);
   });
@@ -2527,13 +2582,10 @@ function postDayKey(p){ return String((p && p.date) || '').slice(0, 10); }
 function updateTtsContLabel(post){
   if (!ttsContWrap || !ttsContTxt) return;
   if (ttsSavedIds.length) {
-    ttsContWrap.hidden = true;
-    if (ttsSavedBtn) {
-      ttsSavedBtn.hidden = false;
-      ttsSavedBtn.textContent = (ttsSavedMode && (ttsPlaying || ttsPaused))
-        ? `저장 ${Math.min(ttsSavedIds.length, ttsSavedIdx + 1)}/${ttsSavedIds.length}`
-        : '저장된 글 재생';
-    }
+    if (ttsSavedBtn) ttsSavedBtn.hidden = true;
+    ttsContWrap.hidden = false;
+    const cur = ttsSavedMode ? Math.min(ttsSavedIds.length, ttsSavedIdx + 1) : 1;
+    ttsContTxt.textContent = `${cur}/${ttsSavedIds.length} 저장된 글 이어재생`;
     return;
   }
   if (ttsSavedBtn) ttsSavedBtn.hidden = true;
@@ -2658,6 +2710,11 @@ function speakNextChunk(){
     if (currentPostId) ttsHeardIds.add(currentPostId);
     if (!day(TODAY).read) markRead();
     if (ttsSavedMode) {
+      if (!ttsContChk || !ttsContChk.checked) {
+        toast('저장된 글을 들었습니다 🪷');
+        stopTts();
+        return;
+      }
       if (ttsSavedCurrentRemoved) ttsSavedCurrentRemoved = false;
       else ttsSavedIdx++;
       const nxtSaved = posts.find(x => x.id === ttsSavedIds[ttsSavedIdx]);
