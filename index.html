@@ -324,6 +324,8 @@
   .tts-cont{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--ink-soft);white-space:nowrap;cursor:pointer;user-select:none;margin-left:auto}
   .tts-cont[hidden]{display:none}
   .tts-cont input{width:14px;height:14px;accent-color:var(--sage);cursor:pointer;flex-shrink:0}
+  .tts-saved{border:1px solid rgba(200,155,75,.55);background:rgba(246,223,120,.22);border-radius:999px;padding:5px 10px;font-family:var(--sans);font-weight:600;color:var(--ink)}
+  .tts-saved:hover{border-color:var(--gold);background:rgba(246,223,120,.38)}
   .tts-pop{position:absolute;top:calc(100% + 6px);left:0;z-index:20;min-width:224px;padding:6px;border-radius:12px;border:1px solid var(--line);background:var(--card);box-shadow:0 12px 28px -8px rgba(0,0,0,.22);display:flex;flex-direction:column;gap:2px}
   .tts-pop[hidden]{display:none}
   .tts-pop-opts{display:flex;flex-direction:column;gap:2px}
@@ -418,6 +420,9 @@
   }
   .arc-view-btn:hover{border-color:var(--sage);color:var(--ink);background:var(--card-2)}
   .arc-item[aria-current="true"]{border-color:rgba(76,107,83,.4);background:linear-gradient(180deg,var(--card),var(--sage-soft))}
+  .arc-item{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+  .arc-item img{-webkit-user-drag:none;pointer-events:none}
+  .arc-item.saved,.arc-item.saved:hover{border-color:#E3B505;box-shadow:0 0 0 1.5px #E3B505,var(--shadow)}
 
   /* ---------- panel: breath ---------- */
   .breath-wrap{display:grid;gap:18px;margin-top:6px}
@@ -1487,7 +1492,7 @@
           <div class="tts-bar">
             <button class="tts-btn" id="ttsPlayBtn" type="button" aria-pressed="false">🔊 글 듣기</button>
             <button class="tts-btn" id="ttsCfgBtn" type="button" aria-expanded="false">🎵 라디오 끄기 ▾</button>
-            <label class="tts-cont" id="ttsContWrap"><input type="checkbox" id="ttsContChk"><span id="ttsContTxt">오늘 글 이어 듣기</span></label>
+            <label class="tts-cont" id="ttsContWrap"><input type="checkbox" id="ttsContChk"><span id="ttsContTxt">오늘 글 이어 듣기</span></label><button class="tts-cont tts-saved" id="ttsSavedBtn" type="button" hidden>저장된 글 재생</button>
           </div>
           <div class="tts-pop" id="ttsPop" hidden>
             <div class="tts-pop-opts" role="group" aria-label="글 듣기 배경 라디오">
@@ -1866,7 +1871,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-2140b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-2155b</p>
   </footer>
 </div>
 
@@ -2210,6 +2215,47 @@ $$('nav.tabs .seg [role=tab]').forEach((b,i,arr)=>{
    ============================================================ */
 let posts = [];
 let currentPostId = null;
+/* 지난 글 글 듣기 저장 : 새로고침하면 사라지도록 메모리에만 둡니다 */
+let ttsSavedIds = [];
+let ttsSavedMode = false;
+let ttsSavedIdx = 0;
+let ttsSavedCurrentRemoved = false;
+let arcLongPressSuppressUntil = 0;
+function toggleTtsSaved(id){
+  const i = ttsSavedIds.indexOf(id);
+  if (i >= 0) {
+    ttsSavedIds.splice(i, 1);
+    if (ttsSavedMode && i < ttsSavedIdx) ttsSavedIdx--;
+    else if (ttsSavedMode && i === ttsSavedIdx) ttsSavedCurrentRemoved = true;
+    if (!ttsSavedIds.length) ttsSavedMode = false;
+    toast('글 듣기 저장을 취소했어요');
+  } else {
+    ttsSavedIds.push(id);
+    toast(`글 듣기에 저장했어요 (${ttsSavedIds.length}편)`);
+  }
+  if (typeof updateTtsContLabel === 'function') updateTtsContLabel();
+}
+function attachArcLongPress(b, post){
+  let timer = null, sx = 0, sy = 0;
+  const cancel = ()=>{ if (timer) { clearTimeout(timer); timer = null; } };
+  b.addEventListener('pointerdown', e=>{
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    sx = e.clientX; sy = e.clientY; cancel();
+    timer = setTimeout(()=>{
+      timer = null;
+      arcLongPressSuppressUntil = Date.now() + 700;
+      toggleTtsSaved(post.id);
+      b.classList.toggle('saved', ttsSavedIds.includes(post.id));
+      b.setAttribute('aria-pressed', String(ttsSavedIds.includes(post.id)));
+      try { if (navigator.vibrate) navigator.vibrate(15); } catch(err){}
+    }, 550);
+  });
+  b.addEventListener('pointermove', e=>{
+    if (timer && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) cancel();
+  });
+  ['pointerup','pointercancel','pointerleave'].forEach(ev => b.addEventListener(ev, cancel));
+  b.addEventListener('contextmenu', e=>{ if (Date.now() < arcLongPressSuppressUntil || timer) e.preventDefault(); });
+}
 let arcPage = 1;
 
 function slotClass(s){
@@ -2268,7 +2314,10 @@ function renderArchive(){
   }
   pageItems.forEach(p=>{
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'arc-item';
+    b.type = 'button'; b.className = 'arc-item' + (ttsSavedIds.includes(p.id) ? ' saved' : '');
+    b.setAttribute('aria-pressed', String(ttsSavedIds.includes(p.id)));
+    b.title = '길게 누르면 글 듣기 저장 / 취소';
+    attachArcLongPress(b, p);
     const im = document.createElement('img'); im.src = p.img; im.alt = ''; im.loading = 'lazy';
     const wrap = document.createElement('span'); wrap.style.minWidth = '0'; wrap.style.flex = '1';
     const t = document.createElement('span'); t.className = 't'; t.textContent = p.title;
@@ -2277,6 +2326,7 @@ function renderArchive(){
     const go = document.createElement('span'); go.className = 'go'; go.textContent = '읽기 →';
     b.append(im, wrap, go);
     b.addEventListener('click', ()=>{
+      if (Date.now() < arcLongPressSuppressUntil) return;
       b.classList.add('arc-toss');
       window.scrollTo({ top: 0, behavior: 'smooth' });
       setTimeout(()=>{
@@ -2449,7 +2499,7 @@ function highlightTtsChunk(idx){
     try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch(e){}
   }
 }
-const ttsBar = $('#ttsBar'), ttsPlayBtn = $('#ttsPlayBtn'), ttsCfgBtn = $('#ttsCfgBtn'), ttsPop = $('#ttsPop'), ttsResetBtn = $('#ttsResetBtn'), ttsContChk = $('#ttsContChk'), ttsContWrap = $('#ttsContWrap'), ttsContTxt = $('#ttsContTxt'), ttsBgAudio = $('#ttsBgAudio');
+const ttsBar = $('#ttsBar'), ttsPlayBtn = $('#ttsPlayBtn'), ttsCfgBtn = $('#ttsCfgBtn'), ttsPop = $('#ttsPop'), ttsResetBtn = $('#ttsResetBtn'), ttsContChk = $('#ttsContChk'), ttsContWrap = $('#ttsContWrap'), ttsContTxt = $('#ttsContTxt'), ttsSavedBtn = $('#ttsSavedBtn'), ttsBgAudio = $('#ttsBgAudio');
 function startTtsBg(){
   if (!ttsBgAudio) return;
   const src = TTS_BG_SRCS[ttsBgMode];
@@ -2476,6 +2526,17 @@ function syncTtsBgUi(){
 function postDayKey(p){ return String((p && p.date) || '').slice(0, 10); }
 function updateTtsContLabel(post){
   if (!ttsContWrap || !ttsContTxt) return;
+  if (ttsSavedIds.length) {
+    ttsContWrap.hidden = true;
+    if (ttsSavedBtn) {
+      ttsSavedBtn.hidden = false;
+      ttsSavedBtn.textContent = (ttsSavedMode && (ttsPlaying || ttsPaused))
+        ? `저장 ${Math.min(ttsSavedIds.length, ttsSavedIdx + 1)}/${ttsSavedIds.length}`
+        : '저장된 글 재생';
+    }
+    return;
+  }
+  if (ttsSavedBtn) ttsSavedBtn.hidden = true;
   const cur = post || posts.find(x => x.id === currentPostId);
   if (!cur) return;
   const dk = postDayKey(cur);
@@ -2572,7 +2633,7 @@ function pauseTts(){
 function stopTts(){
   ttsGen++;
   clearTimeout(ttsNextTimer); ttsNextTimer = null;
-  ttsPlaying = false; ttsPaused = false; ttsQueue = []; ttsIdx = 0; ttsHeardIds.clear();
+  ttsPlaying = false; ttsPaused = false; ttsQueue = []; ttsIdx = 0; ttsHeardIds.clear(); ttsSavedMode = false;
   $$('#heroBody .tts-line.active').forEach(el => el.classList.remove('active'));
   if (hasSpeech) { try { window.speechSynthesis.cancel(); } catch(e){} }
   stopTtsBg();
@@ -2596,7 +2657,25 @@ function speakNextChunk(){
   if (ttsIdx >= ttsQueue.length) {
     if (currentPostId) ttsHeardIds.add(currentPostId);
     if (!day(TODAY).read) markRead();
-    if (ttsContChk && ttsContChk.checked) {
+    if (ttsSavedMode) {
+      if (ttsSavedCurrentRemoved) ttsSavedCurrentRemoved = false;
+      else ttsSavedIdx++;
+      const nxtSaved = posts.find(x => x.id === ttsSavedIds[ttsSavedIdx]);
+      if (nxtSaved) {
+        updateTtsContLabel();
+        if (state.tab === 'today') window.scrollTo({ top: 0, behavior: 'smooth' });
+        ttsNextTimer = setTimeout(()=>{
+          if (!ttsPlaying) return;
+          renderHero(nxtSaved, { keepTts: true, keepScroll: true });
+          ttsNextTimer = setTimeout(()=>{ if (ttsPlaying) startTtsForCurrent(); }, 720);
+        }, 380);
+        return;
+      }
+      toast('저장된 글을 모두 들었습니다 🪷');
+      stopTts();
+      return;
+    }
+    if (!ttsSavedIds.length && ttsContChk && ttsContChk.checked) {
       const nxt = nextTtsPost();
       if (nxt) {
         if (state.tab === 'today') window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2637,6 +2716,34 @@ function startTtsForCurrent(){
   if (hasSpeech) { try { window.speechSynthesis.cancel(); } catch(e){} }
   speakNextChunk();
 }
+function startSavedTts(){
+  if (!hasSpeech) { toast('이 기기에서는 글 듣기를 지원하지 않아요'); return; }
+  const first = posts.find(x => x.id === ttsSavedIds[0]);
+  if (!first) return;
+  stopTts();
+  ttsSavedMode = true; ttsSavedIdx = 0; ttsSavedCurrentRemoved = false;
+  ttsUserScrollUntil = 0;
+  stopRadioForTts();
+  startTtsBg();
+  renderHero(first, { keepTts: true });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  ttsPlaying = true; ttsPaused = false;
+  updateTtsBtn();
+  acquireTtsWakeLock();
+  ttsNextTimer = setTimeout(()=>{ if (ttsPlaying) startTtsForCurrent(); }, 380);
+}
+if (ttsSavedBtn) {
+  ttsSavedBtn.addEventListener('click', ()=>{
+    if (ttsSavedMode && ttsPlaying) { pauseTts(); return; }
+    if (ttsSavedMode && ttsPaused && ttsQueue.length && ttsIdx < ttsQueue.length) {
+      stopRadioForTts(); startTtsBg();
+      ttsPlaying = true; ttsPaused = false;
+      updateTtsBtn(); acquireTtsWakeLock(); speakNextChunk();
+      return;
+    }
+    startSavedTts();
+  });
+}
 if (ttsPlayBtn) {
   ttsPlayBtn.addEventListener('click', ()=>{
     if (!hasSpeech) { toast('이 기기에서는 글 듣기를 지원하지 않아요'); return; }
@@ -2662,7 +2769,9 @@ if (ttsResetBtn) {
     if (!ttsResetBtn.checked) return;
     ttsResetBtn.checked = false;
     if (ttsPop) { ttsPop.hidden = true; if (ttsCfgBtn) ttsCfgBtn.setAttribute('aria-expanded', 'false'); }
+    const keepSavedMode = ttsSavedMode, keepSavedIdx = ttsSavedIdx;
     stopTts();
+    ttsSavedMode = keepSavedMode; ttsSavedIdx = keepSavedIdx;
     stopRadioForTts(); startTtsBg();
     ttsPlaying = true; updateTtsBtn(); acquireTtsWakeLock();
     ttsNextTimer = setTimeout(()=>{ if (ttsPlaying) startTtsForCurrent(); }, 120);
