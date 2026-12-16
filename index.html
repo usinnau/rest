@@ -1866,7 +1866,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-2133b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-2140b</p>
   </footer>
 </div>
 
@@ -6646,9 +6646,7 @@ let radioWatch = null;    // 너무 오래 '연결 중'에 머물면 안내하�
 function radioByName(name){ return RADIO_CHANNELS.find(c => c.name === name) || null; }
 function radioRandom(){ return RADIO_CHANNELS[Math.floor(Math.random() * RADIO_CHANNELS.length)]; }
 function radioPaintSelect(name){
-  if (!radioSelect) return;
-  if (radioPickPrev !== null && name !== radioPickPrev) radioPickCleanup();
-  if (radioSelect.value !== name) radioSelect.value = name;
+  if (radioSelect && radioSelect.value !== name) radioSelect.value = name;
 }
 /* 이어 듣기 표시 : 재생 중일 때만 sessionStorage 에 채널 이름을 남깁니다.
    탭·브라우저를 닫으면 비워지므로 다음에 열면 조용히 ‘라디오’ · 정지 상태입니다. */
@@ -6773,7 +6771,6 @@ function radioChoose(name){
   const ch = radioByName(name);
   if (!ch){ radioSaveChannel(''); radioStop(); return; }
   radioSaveChannel(ch.name);
-  radioPaintSelect(ch.name);
   if (radioCur === ch && radioPlayBtn.dataset.state !== 'idle') return;   // 재생·연결 중 같은 채널 재선택은 끊지 않음
   radioStart(ch);
 }
@@ -6788,6 +6785,9 @@ function radioBuild(){
     o.value = ch.name; o.textContent = ch.name;
     radioSelect.appendChild(o);
   });
+  const pick = document.createElement('option');
+  pick.value = '__pick__'; pick.textContent = ''; pick.hidden = true; pick.disabled = true;
+  radioSelect.appendChild(pick);
   let saved = '';
   try { saved = localStorage.getItem(RADIO_LS) || ''; } catch(e){}
   radioSelect.value = radioByName(saved) ? saved : '';
@@ -6802,85 +6802,47 @@ function radioResumeOnReload(){
   if (!ch) return;
   radioStart(ch, { silentAuto: true });
 }
-/* 같은 채널 재선택 재생 : 셀렉트를 열 때 기존 채널과 똑같은 이름의 복제 옵션을
-   원래 자리 바로 옆에 넣고 원래 옵션은 숨긴 뒤 복제를 선택 상태로 둡니다.
-   목록에는 같은 이름이 하나만 셀렉트 자체의 선택 표시(브라우저 기본 표시)로 보입니다.
-   피커가 열린 뒤에는 선택을 숨은 원래 옵션으로 몰래 되돌려 두어,
-   복제를 다시 고르면 값이 달라져 change 가 일어나 재생됩니다(삼성 인터넷·아이폰 완료 포함).
-   열기만 하고 취소하면 복제를 치우고 원래 채널로 되돌리며 재생하지 않습니다.
-   마우스 환경에서는 피커가 DOM 변화를 실시간으로 따라가 표시가 흔들릴 수 있어
-   기존처럼 표식 옵션과 ✓ 표시로 같은 채널 재선택을 받습니다. */
+/* 같은 채널 재선택 재생 : 셀렉트를 열 때 값을 숨은 표식(__pick__)으로 잠시 바꿔 두면
+   이미 선택된 채널을 다시 골라도 change 가 일어나 재생됩니다(삼성 인터넷 완료·아이폰 완료 포함).
+   표식 이름은 기존 채널명 그대로 두어 닫힌 셀렉트(바닥)에는 저장된 채널명이 표기되고,
+   목록을 열면 선택 표시는 없이 원래 채널을 다시 눌러 재생할 수 있습니다.
+   열기만 하고 취소하면 표식이 그대로 남아 있어 원래 채널로 되돌리고 재생하지 않습니다. */
 let radioPickPrev = null;
-let radioPickClone = null;
-let radioPickOrig = null;
 let radioPickTimer = null;
-let radioPickSwapTimer = null;
-let radioPickCoarse = false;
-let radioPickLastPrev = null;   // 피커가 열린 사이 blur 로 먼저 정리돼도 복제 선택을 원래 채널로 잇기 위한 기억
 function radioPickOption(value){
   if (!radioSelect) return null;
   return Array.from(radioSelect.options).find(o => o.value === value) || null;
 }
 function radioPickCleanup(){
-  clearTimeout(radioPickSwapTimer); radioPickSwapTimer = null;
-  if (radioPickOrig){
-    radioPickOrig.hidden = false;
-    if (radioPickPrev !== null) radioPickOrig.textContent = radioPickPrev;
-  }
-  if (radioPickClone) radioPickClone.remove();
-  radioPickClone = null; radioPickOrig = null; radioPickPrev = null;
+  if (radioPickPrev === null) return;
+  const pickOpt = radioPickOption('__pick__');
+  if (pickOpt) pickOpt.textContent = '';
+  radioPickPrev = null;
 }
 function radioPickRestore(){
   if (radioPickPrev === null || !radioSelect) return;
   const prev = radioPickPrev;
   radioPickCleanup();
-  radioSelect.value = prev;
+  if (radioSelect.value === '__pick__') radioSelect.value = prev;
 }
 function radioPickBegin(){
   clearTimeout(radioPickTimer);
-  if (!radioSelect || !radioSelect.value || radioSelect.value === '__pick__' || radioPickPrev !== null) return;
+  if (!radioSelect || !radioSelect.value || radioSelect.value === '__pick__') return;
   radioPickPrev = radioSelect.value;
-  radioPickLastPrev = radioPickPrev;
-  radioPickOrig = radioPickOption(radioPickPrev);
-  if (!radioPickOrig){ radioPickPrev = null; return; }
-  radioPickCoarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
-  const clone = document.createElement('option');
-  clone.value = '__pick__'; clone.textContent = radioPickPrev;
-  radioPickClone = clone;
-  if (radioPickCoarse){
-    radioSelect.insertBefore(clone, radioPickOrig.nextSibling);
-    radioPickOrig.hidden = true;
-  } else {
-    clone.hidden = true; clone.disabled = true;
-    radioSelect.appendChild(clone);
-    radioPickOrig.textContent = '✓ ' + radioPickPrev;
-  }
+  const pickOpt = radioPickOption('__pick__');
+  if (pickOpt) pickOpt.textContent = radioPickPrev;
   radioSelect.value = '__pick__';
-}
-function radioPickArmSwap(){
-  if (!radioPickCoarse || radioPickPrev === null || radioPickSwapTimer) return;
-  /* 피커가 복제를 선택 상태로 띄운 뒤에 선택만 원래 옵션으로 되돌립니다.
-     복제를 다시 고르면 표식 값에서 원래 값으로 바뀌는 셈이라 change 가 일어납니다. */
-  radioPickSwapTimer = setTimeout(() => {
-    radioPickSwapTimer = null;
-    if (radioPickPrev !== null && radioSelect && radioSelect.value === '__pick__'){
-      radioSelect.value = radioPickPrev;
-    }
-  }, 220);
 }
 if (radioSelect){
   radioSelect.addEventListener('pointerdown', radioPickBegin);
-  radioSelect.addEventListener('pointerup', radioPickArmSwap);
-  radioSelect.addEventListener('click', radioPickArmSwap);
   radioSelect.addEventListener('keydown', e => {
     if (e.key === 'Escape'){ setTimeout(radioPickRestore, 0); return; }
-    if (e.key === 'Enter' || e.key === ' '){ radioPickBegin(); radioPickArmSwap(); }
+    if (e.key === 'Enter' || e.key === ' ') radioPickBegin();
   });
   radioSelect.addEventListener('change', () => {
     const prev = radioPickPrev;
-    const value = radioSelect.value === '__pick__' ? (prev !== null ? prev : radioPickLastPrev) : radioSelect.value;
+    const value = radioSelect.value === '__pick__' ? prev : radioSelect.value;
     radioPickCleanup();
-    radioSelect.value = value || '';
     if (value) radioChoose(value);
     else if (prev !== null || radioSelect.value === '') radioChoose('');
   });
@@ -6894,7 +6856,7 @@ radioAudio.addEventListener('playing', () => {
 });
 if (radioPlayBtn) radioPlayBtn.addEventListener('click', () => {
   if (radioCur){ radioStop({ keep: true }); return; }            // 켜져 있으면 끄되 고른 채널은 유지
-  const picked = radioByName(radioSelect ? (radioSelect.value === '__pick__' ? radioPickPrev : radioSelect.value) : '');
+  const picked = radioByName(radioSelect ? radioSelect.value : '');
   const ch = picked || radioRandom();
   radioSaveChannel(ch.name);
   radioStart(ch);                                              // ‘라디오’면 다섯 채널 중 하나를 골라 재생
