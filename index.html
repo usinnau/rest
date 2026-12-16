@@ -972,16 +972,37 @@
   html[data-theme="dark"] .rm-play{background:linear-gradient(180deg,#7FA287,#5E7F66);color:#10130F}
   .rm-sel-wrap{position:relative;display:inline-flex;align-items:center;min-width:0}
   .rm-sel{
-    -webkit-appearance:none;appearance:none;min-width:0;max-width:112px;
-    padding:2px 16px 2px 4px;border:0;border-radius:999px;background:transparent;
+    display:inline-flex;align-items:center;gap:3px;min-width:0;max-width:112px;
+    padding:2px 4px;border:0;border-radius:999px;background:transparent;
     font-family:var(--sans);font-size:12px;letter-spacing:.01em;color:var(--ink-soft);
-    text-overflow:ellipsis;cursor:pointer;transition:color .2s ease
+    cursor:pointer;transition:color .2s ease;white-space:nowrap
   }
+  .rm-sel .rm-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .rm-sel:hover{color:var(--ink)}
   .rm-sel:focus-visible{outline:2px solid var(--sage);outline-offset:1px}
   .rm-sel.playing{color:var(--sage);font-weight:500}
   html[data-theme="dark"] .rm-sel.playing{color:#93B398}
-  .rm-caret{position:absolute;right:3px;width:9px;height:9px;color:var(--ink-faint);pointer-events:none}
+  .rm-caret{width:9px;height:9px;color:var(--ink-faint);pointer-events:none;flex:0 0 auto}
+  .rm-menu{
+    position:absolute;top:calc(100% + 8px);right:0;z-index:60;min-width:158px;
+    padding:5px;border-radius:14px;border:1px solid var(--line-soft);
+    background:var(--paper);box-shadow:var(--shadow)
+  }
+  .rm-menu[hidden]{display:none}
+  .rm-opt{
+    display:flex;align-items:center;gap:6px;width:100%;padding:8px 10px;border:0;border-radius:9px;
+    background:transparent;font-family:var(--sans);font-size:13px;color:var(--ink-soft);
+    text-align:left;cursor:pointer;white-space:nowrap
+  }
+  .rm-opt:hover,.rm-opt:focus-visible{background:var(--card-2);color:var(--ink);outline:none}
+  .rm-opt[aria-selected="true"]{color:var(--sage);font-weight:600}
+  html[data-theme="dark"] .rm-opt[aria-selected="true"]{color:#93B398}
+  .rm-thumb{width:15px;height:15px;flex:0 0 auto;color:var(--ink-faint)}
+  .rm-thumb .th-fill{display:none}
+  .rm-opt[aria-selected="true"] .rm-thumb{color:var(--sage)}
+  .rm-opt[aria-selected="true"] .rm-thumb .th-line{display:none}
+  .rm-opt[aria-selected="true"] .rm-thumb .th-fill{display:block}
+  html[data-theme="dark"] .rm-opt[aria-selected="true"] .rm-thumb{color:#93B398}
 
   /* ---------- 부처님법 답장 표시 : 합장(🙏) 아이콘 ----------
      답변을 신청만 하면 흐리고 꺼진 합장(회색), 답장이 오면 원래 색으로 환히 켜집니다. */
@@ -1147,7 +1168,7 @@
     .radio-mini{gap:3px;padding:2px 3px 2px 2px}
     .rm-play{width:22px;height:22px}
     .rm-play svg{width:9px;height:9px}
-    .rm-sel{font-size:11px;max-width:90px;padding-right:13px}
+    .rm-sel{font-size:11px;max-width:90px}
     .rm-caret{width:8px;height:8px;right:2px}
   }
   /* S25급(375px 이하)에서만 최상단 문구를 짧게 하고 라디오와 한 줄 유지 */
@@ -1450,8 +1471,11 @@
             </svg>
           </button>
           <span class="rm-sel-wrap">
-            <select class="rm-sel" id="radioSelect" aria-label="라디오 채널 고르기"><option value="">라디오</option></select>
-            <svg class="rm-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.4 4.3 6 7.9l3.6-3.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <button class="rm-sel" id="radioSelect" type="button" data-value="" aria-haspopup="listbox" aria-expanded="false" aria-controls="radioMenu" aria-label="라디오 채널 고르기">
+              <span class="rm-label" id="radioLabel">라디오</span>
+              <svg class="rm-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.4 4.3 6 7.9l3.6-3.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div class="rm-menu" id="radioMenu" role="listbox" aria-label="라디오 채널" hidden></div>
           </span>
           <span class="sr" id="radioState" aria-live="polite"></span>
         </div>
@@ -1866,7 +1890,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-2044b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-2100b</p>
   </footer>
 </div>
 
@@ -6645,8 +6669,27 @@ let radioWatch = null;    // 너무 오래 '연결 중'에 머물면 안내하�
 
 function radioByName(name){ return RADIO_CHANNELS.find(c => c.name === name) || null; }
 function radioRandom(){ return RADIO_CHANNELS[Math.floor(Math.random() * RADIO_CHANNELS.length)]; }
+const radioMenu = $('#radioMenu');
+const radioLabel = $('#radioLabel');
+const RM_THUMB = '<svg class="rm-thumb" viewBox="0 0 100 100" aria-hidden="true">'
+  + '<g class="th-line" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><rect x="18" y="38" width="11" height="42"/><path d="M36 80V46l13-22c1.5-2.6 4-4 6.6-4 3.9 0 6.4 3 6.4 7l-1.8 11h17.6c4 0 6.7 3.6 5.7 7.5l-5 21C77.5 74.6 74 80 68.8 80z"/></g>'
+  + '<g class="th-fill" fill="currentColor"><rect x="18" y="38" width="11" height="42"/><path d="M36 80V46l13-22c1.5-2.6 4-4 6.6-4 3.9 0 6.4 3 6.4 7l-1.8 11h17.6c4 0 6.7 3.6 5.7 7.5l-5 21C77.5 74.6 74 80 68.8 80z"/></g></svg>';
 function radioPaintSelect(name){
-  if (radioSelect && radioSelect.value !== name) radioSelect.value = name;
+  if (!radioSelect) return;
+  radioSelect.dataset.value = name || '';
+  if (radioLabel) radioLabel.textContent = name || '라디오';
+  if (radioMenu) radioMenu.querySelectorAll('.rm-opt').forEach(o => {
+    o.setAttribute('aria-selected', String(o.dataset.value === (name || '')));
+  });
+}
+function radioMenuOpen(open){
+  if (!radioMenu || !radioSelect) return;
+  radioMenu.hidden = !open;
+  radioSelect.setAttribute('aria-expanded', String(!!open));
+  if (open){
+    const cur = radioMenu.querySelector('.rm-opt[aria-selected="true"]') || radioMenu.querySelector('.rm-opt');
+    if (cur) cur.focus();
+  }
 }
 /* 이어 듣기 표시 : 재생 중일 때만 sessionStorage 에 채널 이름을 남깁니다.
    탭·브라우저를 닫으면 비워지므로 다음에 열면 조용히 ‘라디오’ · 정지 상태입니다. */
@@ -6775,19 +6818,22 @@ function radioChoose(name){
   radioStart(ch);
 }
 function radioBuild(){
-  if (!radioSelect) return;
-  radioSelect.textContent = '';
-  const none = document.createElement('option');
-  none.value = ''; none.textContent = '라디오';
-  radioSelect.appendChild(none);
-  RADIO_CHANNELS.forEach(ch => {
-    const o = document.createElement('option');
-    o.value = ch.name; o.textContent = ch.name;
-    radioSelect.appendChild(o);
-  });
+  if (!radioSelect || !radioMenu) return;
+  radioMenu.textContent = '';
+  const addOpt = (value, label) => {
+    const o = document.createElement('button');
+    o.type = 'button'; o.className = 'rm-opt'; o.dataset.value = value;
+    o.setAttribute('role', 'option'); o.setAttribute('aria-selected', 'false');
+    const t = document.createElement('span'); t.textContent = label; o.appendChild(t);
+    if (value === '자연의 소리') o.insertAdjacentHTML('beforeend', RM_THUMB);
+    o.addEventListener('click', () => { radioMenuOpen(false); radioChoose(value); radioSelect.focus(); });
+    radioMenu.appendChild(o);
+  };
+  addOpt('', '라디오');
+  RADIO_CHANNELS.forEach(ch => addOpt(ch.name, ch.name));
   let saved = '';
   try { saved = localStorage.getItem(RADIO_LS) || ''; } catch(e){}
-  radioSelect.value = radioByName(saved) ? saved : '';
+  radioPaintSelect(radioByName(saved) ? saved : '');
   radioState('idle', null);
 }
 /* 새로고침으로 이 페이지를 다시 열었고, 닫기 전에 듣고 있었다면 마지막 채널로 조용히 이어 듭니다.
@@ -6799,7 +6845,21 @@ function radioResumeOnReload(){
   if (!ch) return;
   radioStart(ch, { silentAuto: true });
 }
-if (radioSelect) radioSelect.addEventListener('change', () => radioChoose(radioSelect.value));
+if (radioSelect) radioSelect.addEventListener('click', () => radioMenuOpen(radioMenu.hidden));
+document.addEventListener('click', e => {
+  if (radioMenu && !radioMenu.hidden && !e.target.closest('.rm-sel-wrap')) radioMenuOpen(false);
+});
+document.addEventListener('keydown', e => {
+  if (!radioMenu || radioMenu.hidden) return;
+  if (e.key === 'Escape'){ radioMenuOpen(false); if (radioSelect) radioSelect.focus(); }
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){
+    e.preventDefault();
+    const opts = [...radioMenu.querySelectorAll('.rm-opt')];
+    const i = opts.indexOf(document.activeElement);
+    const n = e.key === 'ArrowDown' ? Math.min(opts.length - 1, i + 1) : Math.max(0, i - 1);
+    if (opts[n]) opts[n].focus();
+  }
+});
 radioAudio.addEventListener('error', () => { if (radioCur && radioPlayBtn.dataset.state !== 'idle') radioFail(); });
 radioAudio.addEventListener('playing', () => {
   if (!radioCur) return;
@@ -6808,7 +6868,7 @@ radioAudio.addEventListener('playing', () => {
 });
 if (radioPlayBtn) radioPlayBtn.addEventListener('click', () => {
   if (radioCur){ radioStop({ keep: true }); return; }            // 켜져 있으면 끄되 고른 채널은 유지
-  const picked = radioByName(radioSelect ? radioSelect.value : '');
+  const picked = radioByName(radioSelect ? radioSelect.dataset.value : '');
   const ch = picked || radioRandom();
   radioSaveChannel(ch.name);
   radioStart(ch);                                              // ‘라디오’면 다섯 채널 중 하나를 골라 재생
