@@ -1878,7 +1878,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-0833b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-0837b</p>
   </footer>
 </div>
 
@@ -2332,11 +2332,11 @@ function showArcSavedLayer(x, y, id){
     arcSavedLayer.setAttribute('aria-label', '저장된 글');
     const delAllBtn = document.createElement('button');
     arcSavedDelAllBtn = delAllBtn;
-    delAllBtn.type = 'button'; delAllBtn.className = 'del'; delAllBtn.textContent = '🗑 저장된 전체 삭제';
+    delAllBtn.type = 'button'; delAllBtn.className = 'del'; delAllBtn.textContent = '저장 전체 해제';
     delAllBtn.setAttribute('role', 'menuitem');
     delAllBtn.addEventListener('click', clearTtsSaved);
     const delOneBtn = document.createElement('button');
-    delOneBtn.type = 'button'; delOneBtn.className = 'del'; delOneBtn.textContent = '🗑 해당 글 삭제';
+    delOneBtn.type = 'button'; delOneBtn.className = 'del'; delOneBtn.textContent = '이 글 저장 해제';
     delOneBtn.setAttribute('role', 'menuitem');
     delOneBtn.addEventListener('click', ()=>{
       hideArcSavedLayer();
