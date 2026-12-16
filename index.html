@@ -1878,7 +1878,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-2300b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-2304b</p>
   </footer>
 </div>
 
@@ -2243,6 +2243,17 @@ function persistTtsSaved(){
 let ttsSavedMode = false;
 let ttsSavedIdx = 0;
 let ttsSavedCurrentRemoved = false;
+/* 저장글이 남아 있을 때 다른 글을 읽거나 들으면 저장글 이어재생 체크를 해제합니다.
+   저장글 자체를 재생·표시할 때는 체크 상태를 건드리지 않습니다. */
+function uncheckTtsSavedContForOther(id){
+  if (!ttsSavedIds.length) return;
+  if (id && ttsSavedIds.includes(id)) return;
+  const chk = $('#ttsContChk');
+  const changed = ttsSavedCont || !!(chk && chk.checked);
+  ttsSavedCont = false;
+  if (chk) chk.checked = false;
+  if (changed) persistTtsSaved();
+}
 let arcLongPressSuppressUntil = 0;
 function syncTtsSavedMark(id){
   $$('.arc-item').forEach(b => {
@@ -2378,6 +2389,7 @@ function slotKey(s){
 }
 
 function renderHero(p, opts){
+  if (!(opts && opts.keepSavedCont)) uncheckTtsSavedContForOther(p.id);
   if (!(opts && opts.keepTts) && typeof stopTts === 'function') stopTts();
   currentPostId = p.id;
   const img = $('#heroImg');
@@ -2493,6 +2505,7 @@ function renderReadState(){
 }
 
 function markRead(silent){
+  uncheckTtsSavedContForOther(currentPostId);
   const d = day(TODAY);
   if (d.read) { renderPills(); return; }
   d.read = true; save();
@@ -2853,6 +2866,7 @@ function speakNextChunk(){
   try { window.speechSynthesis.speak(u); } catch(e){ stopTts(); }
 }
 function startTtsForCurrent(){
+  uncheckTtsSavedContForOther(currentPostId);
   const cur = posts.find(x => x.id === currentPostId);
   if (!cur) { stopTts(); return; }
   ttsQueue = splitTtsChunks(cur); ttsIdx = 0;
@@ -2901,6 +2915,7 @@ if (ttsPlayBtn) {
     stopRadioForTts();
     startTtsBg();
     if (ttsPaused && ttsQueue.length && ttsIdx < ttsQueue.length) {
+      uncheckTtsSavedContForOther(currentPostId);
       ttsPlaying = true; ttsPaused = false;
       updateTtsBtn();
       acquireTtsWakeLock();
@@ -7161,7 +7176,7 @@ function renderInitialHero(){
     return;
   }
   ttsSavedMode = false;
-  renderHero(posts[0]);
+  renderHero(posts[0], { keepSavedCont: true });
 }
 async function refreshPostsIfStale(){
   const exp = expectedLatestPostId();
@@ -7189,10 +7204,10 @@ async function refreshPostsIfStale(){
           updateTtsContLabel();
         } else {
           ttsSavedMode = false;
-          renderHero(posts[0]);
+          renderHero(posts[0], { keepSavedCont: true });
         }
       } else {
-        renderHero(posts[0]);
+        renderHero(posts[0], { keepSavedCont: true });
       }
       renderArchive();
       renderReadState();
