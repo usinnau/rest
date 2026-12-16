@@ -1877,7 +1877,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-2217b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-2229b</p>
   </footer>
 </div>
 
@@ -2262,6 +2262,7 @@ function toggleTtsSaved(id){
 }
 /* 저장 직후 누른 자리에 띄우는 레이어 : 전체 삭제 / 해당 글 삭제 / 재생 */
 let arcSavedLayer = null;
+let arcSavedDelAllBtn = null;
 let arcSavedTargetId = null;
 function hideArcSavedLayer(){
   if (arcSavedLayer) arcSavedLayer.hidden = true;
@@ -2285,6 +2286,7 @@ function showArcSavedLayer(x, y, id){
     arcSavedLayer.setAttribute('role', 'menu');
     arcSavedLayer.setAttribute('aria-label', '저장된 글');
     const delAllBtn = document.createElement('button');
+    arcSavedDelAllBtn = delAllBtn;
     delAllBtn.type = 'button'; delAllBtn.className = 'del'; delAllBtn.textContent = '🗑 저장된 전체 삭제';
     delAllBtn.setAttribute('role', 'menuitem');
     delAllBtn.addEventListener('click', clearTtsSaved);
@@ -2309,6 +2311,7 @@ function showArcSavedLayer(x, y, id){
     window.addEventListener('scroll', hideArcSavedLayer, { passive:true });
     window.addEventListener('resize', hideArcSavedLayer);
   }
+  if (arcSavedDelAllBtn) arcSavedDelAllBtn.style.display = ttsSavedIds.length >= 2 ? '' : 'none';
   arcSavedLayer.hidden = false;
   const w = arcSavedLayer.offsetWidth, h = arcSavedLayer.offsetHeight;
   const left = Math.min(Math.max(8, x - w / 2), Math.max(8, window.innerWidth - w - 8));
@@ -2734,6 +2737,15 @@ function nextTtsPost(){
     : sameDay;
   return list.find(x => x.id !== cur.id && !ttsHeardIds.has(x.id)) || null;
 }
+function scrollToQuickAfterTts(){
+  const quickEl = document.querySelector('.card.quick');
+  if (state.tab === 'today' && quickEl){
+    setTimeout(()=>{
+      const y = quickEl.getBoundingClientRect().top + window.scrollY - 76;
+      window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+    }, 160);
+  }
+}
 function speakNextChunk(){
   if (!ttsPlaying) return;
   if (ttsIdx >= ttsQueue.length) {
@@ -2745,7 +2757,13 @@ function speakNextChunk(){
       ttsSavedCurrentRemoved = false;
       if (!ttsContChk || !ttsContChk.checked) {
         toast('저장된 글을 들었습니다 🪷');
+        const nextSaved = posts.find(x => x.id === ttsSavedIds[ttsSavedIdx]);
         stopTts();
+        if (nextSaved) {
+          renderHero(nextSaved, { keepTts: true });
+          updateTtsContLabel();
+        }
+        scrollToQuickAfterTts();
         return;
       }
       const nxtSaved = posts.find(x => x.id === ttsSavedIds[ttsSavedIdx]);
@@ -2761,6 +2779,7 @@ function speakNextChunk(){
       }
       toast('저장된 글을 모두 들었습니다 🪷');
       stopTts();
+      scrollToQuickAfterTts();
       return;
     }
     if (!ttsSavedIds.length && ttsContChk && ttsContChk.checked) {
@@ -2779,13 +2798,7 @@ function speakNextChunk(){
       toast('글 듣기를 마쳤습니다 🪷');
     }
     stopTts();
-    const quickEl = document.querySelector('.card.quick');
-    if (state.tab === 'today' && quickEl){
-      setTimeout(()=>{
-        const y = quickEl.getBoundingClientRect().top + window.scrollY - 76;
-        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
-      }, 160);
-    }
+    scrollToQuickAfterTts();
     return;
   }
   highlightTtsChunk(ttsIdx);
