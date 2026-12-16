@@ -1758,7 +1758,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-0726a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-0925a</p>
   </footer>
 </div>
 
@@ -3073,7 +3073,7 @@ async function syncDharmaReplies(){
   const f = await initFirebase();
   if (!f || !f.getDocs || !f.query || !f.where) return false;
   try {
-    const snap = await f.getDocs(f.query(f.collection(f.db, 'dharma_requests'), f.where('uid', '==', myUid)));
+    const snap = await f.getDocs(f.query(f.collection(f.db, 'dharma_requests'), f.where('uid', '==', myUid), f.limit(30)));
     let changed = false;
     const markKeys = [];
     const seenIds = new Set();
@@ -3814,6 +3814,7 @@ async function saveNote(){
       const docId = d.sharedDocId || await findSharedDocId(k, prevSharedText, prevAuthor);
       if (docId){
         await f.deleteDoc(f.doc(f.db, 'shared_notes', docId));
+        await touchSharedStamp(f);
         setLikedIds(likedIds().filter(x => x !== docId));
         sharedDocs = sharedDocs.filter(x => x.id !== docId);
       } else {
@@ -4991,6 +4992,7 @@ async function toggleShareNote(k, btn){
       }
       if (docId){
         await f.deleteDoc(f.doc(f.db, 'shared_notes', docId));
+        await touchSharedStamp(f);
         setLikedIds(likedIds().filter(x => x !== docId));
         sharedDocs = sharedDocs.filter(x => x.id !== docId);
       } else {
@@ -5098,7 +5100,6 @@ async function loadShared(opts={}){
       }
     }
     const res = await fetchSharedDocs(mode);
-    if (mode === 'new') await fetchNoticeDoc();
     if (!(mode === 'mine' && !myUid)) sharedCache[mode] = res;
     if (mode === 'new'){
       if (!stamp) stamp = await fetchSharedStamp();
