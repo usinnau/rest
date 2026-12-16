@@ -1758,7 +1758,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-0925a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-1035a</p>
   </footer>
 </div>
 
@@ -6066,11 +6066,12 @@ function renderLanterns(){
   const mine = items.find(x => (myUid && x.uid === myUid));
   applyLanternBg(mine ? lanternBgOf(mine) : 'default');
   const realOthers = items.filter(x => !(myUid && x.uid === myUid));
+  realOthers.sort((a, b) => lanternEnd(a).localeCompare(lanternEnd(b)));
   const needSeeds = Math.max(0, 9 - realOthers.length);
-  const displayOthers = realOthers.concat(SEED_LANTERNS.slice(0, needSeeds));
-  if (realOthers.length > 0 && needSeeds > 0){
-    displayOthers.sort((a, b) => hashOffset(a.id || a.uid || '').y - hashOffset(b.id || b.uid || '').y);
-  }
+  const mixByHash = (arr) => arr.sort((a, b) => hashOffset(a.id || a.uid || '').y - hashOffset(b.id || b.uid || '').y);
+  const front = mixByHash(realOthers.slice(0, 9).concat(SEED_LANTERNS.slice(0, needSeeds)));
+  const rest = mixByHash(realOthers.slice(9));
+  const displayOthers = front.concat(rest);
   cntEl.textContent = '따뜻한 등불들이 마당을 밝히고 있습니다';
   if (footCta) footCta.hidden = !!mine;
 
