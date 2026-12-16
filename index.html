@@ -1627,6 +1627,7 @@
           <div class="adm-sec" style="border-top:none;padding-top:0;margin-top:0">
             <h3>연등</h3>
             <p style="font-size:12px;color:var(--ink-faint);margin:0 0 8px">실제 올린 연등만 글 목록으로 관리합니다.</p>
+            <div id="admLanternPurgeBox" style="margin:0 0 10px"></div>
             <div id="admLanternList"></div>
           </div>
         </div>
@@ -1758,7 +1759,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-1035a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-1045a</p>
   </footer>
 </div>
 
@@ -6137,8 +6138,14 @@ async function loadLanterns(force){
     const q = f.query(f.collection(f.db, 'lanterns'), f.orderBy('createdAt', 'desc'), f.limit(40));
     const snap = await f.getDocs(q);
     const list = [];
+    const expireCut = addDaysStr(TODAY, -1);
     snap.forEach(docSnap => {
       const d = docSnap.data();
+      if (myUid && d && d.uid === myUid && lanternEnd(d) < expireCut){
+        f.deleteDoc(f.doc(f.db, 'lanterns', docSnap.id)).catch(()=>{});
+        saveLanternBg(myUid, 'default');
+        return;
+      }
       if (isLanternVisible(d, myUid)) list.push(Object.assign({ id: docSnap.id }, d));
     });
     lanternList = list;
@@ -6774,6 +6781,33 @@ function renderAdmLanterns(f){
   const box = $('#admLanternList'); if (!box) return;
   box.textContent = '';
   const rows = admLanternRows.filter(item => item && !item.seed && !String(item.id || '').startsWith('seed-'));
+  const purgeBox = $('#admLanternPurgeBox');
+  if (purgeBox){
+    purgeBox.textContent = '';
+    const expired = rows.filter(item => lanternEnd(item) < TODAY);
+    if (expired.length){
+      const pBtn = document.createElement('button'); pBtn.type = 'button'; pBtn.className = 'btn ghost mini';
+      pBtn.textContent = `종료된 연등 ${expired.length}건 비우기`;
+      const pYes = document.createElement('button'); pYes.type = 'button'; pYes.className = 'btn danger mini'; pYes.textContent = '예'; pYes.hidden = true;
+      const pNo = document.createElement('button'); pNo.type = 'button'; pNo.className = 'btn ghost mini'; pNo.textContent = '아니오'; pNo.hidden = true;
+      pBtn.addEventListener('click', ()=>{ pBtn.hidden = true; pYes.hidden = false; pNo.hidden = false; });
+      pNo.addEventListener('click', ()=>{ pBtn.hidden = false; pYes.hidden = true; pNo.hidden = true; });
+      pYes.addEventListener('click', async ()=>{
+        pYes.disabled = true; pNo.disabled = true;
+        try {
+          await Promise.all(expired.map(x => f.deleteDoc(f.doc(f.db, 'lanterns', x.id))));
+          toast(`종료된 연등 ${expired.length}건을 비웠습니다`);
+          if (lanternList) loadLanterns(true);
+        } catch(e){
+          toast('연등 비우기 실패: ' + (e.message || '권한을 확인해 주세요'));
+          pYes.disabled = false; pNo.disabled = false;
+        }
+      });
+      const wrap = document.createElement('div'); wrap.style.cssText = 'display:inline-flex;gap:6px;align-items:center';
+      wrap.append(pBtn, pYes, pNo);
+      purgeBox.appendChild(wrap);
+    }
+  }
   if (!rows.length){ box.innerHTML = '<div class="adm-recent">등록된 연등이 없습니다.</div>'; return; }
   rows.slice(0, admLanternShown).forEach(item => {
     const start = validYmd(item.date) ? item.date : TODAY;
