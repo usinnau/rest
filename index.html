@@ -1341,6 +1341,67 @@
   }
   .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
   noscript .ns{margin:14px 0;padding:14px;border-radius:12px;background:var(--coral-soft);color:var(--ink-soft);font-size:13px}
+  /* 작은 폰(360px 이하) 한 줄 맞춤: 일반 폰 모습은 그대로 두고 여기서만 줄입니다 */
+  @media (max-width:360px){
+    .tts-bar{gap:4px}
+    .tts-btn{padding:5px 7px;font-size:11px;gap:3px;min-height:34px}
+    .tts-cont{font-size:10.5px;gap:4px}
+    .tts-cont input{width:13px;height:13px}
+    .nick-row{flex-wrap:nowrap;gap:6px;padding:9px 10px}
+    .nick-row label{font-size:11px}
+    .nick-row input{min-width:56px;padding:7px 8px;font-size:13px}
+    .nick-row .hint{font-size:10px;white-space:nowrap;letter-spacing:-.02em}
+    .data-tools{padding:13px 12px 12px}
+    .data-tools .dt-row{flex-wrap:nowrap;gap:6px}
+    .data-tools .dt-label{font-size:11.5px;letter-spacing:0;white-space:nowrap}
+    .data-tools .dt-btns{flex-wrap:nowrap;gap:5px}
+    .data-tools button{font-size:10.5px;padding:6px 8px;white-space:nowrap;min-height:32px}
+    .lantern-read-acts{flex-wrap:nowrap;gap:6px}
+    .lantern-read-acts .btn.unified{min-width:0;padding:9px 6px;font-size:12.5px}
+    .lantern-bg-row{gap:6px;padding:8px 9px}
+    .lantern-bg-row label{font-size:12px}
+    .lantern-bg-row select{max-width:152px;min-width:0;padding:6px 6px;font-size:12px}
+    .adm-head{flex-wrap:nowrap;gap:6px}
+    .adm-head h2{font-size:15px;white-space:nowrap}
+    .adm-head>div{min-width:0;gap:6px!important}
+    #admUser{max-width:104px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .adm-head .btn.mini{padding:7px 10px;font-size:12px;white-space:nowrap}
+    .breath-stat{flex-wrap:nowrap;gap:6px;font-size:11.5px}
+    .breath-stat span{padding:5px 8px;gap:4px;white-space:nowrap}
+    .breath-dlg-chips{flex-wrap:nowrap;gap:4px}
+    .breath-dlg-chips button{padding:6px 8px;font-size:11.5px;white-space:nowrap;min-height:34px}
+    .dharma-row{flex-wrap:nowrap;gap:6px}
+    .dharma-row .chk{font-size:12px;gap:6px;white-space:nowrap}
+    .dharma-row .chk input{width:16px;height:16px;flex:0 0 auto}
+    .dharma-tone{font-size:11px;padding:5px 20px 5px 8px;max-width:132px;min-height:32px}
+    .pop .dh{flex-wrap:nowrap;gap:5px}
+    .pop .dh b{font-size:13.5px;white-space:nowrap}
+    .pop .dh .w{font-size:11px;white-space:nowrap}
+    .pop .share-tag{padding:2px 6px;font-size:10px}
+    .pop .dh .sd-author{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .sect-h.mine-h{flex-wrap:nowrap;gap:6px}
+    .sect-h.mine-h h2{font-size:15px;white-space:nowrap}
+    .sect-h.mine-h .rule{min-width:12px}
+    .sect-h.mine-h .sub{font-size:11px;white-space:nowrap}
+    .sect-h.mine-h .note-view{width:22px;height:22px;flex:0 0 auto}
+  }
+  @media (max-width:345px){
+    .tts-btn{padding:5px 6px;font-size:10.5px}
+    .tts-cont{font-size:10px}
+    .nick-row{gap:5px;padding:8px 9px}
+    .nick-row label{font-size:10.5px}
+    .nick-row input{min-width:48px;padding:7px 6px}
+    .nick-row .hint{font-size:9.5px}
+    .data-tools .dt-label{font-size:11px}
+    .data-tools button{font-size:10px;padding:6px 7px}
+    .lantern-bg-row select{max-width:138px}
+    #admUser{max-width:84px}
+    .breath-stat{font-size:11px}
+    .breath-stat span{padding:5px 7px}
+    .breath-dlg-chips button{padding:6px 7px;font-size:11px}
+    .dharma-row .chk{font-size:11.5px}
+    .dharma-tone{max-width:120px}
+  }
 </style>
 </head>
 <body>
@@ -1797,7 +1858,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-1641b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-1750b</p>
   </footer>
 </div>
 
