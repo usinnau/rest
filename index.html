@@ -1878,7 +1878,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-0827b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-0833b</p>
   </footer>
 </div>
 
@@ -2307,6 +2307,7 @@ let arcSavedLayer = null;
 let arcSavedDelAllBtn = null;
 let arcSavedPlayBtn = null;
 let arcSavedTargetId = null;
+let arcSavedLayerShownAt = 0;
 function hideArcSavedLayer(){
   if (arcSavedLayer) arcSavedLayer.hidden = true;
 }
@@ -2350,19 +2351,24 @@ function showArcSavedLayer(x, y, id){
     arcSavedLayer.append(delAllBtn, delOneBtn, playBtn);
     document.body.appendChild(arcSavedLayer);
     document.addEventListener('pointerdown', e=>{
+      if (Date.now() - arcSavedLayerShownAt < 700) return;
       if (!arcSavedLayer.hidden && !arcSavedLayer.contains(e.target)) hideArcSavedLayer();
     }, true);
     document.addEventListener('keydown', e=>{ if (e.key === 'Escape') hideArcSavedLayer(); });
-    window.addEventListener('scroll', hideArcSavedLayer, { passive:true });
+    window.addEventListener('scroll', ()=>{
+      if (Date.now() - arcSavedLayerShownAt >= 700) hideArcSavedLayer();
+    }, { passive:true });
     window.addEventListener('resize', hideArcSavedLayer);
   }
   if (arcSavedDelAllBtn) arcSavedDelAllBtn.style.display = ttsSavedIds.length >= 2 ? '' : 'none';
-  if (arcSavedPlayBtn) arcSavedPlayBtn.textContent = `▶ 저장된 글 재생 (${ttsSavedIds.length}편)`;
+  if (arcSavedPlayBtn) arcSavedPlayBtn.textContent = ttsSavedIds.length >= 2 ? `▶ 저장된 글 ${ttsSavedIds.length}편 재생` : '▶ 저장된 글 재생';
   arcSavedLayer.hidden = false;
+  arcSavedLayerShownAt = Date.now();
   const w = arcSavedLayer.offsetWidth, h = arcSavedLayer.offsetHeight;
   const left = Math.min(Math.max(8, x - w / 2), Math.max(8, window.innerWidth - w - 8));
-  let top = y - h - 18;
-  if (top < 8) top = y + 18;
+  const fingerGap = 56;
+  let top = y - h - fingerGap;
+  if (top < 8) top = y + fingerGap;
   if (top + h > window.innerHeight - 8) top = window.innerHeight - h - 8;
   arcSavedLayer.style.left = left + 'px';
   arcSavedLayer.style.top = Math.max(8, top) + 'px';
