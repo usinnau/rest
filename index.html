@@ -1759,7 +1759,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-1045a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-1050a</p>
   </footer>
 </div>
 
@@ -6765,7 +6765,7 @@ async function initAdminPanel(){
 }
 
 let admSharedRows = [], admSharedShown = 6;
-let admLanternRows = [], admLanternShown = 10;
+let admLanternRows = [], admLanternShown = 10, admLanternExpiredOnly = false;
 let admDharmaRows = [], admDharmaShown = 5;
 
 
@@ -6781,35 +6781,43 @@ function renderAdmLanterns(f){
   const box = $('#admLanternList'); if (!box) return;
   box.textContent = '';
   const rows = admLanternRows.filter(item => item && !item.seed && !String(item.id || '').startsWith('seed-'));
+  const expired = rows.filter(item => lanternEnd(item) < TODAY);
+  const viewRows = admLanternExpiredOnly ? expired : rows;
   const purgeBox = $('#admLanternPurgeBox');
   if (purgeBox){
     purgeBox.textContent = '';
-    const expired = rows.filter(item => lanternEnd(item) < TODAY);
-    if (expired.length){
-      const pBtn = document.createElement('button'); pBtn.type = 'button'; pBtn.className = 'btn ghost mini';
-      pBtn.textContent = `종료된 연등 ${expired.length}건 비우기`;
-      const pYes = document.createElement('button'); pYes.type = 'button'; pYes.className = 'btn danger mini'; pYes.textContent = '예'; pYes.hidden = true;
-      const pNo = document.createElement('button'); pNo.type = 'button'; pNo.className = 'btn ghost mini'; pNo.textContent = '아니오'; pNo.hidden = true;
-      pBtn.addEventListener('click', ()=>{ pBtn.hidden = true; pYes.hidden = false; pNo.hidden = false; });
-      pNo.addEventListener('click', ()=>{ pBtn.hidden = false; pYes.hidden = true; pNo.hidden = true; });
-      pYes.addEventListener('click', async ()=>{
-        pYes.disabled = true; pNo.disabled = true;
-        try {
-          await Promise.all(expired.map(x => f.deleteDoc(f.doc(f.db, 'lanterns', x.id))));
-          toast(`종료된 연등 ${expired.length}건을 비웠습니다`);
-          if (lanternList) loadLanterns(true);
-        } catch(e){
-          toast('연등 비우기 실패: ' + (e.message || '권한을 확인해 주세요'));
-          pYes.disabled = false; pNo.disabled = false;
-        }
-      });
-      const wrap = document.createElement('div'); wrap.style.cssText = 'display:inline-flex;gap:6px;align-items:center';
-      wrap.append(pBtn, pYes, pNo);
+    if (expired.length || admLanternExpiredOnly){
+      const wrap = document.createElement('div'); wrap.style.cssText = 'display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap';
+      if (expired.length){
+        const pBtn = document.createElement('button'); pBtn.type = 'button'; pBtn.className = 'btn ghost mini';
+        pBtn.textContent = `종료된 연등 ${expired.length}건 비우기`;
+        const pYes = document.createElement('button'); pYes.type = 'button'; pYes.className = 'btn danger mini'; pYes.textContent = '예'; pYes.hidden = true;
+        const pNo = document.createElement('button'); pNo.type = 'button'; pNo.className = 'btn ghost mini'; pNo.textContent = '아니오'; pNo.hidden = true;
+        pBtn.addEventListener('click', ()=>{ pBtn.hidden = true; pYes.hidden = false; pNo.hidden = false; });
+        pNo.addEventListener('click', ()=>{ pBtn.hidden = false; pYes.hidden = true; pNo.hidden = true; });
+        pYes.addEventListener('click', async ()=>{
+          pYes.disabled = true; pNo.disabled = true;
+          try {
+            await Promise.all(expired.map(x => f.deleteDoc(f.doc(f.db, 'lanterns', x.id))));
+            toast(`종료된 연등 ${expired.length}건을 비웠습니다`);
+            if (lanternList) loadLanterns(true);
+          } catch(e){
+            toast('연등 비우기 실패: ' + (e.message || '권한을 확인해 주세요'));
+            pYes.disabled = false; pNo.disabled = false;
+          }
+        });
+        wrap.append(pBtn, pYes, pNo);
+      }
+      const chkLab = document.createElement('label'); chkLab.style.cssText = 'display:inline-flex;gap:4px;align-items:center;font-size:12px;color:var(--ink-soft);cursor:pointer';
+      const chk = document.createElement('input'); chk.type = 'checkbox'; chk.checked = admLanternExpiredOnly;
+      chk.addEventListener('change', ()=>{ admLanternExpiredOnly = chk.checked; admLanternShown = 10; renderAdmLanterns(f); });
+      chkLab.append(chk, document.createTextNode('종료만'));
+      wrap.appendChild(chkLab);
       purgeBox.appendChild(wrap);
     }
   }
-  if (!rows.length){ box.innerHTML = '<div class="adm-recent">등록된 연등이 없습니다.</div>'; return; }
-  rows.slice(0, admLanternShown).forEach(item => {
+  if (!viewRows.length){ box.innerHTML = `<div class="adm-recent">${admLanternExpiredOnly ? '종료된 연등이 없습니다.' : '등록된 연등이 없습니다.'}</div>`; return; }
+  viewRows.slice(0, admLanternShown).forEach(item => {
     const start = validYmd(item.date) ? item.date : TODAY;
     const end = lanternEnd(item);
     const row = document.createElement('div'); row.className = 'adm-row';
@@ -6850,10 +6858,10 @@ function renderAdmLanterns(f){
     row.append(main, delBox, edit);
     box.appendChild(row);
   });
-  if (rows.length > admLanternShown){
+  if (viewRows.length > admLanternShown){
     const more = document.createElement('div'); more.className = 'adm-more';
     const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ghost mini';
-    b.textContent = `더 보기 (${rows.length - admLanternShown}건 더)`;
+    b.textContent = `더 보기 (${viewRows.length - admLanternShown}건 더)`;
     b.addEventListener('click', ()=>{ admLanternShown += 10; renderAdmLanterns(f); });
     more.appendChild(b); box.appendChild(more);
   }
