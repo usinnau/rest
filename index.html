@@ -1877,7 +1877,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-2210b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-2217b</p>
   </footer>
 </div>
 
@@ -2227,23 +2227,42 @@ let ttsSavedMode = false;
 let ttsSavedIdx = 0;
 let ttsSavedCurrentRemoved = false;
 let arcLongPressSuppressUntil = 0;
-function toggleTtsSaved(id){
+function syncTtsSavedMark(id){
+  $$('.arc-item').forEach(b => {
+    if (b.dataset.postId !== String(id)) return;
+    const on = ttsSavedIds.includes(id);
+    b.classList.toggle('saved', on);
+    b.setAttribute('aria-pressed', String(on));
+  });
+}
+function removeTtsSaved(id){
   const i = ttsSavedIds.indexOf(id);
-  if (i >= 0) {
-    ttsSavedIds.splice(i, 1);
-    if (ttsSavedMode && i < ttsSavedIdx) ttsSavedIdx--;
-    else if (ttsSavedMode && i === ttsSavedIdx) ttsSavedCurrentRemoved = true;
-    if (!ttsSavedIds.length) { ttsSavedMode = false; hideArcSavedLayer(); }
+  if (i < 0) return false;
+  ttsSavedIds.splice(i, 1);
+  if (ttsSavedMode && i < ttsSavedIdx) ttsSavedIdx--;
+  else if (ttsSavedMode && i === ttsSavedIdx) ttsSavedCurrentRemoved = true;
+  syncTtsSavedMark(id);
+  if (!ttsSavedIds.length) {
+    hideArcSavedLayer();
+    /* 재생 중이면 끝날 때 저장 재생으로 마무리하도록 모드를 유지합니다 */
+    if (!ttsPlaying && !ttsPaused) ttsSavedMode = false;
+  }
+  if (typeof updateTtsContLabel === 'function') updateTtsContLabel();
+  return true;
+}
+function toggleTtsSaved(id){
+  if (ttsSavedIds.includes(id)) {
+    removeTtsSaved(id);
     toast('글 듣기 저장을 취소했어요');
-    if (typeof updateTtsContLabel === 'function') updateTtsContLabel();
     return false;
   }
   ttsSavedIds.push(id);
   if (typeof updateTtsContLabel === 'function') updateTtsContLabel();
   return true;
 }
-/* 저장 직후 누른 자리에 띄우는 레이어 : 저장된 글 삭제 / 재생 */
+/* 저장 직후 누른 자리에 띄우는 레이어 : 전체 삭제 / 해당 글 삭제 / 재생 */
 let arcSavedLayer = null;
+let arcSavedTargetId = null;
 function hideArcSavedLayer(){
   if (arcSavedLayer) arcSavedLayer.hidden = true;
 }
@@ -2257,22 +2276,31 @@ function clearTtsSaved(){
   if (typeof updateTtsContLabel === 'function') updateTtsContLabel();
   toast('저장된 글을 모두 지웠어요');
 }
-function showArcSavedLayer(x, y){
+function showArcSavedLayer(x, y, id){
   if (!ttsSavedIds.length) return;
+  arcSavedTargetId = id;
   if (!arcSavedLayer) {
     arcSavedLayer = document.createElement('div');
     arcSavedLayer.className = 'arc-saved-layer';
     arcSavedLayer.setAttribute('role', 'menu');
     arcSavedLayer.setAttribute('aria-label', '저장된 글');
-    const delBtn = document.createElement('button');
-    delBtn.type = 'button'; delBtn.className = 'del'; delBtn.textContent = '🗑 저장된 글 삭제';
-    delBtn.setAttribute('role', 'menuitem');
-    delBtn.addEventListener('click', clearTtsSaved);
+    const delAllBtn = document.createElement('button');
+    delAllBtn.type = 'button'; delAllBtn.className = 'del'; delAllBtn.textContent = '🗑 저장된 전체 삭제';
+    delAllBtn.setAttribute('role', 'menuitem');
+    delAllBtn.addEventListener('click', clearTtsSaved);
+    const delOneBtn = document.createElement('button');
+    delOneBtn.type = 'button'; delOneBtn.className = 'del'; delOneBtn.textContent = '🗑 해당 글 삭제';
+    delOneBtn.setAttribute('role', 'menuitem');
+    delOneBtn.addEventListener('click', ()=>{
+      hideArcSavedLayer();
+      if (arcSavedTargetId && removeTtsSaved(arcSavedTargetId)) toast('해당 글을 저장에서 지웠어요');
+      arcSavedTargetId = null;
+    });
     const playBtn = document.createElement('button');
     playBtn.type = 'button'; playBtn.textContent = '▶ 저장된 글 재생';
     playBtn.setAttribute('role', 'menuitem');
     playBtn.addEventListener('click', ()=>{ hideArcSavedLayer(); if (typeof startSavedTts === 'function') startSavedTts(); });
-    arcSavedLayer.append(delBtn, playBtn);
+    arcSavedLayer.append(delAllBtn, delOneBtn, playBtn);
     document.body.appendChild(arcSavedLayer);
     document.addEventListener('pointerdown', e=>{
       if (!arcSavedLayer.hidden && !arcSavedLayer.contains(e.target)) hideArcSavedLayer();
@@ -2302,7 +2330,7 @@ function attachArcLongPress(b, post){
       const added = toggleTtsSaved(post.id);
       b.classList.toggle('saved', ttsSavedIds.includes(post.id));
       b.setAttribute('aria-pressed', String(ttsSavedIds.includes(post.id)));
-      if (added && ttsSavedIds.length) showArcSavedLayer(sx, sy);
+      if (added && ttsSavedIds.length) showArcSavedLayer(sx, sy, post.id);
       try { if (navigator.vibrate) navigator.vibrate(15); } catch(err){}
     }, 400);
   });
@@ -2371,6 +2399,7 @@ function renderArchive(){
   pageItems.forEach(p=>{
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'arc-item' + (ttsSavedIds.includes(p.id) ? ' saved' : '');
+    b.dataset.postId = p.id;
     b.setAttribute('aria-pressed', String(ttsSavedIds.includes(p.id)));
     b.title = '길게 누르면 글 듣기 저장 / 취소';
     attachArcLongPress(b, p);
@@ -2711,13 +2740,14 @@ function speakNextChunk(){
     if (currentPostId) ttsHeardIds.add(currentPostId);
     if (!day(TODAY).read) markRead();
     if (ttsSavedMode) {
+      /* 다 들은 글은 저장 목록에서 빼고, 표기는 남은 개수 기준으로 맞춥니다 */
+      if (!ttsSavedCurrentRemoved && currentPostId) removeTtsSaved(currentPostId);
+      ttsSavedCurrentRemoved = false;
       if (!ttsContChk || !ttsContChk.checked) {
         toast('저장된 글을 들었습니다 🪷');
         stopTts();
         return;
       }
-      if (ttsSavedCurrentRemoved) ttsSavedCurrentRemoved = false;
-      else ttsSavedIdx++;
       const nxtSaved = posts.find(x => x.id === ttsSavedIds[ttsSavedIdx]);
       if (nxtSaved) {
         updateTtsContLabel();
