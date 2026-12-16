@@ -1759,7 +1759,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-1050a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-1055a</p>
   </footer>
 </div>
 
@@ -6977,30 +6977,24 @@ async function loadAdminData(f){
       } catch(e){}
     }
   };
+  const START_DAY = '2026-12-10';
   if (dateIn){
+    dateIn.min = START_DAY;
     dateIn.max = TODAY;
-    if (!dateIn.value) dateIn.value = TODAY;
+    if (!dateIn.value || dateIn.value < START_DAY) dateIn.value = TODAY;
     dateIn.onchange = ()=> watchStatDay(dateIn.value || TODAY);
   }
   watchStatDay((dateIn && dateIn.value) || TODAY);
 
-  const dayKeys = [];
-  const base = parseKey(TODAY);
-  for (let i = 1; i < 7; i++){
-    const dt = new Date(base); dt.setDate(dt.getDate() - i);
-    dayKeys.push(`${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`);
-  }
-  const lines = [];
+  let startLine = '';
   try {
-    const snaps = await Promise.all(dayKeys.map(k => f.getDoc(f.doc(f.db, 'daily_stats', k))));
-    snaps.forEach((ds, idx) => {
-      if (ds && ds.exists()){
-        const v = ds.data() || {};
-        lines.push(`${dayKeys[idx].slice(5)} 방문 ${v.visitCount||0} 글 ${v.readCount||0} 호흡 ${v.breathCount||0} 마음 ${v.thoughtCount||0}`);
-      }
-    });
+    const ds = await f.getDoc(f.doc(f.db, 'daily_stats', START_DAY));
+    if (ds && ds.exists()){
+      const v = ds.data() || {};
+      startLine = `시작일(${START_DAY.slice(5)}) 방문 ${v.visitCount||0} · 글 ${v.readCount||0} · 호흡 ${v.breathCount||0} · 마음 ${v.thoughtCount||0}`;
+    }
   } catch(e){}
-  $('#admRecentStats').textContent = lines.length ? lines.join(' · ') : '이전 날 통계 기록이 아직 없습니다.';
+  $('#admRecentStats').textContent = startLine || `시작일(${START_DAY.slice(5)}) 기록이 없습니다.`;
 
   // 2. 공지 불러오기
   await fetchNoticeDoc();
