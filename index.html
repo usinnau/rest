@@ -1140,11 +1140,6 @@
   }
   /* 좁은 폰(390px)에서도 수행 칩 세 개와 미니 라디오가 한 줄에 정갈하게 */
   @media (max-width:430px){
-    .live{flex-wrap:nowrap;gap:8px}
-    .live .txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(12.5px,3.6vw,14px)}
-    .live .txt b{font-size:clamp(15px,4.4vw,17px)}
-    .live .live-full{display:none}
-    .live .live-short{display:inline}
     .perf-row{flex:0 0 auto;gap:14px}
     .pills{gap:5px;flex:0 0 auto}
     .pill{gap:3px;padding:4px 6px;font-size:11px}
@@ -1154,6 +1149,14 @@
     .rm-play svg{width:9px;height:9px}
     .rm-sel{font-size:11px;max-width:90px;padding-right:13px}
     .rm-caret{width:8px;height:8px;right:2px}
+  }
+  /* S25급(375px 이하)에서만 최상단 문구를 짧게 하고 라디오와 한 줄 유지 */
+  @media (max-width:375px){
+    .live{flex-wrap:nowrap;gap:8px}
+    .live .txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(12.5px,3.6vw,14px)}
+    .live .txt b{font-size:clamp(15px,4.4vw,17px)}
+    .live .live-full{display:none}
+    .live .live-short{display:inline}
   }
 
   /* ---------- 길벗 수정: 버튼 일체감 · 내 연등 배경 ---------- */
@@ -1863,7 +1866,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-1834b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-1837b</p>
   </footer>
 </div>
 
