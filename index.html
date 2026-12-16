@@ -422,6 +422,7 @@
   .arc-item[aria-current="true"]{border-color:rgba(76,107,83,.4);background:linear-gradient(180deg,var(--card),var(--sage-soft))}
   .arc-item{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
   .arc-item img{-webkit-user-drag:none;pointer-events:none}
+  .arc-item.saved-done,.arc-item.saved-done:hover{border-color:#7FA287;box-shadow:0 0 0 1.5px #7FA287,var(--shadow)}
   .arc-item.saved,.arc-item.saved:hover{border-color:#E3B505;box-shadow:0 0 0 1.5px #E3B505,var(--shadow)}
   .arc-saved-layer{position:fixed;z-index:80;min-width:188px;padding:6px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:0 18px 44px -18px rgba(36,33,29,.45);display:grid;gap:2px}
   .arc-saved-layer[hidden]{display:none}
@@ -1877,7 +1878,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-2229b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-2233b</p>
   </footer>
 </div>
 
@@ -2223,6 +2224,8 @@ let posts = [];
 let currentPostId = null;
 /* 지난 글 글 듣기 저장 : 새로고침하면 사라지도록 메모리에만 둡니다 */
 let ttsSavedIds = [];
+/* 저장 재생을 마친 글 표시도 메모리에만 둡니다 */
+let ttsSavedDoneIds = new Set();
 let ttsSavedMode = false;
 let ttsSavedIdx = 0;
 let ttsSavedCurrentRemoved = false;
@@ -2232,13 +2235,15 @@ function syncTtsSavedMark(id){
     if (b.dataset.postId !== String(id)) return;
     const on = ttsSavedIds.includes(id);
     b.classList.toggle('saved', on);
+    b.classList.toggle('saved-done', !on && ttsSavedDoneIds.has(id));
     b.setAttribute('aria-pressed', String(on));
   });
 }
-function removeTtsSaved(id){
+function removeTtsSaved(id, markDone){
   const i = ttsSavedIds.indexOf(id);
   if (i < 0) return false;
   ttsSavedIds.splice(i, 1);
+  if (markDone) ttsSavedDoneIds.add(id);
   if (ttsSavedMode && i < ttsSavedIdx) ttsSavedIdx--;
   else if (ttsSavedMode && i === ttsSavedIdx) ttsSavedCurrentRemoved = true;
   syncTtsSavedMark(id);
@@ -2256,7 +2261,9 @@ function toggleTtsSaved(id){
     toast('글 듣기 저장을 취소했어요');
     return false;
   }
+  ttsSavedDoneIds.delete(id);
   ttsSavedIds.push(id);
+  syncTtsSavedMark(id);
   if (typeof updateTtsContLabel === 'function') updateTtsContLabel();
   return true;
 }
@@ -2331,8 +2338,7 @@ function attachArcLongPress(b, post){
       timer = null;
       arcLongPressSuppressUntil = Date.now() + 700;
       const added = toggleTtsSaved(post.id);
-      b.classList.toggle('saved', ttsSavedIds.includes(post.id));
-      b.setAttribute('aria-pressed', String(ttsSavedIds.includes(post.id)));
+      syncTtsSavedMark(post.id);
       if (added && ttsSavedIds.length) showArcSavedLayer(sx, sy, post.id);
       try { if (navigator.vibrate) navigator.vibrate(15); } catch(err){}
     }, 400);
@@ -2401,7 +2407,7 @@ function renderArchive(){
   }
   pageItems.forEach(p=>{
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'arc-item' + (ttsSavedIds.includes(p.id) ? ' saved' : '');
+    b.type = 'button'; b.className = 'arc-item' + (ttsSavedIds.includes(p.id) ? ' saved' : (ttsSavedDoneIds.has(p.id) ? ' saved-done' : ''));
     b.dataset.postId = p.id;
     b.setAttribute('aria-pressed', String(ttsSavedIds.includes(p.id)));
     b.title = '길게 누르면 글 듣기 저장 / 취소';
@@ -2753,7 +2759,7 @@ function speakNextChunk(){
     if (!day(TODAY).read) markRead();
     if (ttsSavedMode) {
       /* 다 들은 글은 저장 목록에서 빼고, 표기는 남은 개수 기준으로 맞춥니다 */
-      if (!ttsSavedCurrentRemoved && currentPostId) removeTtsSaved(currentPostId);
+      if (!ttsSavedCurrentRemoved && currentPostId) removeTtsSaved(currentPostId, true);
       ttsSavedCurrentRemoved = false;
       if (!ttsContChk || !ttsContChk.checked) {
         toast('저장된 글을 들었습니다 🪷');
