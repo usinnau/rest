@@ -1761,7 +1761,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-1132b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-1137b</p>
   </footer>
 </div>
 
@@ -5195,6 +5195,7 @@ async function loadMoreShared(){
   if (sharedLoadingMore || !sharedHasMore || sharedSort !== 'new' || !sharedCursorAt) return;
   sharedLoadingMore = true;
   try {
+    const loadedBefore = sharedDocs.length;
     const res = await fetchSharedDocs('new', sharedCursorAt);
     const seen = new Set(sharedDocs.map(d => d.id));
     const added = res.docs.filter(d => !seen.has(d.id));
@@ -5202,7 +5203,9 @@ async function loadMoreShared(){
     sharedHasMore = res.hasMore && added.length > 0;
     sharedCursorAt = res.cursorAt || sharedCursorAt;
     sharedCache.new = { docs: sharedDocs, hasMore: sharedHasMore, cursorAt: sharedCursorAt, total: sharedTotal };
-    sharedShown += SHARED_STEP[sharedView];
+    /* 보기 전환으로 펼친 개수가 읽어온 글보다 많으면, 이번 더 보기는
+       그 빈자리를 채우는 것이라 개수를 또 늘리지 않습니다 */
+    if (sharedShown <= loadedBefore) sharedShown += SHARED_STEP[sharedView];
     renderShared();
     animatePane($('#sharedPane'));
   } catch(e){
@@ -5239,7 +5242,10 @@ function setSharedView(v){
   if (next === sharedView) return;
   sharedView = next;
   try { localStorage.setItem(SHARED_VIEW_LS, sharedView); } catch(e){}
-  sharedShown = SHARED_STEP[sharedView];
+  /* 펼친 만큼 유지하되 전환 후 보기 단위(목록 10·바둑판 15)로 올립니다
+     (예: 목록 20개 → 바둑판 30칸, 바둑판 30칸 → 목록 30개) */
+  const step = SHARED_STEP[sharedView];
+  sharedShown = Math.max(step, Math.ceil(sharedShown / step) * step);
   paintSharedViewBtn();
   renderShared();
   animatePane($('#sharedPane'));
