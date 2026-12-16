@@ -1866,7 +1866,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-2125b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-2128b</p>
   </footer>
 </div>
 
@@ -6777,9 +6777,6 @@ function radioChoose(name){
 function radioBuild(){
   if (!radioSelect) return;
   radioSelect.textContent = '';
-  const pick = document.createElement('option');
-  pick.value = '__pick__'; pick.textContent = ''; pick.hidden = true; pick.disabled = true;
-  radioSelect.appendChild(pick);
   const none = document.createElement('option');
   none.value = ''; none.textContent = '라디오';
   radioSelect.appendChild(none);
@@ -6788,6 +6785,9 @@ function radioBuild(){
     o.value = ch.name; o.textContent = ch.name;
     radioSelect.appendChild(o);
   });
+  const pick = document.createElement('option');
+  pick.value = '__pick__'; pick.textContent = ''; pick.hidden = true; pick.disabled = true;
+  radioSelect.appendChild(pick);
   let saved = '';
   try { saved = localStorage.getItem(RADIO_LS) || ''; } catch(e){}
   radioSelect.value = radioByName(saved) ? saved : '';
@@ -6804,29 +6804,52 @@ function radioResumeOnReload(){
 }
 /* 같은 채널 재선택 재생 : 셀렉트를 열 때 값을 숨은 표식(__pick__)으로 잠시 바꿔 두면
    이미 선택된 채널을 다시 골라도 change 가 일어나 재생됩니다(삼성 인터넷 완료·아이폰 완료 포함).
+   표식 이름은 기존 채널명 그대로 두어 닫힌 셀렉트가 비어 보이지 않게 하고,
+   목록 속 원래 채널에는 ✓ 를 붙여 어느 것이 기존 선택인지 보이게 합니다.
    열기만 하고 취소하면 표식이 그대로 남아 있어 원래 채널로 되돌리고 재생하지 않습니다. */
 let radioPickPrev = null;
 let radioPickTimer = null;
-function radioPickRestore(){
-  if (radioPickPrev === null || !radioSelect) return;
-  if (radioSelect.value === '__pick__') radioSelect.value = radioPickPrev;
+function radioPickOption(value){
+  if (!radioSelect) return null;
+  return Array.from(radioSelect.options).find(o => o.value === value) || null;
+}
+function radioPickCleanup(){
+  if (radioPickPrev === null) return;
+  const prevOpt = radioPickOption(radioPickPrev);
+  if (prevOpt) prevOpt.textContent = radioPickPrev;
+  const pickOpt = radioPickOption('__pick__');
+  if (pickOpt) pickOpt.textContent = '';
   radioPickPrev = null;
 }
+function radioPickRestore(){
+  if (radioPickPrev === null || !radioSelect) return;
+  const prev = radioPickPrev;
+  radioPickCleanup();
+  if (radioSelect.value === '__pick__') radioSelect.value = prev;
+}
+function radioPickBegin(){
+  clearTimeout(radioPickTimer);
+  if (!radioSelect || !radioSelect.value || radioSelect.value === '__pick__') return;
+  radioPickPrev = radioSelect.value;
+  const pickOpt = radioPickOption('__pick__');
+  if (pickOpt) pickOpt.textContent = radioPickPrev;
+  const prevOpt = radioPickOption(radioPickPrev);
+  if (prevOpt) prevOpt.textContent = '✓ ' + radioPickPrev;
+  radioSelect.value = '__pick__';
+}
 if (radioSelect){
-  radioSelect.addEventListener('pointerdown', () => {
-    clearTimeout(radioPickTimer);
-    if (!radioSelect.value || radioSelect.value === '__pick__') return;
-    radioPickPrev = radioSelect.value;
-    radioSelect.value = '__pick__';
-  });
+  radioSelect.addEventListener('pointerdown', radioPickBegin);
   radioSelect.addEventListener('keydown', e => {
     if (e.key === 'Escape'){ setTimeout(radioPickRestore, 0); return; }
-    if ((e.key === 'Enter' || e.key === ' ') && radioSelect.value && radioSelect.value !== '__pick__'){
-      radioPickPrev = radioSelect.value;
-      radioSelect.value = '__pick__';
-    }
+    if (e.key === 'Enter' || e.key === ' ') radioPickBegin();
   });
-  radioSelect.addEventListener('change', () => { radioPickPrev = null; radioChoose(radioSelect.value); });
+  radioSelect.addEventListener('change', () => {
+    const prev = radioPickPrev;
+    const value = radioSelect.value === '__pick__' ? prev : radioSelect.value;
+    radioPickCleanup();
+    if (value) radioChoose(value);
+    else if (prev !== null || radioSelect.value === '') radioChoose('');
+  });
   radioSelect.addEventListener('blur', () => { clearTimeout(radioPickTimer); radioPickTimer = setTimeout(radioPickRestore, 120); });
 }
 radioAudio.addEventListener('error', () => { if (radioCur && radioPlayBtn.dataset.state !== 'idle') radioFail(); });
