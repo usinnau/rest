@@ -1761,7 +1761,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-1140b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-1144b</p>
   </footer>
 </div>
 
@@ -5191,11 +5191,11 @@ async function loadShared(opts={}){
   }
 }
 
-async function loadMoreShared(){
+async function loadMoreShared(view, target){
   if (sharedLoadingMore || !sharedHasMore || sharedSort !== 'new' || !sharedCursorAt) return;
+  view = view || sharedView;   /* 가져오는 동안 보기를 바꿔도 누른 보기에만 반영 */
   sharedLoadingMore = true;
   try {
-    const loadedBefore = sharedDocs.length;
     const res = await fetchSharedDocs('new', sharedCursorAt);
     const seen = new Set(sharedDocs.map(d => d.id));
     const added = res.docs.filter(d => !seen.has(d.id));
@@ -5203,9 +5203,11 @@ async function loadMoreShared(){
     sharedHasMore = res.hasMore && added.length > 0;
     sharedCursorAt = res.cursorAt || sharedCursorAt;
     sharedCache.new = { docs: sharedDocs, hasMore: sharedHasMore, cursorAt: sharedCursorAt, total: sharedTotal };
-    /* 이 보기에서 펼친 개수가 읽어온 글보다 많으면, 이번 더 보기는
-       그 빈자리를 채우는 것이라 개수를 또 늘리지 않습니다 */
-    if (sharedShown[sharedView] <= loadedBefore) sharedShown[sharedView] += SHARED_STEP[sharedView];
+    /* 누른 보기의 목표 칸까지만 펼치고, 가져온 글 수를 넘지 않게 눌러 둡니다.
+       다른 보기의 펼친 개수는 건드리지 않습니다 */
+    const noticeCells = (view === 'grid' && liveNotice.active !== false) ? 1 : 0;
+    const goal = target || (Math.floor(sharedShown[view] / SHARED_STEP[view]) + 1) * SHARED_STEP[view];
+    sharedShown[view] = Math.min(goal, sharedDocs.length + noticeCells);
     renderShared();
     animatePane($('#sharedPane'));
   } catch(e){
@@ -5470,6 +5472,12 @@ function renderShared(){
      (공지는 shown에 넣기 전이라 개수에서 빠집니다) */
   const knownRest = (sharedSort === 'new' && typeof sharedTotal === 'number')
     ? Math.max(0, sharedTotal - shown.length) : rest;
+  /* 펼친 개수가 실제로 표시된 글 수를 넘으면 표시된 만큼으로 눌러 둡니다.
+     그래야 다른 보기에서 글을 더 가져와도 이 보기에 자동으로 딸려 나오지 않고,
+     남아 있던 '더 보기 (1개 더)'가 그대로 남습니다 */
+  if (list.length && docLimitFor(sharedShown[sharedView]) > list.length){
+    sharedShown[sharedView] = list.length + (grid && noticeOn ? 1 : 0);
+  }
   if (noticeOn) shown.unshift(liveNotice);
   const wrap = document.createElement('div');
   wrap.className = grid ? 'shared-grid' : 'shared-list';
@@ -5491,18 +5499,22 @@ function renderShared(){
     b.textContent = (canMoreServer && typeof sharedTotal !== 'number')
       ? '더 보기' : `더 보기 (${knownRest}개 더)`;
     b.addEventListener('click', ()=>{
-      /* 바둑판형 다음 15칸을 채울 글이 아직 안 왔으면 먼저 서버에서 더 가져옵니다
-         (loadMoreShared가 이 보기의 펼친 개수를 한 단계 늘려 다시 그립니다) */
-      const needFetch = grid && canMoreServer
-        && list.length < docLimitFor(sharedShown[sharedView] + SHARED_STEP[sharedView]);
-      if (rest > 0 && !needFetch){
-        sharedShown[sharedView] += SHARED_STEP[sharedView];
+      /* 다음 단위 칸(목록 10·바둑판 15)까지만 이 보기를 펼칩니다.
+         채울 글이 아직 안 왔으면 먼저 서버에서 가져오되, 펼친 개수는
+         실제로 표시되는 만큼으로 눌러 두어 다른 보기에 딸려 나오지 않게 합니다 */
+      const view = sharedView;
+      const step = SHARED_STEP[view];
+      const target = (Math.floor(sharedShown[view] / step) + 1) * step;
+      const needFetch = canMoreServer && list.length < docLimitFor(target);
+      if (!needFetch && (rest > 0 || knownRest > 0)){
+        sharedShown[view] = canMoreServer ? target
+          : Math.min(target, list.length + (grid && noticeOn ? 1 : 0));
         renderShared();
         animatePane($('#sharedPane'));
       } else if (canMoreServer){
         b.disabled = true;
         b.textContent = '불러오는 중…';
-        loadMoreShared();
+        loadMoreShared(view, target);
       }
     });
     pager.appendChild(b);
