@@ -1761,7 +1761,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-1137b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261216-1140b</p>
   </footer>
 </div>
 
@@ -4557,7 +4557,7 @@ function gotoDay(k){
 
 $('#noteSectSub').addEventListener('click', ()=>{
   sharedSort = SORT_NEXT[sharedSort] || 'new';
-  sharedShown = SHARED_STEP[sharedView];
+  sharedShown = { list: SHARED_STEP.list, grid: SHARED_STEP.grid };
   paintNoteSort();
   loadShared();
   animatePane($('#sharedPane'));
@@ -5203,9 +5203,9 @@ async function loadMoreShared(){
     sharedHasMore = res.hasMore && added.length > 0;
     sharedCursorAt = res.cursorAt || sharedCursorAt;
     sharedCache.new = { docs: sharedDocs, hasMore: sharedHasMore, cursorAt: sharedCursorAt, total: sharedTotal };
-    /* 보기 전환으로 펼친 개수가 읽어온 글보다 많으면, 이번 더 보기는
+    /* 이 보기에서 펼친 개수가 읽어온 글보다 많으면, 이번 더 보기는
        그 빈자리를 채우는 것이라 개수를 또 늘리지 않습니다 */
-    if (sharedShown <= loadedBefore) sharedShown += SHARED_STEP[sharedView];
+    if (sharedShown[sharedView] <= loadedBefore) sharedShown[sharedView] += SHARED_STEP[sharedView];
     renderShared();
     animatePane($('#sharedPane'));
   } catch(e){
@@ -5227,7 +5227,9 @@ function savedSharedView(){
   try { return localStorage.getItem(SHARED_VIEW_LS) === 'grid' ? 'grid' : 'list'; } catch(e){ return 'list'; }
 }
 let sharedView = savedSharedView();
-let sharedShown = SHARED_STEP[sharedView];
+/* 펼친 개수는 보기별로 따로 기억합니다 (목록에서 펼친 만큼이
+   바둑판에 영향을 주지 않고, 전환해 돌아오면 각자 그대로) */
+let sharedShown = { list: SHARED_STEP.list, grid: SHARED_STEP.grid };
 
 function paintSharedViewBtn(){
   const el = $('#sharedViewBtn'); if (!el) return;
@@ -5242,10 +5244,7 @@ function setSharedView(v){
   if (next === sharedView) return;
   sharedView = next;
   try { localStorage.setItem(SHARED_VIEW_LS, sharedView); } catch(e){}
-  /* 펼친 만큼 유지하되 전환 후 보기 단위(목록 10·바둑판 15)로 올립니다
-     (예: 목록 20개 → 바둑판 30칸, 바둑판 30칸 → 목록 30개) */
-  const step = SHARED_STEP[sharedView];
-  sharedShown = Math.max(step, Math.ceil(sharedShown / step) * step);
+  /* 펼친 개수는 보기별로 따로 기억하므로 전환해도 각자 그대로입니다 */
   paintSharedViewBtn();
   renderShared();
   animatePane($('#sharedPane'));
@@ -5465,7 +5464,7 @@ function renderShared(){
   /* 바둑판형은 공지 포함 전체가 15·30·45…칸이 되게 글 개수를 재계산합니다
      (공지 있으면 글 14·29…개+공지, 없으면 글 15·30…개) */
   const docLimitFor = n => grid ? n - (noticeOn ? 1 : 0) : n;
-  const shown = list.slice(0, docLimitFor(sharedShown));
+  const shown = list.slice(0, docLimitFor(sharedShown[sharedView]));
   const rest = list.length - shown.length;
   /* 전체 수를 알면 아직 안 가져온 글까지 세어 처음부터 괄호 개수를 보여줍니다
      (공지는 shown에 넣기 전이라 개수에서 빠집니다) */
@@ -5493,11 +5492,11 @@ function renderShared(){
       ? '더 보기' : `더 보기 (${knownRest}개 더)`;
     b.addEventListener('click', ()=>{
       /* 바둑판형 다음 15칸을 채울 글이 아직 안 왔으면 먼저 서버에서 더 가져옵니다
-         (loadMoreShared가 sharedShown을 한 단계 늘려 다시 그립니다) */
+         (loadMoreShared가 이 보기의 펼친 개수를 한 단계 늘려 다시 그립니다) */
       const needFetch = grid && canMoreServer
-        && list.length < docLimitFor(sharedShown + SHARED_STEP[sharedView]);
+        && list.length < docLimitFor(sharedShown[sharedView] + SHARED_STEP[sharedView]);
       if (rest > 0 && !needFetch){
-        sharedShown += SHARED_STEP[sharedView];
+        sharedShown[sharedView] += SHARED_STEP[sharedView];
         renderShared();
         animatePane($('#sharedPane'));
       } else if (canMoreServer){
