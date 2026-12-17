@@ -1107,7 +1107,7 @@
   .guide-demo-go{border:1.5px solid var(--sage);background:var(--sage-soft);color:var(--sage)}
   .guide-demo-close{border:0;background:var(--sage);color:#fff}
   @keyframes guideFlash{0%,100%{box-shadow:0 0 0 0 rgba(200,155,75,0)}50%{box-shadow:0 0 0 5px rgba(200,155,75,.75)}}
-  .guide-flash{animation:guideFlash .55s ease-in-out 5;border-radius:16px}
+  .guide-flash{animation:guideFlash .55s ease-in-out 6;border-radius:16px}
   .guide-phone{border:1px solid var(--line);border-radius:22px;background:var(--bg);padding:16px;box-shadow:inset 0 0 0 5px var(--card-2);text-align:center}
   .guide-phone .gp-kicker{font-size:11px;letter-spacing:.14em;color:var(--ink-faint)}
   .guide-phone .gp-title{margin:5px 0 10px;font-family:var(--serif);font-size:19px;font-weight:700}
@@ -1992,7 +1992,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1602b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1604b</p>
   </footer>
 </div>
 
@@ -7719,7 +7719,7 @@ if (guideDemoBg){
       el.classList.remove('guide-flash');
       void el.offsetWidth;
       el.classList.add('guide-flash');
-      setTimeout(() => el.classList.remove('guide-flash'), 2850);
+      setTimeout(() => el.classList.remove('guide-flash'), 3400);
     });
   });
   $('#guideDemoClose').addEventListener('click', closeGuideDemo);
