@@ -1086,11 +1086,11 @@
   footer .qr-save:hover{border-color:rgba(76,107,83,.38);color:var(--sage);background:var(--sage-soft)}
   footer .qr-save:focus-visible{outline:2px solid var(--sage);outline-offset:2px}
   .foot-guide-row{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin:14px auto 4px;max-width:540px}
-  .guide-wrap{display:contents}
-  .guide-wrap>.guide-btn{order:3}
+  #guideToggleBtn{order:3}
+  .guide-card[hidden]{display:none}
   #openCandleTabBtn{order:1;min-width:44px;padding:7px 12px;font-size:15px}
   #openJaeTabBtn{order:2;min-width:44px;padding:7px 12px;font-size:15px}
-  .guide-card{order:4;flex-basis:100%;margin-top:8px}
+  .guide-card{order:4;flex-basis:100%;width:100%;box-sizing:border-box;margin-top:8px}
   .guide-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 16px;border-radius:999px;border:1px solid var(--line-soft);background:var(--card);color:var(--ink-soft);font-family:var(--sans);font-size:13px;font-weight:500;cursor:pointer;list-style:none;transition:.18s ease}
   .guide-btn::-webkit-details-marker{display:none}
   .guide-btn:hover{border-color:rgba(76,107,83,.38);color:var(--sage);background:var(--sage-soft)}
@@ -2372,9 +2372,8 @@
     <div class="foot-guide-row">
       <button class="guide-btn" id="openCandleTabBtn" type="button" title="소원촛불" aria-label="소원촛불">🕯️</button>
       <button class="guide-btn" id="openJaeTabBtn" type="button" title="영가 49재" aria-label="영가 49재">🙏</button>
-      <details class="guide-wrap">
-        <summary class="guide-btn">📖 마음 쉼터 안내</summary>
-        <div class="guide-card">
+      <button class="guide-btn" id="guideToggleBtn" type="button" aria-expanded="false" aria-controls="guideCard">📖 마음 쉼터 안내</button>
+      <div class="guide-card" id="guideCard" hidden>
         <p class="guide-bless">🪷 날마다 좋은 날 되소서</p>
         <div class="guide-sec">
           <h4>1. 메뉴 안내</h4>
@@ -2395,7 +2394,6 @@
           </ul>
         </div>
       </div>
-      </details>
     </div>
     <div id="guideDemoBg" class="guide-demo-bg" hidden>
       <div class="guide-demo-card" role="dialog" aria-modal="true" aria-labelledby="guideDemoTitle">
@@ -2406,7 +2404,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-2020a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-2016b</p>
   </footer>
 </div>
 
@@ -8478,6 +8476,14 @@ const GUIDE_DEMOS = {
   record:{tab:'cal',target:'#dataTools',title:'내 기록 보관',note:'기록은 이 기기에 남습니다. 시크릿 모드에서는 창을 닫으면 사라질 수 있으니 일반 브라우저로 열어 주세요.',scene:`<div class="guide-phone"><div class="guide-steps"><b>일반 브라우저</b><em>→</em><b>기록이 남아요</b></div><div class="guide-bigicon">🗂️</div><div class="guide-notebox">시크릿(비밀) 모드에서는 기록과 답장 열쇠가 사라질 수 있어요.</div></div>`},
   radio:{tab:'today',target:'.radio-mini',title:'잔잔한 라디오',note:'맨 위에서 채널을 고르거나 재생 단추를 누르면 소리가 나옵니다. 다시 누르면 멈출 수 있어요.',scene:`<div class="guide-phone"><div class="gp-kicker">맨 위 라디오</div><div class="guide-select"><span>자연의 소리⌄</span><span class="guide-play">▶</span></div><div class="guide-chiprow"><span class="guide-chip on">자연의 소리</span><span class="guide-chip">명상 음악</span><span class="guide-chip">BBS 불교방송</span></div></div>`}
 };
+const guideToggleBtn = $('#guideToggleBtn');
+const guideCard = $('#guideCard');
+if (guideToggleBtn && guideCard){
+  guideToggleBtn.addEventListener('click', () => {
+    guideCard.hidden = !guideCard.hidden;
+    guideToggleBtn.setAttribute('aria-expanded', String(!guideCard.hidden));
+  });
+}
 const guideDemoBg = $('#guideDemoBg');
 let guideDemoReturnFocus = null;
 let guideDemoCurrent = null;
