@@ -1920,7 +1920,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1212b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1230b</p>
   </footer>
 </div>
 
@@ -7741,6 +7741,9 @@ async function refreshPostsIfStale(){
     const list = filterVisiblePosts(raw);
     if (!list.length) return;
     if (!posts.length || posts[0].id !== list[0].id || posts.length !== list.length){
+      /* 새 글 안내는 다른 탭에 있거나, 쉼터 글에 그 새 글과 다른 글이 떠 있을 때만 띄웁니다.
+         쉼터 탭에서 이미 그 새 글을 보고 있으면 띄우지 않습니다 */
+      const showNewPostToast = state.tab !== 'today' || currentPostId !== list[0].id;
       posts = list;
       if (ttsSavedMode && ttsSavedIds.length) {
         pruneTtsSavedToPosts();
@@ -7761,15 +7764,15 @@ async function refreshPostsIfStale(){
       renderArchive();
       renderReadState();
       armReadSentinel();
-      toast('새 쉼터 소식이 도착했습니다 🪷');
+      if (showNewPostToast) toast('새 쉼터 소식이 도착했습니다 🪷');
     }
   } catch(e){}
 }
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && state.tab === 'today') refreshPostsIfStale();
+  if (!document.hidden) refreshPostsIfStale();
 });
 window.addEventListener('pageshow', () => {
-  if (state.tab === 'today') refreshPostsIfStale();
+  refreshPostsIfStale();
 });
 async function loadPosts(){
   try {
