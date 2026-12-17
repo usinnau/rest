@@ -1510,6 +1510,9 @@
   }
   .candle-wish-row input::placeholder{color:rgba(255,243,214,.45)}
   .candle-wish-row button{padding:8px 12px;border-radius:10px;border:0;background:rgba(255,192,88,.88);color:#1E1409;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+  .candle-slider-box{max-width:300px;margin:12px auto 0;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,226,154,.16);text-align:left}
+  .candle-slider-head{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:rgba(255,243,214,.78);margin-bottom:6px}
+  .candle-slider-box input[type="range"]{width:100%;accent-color:#FFB84A;cursor:pointer}
   #lanternReadCard:not([data-bg="default"]) .btn.ghost{background:rgba(20,15,9,.62);color:#FFF7DF;border-color:rgba(255,226,154,.36)}
   #lanternReadCard:not([data-bg="default"]) #lanternDelConfirm{background:rgba(20,15,9,.72)!important;border-color:rgba(255,226,154,.30)!important}
   #lanternReadCard:not([data-bg="default"]) #lanternDelConfirm p{color:#FFF7DF!important}
@@ -2069,6 +2072,7 @@
           <ellipse cx="70" cy="191" rx="38" ry="6" fill="#9E7940"/>
           <rect x="63" y="177" width="14" height="14" rx="3" fill="#8B6834"/>
           <ellipse cx="70" cy="177" rx="22" ry="5" fill="#B58D4C"/>
+          <ellipse id="candlePool" cx="70" cy="176" rx="0" ry="0" fill="#F2E4C8" opacity=".88"/>
           <g id="candleBodyGroup">
             <path id="candleBodyPath" d="M52 78 L88 78 L88 176 Q70 181 52 176 Z" fill="url(#cWaxGrad)"/>
             <text id="candleChar" x="70" y="138" text-anchor="middle" font-family="var(--serif)" font-size="25" font-weight="700" fill="#8F3F24" opacity=".76" clip-path="url(#candleBodyClip)">佛</text>
@@ -2107,6 +2111,13 @@
       </div>
 
       <div class="candle-week" id="candleWeek"></div>
+      <div class="candle-slider-box">
+        <div class="candle-slider-head">
+          <span>⏳ 시간 흐름 테스트</span>
+          <span id="candleSliderLabel">방금 켠 새 초</span>
+        </div>
+        <input id="candleTimeSlider" type="range" min="0" max="100" step="1" value="0" aria-label="촛불 시간 경과 테스트 슬라이더">
+      </div>
       <div style="margin-top:14px">
         <button class="btn ghost mini" id="candleBackBtn" type="button" style="color:#FFE7B3;border-color:rgba(255,226,154,.3)">오늘의 글로 돌아가기</button>
       </div>
@@ -2174,7 +2185,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1750a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1755a</p>
   </footer>
 </div>
 
@@ -7881,12 +7892,15 @@ function playMatchStrikeSound(){
 }
 function paintCandleSvg(burn, isLit){
   const b = Math.max(0, Math.min(1, Number(burn || 0)));
-  const topY = 78 + Math.round(b * 64); // 78(새 초) -> 142(몽당초)
+  const ended = b >= 0.96;
+  const topY = 78 + Math.round(b * 88); // 78(새 초) -> 166(바닥 몽당초)
   const botY = 176;
   const body = $('#candleBodyPath');
   const clip = $('#candleClipPath');
+  const charEl = $('#candleChar');
   const rim = $('#candleTopRim');
   const drips = $('#candleDrips');
+  const pool = $('#candlePool');
   const wick = $('#candleWick');
   const flamePos = $('#candleFlamePos');
   const halo = $('.candle-halo');
@@ -7894,28 +7908,40 @@ function paintCandleSvg(burn, isLit){
   const dBody = `M52 ${topY} L88 ${topY} L88 ${botY} Q70 ${botY + 5} 52 ${botY} Z`;
   if (body) body.setAttribute('d', dBody);
   if (clip) clip.setAttribute('d', dBody);
+  if (charEl) charEl.setAttribute('opacity', String(Math.max(0.18, 0.78 - b * 0.52).toFixed(2)));
   if (rim) rim.setAttribute('cy', String(topY));
-  if (wick) wick.setAttribute('d', `M70 ${topY} Q71 ${topY - 7} 70 ${topY - 12}`);
-  if (flamePos) flamePos.setAttribute('transform', `translate(0, ${topY - 78})`);
-  if (halo) halo.style.top = `${Math.round(42 + b * 24)}%`;
-  if (smoke) smoke.setAttribute('transform', `translate(0, ${topY - 78})`);
+  const wickH = Math.max(4, Math.round(12 - b * 7));
+  if (wick) wick.setAttribute('d', `M70 ${topY} Q71 ${topY - Math.round(wickH * 0.6)} 70 ${topY - wickH}`);
+  if (flamePos){
+    const flameScale = Math.max(0.55, 1 - b * 0.35).toFixed(2);
+    flamePos.setAttribute('transform', `translate(0, ${topY - 78 + (12 - wickH)}) scale(${flameScale})`);
+    flamePos.style.transformOrigin = `70px ${topY}px`;
+  }
+  if (halo) halo.style.top = `${Math.round(42 + b * 36)}%`;
+  if (smoke) smoke.setAttribute('transform', `translate(0, ${topY - 78 + (12 - wickH)})`);
+  if (pool){
+    const prx = b < 0.2 ? 0 : Math.min(26, Math.round(14 + b * 14));
+    const pry = b < 0.2 ? 0 : Math.min(5.5, Number((2 + b * 3.5).toFixed(1)));
+    pool.setAttribute('rx', String(prx));
+    pool.setAttribute('ry', String(pry));
+  }
   if (drips){
     if (b < 0.08){
       drips.setAttribute('d', '');
     } else {
-      const d1 = Math.min(botY - 6, topY + Math.round(10 + b * 26));
-      const d2 = Math.min(botY - 8, topY + Math.round(7 + b * 32));
-      const d3 = Math.min(botY - 10, topY + Math.round(6 + b * 20));
+      const d1 = Math.min(botY - 3, topY + Math.round(10 + b * 24));
+      const d2 = Math.min(botY - 4, topY + Math.round(7 + b * 30));
+      const d3 = Math.min(botY - 5, topY + Math.round(6 + b * 18));
       drips.setAttribute('d',
-        `M55 ${topY + 1} C53 ${topY + 8} 57 ${d1 - 4} 56 ${d1} C55 ${d1 + 4} 59 ${d1 + 3} 59 ${topY + 2} Z ` +
-        `M83 ${topY + 1} C86 ${topY + 10} 81 ${d2 - 5} 83 ${d2} C84 ${d2 + 4} 80 ${d2 + 4} 79 ${topY + 2} Z ` +
-        (b > 0.35 ? `M67 ${topY + 2} C66 ${topY + 7} 69 ${d3} 68 ${d3 + 2} C67 ${d3 + 5} 71 ${d3 + 4} 71 ${topY + 2} Z` : '')
+        `M55 ${topY + 1} C53 ${topY + 6} 57 ${d1 - 3} 56 ${d1} C55 ${d1 + 3} 59 ${d1 + 2} 59 ${topY + 2} Z ` +
+        `M83 ${topY + 1} C86 ${topY + 8} 81 ${d2 - 4} 83 ${d2} C84 ${d2 + 3} 80 ${d2 + 3} 79 ${topY + 2} Z ` +
+        (b > 0.32 ? `M67 ${topY + 2} C66 ${topY + 5} 69 ${d3} 68 ${d3 + 2} C67 ${d3 + 4} 71 ${d3 + 3} 71 ${topY + 2} Z` : '')
       );
     }
   }
   const stage = $('#candleStage');
   if (stage){
-    stage.classList.toggle('is-lit', !!isLit);
+    stage.classList.toggle('is-lit', !!(isLit && !ended));
     stage.classList.toggle('is-stub', b >= 0.55);
   }
 }
@@ -7933,12 +7959,19 @@ function renderCandleTab(){
     burn = 0.85; // 어제 다 타고 남은 남루한 몽당초
   }
   paintCandleSvg(burn, isLitToday);
+  const sl = $('#candleTimeSlider'), slLab = $('#candleSliderLabel');
+  if (sl) sl.value = String(Math.round(burn * 100));
+  if (slLab){
+    slLab.textContent = burn >= 0.96 ? '다 탐 (끝남)' : burn >= 0.65 ? '밤 (몽당초)' : burn >= 0.25 ? '타들어가는 중 (촛농)' : '방금 켠 새 초';
+  }
   const streak = candleStreakCount(d.days);
   const badge = $('#candleStreakBadge');
   if (badge) badge.textContent = `불씨 ${streak}일째`;
   const st = $('#candleStatusText');
   if (st){
-    if (isLitToday){
+    if (burn >= 0.96){
+      st.textContent = '초가 바닥까지 다 타서 고요히 꺼졌습니다. (끝남)';
+    } else if (isLitToday){
       st.textContent = burn >= 0.65
         ? '오늘의 초가 촛농을 남기며 고요히 타오르고 있어요.'
         : '오늘 나를 밝히는 촛불이 따뜻하게 켜졌어요.';
@@ -8006,6 +8039,25 @@ function igniteTodayCandle(){
     d.wish = ($('#candleWishInput')?.value || '').trim().slice(0, 40);
     saveCandleData(d);
     toast(d.wish ? '오늘의 다짐을 새겼습니다' : '다짐을 비웠습니다');
+  });
+  const sl = $('#candleTimeSlider');
+  if (sl) sl.addEventListener('input', ()=>{
+    const pct = Number(sl.value || 0);
+    candleDemoBurn = pct / 100;
+    const d = loadCandleData();
+    const isLit = !!(d.days && d.days[TODAY]);
+    paintCandleSvg(candleDemoBurn, isLit || pct < 96);
+    const slLab = $('#candleSliderLabel');
+    if (slLab){
+      slLab.textContent = pct >= 96 ? '다 탐 (끝남)' : pct >= 65 ? '밤 (몽당초)' : pct >= 25 ? '타들어가는 중 (촛농)' : '방금 켠 새 초';
+    }
+    const st = $('#candleStatusText');
+    if (st){
+      if (pct >= 96) st.textContent = '초가 바닥까지 다 타서 고요히 꺼졌습니다. (끝남)';
+      else if (pct >= 65) st.textContent = '초가 많이 닳아 남루한 몽당초가 되어 가고 있어요.';
+      else if (pct >= 25) st.textContent = '시간이 흐르며 촛농이 흘러내리고 있어요.';
+      else st.textContent = '오늘 나를 밝히는 촛불이 따뜻하게 켜졌어요.';
+    }
   });
   const stick = $('#matchStick');
   if (stick){
