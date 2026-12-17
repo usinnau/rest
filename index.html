@@ -1451,20 +1451,19 @@
   .candle-stage.is-lit .candle-halo-core{opacity:1;animation:candleCoreFlicker 2.3s ease-in-out infinite}
   .candle-stage.is-lit.is-nudged .candle-halo{animation:candleHaloNudge 1.25s cubic-bezier(.22,1,.36,1)}
   .candle-stage.is-lit.is-nudged .candle-halo-core{animation:candleHaloNudge 1.25s cubic-bezier(.22,1,.36,1)}
-  .candle-stage.is-lit.is-pressed .candle-lit-flame{animation:candleFlameSquash .62s cubic-bezier(.22,1,.36,1)}
+  .candle-stage.is-lit.is-pressed .candle-lit-flame{animation:candleFlameSquash .72s cubic-bezier(.22,1,.36,1)}
   .candle-stage.is-lit.is-pressed .candle-halo,
-  .candle-stage.is-lit.is-pressed .candle-halo-core{animation:candleHaloSquash .62s cubic-bezier(.22,1,.36,1)}
+  .candle-stage.is-lit.is-pressed .candle-halo-core{animation:candleHaloSquash .72s cubic-bezier(.22,1,.36,1)}
   @keyframes candleFlameSquash{
     0%{transform:scaleY(1) scaleX(1)}
-    24%{transform:scaleY(.58) scaleX(1.26) translateY(3px)}
-    58%{transform:scaleY(1.18) scaleX(.90) translateY(-2px)}
-    82%{transform:scaleY(.95) scaleX(1.04)}
+    26%{transform:scaleY(.84) scaleX(1.09) translateY(1px)}
+    64%{transform:scaleY(1.05) scaleX(.97)}
     100%{transform:scaleY(1) scaleX(1)}
   }
   @keyframes candleHaloSquash{
     0%{transform:scale(1);opacity:.9}
-    24%{transform:scale(.82);opacity:.65}
-    58%{transform:scale(1.14);opacity:1}
+    26%{transform:scale(.93);opacity:.78}
+    64%{transform:scale(1.04);opacity:.96}
     100%{transform:scale(1);opacity:.9}
   }
   @keyframes candleHaloNudge{
@@ -2252,7 +2251,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1910a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1915a</p>
   </footer>
 </div>
 
