@@ -1887,7 +1887,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-0914b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-0916b</p>
   </footer>
 </div>
 
@@ -2401,7 +2401,7 @@ function attachArcLongPress(b, post){
       syncTtsSavedMark(post.id);
       if (added && ttsSavedIds.length) showArcSavedLayer(sx, sy, post.id);
       try { if (navigator.vibrate) navigator.vibrate(15); } catch(err){}
-    }, 400);
+    }, 350);
   });
   b.addEventListener('pointermove', e=>{
     if (timer && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) cancel();
