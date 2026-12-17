@@ -1573,12 +1573,48 @@
   .candle-wish-row button{padding:8px 12px;border-radius:10px;border:0;background:rgba(255,192,88,.88);color:#1E1409;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
   .jae-altar-wrap{max-width:348px;margin:clamp(185px,50vw,245px) auto 12px}
   .jae-altar{display:flex;align-items:flex-end;justify-content:center;gap:6px}
-  .jae-altar-candle{width:28px;flex:0 0 auto;opacity:.94;margin-bottom:0;position:relative;z-index:2}
+  .jae-altar-candle{width:28px;flex:0 0 auto;opacity:.94;margin-bottom:0;position:relative;z-index:2;overflow:visible}
+  .jae-altar-candle .jae-c-flame,.jae-altar-candle .jae-c-glow{opacity:0;transition:opacity .35s ease}
+  .jae-altar.is-lit .jae-altar-candle .jae-c-flame{opacity:1}
+  .jae-altar.is-lit .jae-altar-candle .jae-c-glow{opacity:.85;animation:jaeCandlePulse 3.6s ease-in-out infinite;transform-origin:18px 18px}
+  @keyframes jaeCandlePulse{0%,100%{opacity:.72;transform:scale(.96)}50%{opacity:1;transform:scale(1.08)}}
   .jae-altar-shelf{
     height:16px;margin:-4px 6px 0;border-radius:4px 4px 10px 10px;
     background:linear-gradient(180deg,#5C3D21 0%,#3B2512 58%,#211308 100%);
     border-top:1px solid rgba(255,214,132,.34);
-    box-shadow:0 8px 18px rgba(0,0,0,.72),inset 0 2px 4px rgba(255,232,178,.14)
+    box-shadow:0 8px 18px rgba(0,0,0,.72),inset 0 2px 4px rgba(255,232,178,.14);
+    position:relative;z-index:1
+  }
+  .jae-offering-bar{
+    display:flex;align-items:flex-end;justify-content:center;gap:28px;
+    margin:-2px 18px 0;padding:10px 14px 6px;border-radius:0 0 12px 12px;
+    background:linear-gradient(180deg,rgba(42,27,14,.92),rgba(24,15,8,.96));
+    border:1px solid rgba(255,214,132,.2);border-top:0;
+    box-shadow:0 10px 20px rgba(0,0,0,.6)
+  }
+  .jae-offer-btn{
+    display:flex;flex-direction:column;align-items:center;gap:3px;
+    background:transparent;border:0;padding:2px 8px;cursor:pointer;color:rgba(255,236,192,.72);
+    font:inherit;font-size:10.5px;transition:transform .15s ease
+  }
+  .jae-offer-btn:active{transform:scale(.94)}
+  .jae-offer-btn svg{overflow:visible}
+  .jae-smoke{opacity:0;transform-origin:center bottom}
+  .jae-offering-bar.is-lit .jae-smoke{animation:jaeSmokeRise 3.4s ease-in-out infinite}
+  .jae-offering-bar.is-lit .jae-smoke.s2{animation-delay:.9s}
+  .jae-offering-bar.is-lit .jae-smoke.s3{animation-delay:1.8s}
+  @keyframes jaeSmokeRise{
+    0%{opacity:0;transform:translateY(2px) scale(.85)}
+    35%{opacity:.48}
+    100%{opacity:0;transform:translateY(-14px) scale(1.18)}
+  }
+  .jae-water-fill{opacity:0;transition:opacity .4s ease}
+  .jae-offering-bar.is-lit .jae-water-fill{opacity:.92}
+  .jae-water-ripple{opacity:0;transform-origin:22px 17px}
+  .jae-offer-btn.rippling .jae-water-ripple{animation:jaeRipple .7s ease-out}
+  @keyframes jaeRipple{
+    0%{opacity:.85;transform:scale(.45)}
+    100%{opacity:0;transform:scale(1.25)}
   }
   .jae-tablet{
     flex:1;min-width:0;max-width:268px;min-height:332px;padding:74px 44px 72px;box-sizing:border-box;
@@ -2320,12 +2356,14 @@
       </div>
       <p class="candle-sub" id="jaeSubText">아미타부처님 품 안에 영가님을 정성껏 모시고 극락왕생을 발원합니다.</p>
       <div class="jae-altar-wrap">
-      <div class="jae-altar">
+      <div class="jae-altar" id="jaeAltar">
         <svg class="jae-altar-candle" viewBox="0 0 36 88" aria-hidden="true">
           <defs><radialGradient id="jcG1" cx="50%" cy="22%" r="48%"><stop offset="0%" stop-color="#FFF5BA"/><stop offset="55%" stop-color="#FFAE38" stop-opacity=".55"/><stop offset="100%" stop-color="#FFAE38" stop-opacity="0"/></radialGradient></defs>
-          <circle cx="18" cy="18" r="16" fill="url(#jcG1)"/>
-          <path d="M18 6 C21 12 22 17 18 22 C14 17 15 12 18 6 Z" fill="#FFD35C"/>
-          <path d="M18 11 C19.6 15 19.8 18 18 21 C16.2 18 16.4 15 18 11 Z" fill="#FFF7DA"/>
+          <circle class="jae-c-glow" cx="18" cy="18" r="20" fill="url(#jcG1)"/>
+          <g class="jae-c-flame">
+            <path d="M18 6 C21 12 22 17 18 22 C14 17 15 12 18 6 Z" fill="#FFD35C"/>
+            <path d="M18 11 C19.6 15 19.8 18 18 21 C16.2 18 16.4 15 18 11 Z" fill="#FFF7DA"/>
+          </g>
           <line x1="18" y1="22" x2="18" y2="27" stroke="#4B3420" stroke-width="1.3"/>
           <rect x="11" y="27" width="14" height="50" rx="2" fill="#F4E7CE"/>
           <rect x="8" y="77" width="20" height="5" rx="2" fill="#B58D4C"/>
@@ -2341,15 +2379,57 @@
           </div>
         </div>
         <svg class="jae-altar-candle" viewBox="0 0 36 88" aria-hidden="true">
-          <circle cx="18" cy="18" r="16" fill="url(#jcG1)"/>
-          <path d="M18 6 C21 12 22 17 18 22 C14 17 15 12 18 6 Z" fill="#FFD35C"/>
-          <path d="M18 11 C19.6 15 19.8 18 18 21 C16.2 18 16.4 15 18 11 Z" fill="#FFF7DA"/>
+          <circle class="jae-c-glow" cx="18" cy="18" r="20" fill="url(#jcG1)"/>
+          <g class="jae-c-flame">
+            <path d="M18 6 C21 12 22 17 18 22 C14 17 15 12 18 6 Z" fill="#FFD35C"/>
+            <path d="M18 11 C19.6 15 19.8 18 18 21 C16.2 18 16.4 15 18 11 Z" fill="#FFF7DA"/>
+          </g>
           <line x1="18" y1="22" x2="18" y2="27" stroke="#4B3420" stroke-width="1.3"/>
           <rect x="11" y="27" width="14" height="50" rx="2" fill="#F4E7CE"/>
           <rect x="8" y="77" width="20" height="5" rx="2" fill="#B58D4C"/>
         </svg>
       </div>
       <div class="jae-altar-shelf" aria-hidden="true"></div>
+      <div class="jae-offering-bar" id="jaeOfferingBar">
+        <button type="button" class="jae-offer-btn" id="jaeIncenseBtn" title="향 올리기 (최대 3자루)">
+          <svg width="54" height="44" viewBox="0 0 54 44" aria-hidden="true">
+            <g id="jaeIncenseSticks">
+              <g data-stick="1" style="opacity:0">
+                <path class="jae-smoke s1" d="M27 12 C25 8 29 5 27 1" stroke="rgba(255,245,220,.65)" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+                <line x1="27" y1="28" x2="27" y2="14" stroke="#8C673D" stroke-width="1.6" stroke-linecap="round"/>
+                <circle cx="27" cy="13.5" r="1.4" fill="#FF6B3D"/>
+              </g>
+              <g data-stick="2" style="opacity:0">
+                <path class="jae-smoke s2" d="M21 13 C19 9 23 6 21 2" stroke="rgba(255,245,220,.6)" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+                <line x1="23" y1="28" x2="21" y2="14.5" stroke="#8C673D" stroke-width="1.6" stroke-linecap="round"/>
+                <circle cx="21" cy="14" r="1.4" fill="#FF6B3D"/>
+              </g>
+              <g data-stick="3" style="opacity:0">
+                <path class="jae-smoke s3" d="M33 13 C31 9 35 6 33 2" stroke="rgba(255,245,220,.6)" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+                <line x1="31" y1="28" x2="33" y2="14.5" stroke="#8C673D" stroke-width="1.6" stroke-linecap="round"/>
+                <circle cx="33" cy="14" r="1.4" fill="#FF6B3D"/>
+              </g>
+            </g>
+            <ellipse cx="27" cy="28" rx="14" ry="3.2" fill="#6F5632" stroke="#B58D4C" stroke-width="1"/>
+            <path d="M13 28 C13 38 19 41 27 41 C35 41 41 38 41 28 Z" fill="#8C6B39" stroke="#C8A25A" stroke-width="1"/>
+            <rect x="20" y="40" width="14" height="3" rx="1.2" fill="#5D4421"/>
+          </svg>
+          <span id="jaeIncenseLabel">향로 (비어 있음)</span>
+        </button>
+        <button type="button" class="jae-offer-btn" id="jaeWaterBtn" title="맑은 청수 올리기">
+          <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
+            <path d="M12 16 L15 36 C15.5 39 28.5 39 29 36 L32 16 Z" fill="rgba(232,226,214,.18)" stroke="#D9CFAF" stroke-width="1.2"/>
+            <ellipse cx="22" cy="16" rx="10" ry="2.8" fill="rgba(255,255,255,.08)" stroke="#E5DCBF" stroke-width="1.1"/>
+            <g class="jae-water-fill">
+              <path d="M13.2 21 L15.4 35.5 C16 38 28 38 28.6 35.5 L30.8 21 Z" fill="rgba(130,206,245,.36)"/>
+              <ellipse cx="22" cy="21" rx="8.8" ry="2.3" fill="rgba(186,232,255,.55)"/>
+            </g>
+            <ellipse class="jae-water-ripple" cx="22" cy="21" rx="7" ry="1.8" fill="none" stroke="#DFF5FF" stroke-width="1.1"/>
+            <rect x="16" y="38.5" width="12" height="2.5" rx="1" fill="#B58D4C"/>
+          </svg>
+          <span id="jaeWaterLabel">청수 (빈 잔)</span>
+        </button>
+      </div>
       </div>
       <div class="jae-grid" id="jaeGrid"></div>
       <div class="jae-board" id="jaeBoard" hidden></div>
@@ -2527,7 +2607,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-0655a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-0705a</p>
   </footer>
 </div>
 
@@ -9760,12 +9840,37 @@ function formatJaeOfferLine(item){
   }
   return `${offer} ${role}`;
 }
+const JAE_OFFER_LS = 'shimteo.jae.offering.v1';
+function loadJaeOffering(){
+  try {
+    const p = JSON.parse(localStorage.getItem(JAE_OFFER_LS) || '{}');
+    if (p && p.ymd === TODAY) return { ymd: TODAY, sticks: Math.max(1, Math.min(3, Number(p.sticks || 1))) };
+  } catch(e){}
+  return { ymd: TODAY, sticks: 1 };
+}
+function saveJaeOffering(sticks){
+  try { localStorage.setItem(JAE_OFFER_LS, JSON.stringify({ ymd: TODAY, sticks })); } catch(e){}
+}
+function syncJaeOfferingUI(hasItem){
+  const altar = $('#jaeAltar'), bar = $('#jaeOfferingBar');
+  const incLbl = $('#jaeIncenseLabel'), watLbl = $('#jaeWaterLabel');
+  if (altar) altar.classList.toggle('is-lit', !!hasItem);
+  if (bar) bar.classList.toggle('is-lit', !!hasItem);
+  const off = loadJaeOffering();
+  const count = hasItem ? off.sticks : 0;
+  $$('#jaeIncenseSticks [data-stick]').forEach(g => {
+    g.style.opacity = Number(g.dataset.stick) <= count ? '1' : '0';
+  });
+  if (incLbl) incLbl.textContent = hasItem ? `향 ${count}자루 (터치 시 추가)` : '향로 (비어 있음)';
+  if (watLbl) watLbl.textContent = hasItem ? '청수 (터치 시 새 물)' : '청수 (빈 잔)';
+}
 function renderJaeTab(){
   syncJaeFormLabels();
   const st = loadJaeList();
   const items = st.items || [];
   let cur = items.find(x => x.id === st.activeId) || items[0] || null;
   if (cur && st.activeId !== cur.id){ st.activeId = cur.id; saveJaeList(st); }
+  syncJaeOfferingUI(items.length > 0);
   const tTop = $('#jaeTabletTop'), tName = $('#jaeTabletName'), tOffer = $('#jaeTabletOffer'), tDate = $('#jaeTabletDate'), tWish = $('#jaeTabletWish');
   const badge = $('#jaeStatusBadge'), grid = $('#jaeGrid'), board = $('#jaeBoard'), subEl = $('#jaeSubText');
   if (grid) grid.textContent = '';
@@ -9884,6 +9989,34 @@ function renderJaeTab(){
     syncJaeFormLabels();
     if (pickerBg) pickerBg.hidden = true;
   }));
+  if ($('#jaeIncenseBtn')) $('#jaeIncenseBtn').addEventListener('click', ()=>{
+    const st = loadJaeList();
+    if (!st.items || !st.items.length){
+      toast('먼저 아래에서 영가님을 모셔 주세요 🙏');
+      return;
+    }
+    const off = loadJaeOffering();
+    if (off.sticks < 3){
+      const next = off.sticks + 1;
+      saveJaeOffering(next);
+      syncJaeOfferingUI(true);
+      toast(next === 3 ? '향 세 자루(삼주향)를 정성껏 올렸습니다 🙏' : `향 ${next}자루를 올렸습니다`);
+    } else {
+      toast('이미 삼주향(세 자루)을 정성껏 올렸습니다 🙏');
+    }
+  });
+  if ($('#jaeWaterBtn')) $('#jaeWaterBtn').addEventListener('click', ()=>{
+    const st = loadJaeList();
+    if (!st.items || !st.items.length){
+      toast('먼저 아래에서 영가님을 모셔 주세요 🙏');
+      return;
+    }
+    const btn = $('#jaeWaterBtn');
+    btn.classList.remove('rippling');
+    void btn.offsetWidth;
+    btn.classList.add('rippling');
+    toast('맑은 청수를 새로 올렸습니다 💧');
+  });
   const manualBg = $('#jaeManualBg');
   if ($('#jaeManualBtn') && manualBg) $('#jaeManualBtn').addEventListener('click', ()=>{ manualBg.hidden = false; });
   if ($('#jaeManualClose') && manualBg) $('#jaeManualClose').addEventListener('click', ()=>{ manualBg.hidden = true; });
