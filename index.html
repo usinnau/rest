@@ -2436,7 +2436,7 @@
         </div>
         <div class="jae-tablet" id="jaeTablet">
           <div class="jae-tablet-paper">
-            <div class="jae-tablet-mang" aria-hidden="true">亡</div>
+            <div class="jae-tablet-mang" id="jaeTabletMang" aria-hidden="true">亡</div>
             <div class="jae-tablet-top" id="jaeTabletTop">極 樂 往 生 · 영가 위패</div>
             <div class="jae-tablet-name" id="jaeTabletName">아래에서 모실 분을 등록해 주세요</div>
             <div class="jae-tablet-offer" id="jaeTabletOffer" hidden></div>
@@ -2622,7 +2622,7 @@
           <h4>여섯 가지 재의 뜻</h4>
           <ul>
             <li><b>49재(칠칠재)</b> : 별세하신 날을 첫날로 삼아 7일마다 일곱 번, 49일째(막재)까지 영가의 극락왕생을 비는 가장 대표적인 추모 기간입니다.</li>
-            <li><b>기일재(기제)</b> : 해마다 돌아오는 기일에 은혜를 기리는 날입니다. 1주기는 ‘소상’, 2주기는 ‘대상’이라 부릅니다.</li>
+            <li><b>기일재(기제)</b> : 해마다 돌아오는 기일에 은혜를 기리는 날입니다. 1주기는 ‘소상’, 2주기는 ‘대상’이라 부릅니다. 음력 기일인 경우 그해 양력 날짜로 입력하거나 매년 음력일에 정성을 올리시면 됩니다.</li>
             <li><b>천도재</b> : 날짜에 매이지 않고, 영가가 이승의 서러움·아픔을 내려놓고 좋은 곳으로 건너가시길 빌어 드리는 재입니다.</li>
             <li><b>백일재</b> : 별세하신 지 100일째 되는 날, 백일 동안 모은 정성을 영가께 회향하는 자리입니다.</li>
             <li><b>조상 합동 위령</b> : 집안의 역대 조상님과 인연 있는 모든 영가님을 한자리에 모시고 함께 평안을 빕니다.</li>
@@ -2635,8 +2635,8 @@
         <div class="jae-manual-sec">
           <h4>위패 읽고 쓰는 법</h4>
           <ul>
-            <li><b>머리글 亡(망)</b> : 일반 영가 위패 맨 위에는 ‘亡’을 씁니다(스님은 ‘先’). ‘故’ 자는 쓰지 않습니다.</li>
-            <li><b>관계와 호칭</b> : 아버지는 亡嚴父, 어머니는 亡慈母처럼 관계 뒤에 남성은 <b>后人(후인)</b>, 여성은 <b>孺人(유인)</b>을 붙이고 본관·성함 뒤에 <b>靈駕(영가)</b>를 씁니다.</li>
+            <li><b>머리글 亡(망) · 蓮(연)</b> : 일반 영가 위패 맨 위에는 ‘亡’을 쓰고(스님은 ‘先’), 조상 합동이나 아기·반려동물 천도에는 극락 연화생을 비는 뜻으로 ‘蓮’을 씁니다. 유교식 ‘故’ 자는 쓰지 않습니다.</li>
+            <li><b>관계와 호칭</b> : 맨 위 ‘亡’에 이어 본문에 嚴父·慈母 등 관계를 적고, 뒤에 남성은 <b>后人(후인)</b>, 여성은 <b>孺人(유인)</b>을 붙인 뒤 성함 뒤에 <b>靈駕(영가)</b>를 씁니다. 단, 절에서 받은 법명(보살·거사 등)으로 모실 때는 ‘후인/유인’을 붙이지 않고 ‘표기 안 함’으로 두는 것이 사찰 예법입니다.</li>
             <li><b>두 분 이상 모실 때</b> : 부모님 등 두 분을 함께 모시면 ‘양위영가’, 여러 조상님은 ‘열위영가’라 합니다.</li>
             <li><b>모시는 이 伏爲(복위) · 記付(기부)</b> : 아랫사람이 윗분을 모실 때는 ‘행효자 ○○○ <b>伏爲</b>’, 윗사람이 아랫분이나 남편이 아내를 모실 때는 ‘○○○ <b>記付</b>’라 씁니다.</li>
           </ul>
@@ -2715,7 +2715,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-0845a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-0855a</p>
   </footer>
 </div>
 
@@ -9897,17 +9897,17 @@ function formatJaeTabletLine(item, meta){
   const tp = item.type || '49';
   const parts = [];
   const relMap = {
-    '아버지(亡嚴父)': '亡嚴父',
-    '어머니(亡慈母)': '亡慈母',
+    '아버지(亡嚴父)': '嚴父',
+    '어머니(亡慈母)': '慈母',
     '부모님 함께': '先考妣',
-    '할아버지(亡祖父)': '亡祖父',
-    '할머니(亡祖母)': '亡祖母',
+    '할아버지(亡祖父)': '祖父',
+    '할머니(亡祖母)': '祖母',
     '조부모님 함께': '祖考妣',
-    '남편(亡家夫)': '亡家夫',
-    '아내(亡室人)': '亡室人',
-    '형·오빠(亡兄)': '亡兄',
-    '동생(亡弟)': '亡弟',
-    '자녀(亡子女)': '亡子女'
+    '남편(亡家夫)': '家夫',
+    '아내(亡室人)': '室人',
+    '형·오빠(亡兄)': '兄',
+    '동생(亡弟)': '弟',
+    '자녀(亡子女)': '子女'
   };
   if (item.rel && relMap[item.rel]) parts.push(relMap[item.rel]);
   const bon = (item.bon || '').trim();
@@ -10061,7 +10061,8 @@ function renderJaeTab(){
   let cur = items.find(x => x.id === st.activeId) || items[0] || null;
   if (cur && st.activeId !== cur.id){ st.activeId = cur.id; saveJaeList(st); }
   syncJaeOfferingUI(items.length > 0);
-  const tTop = $('#jaeTabletTop'), tName = $('#jaeTabletName'), tOffer = $('#jaeTabletOffer'), tDate = $('#jaeTabletDate'), tWish = $('#jaeTabletWish');
+  const tMang = $('#jaeTabletMang'), tTop = $('#jaeTabletTop'), tName = $('#jaeTabletName'), tOffer = $('#jaeTabletOffer'), tDate = $('#jaeTabletDate'), tWish = $('#jaeTabletWish');
+  if (tMang) tMang.textContent = (!cur || cur.type === 'joint' || cur.type === 'pet') ? '蓮' : '亡';
   const badge = $('#jaeStatusBadge'), grid = $('#jaeGrid'), board = $('#jaeBoard'), subEl = $('#jaeSubText');
   const boardActions = $('#jaeBoardActions'), manageBtn = $('#jaeManageBtn');
   if (grid) grid.textContent = '';
@@ -10080,7 +10081,7 @@ function renderJaeTab(){
       card.className = 'jae-mini' + (cur && cur.id === item.id ? ' active' : '');
       card.setAttribute('role', 'button'); card.tabIndex = 0;
       const paper = document.createElement('div'); paper.className = 'jae-mini-paper';
-      const mang = document.createElement('span'); mang.className = 'jae-mini-mang'; mang.textContent = '亡';
+      const mang = document.createElement('span'); mang.className = 'jae-mini-mang'; mang.textContent = (item.type === 'joint' || item.type === 'pet') ? '蓮' : '亡';
       const opt = document.createElement('span'); opt.className = 'jae-mini-opt'; opt.textContent = m.label;
       const nm = document.createElement('span'); nm.className = 'jae-mini-name';
       const dispName = item.name ? ((/(영가|靈駕|일동)$/.test(item.name)) ? item.name : `${item.name} 靈駕`) : m.defName;
