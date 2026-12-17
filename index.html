@@ -1929,7 +1929,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1425a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1430a</p>
   </footer>
 </div>
 
@@ -3632,11 +3632,12 @@ function warmBellAudio(){
     return bellCtx;
   } catch(e){ return null; }
 }
-function playTempleBell(){
+function playTempleBell(vol = 1){
   const ctx = warmBellAudio();
   if (!ctx) return;
   try {
     const now = ctx.currentTime;
+    const scale = Math.max(0.05, Math.min(1, Number(vol) || 1));
     const parts = [
       { f: 528, g: 0.45, d: 4.3 },
       { f: 1056, g: 0.24, d: 3.1 },
@@ -3649,7 +3650,7 @@ function playTempleBell(){
       osc.type = 'sine';
       osc.frequency.setValueAtTime(p.f, now);
       gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(p.g, now + 0.015);
+      gain.gain.linearRampToValueAtTime(p.g * scale, now + 0.015);
       gain.gain.exponentialRampToValueAtTime(0.0008, now + p.d);
       osc.connect(gain); gain.connect(ctx.destination);
       osc.start(now); osc.stop(now + p.d + 0.05);
@@ -7978,6 +7979,7 @@ async function initAdminPanel(){
     const wish = (wishEl ? wishEl.value : '').trim();
     if (!wish){ toast('연등 서원 글을 입력해 주세요'); return; }
     const isPrayer = !!(admLanternPrayerEl && admLanternPrayerEl.checked);
+    if (isPrayer) warmBellAudio();
     const rawAuthor = ($('#admLanternNick').value || (isPrayer ? '기도' : '익명도반')).trim();
     const author = (isPrayer ? ('🙏 ' + rawAuthor.replace(/^🙏\s*/, '')) : rawAuthor).slice(0, 24);
     const bgVal = $('#admLanternBg').value;
@@ -7993,6 +7995,7 @@ async function initAdminPanel(){
         bg
       });
       if (wishEl) wishEl.value = '';
+      if (isPrayer) playTempleBell(0.32);
       toast(isPrayer ? '기도 연등을 추가했습니다' : '연등을 추가했습니다');
       if (lanternList) loadLanterns(true);
     } catch(e){
