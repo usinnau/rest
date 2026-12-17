@@ -223,7 +223,7 @@
     cursor:pointer;transition:transform .2s ease;-webkit-tap-highlight-color:transparent;outline:none
   }
   .lantern-center:focus,.lantern-item:focus{outline:none}
-  .lantern-center:not(.unlit){transform-origin:50% 18%;animation:centerLanternSway 12s ease-in-out infinite}
+  .lantern-center:not(.unlit){transform-origin:50% 18%;will-change:transform;animation:centerLanternSway 12s ease-in-out infinite}
   .lantern-center.unlit:hover{transform:translateY(-2px)}
   @keyframes centerLanternSway{
     0%,100%{transform:rotate(-1.6deg)}
@@ -231,15 +231,15 @@
   }
   .lantern-center.unlit{border-style:dashed;border-color:var(--line);background:transparent}
   .lantern-svg{width:54px;height:66px;display:block;filter:drop-shadow(0 6px 14px rgba(232,145,48,.35));animation:lsway 4.4s ease-in-out infinite}
-  .lantern-item .lantern-svg{animation:lanternGlow var(--gdur,4.6s) ease-in-out var(--gd,0s) infinite}
+  .lantern-item .lantern-svg{filter:drop-shadow(0 6px 16px rgba(248,168,58,.52));will-change:opacity;animation:lanternGlow var(--gdur,4.6s) ease-in-out var(--gd,0s) infinite}
   @keyframes lanternGlow{
-    0%,100%{opacity:1;filter:drop-shadow(0 8px 20px rgba(255,176,64,.65)) brightness(1.12)}
-    50%{opacity:.86;filter:drop-shadow(0 4px 10px rgba(232,145,48,.30)) brightness(.96)}
+    0%,100%{opacity:1}
+    50%{opacity:.78}
   }
-  .lantern-center:not(.unlit) .lantern-svg{width:86px;height:104px;animation:myLanternBreathe 5.2s ease-in-out infinite}
+  .lantern-center:not(.unlit) .lantern-svg{width:86px;height:104px;filter:drop-shadow(0 8px 22px rgba(255,184,76,.68));will-change:transform,opacity;animation:myLanternBreathe 5.2s ease-in-out infinite}
   @keyframes myLanternBreathe{
-    0%,100%{opacity:1;transform:translateY(0);filter:drop-shadow(0 10px 28px rgba(255,192,88,.82)) brightness(1.24)}
-    50%{opacity:.80;transform:translateY(-2px);filter:drop-shadow(0 4px 10px rgba(242,164,58,.32)) brightness(.96)}
+    0%,100%{opacity:1;transform:translateY(0)}
+    50%{opacity:.76;transform:translateY(-2px)}
   }
   .lantern-item.aged{opacity:.78}
   .lantern-item.aged .lantern-svg{width:44px;height:54px;filter:drop-shadow(0 4px 8px rgba(232,145,48,.24))}
@@ -1290,7 +1290,7 @@
   .lantern-yard[data-bg="starry"] .lantern-author-1,
   .lantern-yard[data-bg="starry"] .lantern-empty{color:rgba(255,243,214,.80)}
   .lantern-yard[data-bg="starry"] .lantern-wish-1{color:#FFF7DF;text-shadow:0 1px 8px rgba(0,0,0,.88)}
-  .lantern-yard[data-bg="starry"] .lantern-svg{filter:drop-shadow(0 0 14px rgba(255,176,66,.72)) drop-shadow(0 6px 16px rgba(255,140,40,.38))}
+  .lantern-yard[data-bg="starry"] .lantern-svg{filter:drop-shadow(0 2px 14px rgba(255,172,62,.68))}
   .lantern-yard[data-bg="starry"] .lantern-item:hover{background:rgba(255,190,90,.10)}
   .lantern-starry-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
   .starry-moon{
@@ -2002,7 +2002,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1710a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1715a</p>
   </footer>
 </div>
 
