@@ -1708,6 +1708,7 @@
   .jae-form-row1{display:flex;gap:8px;align-items:stretch}
   .jae-form-row2{display:flex;gap:6px;align-items:stretch}
   .jae-form-row2 select,.jae-form-row2 input{flex:1;min-width:0;padding:8px 8px;border-radius:8px;border:1px solid rgba(255,226,154,.24);background:rgba(14,10,6,.68);color:#FFF5DE;font:inherit;font-size:12.5px}
+  #jaeRelSelect{flex:0 0 108px}
   .jae-pick-btn{
     flex:0 0 auto;min-width:102px;padding:8px 10px;border-radius:8px;
     border:1px solid rgba(255,214,132,.48);background:rgba(255,192,88,.16);
@@ -2546,7 +2547,7 @@
             <option value="자녀(亡子女)">자녀</option>
             <option value="친지·인연">친지·인연</option>
           </select>
-          <input id="jaeNameInput" type="text" maxlength="28" placeholder="영가 성함 (두 분이면 쉼표 구분)">
+          <input id="jaeNameInput" type="text" maxlength="28" placeholder="성함 (두 분: 쉼표 구분)">
         </div>
         <button class="jae-more-btn" id="jaeMoreToggle" type="button" aria-expanded="false">▾ 본관 · 모시는 이(복위/기부) 더 적기 (선택)</button>
         <div class="jae-more-box" id="jaeMoreBox" hidden>
@@ -2715,7 +2716,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-0855a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-0900a</p>
   </footer>
 </div>
 
@@ -9882,7 +9883,7 @@ function syncJaeFormLabels(){
   if (isPet && moreBox) moreBox.hidden = true;
   if (!meta){
     if (pickBtn) pickBtn.textContent = '재 선택 ▾';
-    if ($('#jaeNameInput')) $('#jaeNameInput').placeholder = '영가 성함 (두 분이면 쉼표 구분)';
+    if ($('#jaeNameInput')) $('#jaeNameInput').placeholder = '성함 (두 분: 쉼표 구분)';
     syncJaeDateHint();
     return;
   }
@@ -10471,7 +10472,19 @@ function renderJaeTab(){
   if ($('#jaeTabletInfoBtn')) $('#jaeTabletInfoBtn').addEventListener('click', ()=> openManual('tablet'));
   if ($('#jaeManualClose') && manualBg) $('#jaeManualClose').addEventListener('click', ()=>{ manualBg.hidden = true; });
   if (manualBg) manualBg.addEventListener('click', e=>{ if (e.target === manualBg) manualBg.hidden = true; });
-  if ($('#jaeDateInput')){ $('#jaeDateInput').addEventListener('change', syncJaeDateHint); $('#jaeDateInput').addEventListener('input', syncJaeDateHint); }
+  if ($('#jaeDateInput')){
+    const guardDate = e => {
+      if (!formJaeType){
+        e.preventDefault();
+        if (e.target.blur) e.target.blur();
+        toast('먼저 위 왼쪽에서 재를 선택해 주세요 🙏');
+      }
+    };
+    $('#jaeDateInput').addEventListener('click', guardDate);
+    $('#jaeDateInput').addEventListener('focus', guardDate);
+    $('#jaeDateInput').addEventListener('change', syncJaeDateHint);
+    $('#jaeDateInput').addEventListener('input', syncJaeDateHint);
+  }
   const moreToggle = $('#jaeMoreToggle'), moreBox = $('#jaeMoreBox');
   if (moreToggle && moreBox) moreToggle.addEventListener('click', ()=>{
     const open = moreBox.hidden;
