@@ -1845,7 +1845,7 @@
     <div id="lanternWriteBg" hidden style="position:fixed;inset:0;z-index:1200;background:rgba(20,18,14,.56);display:none;align-items:center;justify-content:center;padding:18px">
       <div role="dialog" aria-modal="true" style="background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;max-width:360px;width:100%;padding:20px;box-shadow:0 16px 40px rgba(0,0,0,.24)">
         <h3 style="margin:0 0 6px;font-family:var(--serif);font-size:16px">🏮 오늘의 연등 밝히기</h3>
-        <p style="margin:0 0 12px;font-size:13px;color:var(--ink-soft)">가벼운 한 줄 소원이나 발원을 적어 연등을 밝혀 보세요.</p>
+        <p style="margin:0 0 12px;font-size:13px;color:var(--ink-soft)">가벼운 소원이나 발원을 적어 보세요. (실명·주소 등 개인정보는 가려서 올려 주세요)</p>
         <label class="sr" for="lanternWishInput">소원 한 줄</label>
         <textarea id="lanternWishInput" rows="3" maxlength="120" placeholder="예) 오늘 하루 모두 평안하고 건강하기를" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;font-size:14px;line-height:1.5;min-height:80px;max-height:160px;overflow-y:auto;resize:none;margin-bottom:4px"></textarea>
         <div id="lanternWishCount" style="text-align:right;font-size:11.5px;color:var(--ink-faint);margin-bottom:8px">0 / 120자</div>
@@ -1928,7 +1928,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1340a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1350a</p>
   </footer>
 </div>
 
@@ -7083,8 +7083,6 @@ const SEED_LANTERN_POOL = [
 const SEED_LANTERNS = SEED_LANTERN_POOL.slice().sort(()=> Math.random() - 0.5).slice(0, 9);
 const KOREAN_SURNAMES = new Set('김이박최정강조윤장임한오서신권황안송전홍유고문양손배백허남심노하곽성차주우구신임나민진엄채원천방공현함변염여추도소석선설마길연위표명기반왕금옥육인맹제탁국어은편용'.split(''));
 const MASK_NAME_EXCLUSIONS = /(기도|도반|스님|보살|거사|불자|쉼터|등불|연꽃|마음|평안|행복|산책|바다|하늘|달빛|햇살|새벽|저녁|아침|소원|천도|발원|연꽃길)$/;
-const MASK_TEXT_WORD_EXCLUSIONS = /(?:니다|세요|시오|어요|아요|해요|되길|하길|기원|발원|기도|도반|스님|보살|거사|부처|여래|천왕|신중|탱화|연등|촛불|쉼터|연꽃|마음|평안|행복|건강|가족|부모|어머|아버|할머|할아|형제|자매|아들|딸아|손주|친구|인연|이웃|사람|세상|모두|우리|오늘|내일|올해|내년|겨울|가을|여름|산책|바다|하늘|달빛|햇살|새벽|아침|점심|저녁|하루|시간|순간|걸음|감사|은혜|축원|무탈|안녕|합격|취업|승진|사업|재물|만사|형통|극락|왕생|천도|영가|조상|고통|아픔|슬픔|기쁨|웃음|사랑|자애|지혜|복덕|희망|용기|시작|마무리|조용|고요|편안|따뜻|가볍|밝고|씩씩|무사|잘되|풀리|지내|바라|비나|[다요죠고며면서게지기를는은을] )/;
-const MASK_COMMON_3_WORDS = new Set(['오늘도','내일도','우리도','모두가','모두다','마음이','마음을','마음에','마음의','가족이','가족을','가족의','건강을','건강이','건강하','평안을','평안이','평안하','행복을','행복이','행복하','기쁨이','슬픔이','고통이','아픔이','인연이','인연을','세상이','세상을','사람이','사람을','사랑이','사랑을','지혜가','지혜를','감사를','은혜를','소원이','소원을','발원이','기도가','기도를','하루가','하루를','시간이','시간을','고민이','생각이','생각을','걱정이','걱정을','시절이','부디잘','한번더','이루어','지키고','함께하','감사하','미안하','고맙습','힘내시','잘되길','안아프','아프지','다치지','조심히','편히잘']);
 function maskAddressInText(str){
   if (!str) return '';
   let out = String(str)
@@ -7095,17 +7093,11 @@ function maskAddressInText(str){
       ? p1 + (nm.length === 2 ? nm[0] + '*' : nm[0] + '*'.repeat(nm.length - 2) + nm[nm.length - 1])
       : p1 + nm
   );
-  out = out.replace(/([가-힣]{2,4}?)(\s*(?:도반님|거사님|보살님|어머님|아버님|할머님|할아버님|님|씨))/g, (full, nm, suf) =>
+  out = out.replace(/([가-힣]{2,4}?)(\s*(?:도반님|거사님|보살님|불자님|어머님|아버님|할머님|할아버님|불자|도반|거사|보살|님|씨))/g, (full, nm, suf) =>
     (!MASK_NAME_EXCLUSIONS.test(nm) && KOREAN_SURNAMES.has(nm[0]))
       ? (nm.length === 2 ? nm[0] + '*' : nm[0] + '*'.repeat(nm.length - 2) + nm[nm.length - 1]) + suf
       : full
   );
-  out = out.replace(/(?<![가-힣])([가-힣]{3,4}?)(이|가|은|는|을|를|의|에|와|과|도|께|랑|에게|한테)?(?![가-힣])/g, (full, nm, josa) => {
-    if (!KOREAN_SURNAMES.has(nm[0])) return full;
-    if (MASK_NAME_EXCLUSIONS.test(nm) || MASK_TEXT_WORD_EXCLUSIONS.test(nm) || MASK_COMMON_3_WORDS.has(nm) || MASK_COMMON_3_WORDS.has(full)) return full;
-    if (/[다요죠고며면서게지하되할한]$/.test(nm)) return full;
-    return nm[0] + '*'.repeat(nm.length - 2) + nm[nm.length - 1] + (josa || '');
-  });
   return out;
 }
 function maskPersonName(raw){
