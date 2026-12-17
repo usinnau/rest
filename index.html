@@ -1436,7 +1436,7 @@
   .candle-head h2{margin:0;font-family:var(--serif);font-size:18px;font-weight:700;color:#FFE7B3}
   .candle-streak{font-size:12px;padding:4px 10px;border-radius:999px;background:rgba(255,204,112,.14);border:1px solid rgba(255,214,132,.28);color:#FFE29A;white-space:nowrap}
   .candle-sub{margin:0 0 10px;font-size:12.5px;color:rgba(255,243,214,.74);text-align:left}
-  .candle-arena{position:relative;width:100%;max-width:300px;height:262px;margin:4px auto 8px;display:flex;align-items:flex-end;justify-content:center;user-select:none;-webkit-user-select:none}
+  .candle-arena{position:relative;width:100%;max-width:300px;height:262px;margin:4px auto 8px;display:flex;align-items:flex-end;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:pan-y}
   .candle-halo{
     position:absolute;left:50%;top:42%;width:220px;height:220px;margin:-110px 0 0 -110px;border-radius:50%;
     background:radial-gradient(circle, rgba(255,224,132,.48) 0%, rgba(255,176,62,.24) 36%, rgba(242,120,32,.09) 60%, transparent 76%);
@@ -2238,7 +2238,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1855a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1900a</p>
   </footer>
 </div>
 
@@ -8117,25 +8117,48 @@ function igniteTodayCandle(){
   if (openBtn) openBtn.addEventListener('click', ()=>{ showTab('candle'); window.scrollTo({ top: 0, behavior: 'smooth' }); });
   const backBtn = $('#candleBackBtn');
   if (backBtn) backBtn.addEventListener('click', ()=>{ showTab('today'); window.scrollTo({ top: 0, behavior: 'smooth' }); });
-  const candleSvgEl = $('#candleMainSvg');
-  if (candleSvgEl) candleSvgEl.addEventListener('click', ()=>{
+  const candleArenaEl = $('#candleArena');
+  function triggerCandleNudge(dir, power){
     const stg = $('#candleStage');
     if (!stg || !stg.classList.contains('is-lit')) return;
-    const dir = Math.random() < 0.5 ? 1 : -1;
-    const a1 = dir * (10 + Math.floor(Math.random() * 10));
-    const a2 = -dir * (6 + Math.floor(Math.random() * 8));
-    const a3 = dir * (3 + Math.floor(Math.random() * 4));
+    const p = Math.max(0.8, Math.min(1.6, power || 1));
+    const a1 = Math.round(dir * (12 + Math.random() * 8) * p);
+    const a2 = Math.round(-dir * (6 + Math.random() * 6) * p);
+    const a3 = Math.round(dir * (3 + Math.random() * 4));
     stg.style.setProperty('--nudge-r1', a1 + 'deg');
     stg.style.setProperty('--nudge-r2', a2 + 'deg');
     stg.style.setProperty('--nudge-r3', a3 + 'deg');
-    stg.style.setProperty('--nudge-x1', Math.round(a1 * 0.5) + 'px');
-    stg.style.setProperty('--nudge-x2', Math.round(a2 * 0.5) + 'px');
-    stg.style.setProperty('--nudge-x3', Math.round(a3 * 0.5) + 'px');
+    stg.style.setProperty('--nudge-x1', Math.round(a1 * 0.55) + 'px');
+    stg.style.setProperty('--nudge-x2', Math.round(a2 * 0.55) + 'px');
+    stg.style.setProperty('--nudge-x3', Math.round(a3 * 0.55) + 'px');
     stg.classList.remove('is-nudged');
     void stg.offsetWidth;
     stg.classList.add('is-nudged');
     clearTimeout(stg._nudgeTimer);
     stg._nudgeTimer = setTimeout(()=> stg.classList.remove('is-nudged'), 760);
+  }
+  if (candleArenaEl){
+    let sx = 0, swiping = false, lastSwipeAt = 0;
+    candleArenaEl.addEventListener('pointerdown', e=>{ sx = e.clientX; swiping = true; });
+    candleArenaEl.addEventListener('pointermove', e=>{
+      if (!swiping) return;
+      const dx = e.clientX - sx;
+      if (Math.abs(dx) >= 14){
+        const now = Date.now();
+        if (now - lastSwipeAt > 160){
+          lastSwipeAt = now;
+          triggerCandleNudge(dx > 0 ? 1 : -1, Math.min(1.5, Math.abs(dx) / 24));
+        }
+        sx = e.clientX;
+      }
+    });
+    const endSwipe = ()=>{ swiping = false; };
+    candleArenaEl.addEventListener('pointerup', endSwipe);
+    candleArenaEl.addEventListener('pointercancel', endSwipe);
+  }
+  const candleSvgEl = $('#candleMainSvg');
+  if (candleSvgEl) candleSvgEl.addEventListener('click', ()=>{
+    triggerCandleNudge(Math.random() < 0.5 ? 1 : -1, 1);
   });
   const wishBtn = $('#candleWishSave');
   if (wishBtn) wishBtn.addEventListener('click', ()=>{
