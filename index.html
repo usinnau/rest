@@ -1928,7 +1928,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1330a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1335a</p>
   </footer>
 </div>
 
@@ -7085,9 +7085,20 @@ const KOREAN_SURNAMES = new Set('김이박최정강조윤장임한오서신권�
 const MASK_NAME_EXCLUSIONS = /(기도|도반|스님|보살|거사|불자|쉼터|등불|연꽃|마음|평안|행복|산책|바다|하늘|달빛|햇살|새벽|저녁|아침|소원|천도|발원|연꽃길)$/;
 function maskAddressInText(str){
   if (!str) return '';
-  return String(str)
+  let out = String(str)
     .replace(/(서울(?:특별시|시)?|부산(?:광역시|시)?|대구(?:광역시|시)?|인천(?:광역시|시)?|광주(?:광역시|시)?|대전(?:광역시|시)?|울산(?:광역시|시)?|세종(?:특별자치시|시)?|경기(?:도)?|강원(?:특별자치도|도)?|충청?[남북]도|충북|충남|전라?[남북]도|전북특별자치도|전북|전남|경상?[남북]도|경북|경남|제주(?:특별자치도|도)?)\s+[가-힣0-9]+(?:시|군|구)(?:\s+[가-힣0-9\-]+(?:구|읍|면|동|가|리|로|길))*(?:\s+[0-9]+(?:-[0-9]+)?(?:번지|호)?)?/g, '$1 ***')
     .replace(/[가-힣]{1,6}(?:구|군)\s+[가-힣0-9\-]+(?:동|읍|면|리|로|길)(?:\s+[0-9]+(?:-[0-9]+)?(?:번지|호)?)?/g, '***');
+  out = out.replace(/((?:이름|성명|성함)\s*[:：]?\s*)([가-힣]{2,4})/g, (_, p1, nm) =>
+    (!MASK_NAME_EXCLUSIONS.test(nm) && KOREAN_SURNAMES.has(nm[0]))
+      ? p1 + (nm.length === 2 ? nm[0] + '*' : nm[0] + '*'.repeat(nm.length - 2) + nm[-1 + nm.length])
+      : p1 + nm
+  );
+  out = out.replace(/([가-힣]{2,4}?)(\s*(?:도반님|거사님|보살님|어머님|아버님|할머님|할아버님|님|씨))/g, (full, nm, suf) =>
+    (!MASK_NAME_EXCLUSIONS.test(nm) && KOREAN_SURNAMES.has(nm[0]))
+      ? (nm.length === 2 ? nm[0] + '*' : nm[0] + '*'.repeat(nm.length - 2) + nm[nm.length - 1]) + suf
+      : full
+  );
+  return out;
 }
 function maskPersonName(raw){
   if (!raw) return '';
