@@ -2404,7 +2404,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-2016b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-2022b</p>
   </footer>
 </div>
 
@@ -3899,6 +3899,7 @@ function showTtsSavedPicker(cx, cy){
         clearTtsSavedPickerCloseTimer();
         ttsSavedPickerFollow = false;
         ttsSavedPickerIdx += step;
+        try { if (navigator.vibrate && ttsSavedPickerOrderIds.length > 1) navigator.vibrate(10); } catch(err){}
         renderTtsSavedPicker();
       }
     });
@@ -3929,12 +3930,13 @@ function showTtsSavedPicker(cx, cy){
       e.preventDefault();
       ttsSavedPickerFollow = false;
       ttsSavedPickerIdx += e.deltaY > 0 ? 1 : -1;
+      try { if (navigator.vibrate && ttsSavedPickerOrderIds.length > 1) navigator.vibrate(10); } catch(err){}
       renderTtsSavedPicker();
       scheduleTtsSavedPickerClose();
     }, { passive:false });
     ttsSavedPickerLayer.addEventListener('keydown', e=>{
-      if (e.key === 'ArrowDown') { e.preventDefault(); ttsSavedPickerFollow = false; ttsSavedPickerIdx++; renderTtsSavedPicker(); scheduleTtsSavedPickerClose(); }
-      else if (e.key === 'ArrowUp') { e.preventDefault(); ttsSavedPickerFollow = false; ttsSavedPickerIdx--; renderTtsSavedPicker(); scheduleTtsSavedPickerClose(); }
+      if (e.key === 'ArrowDown') { e.preventDefault(); ttsSavedPickerFollow = false; ttsSavedPickerIdx++; try { if (navigator.vibrate && ttsSavedPickerOrderIds.length > 1) navigator.vibrate(10); } catch(err){} renderTtsSavedPicker(); scheduleTtsSavedPickerClose(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); ttsSavedPickerFollow = false; ttsSavedPickerIdx--; try { if (navigator.vibrate && ttsSavedPickerOrderIds.length > 1) navigator.vibrate(10); } catch(err){} renderTtsSavedPicker(); scheduleTtsSavedPickerClose(); }
       else if (e.key === 'Enter') { e.preventDefault(); chooseTtsSavedPicker(ttsSavedPickerIdx); }
       else if (e.key === 'Escape') hideTtsSavedPicker();
     });
