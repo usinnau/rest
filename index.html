@@ -2720,7 +2720,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-1000a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-1010a</p>
   </footer>
 </div>
 
@@ -10278,15 +10278,16 @@ function renderJaeTab(){
     }
     return jaeCtx;
   }
-  function playMoktakHit(){
+  function playMoktakHit(amp){
     const ctx = ensureJaeAudio();
     if (!ctx || !jaeMaster) return;
+    const a = amp || 1;
     const t = ctx.currentTime;
     // Hollow rosewood cavity modes + wooden mallet transient
     const modes = [
-      { f1: 445, f2: 418, g: 0.28, d: 0.17 },
-      { f1: 715, f2: 690, g: 0.16, d: 0.12 },
-      { f1: 1120, f2: 1085, g: 0.08, d: 0.075 }
+      { f1: 445, f2: 418, g: 0.28 * a, d: 0.17 },
+      { f1: 715, f2: 690, g: 0.16 * a, d: 0.12 },
+      { f1: 1120, f2: 1085, g: 0.08 * a, d: 0.075 }
     ];
     modes.forEach(m => {
       const osc = ctx.createOscillator(), gn = ctx.createGain();
@@ -10302,10 +10303,35 @@ function renderJaeTab(){
     const src = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), ng = ctx.createGain();
     src.buffer = jaeNoiseBuf;
     bp.type = 'bandpass'; bp.frequency.setValueAtTime(1350, t); bp.Q.setValueAtTime(3.2, t);
-    ng.gain.setValueAtTime(0.18, t);
+    ng.gain.setValueAtTime(0.18 * a, t);
     ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.035);
     src.connect(bp); bp.connect(ng); ng.connect(jaeMaster);
     src.start(t); src.stop(t + 0.04);
+  }
+  let moktakActive = false, moktakSeqTimers = [];
+  function clearMoktakSeq(){ moktakSeqTimers.forEach(clearTimeout); moktakSeqTimers = []; }
+  function tapMoktakAnim(){
+    const btn = $('#jaeMoktakBtn');
+    if (!btn) return;
+    btn.classList.remove('tapping');
+    void btn.offsetWidth;
+    btn.classList.add('tapping');
+  }
+  function playMoktakOutro(){
+    clearMoktakSeq();
+    tapMoktakAnim();
+    const hits = [
+      { ms: 0, amp: 0.95 },
+      { ms: 115, amp: 0.80 },
+      { ms: 215, amp: 0.65 },
+      { ms: 310, amp: 0.48 }
+    ];
+    hits.forEach(h => {
+      moktakSeqTimers.push(setTimeout(()=>{
+        playMoktakHit(h.amp);
+        if (h.ms > 0) tapMoktakAnim();
+      }, h.ms));
+    });
   }
   function playYoryeongRing(isFinale){
     const ctx = ensureJaeAudio();
@@ -10342,6 +10368,8 @@ function renderJaeTab(){
   }
   function stopJaeRitual(kind){
     if (!kind || kind === 'moktak'){
+      moktakActive = false;
+      clearMoktakSeq();
       if (moktakTimer){ clearInterval(moktakTimer); moktakTimer = null; }
       if ($('#jaeMoktakBtn')) $('#jaeMoktakBtn').classList.remove('is-playing');
     }
@@ -10352,10 +10380,10 @@ function renderJaeTab(){
   }
   let jaeFadeEndTimer = null;
   window.fadeOutJaeRitual = function(sec){
-    if (!moktakTimer && !yoryeongTimer) return;
+    if (!moktakActive && !moktakTimer && !yoryeongTimer) return;
     if (jaeFadeTimer){ clearTimeout(jaeFadeTimer); jaeFadeTimer = null; }
     if (jaeFadeEndTimer){ clearTimeout(jaeFadeEndTimer); jaeFadeEndTimer = null; }
-    const hadMoktak = !!moktakTimer, hadYoryeong = !!yoryeongTimer;
+    const hadMoktak = !!(moktakActive || moktakTimer), hadYoryeong = !!yoryeongTimer;
     const totalMs = Math.max(1800, (sec || 5) * 1000);
     const finAtMs = Math.max(800, totalMs - 1050);
     if (jaeCtx && jaeMaster){
@@ -10365,18 +10393,19 @@ function renderJaeTab(){
       jaeMaster.gain.linearRampToValueAtTime(0.08, now + finAtMs / 1000);
     }
     jaeFadeTimer = setTimeout(()=>{
+      moktakActive = false;
+      clearMoktakSeq();
       if (moktakTimer){ clearInterval(moktakTimer); moktakTimer = null; }
       if (yoryeongTimer){ clearInterval(yoryeongTimer); yoryeongTimer = null; }
       if (jaeCtx && jaeMaster){
         const now = jaeCtx.currentTime;
         jaeMaster.gain.cancelScheduledValues(now);
         jaeMaster.gain.setValueAtTime(0.42, now);
-        jaeMaster.gain.linearRampToValueAtTime(0.42, now + 0.32);
+        jaeMaster.gain.linearRampToValueAtTime(0.42, now + 0.36);
         jaeMaster.gain.linearRampToValueAtTime(0.0001, now + 1.05);
       }
       if (hadMoktak){
-        playMoktakHit();
-        setTimeout(playMoktakHit, 135);
+        playMoktakOutro();
       }
       if (hadYoryeong){
         playYoryeongRing(true);
@@ -10403,33 +10432,56 @@ function renderJaeTab(){
     }
   }
   function triggerMoktakBeat(){
-    const btn = $('#jaeMoktakBtn');
-    if (btn){
-      btn.classList.remove('tapping');
-      void btn.offsetWidth;
-      btn.classList.add('tapping');
-    }
-    setTimeout(()=>{ if (moktakTimer) playMoktakHit(); }, 110);
+    tapMoktakAnim();
+    setTimeout(()=>{ if (moktakActive) playMoktakHit(1); }, 110);
   }
   if ($('#jaeMoktakBtn')) $('#jaeMoktakBtn').addEventListener('click', ()=>{
-    if (moktakTimer){
+    if (moktakActive || moktakTimer){
       stopJaeRitual('moktak');
-      const btn = $('#jaeMoktakBtn');
-      btn.classList.remove('tapping');
-      void btn.offsetWidth;
-      btn.classList.add('tapping');
       restoreJaeGain();
-      playMoktakHit();
-      setTimeout(playMoktakHit, 135);
-      setTimeout(()=>{ btn.classList.remove('tapping'); }, 520);
+      playMoktakOutro();
+      moktakSeqTimers.push(setTimeout(()=>{ if ($('#jaeMoktakBtn')) $('#jaeMoktakBtn').classList.remove('tapping'); }, 650));
       showJaeBubble('목탁 소리를 마칩니다 🙏');
       return;
     }
     restoreJaeGain();
     ensureJaeAudio();
+    moktakActive = true;
+    clearMoktakSeq();
     $('#jaeMoktakBtn').classList.add('is-playing');
-    moktakTimer = setInterval(triggerMoktakBeat, 820);
-    triggerMoktakBeat();
+    const intro = [
+      { ms: 80, amp: 1.14 },
+      { ms: 380, amp: 0.92 },
+      { ms: 560, amp: 0.88 },
+      { ms: 710, amp: 0.85 },
+      { ms: 835, amp: 0.82 },
+      { ms: 940, amp: 0.80 },
+      { ms: 1030, amp: 0.78 },
+      { ms: 1110, amp: 0.76 },
+      { ms: 1185, amp: 0.75 },
+      { ms: 1255, amp: 0.74 },
+      { ms: 1320, amp: 0.73 },
+      { ms: 1380, amp: 0.72 },
+      { ms: 1438, amp: 0.71 },
+      { ms: 1495, amp: 0.70 },
+      { ms: 1552, amp: 0.72 },
+      { ms: 1615, amp: 0.76 },
+      { ms: 1690, amp: 0.82 },
+      { ms: 1785, amp: 1.00 }
+    ];
+    tapMoktakAnim();
+    intro.forEach(h => {
+      moktakSeqTimers.push(setTimeout(()=>{
+        if (!moktakActive) return;
+        playMoktakHit(h.amp);
+        if (h.ms > 80) tapMoktakAnim();
+      }, h.ms));
+    });
+    moktakSeqTimers.push(setTimeout(()=>{
+      if (!moktakActive) return;
+      triggerMoktakBeat();
+      moktakTimer = setInterval(triggerMoktakBeat, 820);
+    }, 2200));
     showJaeBubble('목탁을 울립니다 · 다시 누르면 멈춰요 🙏');
   });
   function triggerYoryeongBeat(){
@@ -10462,7 +10514,7 @@ function renderJaeTab(){
     showJaeBubble('요령을 울립니다 · 다시 누르면 멈춰요 🔔');
   });
   document.addEventListener('visibilitychange', ()=>{
-    if (document.hidden && (moktakTimer || yoryeongTimer)) window.fadeOutJaeRitual(5);
+    if (document.hidden && (moktakActive || moktakTimer || yoryeongTimer)) window.fadeOutJaeRitual(5);
   });
   if ($('#jaeManageBtn')) $('#jaeManageBtn').addEventListener('click', ()=>{
     jaeManageMode = !jaeManageMode;
