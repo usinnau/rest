@@ -1324,28 +1324,28 @@
     position:absolute;left:0;top:0;width:100%;height:clamp(330px,88vw,470px);
     object-fit:cover;object-position:center 16%;
     transform-origin:center 22%;
-    --ty:0px;--s0:1;--s1:1.07;
-    animation:thangkaBreathe 6s ease-in-out infinite;
-    will-change:transform,filter;
+    --ty:0px;--s0:1;--s1:1.032;
+    animation:thangkaBreathe 8.5s ease-in-out infinite;
     -webkit-mask-image:linear-gradient(180deg,#000 0%,#000 68%,transparent 100%);
     mask-image:linear-gradient(180deg,#000 0%,#000 68%,transparent 100%)
   }
   @keyframes thangkaBreathe{
-    0%,100%{transform:translateY(var(--ty,0px)) scale(var(--s0,1));filter:brightness(1)}
-    50%{transform:translateY(var(--ty,0px)) scale(var(--s1,1.07));filter:brightness(1.09)}
+    0%,100%{transform:translateY(var(--ty,0px)) scale(var(--s0,1))}
+    50%{transform:translateY(var(--ty,0px)) scale(var(--s1,1.032))}
   }
   @media (prefers-reduced-motion:reduce){
-    .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"],[data-bg="sinjung"]) .lantern-bg-scene img{
+    .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"],[data-bg="sinjung"]) .lantern-bg-scene img,
+    #lanternReadCard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"],[data-bg="sinjung"]) .lantern-read-scene img{
       animation:none;transform:translateY(var(--ty,0px)) scale(var(--s0,1))
     }
   }
   /* 제석천왕님만 실제로 보이게 18px 올리고, 아래 빈틈이 없게 살짝 키웁니다. */
   .lantern-yard[data-bg="jeseok"] .lantern-bg-scene img{
-    --ty:-18px;--s0:1.04;--s1:1.11;transform-origin:center top
+    --ty:-18px;--s0:1.04;--s1:1.072;transform-origin:center top
   }
   /* 신중탱화: 상단 위엄있는 신중님들이 시원하게 보이도록 배치 */
   .lantern-yard[data-bg="sinjung"] .lantern-bg-scene img{
-    --ty:-10px;--s0:1.02;--s1:1.09;transform-origin:center top
+    --ty:-10px;--s0:1.02;--s1:1.052;transform-origin:center top
   }
   .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"],[data-bg="sinjung"]) .lantern-bg-veil{
     background:linear-gradient(180deg,rgba(20,14,8,.04) 0%,rgba(20,14,8,.08) 30%,rgba(18,13,8,.48) 52%,rgba(15,11,7,.86) 72%,rgba(15,11,7,.94) 100%)
@@ -1405,15 +1405,15 @@
   #lanternReadCard{position:relative;overflow-x:hidden;overflow-y:auto;isolation:isolate}
   #lanternReadWish{max-height:max(76px,calc(100dvh - 240px));overflow-y:auto}
   #lanternReadCard>*:not(.lantern-read-scene){position:relative;z-index:1}
-  .lantern-read-scene{position:absolute;inset:0;z-index:0;pointer-events:none}
+  .lantern-read-scene{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
   .lantern-read-scene img{width:100%;height:100%;display:block;object-fit:cover;object-position:center 16%}
   .lantern-read-scene .lantern-bg-veil{background:linear-gradient(180deg,rgba(16,12,7,.38) 0%,rgba(16,12,7,.58) 48%,rgba(13,10,6,.82) 100%)}
   #lanternReadCard[data-bg="starry"] .lantern-read-scene img{object-position:right top}
-  #lanternReadCard[data-bg="jeseok"] .lantern-read-scene img{transform:translateY(-10px) scale(1.04);transform-origin:center top}
-  #lanternReadCard[data-bg="sinjung"] .lantern-read-scene img{transform:translateY(-6px) scale(1.02);transform-origin:center top}
+  #lanternReadCard[data-bg="jeseok"] .lantern-read-scene img{--ty:-10px;--s0:1.04;--s1:1.072;transform-origin:center top}
+  #lanternReadCard[data-bg="sinjung"] .lantern-read-scene img{--ty:-6px;--s0:1.02;--s1:1.052;transform-origin:center top}
   /* 불보살님·신중탱화 팝업: 얼굴은 위쪽에, 소원글은 중간부터 */
   #lanternReadCard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"],[data-bg="sinjung"]){display:flex;flex-direction:column;min-height:min(440px,calc(100dvh - 36px))}
-  #lanternReadCard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"],[data-bg="sinjung"]) .lantern-read-scene img{height:min(300px,68%);object-position:center 4%;-webkit-mask-image:linear-gradient(180deg,#000 76%,transparent 100%);mask-image:linear-gradient(180deg,#000 76%,transparent 100%)}
+  #lanternReadCard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"],[data-bg="sinjung"]) .lantern-read-scene img{height:min(300px,68%);object-position:center 4%;transform-origin:center 22%;--ty:0px;--s0:1;--s1:1.032;animation:thangkaBreathe 8.5s ease-in-out infinite;-webkit-mask-image:linear-gradient(180deg,#000 76%,transparent 100%);mask-image:linear-gradient(180deg,#000 76%,transparent 100%)}
   #lanternReadCard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"],[data-bg="sinjung"]) .lantern-read-scene .lantern-bg-veil{background:linear-gradient(180deg,rgba(16,12,7,.10) 0%,rgba(16,12,7,.22) 34%,rgba(14,10,6,.72) 56%,rgba(12,9,5,.94) 100%)}
   #lanternReadCard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"],[data-bg="sinjung"]) #lanternReadSvg{margin-top:min(168px,38dvh);transform:translateY(20px) scale(.72);margin-bottom:-6px;flex:none}
   #lanternReadCard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"],[data-bg="sinjung"]) #lanternReadWish{max-height:max(76px,calc(100dvh - 420px))}
@@ -2006,7 +2006,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1630a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1635a</p>
   </footer>
 </div>
 
