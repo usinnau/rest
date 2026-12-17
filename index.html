@@ -1920,7 +1920,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1230b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1237b</p>
   </footer>
 </div>
 
@@ -7688,6 +7688,9 @@ radioResumeOnReload();
    boot
    ============================================================ */
 let lastPostsCheck = 0;
+const LAST_LATEST_POST_LS = 'shimteo.lastLatestPost';
+function storedLatestPostId(){ try { return localStorage.getItem(LAST_LATEST_POST_LS) || ''; } catch(e){ return ''; } }
+function rememberLatestPostId(id){ try { if (id) localStorage.setItem(LAST_LATEST_POST_LS, id); } catch(e){} }
 function expectedLatestPostId(){
   const k = new Date(Date.now() + 9 * 3600000);
   const y = k.getUTCFullYear();
@@ -7764,6 +7767,7 @@ async function refreshPostsIfStale(){
       renderArchive();
       renderReadState();
       armReadSentinel();
+      rememberLatestPostId(list[0].id);
       if (showNewPostToast) toast('새 쉼터 소식이 도착했습니다 🪷');
     }
   } catch(e){}
@@ -7786,7 +7790,15 @@ async function loadPosts(){
     if (!list.length) throw new Error('empty');
     posts = list;
     renderInitialHero();
+    /* 첫 입장에도 새 글을 알립니다: 기기에 기억한 마지막 최신 글과 달라졌고,
+       다른 탭에 있거나 쉼터에 그 글과 다른 글이 떠 있을 때만 띄웁니다.
+       처음 방문(기록 없음)이거나 이미 그 새 글을 보고 있으면 띄우지 않습니다 */
+    const prevLatestId = storedLatestPostId();
+    const showNewPostToast = !!prevLatestId && prevLatestId !== posts[0].id &&
+      (state.tab !== 'today' || currentPostId !== posts[0].id);
+    rememberLatestPostId(posts[0].id);
     armReadSentinel();
+    if (showNewPostToast) toast('새 쉼터 소식이 도착했습니다 🪷');
   } catch(e){
     console.warn('[쉼터] posts.json을 읽지 못했습니다', e);
     $('#heroTitle').textContent = '글을 불러오지 못했습니다';
