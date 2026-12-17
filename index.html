@@ -1929,7 +1929,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1415a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1420a</p>
   </footer>
 </div>
 
@@ -7202,8 +7202,8 @@ function renderLanterns(){
     btn.style.setProperty('--gd', `-${off.gd}s`);
     btn.style.animationDelay = `-${off.d}s`;
     btn.innerHTML = `${lanternIconHtml(item, true)}<div class="lantern-wish-1"></div><div class="lantern-author-1"></div>`;
-    btn.querySelector('.lantern-wish-1').textContent = isPrayer ? (item.wish || '마음의 평안') : maskAddressInText(item.wish || '마음의 평안');
-    btn.querySelector('.lantern-author-1').textContent = (item.seed || isPrayer) ? (item.author || '쉼터 등불') : maskPersonName(item.author || '익명도반');
+    btn.querySelector('.lantern-wish-1').textContent = maskAddressInText(item.wish || '마음의 평안');
+    btn.querySelector('.lantern-author-1').textContent = item.seed ? (item.author || '쉼터 등불') : maskPersonName(item.author || '익명도반');
     btn.addEventListener('click', ()=> openLanternRead(item));
     othersEl.appendChild(btn);
   });
@@ -7260,11 +7260,10 @@ function openLanternRead(item){
   const s = item.date || TODAY;
   const e = lanternEnd(item);
   $('#lanternReadSvg').innerHTML = lanternIconHtml(item, s <= TODAY);
-  const isReadPrayer = String(item.author || '').startsWith('🙏');
   $('#lanternReadAuthor').textContent = item.seed
     ? `${item.author || '쉼터 등불'}`
-    : `${isReadPrayer ? (item.author || '🙏 기도') : maskPersonName(item.author || '익명도반')} · ${fmtShortMD(s)} ~ ${fmtShortMD(e)}`;
-  $('#lanternReadWish').textContent = isReadPrayer ? (item.wish || '고요한 발원') : maskAddressInText(item.wish || '고요한 발원');
+    : `${maskPersonName(item.author || '익명도반')} · ${fmtShortMD(s)} ~ ${fmtShortMD(e)}`;
+  $('#lanternReadWish').textContent = maskAddressInText(item.wish || '고요한 발원');
   const isMine = !!(myUid && item.uid === myUid);
   // 팝업 배경만 그 연등을 켠 분이 고른 배경으로 바꿉니다. 마당 배경은 내 배경 그대로입니다.
   const readBg = lanternBgOf(item);
