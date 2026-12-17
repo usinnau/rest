@@ -1368,9 +1368,9 @@
   .adm-lantern-wish{font-family:var(--serif);font-size:13.5px;line-height:1.55;color:var(--ink);word-break:break-word}
   .adm-lantern-period{font-size:11.5px;color:var(--ink-faint)}
   .adm-lantern-dates{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto;gap:5px;align-items:center}
-  .adm-lantern-dates input{width:100%;min-width:0;border:1px solid var(--line);border-radius:8px;padding:6px 5px;background:var(--paper);color:var(--ink);font:inherit;font-size:12px}
+  .adm-lantern-dates input{width:100%;min-width:0;border:1px solid var(--line);border-radius:8px;padding:7px 6px;min-height:38px;box-sizing:border-box;background:var(--paper);color:var(--ink);font:inherit;font-size:12px}
   .adm-lantern-dates span{font-size:12px;color:var(--ink-faint)}
-  .adm-lantern-dates .btn{min-width:52px;padding:6px 10px}
+  .adm-lantern-dates .btn{min-width:64px;min-height:38px;padding:7px 12px}
   .adm-lantern-del{color:var(--coral)!important}
 
   /* 관리자모드: 간단·실용·한 줄 처리 */
@@ -1928,7 +1928,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1335a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1340a</p>
   </footer>
 </div>
 
@@ -7083,6 +7083,8 @@ const SEED_LANTERN_POOL = [
 const SEED_LANTERNS = SEED_LANTERN_POOL.slice().sort(()=> Math.random() - 0.5).slice(0, 9);
 const KOREAN_SURNAMES = new Set('김이박최정강조윤장임한오서신권황안송전홍유고문양손배백허남심노하곽성차주우구신임나민진엄채원천방공현함변염여추도소석선설마길연위표명기반왕금옥육인맹제탁국어은편용'.split(''));
 const MASK_NAME_EXCLUSIONS = /(기도|도반|스님|보살|거사|불자|쉼터|등불|연꽃|마음|평안|행복|산책|바다|하늘|달빛|햇살|새벽|저녁|아침|소원|천도|발원|연꽃길)$/;
+const MASK_TEXT_WORD_EXCLUSIONS = /(?:니다|세요|시오|어요|아요|해요|되길|하길|기원|발원|기도|도반|스님|보살|거사|부처|여래|천왕|신중|탱화|연등|촛불|쉼터|연꽃|마음|평안|행복|건강|가족|부모|어머|아버|할머|할아|형제|자매|아들|딸아|손주|친구|인연|이웃|사람|세상|모두|우리|오늘|내일|올해|내년|겨울|가을|여름|산책|바다|하늘|달빛|햇살|새벽|아침|점심|저녁|하루|시간|순간|걸음|감사|은혜|축원|무탈|안녕|합격|취업|승진|사업|재물|만사|형통|극락|왕생|천도|영가|조상|고통|아픔|슬픔|기쁨|웃음|사랑|자애|지혜|복덕|희망|용기|시작|마무리|조용|고요|편안|따뜻|가볍|밝고|씩씩|무사|잘되|풀리|지내|바라|비나|[다요죠고며면서게지기를는은을] )/;
+const MASK_COMMON_3_WORDS = new Set(['오늘도','내일도','우리도','모두가','모두다','마음이','마음을','마음에','마음의','가족이','가족을','가족의','건강을','건강이','건강하','평안을','평안이','평안하','행복을','행복이','행복하','기쁨이','슬픔이','고통이','아픔이','인연이','인연을','세상이','세상을','사람이','사람을','사랑이','사랑을','지혜가','지혜를','감사를','은혜를','소원이','소원을','발원이','기도가','기도를','하루가','하루를','시간이','시간을','고민이','생각이','생각을','걱정이','걱정을','시절이','부디잘','한번더','이루어','지키고','함께하','감사하','미안하','고맙습','힘내시','잘되길','안아프','아프지','다치지','조심히','편히잘']);
 function maskAddressInText(str){
   if (!str) return '';
   let out = String(str)
@@ -7090,7 +7092,7 @@ function maskAddressInText(str){
     .replace(/[가-힣]{1,6}(?:구|군)\s+[가-힣0-9\-]+(?:동|읍|면|리|로|길)(?:\s+[0-9]+(?:-[0-9]+)?(?:번지|호)?)?/g, '***');
   out = out.replace(/((?:이름|성명|성함)\s*[:：]?\s*)([가-힣]{2,4})/g, (_, p1, nm) =>
     (!MASK_NAME_EXCLUSIONS.test(nm) && KOREAN_SURNAMES.has(nm[0]))
-      ? p1 + (nm.length === 2 ? nm[0] + '*' : nm[0] + '*'.repeat(nm.length - 2) + nm[-1 + nm.length])
+      ? p1 + (nm.length === 2 ? nm[0] + '*' : nm[0] + '*'.repeat(nm.length - 2) + nm[nm.length - 1])
       : p1 + nm
   );
   out = out.replace(/([가-힣]{2,4}?)(\s*(?:도반님|거사님|보살님|어머님|아버님|할머님|할아버님|님|씨))/g, (full, nm, suf) =>
@@ -7098,6 +7100,12 @@ function maskAddressInText(str){
       ? (nm.length === 2 ? nm[0] + '*' : nm[0] + '*'.repeat(nm.length - 2) + nm[nm.length - 1]) + suf
       : full
   );
+  out = out.replace(/(?<![가-힣])([가-힣]{3,4}?)(이|가|은|는|을|를|의|에|와|과|도|께|랑|에게|한테)?(?![가-힣])/g, (full, nm, josa) => {
+    if (!KOREAN_SURNAMES.has(nm[0])) return full;
+    if (MASK_NAME_EXCLUSIONS.test(nm) || MASK_TEXT_WORD_EXCLUSIONS.test(nm) || MASK_COMMON_3_WORDS.has(nm) || MASK_COMMON_3_WORDS.has(full)) return full;
+    if (/[다요죠고며면서게지하되할한]$/.test(nm)) return full;
+    return nm[0] + '*'.repeat(nm.length - 2) + nm[nm.length - 1] + (josa || '');
+  });
   return out;
 }
 function maskPersonName(raw){
@@ -7196,8 +7204,8 @@ function renderLanterns(){
     btn.style.setProperty('--gd', `-${off.gd}s`);
     btn.style.animationDelay = `-${off.d}s`;
     btn.innerHTML = `${lanternIconHtml(item, true)}<div class="lantern-wish-1"></div><div class="lantern-author-1"></div>`;
-    btn.querySelector('.lantern-wish-1').textContent = item.wish || '마음의 평안';
-    btn.querySelector('.lantern-author-1').textContent = item.author || '익명도반';
+    btn.querySelector('.lantern-wish-1').textContent = maskAddressInText(item.wish || '마음의 평안');
+    btn.querySelector('.lantern-author-1').textContent = item.seed ? (item.author || '쉼터 등불') : maskPersonName(item.author || '익명도반');
     btn.addEventListener('click', ()=> openLanternRead(item));
     othersEl.appendChild(btn);
   });
@@ -7256,8 +7264,8 @@ function openLanternRead(item){
   $('#lanternReadSvg').innerHTML = lanternIconHtml(item, s <= TODAY);
   $('#lanternReadAuthor').textContent = item.seed
     ? `${item.author || '쉼터 등불'}`
-    : `${item.author || '익명도반'} · ${fmtShortMD(s)} ~ ${fmtShortMD(e)}`;
-  $('#lanternReadWish').textContent = item.wish || '고요한 발원';
+    : `${maskPersonName(item.author || '익명도반')} · ${fmtShortMD(s)} ~ ${fmtShortMD(e)}`;
+  $('#lanternReadWish').textContent = maskAddressInText(item.wish || '고요한 발원');
   const isMine = !!(myUid && item.uid === myUid);
   // 팝업 배경만 그 연등을 켠 분이 고른 배경으로 바꿉니다. 마당 배경은 내 배경 그대로입니다.
   const readBg = lanternBgOf(item);
@@ -8075,7 +8083,7 @@ function renderAdmLanterns(f){
 
     const edit = document.createElement('div'); edit.className = 'adm-edit'; edit.hidden = true;
     const wishIn = document.createElement('textarea'); wishIn.className = 'adm-ta'; wishIn.maxLength = 120;
-    wishIn.style.cssText = 'min-height:46px;margin:0 0 6px'; wishIn.value = item.wish || ''; wishIn.setAttribute('aria-label', '소원글 수정');
+    wishIn.style.cssText = 'width:100%;box-sizing:border-box;min-height:46px;margin:0 0 6px'; wishIn.value = item.wish || ''; wishIn.setAttribute('aria-label', '소원글 수정');
     const datesRow = document.createElement('div'); datesRow.className = 'adm-lantern-dates';
     const startIn = document.createElement('input'); startIn.type = 'date'; startIn.value = start; startIn.setAttribute('aria-label', '시작일');
     const sep = document.createElement('span'); sep.textContent = '~';
@@ -8093,7 +8101,11 @@ function renderAdmLanterns(f){
     });
     datesRow.append(startIn, sep, endIn, saveB);
     edit.append(wishIn, datesRow);
-    main.addEventListener('click', ()=>{ edit.hidden = !edit.hidden; main.setAttribute('aria-expanded', String(!edit.hidden)); });
+    main.addEventListener('click', ()=>{
+      edit.hidden = !edit.hidden;
+      summary.hidden = !edit.hidden;
+      main.setAttribute('aria-expanded', String(!edit.hidden));
+    });
     row.append(main, delBox, edit);
     box.appendChild(row);
   });
