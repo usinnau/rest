@@ -1937,7 +1937,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1515b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1555a</p>
   </footer>
 </div>
 
@@ -7186,7 +7186,7 @@ const SEED_LANTERN_POOL = [
 ];
 const SEED_LANTERNS = SEED_LANTERN_POOL.slice().sort(()=> Math.random() - 0.5).slice(0, 9);
 const KOREAN_SURNAMES = new Set('김이박최정강조윤장임한오서신권황안송전홍유고문양손배백허남심노하곽성차주우구신임나민진엄채원천방공현함변염여추도소석선설마길연위표명기반왕금옥육인맹제탁국어은편용'.split(''));
-const MASK_NAME_EXCLUSIONS = /(기도|도반|스님|보살|거사|처사|불자|쉼터|등불|연꽃|마음|평안|행복|산책|바다|하늘|달빛|햇살|새벽|저녁|아침|소원|천도|발원|연꽃길|길벗|연화|청풍|송림|자비|무량|공덕|원력|선심|청정|조상|부처|여래|천왕|관세음|아미타불|아미타|석가모니불|석가모니|약사여래불|약사여래|지장|제석천|재석천|제석|재석|신중|문수|보현|미륵|비로자나|대세지|관음|산신|칠성|독성|용왕|조왕|신장|성중)$/;
+const MASK_NAME_EXCLUSIONS = /(기도|도반|스님|보살|거사|처사|불자|쉼터|등불|연꽃|마음|평안|행복|산책|바다|하늘|달빛|햇살|새벽|저녁|아침|소원|천도|발원|연꽃길|길벗|연화|청풍|송림|자비|무량|공덕|원력|선심|청정|조상|부처|여래|천왕|관세음|아미타불|아미타|석가모니불|석가모니|약사여래불|약사여래|지장|제석천|재석천|제석|재석|신중|문수|보현|미륵|비로자나|대세지|관음|산신|칠성|독성|용왕|조왕|신장|성중|어머님|아버님|할머님|할아버님|어머니|아버지|선생님|선생|고객님|고객|기사님|기사|강사님|강사|원장님|원장|선배님|선배|후배님|후배|하느님|하나님|손주님|손주|은사님|은사|도련님|도련|이웃님|이웃|고모님|이모님|삼촌님|오빠님|누나님|언니님|형님|아우님|작성자)$/;
 function maskAddressInText(str){
   if (!str) return '';
   let out = String(str)
@@ -7195,14 +7195,14 @@ function maskAddressInText(str){
     .replace(/\b\d{6}-?[1-4]\d{6}\b/g, '******-*******')
     .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '***')
     .replace(/(서울(?:특별시|시)?|부산(?:광역시|시)?|대구(?:광역시|시)?|인천(?:광역시|시)?|광주(?:광역시|시)?|대전(?:광역시|시)?|울산(?:광역시|시)?|세종(?:특별자치시|시)?|경기(?:도)?|강원(?:특별자치도|도)?|충청?[남북]도|충북|충남|전라?[남북]도|전북특별자치도|전북|전남|경상?[남북]도|경북|경남|제주(?:특별자치도|도)?)\s+[가-힣0-9]+(?:시|군|구)(?:\s+[가-힣0-9\-]+(?:구|읍|면|동|가|리|로|길))*(?:\s+[0-9]+(?:-[0-9]+)?(?:번지|호)?)?/g, '$1 ***')
-    .replace(/[가-힣]{1,6}(?:구|군)\s+[가-힣0-9\-]+(?:동|읍|면|리|로|길)(?:\s+[0-9]+(?:-[0-9]+)?(?:번지|호)?)?/g, '***');
+    .replace(/(^|[\s,(])(?!(?:친구|가구|장군|연구|야구|축구|농구|배구|탁구|당구|공구|도구|문구|완구|침구|기구|창구|입구|출구|인구|지구|영구|요구|추구)\s)[가-힣]{1,5}(?:구|군)\s+[가-힣0-9\-]{1,8}(?:(?:동|읍|면)(?:\s+[0-9]+(?:-[0-9]+)?(?:번지|호)?)?|(?:리|로|길)\s+[0-9]+(?:-[0-9]+)?(?:번지|호)?)/g, '$1***');
   out = out.replace(/((?:이름|성명|성함)\s*[:：]?\s*)([가-힣]{2,4})/g, (_, p1, nm) =>
     (!MASK_NAME_EXCLUSIONS.test(nm) && KOREAN_SURNAMES.has(nm[0]))
       ? p1 + (nm.length === 2 ? nm[0] + '*' : nm[0] + '*'.repeat(nm.length - 2) + nm[nm.length - 1])
       : p1 + nm
   );
-  out = out.replace(/([가-힣]{2,4}?)(\s*(?:도반님|거사님|보살님|처사님|불자님|어머님|아버님|할머님|할아버님|불자|도반|거사|보살|처사|님|씨))/g, (full, nm, suf) =>
-    (!MASK_NAME_EXCLUSIONS.test(nm) && KOREAN_SURNAMES.has(nm[0]))
+  out = out.replace(/([가-힣]{2,4}?)(\s*(?:도반님|거사님|보살님|처사님|불자님|불자|도반|거사|보살|처사|님|씨))/g, (full, nm, suf) =>
+    (!MASK_NAME_EXCLUSIONS.test(nm) && !MASK_NAME_EXCLUSIONS.test(nm + suf.trim()) && KOREAN_SURNAMES.has(nm[0]))
       ? (nm.length === 2 ? nm[0] + '*' : nm[0] + '*'.repeat(nm.length - 2) + nm[nm.length - 1]) + suf
       : full
   );
@@ -7272,7 +7272,7 @@ function lanternMixRank(key){
   return (h >>> 0);
 }
 function renderLanterns(){
-  const items = Array.isArray(lanternList) ? lanternList : [];
+  const items = (Array.isArray(lanternList) ? lanternList : []).filter(x => x && (x.seed || isLanternVisible(x, myUid)));
   const cntEl = $('#lanternCount');
   const mineEl = $('#lanternMine');
   const othersEl = $('#lanternOthers');
@@ -7363,6 +7363,7 @@ async function loadLanterns(force){
   }
   const f = await initFirebase();
   if (!f){ if (lanternList === null) lanternList = []; renderLanterns(); return; }
+  await ensureUidOrInit();
   try {
     const q = f.query(f.collection(f.db, 'lanterns'), f.orderBy('createdAt', 'desc'), f.limit(40));
     const snap = await f.getDocs(q);
@@ -7543,7 +7544,8 @@ $('#lanternWriteSave')?.addEventListener('click', async ()=>{
     const docId = (mine && mine.id) ? mine.id : uid;
     const selectedBg = $('#lanternBgSelect')?.value || 'default';
     const bg = LANTERN_BG_VALUES.includes(selectedBg) ? selectedBg : 'default';
-    const payload = { uid, date: useDate, wish, author, bg, createdAt: f.serverTimestamp() };
+    const payload = { uid, date: useDate, wish, author, bg };
+    if (!mine) payload.createdAt = f.serverTimestamp();
     if ((dateChanged || !mine) && typeof f.deleteField === 'function'){
       // 본인이 예약 날짜를 다시 정하면 관리자 종료일을 지워
       // 본인 시작일 기준 7일(시작일+6)로 기간이 새로 계산되게 합니다.
@@ -8116,31 +8118,61 @@ async function initAdminPanel(){
       nickEl.placeholder = '이름';
     }
   });
+const ADM_LANTERN_RAW_LS = 'shimteo.adm.lantern.raw.v1';
+function loadAdmLanternRawMap(){
+  try { return JSON.parse(localStorage.getItem(ADM_LANTERN_RAW_LS) || '{}') || {}; } catch(e){ return {}; }
+}
+function loadAdmLanternRaw(id){
+  const m = loadAdmLanternRawMap();
+  return (id && m[id]) ? m[id] : null;
+}
+function saveAdmLanternRaw(id, author, wish){
+  if (!id) return;
+  try {
+    const m = loadAdmLanternRawMap();
+    m[id] = { author: String(author || ''), wish: String(wish || ''), ts: Date.now() };
+    localStorage.setItem(ADM_LANTERN_RAW_LS, JSON.stringify(m));
+  } catch(e){}
+}
+function removeAdmLanternRaw(id){
+  if (!id) return;
+  try {
+    const m = loadAdmLanternRawMap();
+    if (m[id]){ delete m[id]; localStorage.setItem(ADM_LANTERN_RAW_LS, JSON.stringify(m)); }
+  } catch(e){}
+}
   const admLanternAddBtn = $('#admLanternAdd');
   if (admLanternAddBtn) admLanternAddBtn.addEventListener('click', async ()=>{
     const wishEl = $('#admLanternWish');
-    const wish = (wishEl ? wishEl.value : '').trim();
-    if (!wish){ toast('연등 서원 글을 입력해 주세요'); return; }
+    const rawWish = (wishEl ? wishEl.value : '').trim().slice(0, 120);
+    if (!rawWish){ toast('연등 서원 글을 입력해 주세요'); return; }
     const isPrayer = !!(admLanternPrayerEl && admLanternPrayerEl.checked);
     if (isPrayer) warmBellAudio();
-    const rawAuthor = ($('#admLanternNick').value || (isPrayer ? '기도' : '익명도반')).trim();
-    const author = (isPrayer ? ('🙏 ' + rawAuthor.replace(/^🙏\s*/, '')) : rawAuthor).slice(0, 24);
+    const rawCore = ($('#admLanternNick').value || '').trim().replace(/^🙏\s*/, '') || (isPrayer ? '기도' : '익명도반');
+    const rawAuthorFull = isPrayer ? ('🙏 ' + rawCore.slice(0, 21)) : rawCore.slice(0, 24);
+    const maskedCore = maskPersonName(rawCore).trim() || (isPrayer ? '기도' : '익명도반');
+    const author = isPrayer ? ('🙏 ' + maskedCore.slice(0, 21)) : maskedCore.slice(0, 24);
+    const wish = maskAddressInText(rawWish).slice(0, 120);
     const bgVal = $('#admLanternBg').value;
     const bg = LANTERN_BG_VALUES.includes(bgVal) ? bgVal : 'default';
     admLanternAddBtn.disabled = true;
     try {
-      await f.addDoc(f.collection(f.db, 'lanterns'), {
+      const ref = await f.addDoc(f.collection(f.db, 'lanterns'), {
         uid: f.auth.currentUser.uid,
         date: TODAY,
-        wish: wish.slice(0, 120),
+        wish,
         author,
         createdAt: f.serverTimestamp(),
         bg
       });
+      saveAdmLanternRaw(ref.id, rawAuthorFull, rawWish);
       if (wishEl) wishEl.value = '';
       if (isPrayer) playTempleBell(0.32);
       toast(isPrayer ? '기도 연등을 추가했습니다' : '연등을 추가했습니다');
-      if (lanternList) loadLanterns(true);
+      if (lanternList){
+        lanternList = [{ id: ref.id, uid: f.auth.currentUser.uid, date: TODAY, wish, author, bg }].concat(lanternList.filter(x => x.id !== ref.id));
+        renderLanterns();
+      }
     } catch(e){
       toast('연등 추가 실패: ' + (e.message || '권한을 확인해 주세요'));
     } finally {
@@ -8184,8 +8216,13 @@ function renderAdmLanterns(f){
           pYes.disabled = true; pNo.disabled = true;
           try {
             await Promise.all(expired.map(x => f.deleteDoc(f.doc(f.db, 'lanterns', x.id))));
+            expired.forEach(x => removeAdmLanternRaw(x.id));
             toast(`종료된 연등 ${expired.length}건을 비웠습니다`);
-            if (lanternList) loadLanterns(true);
+            if (lanternList){
+              const expIds = new Set(expired.map(x => x.id));
+              lanternList = lanternList.filter(x => !expIds.has(x.id));
+              renderLanterns();
+            }
           } catch(e){
             toast('연등 비우기 실패: ' + (e.message || '권한을 확인해 주세요'));
             pYes.disabled = false; pNo.disabled = false;
@@ -8206,8 +8243,9 @@ function renderAdmLanterns(f){
     const start = validYmd(item.date) ? item.date : TODAY;
     const end = lanternEnd(item);
     const isAdmMine = !!(f.auth && f.auth.currentUser && item.uid === f.auth.currentUser.uid);
-    const dispAuthor = isAdmMine ? (item.author || '익명도반') : maskPersonName(item.author || '익명도반');
-    const dispWish = isAdmMine ? (item.wish || '') : maskAddressInText(item.wish || '');
+    const rawAdm = isAdmMine ? loadAdmLanternRaw(item.id) : null;
+    const dispAuthor = (rawAdm && rawAdm.author) ? rawAdm.author : (isAdmMine ? (item.author || '익명도반') : maskPersonName(item.author || '익명도반'));
+    const dispWish = (rawAdm && rawAdm.wish) ? rawAdm.wish : (isAdmMine ? (item.wish || '') : maskAddressInText(item.wish || ''));
     const row = document.createElement('div'); row.className = 'adm-row';
     const main = document.createElement('button'); main.type = 'button'; main.className = 'adm-main'; main.setAttribute('aria-expanded','false');
     const meta = document.createElement('span'); meta.className = 'adm-meta';
@@ -8223,7 +8261,12 @@ function renderAdmLanterns(f){
     delNo.addEventListener('click', ()=>{ delB.hidden = false; delYes.hidden = true; delNo.hidden = true; });
     delYes.addEventListener('click', async ()=>{
       delYes.disabled = true; delNo.disabled = true;
-      try { await f.deleteDoc(f.doc(f.db, 'lanterns', item.id)); toast('연등을 내렸습니다'); if (lanternList) loadLanterns(true); }
+      try {
+        await f.deleteDoc(f.doc(f.db, 'lanterns', item.id));
+        removeAdmLanternRaw(item.id);
+        toast('연등을 내렸습니다');
+        if (lanternList){ lanternList = lanternList.filter(x => x.id !== item.id); renderLanterns(); }
+      }
       catch(e){ toast('연등 내리기 실패: ' + (e.message || '권한을 확인해 주세요')); delYes.disabled = false; delNo.disabled = false; }
     });
     delBox.append(delB, delYes, delNo);
@@ -8243,16 +8286,40 @@ function renderAdmLanterns(f){
     const startIn = document.createElement('input'); startIn.type = 'date'; startIn.value = start; startIn.setAttribute('aria-label', '시작일');
     const sep = document.createElement('span'); sep.textContent = '~';
     const endIn = document.createElement('input'); endIn.type = 'date'; endIn.value = end; endIn.setAttribute('aria-label', '종료일');
+    const origAuthorClean = String(dispAuthor).replace(/^🙏\s*/, '');
+    const origWishVal = String(dispWish);
     const saveB = document.createElement('button'); saveB.type = 'button'; saveB.className = 'btn primary mini'; saveB.textContent = '저장';
     saveB.addEventListener('click', async ()=>{
       const date = startIn.value, endDate = endIn.value;
-      const rawA = authorIn.value.trim().replace(/^🙏\s*/, '') || (prayerChk.checked ? '기도' : '익명도반');
-      const author = (prayerChk.checked ? ('🙏 ' + rawA) : rawA).slice(0, 24);
-      const wish = wishIn.value.trim().slice(0, 120);
-      if (!wish){ toast('연등 서원 글을 입력해 주세요'); return; }
+      const rawWish = wishIn.value.trim().slice(0, 120);
+      if (!rawWish){ toast('연등 서원 글을 입력해 주세요'); return; }
       if (!validYmd(date) || !validYmd(endDate) || endDate < date){ toast('시작일과 종료일을 확인해 주세요'); return; }
+      const rawCore = authorIn.value.trim().replace(/^🙏\s*/, '') || (prayerChk.checked ? '기도' : '익명도반');
+      const authorChanged = (rawCore !== origAuthorClean) || (prayerChk.checked !== isRowPrayer);
+      const wishChanged = (rawWish !== origWishVal);
+      const patch = { date, endDate };
+      let nextRawAuthor = dispAuthor;
+      if (authorChanged){
+        const rawFull = prayerChk.checked ? ('🙏 ' + rawCore.slice(0, 21)) : rawCore.slice(0, 24);
+        const maskedCore = maskPersonName(rawCore).trim() || (prayerChk.checked ? '기도' : '익명도반');
+        patch.author = prayerChk.checked ? ('🙏 ' + maskedCore.slice(0, 21)) : maskedCore.slice(0, 24);
+        nextRawAuthor = rawFull;
+      }
+      if (wishChanged){
+        patch.wish = maskAddressInText(rawWish).slice(0, 120);
+      }
       saveB.disabled = true;
-      try { await f.updateDoc(f.doc(f.db, 'lanterns', item.id), { date, endDate, author, wish }); toast('연등을 저장했습니다'); if (lanternList) loadLanterns(true); }
+      try {
+        await f.updateDoc(f.doc(f.db, 'lanterns', item.id), patch);
+        if (isAdmMine && (authorChanged || wishChanged)){
+          saveAdmLanternRaw(item.id, nextRawAuthor, rawWish);
+        }
+        toast('연등을 저장했습니다');
+        if (lanternList){
+          lanternList = lanternList.map(x => x.id === item.id ? Object.assign({}, x, patch) : x);
+          renderLanterns();
+        }
+      }
       catch(e){ toast('연등 저장 실패: ' + (e.message || '권한을 확인해 주세요')); }
       finally { saveB.disabled = false; }
     });
