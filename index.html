@@ -1102,7 +1102,12 @@
   .guide-demo-title{margin:0 38px 4px 0;font-family:var(--serif);font-size:18px;line-height:1.4}
   .guide-demo-note{margin:0 0 14px;color:var(--ink-soft);font-size:13.5px;line-height:1.65}
   .guide-demo-x{position:absolute;top:10px;right:10px;width:34px;height:34px;border:0;border-radius:50%;background:var(--card-2);color:var(--ink-soft);font-size:20px;line-height:1;cursor:pointer}
-  .guide-demo-close{width:100%;margin-top:14px;padding:11px 0;border:0;border-radius:12px;background:var(--sage);color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+  .guide-demo-acts{display:flex;gap:8px;margin-top:14px}
+  .guide-demo-acts button{flex:1;padding:11px 0;border-radius:12px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+  .guide-demo-go{border:1.5px solid var(--sage);background:var(--sage-soft);color:var(--sage)}
+  .guide-demo-close{border:0;background:var(--sage);color:#fff}
+  @keyframes guideFlash{0%,100%{box-shadow:0 0 0 0 rgba(200,155,75,0)}50%{box-shadow:0 0 0 5px rgba(200,155,75,.75)}}
+  .guide-flash{animation:guideFlash .55s ease-in-out 3;border-radius:16px}
   .guide-phone{border:1px solid var(--line);border-radius:22px;background:var(--bg);padding:16px;box-shadow:inset 0 0 0 5px var(--card-2);text-align:center}
   .guide-phone .gp-kicker{font-size:11px;letter-spacing:.14em;color:var(--ink-faint)}
   .guide-phone .gp-title{margin:5px 0 10px;font-family:var(--serif);font-size:19px;font-weight:700}
@@ -1984,10 +1989,10 @@
         <h3 id="guideDemoTitle" class="guide-demo-title"></h3>
         <p id="guideDemoNote" class="guide-demo-note"></p>
         <div id="guideDemoScene"></div>
-        <button id="guideDemoClose" class="guide-demo-close" type="button">확인</button>
+        <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1555b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1558b</p>
   </footer>
 </div>
 
@@ -7672,17 +7677,18 @@ if (appHelpClose && appHelpBg){
 
 /* 마음 쉼터 안내 화면 예시 : 실제 그림 파일 없이 CSS·SVG로 가볍게 보여줍니다 */
 const GUIDE_DEMOS = {
-  shelter:{title:'저장한 글 골라 듣기',note:'지난 글을 길게 눌러 저장한 뒤, 저장한 글 표기를 길게 누르면 둥근 고르개가 뜹니다. 돌려서 원하는 글을 가운데에 두고 누르세요.',scene:`<div class="guide-phone"><div class="guide-faint">창틀 너머로 시선…</div><div class="guide-saved"><i>✓</i>저장된 3편 이어듣기</div><div class="guide-faint">다음 글 · 길 위에서 쉬는 법</div><div class="guide-rotary"><span class="gr-side">✓ 창틀 너머로 시선</span><span class="gr-main">▶ 한낮의 마루에 내려놓은 것</span><span class="gr-side">길 위에서 쉬는 법</span></div><div class="guide-faint">돌려 고르고 가운데를 누르세요</div></div>`},
-  breath:{title:'호흡 화면',note:'1분이나 3분을 고르고 큰 원을 누르면 시작합니다. 내 설정에서는 화면이 꺼질지 직접 정할 수 있어요.',scene:`<div class="guide-phone"><div class="gp-kicker">호흡</div><div class="guide-orb">들숨</div><div class="guide-chiprow"><span class="guide-chip on">1분</span><span class="guide-chip">3분</span><span class="guide-chip">내 설정</span></div><div class="guide-notebox">☑ 화면 꺼짐<br><span class="guide-faint">화면이 꺼지지 않길 원하시면 체크를 꺼 주세요.</span></div></div>`},
-  calendar:{title:'달력과 마음 적기',note:'날짜를 눌러 그날의 마음을 적습니다. 원하면 도반방에 나누거나 부처님법 답변을 받을 수 있어요.',scene:`<div class="guide-phone"><div class="gp-title">12월</div><div class="guide-cal"><span>14</span><span>15</span><span class="bloom">🪷</span><span class="today">17</span><span>18</span><span>19</span><span>20</span></div><div class="guide-notebox">오늘 마음은 조금 가벼워졌습니다.<div class="guide-chiprow" style="justify-content:flex-start"><span class="guide-chip">도반방 함께 나누기</span><span class="guide-chip on">부처님법 답변받기</span></div></div></div>`},
-  lantern:{title:'연등 마당',note:'이름과 소원을 적고 연등을 밝힙니다. 불보살님·신중탱화·밤하늘 배경도 고를 수 있어요.',scene:`<div class="guide-yard"><div class="gp-kicker" style="color:#d8e2d5">오늘의 연등 마당</div><div class="guide-lanterns"><span class="guide-lantern">평안</span><span class="guide-lantern">소원</span><span class="guide-lantern">건강</span></div><div class="guide-chiprow"><span class="guide-chip on">관세음보살님</span><span class="guide-chip">신중탱화</span><span class="guide-chip">밤하늘</span></div></div>`},
-  lotus:{title:'연꽃 피우기',note:'글 읽기, 호흡, 마음 적기를 모두 마치면 그날 달력에 연꽃이 한 장 핍니다.',scene:`<div class="guide-phone"><div class="guide-steps"><b>글 읽기 ✓</b><em>+</em><b>호흡 ✓</b><em>+</em><b>마음 적기 ✓</b></div><div class="guide-bigicon">🪷</div><div class="gp-title">오늘 연꽃이 피었어요</div></div>`},
-  dharma:{title:'부처님법 답장',note:'마음 글을 적을 때 답변받기를 눌러 두면, 다음 날 새벽·아침에 나만 볼 수 있는 답장이 도착합니다.',scene:`<div class="guide-phone"><div class="guide-notebox"><b>오늘의 마음</b><br>걱정이 많아 잠이 오지 않습니다.<div class="guide-chiprow" style="justify-content:flex-start"><span class="guide-chip on">☑ 부처님법 답변받기</span><span class="guide-chip">부드러운 존댓말</span></div></div><div class="guide-bigicon">🙏</div><div class="gp-title">다음 날 답장이 도착해요</div></div>`},
-  record:{title:'내 기록 보관',note:'기록은 이 기기에 남습니다. 시크릿 모드에서는 창을 닫으면 사라질 수 있으니 일반 브라우저로 열어 주세요.',scene:`<div class="guide-phone"><div class="guide-steps"><b>일반 브라우저</b><em>→</em><b>기록이 남아요</b></div><div class="guide-bigicon">🗂️</div><div class="guide-notebox">시크릿(비밀) 모드에서는 기록과 답장 열쇠가 사라질 수 있어요.</div></div>`},
-  radio:{title:'잔잔한 라디오',note:'맨 위에서 채널을 고르거나 재생 단추를 누르면 소리가 나옵니다. 다시 누르면 멈출 수 있어요.',scene:`<div class="guide-phone"><div class="gp-kicker">맨 위 라디오</div><div class="guide-select"><span>자연의 소리⌄</span><span class="guide-play">▶</span></div><div class="guide-chiprow"><span class="guide-chip on">자연의 소리</span><span class="guide-chip">명상 음악</span><span class="guide-chip">BBS 불교방송</span></div></div>`}
+  shelter:{tab:'today',target:'#archive',title:'저장한 글 골라 듣기',note:'지난 글을 길게 눌러 저장한 뒤, 저장한 글 표기를 길게 누르면 둥근 고르개가 뜹니다. 돌려서 원하는 글을 가운데에 두고 누르세요.',scene:`<div class="guide-phone"><div class="guide-faint">창틀 너머로 시선…</div><div class="guide-saved"><i>✓</i>저장된 3편 이어듣기</div><div class="guide-faint">다음 글 · 길 위에서 쉬는 법</div><div class="guide-rotary"><span class="gr-side">✓ 창틀 너머로 시선</span><span class="gr-main">▶ 한낮의 마루에 내려놓은 것</span><span class="gr-side">길 위에서 쉬는 법</span></div><div class="guide-faint">돌려 고르고 가운데를 누르세요</div></div>`},
+  breath:{tab:'breath',target:'.breath-card',title:'호흡 화면',note:'1분이나 3분을 고르고 큰 원을 누르면 시작합니다. 내 설정에서는 화면이 꺼질지 직접 정할 수 있어요.',scene:`<div class="guide-phone"><div class="gp-kicker">호흡</div><div class="guide-orb">들숨</div><div class="guide-chiprow"><span class="guide-chip on">1분</span><span class="guide-chip">3분</span><span class="guide-chip">내 설정</span></div><div class="guide-notebox">☑ 화면 꺼짐<br><span class="guide-faint">화면이 꺼지지 않길 원하시면 체크를 꺼 주세요.</span></div></div>`},
+  calendar:{tab:'cal',target:'#calCard',title:'달력과 마음 적기',note:'날짜를 눌러 그날의 마음을 적습니다. 원하면 도반방에 나누거나 부처님법 답변을 받을 수 있어요.',scene:`<div class="guide-phone"><div class="gp-title">12월</div><div class="guide-cal"><span>14</span><span>15</span><span class="bloom">🪷</span><span class="today">17</span><span>18</span><span>19</span><span>20</span></div><div class="guide-notebox">오늘 마음은 조금 가벼워졌습니다.<div class="guide-chiprow" style="justify-content:flex-start"><span class="guide-chip">도반방 함께 나누기</span><span class="guide-chip on">부처님법 답변받기</span></div></div></div>`},
+  lantern:{tab:'lantern',target:'#lanternYard',title:'연등 마당',note:'이름과 소원을 적고 연등을 밝힙니다. 불보살님·신중탱화·밤하늘 배경도 고를 수 있어요.',scene:`<div class="guide-yard"><div class="gp-kicker" style="color:#d8e2d5">오늘의 연등 마당</div><div class="guide-lanterns"><span class="guide-lantern">평안</span><span class="guide-lantern">소원</span><span class="guide-lantern">건강</span></div><div class="guide-chiprow"><span class="guide-chip on">관세음보살님</span><span class="guide-chip">신중탱화</span><span class="guide-chip">밤하늘</span></div></div>`},
+  lotus:{tab:'cal',target:'.lotus-box',title:'연꽃 피우기',note:'글 읽기, 호흡, 마음 적기를 모두 마치면 그날 달력에 연꽃이 한 장 핍니다.',scene:`<div class="guide-phone"><div class="guide-steps"><b>글 읽기 ✓</b><em>+</em><b>호흡 ✓</b><em>+</em><b>마음 적기 ✓</b></div><div class="guide-bigicon">🪷</div><div class="gp-title">오늘 연꽃이 피었어요</div></div>`},
+  dharma:{tab:'cal',target:'#calCard',title:'부처님법 답장',note:'마음 글을 적을 때 답변받기를 눌러 두면, 다음 날 새벽·아침에 나만 볼 수 있는 답장이 도착합니다.',scene:`<div class="guide-phone"><div class="guide-notebox"><b>오늘의 마음</b><br>걱정이 많아 잠이 오지 않습니다.<div class="guide-chiprow" style="justify-content:flex-start"><span class="guide-chip on">☑ 부처님법 답변받기</span><span class="guide-chip">부드러운 존댓말</span></div></div><div class="guide-bigicon">🙏</div><div class="gp-title">다음 날 답장이 도착해요</div></div>`},
+  record:{tab:'cal',target:'#dataTools',title:'내 기록 보관',note:'기록은 이 기기에 남습니다. 시크릿 모드에서는 창을 닫으면 사라질 수 있으니 일반 브라우저로 열어 주세요.',scene:`<div class="guide-phone"><div class="guide-steps"><b>일반 브라우저</b><em>→</em><b>기록이 남아요</b></div><div class="guide-bigicon">🗂️</div><div class="guide-notebox">시크릿(비밀) 모드에서는 기록과 답장 열쇠가 사라질 수 있어요.</div></div>`},
+  radio:{tab:'today',target:'.radio-mini',title:'잔잔한 라디오',note:'맨 위에서 채널을 고르거나 재생 단추를 누르면 소리가 나옵니다. 다시 누르면 멈출 수 있어요.',scene:`<div class="guide-phone"><div class="gp-kicker">맨 위 라디오</div><div class="guide-select"><span>자연의 소리⌄</span><span class="guide-play">▶</span></div><div class="guide-chiprow"><span class="guide-chip on">자연의 소리</span><span class="guide-chip">명상 음악</span><span class="guide-chip">BBS 불교방송</span></div></div>`}
 };
 const guideDemoBg = $('#guideDemoBg');
 let guideDemoReturnFocus = null;
+let guideDemoCurrent = null;
 function closeGuideDemo(){
   if (!guideDemoBg) return;
   guideDemoBg.hidden = true;
@@ -7693,12 +7699,29 @@ if (guideDemoBg){
     const demo = GUIDE_DEMOS[btn.dataset.guideDemo];
     if (!demo) return;
     guideDemoReturnFocus = btn;
+    guideDemoCurrent = demo;
     $('#guideDemoTitle').textContent = demo.title;
     $('#guideDemoNote').textContent = demo.note;
     $('#guideDemoScene').innerHTML = demo.scene;
     guideDemoBg.hidden = false;
     $('#guideDemoClose').focus();
   }));
+  $('#guideDemoGo').addEventListener('click', () => {
+    const demo = guideDemoCurrent;
+    if (!demo) return;
+    guideDemoBg.hidden = true;
+    guideDemoReturnFocus = null;
+    showTab(demo.tab, { keepScroll: true });
+    requestAnimationFrame(() => {
+      const el = document.querySelector(demo.target);
+      if (!el) return;
+      el.scrollIntoView({ behavior:'smooth', block:'center' });
+      el.classList.remove('guide-flash');
+      void el.offsetWidth;
+      el.classList.add('guide-flash');
+      setTimeout(() => el.classList.remove('guide-flash'), 1750);
+    });
+  });
   $('#guideDemoClose').addEventListener('click', closeGuideDemo);
   $('#guideDemoX').addEventListener('click', closeGuideDemo);
   guideDemoBg.addEventListener('click', e => { if (e.target === guideDemoBg) closeGuideDemo(); });
