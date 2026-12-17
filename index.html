@@ -767,6 +767,7 @@
   .cell .ev-ico.sub{font-size:9.5px;line-height:1;opacity:.92}
   .cell.has-ev-sub{gap:2px;padding:2px}
   .cell .bloom{position:absolute;top:2px;right:3px;font-size:9px;line-height:1}
+  .cell .candle-mark{position:absolute;left:3px;bottom:2px;font-size:9px;line-height:1;pointer-events:none}
   .cell:hover{background:var(--card-2)}
   .cell.other{opacity:.32}
   .cell.future{opacity:.42}
@@ -2188,7 +2189,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1800a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1805a</p>
   </footer>
 </div>
 
@@ -5472,6 +5473,7 @@ function renderCalendar(){
   if (ymBox) ymBox.setAttribute('aria-label', `${y}년 ${m}월 · 연도와 달 고르기`);
   if (badge && badge.textContent !== note) badge.textContent = note;
   const { keys, first } = monthKeys(state.month);
+  const candleDays = (typeof loadCandleData === 'function' ? loadCandleData().days : {}) || {};
   const grid = $('#calGrid'); grid.textContent = '';
   const lead = first.getDay();
   for (let i=0; i<lead; i++){
@@ -5483,6 +5485,7 @@ function renderCalendar(){
     const rec = state.days[k] || {};
     const ev = calEventFor(k);
     const dmState = dharmaMarkState(rec);
+    const hasCandle = !!candleDays[k];
     const btn = document.createElement('button');
     btn.type = 'button'; btn.className = 'cell'; btn.dataset.k = k;
     btn.setAttribute('role','gridcell');
@@ -5495,6 +5498,7 @@ function renderCalendar(){
     if ((ev && ev.holiday) || isKoreanHoliday(k)) btn.classList.add('holiday');
     const label = [`${prettyDateFull(k)}`, cnt ? `세 가지 중 ${cnt}가지` : '기록 없음']
       .concat(ev ? [ev.name] : [])
+      .concat(hasCandle ? ['촛불 밝힘'] : [])
       .concat(dmState ? [dharmaMarkLabel(dmState)] : []).join(' · ');
     btn.setAttribute('aria-label', label);
     const n = document.createElement('span'); n.className = 'n'; n.textContent = d.getDate();
@@ -5519,6 +5523,7 @@ function renderCalendar(){
     // 합장 아이콘 : 칸 모서리에 작게 겹쳐 두어 칸 높이와 점 세 개를 건드리지 않습니다
     { const dm = dharmaMark(rec); if (dm) btn.appendChild(dm); }
     if (cnt === 3){ const b = document.createElement('span'); b.className = 'bloom'; b.textContent = '🪷'; btn.appendChild(b); }
+    if (hasCandle){ const cm = document.createElement('span'); cm.className = 'candle-mark'; cm.setAttribute('aria-hidden','true'); cm.textContent = '🕯️'; btn.appendChild(cm); }
     btn.addEventListener('click', ()=> pickDay(k, btn));
     grid.appendChild(btn);
   });
