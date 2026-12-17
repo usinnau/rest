@@ -1929,7 +1929,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1420a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1425a</p>
   </footer>
 </div>
 
@@ -7384,9 +7384,9 @@ $('#lanternDelYes')?.addEventListener('click', async ()=>{
 });
 $('#lanternWriteSave')?.addEventListener('click', async ()=>{
   if (isOffline()){ toast('인터넷 연결 후 연등을 밝힐 수 있습니다'); return; }
-  const wish = maskAddressInText(($('#lanternWishInput').value || '').trim()).slice(0, 120);
+  const wish = ($('#lanternWishInput').value || '').trim().slice(0, 120);
   if (!wish){ toast('가벼운 소원 한 줄을 적어 주세요'); return; }
-  const author = maskPersonName(($('#lanternNickInput').value || '').trim()).slice(0, 20) || '익명도반';
+  const author = ($('#lanternNickInput').value || '').trim().slice(0, 20) || '익명도반';
   const btn = $('#lanternWriteSave');
   if (btn){ btn.disabled = true; btn.textContent = '밝히는 중…'; }
   try {
@@ -8059,11 +8059,14 @@ function renderAdmLanterns(f){
   viewRows.slice(0, admLanternShown).forEach(item => {
     const start = validYmd(item.date) ? item.date : TODAY;
     const end = lanternEnd(item);
+    const isAdmMine = !!(f.auth && f.auth.currentUser && item.uid === f.auth.currentUser.uid);
+    const dispAuthor = isAdmMine ? (item.author || '익명도반') : maskPersonName(item.author || '익명도반');
+    const dispWish = isAdmMine ? (item.wish || '') : maskAddressInText(item.wish || '');
     const row = document.createElement('div'); row.className = 'adm-row';
     const main = document.createElement('button'); main.type = 'button'; main.className = 'adm-main'; main.setAttribute('aria-expanded','false');
     const meta = document.createElement('span'); meta.className = 'adm-meta';
-    meta.textContent = `${item.author || '익명도반'} · ${admLanternStatus(item)} · ${start} ~ ${end}`;
-    const summary = document.createElement('span'); summary.className = 'adm-summary'; summary.textContent = item.wish || '';
+    meta.textContent = `${dispAuthor} · ${admLanternStatus(item)} · ${start} ~ ${end}`;
+    const summary = document.createElement('span'); summary.className = 'adm-summary'; summary.textContent = dispWish;
     main.append(meta, summary);
 
     const delBox = document.createElement('span'); delBox.style.cssText = 'display:inline-flex;gap:4px;align-items:center;flex:0 0 auto';
@@ -8080,16 +8083,16 @@ function renderAdmLanterns(f){
     delBox.append(delB, delYes, delNo);
 
     const edit = document.createElement('div'); edit.className = 'adm-edit'; edit.hidden = true;
-    const isRowPrayer = String(item.author || '').startsWith('🙏');
+    const isRowPrayer = String(dispAuthor).startsWith('🙏');
     const authorRow = document.createElement('div'); authorRow.style.cssText = 'display:flex;gap:6px;align-items:center';
     const authorIn = document.createElement('input'); authorIn.type = 'text'; authorIn.className = 'adm-in'; authorIn.maxLength = 24;
-    authorIn.style.cssText = 'flex:1;min-width:0;margin:0'; authorIn.value = (item.author || '익명도반').replace(/^🙏\s*/, ''); authorIn.setAttribute('aria-label', '이름 수정');
+    authorIn.style.cssText = 'flex:1;min-width:0;margin:0'; authorIn.value = dispAuthor.replace(/^🙏\s*/, ''); authorIn.setAttribute('aria-label', '이름 수정');
     const prayerLab = document.createElement('label'); prayerLab.style.cssText = 'display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--ink-soft);white-space:nowrap;flex:0 0 auto;cursor:pointer';
     const prayerChk = document.createElement('input'); prayerChk.type = 'checkbox'; prayerChk.checked = isRowPrayer;
     prayerLab.append(prayerChk, document.createTextNode('기도'));
     authorRow.append(authorIn, prayerLab);
     const wishIn = document.createElement('textarea'); wishIn.className = 'adm-ta'; wishIn.maxLength = 120;
-    wishIn.style.cssText = 'width:100%;box-sizing:border-box;min-height:74px;margin:0'; wishIn.value = item.wish || ''; wishIn.setAttribute('aria-label', '소원글 수정');
+    wishIn.style.cssText = 'width:100%;box-sizing:border-box;min-height:74px;margin:0'; wishIn.value = dispWish; wishIn.setAttribute('aria-label', '소원글 수정');
     const datesRow = document.createElement('div'); datesRow.className = 'adm-lantern-dates';
     const startIn = document.createElement('input'); startIn.type = 'date'; startIn.value = start; startIn.setAttribute('aria-label', '시작일');
     const sep = document.createElement('span'); sep.textContent = '~';
