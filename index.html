@@ -1904,7 +1904,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1004b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1012b</p>
   </footer>
 </div>
 
@@ -2998,7 +2998,7 @@ function ttsSavedPickerIds(){
 }
 function chooseTtsSavedPicker(idx){
   const ids = ttsSavedPickerIds();
-  const id = ids[((idx % ids.length) + ids.length) % ids.length];
+  const id = ids[Math.min(Math.max(0, idx), ids.length - 1)];
   if (!id) return;
   hideTtsSavedPicker();
   const savedIdx = ttsSavedIds.indexOf(id);
@@ -3035,14 +3035,23 @@ function renderTtsSavedPicker(){
   const ids = ttsSavedPickerIds();
   const n = ids.length;
   if (!n) { hideTtsSavedPicker(); return; }
-  ttsSavedPickerIdx = ((ttsSavedPickerIdx % n) + n) % n;
+  /* 순서의 양끝에서 감겨 돌아가지 않습니다. 위는 이미 들은 이전글, 아래는 다음글만 옵니다 */
+  ttsSavedPickerIdx = Math.min(Math.max(0, ttsSavedPickerIdx), n - 1);
   ttsSavedPickerCenterId = ids[ttsSavedPickerIdx];
   const wheel = ttsSavedPickerLayer.querySelector('.tts-saved-picker-wheel');
   wheel.textContent = '';
-  /* 위는 이전·전전글, 아래는 다음글. 글이 적으면 겹치지 않게 줄입니다 */
-  const offsets = (n === 2 ? [0,1] : [0,-1,1,-2,2].slice(0, n)).sort((a,b)=>a-b);
-  offsets.forEach(off=>{
-    const idx = ((ttsSavedPickerIdx + off) % n + n) % n;
+  /* 위는 이전·전전글, 아래는 다음·다다음글. 순서 밖은 빈자리로 두어 중심이 흔들리지 않게 합니다 */
+  [-2,-1,0,1,2].forEach(off=>{
+    const idx = ttsSavedPickerIdx + off;
+    if (idx < 0 || idx >= n) {
+      const spacer = document.createElement('div');
+      spacer.className = 'tts-saved-picker-item dist' + Math.min(2, Math.abs(off));
+      spacer.style.visibility = 'hidden';
+      spacer.setAttribute('aria-hidden', 'true');
+      spacer.textContent = '\u00a0';
+      wheel.appendChild(spacer);
+      return;
+    }
     const id = ids[idx];
     const heard = !ttsSavedIds.includes(id);
     /* 듣기 전 대기 상태(ttsPaused가 아직 아닌 경우)라도, 지금 표시 중인 글과
@@ -3161,9 +3170,16 @@ function showTtsSavedPicker(cx, cy){
 }
 function startSavedTts(startIdx){
   if (!hasSpeech) { toast('이 기기에서는 글 듣기를 지원하지 않아요'); return; }
-  const idx = Math.min(Math.max(0, startIdx || 0), Math.max(0, ttsSavedIds.length - 1));
+  let idx = Math.min(Math.max(0, startIdx || 0), Math.max(0, ttsSavedIds.length - 1));
   const first = posts.find(x => x.id === ttsSavedIds[idx]);
   if (!first) return;
+  if (idx > 0) {
+    /* 고른 글이 기준이 되도록 저장 순서를 그 글부터로 돌립니다.
+       앞쪽에 있던 아직 안 들은 글은 뒤로 가서, 고른 글 다음 순서대로 이어집니다 */
+    ttsSavedIds = [...ttsSavedIds.slice(idx), ...ttsSavedIds.slice(0, idx)];
+    idx = 0;
+    persistTtsSaved();
+  }
   stopTts();
   ttsSavedCont = true;
   persistTtsSaved();
