@@ -1598,12 +1598,34 @@
     font:inherit;font-size:10.5px;transition:transform .15s ease
   }
   .jae-offer-btn:active{transform:scale(.96)}
-  .jae-ritual-btn{flex:0 0 auto;margin-bottom:4px}
+  .jae-ritual-btn{flex:0 0 auto;margin-bottom:4px;position:relative}
   .jae-moktak-img{width:56px;height:auto;display:block;filter:drop-shadow(0 6px 10px rgba(0,0,0,.78));transition:filter .2s ease}
   .jae-yoryeong-img{width:40px;height:auto;display:block;filter:drop-shadow(0 6px 10px rgba(0,0,0,.78));transform-origin:50% 18%;transition:filter .2s ease}
-  .jae-ritual-btn.is-playing .jae-moktak-img{filter:drop-shadow(0 0 10px rgba(255,204,112,.55)) drop-shadow(0 6px 10px rgba(0,0,0,.8));animation:jaeMoktakTap .62s ease-in-out infinite}
-  .jae-ritual-btn.is-playing .jae-yoryeong-img{filter:drop-shadow(0 0 10px rgba(255,204,112,.55)) drop-shadow(0 6px 10px rgba(0,0,0,.8));animation:jaeYoryeongRing .82s ease-in-out infinite}
-  @keyframes jaeMoktakTap{0%,100%{transform:scale(1)}18%{transform:scale(.94) translateY(1px)}40%{transform:scale(1.02)}}
+  .jae-ritual-btn.is-playing .jae-moktak-img{filter:drop-shadow(0 0 8px rgba(255,204,112,.45)) drop-shadow(0 6px 10px rgba(0,0,0,.8))}
+  .jae-ritual-btn.is-playing .jae-yoryeong-img{filter:drop-shadow(0 0 10px rgba(255,204,112,.55)) drop-shadow(0 6px 10px rgba(0,0,0,.8));animation:jaeYoryeongRing 1.12s ease-in-out infinite}
+  .jae-moktak-mallet{
+    position:absolute;top:-16px;right:-4px;width:36px;height:28px;pointer-events:none;
+    transform-origin:32px 6px;transform:rotate(28deg) translate(2px,-3px);opacity:0;transition:opacity .25s ease
+  }
+  .jae-ritual-btn.is-playing .jae-moktak-mallet{opacity:1}
+  .jae-ritual-btn.tapping .jae-moktak-mallet{animation:jaeMalletArc .78s cubic-bezier(.38,.05,.45,1)}
+  .jae-moktak-ring{
+    position:absolute;top:4px;left:50%;width:24px;height:14px;border-radius:50%;
+    border:1.5px solid rgba(255,214,132,.7);transform:translate(-50%,0) scale(.5);opacity:0;pointer-events:none
+  }
+  .jae-ritual-btn.tapping .jae-moktak-ring{animation:jaeMoktakWave .78s ease-out}
+  @keyframes jaeMalletArc{
+    0%{transform:rotate(28deg) translate(3px,-4px)}
+    16%{transform:rotate(-16deg) translate(-2px,4px)}
+    32%{transform:rotate(-8deg) translate(-1px,2px)}
+    100%{transform:rotate(28deg) translate(3px,-4px)}
+  }
+  @keyframes jaeMoktakWave{
+    0%,14%{opacity:0;transform:translate(-50%,0) scale(.45)}
+    22%{opacity:.78;transform:translate(-50%,-1px) scale(.85)}
+    75%{opacity:0;transform:translate(-50%,-4px) scale(1.65)}
+    100%{opacity:0}
+  }
   @keyframes jaeYoryeongRing{0%,100%{transform:rotate(0deg)}25%{transform:rotate(-8deg)}55%{transform:rotate(8deg)}80%{transform:rotate(-4deg)}}
   .jae-incense-stage{position:relative;width:108px;height:108px;display:flex;align-items:flex-end;justify-content:center}
   .jae-incense-img{width:104px;height:auto;display:block;filter:drop-shadow(0 8px 14px rgba(0,0,0,.8))}
@@ -2435,6 +2457,11 @@
       <div class="jae-altar-shelf" aria-hidden="true"></div>
       <div class="jae-offering-bar" id="jaeOfferingBar">
         <button type="button" class="jae-offer-btn jae-ritual-btn" id="jaeMoktakBtn" title="목탁 소리 (누르면 시작 · 다시 누르면 정지)">
+          <span class="jae-moktak-ring" aria-hidden="true"></span>
+          <svg class="jae-moktak-mallet" viewBox="0 0 36 28" aria-hidden="true">
+            <line x1="32" y1="6" x2="10" y2="20" stroke="#A67442" stroke-width="2.6" stroke-linecap="round"/>
+            <ellipse cx="9" cy="20.5" rx="4.2" ry="3.2" transform="rotate(-30 9 20.5)" fill="#C9935B" stroke="#5A391A" stroke-width=".8"/>
+          </svg>
           <img class="jae-moktak-img" src="images/jae-moktak.webp" alt="목탁" loading="lazy" decoding="async">
         </button>
         <button type="button" class="jae-offer-btn" id="jaeIncenseBtn" title="향 올리기 (최대 3자루 · 1시간 동안 타들어감)">
@@ -2680,7 +2707,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-0815a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-0825a</p>
   </footer>
 </div>
 
@@ -10319,16 +10346,27 @@ function renderJaeTab(){
       jaeMaster.gain.setValueAtTime(1, jaeCtx.currentTime);
     }
   }
+  function triggerMoktakBeat(){
+    const btn = $('#jaeMoktakBtn');
+    if (btn){
+      btn.classList.remove('tapping');
+      void btn.offsetWidth;
+      btn.classList.add('tapping');
+    }
+    setTimeout(()=>{ if (moktakTimer) playMoktakHit(); }, 110);
+  }
   if ($('#jaeMoktakBtn')) $('#jaeMoktakBtn').addEventListener('click', ()=>{
     if (moktakTimer){
       stopJaeRitual('moktak');
+      $('#jaeMoktakBtn').classList.remove('tapping');
       showJaeBubble('목탁 소리를 멈췄습니다');
       return;
     }
     restoreJaeGain();
-    playMoktakHit();
-    moktakTimer = setInterval(playMoktakHit, 620);
+    ensureJaeAudio();
     $('#jaeMoktakBtn').classList.add('is-playing');
+    moktakTimer = setInterval(triggerMoktakBeat, 820);
+    triggerMoktakBeat();
     showJaeBubble('목탁을 울립니다 · 다시 누르면 멈춰요 🙏');
   });
   if ($('#jaeYoryeongBtn')) $('#jaeYoryeongBtn').addEventListener('click', ()=>{
@@ -10339,7 +10377,7 @@ function renderJaeTab(){
     }
     restoreJaeGain();
     playYoryeongRing();
-    yoryeongTimer = setInterval(playYoryeongRing, 820);
+    yoryeongTimer = setInterval(playYoryeongRing, 1120);
     $('#jaeYoryeongBtn').classList.add('is-playing');
     showJaeBubble('요령을 울립니다 · 다시 누르면 멈춰요 🔔');
   });
