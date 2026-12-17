@@ -1936,7 +1936,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1455b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1459b</p>
   </footer>
 </div>
 
@@ -3287,8 +3287,9 @@ function renderTtsSavedPicker(){
         : (heard
           ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 6.5"/></svg>'
           : ''));
+    let icon = null;
     if (iconSvg) {
-      const icon = document.createElement('span');
+      icon = document.createElement('span');
       icon.className = 'tts-saved-picker-icon';
       icon.innerHTML = iconSvg;
       b.appendChild(icon);
@@ -3303,7 +3304,7 @@ function renderTtsSavedPicker(){
          글자 수 기준이면 가운데 큰 글씨에서 잘려도 안 흐를 수 있습니다 */
       title.textContent = fullTitle;
       title.title = fullTitle;
-      marqueeCandidates.push({ title, fullTitle });
+      marqueeCandidates.push({ item: b, icon, title, fullTitle });
     } else {
       title.textContent = shortTtsTitle(id, titleLimit);
     }
@@ -3319,10 +3320,17 @@ function renderTtsSavedPicker(){
     });
     wheel.appendChild(b);
   });
-  /* 배치된 실제 폭으로 잘림을 판정합니다. 아이콘은 가만히 두고 제목만 흐릅니다.
-     폭 안에 맞으면 기존처럼 그대로 보여줍니다 */
-  marqueeCandidates.forEach(({ title, fullTitle })=>{
-    if (title.scrollWidth <= title.clientWidth + 1) return;
+  /* 배치된 실제 폭으로 잘림을 판정합니다. 제목만 재면 앞에 붙은 플레이·일시정지
+     아이콘 가로값만큼 뒤가 잘려도 안 흐를 수 있어, 아이콘과 간격까지 빼고
+     남은 폭에 제목이 들어가는지 봅니다. 아이콘은 가만히 두고 제목만 흐릅니다 */
+  marqueeCandidates.forEach(({ item, icon, title, fullTitle })=>{
+    const itemStyle = getComputedStyle(item);
+    const iconWidth = icon ? icon.offsetWidth + (parseFloat(itemStyle.columnGap) || 0) : 0;
+    const availableWidth = item.clientWidth
+      - (parseFloat(itemStyle.paddingLeft) || 0)
+      - (parseFloat(itemStyle.paddingRight) || 0)
+      - iconWidth;
+    if (title.scrollWidth <= availableWidth + 1) return;
     title.classList.add('marquee');
     title.textContent = '';
     const track = document.createElement('span');
