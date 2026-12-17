@@ -1992,7 +1992,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1604b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1615b</p>
   </footer>
 </div>
 
@@ -3367,7 +3367,8 @@ function renderTtsSavedPicker(){
     const id = ids[idx];
     const heard = id !== currentPostId && (!ttsSavedIds.includes(id) || ttsSavedDoneIds.has(id));
     /* 듣기 전 대기 상태(ttsPaused가 아직 아닌 경우)라도, 지금 표시 중인 글과
-       로터리 가운데 글이 같으면 일시정지 아이콘을 보여줍니다 */
+       로터리 가운데 글이 같으면 재생 아이콘을 보여줍니다. 재생 중에는
+       일반적인 플레이어처럼 일시정지 아이콘을 보여줍니다 */
     const isCurrent = !heard && id === currentPostId;
     const playing = isCurrent && ttsPlaying;
     const paused = isCurrent && !ttsPlaying;
@@ -3375,9 +3376,9 @@ function renderTtsSavedPicker(){
     b.type = 'button';
     b.className = 'tts-saved-picker-item dist' + Math.min(2, Math.abs(off)) + (heard ? ' heard' : '') + (playing ? ' playing' : '') + (paused ? ' paused' : '');
     const iconSvg = playing
-      ? '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>'
+      ? '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/></svg>'
       : (paused
-        ? '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/></svg>'
+        ? '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>'
         : (heard
           ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 6.5"/></svg>'
           : ''));
