@@ -1569,17 +1569,26 @@
   }
   .candle-wish-row input::placeholder{color:rgba(255,243,214,.45)}
   .candle-wish-row button{padding:8px 12px;border-radius:10px;border:0;background:rgba(255,192,88,.88);color:#1E1409;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
-  .jae-altar{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:clamp(185px,50vw,245px) auto 12px;max-width:320px}
-  .jae-altar-candle{width:34px;flex:0 0 auto;opacity:.92}
+  .jae-altar{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin:clamp(185px,50vw,245px) auto 12px;max-width:332px}
+  .jae-altar-candle{width:32px;flex:0 0 auto;opacity:.92;margin-bottom:14px}
   .jae-tablet{
-    flex:1;min-width:0;max-width:220px;padding:14px 12px 12px;border-radius:10px 10px 6px 6px;
-    background:linear-gradient(180deg,#2C2217 0%,#1E170F 100%);
-    border:1.5px solid rgba(232,199,102,.52);box-shadow:0 8px 24px rgba(0,0,0,.55)
+    flex:1;min-width:0;max-width:236px;min-height:286px;padding:64px 36px 56px;box-sizing:border-box;
+    background:url('images/jae-tablet-frame.jpg') center/100% 100% no-repeat;border-radius:12px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+    box-shadow:0 12px 28px rgba(0,0,0,.62)
   }
-  .jae-tablet-top{font-size:10.5px;letter-spacing:.14em;color:rgba(255,224,154,.76);margin-bottom:5px}
-  .jae-tablet-name{font-family:var(--serif);font-size:18px;font-weight:700;color:#FFF2CC;letter-spacing:.05em;margin-bottom:5px;word-break:break-word}
-  .jae-tablet-date{font-size:11.5px;color:rgba(255,236,192,.74);line-height:1.4}
-  .jae-tablet-wish{margin-top:8px;padding:7px 10px;border-radius:4px;background:linear-gradient(180deg,#FDF9EE,#F4EAD3);color:#2A1F14;font-family:var(--serif);font-size:12.5px;font-weight:600;line-height:1.45;word-break:break-word}
+  .jae-tablet-mang{font-family:var(--serif);font-size:20px;font-weight:700;color:#FFE7B3;line-height:1;margin-bottom:4px;text-shadow:0 1px 4px rgba(0,0,0,.9)}
+  .jae-tablet-top{font-size:10px;letter-spacing:.12em;color:rgba(255,224,154,.84);margin-bottom:5px}
+  .jae-tablet-name{font-family:var(--serif);font-size:16.5px;font-weight:700;color:#FFF5DE;letter-spacing:.04em;margin-bottom:5px;word-break:break-word;text-shadow:0 1px 4px rgba(0,0,0,.85)}
+  .jae-tablet-date{font-size:11px;color:rgba(255,236,192,.78);line-height:1.4;word-break:keep-all}
+  .jae-tablet-wish{margin-top:8px;padding:6px 9px;border-radius:4px;background:linear-gradient(180deg,#FDF9EE,#F4EAD3);color:#2A1F14;font-family:var(--serif);font-size:11.5px;font-weight:600;line-height:1.45;word-break:break-word;max-width:100%}
+  .jae-form-row1{display:flex;gap:8px;align-items:stretch}
+  .jae-pick-btn{
+    flex:0 0 auto;min-width:102px;padding:8px 10px;border-radius:8px;
+    border:1px solid rgba(255,214,132,.48);background:rgba(255,192,88,.16);
+    color:#FFE7B3;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap
+  }
+  .jae-form-row1 input[type="date"]{flex:1;min-width:0}
   .jae-board{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;max-width:320px;margin:12px auto 0}
   .jae-mini{
     position:relative;padding:10px 5px 8px;border-radius:8px 8px 5px 5px;
@@ -2279,9 +2288,10 @@
           <rect x="8" y="77" width="20" height="5" rx="2" fill="#B58D4C"/>
         </svg>
         <div class="jae-tablet" id="jaeTablet">
+          <div class="jae-tablet-mang" aria-hidden="true">亡</div>
           <div class="jae-tablet-top" id="jaeTabletTop">極 樂 往 生 · 영가 위패</div>
           <div class="jae-tablet-name" id="jaeTabletName">아래에서 모실 분을 등록해 주세요</div>
-          <div class="jae-tablet-date" id="jaeTabletDate">종류를 고르고 영가님 성함과 날짜를 입력하면 이 자리에 모셔집니다</div>
+          <div class="jae-tablet-date" id="jaeTabletDate">재 선택 후 성함과 날짜를 입력하면 이 자리에 모셔집니다</div>
           <div class="jae-tablet-wish" id="jaeTabletWish" hidden></div>
         </div>
         <svg class="jae-altar-candle" viewBox="0 0 36 88" aria-hidden="true">
@@ -2296,19 +2306,12 @@
       <div class="jae-grid" id="jaeGrid"></div>
       <div class="jae-board" id="jaeBoard" hidden></div>
       <div class="jae-form">
-        <div class="jae-types" id="jaeTypes" role="group" aria-label="재 종류 선택" style="margin:0 0 4px">
-          <button type="button" data-jae-type="49" aria-pressed="false"><span>49재</span><span class="jae-q-ico" role="button" tabindex="0" data-jae-help="49" aria-label="49재 설명 보기"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.8" stroke="currentColor" stroke-width="1.35"/><path d="M6.2 6.3a1.9 1.9 0 0 1 3.6.7c0 1.2-1.8 1.4-1.8 2.6" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/><circle cx="8" cy="11.8" r=".8" fill="currentColor"/></svg></span></button>
-          <button type="button" data-jae-type="gijesa" aria-pressed="false"><span>기제사</span><span class="jae-q-ico" role="button" tabindex="0" data-jae-help="gijesa" aria-label="기제사 설명 보기"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.8" stroke="currentColor" stroke-width="1.35"/><path d="M6.2 6.3a1.9 1.9 0 0 1 3.6.7c0 1.2-1.8 1.4-1.8 2.6" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/><circle cx="8" cy="11.8" r=".8" fill="currentColor"/></svg></span></button>
-          <button type="button" data-jae-type="cheondo" aria-pressed="false"><span>천도재</span><span class="jae-q-ico" role="button" tabindex="0" data-jae-help="cheondo" aria-label="천도재 설명 보기"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.8" stroke="currentColor" stroke-width="1.35"/><path d="M6.2 6.3a1.9 1.9 0 0 1 3.6.7c0 1.2-1.8 1.4-1.8 2.6" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/><circle cx="8" cy="11.8" r=".8" fill="currentColor"/></svg></span></button>
-          <button type="button" data-jae-type="100" aria-pressed="false"><span>백일재</span><span class="jae-q-ico" role="button" tabindex="0" data-jae-help="100" aria-label="백일재 설명 보기"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.8" stroke="currentColor" stroke-width="1.35"/><path d="M6.2 6.3a1.9 1.9 0 0 1 3.6.7c0 1.2-1.8 1.4-1.8 2.6" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/><circle cx="8" cy="11.8" r=".8" fill="currentColor"/></svg></span></button>
-          <button type="button" data-jae-type="joint" aria-pressed="false"><span>조상 합동</span><span class="jae-q-ico" role="button" tabindex="0" data-jae-help="joint" aria-label="조상 합동 설명 보기"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.8" stroke="currentColor" stroke-width="1.35"/><path d="M6.2 6.3a1.9 1.9 0 0 1 3.6.7c0 1.2-1.8 1.4-1.8 2.6" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/><circle cx="8" cy="11.8" r=".8" fill="currentColor"/></svg></span></button>
-          <button type="button" data-jae-type="pet" aria-pressed="false"><span>영가천도</span><span class="jae-q-ico" role="button" tabindex="0" data-jae-help="pet" aria-label="영가천도 설명 보기"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.8" stroke="currentColor" stroke-width="1.35"/><path d="M6.2 6.3a1.9 1.9 0 0 1 3.6.7c0 1.2-1.8 1.4-1.8 2.6" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/><circle cx="8" cy="11.8" r=".8" fill="currentColor"/></svg></span></button>
+        <div class="jae-form-row1">
+          <button class="jae-pick-btn" id="jaeTypeBtn" type="button" aria-haspopup="dialog">재 선택 ▾</button>
+          <input id="jaeDateInput" type="date" aria-label="날짜">
         </div>
         <label><span id="jaeNameLabel">영가 성함 (또는 호칭)</span>
-          <input id="jaeNameInput" type="text" maxlength="24" placeholder="먼저 위에서 재 종류를 선택해 주세요">
-        </label>
-        <label><span id="jaeDateLabel">돌아가신 날 (입적일)</span>
-          <input id="jaeDateInput" type="date">
+          <input id="jaeNameInput" type="text" maxlength="24" placeholder="먼저 재 선택에서 종류를 골라 주세요">
         </label>
         <label><span id="jaeWishLabel">아미타부처님 전에 올리는 말씀</span>
           <textarea id="jaeWishInput" rows="2" maxlength="80" placeholder="예: 아미타부처님 품 안에서 평안히 극락왕생하시옵소서"></textarea>
@@ -2321,6 +2324,20 @@
       <p class="privacy-local-note">🔒 모신 영가 정보와 날짜는 서버로 가지 않고 내 폰에만 저장됩니다.</p>
     </div>
   </section>
+  <div id="jaeTypePickerBg" class="jae-help-bg" hidden role="dialog" aria-modal="true" aria-label="재 종류 선택">
+    <div class="jae-help-card">
+      <h3>어떤 재를 모실까요?</h3>
+      <div class="jae-types" id="jaeTypes" role="group" aria-label="재 종류 선택" style="margin:8px 0 0">
+        <button type="button" data-jae-type="49" aria-pressed="false"><span>49재</span><span class="jae-q-ico" role="button" tabindex="0" data-jae-help="49" aria-label="49재 설명 보기"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.8" stroke="currentColor" stroke-width="1.35"/><path d="M6.2 6.3a1.9 1.9 0 0 1 3.6.7c0 1.2-1.8 1.4-1.8 2.6" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/><circle cx="8" cy="11.8" r=".8" fill="currentColor"/></svg></span></button>
+        <button type="button" data-jae-type="gijesa" aria-pressed="false"><span>기제사</span><span class="jae-q-ico" role="button" tabindex="0" data-jae-help="gijesa" aria-label="기제사 설명 보기"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.8" stroke="currentColor" stroke-width="1.35"/><path d="M6.2 6.3a1.9 1.9 0 0 1 3.6.7c0 1.2-1.8 1.4-1.8 2.6" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/><circle cx="8" cy="11.8" r=".8" fill="currentColor"/></svg></span></button>
+        <button type="button" data-jae-type="cheondo" aria-pressed="false"><span>천도재</span><span class="jae-q-ico" role="button" tabindex="0" data-jae-help="cheondo" aria-label="천도재 설명 보기"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.8" stroke="currentColor" stroke-width="1.35"/><path d="M6.2 6.3a1.9 1.9 0 0 1 3.6.7c0 1.2-1.8 1.4-1.8 2.6" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/><circle cx="8" cy="11.8" r=".8" fill="currentColor"/></svg></span></button>
+        <button type="button" data-jae-type="100" aria-pressed="false"><span>백일재</span><span class="jae-q-ico" role="button" tabindex="0" data-jae-help="100" aria-label="백일재 설명 보기"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.8" stroke="currentColor" stroke-width="1.35"/><path d="M6.2 6.3a1.9 1.9 0 0 1 3.6.7c0 1.2-1.8 1.4-1.8 2.6" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/><circle cx="8" cy="11.8" r=".8" fill="currentColor"/></svg></span></button>
+        <button type="button" data-jae-type="joint" aria-pressed="false"><span>조상 합동</span><span class="jae-q-ico" role="button" tabindex="0" data-jae-help="joint" aria-label="조상 합동 설명 보기"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.8" stroke="currentColor" stroke-width="1.35"/><path d="M6.2 6.3a1.9 1.9 0 0 1 3.6.7c0 1.2-1.8 1.4-1.8 2.6" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/><circle cx="8" cy="11.8" r=".8" fill="currentColor"/></svg></span></button>
+        <button type="button" data-jae-type="pet" aria-pressed="false"><span>영가천도</span><span class="jae-q-ico" role="button" tabindex="0" data-jae-help="pet" aria-label="영가천도 설명 보기"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.8" stroke="currentColor" stroke-width="1.35"/><path d="M6.2 6.3a1.9 1.9 0 0 1 3.6.7c0 1.2-1.8 1.4-1.8 2.6" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/><circle cx="8" cy="11.8" r=".8" fill="currentColor"/></svg></span></button>
+      </div>
+      <div class="jae-help-foot"><button id="jaeTypePickerClose" type="button">닫기</button></div>
+    </div>
+  </div>
   <div id="jaeHelpBg" class="jae-help-bg" hidden role="dialog" aria-modal="true" aria-labelledby="jaeHelpTitle">
     <div class="jae-help-card">
       <h3 id="jaeHelpTitle">설명</h3>
@@ -2389,7 +2406,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-2015a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-2020a</p>
   </footer>
 </div>
 
@@ -9526,14 +9543,16 @@ function saveJaeList(st){ try { localStorage.setItem(JAE_LS, JSON.stringify(st))
 function syncJaeFormLabels(){
   $$('#jaeTypes button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.jaeType === formJaeType)));
   const meta = JAE_META[formJaeType];
+  const pickBtn = $('#jaeTypeBtn');
   if (!meta){
+    if (pickBtn) pickBtn.textContent = '재 선택 ▾';
     if ($('#jaeNameLabel')) $('#jaeNameLabel').textContent = '영가 성함 (또는 호칭)';
-    if ($('#jaeDateLabel')) $('#jaeDateLabel').textContent = '날짜 (입적일 / 기일)';
-    if ($('#jaeNameInput')) $('#jaeNameInput').placeholder = '먼저 위에서 재 종류를 선택해 주세요';
+    if ($('#jaeNameInput')) $('#jaeNameInput').placeholder = '먼저 재 선택에서 종류를 골라 주세요';
     return;
   }
+  if (pickBtn) pickBtn.textContent = `${meta.label} ▾`;
   if ($('#jaeNameLabel')) $('#jaeNameLabel').textContent = meta.nameLabel;
-  if ($('#jaeDateLabel')) $('#jaeDateLabel').textContent = meta.dateLabel;
+  if ($('#jaeDateInput')) $('#jaeDateInput').title = meta.dateLabel;
   if ($('#jaeNameInput')) $('#jaeNameInput').placeholder = meta.namePh;
   if ($('#jaeWishInput')) $('#jaeWishInput').placeholder = meta.wishPh;
 }
@@ -9648,9 +9667,15 @@ function renderJaeTab(){
 (function initJaeEvents(){
   const openBtn = $('#openJaeTabBtn');
   if (openBtn) openBtn.addEventListener('click', ()=>{ showTab('jae'); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  const pickerBg = $('#jaeTypePickerBg');
+  const typeBtn = $('#jaeTypeBtn');
+  if (typeBtn && pickerBg) typeBtn.addEventListener('click', ()=>{ pickerBg.hidden = false; });
+  if ($('#jaeTypePickerClose') && pickerBg) $('#jaeTypePickerClose').addEventListener('click', ()=>{ pickerBg.hidden = true; });
+  if (pickerBg) pickerBg.addEventListener('click', e=>{ if (e.target === pickerBg) pickerBg.hidden = true; });
   $$('#jaeTypes button').forEach(btn => btn.addEventListener('click', ()=>{
     formJaeType = btn.dataset.jaeType || '';
     syncJaeFormLabels();
+    if (pickerBg) pickerBg.hidden = true;
   }));
   const helpBg = $('#jaeHelpBg'), helpTitle = $('#jaeHelpTitle'), helpBody = $('#jaeHelpBody');
   const closeJaeHelp = ()=>{ if (helpBg) helpBg.hidden = true; };
