@@ -331,14 +331,18 @@
   .tts-rotary-item.prev2{font-size:9.5px;opacity:.3}
   .tts-rotary-item.next{font-size:10.5px;opacity:.5}
   .tts-cont{-webkit-touch-callout:none}
-  .tts-saved-picker{position:fixed;z-index:85;width:min(248px,calc(100vw - 24px));padding:10px 10px 8px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:0 20px 46px -18px rgba(36,33,29,.5);text-align:center;touch-action:none;user-select:none;-webkit-user-select:none;outline:none}
+  .tts-saved-picker{position:fixed;z-index:85;width:min(268px,calc(100vw - 24px),calc(100dvh - 24px));aspect-ratio:1;border-radius:50%;padding:26px 18px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 42%,var(--card) 58%,var(--card-2) 100%);border:1px solid var(--line);box-shadow:0 20px 46px -18px rgba(36,33,29,.5),inset 0 0 0 6px var(--card),inset 0 0 0 7px var(--line);text-align:center;touch-action:none;user-select:none;-webkit-user-select:none;outline:none;overflow:hidden}
   .tts-saved-picker[hidden]{display:none}
-  .tts-saved-picker-wheel{display:flex;flex-direction:column;align-items:stretch;justify-content:center;min-height:168px;perspective:320px}
-  .tts-saved-picker-item{display:block;width:100%;padding:5px 10px;border-radius:999px;background:transparent;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;transition:opacity .18s ease,transform .18s ease,background .18s ease}
-  .tts-saved-picker-item.dist2{font-size:10.5px;opacity:.32;transform:rotateX(38deg) scale(.9)}
-  .tts-saved-picker-item.dist1{font-size:12px;opacity:.58;transform:rotateX(22deg) scale(.96)}
-  .tts-saved-picker-item.dist0{font-size:14.5px;font-weight:700;color:var(--ink);background:var(--sage-soft);box-shadow:inset 0 0 0 1px rgba(76,107,83,.35);padding:9px 12px;transform:none}
-  .tts-saved-picker-hint{margin-top:6px;font-size:10.5px;color:var(--ink-faint);letter-spacing:.02em}
+  .tts-saved-picker-wheel{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;perspective:320px}
+  .tts-saved-picker-item{display:block;margin:0 auto;padding:5px 10px;border-radius:999px;background:transparent;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;transition:opacity .18s ease,transform .18s ease,background .18s ease}
+  .tts-saved-picker-item.dist2{width:64%;font-size:10.5px;opacity:.32;transform:rotateX(38deg) scale(.9)}
+  .tts-saved-picker-item.dist1{width:78%;font-size:12px;opacity:.58;transform:rotateX(22deg) scale(.96)}
+  .tts-saved-picker-item.dist0{width:88%;font-size:14.5px;font-weight:700;color:var(--ink);background:var(--sage-soft);box-shadow:inset 0 0 0 1px rgba(76,107,83,.35);padding:9px 12px;transform:none}
+  .tts-saved-picker-item.heard{color:var(--ink-faint)}
+  .tts-saved-picker-item.heard.dist0{background:rgba(128,128,128,.14);box-shadow:inset 0 0 0 1px rgba(128,128,128,.35)}
+  .tts-saved-picker-item.playing{color:var(--sage);font-weight:700}
+  .tts-saved-picker-item.playing.dist0{background:rgba(76,107,83,.18);box-shadow:inset 0 0 0 1.5px var(--sage)}
+  .tts-saved-picker-hint{margin-top:8px;max-width:72%;font-size:10px;line-height:1.35;color:var(--ink-faint);letter-spacing:.02em}
   .tts-cont[hidden]{display:none}
   .tts-cont input{width:14px;height:14px;accent-color:var(--sage);cursor:pointer;flex-shrink:0}
   .tts-saved{border:1px solid rgba(200,155,75,.55);background:rgba(246,223,120,.22);border-radius:999px;padding:5px 10px;font-family:var(--sans);font-weight:600;color:var(--ink)}
@@ -1896,7 +1900,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-0927b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-0940b</p>
   </footer>
 </div>
 
@@ -2781,7 +2785,7 @@ if (ttsBar && hasSpeech) {
       lpTimer = setTimeout(()=>{
         lpTimer = null;
         ttsContLongPressSuppressUntil = Date.now() + 700;
-        showTtsSavedPicker();
+        showTtsSavedPicker(lpX, lpY);
         try { if (navigator.vibrate) navigator.vibrate(15); } catch(err){}
       }, 350);
     });
@@ -2969,31 +2973,55 @@ function startTtsForCurrent(){
 function hideTtsSavedPicker(){
   if (ttsSavedPickerLayer) ttsSavedPickerLayer.hidden = true;
 }
+function ttsSavedPickerIds(){
+  /* 지나간 저장글(회색)을 앞에, 남은 저장글을 뒤에 이어 한 줄로 봅니다 */
+  return [...ttsSavedHistoryIds.filter(id => !ttsSavedIds.includes(id)), ...ttsSavedIds];
+}
+function chooseTtsSavedPicker(idx){
+  const ids = ttsSavedPickerIds();
+  const id = ids[((idx % ids.length) + ids.length) % ids.length];
+  if (!id) return;
+  hideTtsSavedPicker();
+  const savedIdx = ttsSavedIds.indexOf(id);
+  if (savedIdx >= 0) { startSavedTts(savedIdx); return; }
+  /* 이미 들은 글을 다시 고르면 맨 앞에 다시 넣어 듣고, 끝나면 남은 저장글로 이어집니다 */
+  ttsSavedDoneIds.delete(id);
+  ttsSavedHistoryIds = ttsSavedHistoryIds.filter(x => x !== id);
+  ttsSavedIds.unshift(id);
+  persistTtsSaved();
+  syncTtsSavedMark(id);
+  startSavedTts(0);
+}
 function renderTtsSavedPicker(){
   if (!ttsSavedPickerLayer) return;
-  const n = ttsSavedIds.length;
+  const ids = ttsSavedPickerIds();
+  const n = ids.length;
   if (!n) { hideTtsSavedPicker(); return; }
   ttsSavedPickerIdx = ((ttsSavedPickerIdx % n) + n) % n;
   const wheel = ttsSavedPickerLayer.querySelector('.tts-saved-picker-wheel');
   wheel.textContent = '';
-  const offsets = n >= 5 ? [-2,-1,0,1,2] : Array.from({length:n}, (_,i)=> i - Math.floor(n/2));
+  /* 위는 이전·전전글, 아래는 다음글. 글이 적으면 겹치지 않게 줄입니다 */
+  const offsets = (n === 2 ? [0,1] : [0,-1,1,-2,2].slice(0, n)).sort((a,b)=>a-b);
   offsets.forEach(off=>{
     const idx = ((ttsSavedPickerIdx + off) % n + n) % n;
+    const id = ids[idx];
+    const heard = !ttsSavedIds.includes(id);
+    const playing = (ttsPlaying || ttsPaused) && id === currentPostId;
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'tts-saved-picker-item dist' + Math.min(2, Math.abs(off));
-    b.textContent = shortTtsTitle(ttsSavedIds[idx], off === 0 ? 18 : 15);
+    b.className = 'tts-saved-picker-item dist' + Math.min(2, Math.abs(off)) + (heard ? ' heard' : '') + (playing ? ' playing' : '');
+    b.textContent = (playing ? '▶ ' : (heard ? '✓ ' : '')) + shortTtsTitle(id, off === 0 ? 15 : (Math.abs(off) === 1 ? 13 : 10));
     b.setAttribute('role', 'option');
     b.setAttribute('aria-selected', String(off === 0));
     b.addEventListener('click', ()=>{
       if (ttsSavedPickerLayer.dataset.dragged === '1') return;
-      if (off === 0) { hideTtsSavedPicker(); startSavedTts(idx); }
+      if (off === 0) chooseTtsSavedPicker(idx);
       else { ttsSavedPickerIdx = idx; renderTtsSavedPicker(); }
     });
     wheel.appendChild(b);
   });
 }
-function showTtsSavedPicker(){
+function showTtsSavedPicker(cx, cy){
   if (!ttsSavedIds.length || !ttsContWrap) return;
   if (!ttsSavedPickerLayer) {
     ttsSavedPickerLayer = document.createElement('div');
@@ -3005,7 +3033,7 @@ function showTtsSavedPicker(){
     wheel.className = 'tts-saved-picker-wheel';
     const hint = document.createElement('div');
     hint.className = 'tts-saved-picker-hint';
-    hint.textContent = '위아래로 돌려 고르고, 가운데 글을 누르면 들려드려요';
+    hint.textContent = '돌려 고르고 가운데를 누르세요';
     ttsSavedPickerLayer.append(wheel, hint);
     document.body.appendChild(ttsSavedPickerLayer);
     let dragY = null, dragAcc = 0;
@@ -3033,7 +3061,7 @@ function showTtsSavedPicker(){
     ttsSavedPickerLayer.addEventListener('keydown', e=>{
       if (e.key === 'ArrowDown') { e.preventDefault(); ttsSavedPickerIdx++; renderTtsSavedPicker(); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); ttsSavedPickerIdx--; renderTtsSavedPicker(); }
-      else if (e.key === 'Enter') { e.preventDefault(); const idx = ttsSavedPickerIdx; hideTtsSavedPicker(); startSavedTts(idx); }
+      else if (e.key === 'Enter') { e.preventDefault(); chooseTtsSavedPicker(ttsSavedPickerIdx); }
       else if (e.key === 'Escape') hideTtsSavedPicker();
     });
     document.addEventListener('pointerdown', e=>{
@@ -3042,18 +3070,23 @@ function showTtsSavedPicker(){
     document.addEventListener('keydown', e=>{ if (e.key === 'Escape') hideTtsSavedPicker(); });
     window.addEventListener('resize', hideTtsSavedPicker);
   }
-  const curIdx = ttsSavedIds.indexOf(currentPostId);
-  ttsSavedPickerIdx = curIdx >= 0 ? curIdx : 0;
+  const ids = ttsSavedPickerIds();
+  const curIdx = ids.indexOf(currentPostId);
+  /* 현재 듣는(또는 표시 중인 저장) 글이 중심, 아니면 다음 들려줄 첫 저장글이 중심입니다.
+     중심 위는 이전·전전글, 아래는 다음글이 됩니다 */
+  ttsSavedPickerIdx = curIdx >= 0 ? curIdx : Math.max(0, ids.indexOf(ttsSavedIds[0]));
   ttsSavedPickerLayer.hidden = false;
   ttsSavedPickerShownAt = Date.now();
   renderTtsSavedPicker();
   const r = ttsContWrap.getBoundingClientRect();
   const w = ttsSavedPickerLayer.offsetWidth, h = ttsSavedPickerLayer.offsetHeight;
-  const left = Math.min(Math.max(8, r.right - w), Math.max(8, window.innerWidth - w - 8));
-  let top = r.bottom + 10;
-  if (top + h > window.innerHeight - 8) top = r.top - h - 10;
+  /* 누른 그 자리가 원의 중심이 되게 하되, 화면 밖으로만 나가지 않게 조정합니다 */
+  const centerX = (typeof cx === 'number') ? cx : r.left + r.width / 2;
+  const centerY = (typeof cy === 'number') ? cy : r.top + r.height / 2;
+  const left = Math.min(Math.max(8, centerX - w / 2), Math.max(8, window.innerWidth - w - 8));
+  const top = Math.min(Math.max(8, centerY - h / 2), Math.max(8, window.innerHeight - h - 8));
   ttsSavedPickerLayer.style.left = left + 'px';
-  ttsSavedPickerLayer.style.top = Math.max(8, top) + 'px';
+  ttsSavedPickerLayer.style.top = top + 'px';
   try { ttsSavedPickerLayer.focus({ preventScroll:true }); } catch(e){}
 }
 function startSavedTts(startIdx){
