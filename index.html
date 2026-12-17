@@ -2113,10 +2113,13 @@
       <div class="candle-week" id="candleWeek"></div>
       <div class="candle-slider-box">
         <div class="candle-slider-head">
-          <span>⏳ 시간 흐름 테스트</span>
+          <span>⏳ 시간 흐름 테스트 (6시간 기준)</span>
           <span id="candleSliderLabel">방금 켠 새 초</span>
         </div>
         <input id="candleTimeSlider" type="range" min="0" max="100" step="1" value="0" aria-label="촛불 시간 경과 테스트 슬라이더">
+        <div style="margin-top:8px;text-align:right">
+          <button id="candleResetTestBtn" type="button" style="padding:4px 10px;border-radius:999px;border:1px solid rgba(255,226,154,.28);background:rgba(255,255,255,.06);color:#FFE7B3;font:inherit;font-size:11.5px;cursor:pointer">🔄 처음부터 (초 켜기 전)</button>
+        </div>
       </div>
       <div style="margin-top:14px">
         <button class="btn ghost mini" id="candleBackBtn" type="button" style="color:#FFE7B3;border-color:rgba(255,226,154,.3)">오늘의 글로 돌아가기</button>
@@ -2185,7 +2188,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1755a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1800a</p>
   </footer>
 </div>
 
@@ -7911,14 +7914,15 @@ function paintCandleSvg(burn, isLit){
   if (charEl) charEl.setAttribute('opacity', String(Math.max(0.18, 0.78 - b * 0.52).toFixed(2)));
   if (rim) rim.setAttribute('cy', String(topY));
   const wickH = Math.max(4, Math.round(12 - b * 7));
-  if (wick) wick.setAttribute('d', `M70 ${topY} Q71 ${topY - Math.round(wickH * 0.6)} 70 ${topY - wickH}`);
+  const wickTipY = topY - wickH;
+  if (wick) wick.setAttribute('d', `M70 ${topY} Q71 ${topY - Math.round(wickH * 0.6)} 70 ${wickTipY}`);
   if (flamePos){
-    const flameScale = Math.max(0.55, 1 - b * 0.35).toFixed(2);
-    flamePos.setAttribute('transform', `translate(0, ${topY - 78 + (12 - wickH)}) scale(${flameScale})`);
-    flamePos.style.transformOrigin = `70px ${topY}px`;
+    const fs = Number(Math.max(0.58, 1 - b * 0.34).toFixed(2));
+    // 불꽃 밑동(70, 66)이 정확히 심지 끝(70, wickTipY)에 붙도록 기준점 보정
+    flamePos.setAttribute('transform', `translate(70, ${wickTipY}) scale(${fs}) translate(-70, -66)`);
   }
   if (halo) halo.style.top = `${Math.round(42 + b * 36)}%`;
-  if (smoke) smoke.setAttribute('transform', `translate(0, ${topY - 78 + (12 - wickH)})`);
+  if (smoke) smoke.setAttribute('transform', `translate(0, ${wickTipY - 66})`);
   if (pool){
     const prx = b < 0.2 ? 0 : Math.min(26, Math.round(14 + b * 14));
     const pry = b < 0.2 ? 0 : Math.min(5.5, Number((2 + b * 3.5).toFixed(1)));
@@ -7954,7 +7958,7 @@ function renderCandleTab(){
     burn = candleDemoBurn;
   } else if (isLitToday && d.litAt){
     const hrs = Math.max(0, (Date.now() - d.litAt) / (1000 * 60 * 60));
-    burn = Math.min(0.92, hrs / 13);
+    burn = Math.min(1, hrs / 6);
   } else if (!isLitToday && hasPast){
     burn = 0.85; // 어제 다 타고 남은 남루한 몽당초
   }
@@ -8058,6 +8062,17 @@ function igniteTodayCandle(){
       else if (pct >= 25) st.textContent = '시간이 흐르며 촛농이 흘러내리고 있어요.';
       else st.textContent = '오늘 나를 밝히는 촛불이 따뜻하게 켜졌어요.';
     }
+  });
+  const resetBtn = $('#candleResetTestBtn');
+  if (resetBtn) resetBtn.addEventListener('click', ()=>{
+    const d = loadCandleData();
+    if (d.days) delete d.days[TODAY];
+    d.litAt = 0;
+    candleDemoBurn = 0;
+    saveCandleData(d);
+    candleDemoBurn = null;
+    renderCandleTab();
+    toast('초 켜기 전 상태로 돌렸습니다');
   });
   const stick = $('#matchStick');
   if (stick){
