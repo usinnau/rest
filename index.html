@@ -334,7 +334,7 @@
   .tts-saved-picker{position:fixed;z-index:85;width:min(268px,calc(100vw - 24px),calc(100dvh - 24px));aspect-ratio:1;border-radius:50%;padding:26px 18px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 42%,var(--card) 58%,var(--card-2) 100%);border:1px solid var(--line);box-shadow:0 20px 46px -18px rgba(36,33,29,.5),inset 0 0 0 6px var(--card),inset 0 0 0 7px var(--line);text-align:center;touch-action:none;user-select:none;-webkit-user-select:none;outline:none;overflow:hidden}
   .tts-saved-picker[hidden]{display:none}
   .tts-saved-picker-wheel{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;perspective:320px}
-  .tts-saved-picker-item{display:block;margin:0 auto;padding:5px 10px;border-radius:999px;background:transparent;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;transition:opacity .18s ease,transform .18s ease,background .18s ease}
+  .tts-saved-picker-item{display:flex;align-items:center;justify-content:center;gap:5px;margin:0 auto;padding:5px 10px;border-radius:999px;background:transparent;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;transition:opacity .18s ease,transform .18s ease,background .18s ease}
   .tts-saved-picker-item.dist2{width:64%;font-size:10.5px;opacity:.32;transform:rotateX(38deg) scale(.9)}
   .tts-saved-picker-item.dist1{width:78%;font-size:12px;opacity:.58;transform:rotateX(22deg) scale(.96)}
   .tts-saved-picker-item.dist0{width:88%;font-size:14.5px;font-weight:700;color:var(--ink);background:var(--sage-soft);box-shadow:inset 0 0 0 1px rgba(76,107,83,.35);padding:9px 12px;transform:none}
@@ -342,6 +342,10 @@
   .tts-saved-picker-item.heard.dist0{background:rgba(128,128,128,.14);box-shadow:inset 0 0 0 1px rgba(128,128,128,.35)}
   .tts-saved-picker-item.playing{color:var(--sage);font-weight:700}
   .tts-saved-picker-item.playing.dist0{background:rgba(76,107,83,.18);box-shadow:inset 0 0 0 1.5px var(--sage)}
+  .tts-saved-picker-icon{display:inline-flex;flex:0 0 auto;width:1.05em;height:1.05em}
+  .tts-saved-picker-icon svg{width:100%;height:100%;display:block}
+  .tts-saved-picker-title{overflow:hidden;text-overflow:ellipsis}
+  .tts-saved-picker-item.paused{color:var(--ink-soft);font-weight:700}
   .tts-saved-picker-hint{margin-top:8px;max-width:72%;font-size:10px;line-height:1.35;color:var(--ink-faint);letter-spacing:.02em}
   .tts-cont[hidden]{display:none}
   .tts-cont input{width:14px;height:14px;accent-color:var(--sage);cursor:pointer;flex-shrink:0}
@@ -1900,7 +1904,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-0950b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-0954b</p>
   </footer>
 </div>
 
@@ -3041,11 +3045,29 @@ function renderTtsSavedPicker(){
     const idx = ((ttsSavedPickerIdx + off) % n + n) % n;
     const id = ids[idx];
     const heard = !ttsSavedIds.includes(id);
-    const playing = !heard && (ttsPlaying || ttsPaused) && id === currentPostId;
+    const isCurrent = !heard && (ttsPlaying || ttsPaused) && id === currentPostId;
+    const playing = isCurrent && ttsPlaying;
+    const paused = isCurrent && !ttsPlaying;
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'tts-saved-picker-item dist' + Math.min(2, Math.abs(off)) + (heard ? ' heard' : '') + (playing ? ' playing' : '');
-    b.textContent = (playing ? '▶ ' : (heard ? '✓ ' : '')) + shortTtsTitle(id, off === 0 ? 15 : (Math.abs(off) === 1 ? 13 : 10));
+    b.className = 'tts-saved-picker-item dist' + Math.min(2, Math.abs(off)) + (heard ? ' heard' : '') + (playing ? ' playing' : '') + (paused ? ' paused' : '');
+    const iconSvg = playing
+      ? '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>'
+      : (paused
+        ? '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/></svg>'
+        : (heard
+          ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 6.5"/></svg>'
+          : ''));
+    if (iconSvg) {
+      const icon = document.createElement('span');
+      icon.className = 'tts-saved-picker-icon';
+      icon.innerHTML = iconSvg;
+      b.appendChild(icon);
+    }
+    const title = document.createElement('span');
+    title.className = 'tts-saved-picker-title';
+    title.textContent = shortTtsTitle(id, off === 0 ? 15 : (Math.abs(off) === 1 ? 13 : 10));
+    b.appendChild(title);
     b.setAttribute('role', 'option');
     b.setAttribute('aria-selected', String(off === 0));
     b.addEventListener('click', ()=>{
