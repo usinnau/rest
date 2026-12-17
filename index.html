@@ -1509,7 +1509,13 @@
   .match-stick:active{cursor:grabbing}
   .match-wood{width:94px;height:6.5px;border-radius:3px;background:linear-gradient(90deg,#F5DCAC,#DFB478);box-shadow:0 2px 6px rgba(0,0,0,.45)}
   .match-head{width:16px;height:12px;border-radius:6px;margin-left:-2px;background:radial-gradient(circle at 35% 35%,#FF7C5A,#C63520);box-shadow:0 0 8px rgba(255,148,92,.45);position:relative}
-  .candle-engraved{margin:2px auto 10px;max-width:280px;font-family:var(--serif);font-size:14.5px;color:#FFE7B3;letter-spacing:.02em;text-shadow:0 1px 6px rgba(0,0,0,.85);line-height:1.5}
+  .candle-engraved{
+    display:inline-block;margin:2px auto 12px;max-width:280px;padding:8px 16px;
+    background:linear-gradient(180deg,#FDF9EE,#F4EAD3);color:#2A1F14;
+    border:1px solid rgba(212,175,112,.55);border-radius:4px;
+    box-shadow:0 4px 12px rgba(0,0,0,.38);font-family:var(--serif);
+    font-size:14.5px;font-weight:600;letter-spacing:.02em;line-height:1.5;word-break:break-word
+  }
   .match-spark{
     position:absolute;right:-6px;top:-22px;width:24px;height:28px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;
     background:radial-gradient(circle at 50% 62%,#FFF9D6 0%,#FFB84A 52%,rgba(255,112,32,0) 78%);
@@ -2221,7 +2227,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1840a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1845a</p>
   </footer>
 </div>
 
@@ -8050,7 +8056,7 @@ function renderCandleTab(){
   if (eng){
     const w = (d.wish || '').trim();
     eng.hidden = !w;
-    eng.textContent = w ? `“${w}”` : '';
+    eng.textContent = w;
   }
   const wk = $('#candleWeek');
   if (wk){
