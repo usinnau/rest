@@ -1323,16 +1323,28 @@
   .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"],[data-bg="sinjung"]) .lantern-bg-scene img{
     position:absolute;left:0;top:0;width:100%;height:clamp(330px,88vw,470px);
     object-fit:cover;object-position:center 16%;
+    transform-origin:center 22%;
+    --ty:0px;--s0:1;--s1:1.032;
+    animation:thangkaBreathe 8.5s ease-in-out infinite;
     -webkit-mask-image:linear-gradient(180deg,#000 0%,#000 68%,transparent 100%);
     mask-image:linear-gradient(180deg,#000 0%,#000 68%,transparent 100%)
   }
+  @keyframes thangkaBreathe{
+    0%,100%{transform:translateY(var(--ty,0px)) scale(var(--s0,1))}
+    50%{transform:translateY(var(--ty,0px)) scale(var(--s1,1.032))}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"],[data-bg="sinjung"]) .lantern-bg-scene img{
+      animation:none;transform:translateY(var(--ty,0px)) scale(var(--s0,1))
+    }
+  }
   /* 제석천왕님만 실제로 보이게 18px 올리고, 아래 빈틈이 없게 살짝 키웁니다. */
   .lantern-yard[data-bg="jeseok"] .lantern-bg-scene img{
-    transform:translateY(-18px) scale(1.04);transform-origin:center top
+    --ty:-18px;--s0:1.04;--s1:1.072;transform-origin:center top
   }
   /* 신중탱화: 상단 위엄있는 신중님들이 시원하게 보이도록 배치 */
   .lantern-yard[data-bg="sinjung"] .lantern-bg-scene img{
-    transform:translateY(-10px) scale(1.02);transform-origin:center top
+    --ty:-10px;--s0:1.02;--s1:1.052;transform-origin:center top
   }
   .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"],[data-bg="sinjung"]) .lantern-bg-veil{
     background:linear-gradient(180deg,rgba(20,14,8,.04) 0%,rgba(20,14,8,.08) 30%,rgba(18,13,8,.48) 52%,rgba(15,11,7,.86) 72%,rgba(15,11,7,.94) 100%)
@@ -1993,7 +2005,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1620b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1625a</p>
   </footer>
 </div>
 
