@@ -1904,7 +1904,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1024b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1028b</p>
   </footer>
 </div>
 
@@ -2687,7 +2687,7 @@ function highlightTtsChunk(idx){
 }
 let ttsSavedPickerLayer = null, ttsSavedPickerIdx = 0, ttsSavedPickerShownAt = 0, ttsContLongPressSuppressUntil = 0;
 let ttsSavedPickerFollow = true, ttsSavedPickerCenterId = null, ttsSavedPickerPointerDown = false, ttsSavedPickerSyncPending = false, ttsSavedPickerSyncTimer = null;
-let ttsSavedPickerCloseTimer = null, ttsSavedPickerCloseArmed = false;
+let ttsSavedPickerCloseTimer = null, ttsSavedPickerCloseArmed = false, ttsSavedPickerCloseAt = 0, ttsSavedPickerOpeningHold = false;
 const ttsBar = $('#ttsBar'), ttsPlayBtn = $('#ttsPlayBtn'), ttsCfgBtn = $('#ttsCfgBtn'), ttsPop = $('#ttsPop'), ttsResetBtn = $('#ttsResetBtn'), ttsContChk = $('#ttsContChk'), ttsContWrap = $('#ttsContWrap'), ttsContTxt = $('#ttsContTxt'), ttsRotaryPrev = $('#ttsRotaryPrev'), ttsRotaryPrev1 = $('#ttsRotaryPrev1'), ttsRotaryPrev2 = $('#ttsRotaryPrev2'), ttsRotaryNext = $('#ttsRotaryNext'), ttsRotaryNextTitle = $('#ttsRotaryNextTitle'), ttsSavedBtn = $('#ttsSavedBtn'), ttsBgAudio = $('#ttsBgAudio');
 function startTtsBg(){
   if (!ttsBgAudio) return;
@@ -2991,12 +2991,14 @@ function startTtsForCurrent(){
   ttsNextTimer = setTimeout(()=>{ if (ttsPlaying) speakNextChunk(); }, 80);
 }
 function clearTtsSavedPickerCloseTimer(){
-  clearTimeout(ttsSavedPickerCloseTimer); ttsSavedPickerCloseTimer = null;
+  clearTimeout(ttsSavedPickerCloseTimer); ttsSavedPickerCloseTimer = null; ttsSavedPickerCloseAt = 0;
 }
 function scheduleTtsSavedPickerClose(){
-  /* 회전한 뒤 손을 떼면 5초 뒤 닫힙니다. 다시 터치·회전하면 처음부터 다시 셉니다 */
+  /* 회전한 뒤 손을 떼면 5초 뒤 닫힙니다. 다시 터치·회전하면 처음부터 다시 셉니다.
+     다음 편으로 넘어가는 동기화는 이 마감 시각을 늘리거나 지우지 않습니다 */
   ttsSavedPickerCloseArmed = true;
-  clearTtsSavedPickerCloseTimer();
+  clearTimeout(ttsSavedPickerCloseTimer);
+  ttsSavedPickerCloseAt = Date.now() + 5000;
   ttsSavedPickerCloseTimer = setTimeout(()=>{
     ttsSavedPickerCloseTimer = null;
     hideTtsSavedPicker();
@@ -3005,6 +3007,7 @@ function scheduleTtsSavedPickerClose(){
 function hideTtsSavedPicker(){
   clearTtsSavedPickerCloseTimer();
   ttsSavedPickerCloseArmed = false;
+  ttsSavedPickerOpeningHold = false;
   if (ttsSavedPickerLayer) ttsSavedPickerLayer.hidden = true;
 }
 function ttsSavedPickerIds(){
@@ -3028,6 +3031,18 @@ function chooseTtsSavedPicker(idx){
 }
 function syncTtsSavedPicker(){
   if (!ttsSavedPickerLayer || ttsSavedPickerLayer.hidden) return;
+  /* 손을 뗀 뒤 정해진 5초 마감은 편이 바뀌어도 그대로입니다.
+     마감이 지났으면 닫고, 타이머만 사라졌으면 남은 시간만 다시 겁니다 */
+  if (ttsSavedPickerCloseArmed && ttsSavedPickerCloseAt && !ttsSavedPickerPointerDown) {
+    const remain = ttsSavedPickerCloseAt - Date.now();
+    if (remain <= 0) { hideTtsSavedPicker(); return; }
+    if (!ttsSavedPickerCloseTimer) {
+      ttsSavedPickerCloseTimer = setTimeout(()=>{
+        ttsSavedPickerCloseTimer = null;
+        hideTtsSavedPicker();
+      }, remain);
+    }
+  }
   /* 돌려 고르는 중(손가락이 닿아 있는 동안)에는 건드리지 않고, 손을 뗀 뒤에 맞춥니다 */
   if (ttsSavedPickerPointerDown) { ttsSavedPickerSyncPending = true; return; }
   const ids = ttsSavedPickerIds();
@@ -3156,9 +3171,14 @@ function showTtsSavedPicker(cx, cy){
     });
     ['pointerup','pointercancel'].forEach(ev => window.addEventListener(ev, ()=>{
       const wasDragged = ttsSavedPickerLayer.dataset.dragged === '1';
+      const wasPointerDown = ttsSavedPickerPointerDown;
+      const wasOpeningHold = ttsSavedPickerOpeningHold;
       dragY = null;
       ttsSavedPickerPointerDown = false;
-      if (!ttsSavedPickerLayer.hidden && (wasDragged || ttsSavedPickerCloseArmed)) scheduleTtsSavedPickerClose();
+      ttsSavedPickerOpeningHold = false;
+      /* 여는 손이나 로터리 안에서 만지던 손을 뗄 때만 5초를 새로 셉니다.
+         관계없는 터치 해제가 마감 시각을 뒤로 밀지 않습니다 */
+      if (!ttsSavedPickerLayer.hidden && (wasDragged || wasPointerDown || wasOpeningHold)) scheduleTtsSavedPickerClose();
       setTimeout(()=>{ ttsSavedPickerLayer.dataset.dragged = ''; }, 60);
       if (ttsSavedPickerSyncPending) {
         ttsSavedPickerSyncPending = false;
@@ -3192,6 +3212,11 @@ function showTtsSavedPicker(cx, cy){
      중심 위는 이전·전전글, 아래는 다음글이 됩니다 */
   ttsSavedPickerFollow = true;
   ttsSavedPickerIdx = curIdx >= 0 ? curIdx : (ttsSavedIds.length ? Math.max(0, ids.indexOf(ttsSavedIds[0])) : ids.length - 1);
+  /* 길게 눌러 연 경우에도 손을 떼는 순간부터 5초 뒤 닫힙니다.
+     누르고 있는 동안에는 마감 시각을 잡지 않습니다 */
+  clearTtsSavedPickerCloseTimer();
+  ttsSavedPickerCloseArmed = true;
+  ttsSavedPickerOpeningHold = true;
   ttsSavedPickerLayer.hidden = false;
   ttsUserScrollUntil = 0; /* 로터리 안에서는 듣기 스크롤 5초 대기 없이 그대로 이어집니다 */
   ttsSavedPickerShownAt = Date.now();
