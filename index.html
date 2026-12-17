@@ -1087,7 +1087,9 @@
   footer .qr-save:focus-visible{outline:2px solid var(--sage);outline-offset:2px}
   .foot-guide-row{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin:14px auto 4px;max-width:540px}
   .guide-wrap{display:contents}
-  .guide-card{flex-basis:100%;margin-top:8px}
+  .guide-wrap>.guide-btn{order:2}
+  #openCandleTabBtn{order:1}
+  .guide-card{order:3;flex-basis:100%;margin-top:8px}
   .guide-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 16px;border-radius:999px;border:1px solid var(--line-soft);background:var(--card);color:var(--ink-soft);font-family:var(--sans);font-size:13px;font-weight:500;cursor:pointer;list-style:none;transition:.18s ease}
   .guide-btn::-webkit-details-marker{display:none}
   .guide-btn:hover{border-color:rgba(76,107,83,.38);color:var(--sage);background:var(--sage-soft)}
@@ -2192,6 +2194,7 @@
       </div>
     </div>
     <div class="foot-guide-row">
+      <button class="guide-btn" id="openCandleTabBtn" type="button">🕯️ 소원촛불</button>
       <details class="guide-wrap">
         <summary class="guide-btn">📖 마음 쉼터 안내</summary>
         <div class="guide-card">
@@ -2215,8 +2218,7 @@
           </ul>
         </div>
       </div>
-    </details>
-      <button class="guide-btn" id="openCandleTabBtn" type="button">🕯️ 내 촛불</button>
+      </details>
     </div>
     <div id="guideDemoBg" class="guide-demo-bg" hidden>
       <div class="guide-demo-card" role="dialog" aria-modal="true" aria-labelledby="guideDemoTitle">
@@ -2227,7 +2229,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1845a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1850a</p>
   </footer>
 </div>
 
