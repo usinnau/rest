@@ -1455,22 +1455,29 @@
     100%{opacity:0;transform:translateY(-26px) scale(1.25)}
   }
   .match-zone{
-    position:relative;margin:4px auto 10px;max-width:290px;height:68px;border-radius:16px;
-    background:rgba(255,244,218,.06);border:1px dashed rgba(255,214,132,.26);
-    display:flex;align-items:center;justify-content:center;gap:12px;padding:0 14px;
+    position:relative;margin:2px auto 6px;max-width:290px;height:66px;border-radius:16px;
+    background:rgba(255,244,218,.04);border:1px solid rgba(255,214,132,.14);
+    display:flex;align-items:center;justify-content:center;gap:14px;padding:0 14px;
     touch-action:none;overflow:visible
   }
   .match-box{
-    width:54px;height:36px;border-radius:6px;flex:0 0 auto;position:relative;
-    background:linear-gradient(180deg,#C88B4B,#9B622D);border:1px solid rgba(255,224,160,.35);
-    box-shadow:inset 0 -7px 0 #4B2B18
+    width:58px;height:36px;border-radius:5px;flex:0 0 auto;position:relative;
+    background:linear-gradient(180deg,#C88B4B,#985E29);border:1px solid rgba(255,224,160,.36);
+    box-shadow:0 4px 10px rgba(0,0,0,.35), inset 0 -8px 0 repeating-linear-gradient(90deg,#3E2212 0 3px,#57311B 3px 6px)
   }
   .match-box::after{
-    content:"성냥";position:absolute;inset:4px 6px auto;font-size:10px;font-weight:700;
-    color:#FFF3D6;letter-spacing:.08em;text-align:center
+    content:"佛";position:absolute;inset:4px 6px auto;font-family:var(--serif);font-size:13px;font-weight:700;
+    color:#FFE6B0;text-align:center;line-height:1.3
+  }
+  .match-track{
+    position:relative;display:flex;align-items:center;flex:1;min-width:0;height:34px;
+    background:linear-gradient(90deg,rgba(255,214,132,.12),rgba(255,214,132,0));border-radius:999px;padding-left:6px
+  }
+  .match-track::after{
+    content:"→";position:absolute;right:10px;font-size:15px;color:rgba(255,224,160,.45);pointer-events:none
   }
   .match-stick{
-    position:relative;width:116px;height:28px;display:flex;align-items:center;cursor:grab;
+    position:relative;width:108px;height:28px;display:flex;align-items:center;cursor:grab;
     transform-origin:left center;will-change:transform;touch-action:none
   }
   .match-stick:active{cursor:grabbing}
@@ -2054,6 +2061,9 @@
               <stop offset="48%" stop-color="#FFB643"/>
               <stop offset="100%" stop-color="#E85A1E" stop-opacity="0"/>
             </radialGradient>
+            <clipPath id="candleBodyClip">
+              <path id="candleClipPath" d="M52 78 L88 78 L88 176 Q70 181 52 176 Z"/>
+            </clipPath>
           </defs>
           <ellipse cx="70" cy="194" rx="44" ry="8" fill="#5D4728"/>
           <ellipse cx="70" cy="191" rx="38" ry="6" fill="#9E7940"/>
@@ -2061,16 +2071,19 @@
           <ellipse cx="70" cy="177" rx="22" ry="5" fill="#B58D4C"/>
           <g id="candleBodyGroup">
             <path id="candleBodyPath" d="M52 78 L88 78 L88 176 Q70 181 52 176 Z" fill="url(#cWaxGrad)"/>
+            <text id="candleChar" x="70" y="138" text-anchor="middle" font-family="var(--serif)" font-size="25" font-weight="700" fill="#8F3F24" opacity=".76" clip-path="url(#candleBodyClip)">佛</text>
             <ellipse id="candleTopRim" cx="70" cy="78" rx="18" ry="4.5" fill="#EDE0C8"/>
             <path id="candleDrips" d="" fill="#F7ECD6" opacity=".92"/>
             <path id="candleWick" d="M70 78 Q71 71 70 66" stroke="#2D231B" stroke-width="2.4" stroke-linecap="round" fill="none"/>
             <g class="candle-smoke" id="candleSmokeGroup">
               <path d="M70 64 Q66 54 71 45 Q75 37 69 29" stroke="rgba(235,226,210,.55)" stroke-width="2" fill="none" stroke-linecap="round"/>
             </g>
-            <g class="candle-lit-flame" id="candleFlameGroup">
-              <ellipse cx="70" cy="52" rx="18" ry="26" fill="url(#cFlameOut)"/>
-              <path d="M70 30 C77 42 79 52 75 61 C72 66 68 66 65 61 C61 52 63 42 70 30 Z" fill="#FFAA32"/>
-              <path d="M70 39 C74 47 75 54 72 60 C70 63 69 63 68 60 C65 54 66 47 70 39 Z" fill="#FFF7CC"/>
+            <g id="candleFlamePos">
+              <g class="candle-lit-flame" id="candleFlameGroup">
+                <ellipse cx="70" cy="52" rx="18" ry="26" fill="url(#cFlameOut)"/>
+                <path d="M70 30 C77 42 79 52 75 61 C72 66 68 66 65 61 C61 52 63 42 70 30 Z" fill="#FFAA32"/>
+                <path d="M70 39 C74 47 75 54 72 60 C70 63 69 63 68 60 C65 54 66 47 70 39 Z" fill="#FFF7CC"/>
+              </g>
             </g>
           </g>
         </svg>
@@ -2079,12 +2092,13 @@
       <div id="matchAreaWrap">
         <div class="match-zone" id="matchZone">
           <div class="match-box" aria-hidden="true"></div>
-          <div class="match-stick" id="matchStick" role="button" tabindex="0" aria-label="성냥을 오른쪽으로 긋거나 눌러서 촛불 켜기">
-            <div class="match-wood"></div>
-            <div class="match-head"><div class="match-spark"></div></div>
+          <div class="match-track">
+            <div class="match-stick" id="matchStick" role="button" tabindex="0" aria-label="성냥을 그어 촛불 켜기">
+              <div class="match-wood"></div>
+              <div class="match-head"><div class="match-spark"></div></div>
+            </div>
           </div>
         </div>
-        <p class="match-hint" id="matchHint">성냥을 오른쪽으로 쓱 긋거나 톡 눌러 불을 붙여 보세요</p>
       </div>
 
       <div class="candle-wish-row">
@@ -2093,12 +2107,6 @@
       </div>
 
       <div class="candle-week" id="candleWeek"></div>
-
-      <div class="candle-demo-bar" aria-label="시간 경과 모습 미리보기">
-        <button type="button" data-cstage="fresh" aria-pressed="true">방금 켠 새 초</button>
-        <button type="button" data-cstage="mid" aria-pressed="false">한낮 (촛농)</button>
-        <button type="button" data-cstage="stub" aria-pressed="false">밤 (남루한 몽당초)</button>
-      </div>
       <div style="margin-top:14px">
         <button class="btn ghost mini" id="candleBackBtn" type="button" style="color:#FFE7B3;border-color:rgba(255,226,154,.3)">오늘의 글로 돌아가기</button>
       </div>
@@ -2166,7 +2174,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1740a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1750a</p>
   </footer>
 </div>
 
@@ -7876,30 +7884,32 @@ function paintCandleSvg(burn, isLit){
   const topY = 78 + Math.round(b * 64); // 78(새 초) -> 142(몽당초)
   const botY = 176;
   const body = $('#candleBodyPath');
+  const clip = $('#candleClipPath');
   const rim = $('#candleTopRim');
   const drips = $('#candleDrips');
   const wick = $('#candleWick');
-  const flame = $('#candleFlameGroup');
+  const flamePos = $('#candleFlamePos');
+  const halo = $('.candle-halo');
   const smoke = $('#candleSmokeGroup');
-  if (body) body.setAttribute('d', `M52 ${topY} L88 ${topY} L88 ${botY} Q70 ${botY + 5} 52 ${botY} Z`);
+  const dBody = `M52 ${topY} L88 ${topY} L88 ${botY} Q70 ${botY + 5} 52 ${botY} Z`;
+  if (body) body.setAttribute('d', dBody);
+  if (clip) clip.setAttribute('d', dBody);
   if (rim) rim.setAttribute('cy', String(topY));
   if (wick) wick.setAttribute('d', `M70 ${topY} Q71 ${topY - 7} 70 ${topY - 12}`);
-  if (flame){
-    flame.style.transformOrigin = `70px ${topY - 10}px`;
-    flame.setAttribute('transform', `translate(0, ${topY - 78})`);
-  }
+  if (flamePos) flamePos.setAttribute('transform', `translate(0, ${topY - 78})`);
+  if (halo) halo.style.top = `${Math.round(42 + b * 24)}%`;
   if (smoke) smoke.setAttribute('transform', `translate(0, ${topY - 78})`);
   if (drips){
-    if (b < 0.15){
+    if (b < 0.08){
       drips.setAttribute('d', '');
     } else {
-      const d1 = Math.min(botY - 6, topY + Math.round(12 + b * 24));
-      const d2 = Math.min(botY - 8, topY + Math.round(8 + b * 32));
-      const d3 = Math.min(botY - 10, topY + Math.round(6 + b * 18));
+      const d1 = Math.min(botY - 6, topY + Math.round(10 + b * 26));
+      const d2 = Math.min(botY - 8, topY + Math.round(7 + b * 32));
+      const d3 = Math.min(botY - 10, topY + Math.round(6 + b * 20));
       drips.setAttribute('d',
         `M55 ${topY + 1} C53 ${topY + 8} 57 ${d1 - 4} 56 ${d1} C55 ${d1 + 4} 59 ${d1 + 3} 59 ${topY + 2} Z ` +
         `M83 ${topY + 1} C86 ${topY + 10} 81 ${d2 - 5} 83 ${d2} C84 ${d2 + 4} 80 ${d2 + 4} 79 ${topY + 2} Z ` +
-        (b > 0.45 ? `M67 ${topY + 2} C66 ${topY + 7} 69 ${d3} 68 ${d3 + 2} C67 ${d3 + 5} 71 ${d3 + 4} 71 ${topY + 2} Z` : '')
+        (b > 0.35 ? `M67 ${topY + 2} C66 ${topY + 7} 69 ${d3} 68 ${d3 + 2} C67 ${d3 + 5} 71 ${d3 + 4} 71 ${topY + 2} Z` : '')
       );
     }
   }
@@ -7962,15 +7972,18 @@ function igniteTodayCandle(){
   playMatchStrikeSound();
   if (stick){
     stick.classList.add('igniting');
-    stick.style.transition = 'transform .55s cubic-bezier(.22,1,.36,1)';
-    stick.style.transform = 'translate(26px, -110px) rotate(-28deg)';
+    stick.style.transition = 'transform .26s ease-out';
+    stick.style.transform = 'translate(-32px, -6px) rotate(-6deg)';
+    setTimeout(()=>{
+      stick.style.transition = 'transform .52s cubic-bezier(.22,1,.36,1)';
+      stick.style.transform = 'translate(10px, -118px) rotate(-32deg)';
+    }, 240);
   }
   setTimeout(()=>{
     const d = loadCandleData();
     d.days = d.days || {};
     d.days[TODAY] = true;
     d.litAt = Date.now();
-    candleDemoBurn = null;
     saveCandleData(d);
     if (stick){
       stick.classList.remove('igniting');
@@ -7980,7 +7993,7 @@ function igniteTodayCandle(){
     matchBusy = false;
     renderCandleTab();
     toast('오늘의 촛불을 밝혔습니다 🕯️');
-  }, 620);
+  }, 820);
 }
 (function initCandleEvents(){
   const openBtn = $('#openCandleTabBtn');
@@ -7994,12 +8007,6 @@ function igniteTodayCandle(){
     saveCandleData(d);
     toast(d.wish ? '오늘의 다짐을 새겼습니다' : '다짐을 비웠습니다');
   });
-  $$('.candle-demo-bar button').forEach(b => b.addEventListener('click', ()=>{
-    $$('.candle-demo-bar button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-    const st = b.dataset.cstage;
-    candleDemoBurn = st === 'fresh' ? 0 : st === 'mid' ? 0.46 : 0.88;
-    renderCandleTab();
-  }));
   const stick = $('#matchStick');
   if (stick){
     let sx = 0, sy = 0, dragging = false, moved = false;
