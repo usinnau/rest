@@ -1904,7 +1904,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1021b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1024b</p>
   </footer>
 </div>
 
@@ -2687,6 +2687,7 @@ function highlightTtsChunk(idx){
 }
 let ttsSavedPickerLayer = null, ttsSavedPickerIdx = 0, ttsSavedPickerShownAt = 0, ttsContLongPressSuppressUntil = 0;
 let ttsSavedPickerFollow = true, ttsSavedPickerCenterId = null, ttsSavedPickerPointerDown = false, ttsSavedPickerSyncPending = false, ttsSavedPickerSyncTimer = null;
+let ttsSavedPickerCloseTimer = null, ttsSavedPickerCloseArmed = false;
 const ttsBar = $('#ttsBar'), ttsPlayBtn = $('#ttsPlayBtn'), ttsCfgBtn = $('#ttsCfgBtn'), ttsPop = $('#ttsPop'), ttsResetBtn = $('#ttsResetBtn'), ttsContChk = $('#ttsContChk'), ttsContWrap = $('#ttsContWrap'), ttsContTxt = $('#ttsContTxt'), ttsRotaryPrev = $('#ttsRotaryPrev'), ttsRotaryPrev1 = $('#ttsRotaryPrev1'), ttsRotaryPrev2 = $('#ttsRotaryPrev2'), ttsRotaryNext = $('#ttsRotaryNext'), ttsRotaryNextTitle = $('#ttsRotaryNextTitle'), ttsSavedBtn = $('#ttsSavedBtn'), ttsBgAudio = $('#ttsBgAudio');
 function startTtsBg(){
   if (!ttsBgAudio) return;
@@ -2989,7 +2990,21 @@ function startTtsForCurrent(){
   clearTimeout(ttsNextTimer);
   ttsNextTimer = setTimeout(()=>{ if (ttsPlaying) speakNextChunk(); }, 80);
 }
+function clearTtsSavedPickerCloseTimer(){
+  clearTimeout(ttsSavedPickerCloseTimer); ttsSavedPickerCloseTimer = null;
+}
+function scheduleTtsSavedPickerClose(){
+  /* 회전한 뒤 손을 떼면 5초 뒤 닫힙니다. 다시 터치·회전하면 처음부터 다시 셉니다 */
+  ttsSavedPickerCloseArmed = true;
+  clearTtsSavedPickerCloseTimer();
+  ttsSavedPickerCloseTimer = setTimeout(()=>{
+    ttsSavedPickerCloseTimer = null;
+    hideTtsSavedPicker();
+  }, 5000);
+}
 function hideTtsSavedPicker(){
+  clearTtsSavedPickerCloseTimer();
+  ttsSavedPickerCloseArmed = false;
   if (ttsSavedPickerLayer) ttsSavedPickerLayer.hidden = true;
 }
 function ttsSavedPickerIds(){
@@ -3104,7 +3119,7 @@ function renderTtsSavedPicker(){
     b.addEventListener('click', ()=>{
       if (ttsSavedPickerLayer.dataset.dragged === '1') return;
       if (off === 0) chooseTtsSavedPicker(idx);
-      else { ttsSavedPickerFollow = false; ttsSavedPickerIdx = idx; renderTtsSavedPicker(); }
+      else { ttsSavedPickerFollow = false; ttsSavedPickerIdx = idx; renderTtsSavedPicker(); scheduleTtsSavedPickerClose(); }
     });
     wheel.appendChild(b);
   });
@@ -3125,7 +3140,7 @@ function showTtsSavedPicker(cx, cy){
     ttsSavedPickerLayer.append(wheel, hint);
     document.body.appendChild(ttsSavedPickerLayer);
     let dragY = null, dragAcc = 0;
-    ttsSavedPickerLayer.addEventListener('pointerdown', e=>{ dragY = e.clientY; dragAcc = 0; ttsSavedPickerPointerDown = true; ttsSavedPickerLayer.dataset.dragged = ''; });
+    ttsSavedPickerLayer.addEventListener('pointerdown', e=>{ clearTtsSavedPickerCloseTimer(); dragY = e.clientY; dragAcc = 0; ttsSavedPickerPointerDown = true; ttsSavedPickerLayer.dataset.dragged = ''; });
     ttsSavedPickerLayer.addEventListener('pointermove', e=>{
       if (dragY === null) return;
       dragAcc += e.clientY - dragY; dragY = e.clientY;
@@ -3133,14 +3148,17 @@ function showTtsSavedPicker(cx, cy){
         const step = dragAcc < 0 ? 1 : -1;
         dragAcc -= step * -30;
         ttsSavedPickerLayer.dataset.dragged = '1';
+        clearTtsSavedPickerCloseTimer();
         ttsSavedPickerFollow = false;
         ttsSavedPickerIdx += step;
         renderTtsSavedPicker();
       }
     });
     ['pointerup','pointercancel'].forEach(ev => window.addEventListener(ev, ()=>{
+      const wasDragged = ttsSavedPickerLayer.dataset.dragged === '1';
       dragY = null;
       ttsSavedPickerPointerDown = false;
+      if (!ttsSavedPickerLayer.hidden && (wasDragged || ttsSavedPickerCloseArmed)) scheduleTtsSavedPickerClose();
       setTimeout(()=>{ ttsSavedPickerLayer.dataset.dragged = ''; }, 60);
       if (ttsSavedPickerSyncPending) {
         ttsSavedPickerSyncPending = false;
@@ -3154,10 +3172,11 @@ function showTtsSavedPicker(cx, cy){
       ttsSavedPickerFollow = false;
       ttsSavedPickerIdx += e.deltaY > 0 ? 1 : -1;
       renderTtsSavedPicker();
+      scheduleTtsSavedPickerClose();
     }, { passive:false });
     ttsSavedPickerLayer.addEventListener('keydown', e=>{
-      if (e.key === 'ArrowDown') { e.preventDefault(); ttsSavedPickerFollow = false; ttsSavedPickerIdx++; renderTtsSavedPicker(); }
-      else if (e.key === 'ArrowUp') { e.preventDefault(); ttsSavedPickerFollow = false; ttsSavedPickerIdx--; renderTtsSavedPicker(); }
+      if (e.key === 'ArrowDown') { e.preventDefault(); ttsSavedPickerFollow = false; ttsSavedPickerIdx++; renderTtsSavedPicker(); scheduleTtsSavedPickerClose(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); ttsSavedPickerFollow = false; ttsSavedPickerIdx--; renderTtsSavedPicker(); scheduleTtsSavedPickerClose(); }
       else if (e.key === 'Enter') { e.preventDefault(); chooseTtsSavedPicker(ttsSavedPickerIdx); }
       else if (e.key === 'Escape') hideTtsSavedPicker();
     });
