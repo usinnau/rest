@@ -1904,7 +1904,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1012b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1021b</p>
   </footer>
 </div>
 
@@ -2798,7 +2798,7 @@ if (ttsBar && hasSpeech) {
     let lpTimer = null, lpX = 0, lpY = 0;
     const lpCancel = ()=>{ if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; } };
     ttsContWrap.addEventListener('pointerdown', e=>{
-      if (!ttsSavedIds.length) return;
+      if (!ttsSavedIds.length && !ttsSavedHistoryIds.length) return;
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       lpX = e.clientX; lpY = e.clientY; lpCancel();
       lpTimer = setTimeout(()=>{
@@ -2812,7 +2812,7 @@ if (ttsBar && hasSpeech) {
       if (lpTimer && Math.hypot(e.clientX - lpX, e.clientY - lpY) > 10) lpCancel();
     });
     ['pointerup','pointercancel','pointerleave'].forEach(ev => ttsContWrap.addEventListener(ev, lpCancel));
-    ttsContWrap.addEventListener('contextmenu', e=>{ if (ttsSavedIds.length && (Date.now() < ttsContLongPressSuppressUntil || lpTimer)) e.preventDefault(); });
+    ttsContWrap.addEventListener('contextmenu', e=>{ if ((ttsSavedIds.length || ttsSavedHistoryIds.length) && (Date.now() < ttsContLongPressSuppressUntil || lpTimer)) e.preventDefault(); });
   }
   if (ttsCfgBtn && ttsPop) {
     ttsCfgBtn.addEventListener('click', (e)=>{
@@ -2998,7 +2998,7 @@ function ttsSavedPickerIds(){
 }
 function chooseTtsSavedPicker(idx){
   const ids = ttsSavedPickerIds();
-  const id = ids[Math.min(Math.max(0, idx), ids.length - 1)];
+  const id = ids.length ? ids[((idx % ids.length) + ids.length) % ids.length] : null;
   if (!id) return;
   hideTtsSavedPicker();
   const savedIdx = ttsSavedIds.indexOf(id);
@@ -3035,15 +3035,35 @@ function renderTtsSavedPicker(){
   const ids = ttsSavedPickerIds();
   const n = ids.length;
   if (!n) { hideTtsSavedPicker(); return; }
-  /* 순서의 양끝에서 감겨 돌아가지 않습니다. 위는 이미 들은 이전글, 아래는 다음글만 옵니다 */
-  ttsSavedPickerIdx = Math.min(Math.max(0, ttsSavedPickerIdx), n - 1);
+  /* 회전 로터리: 중심 위로도 이어져 보입니다. 이미 들은 글이 있으면
+     현재 위치 바로 위가 그 글, 그 위가 이이전 글입니다(들은 글은 저장에서
+     빠져도 체크 표시로 이 목록에 계속 남습니다. 메모리에만 두어 새로고침하면 사라집니다).
+     전체가 3개 이하면 한쪽으로 다 보여주므로 반대쪽은 비우고,
+     4개 이상이면 양끝이 감겨 위쪽에도 보여줍니다(같은 글 중복 표시는 없음). */
+  ttsSavedPickerIdx = ((ttsSavedPickerIdx % n) + n) % n;
   ttsSavedPickerCenterId = ids[ttsSavedPickerIdx];
   const wheel = ttsSavedPickerLayer.querySelector('.tts-saved-picker-wheel');
   wheel.textContent = '';
-  /* 위는 이전·전전글, 아래는 다음·다다음글. 순서 밖은 빈자리로 두어 중심이 흔들리지 않게 합니다 */
+  const visibleIdx = { '-2':-1, '-1':-1, '0':-1, '1':-1, '2':-1 };
+  const usedIdx = new Set();
+  /* 실제 순서 안에 있는 자리를 먼저 채우고, 남은 자리만 감겨 채웁니다.
+     그래야 들은 이전·이이전 글이 위쪽 제자리를 빼앗기지 않습니다 */
+  [false, true].forEach(wrapPass=>{
+    [0,-1,1,-2,2].forEach(off=>{
+      if (visibleIdx[off] >= 0) return;
+      const raw = ttsSavedPickerIdx + off;
+      const out = raw < 0 || raw >= n;
+      if (out !== wrapPass) return;
+      if (out && n <= 3) return;
+      const idx = out ? ((raw % n) + n) % n : raw;
+      if (usedIdx.has(idx)) return;
+      usedIdx.add(idx);
+      visibleIdx[off] = idx;
+    });
+  });
   [-2,-1,0,1,2].forEach(off=>{
-    const idx = ttsSavedPickerIdx + off;
-    if (idx < 0 || idx >= n) {
+    const idx = visibleIdx[off];
+    if (idx < 0) {
       const spacer = document.createElement('div');
       spacer.className = 'tts-saved-picker-item dist' + Math.min(2, Math.abs(off));
       spacer.style.visibility = 'hidden';
@@ -3090,7 +3110,7 @@ function renderTtsSavedPicker(){
   });
 }
 function showTtsSavedPicker(cx, cy){
-  if (!ttsSavedIds.length || !ttsContWrap) return;
+  if ((!ttsSavedIds.length && !ttsSavedHistoryIds.length) || !ttsContWrap) return;
   if (!ttsSavedPickerLayer) {
     ttsSavedPickerLayer = document.createElement('div');
     ttsSavedPickerLayer.className = 'tts-saved-picker';
@@ -3152,7 +3172,7 @@ function showTtsSavedPicker(cx, cy){
   /* 현재 듣는(또는 표시 중인 저장) 글이 중심, 아니면 다음 들려줄 첫 저장글이 중심입니다.
      중심 위는 이전·전전글, 아래는 다음글이 됩니다 */
   ttsSavedPickerFollow = true;
-  ttsSavedPickerIdx = curIdx >= 0 ? curIdx : Math.max(0, ids.indexOf(ttsSavedIds[0]));
+  ttsSavedPickerIdx = curIdx >= 0 ? curIdx : (ttsSavedIds.length ? Math.max(0, ids.indexOf(ttsSavedIds[0])) : ids.length - 1);
   ttsSavedPickerLayer.hidden = false;
   ttsUserScrollUntil = 0; /* 로터리 안에서는 듣기 스크롤 5초 대기 없이 그대로 이어집니다 */
   ttsSavedPickerShownAt = Date.now();
