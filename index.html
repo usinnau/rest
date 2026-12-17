@@ -2194,19 +2194,6 @@
       </div>
 
       <div class="candle-week" id="candleWeek"></div>
-      <div class="candle-slider-box">
-        <div class="candle-slider-head">
-          <span>⏳ 시간 흐름 테스트 (6시간 기준)</span>
-          <span id="candleSliderLabel">방금 켠 새 초</span>
-        </div>
-        <input id="candleTimeSlider" type="range" min="0" max="100" step="1" value="0" aria-label="촛불 시간 경과 테스트 슬라이더">
-        <div style="margin-top:8px;text-align:right">
-          <button id="candleResetTestBtn" type="button" style="padding:4px 10px;border-radius:999px;border:1px solid rgba(255,226,154,.28);background:rgba(255,255,255,.06);color:#FFE7B3;font:inherit;font-size:11.5px;cursor:pointer">🔄 처음부터 (초 켜기 전)</button>
-        </div>
-      </div>
-      <div style="margin-top:14px">
-        <button class="btn ghost mini" id="candleBackBtn" type="button" style="color:#FFE7B3;border-color:rgba(255,226,154,.3)">오늘의 글로 돌아가기</button>
-      </div>
     </div>
   </section>
 
@@ -2245,9 +2232,6 @@
           <button id="jaeClearBtn" type="button" style="background:rgba(255,255,255,.10);color:#FFE7B3">비우기</button>
           <button id="jaeSaveBtn" type="button" style="background:rgba(255,192,88,.90);color:#1E1409">영가 모시기</button>
         </div>
-      </div>
-      <div style="margin-top:14px">
-        <button class="guide-btn" id="jaeBackBtn" type="button" style="border-color:rgba(255,226,154,.3);color:#FFE7B3;background:rgba(255,255,255,.06)">← 쉼터로 돌아가기</button>
       </div>
     </div>
   </section>
@@ -2312,7 +2296,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1920a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1925a</p>
   </footer>
 </div>
 
@@ -8112,11 +8096,6 @@ function renderCandleTab(){
     burn = 0.85; // 어제 다 타고 남은 남루한 몽당초
   }
   paintCandleSvg(burn, isLitToday);
-  const sl = $('#candleTimeSlider'), slLab = $('#candleSliderLabel');
-  if (sl) sl.value = String(Math.round(burn * 100));
-  if (slLab){
-    slLab.textContent = burn >= 0.96 ? '다 탐 (끝남)' : burn >= 0.65 ? '밤 (몽당초)' : burn >= 0.25 ? '타들어가는 중 (촛농)' : '방금 켠 새 초';
-  }
   const streak = candleStreakCount(d.days);
   const badge = $('#candleStreakBadge');
   if (badge) badge.textContent = `소원 촛불 ${streak}일째`;
@@ -8247,36 +8226,6 @@ function igniteTodayCandle(){
     saveCandleData(d);
     renderCandleTab();
     toast(d.wish ? '부처님 전에 소원을 올렸습니다 🙏' : '소원을 비웠습니다');
-  });
-  const sl = $('#candleTimeSlider');
-  if (sl) sl.addEventListener('input', ()=>{
-    const pct = Number(sl.value || 0);
-    candleDemoBurn = pct / 100;
-    const d = loadCandleData();
-    const isLit = !!(d.days && d.days[TODAY]);
-    paintCandleSvg(candleDemoBurn, isLit || pct < 96);
-    const slLab = $('#candleSliderLabel');
-    if (slLab){
-      slLab.textContent = pct >= 96 ? '다 탐 (끝남)' : pct >= 65 ? '밤 (몽당초)' : pct >= 25 ? '타들어가는 중 (촛농)' : '방금 켠 새 초';
-    }
-    const st = $('#candleStatusText');
-    if (st){
-      if (pct >= 96) st.textContent = '소원 촛불이 바닥까지 다 타서 고요히 꺼졌습니다.';
-      else if (pct >= 65) st.textContent = '초가 닳아 가며 끝까지 소원을 비추고 있어요.';
-      else if (pct >= 25) st.textContent = '촛농이 흐르며 소원이 고요히 타오르고 있어요.';
-      else st.textContent = '부처님 전에 소원 촛불이 따뜻하게 켜졌습니다.';
-    }
-  });
-  const resetBtn = $('#candleResetTestBtn');
-  if (resetBtn) resetBtn.addEventListener('click', ()=>{
-    const d = loadCandleData();
-    if (d.days) delete d.days[TODAY];
-    d.litAt = 0;
-    candleDemoBurn = 0;
-    saveCandleData(d);
-    candleDemoBurn = null;
-    renderCandleTab();
-    toast('초 켜기 전 상태로 돌렸습니다');
   });
   const stick = $('#matchStick');
   if (stick){
