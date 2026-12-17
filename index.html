@@ -1937,7 +1937,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1600a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1605a</p>
   </footer>
 </div>
 
@@ -8119,29 +8119,6 @@ async function initAdminPanel(){
       nickEl.placeholder = '이름';
     }
   });
-const ADM_LANTERN_RAW_LS = 'shimteo.adm.lantern.raw.v1';
-function loadAdmLanternRawMap(){
-  try { return JSON.parse(localStorage.getItem(ADM_LANTERN_RAW_LS) || '{}') || {}; } catch(e){ return {}; }
-}
-function loadAdmLanternRaw(id){
-  const m = loadAdmLanternRawMap();
-  return (id && m[id]) ? m[id] : null;
-}
-function saveAdmLanternRaw(id, author, wish){
-  if (!id) return;
-  try {
-    const m = loadAdmLanternRawMap();
-    m[id] = { author: String(author || ''), wish: String(wish || ''), ts: Date.now() };
-    localStorage.setItem(ADM_LANTERN_RAW_LS, JSON.stringify(m));
-  } catch(e){}
-}
-function removeAdmLanternRaw(id){
-  if (!id) return;
-  try {
-    const m = loadAdmLanternRawMap();
-    if (m[id]){ delete m[id]; localStorage.setItem(ADM_LANTERN_RAW_LS, JSON.stringify(m)); }
-  } catch(e){}
-}
   const admLanternAddBtn = $('#admLanternAdd');
   if (admLanternAddBtn) admLanternAddBtn.addEventListener('click', async ()=>{
     const wishEl = $('#admLanternWish');
@@ -8185,6 +8162,30 @@ function removeAdmLanternRaw(id){
 let admSharedRows = [], admSharedShown = 6;
 let admLanternRows = [], admLanternShown = 10, admLanternExpiredOnly = false;
 let admDharmaRows = [], admDharmaShown = 5;
+
+const ADM_LANTERN_RAW_LS = 'shimteo.adm.lantern.raw.v1';
+function loadAdmLanternRawMap(){
+  try { return JSON.parse(localStorage.getItem(ADM_LANTERN_RAW_LS) || '{}') || {}; } catch(e){ return {}; }
+}
+function loadAdmLanternRaw(id){
+  const m = loadAdmLanternRawMap();
+  return (id && m[id]) ? m[id] : null;
+}
+function saveAdmLanternRaw(id, author, wish){
+  if (!id) return;
+  try {
+    const m = loadAdmLanternRawMap();
+    m[id] = { author: String(author || ''), wish: String(wish || ''), ts: Date.now() };
+    localStorage.setItem(ADM_LANTERN_RAW_LS, JSON.stringify(m));
+  } catch(e){}
+}
+function removeAdmLanternRaw(id){
+  if (!id) return;
+  try {
+    const m = loadAdmLanternRawMap();
+    if (m[id]){ delete m[id]; localStorage.setItem(ADM_LANTERN_RAW_LS, JSON.stringify(m)); }
+  } catch(e){}
+}
 
 
 function admLanternStatus(item){
