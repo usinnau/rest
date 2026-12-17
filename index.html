@@ -1937,7 +1937,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1506b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1512b</p>
   </footer>
 </div>
 
@@ -3308,10 +3308,10 @@ function renderTtsSavedPicker(){
     title.className = 'tts-saved-picker-title';
     const titleLimit = off === 0 ? 15 : (Math.abs(off) === 1 ? 13 : 10);
     const fullTitle = String(((posts.find(x => x.id === id) || {}).title) || '').trim();
-    if (isCurrent) {
-      /* 현재 글(재생 중·일시정지 모두)은 전체 제목을 먼저 넣어 두고,
-         실제 표시 폭에서 잘리는지 재어 그때만 흐르게 합니다.
-         글자 수 기준이면 가운데 큰 글씨에서 잘려도 안 흐를 수 있습니다 */
+    if (off === 0 || isCurrent) {
+      /* 가운데 글은 플레이 여부와 상관없이, 현재 글(재생 중·일시정지 모두)도
+         전체 제목을 먼저 넣어 두고 실제 표시 폭에서 잘리는지 재어 그때만
+         흐르게 합니다. 글자 수 기준이면 가운데 큰 글씨에서 잘려도 안 흐를 수 있습니다 */
       title.textContent = fullTitle;
       title.title = fullTitle;
       marqueeCandidates.push({ item: b, icon, title, fullTitle });
@@ -7895,9 +7895,13 @@ async function refreshPostsIfStale(){
     const list = filterVisiblePosts(raw);
     if (!list.length) return;
     if (!posts.length || posts[0].id !== list[0].id || posts.length !== list.length){
-      /* 새 글 안내는 다른 탭에 있거나, 쉼터 글에 그 새 글과 다른 글이 떠 있을 때만 띄웁니다.
-         쉼터 탭에서 이미 그 새 글을 보고 있으면 띄우지 않습니다 */
-      const showNewPostToast = state.tab !== 'today' || currentPostId !== list[0].id;
+      /* 새 글 안내는 기기에 기억한 최신 글 id와 현재 최신 글 id가 실제로
+         달라졌을 때만 띄웁니다. 목록 개수 변화나 빈 목록만으로는 띄우지 않습니다.
+         그 경우에도 다른 탭에 있거나, 쉼터 글에 그 새 글과 다른 글이 떠 있을
+         때만 띄우고, 이미 그 새 글을 보고 있으면 띄우지 않습니다 */
+      const prevLatestId = storedLatestPostId();
+      const showNewPostToast = !!prevLatestId && prevLatestId !== list[0].id &&
+        (state.tab !== 'today' || currentPostId !== list[0].id);
       posts = list;
       if (ttsSavedMode && ttsSavedIds.length) {
         pruneTtsSavedToPosts();
