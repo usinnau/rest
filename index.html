@@ -1900,7 +1900,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-0940b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-0943b</p>
   </footer>
 </div>
 
@@ -2669,6 +2669,7 @@ function highlightTtsChunk(idx){
   }
 }
 let ttsSavedPickerLayer = null, ttsSavedPickerIdx = 0, ttsSavedPickerShownAt = 0, ttsContLongPressSuppressUntil = 0;
+let ttsSavedPickerFollow = true, ttsSavedPickerCenterId = null, ttsSavedPickerPointerDown = false, ttsSavedPickerSyncPending = false, ttsSavedPickerSyncTimer = null;
 const ttsBar = $('#ttsBar'), ttsPlayBtn = $('#ttsPlayBtn'), ttsCfgBtn = $('#ttsCfgBtn'), ttsPop = $('#ttsPop'), ttsResetBtn = $('#ttsResetBtn'), ttsContChk = $('#ttsContChk'), ttsContWrap = $('#ttsContWrap'), ttsContTxt = $('#ttsContTxt'), ttsRotaryPrev = $('#ttsRotaryPrev'), ttsRotaryPrev1 = $('#ttsRotaryPrev1'), ttsRotaryPrev2 = $('#ttsRotaryPrev2'), ttsRotaryNext = $('#ttsRotaryNext'), ttsRotaryNextTitle = $('#ttsRotaryNextTitle'), ttsSavedBtn = $('#ttsSavedBtn'), ttsBgAudio = $('#ttsBgAudio');
 function startTtsBg(){
   if (!ttsBgAudio) return;
@@ -2720,6 +2721,7 @@ function updateTtsRotary(){
   ttsRotaryNext.hidden = !nextId;
 }
 function updateTtsContLabel(post){
+  if (typeof syncTtsSavedPicker === 'function') syncTtsSavedPicker();
   if (!ttsContWrap || !ttsContTxt) return;
   if (ttsSavedIds.length) {
     if (ttsSavedBtn) ttsSavedBtn.hidden = true;
@@ -2992,12 +2994,32 @@ function chooseTtsSavedPicker(idx){
   syncTtsSavedMark(id);
   startSavedTts(0);
 }
+function syncTtsSavedPicker(){
+  if (!ttsSavedPickerLayer || ttsSavedPickerLayer.hidden) return;
+  /* 돌려 고르는 중(손가락이 닿아 있는 동안)에는 건드리지 않고, 손을 뗀 뒤에 맞춥니다 */
+  if (ttsSavedPickerPointerDown) { ttsSavedPickerSyncPending = true; return; }
+  const ids = ttsSavedPickerIds();
+  if (!ids.length) { hideTtsSavedPicker(); return; }
+  if (ttsSavedPickerFollow) {
+    /* 띄워 둔 채 다음 편으로 넘어가면 중심·이전·다음과 초록/회색을 현재 재생에 맞춥니다 */
+    const curIdx = ids.indexOf(currentPostId);
+    const firstIdx = ttsSavedIds.length ? ids.indexOf(ttsSavedIds[0]) : -1;
+    if (curIdx >= 0) ttsSavedPickerIdx = curIdx;
+    else if (firstIdx >= 0) ttsSavedPickerIdx = firstIdx;
+  } else if (ttsSavedPickerCenterId) {
+    /* 사용자가 돌려 고른 중심은 그대로 두고 색·제목만 갱신합니다 */
+    const keepIdx = ids.indexOf(ttsSavedPickerCenterId);
+    if (keepIdx >= 0) ttsSavedPickerIdx = keepIdx;
+  }
+  renderTtsSavedPicker();
+}
 function renderTtsSavedPicker(){
   if (!ttsSavedPickerLayer) return;
   const ids = ttsSavedPickerIds();
   const n = ids.length;
   if (!n) { hideTtsSavedPicker(); return; }
   ttsSavedPickerIdx = ((ttsSavedPickerIdx % n) + n) % n;
+  ttsSavedPickerCenterId = ids[ttsSavedPickerIdx];
   const wheel = ttsSavedPickerLayer.querySelector('.tts-saved-picker-wheel');
   wheel.textContent = '';
   /* 위는 이전·전전글, 아래는 다음글. 글이 적으면 겹치지 않게 줄입니다 */
@@ -3006,7 +3028,7 @@ function renderTtsSavedPicker(){
     const idx = ((ttsSavedPickerIdx + off) % n + n) % n;
     const id = ids[idx];
     const heard = !ttsSavedIds.includes(id);
-    const playing = (ttsPlaying || ttsPaused) && id === currentPostId;
+    const playing = !heard && (ttsPlaying || ttsPaused) && id === currentPostId;
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'tts-saved-picker-item dist' + Math.min(2, Math.abs(off)) + (heard ? ' heard' : '') + (playing ? ' playing' : '');
@@ -3016,7 +3038,7 @@ function renderTtsSavedPicker(){
     b.addEventListener('click', ()=>{
       if (ttsSavedPickerLayer.dataset.dragged === '1') return;
       if (off === 0) chooseTtsSavedPicker(idx);
-      else { ttsSavedPickerIdx = idx; renderTtsSavedPicker(); }
+      else { ttsSavedPickerFollow = false; ttsSavedPickerIdx = idx; renderTtsSavedPicker(); }
     });
     wheel.appendChild(b);
   });
@@ -3037,7 +3059,7 @@ function showTtsSavedPicker(cx, cy){
     ttsSavedPickerLayer.append(wheel, hint);
     document.body.appendChild(ttsSavedPickerLayer);
     let dragY = null, dragAcc = 0;
-    ttsSavedPickerLayer.addEventListener('pointerdown', e=>{ dragY = e.clientY; dragAcc = 0; ttsSavedPickerLayer.dataset.dragged = ''; });
+    ttsSavedPickerLayer.addEventListener('pointerdown', e=>{ dragY = e.clientY; dragAcc = 0; ttsSavedPickerPointerDown = true; ttsSavedPickerLayer.dataset.dragged = ''; });
     ttsSavedPickerLayer.addEventListener('pointermove', e=>{
       if (dragY === null) return;
       dragAcc += e.clientY - dragY; dragY = e.clientY;
@@ -3045,22 +3067,31 @@ function showTtsSavedPicker(cx, cy){
         const step = dragAcc < 0 ? 1 : -1;
         dragAcc -= step * -30;
         ttsSavedPickerLayer.dataset.dragged = '1';
+        ttsSavedPickerFollow = false;
         ttsSavedPickerIdx += step;
         renderTtsSavedPicker();
       }
     });
-    ['pointerup','pointercancel'].forEach(ev => ttsSavedPickerLayer.addEventListener(ev, ()=>{
+    ['pointerup','pointercancel'].forEach(ev => window.addEventListener(ev, ()=>{
       dragY = null;
+      ttsSavedPickerPointerDown = false;
       setTimeout(()=>{ ttsSavedPickerLayer.dataset.dragged = ''; }, 60);
+      if (ttsSavedPickerSyncPending) {
+        ttsSavedPickerSyncPending = false;
+        /* 탭 선택(click)이 먼저 처리되도록 잠깐 뒤에 재생 상태만 맞춥니다 */
+        clearTimeout(ttsSavedPickerSyncTimer);
+        ttsSavedPickerSyncTimer = setTimeout(syncTtsSavedPicker, 90);
+      }
     }));
     ttsSavedPickerLayer.addEventListener('wheel', e=>{
       e.preventDefault();
+      ttsSavedPickerFollow = false;
       ttsSavedPickerIdx += e.deltaY > 0 ? 1 : -1;
       renderTtsSavedPicker();
     }, { passive:false });
     ttsSavedPickerLayer.addEventListener('keydown', e=>{
-      if (e.key === 'ArrowDown') { e.preventDefault(); ttsSavedPickerIdx++; renderTtsSavedPicker(); }
-      else if (e.key === 'ArrowUp') { e.preventDefault(); ttsSavedPickerIdx--; renderTtsSavedPicker(); }
+      if (e.key === 'ArrowDown') { e.preventDefault(); ttsSavedPickerFollow = false; ttsSavedPickerIdx++; renderTtsSavedPicker(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); ttsSavedPickerFollow = false; ttsSavedPickerIdx--; renderTtsSavedPicker(); }
       else if (e.key === 'Enter') { e.preventDefault(); chooseTtsSavedPicker(ttsSavedPickerIdx); }
       else if (e.key === 'Escape') hideTtsSavedPicker();
     });
@@ -3074,6 +3105,7 @@ function showTtsSavedPicker(cx, cy){
   const curIdx = ids.indexOf(currentPostId);
   /* 현재 듣는(또는 표시 중인 저장) 글이 중심, 아니면 다음 들려줄 첫 저장글이 중심입니다.
      중심 위는 이전·전전글, 아래는 다음글이 됩니다 */
+  ttsSavedPickerFollow = true;
   ttsSavedPickerIdx = curIdx >= 0 ? curIdx : Math.max(0, ids.indexOf(ttsSavedIds[0]));
   ttsSavedPickerLayer.hidden = false;
   ttsSavedPickerShownAt = Date.now();
