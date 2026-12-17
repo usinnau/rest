@@ -1437,7 +1437,8 @@
   .candle-head h2{margin:0;font-family:var(--serif);font-size:18px;font-weight:700;color:#FFE7B3}
   .candle-streak{font-size:12px;padding:4px 10px;border-radius:999px;background:rgba(255,204,112,.14);border:1px solid rgba(255,214,132,.28);color:#FFE29A;white-space:nowrap}
   .candle-sub{margin:0 0 10px;font-size:12.5px;color:rgba(255,243,214,.74);text-align:left}
-  .candle-arena{position:relative;width:100%;max-width:300px;height:262px;margin:4px auto 8px;display:flex;align-items:flex-end;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  .candle-arena{position:relative;width:100%;max-width:300px;height:262px;margin:4px auto 8px;display:flex;align-items:flex-end;justify-content:center;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;outline:none;touch-action:pan-y}
+  .candle-arena:focus,.candle-arena:focus-visible,.candle-arena *{-webkit-tap-highlight-color:transparent;outline:none}
   .candle-halo{
     position:absolute;left:50%;top:42%;width:220px;height:220px;margin:-110px 0 0 -110px;border-radius:50%;
     background:radial-gradient(circle, rgba(255,224,132,.48) 0%, rgba(255,176,62,.24) 36%, rgba(242,120,32,.09) 60%, transparent 76%);
@@ -1595,8 +1596,10 @@
   .jae-offer-btn{
     position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;
     background:transparent;border:0;padding:0;cursor:pointer;color:rgba(255,236,192,.78);
-    font:inherit;font-size:10.5px;transition:transform .15s ease
+    font:inherit;font-size:10.5px;transition:transform .15s ease;
+    -webkit-tap-highlight-color:transparent;outline:none;user-select:none;-webkit-user-select:none
   }
+  .jae-offer-btn:focus,.jae-offer-btn:focus-visible{outline:none;box-shadow:none}
   .jae-offer-btn:active{transform:scale(.96)}
   .jae-ritual-btn{flex:0 0 auto;margin-bottom:4px;position:relative}
   .jae-offering-bar:not(.is-lit) .jae-ritual-btn{display:none}
@@ -2717,7 +2720,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-0955a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-1000a</p>
   </footer>
 </div>
 
