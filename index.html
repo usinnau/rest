@@ -1710,10 +1710,21 @@
   .jae-mini-opt{font-size:9px;padding:1px 4px;border-radius:999px;background:rgba(154,116,58,.16);color:#6B4A23;font-weight:600;white-space:nowrap}
   .jae-mini-name{font-family:var(--serif);font-size:11px;font-weight:700;color:#1E1308;line-height:1.25;word-break:keep-all;max-width:100%}
   .jae-mini-del{
-    position:absolute;top:4px;right:4px;width:18px;height:18px;border:0;border-radius:999px;
-    background:rgba(20,14,8,.78);color:rgba(255,232,178,.78);font-size:12px;line-height:1;cursor:pointer;padding:0;z-index:2
+    position:absolute;top:2px;right:2px;width:22px;height:22px;border:1px solid rgba(255,180,162,.45);border-radius:999px;
+    background:rgba(40,16,12,.92);color:#FFB4A2;font-size:13px;font-weight:700;line-height:1;cursor:pointer;padding:0;z-index:2;
+    display:none;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.6)
   }
-  .jae-mini-del:hover{color:#FFB4A2}
+  .jae-board.is-manage .jae-mini-del{display:flex}
+  .jae-board-actions{max-width:348px;margin:6px auto 0;display:flex;justify-content:flex-end}
+  .jae-board-actions[hidden]{display:none!important}
+  .jae-manage-btn{
+    padding:4px 11px;border-radius:999px;border:1px solid rgba(255,226,154,.24);
+    background:rgba(255,255,255,.04);color:rgba(255,232,178,.76);font:inherit;font-size:11px;cursor:pointer
+  }
+  .jae-manage-btn.is-active{background:rgba(255,192,88,.22);border-color:rgba(255,214,132,.65);color:#FFF5DE;font-weight:600}
+  .jae-del-btns{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+  .jae-del-btns button{padding:7px 14px;border-radius:9px;border:1px solid rgba(255,226,154,.24);background:rgba(255,255,255,.06);color:#FFF5DE;font:inherit;font-size:12.5px;cursor:pointer}
+  .jae-del-btns .jae-del-yes{border-color:rgba(255,140,120,.55);background:rgba(205,68,54,.85);color:#FFF;font-weight:600}
   .privacy-local-note{margin:10px auto 0;font-size:11.5px;color:rgba(255,243,214,.62);line-height:1.45}
   .jae-types{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:320px;margin:0 auto 10px}
   .jae-types button{padding:7px 5px;border-radius:9px;border:1px solid rgba(255,226,154,.22);background:rgba(255,255,255,.05);color:rgba(255,243,214,.84);font:inherit;font-size:12px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:4px}
@@ -2473,6 +2484,9 @@
       </div>
       <div class="jae-grid" id="jaeGrid"></div>
       <div class="jae-board" id="jaeBoard" hidden></div>
+      <div class="jae-board-actions" id="jaeBoardActions" hidden>
+        <button type="button" class="jae-manage-btn" id="jaeManageBtn">위패 내리기</button>
+      </div>
       <div class="jae-form">
         <div class="jae-form-row1">
           <button class="jae-pick-btn" id="jaeTypeBtn" type="button" aria-haspopup="dialog">재 선택 ▾</button>
@@ -2552,6 +2566,16 @@
         <button type="button" data-jae-type="pet" aria-pressed="false"><span>영가천도</span></button>
       </div>
       <div class="jae-help-foot"><button id="jaeTypePickerClose" type="button">닫기</button></div>
+    </div>
+  </div>
+  <div id="jaeDelConfirmBg" class="jae-help-bg" hidden role="dialog" aria-modal="true" aria-labelledby="jaeDelTitle" style="z-index:240">
+    <div class="jae-help-card">
+      <h3 id="jaeDelTitle">위패를 내릴까요?</h3>
+      <p id="jaeDelDesc">한 번 내린 위패는 이 기기에서 지워집니다.</p>
+      <div class="jae-del-btns">
+        <button type="button" id="jaeDelNo">아니오</button>
+        <button type="button" class="jae-del-yes" id="jaeDelYes">예, 내리기</button>
+      </div>
     </div>
   </div>
   <div id="jaeManualBg" class="jae-help-bg" hidden role="dialog" aria-modal="true" aria-labelledby="jaeManualTitle" style="z-index:235">
@@ -2656,7 +2680,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-0805a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-0815a</p>
   </footer>
 </div>
 
@@ -9993,19 +10017,28 @@ setInterval(()=>{
     if (st.items && st.items.length) syncJaeOfferingUI(true);
   }
 }, 30000);
+let jaeManageMode = false, jaePendingDelId = '';
 function renderJaeTab(){
   syncJaeFormLabels();
   const st = loadJaeList();
   const items = st.items || [];
+  if (!items.length) jaeManageMode = false;
   let cur = items.find(x => x.id === st.activeId) || items[0] || null;
   if (cur && st.activeId !== cur.id){ st.activeId = cur.id; saveJaeList(st); }
   syncJaeOfferingUI(items.length > 0);
   const tTop = $('#jaeTabletTop'), tName = $('#jaeTabletName'), tOffer = $('#jaeTabletOffer'), tDate = $('#jaeTabletDate'), tWish = $('#jaeTabletWish');
   const badge = $('#jaeStatusBadge'), grid = $('#jaeGrid'), board = $('#jaeBoard'), subEl = $('#jaeSubText');
+  const boardActions = $('#jaeBoardActions'), manageBtn = $('#jaeManageBtn');
   if (grid) grid.textContent = '';
+  if (boardActions) boardActions.hidden = items.length === 0;
+  if (manageBtn){
+    manageBtn.classList.toggle('is-active', jaeManageMode);
+    manageBtn.textContent = jaeManageMode ? '완료' : '위패 내리기';
+  }
   if (board){
     board.textContent = '';
     board.hidden = items.length === 0;
+    board.classList.toggle('is-manage', jaeManageMode);
     items.forEach(item => {
       const m = JAE_META[item.type] || JAE_META['49'];
       const card = document.createElement('div');
@@ -10015,14 +10048,16 @@ function renderJaeTab(){
       const mang = document.createElement('span'); mang.className = 'jae-mini-mang'; mang.textContent = '亡';
       const opt = document.createElement('span'); opt.className = 'jae-mini-opt'; opt.textContent = m.label;
       const nm = document.createElement('span'); nm.className = 'jae-mini-name';
-      nm.textContent = item.name ? ((/(영가|靈駕|일동)$/.test(item.name)) ? item.name : `${item.name} 靈駕`) : m.defName;
+      const dispName = item.name ? ((/(영가|靈駕|일동)$/.test(item.name)) ? item.name : `${item.name} 靈駕`) : m.defName;
+      nm.textContent = dispName;
       const del = document.createElement('button'); del.type = 'button'; del.className = 'jae-mini-del'; del.textContent = '×'; del.title = '모신 위패 내리기';
       del.addEventListener('click', e=>{
         e.stopPropagation();
-        const nextItems = items.filter(x => x.id !== item.id);
-        saveJaeList({ activeId: nextItems[0]?.id || '', items: nextItems });
-        renderJaeTab();
-        toast('모신 위패를 내렸습니다');
+        jaePendingDelId = item.id;
+        const dBg = $('#jaeDelConfirmBg'), dT = $('#jaeDelTitle'), dD = $('#jaeDelDesc');
+        if (dT) dT.textContent = `${dispName} 위패를 내릴까요?`;
+        if (dD) dD.textContent = '내린 위패와 올렸던 향·청수 기록이 이 기기에서 지워집니다.';
+        if (dBg) dBg.hidden = false;
       });
       card.addEventListener('click', ()=>{
         saveJaeList({ activeId: item.id, items });
@@ -10310,6 +10345,28 @@ function renderJaeTab(){
   });
   document.addEventListener('visibilitychange', ()=>{
     if (document.hidden && (moktakTimer || yoryeongTimer)) window.fadeOutJaeRitual(5);
+  });
+  if ($('#jaeManageBtn')) $('#jaeManageBtn').addEventListener('click', ()=>{
+    jaeManageMode = !jaeManageMode;
+    renderJaeTab();
+  });
+  const delBg = $('#jaeDelConfirmBg');
+  if ($('#jaeDelNo') && delBg) $('#jaeDelNo').addEventListener('click', ()=>{ jaePendingDelId = ''; delBg.hidden = true; });
+  if (delBg) delBg.addEventListener('click', e=>{ if (e.target === delBg){ jaePendingDelId = ''; delBg.hidden = true; } });
+  if ($('#jaeDelYes') && delBg) $('#jaeDelYes').addEventListener('click', ()=>{
+    if (!jaePendingDelId){ delBg.hidden = true; return; }
+    const st = loadJaeList();
+    const nextItems = (st.items || []).filter(x => x.id !== jaePendingDelId);
+    saveJaeList({ activeId: (st.activeId === jaePendingDelId ? (nextItems[0]?.id || '') : st.activeId), items: nextItems });
+    try {
+      const all = JSON.parse(localStorage.getItem(JAE_OFFER_LS) || '{}') || {};
+      delete all[jaePendingDelId];
+      localStorage.setItem(JAE_OFFER_LS, JSON.stringify(all));
+    } catch(e){}
+    jaePendingDelId = '';
+    delBg.hidden = true;
+    renderJaeTab();
+    toast('모신 위패를 내렸습니다');
   });
   const manualBg = $('#jaeManualBg'), mTitle = $('#jaeManualTitle'), mJae = $('#jaeManualBodyJae'), mTab = $('#jaeManualBodyTablet');
   const openManual = (kind)=>{
