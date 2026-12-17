@@ -1917,7 +1917,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1137b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1144b</p>
   </footer>
 </div>
 
@@ -2267,6 +2267,7 @@ let ttsSavedIds = [];
 let ttsSavedDoneIds = new Set(); /* 완료 초록 표시는 메모리에만 둡니다(새로고침하면 사라짐) */
 let ttsSavedHistoryIds = []; /* 로터리 표시용: 듣기가 지나간 저장글 순서(메모리만) */
 let ttsSavedCont = false;
+let arcEntrySavedOrder = null; /* 새로 들어온 시점의 저장 순서: 지난 글 앞에 이 순서대로 보여줍니다(세션 중 저장/해제해도 순서는 그대로) */
 try {
   const savedState = JSON.parse(localStorage.getItem(TTS_SAVED_LS) || 'null');
   if (savedState && Array.isArray(savedState.ids)) ttsSavedIds = [...new Set(savedState.ids.filter(id => typeof id === 'string' && id))];
@@ -2473,7 +2474,16 @@ let arcGridLimit = 6;
 try { if (localStorage.getItem(ARC_VIEW_LS) === 'grid') arcViewMode = 'grid'; } catch (e){}
 function renderArchive(){
   const box = $('#archive'); box.textContent = '';
-  const rest = posts.filter(p => p.id !== currentPostId);
+  let rest = posts.filter(p => p.id !== currentPostId);
+  /* 새로 들어올 때 저장글이 있었으면 저장된 순차 먼저, 그 이어 글들을 원래 순서로 보여줍니다 */
+  if (arcEntrySavedOrder && arcEntrySavedOrder.length){
+    const rank = new Map(arcEntrySavedOrder.map((id, i) => [id, i]));
+    rest = [...rest].sort((a, b) => {
+      const ra = rank.has(a.id) ? rank.get(a.id) : Infinity;
+      const rb = rank.has(b.id) ? rank.get(b.id) : Infinity;
+      return ra === rb ? 0 : ra - rb;
+    });
+  }
   $('#arcCount').textContent = `최근 ${posts.length}편`;
   syncArcView();
   let pageItems;
@@ -7664,6 +7674,7 @@ function pruneTtsSavedToPosts(){
 }
 function renderInitialHero(){
   pruneTtsSavedToPosts();
+  arcEntrySavedOrder = [...ttsSavedIds];
   const firstSaved = posts.find(x => x.id === ttsSavedIds[0]);
   if (firstSaved) {
     /* 저장된 글이 있으면 본래 쉼터 글 대신 저장 글 재생 대기로 엽니다 */
