@@ -321,7 +321,15 @@
   .tts-btn:hover{border-color:var(--sage);color:var(--sage);background:var(--sage-soft)}
   .tts-btn.playing{background:var(--sage);color:#fff;border-color:var(--sage);box-shadow:0 6px 16px -10px rgba(76,107,83,.9)}
   html[data-theme="dark"] .tts-btn.playing{background:#7FA287;color:#10130F;border-color:#7FA287}
-  .tts-cont{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--ink-soft);white-space:nowrap;cursor:pointer;user-select:none;margin-left:auto}
+  .tts-cont{position:relative;display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--ink-soft);white-space:nowrap;cursor:pointer;user-select:none;margin-left:auto}
+  .tts-rotary{position:absolute;right:0;width:max-content;max-width:min(190px,58vw);pointer-events:none;text-align:right;line-height:1.3}
+  .tts-rotary[hidden]{display:none}
+  .tts-rotary-prev{bottom:calc(100% + 2px);transform:perspective(140px) rotateX(16deg);transform-origin:bottom right}
+  .tts-rotary-next{top:calc(100% + 2px);transform:perspective(140px) rotateX(-16deg);transform-origin:top right}
+  .tts-rotary-item{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-soft)}
+  .tts-rotary-item.prev1{font-size:10.5px;opacity:.55}
+  .tts-rotary-item.prev2{font-size:9.5px;opacity:.3}
+  .tts-rotary-item.next{font-size:10.5px;opacity:.5}
   .tts-cont[hidden]{display:none}
   .tts-cont input{width:14px;height:14px;accent-color:var(--sage);cursor:pointer;flex-shrink:0}
   .tts-saved{border:1px solid rgba(200,155,75,.55);background:rgba(246,223,120,.22);border-radius:999px;padding:5px 10px;font-family:var(--sans);font-weight:600;color:var(--ink)}
@@ -1500,7 +1508,7 @@
           <div class="tts-bar">
             <button class="tts-btn" id="ttsPlayBtn" type="button" aria-pressed="false">🔊 글 듣기</button>
             <button class="tts-btn" id="ttsCfgBtn" type="button" aria-expanded="false">🎵 라디오 끄기 ▾</button>
-            <label class="tts-cont" id="ttsContWrap"><input type="checkbox" id="ttsContChk"><span id="ttsContTxt">오늘 글 이어 듣기</span></label><button class="tts-cont tts-saved" id="ttsSavedBtn" type="button" hidden>저장된 글 재생</button>
+            <label class="tts-cont" id="ttsContWrap"><input type="checkbox" id="ttsContChk"><span id="ttsContTxt">오늘 글 이어 듣기</span><span class="tts-rotary tts-rotary-prev" id="ttsRotaryPrev" hidden aria-hidden="true"><span class="tts-rotary-item prev2" id="ttsRotaryPrev2"></span><span class="tts-rotary-item prev1" id="ttsRotaryPrev1"></span></span><span class="tts-rotary tts-rotary-next" id="ttsRotaryNext" hidden aria-hidden="true"><span class="tts-rotary-item next" id="ttsRotaryNextTitle"></span></span></label><button class="tts-cont tts-saved" id="ttsSavedBtn" type="button" hidden>저장된 글 재생</button>
           </div>
           <div class="tts-pop" id="ttsPop" hidden>
             <div class="tts-pop-opts" role="group" aria-label="글 듣기 배경 라디오">
@@ -1879,7 +1887,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-0851b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-0906b</p>
   </footer>
 </div>
 
@@ -2227,6 +2235,7 @@ let currentPostId = null;
 const TTS_SAVED_LS = 'shimteo.tts.saved';
 let ttsSavedIds = [];
 let ttsSavedDoneIds = new Set(); /* 완료 초록 표시는 메모리에만 둡니다(새로고침하면 사라짐) */
+let ttsSavedHistoryIds = []; /* 로터리 표시용: 듣기가 지나간 저장글 순서(메모리만) */
 let ttsSavedCont = false;
 try {
   const savedState = JSON.parse(localStorage.getItem(TTS_SAVED_LS) || 'null');
@@ -2269,7 +2278,7 @@ function removeTtsSaved(id, markDone){
   const i = ttsSavedIds.indexOf(id);
   if (i < 0) return false;
   ttsSavedIds.splice(i, 1);
-  if (markDone) ttsSavedDoneIds.add(id);
+  if (markDone) { ttsSavedDoneIds.add(id); ttsSavedHistoryIds = ttsSavedHistoryIds.filter(x => x !== id); ttsSavedHistoryIds.push(id); }
   if (ttsSavedMode && i < ttsSavedIdx) ttsSavedIdx--;
   else if (ttsSavedMode && i === ttsSavedIdx) ttsSavedCurrentRemoved = true;
   syncTtsSavedMark(id);
@@ -2297,6 +2306,7 @@ function toggleTtsSaved(id){
     return false;
   }
   ttsSavedDoneIds.delete(id);
+  ttsSavedHistoryIds = ttsSavedHistoryIds.filter(x => x !== id);
   ttsSavedIds.push(id);
   persistTtsSaved();
   syncTtsSavedMark(id);
@@ -2314,6 +2324,7 @@ function hideArcSavedLayer(){
 }
 function clearTtsSaved(){
   ttsSavedIds = [];
+  ttsSavedHistoryIds = [];
   persistTtsSaved();
   ttsSavedIdx = 0; ttsSavedCurrentRemoved = false;
   $$('.arc-item.saved').forEach(b => { b.classList.remove('saved'); b.setAttribute('aria-pressed', 'false'); });
@@ -2644,7 +2655,7 @@ function highlightTtsChunk(idx){
     try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch(e){}
   }
 }
-const ttsBar = $('#ttsBar'), ttsPlayBtn = $('#ttsPlayBtn'), ttsCfgBtn = $('#ttsCfgBtn'), ttsPop = $('#ttsPop'), ttsResetBtn = $('#ttsResetBtn'), ttsContChk = $('#ttsContChk'), ttsContWrap = $('#ttsContWrap'), ttsContTxt = $('#ttsContTxt'), ttsSavedBtn = $('#ttsSavedBtn'), ttsBgAudio = $('#ttsBgAudio');
+const ttsBar = $('#ttsBar'), ttsPlayBtn = $('#ttsPlayBtn'), ttsCfgBtn = $('#ttsCfgBtn'), ttsPop = $('#ttsPop'), ttsResetBtn = $('#ttsResetBtn'), ttsContChk = $('#ttsContChk'), ttsContWrap = $('#ttsContWrap'), ttsContTxt = $('#ttsContTxt'), ttsRotaryPrev = $('#ttsRotaryPrev'), ttsRotaryPrev1 = $('#ttsRotaryPrev1'), ttsRotaryPrev2 = $('#ttsRotaryPrev2'), ttsRotaryNext = $('#ttsRotaryNext'), ttsRotaryNextTitle = $('#ttsRotaryNextTitle'), ttsSavedBtn = $('#ttsSavedBtn'), ttsBgAudio = $('#ttsBgAudio');
 function startTtsBg(){
   if (!ttsBgAudio) return;
   const src = TTS_BG_SRCS[ttsBgMode];
@@ -2669,15 +2680,39 @@ function syncTtsBgUi(){
   $$('#ttsPop [data-tts-bg]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ttsBg === ttsBgMode)));
 }
 function postDayKey(p){ return String((p && p.date) || '').slice(0, 10); }
+function shortTtsTitle(id){
+  const p = posts.find(x => x.id === id);
+  const t = String((p && p.title) || '').trim();
+  return t.length > 16 ? t.slice(0, 15) + '…' : t;
+}
+function updateTtsRotary(){
+  if (!ttsRotaryPrev || !ttsRotaryNext) return;
+  if (!ttsSavedIds.length) { ttsRotaryPrev.hidden = true; ttsRotaryNext.hidden = true; return; }
+  const hist = ttsSavedHistoryIds.filter(id => !ttsSavedIds.includes(id));
+  const prev1 = hist[hist.length - 1], prev2 = hist[hist.length - 2];
+  if (ttsRotaryPrev1) ttsRotaryPrev1.textContent = prev1 ? shortTtsTitle(prev1) : '';
+  if (ttsRotaryPrev2) ttsRotaryPrev2.textContent = prev2 ? shortTtsTitle(prev2) : '';
+  ttsRotaryPrev.hidden = !(prev1 || prev2);
+  let nextId = null;
+  const curIdx = ttsSavedIds.indexOf(currentPostId);
+  if (curIdx >= 0) nextId = ttsSavedIds[curIdx + 1] || null;
+  else if (ttsSavedMode && ttsSavedCurrentRemoved) nextId = ttsSavedIds[ttsSavedIdx] || ttsSavedIds[0] || null;
+  else nextId = ttsSavedIds[0] || null;
+  if (nextId === currentPostId) nextId = null;
+  if (ttsRotaryNextTitle) ttsRotaryNextTitle.textContent = nextId ? shortTtsTitle(nextId) : '';
+  ttsRotaryNext.hidden = !nextId;
+}
 function updateTtsContLabel(post){
   if (!ttsContWrap || !ttsContTxt) return;
   if (ttsSavedIds.length) {
     if (ttsSavedBtn) ttsSavedBtn.hidden = true;
     ttsContWrap.hidden = false;
     ttsContTxt.textContent = ttsSavedIds.length >= 2 ? `저장된 ${ttsSavedIds.length}편 이어듣기` : '저장된 글 듣기';
+    updateTtsRotary();
     return;
   }
   if (ttsSavedBtn) ttsSavedBtn.hidden = true;
+  updateTtsRotary();
   if (!ttsSavedMode && ttsContChk) {
     try { ttsContChk.checked = localStorage.getItem(TTS_CONT_LS) === '1'; } catch(e){}
   }
@@ -7182,6 +7217,7 @@ function pruneTtsSavedToPosts(){
   const before = ttsSavedIds.length;
   ttsSavedIds = ttsSavedIds.filter(id => valid.has(id));
   ttsSavedDoneIds = new Set([...ttsSavedDoneIds].filter(id => valid.has(id)));
+  ttsSavedHistoryIds = ttsSavedHistoryIds.filter(id => valid.has(id));
   if (ttsSavedIds.length !== before) persistTtsSaved();
 }
 function renderInitialHero(){
