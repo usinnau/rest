@@ -1904,7 +1904,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-0954b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1004b</p>
   </footer>
 </div>
 
@@ -3045,7 +3045,9 @@ function renderTtsSavedPicker(){
     const idx = ((ttsSavedPickerIdx + off) % n + n) % n;
     const id = ids[idx];
     const heard = !ttsSavedIds.includes(id);
-    const isCurrent = !heard && (ttsPlaying || ttsPaused) && id === currentPostId;
+    /* 듣기 전 대기 상태(ttsPaused가 아직 아닌 경우)라도, 지금 표시 중인 글과
+       로터리 가운데 글이 같으면 일시정지 아이콘을 보여줍니다 */
+    const isCurrent = !heard && id === currentPostId;
     const playing = isCurrent && ttsPlaying;
     const paused = isCurrent && !ttsPlaying;
     const b = document.createElement('button');
