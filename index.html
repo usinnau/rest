@@ -1599,6 +1599,7 @@
   }
   .jae-offer-btn:active{transform:scale(.96)}
   .jae-ritual-btn{flex:0 0 auto;margin-bottom:4px;position:relative}
+  .jae-offering-bar:not(.is-lit) .jae-ritual-btn{display:none}
   .jae-moktak-img{width:56px;height:auto;display:block;filter:drop-shadow(0 6px 10px rgba(0,0,0,.78));transition:filter .2s ease}
   .jae-yoryeong-img{width:40px;height:auto;display:block;filter:drop-shadow(0 6px 10px rgba(0,0,0,.78));transform-origin:50% 18%;transition:filter .2s ease}
   .jae-ritual-btn.is-playing .jae-moktak-img{filter:drop-shadow(0 0 8px rgba(255,204,112,.45)) drop-shadow(0 6px 10px rgba(0,0,0,.8))}
@@ -2716,7 +2717,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-0935a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-0940a</p>
   </footer>
 </div>
 
@@ -10004,6 +10005,7 @@ function syncJaeOfferingUI(hasItem){
   const altar = $('#jaeAltar'), bar = $('#jaeOfferingBar');
   if (altar) altar.classList.toggle('is-lit', !!hasItem);
   if (bar) bar.classList.toggle('is-lit', !!hasItem);
+  if (!hasItem && typeof stopJaeRitual === 'function') stopJaeRitual();
   const st = hasItem ? loadJaeOfferingState(true) : { sticks: [], waterAt: Date.now() };
   const sticks = st.sticks;
   const now = Date.now();
