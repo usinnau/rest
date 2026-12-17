@@ -2001,7 +2001,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1725a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1730a</p>
   </footer>
 </div>
 
@@ -7183,6 +7183,7 @@ function applyLanternBg(bg){
   const yard = $('#lanternYard');
   const scene = $('#lanternBgScene');
   const value = LANTERN_BG_VALUES.includes(bg) ? bg : 'default';
+  if (yard && yard.dataset.bg === value && scene && (value === 'default' ? !scene.innerHTML : scene.innerHTML)) return;
   if (yard) yard.dataset.bg = value;
   if (scene) scene.innerHTML = lanternBgSceneHtml(value);
 }
@@ -7410,8 +7411,21 @@ function renderLanterns(){
 }
 const LANTERN_CACHE_LS = 'shimteo.lantern.cache.v1';
 async function loadLanterns(force){
-  const hadUid = !!myUid;
   if (lanternList !== null && !force){ renderLanterns(); return; }
+  if (isOffline()){
+    if (lanternList === null){
+      try {
+        const raw = localStorage.getItem(LANTERN_CACHE_LS);
+        const cached = raw ? JSON.parse(raw) : null;
+        lanternList = (cached && Array.isArray(cached.items)) ? cached.items : [];
+      } catch (e){ lanternList = []; }
+    }
+    renderLanterns();
+    return;
+  }
+  const f = await initFirebase();
+  if (!f){ if (lanternList === null) lanternList = []; renderLanterns(); return; }
+  await ensureUidOrInit();
   if (lanternList === null){
     try {
       const raw = localStorage.getItem(LANTERN_CACHE_LS);
@@ -7424,14 +7438,6 @@ async function loadLanterns(force){
       }
     } catch (e){}
   }
-  if (isOffline()){
-    if (lanternList === null) lanternList = [];
-    renderLanterns();
-    return;
-  }
-  const f = await initFirebase();
-  if (!f){ if (lanternList === null) lanternList = []; renderLanterns(); return; }
-  await ensureUidOrInit();
   try {
     const q = f.query(f.collection(f.db, 'lanterns'), f.orderBy('createdAt', 'desc'), f.limit(40));
     const snap = await f.getDocs(q);
@@ -7448,7 +7454,7 @@ async function loadLanterns(force){
       if (isLanternVisible(d, myUid)) list.push(Object.assign({ id: docSnap.id }, d));
     });
     const sig = arr => (arr || []).map(x => `${x.id||''}|${x.date||''}|${x.endDate||''}|${x.author||''}|${x.wish||''}|${x.bg||''}`).join('\n');
-    const changed = !hadUid || !lanternList || sig(lanternList) !== sig(list);
+    const changed = !lanternList || sig(lanternList) !== sig(list);
     lanternList = list;
     try { localStorage.setItem(LANTERN_CACHE_LS, JSON.stringify({ ts: Date.now(), items: list })); } catch (e){}
     if (changed) renderLanterns();
