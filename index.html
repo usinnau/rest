@@ -1917,7 +1917,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1144b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1152b</p>
   </footer>
 </div>
 
@@ -2709,7 +2709,7 @@ function highlightTtsChunk(idx){
   }
 }
 let ttsSavedPickerLayer = null, ttsSavedPickerIdx = 0, ttsSavedPickerShownAt = 0, ttsContLongPressSuppressUntil = 0;
-let ttsSavedPickerFollow = true, ttsSavedPickerCenterId = null, ttsSavedPickerPointerDown = false, ttsSavedPickerSyncPending = false, ttsSavedPickerSyncTimer = null;
+let ttsSavedPickerFollow = true, ttsSavedPickerCenterId = null, ttsSavedPickerPointerDown = false, ttsSavedPickerSyncPending = false, ttsSavedPickerSyncTimer = null, ttsSavedPickerLastCurrentId = null;
 let ttsSavedPickerCloseTimer = null, ttsSavedPickerCloseArmed = false, ttsSavedPickerCloseAt = 0, ttsSavedPickerOpeningHold = false, ttsSavedPickerIgnoreClickUntil = 0;
 const ttsBar = $('#ttsBar'), ttsPlayBtn = $('#ttsPlayBtn'), ttsCfgBtn = $('#ttsCfgBtn'), ttsPop = $('#ttsPop'), ttsResetBtn = $('#ttsResetBtn'), ttsContChk = $('#ttsContChk'), ttsContWrap = $('#ttsContWrap'), ttsContTxt = $('#ttsContTxt'), ttsRotaryPrev = $('#ttsRotaryPrev'), ttsRotaryPrev1 = $('#ttsRotaryPrev1'), ttsRotaryPrev2 = $('#ttsRotaryPrev2'), ttsRotaryNext = $('#ttsRotaryNext'), ttsRotaryNextTitle = $('#ttsRotaryNextTitle'), ttsSavedBtn = $('#ttsSavedBtn'), ttsBgAudio = $('#ttsBgAudio');
 function startTtsBg(){
@@ -3175,8 +3175,18 @@ function syncTtsSavedPicker(){
       }, remain);
     }
   }
-  /* 돌려 고르는 중(손가락이 닿아 있는 동안)에는 건드리지 않고, 손을 뗀 뒤에 맞춥니다 */
-  if (ttsSavedPickerPointerDown) { ttsSavedPickerSyncPending = true; return; }
+  /* 듣기가 끝나 다음 저장글로 넘어간 순간을 알아챕니다. 다른 글로 회전시켜 둔
+     상태(아직 선택 안 함)라도, 로터리를 만지고 있지 않으면 중심을 현재
+     재생되는 글로 스포트합니다. 만지고 있는 동안 넘어간 경우에는 그 전환은
+     제외해, 손을 뗀 뒤에도 회전시켜 둔 중심을 그대로 둡니다 */
+  const pickerCurrentChanged = ttsSavedPickerLastCurrentId !== null && currentPostId !== ttsSavedPickerLastCurrentId;
+  if (ttsSavedPickerPointerDown) {
+    if (pickerCurrentChanged && !ttsSavedPickerFollow) ttsSavedPickerLastCurrentId = currentPostId;
+    ttsSavedPickerSyncPending = true;
+    return;
+  }
+  if (pickerCurrentChanged && ttsSavedMode && ttsPlaying) ttsSavedPickerFollow = true;
+  ttsSavedPickerLastCurrentId = currentPostId;
   const ids = ttsSavedPickerIds();
   if (!ids.length) { hideTtsSavedPicker(); return; }
   if (ttsSavedPickerFollow) {
@@ -3351,6 +3361,7 @@ function showTtsSavedPicker(cx, cy){
   /* 현재 듣는(또는 표시 중인 저장) 글이 중심, 아니면 다음 들려줄 첫 저장글이 중심입니다.
      중심 위는 이전·전전글, 아래는 다음글이 됩니다 */
   ttsSavedPickerFollow = true;
+  ttsSavedPickerLastCurrentId = currentPostId;
   ttsSavedPickerIdx = curIdx >= 0 ? curIdx : (ttsSavedIds.length ? Math.max(0, ids.indexOf(ttsSavedIds[0])) : ids.length - 1);
   /* 길게 눌러 연 경우에도 손을 떼는 순간부터 5초 뒤 닫힙니다.
      누르고 있는 동안에는 마감 시각을 잡지 않습니다 */
