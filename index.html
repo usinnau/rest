@@ -359,7 +359,7 @@
   .tts-saved-picker-icon svg{width:100%;height:100%;display:block}
   .tts-saved-picker-title{min-width:0;overflow:hidden;text-overflow:ellipsis}
   .tts-saved-picker-title.marquee{flex:1 1 auto;min-width:0;padding-left:12px;text-overflow:clip;text-align:left;mask-image:linear-gradient(90deg,transparent,#000 10px,#000 calc(100% - 10px),transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 10px,#000 calc(100% - 10px),transparent)}
-  .tts-saved-picker-title-track{display:inline-flex;white-space:nowrap;animation:ttsPickerTitleFlow linear infinite;will-change:transform}
+  .tts-saved-picker-title-track{display:flex;width:max-content;white-space:nowrap;animation:ttsPickerTitleFlow linear infinite;will-change:transform}
   .tts-saved-picker-title-track>span{padding-right:2.2em}
   @keyframes ttsPickerTitleFlow{0%,12%{transform:translateX(0)}88%,100%{transform:translateX(-50%)}}
   @media (prefers-reduced-motion:reduce){.tts-saved-picker-title-track{animation:none}}
@@ -1936,7 +1936,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1459b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1502b</p>
   </footer>
 </div>
 
@@ -3330,7 +3330,21 @@ function renderTtsSavedPicker(){
       - (parseFloat(itemStyle.paddingLeft) || 0)
       - (parseFloat(itemStyle.paddingRight) || 0)
       - iconWidth;
-    if (title.scrollWidth <= availableWidth + 1) return;
+    /* 말줄임으로 잘린 제목은 브라우저에 따라 scrollWidth가 보이는 폭과
+       같게 나와 잘림을 놓칠 수 있습니다(아이콘 때문에 뒤만 잘리는 경우).
+       전체 제목 폭을 캔버스로 직접 재어, 아이콘을 빼고 남은 폭에
+       여유 있게 들어갈 때만 흐르지 않게 합니다 */
+    const titleStyle = getComputedStyle(title);
+    let measuredWidth = 0;
+    try {
+      const ctx = document.createElement('canvas').getContext('2d');
+      ctx.font = titleStyle.fontStyle + ' ' + titleStyle.fontVariant + ' ' + titleStyle.fontWeight + ' ' + titleStyle.fontSize + ' ' + titleStyle.fontFamily;
+      measuredWidth = ctx.measureText(fullTitle).width;
+      const letterSpacing = parseFloat(titleStyle.letterSpacing);
+      if (letterSpacing) measuredWidth += letterSpacing * fullTitle.length;
+    } catch(e){}
+    const titleWidth = Math.max(title.scrollWidth, measuredWidth);
+    if (titleWidth <= availableWidth - 4) return;
     title.classList.add('marquee');
     title.textContent = '';
     const track = document.createElement('span');
