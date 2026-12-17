@@ -1887,7 +1887,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-0916b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-0920b</p>
   </footer>
 </div>
 
@@ -2691,10 +2691,10 @@ function updateTtsRotary(){
   if (!ttsSavedIds.length) { ttsRotaryPrev.hidden = true; ttsRotaryNext.hidden = true; return; }
   const hist = ttsSavedHistoryIds.filter(id => !ttsSavedIds.includes(id));
   const prev1 = hist[hist.length - 1], prev2 = hist[hist.length - 2];
-  /* 기준 표기('저장된 3편 이어듣기')보다 이전·다음은 한 글자, 이이전은 세 글자 짧게 */
+  /* 기준 표기('저장된 3편 이어듣기')보다 이전·다음은 한 글자, 이이전은 두 글자 짧게 */
   const baseLen = (ttsSavedIds.length >= 2 ? `저장된 ${ttsSavedIds.length}편 이어듣기` : '저장된 글 듣기').length;
   if (ttsRotaryPrev1) ttsRotaryPrev1.textContent = prev1 ? shortTtsTitle(prev1, baseLen - 1) : '';
-  if (ttsRotaryPrev2) ttsRotaryPrev2.textContent = prev2 ? shortTtsTitle(prev2, baseLen - 3) : '';
+  if (ttsRotaryPrev2) ttsRotaryPrev2.textContent = prev2 ? shortTtsTitle(prev2, baseLen - 2) : '';
   ttsRotaryPrev.hidden = !(prev1 || prev2);
   let nextId = null;
   const curIdx = ttsSavedIds.indexOf(currentPostId);
