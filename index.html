@@ -357,7 +357,7 @@
   .tts-saved-picker-item.playing.dist0{background:rgba(76,107,83,.18);box-shadow:inset 0 0 0 1.5px var(--sage)}
   .tts-saved-picker-icon{display:inline-flex;flex:0 0 auto;width:1.05em;height:1.05em}
   .tts-saved-picker-icon svg{width:100%;height:100%;display:block}
-  .tts-saved-picker-title{overflow:hidden;text-overflow:ellipsis}
+  .tts-saved-picker-title{min-width:0;overflow:hidden;text-overflow:ellipsis}
   .tts-saved-picker-title.marquee{flex:1 1 auto;min-width:0;padding-left:12px;text-overflow:clip;text-align:left;mask-image:linear-gradient(90deg,transparent,#000 10px,#000 calc(100% - 10px),transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 10px,#000 calc(100% - 10px),transparent)}
   .tts-saved-picker-title-track{display:inline-flex;white-space:nowrap;animation:ttsPickerTitleFlow linear infinite;will-change:transform}
   .tts-saved-picker-title-track>span{padding-right:2.2em}
@@ -1936,7 +1936,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1450b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1455b</p>
   </footer>
 </div>
 
@@ -3258,6 +3258,7 @@ function renderTtsSavedPicker(){
       visibleIdx[off] = idx;
     });
   });
+  const marqueeCandidates = [];
   [-2,-1,0,1,2].forEach(off=>{
     const idx = visibleIdx[off];
     if (idx < 0) {
@@ -3296,20 +3297,13 @@ function renderTtsSavedPicker(){
     title.className = 'tts-saved-picker-title';
     const titleLimit = off === 0 ? 15 : (Math.abs(off) === 1 ? 13 : 10);
     const fullTitle = String(((posts.find(x => x.id === id) || {}).title) || '').trim();
-    if (playing && fullTitle.length > titleLimit) {
-      /* 재생 중인 긴 제목만 아이콘은 가만히 두고 제목이 왼쪽으로 흐릅니다.
-         길이가 맞으면 기존처럼 그대로 보여줍니다 */
-      title.classList.add('marquee');
+    if (isCurrent) {
+      /* 현재 글(재생 중·일시정지 모두)은 전체 제목을 먼저 넣어 두고,
+         실제 표시 폭에서 잘리는지 재어 그때만 흐르게 합니다.
+         글자 수 기준이면 가운데 큰 글씨에서 잘려도 안 흐를 수 있습니다 */
+      title.textContent = fullTitle;
       title.title = fullTitle;
-      const track = document.createElement('span');
-      track.className = 'tts-saved-picker-title-track';
-      track.style.animationDuration = Math.max(7, fullTitle.length * 0.5) + 's';
-      [0, 1].forEach(()=>{
-        const part = document.createElement('span');
-        part.textContent = fullTitle;
-        track.appendChild(part);
-      });
-      title.appendChild(track);
+      marqueeCandidates.push({ title, fullTitle });
     } else {
       title.textContent = shortTtsTitle(id, titleLimit);
     }
@@ -3324,6 +3318,22 @@ function renderTtsSavedPicker(){
       else { ttsSavedPickerFollow = false; ttsSavedPickerIdx = idx; renderTtsSavedPicker(); scheduleTtsSavedPickerClose(); }
     });
     wheel.appendChild(b);
+  });
+  /* 배치된 실제 폭으로 잘림을 판정합니다. 아이콘은 가만히 두고 제목만 흐릅니다.
+     폭 안에 맞으면 기존처럼 그대로 보여줍니다 */
+  marqueeCandidates.forEach(({ title, fullTitle })=>{
+    if (title.scrollWidth <= title.clientWidth + 1) return;
+    title.classList.add('marquee');
+    title.textContent = '';
+    const track = document.createElement('span');
+    track.className = 'tts-saved-picker-title-track';
+    track.style.animationDuration = Math.max(7, fullTitle.length * 0.5) + 's';
+    [0, 1].forEach(()=>{
+      const part = document.createElement('span');
+      part.textContent = fullTitle;
+      track.appendChild(part);
+    });
+    title.appendChild(track);
   });
 }
 function showTtsSavedPicker(cx, cy){
