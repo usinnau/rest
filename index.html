@@ -1327,6 +1327,7 @@
   .lantern-center{border:0!important;background:transparent!important;box-shadow:none!important}
   .lantern-center.unlit{border:0!important;background:transparent!important}
   .lantern-center:focus-visible,.lantern-item:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+  .lantern-item.prayer .lantern-author-1{color:#FFE4A8;font-weight:600}
   .lantern-bg-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;border:1px solid var(--line-soft);background:var(--card-2);margin-bottom:6px}
   .lantern-bg-row label{font-size:13px;color:var(--ink-soft);font-weight:500;white-space:nowrap}
   #lanternWriteBg>div,#lanternReadBg>div{max-height:calc(100dvh - 36px);overflow-y:auto}
@@ -1787,19 +1788,10 @@
         <div id="admTabLantern" hidden>
           <div class="adm-sec" style="border-top:none;padding-top:0;margin-top:0">
             <h3>연등</h3>
-            <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px">
+            <div style="display:flex;gap:5px;align-items:center;margin-bottom:6px">
               <input class="adm-in" id="admLanternNick" style="margin:0;flex:1;min-width:0" placeholder="이름" value="익명도반" maxlength="24" aria-label="연등 올리는 이름">
-              <select class="adm-in" id="admLanternBg" style="margin:0;width:auto;max-width:118px;padding:7px 6px;flex:0 0 auto" aria-label="연등 배경">
-                <option value="default">기본 밤하늘</option>
-                <option value="sakyamuni">석가모니불</option>
-                <option value="amitabha">아미타불</option>
-                <option value="bhaisajya">약사여래불</option>
-                <option value="avalokitesvara">관세음보살</option>
-                <option value="ksitigarbha">지장보살</option>
-                <option value="jeseok">제석천왕</option>
-                <option value="sinjung">신중탱화</option>
-                <option value="starry">반짝이는 별</option>
-              </select>
+              <label style="display:inline-flex;align-items:center;gap:3px;font-size:12px;color:var(--ink-soft);white-space:nowrap;flex:0 0 auto;cursor:pointer"><input type="checkbox" id="admLanternPrayer"> 기도</label>
+              <select class="adm-in" id="admLanternBg" style="margin:0;width:auto;max-width:104px;padding:7px 4px;flex:0 0 auto" aria-label="연등 배경"></select>
               <button class="btn primary mini" id="admLanternAdd" type="button" style="flex:0 0 auto;white-space:nowrap">올리기</button>
             </div>
             <textarea class="adm-ta" id="admLanternWish" style="min-height:48px" maxlength="120" placeholder="연등 서원 글 (최대 120자)" aria-label="연등 서원 글"></textarea>
@@ -1936,7 +1928,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1245a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1255a</p>
   </footer>
 </div>
 
@@ -7163,7 +7155,8 @@ function renderLanterns(){
     const aged = idx >= 9;
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'lantern-item' + (aged ? ' aged' : '');
+    const isPrayer = String(item.author || '').startsWith('🙏');
+    btn.className = 'lantern-item' + (aged ? ' aged' : '') + (isPrayer ? ' prayer' : '');
     btn.style.setProperty('--ly', `${off.y}px`);
     btn.style.setProperty('--lr', `${off.r}deg`);
     btn.style.setProperty('--ldur', `${off.dur}s`);
@@ -7928,12 +7921,27 @@ async function initAdminPanel(){
       loadShared({ force: true });
     } catch(e){ setStatus('글 올리기 실패: ' + (e.message || ''), true); }
   });
+  const admLanternBgEl = $('#admLanternBg'), userLanternBgEl = $('#lanternBgSelect');
+  if (admLanternBgEl && userLanternBgEl) admLanternBgEl.innerHTML = userLanternBgEl.innerHTML;
+  const admLanternPrayerEl = $('#admLanternPrayer');
+  if (admLanternPrayerEl) admLanternPrayerEl.addEventListener('change', ()=>{
+    const nickEl = $('#admLanternNick'); if (!nickEl) return;
+    if (admLanternPrayerEl.checked){
+      if (nickEl.value.trim() === '익명도반') nickEl.value = '';
+      nickEl.placeholder = '예: 동지기도';
+    } else {
+      if (!nickEl.value.trim()) nickEl.value = '익명도반';
+      nickEl.placeholder = '이름';
+    }
+  });
   const admLanternAddBtn = $('#admLanternAdd');
   if (admLanternAddBtn) admLanternAddBtn.addEventListener('click', async ()=>{
     const wishEl = $('#admLanternWish');
     const wish = (wishEl ? wishEl.value : '').trim();
     if (!wish){ toast('연등 서원 글을 입력해 주세요'); return; }
-    const author = ($('#admLanternNick').value || '익명도반').trim().slice(0, 24);
+    const isPrayer = !!(admLanternPrayerEl && admLanternPrayerEl.checked);
+    const rawAuthor = ($('#admLanternNick').value || (isPrayer ? '기도' : '익명도반')).trim();
+    const author = (isPrayer ? ('🙏 ' + rawAuthor.replace(/^🙏\s*/, '')) : rawAuthor).slice(0, 24);
     const bgVal = $('#admLanternBg').value;
     const bg = LANTERN_BG_VALUES.includes(bgVal) ? bgVal : 'default';
     admLanternAddBtn.disabled = true;
@@ -7947,7 +7955,7 @@ async function initAdminPanel(){
         bg
       });
       if (wishEl) wishEl.value = '';
-      toast('연등을 추가했습니다');
+      toast(isPrayer ? '기도 연등을 추가했습니다' : '연등을 추가했습니다');
       if (lanternList) loadLanterns(true);
     } catch(e){
       toast('연등 추가 실패: ' + (e.message || '권한을 확인해 주세요'));
