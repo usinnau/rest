@@ -1920,7 +1920,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1211b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1212b</p>
   </footer>
 </div>
 
@@ -6908,7 +6908,7 @@ document.addEventListener('click', async e => {
   const post = posts.find(x => x.id === currentPostId);
   if (!post) return;
   const url = 'https://usinnau.github.io/rest/';
-  const text = `${String(post.title || '').trim()}\n\n\n${String(post.body || '').trim()}\n\n\n- 마음 쉼터\n${url}`;
+  const text = `${String(post.title || '').trim()}\n\n${String(post.body || '').trim()}\n\n- 마음 쉼터\n${url}`;
   if (navigator.share){
     try { await navigator.share({ text }); return; }
     catch(err){ if (err && err.name === 'AbortError') return; }
