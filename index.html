@@ -241,8 +241,8 @@
     0%,100%{opacity:1;transform:translateY(0)}
     50%{opacity:.76;transform:translateY(-2px)}
   }
-  .lantern-item.aged{opacity:.78}
-  .lantern-item.aged .lantern-svg{width:44px;height:54px;filter:drop-shadow(0 4px 8px rgba(232,145,48,.24))}
+  .lantern-item.aged{opacity:.78;will-change:auto}
+  .lantern-item.aged .lantern-svg{width:44px;height:54px;filter:none;will-change:auto}
   .lantern-svg.candle-svg{width:62px;height:76px;animation:none!important}
   .lantern-center:not(.unlit) .lantern-svg.candle-svg{width:96px;height:116px;animation:none!important}
   .lantern-item.aged .lantern-svg.candle-svg{width:52px;height:64px}
@@ -1350,9 +1350,8 @@
     margin-bottom:0
   }
   .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"],[data-bg="sinjung"]) .lantern-top>div{
-    margin:-6px auto 0 -4px;max-width:168px;padding:6px 10px;border-radius:12px;background:rgba(18,13,8,.56);
-    border:1px solid rgba(255,226,154,.22);box-shadow:0 6px 18px rgba(0,0,0,.22);
-    -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)
+    margin:-6px auto 0 -4px;max-width:168px;padding:6px 10px;border-radius:12px;background:rgba(18,13,8,.68);
+    border:1px solid rgba(255,226,154,.22);box-shadow:0 6px 18px rgba(0,0,0,.22)
   }
   .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"],[data-bg="sinjung"]) .lantern-top h2{font-size:14px}
   .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"],[data-bg="sinjung"]) .lantern-cnt{color:rgba(255,243,214,.82);font-size:11px;line-height:1.35}
@@ -1415,7 +1414,7 @@
   #lanternReadCard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"],[data-bg="sinjung"]) #lanternReadWish{max-height:max(76px,calc(100dvh - 420px))}
   #lanternReadCard:not([data-bg="default"]){background:#17120C!important;color:#FFF7DF!important;border-color:rgba(232,199,102,.42)!important}
   #lanternReadCard:not([data-bg="default"]) #lanternReadAuthor{color:rgba(255,243,214,.88)!important;text-shadow:0 1px 6px rgba(0,0,0,.9)}
-  #lanternReadCard:not([data-bg="default"]) #lanternReadWish{padding:10px 12px;border-radius:14px;background:rgba(14,10,6,.56);border:1px solid rgba(255,226,154,.22);text-shadow:0 1px 6px rgba(0,0,0,.9);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+  #lanternReadCard:not([data-bg="default"]) #lanternReadWish{padding:10px 12px;border-radius:14px;background:rgba(14,10,6,.68);border:1px solid rgba(255,226,154,.22);text-shadow:0 1px 6px rgba(0,0,0,.9)}
   #lanternReadCard:not([data-bg="default"]) .btn.ghost{background:rgba(20,15,9,.62);color:#FFF7DF;border-color:rgba(255,226,154,.36)}
   #lanternReadCard:not([data-bg="default"]) #lanternDelConfirm{background:rgba(20,15,9,.72)!important;border-color:rgba(255,226,154,.30)!important}
   #lanternReadCard:not([data-bg="default"]) #lanternDelConfirm p{color:#FFF7DF!important}
@@ -2002,7 +2001,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1715a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1720a</p>
   </footer>
 </div>
 
@@ -7387,6 +7386,7 @@ function renderLanterns(){
   }
 
   othersEl.innerHTML = '';
+  const frag = document.createDocumentFragment();
   displayOthers.forEach((item, idx) => {
     const off = hashOffset(item.id || item.uid || '0');
     const aged = idx >= 9;
@@ -7404,8 +7404,9 @@ function renderLanterns(){
     btn.querySelector('.lantern-wish-1').textContent = maskAddressInText(item.wish || '마음의 평안');
     btn.querySelector('.lantern-author-1').textContent = item.seed ? (item.author || '쉼터 등불') : maskPersonName(item.author || '익명도반');
     btn.addEventListener('click', ()=> openLanternRead(item));
-    othersEl.appendChild(btn);
+    frag.appendChild(btn);
   });
+  othersEl.appendChild(frag);
 }
 const LANTERN_CACHE_LS = 'shimteo.lantern.cache.v1';
 async function loadLanterns(force){
@@ -7445,9 +7446,11 @@ async function loadLanterns(force){
       }
       if (isLanternVisible(d, myUid)) list.push(Object.assign({ id: docSnap.id }, d));
     });
+    const sig = arr => (arr || []).map(x => `${x.id||''}|${x.date||''}|${x.endDate||''}|${x.author||''}|${x.wish||''}|${x.bg||''}`).join('\n');
+    const changed = !lanternList || sig(lanternList) !== sig(list);
     lanternList = list;
     try { localStorage.setItem(LANTERN_CACHE_LS, JSON.stringify({ ts: Date.now(), items: list })); } catch (e){}
-    renderLanterns();
+    if (changed) renderLanterns();
   } catch(e){
     console.warn('[쉼터] 연등 불러오기 실패', e);
     if (lanternList === null) lanternList = [];
