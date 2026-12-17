@@ -1393,6 +1393,7 @@
   .adm-main{min-width:0;text-align:left;background:none;border:0;padding:2px 0;color:inherit;font:inherit;cursor:pointer}
   .adm-meta{display:block;font-size:11.5px;color:var(--ink-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .adm-summary{display:block;font-size:13.5px;line-height:1.45;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .adm-summary[hidden],.adm-edit[hidden]{display:none!important}
   .adm-full{grid-column:1/-1;white-space:pre-wrap;word-break:break-word;font-size:13px;line-height:1.6;background:var(--card-2);border-radius:8px;padding:8px 10px}
   .adm-edit{grid-column:1/-1;display:grid;gap:6px}
   .adm-edit .adm-in,.adm-edit .adm-ta{margin:0}
@@ -1928,7 +1929,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1355a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1400a</p>
   </footer>
 </div>
 
@@ -8079,8 +8080,10 @@ function renderAdmLanterns(f){
     delBox.append(delB, delYes, delNo);
 
     const edit = document.createElement('div'); edit.className = 'adm-edit'; edit.hidden = true;
+    const authorIn = document.createElement('input'); authorIn.type = 'text'; authorIn.className = 'adm-in'; authorIn.maxLength = 24;
+    authorIn.style.cssText = 'width:100%;box-sizing:border-box;margin:0'; authorIn.value = item.author || '익명도반'; authorIn.setAttribute('aria-label', '이름 수정');
     const wishIn = document.createElement('textarea'); wishIn.className = 'adm-ta'; wishIn.maxLength = 120;
-    wishIn.style.cssText = 'width:100%;box-sizing:border-box;min-height:46px;margin:0 0 6px'; wishIn.value = item.wish || ''; wishIn.setAttribute('aria-label', '소원글 수정');
+    wishIn.style.cssText = 'width:100%;box-sizing:border-box;min-height:74px;margin:0'; wishIn.value = item.wish || ''; wishIn.setAttribute('aria-label', '소원글 수정');
     const datesRow = document.createElement('div'); datesRow.className = 'adm-lantern-dates';
     const startIn = document.createElement('input'); startIn.type = 'date'; startIn.value = start; startIn.setAttribute('aria-label', '시작일');
     const sep = document.createElement('span'); sep.textContent = '~';
@@ -8088,16 +8091,17 @@ function renderAdmLanterns(f){
     const saveB = document.createElement('button'); saveB.type = 'button'; saveB.className = 'btn primary mini'; saveB.textContent = '저장';
     saveB.addEventListener('click', async ()=>{
       const date = startIn.value, endDate = endIn.value;
+      const author = maskPersonName(authorIn.value.trim() || '익명도반').slice(0, 24);
       const wish = maskAddressInText(wishIn.value.trim()).slice(0, 120);
       if (!wish){ toast('연등 서원 글을 입력해 주세요'); return; }
       if (!validYmd(date) || !validYmd(endDate) || endDate < date){ toast('시작일과 종료일을 확인해 주세요'); return; }
       saveB.disabled = true;
-      try { await f.updateDoc(f.doc(f.db, 'lanterns', item.id), { date, endDate, wish }); toast('연등을 저장했습니다'); if (lanternList) loadLanterns(true); }
+      try { await f.updateDoc(f.doc(f.db, 'lanterns', item.id), { date, endDate, author, wish }); toast('연등을 저장했습니다'); if (lanternList) loadLanterns(true); }
       catch(e){ toast('연등 저장 실패: ' + (e.message || '권한을 확인해 주세요')); }
       finally { saveB.disabled = false; }
     });
     datesRow.append(startIn, sep, endIn, saveB);
-    edit.append(wishIn, datesRow);
+    edit.append(authorIn, wishIn, datesRow);
     main.addEventListener('click', ()=>{
       edit.hidden = !edit.hidden;
       summary.hidden = !edit.hidden;
