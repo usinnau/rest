@@ -1928,7 +1928,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1305a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1325a</p>
   </footer>
 </div>
 
@@ -4813,7 +4813,7 @@ async function saveNote(){
       toast('도반방의 내 글도 함께 고쳤습니다 🪷');
     } else {
       const ref = await f.addDoc(f.collection(f.db, 'shared_notes'), {
-        date: k, text: text.slice(0, 1000), createdAt: f.serverTimestamp(), author, uid: myUid, dharmaStatus: dharmaStatusValue(d)
+        date: k, text: maskAddressInText(text).slice(0, 1000), createdAt: f.serverTimestamp(), author: maskPersonName(author), uid: myUid, dharmaStatus: dharmaStatusValue(d)
       });
       touchSharedStamp(f);
       d.sharedDocId = ref.id; d.shared = true; d.sharedText = text; d.sharedAuthor = author; save();
@@ -6038,7 +6038,7 @@ async function toggleShareNote(k, btn){
   }
   try {
     const ref = await f.addDoc(f.collection(f.db, 'shared_notes'), {
-      date: k, text: text.slice(0, 1000), createdAt: f.serverTimestamp(), author, uid: myUid, dharmaStatus: dharmaStatusValue(rec)
+      date: k, text: maskAddressInText(text).slice(0, 1000), createdAt: f.serverTimestamp(), author: maskPersonName(author), uid: myUid, dharmaStatus: dharmaStatusValue(rec)
     });
     touchSharedStamp(f);
     rec.shared = true; rec.sharedDocId = ref.id; rec.sharedText = text; rec.sharedAuthor = author;
@@ -7067,20 +7067,41 @@ const SEED_LANTERN_POOL = [
   { id:'seed-1', seed:true, author:'연화심', wish:'부모님 건강하시고 우리 가족 모두 탈 없이 평안한 한 주 되기를 빕니다.' },
   { id:'seed-2', seed:true, author:'맑은샘', wish:'요즘 생각이 많아 밤잠을 설치는데, 심신이 안정되고 마음이 고요해지기를.' },
   { id:'seed-3', seed:true, author:'쉼터 등불', wish:'작은 친절과 미소 하나가 오늘 누군가의 큰 위로가 되기를 바랍니다.' },
-  { id:'seed-4', seed:true, author:'박민수', wish:'딸아이 시험 준비하는 동안 아프지 않고 제 실력 편히 다 발휘하기를.' },
+  { id:'seed-4', seed:true, author:'박*수', wish:'딸아이 시험 준비하는 동안 아프지 않고 제 실력 편히 다 발휘하기를.' },
   { id:'seed-5', seed:true, author:'쉼터 등불', wish:'지나간 일에 매이지 않고 지금 이 한 걸음에 온전한 평화가 깃들기를.' },
   { id:'seed-6', seed:true, author:'해인', wish:'하는 일 순조롭게 풀리고, 만나는 인연마다 서로 웃으며 지낼 수 있기를.' },
-  { id:'seed-7', seed:true, author:'김선희', wish:'무릎 아프신 어머님 이번 겨울 따뜻하고 가볍게 잘 나시길 발원합니다.' },
+  { id:'seed-7', seed:true, author:'김*희', wish:'무릎 아프신 어머님 이번 겨울 따뜻하고 가볍게 잘 나시길 발원합니다.' },
   { id:'seed-8', seed:true, author:'보리', wish:'화나는 일이 올라와도 한 번 깊게 숨 고르고 부드럽게 넘길 수 있기를.' },
-  { id:'seed-9', seed:true, author:'이현준', wish:'먼 길 오가는 가족들 언제나 안전하고 마음 편히 다녀오기를 빕니다.' },
+  { id:'seed-9', seed:true, author:'이*준', wish:'먼 길 오가는 가족들 언제나 안전하고 마음 편히 다녀오기를 빕니다.' },
   { id:'seed-10', seed:true, author:'산책자', wish:'남과 비교하지 않고 오늘 내가 가진 작은 복에 감사할 줄 알기를.' },
-  { id:'seed-11', seed:true, author:'정현숙', wish:'손주들 밝고 건강하게 자라고 온 집안에 웃음소리 끊이지 않기를.' },
+  { id:'seed-11', seed:true, author:'정*숙', wish:'손주들 밝고 건강하게 자라고 온 집안에 웃음소리 끊이지 않기를.' },
   { id:'seed-12', seed:true, author:'연꽃길', wish:'어려운 시기 지나는 모든 분들에게도 따뜻한 숨 쉴 틈이 생기기를.' },
-  { id:'seed-13', seed:true, author:'최서영', wish:'어깨 뭉친 일들 차근차근 풀리고 오늘 밤 편안히 쉴 수 있기를.' },
+  { id:'seed-13', seed:true, author:'최*영', wish:'어깨 뭉친 일들 차근차근 풀리고 오늘 밤 편안히 쉴 수 있기를.' },
   { id:'seed-14', seed:true, author:'송림', wish:'욕심 조금 내려놓고 지금 곁에 있는 사람들과 다정히 지내기를.' },
-  { id:'seed-15', seed:true, author:'한지민', wish:'새로운 시작 앞에 떨리는 마음 가라앉고 차분히 한 걸음 내딛기를.' }
+  { id:'seed-15', seed:true, author:'한*민', wish:'새로운 시작 앞에 떨리는 마음 가라앉고 차분히 한 걸음 내딛기를.' }
 ];
 const SEED_LANTERNS = SEED_LANTERN_POOL.slice().sort(()=> Math.random() - 0.5).slice(0, 9);
+const KOREAN_SURNAMES = new Set('김이박최정강조윤장임한오서신권황안송전홍유고문양손배백허남심노하곽성차주우구신임나민진엄채원천방공현함변염여추도소석선설마길연위표명기반왕금옥육인맹제탁국어은편용'.split(''));
+const MASK_NAME_EXCLUSIONS = /(기도|도반|스님|보살|거사|불자|쉼터|등불|연꽃|마음|평안|행복|산책|바다|하늘|달빛|햇살|새벽|저녁|아침|소원|천도|발원)$/;
+function maskAddressInText(str){
+  if (!str) return '';
+  return String(str)
+    .replace(/(서울(?:특별시|시)?|부산(?:광역시|시)?|대구(?:광역시|시)?|인천(?:광역시|시)?|광주(?:광역시|시)?|대전(?:광역시|시)?|울산(?:광역시|시)?|세종(?:특별자치시|시)?|경기(?:도)?|강원(?:특별자치도|도)?|충청?[남북]도|충북|충남|전라?[남북]도|전북특별자치도|전북|전남|경상?[남북]도|경북|경남|제주(?:특별자치도|도)?)\s+[가-힣0-9]+(?:시|군|구)(?:\s+[가-힣0-9\-]+(?:구|읍|면|동|가|리|로|길))*(?:\s+[0-9]+(?:-[0-9]+)?(?:번지|호)?)?/g, '$1 ***')
+    .replace(/[가-힣]{1,6}(?:구|군)\s+[가-힣0-9\-]+(?:동|읍|면|리|로|길)(?:\s+[0-9]+(?:-[0-9]+)?(?:번지|호)?)?/g, '***');
+}
+function maskPersonName(raw){
+  if (!raw) return '';
+  let s = maskAddressInText(String(raw)).trim();
+  const hasPrayerPrefix = s.startsWith('🙏');
+  const body = hasPrayerPrefix ? s.replace(/^🙏\s*/, '').trim() : s;
+  const m = body.match(/^([가-힣]{2,4})(\s*(?:님|도반님|거사님|보살님))?$/);
+  let masked = body;
+  if (m && !MASK_NAME_EXCLUSIONS.test(m[1]) && KOREAN_SURNAMES.has(m[1][0])){
+    const nm = m[1];
+    masked = (nm.length === 2 ? nm[0] + '*' : nm[0] + '*'.repeat(nm.length - 2) + nm[nm.length - 1]) + (m[2] || '');
+  }
+  return hasPrayerPrefix ? ('🙏 ' + masked) : masked;
+}
 function addDaysStr(ymd, n){
   const [y,m,d] = (ymd || TODAY).split('-').map(Number);
   const dt = new Date(y, (m||1)-1, (d||1) + n);
@@ -7346,9 +7367,9 @@ $('#lanternDelYes')?.addEventListener('click', async ()=>{
 });
 $('#lanternWriteSave')?.addEventListener('click', async ()=>{
   if (isOffline()){ toast('인터넷 연결 후 연등을 밝힐 수 있습니다'); return; }
-  const wish = ($('#lanternWishInput').value || '').trim().slice(0, 120);
+  const wish = maskAddressInText(($('#lanternWishInput').value || '').trim()).slice(0, 120);
   if (!wish){ toast('가벼운 소원 한 줄을 적어 주세요'); return; }
-  const author = ($('#lanternNickInput').value || '').trim().slice(0, 20) || '익명도반';
+  const author = maskPersonName(($('#lanternNickInput').value || '').trim()).slice(0, 20) || '익명도반';
   const btn = $('#lanternWriteSave');
   if (btn){ btn.disabled = true; btn.textContent = '밝히는 중…'; }
   try {
@@ -7937,11 +7958,11 @@ async function initAdminPanel(){
   const admLanternAddBtn = $('#admLanternAdd');
   if (admLanternAddBtn) admLanternAddBtn.addEventListener('click', async ()=>{
     const wishEl = $('#admLanternWish');
-    const wish = (wishEl ? wishEl.value : '').trim();
+    const wish = maskAddressInText((wishEl ? wishEl.value : '').trim());
     if (!wish){ toast('연등 서원 글을 입력해 주세요'); return; }
     const isPrayer = !!(admLanternPrayerEl && admLanternPrayerEl.checked);
     const rawAuthor = ($('#admLanternNick').value || (isPrayer ? '기도' : '익명도반')).trim();
-    const author = (isPrayer ? ('🙏 ' + rawAuthor.replace(/^🙏\s*/, '')) : rawAuthor).slice(0, 24);
+    const author = maskPersonName(isPrayer ? ('🙏 ' + rawAuthor.replace(/^🙏\s*/, '')) : rawAuthor).slice(0, 24);
     const bgVal = $('#admLanternBg').value;
     const bg = LANTERN_BG_VALUES.includes(bgVal) ? bgVal : 'default';
     admLanternAddBtn.disabled = true;
