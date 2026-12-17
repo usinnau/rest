@@ -1917,7 +1917,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1043b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1047b</p>
   </footer>
 </div>
 
@@ -2754,14 +2754,33 @@ function updateTtsRotary(){
 const TTS_SAVED_NUDGE_LS = 'shimteo.tts.savedNudge';
 let ttsSavedNudgeTimer = null;
 let ttsSavedNudgeObs = null;
+let ttsSavedNudgeScroll = null;
+function stopTtsSavedNudgeWatch(){
+  if (ttsSavedNudgeObs){ ttsSavedNudgeObs.disconnect(); ttsSavedNudgeObs = null; }
+  if (ttsSavedNudgeScroll){
+    window.removeEventListener('scroll', ttsSavedNudgeScroll);
+    window.removeEventListener('resize', ttsSavedNudgeScroll);
+    ttsSavedNudgeScroll = null;
+  }
+}
 function dismissTtsSavedNudge(){
   if (ttsSavedNudgeTimer){ clearTimeout(ttsSavedNudgeTimer); ttsSavedNudgeTimer = null; }
-  if (ttsSavedNudgeObs){ ttsSavedNudgeObs.disconnect(); ttsSavedNudgeObs = null; }
+  stopTtsSavedNudgeWatch();
   const el = $('#ttsSavedNudge');
   if (el) el.remove();
 }
+/* 달력 말풍선처럼, 표기가 화면 안에 온전히 들어온 뒤에야 안내합니다.
+   화면 밖에 있을 때 미리 띄워 하루 한 번의 안내를 소모하지 않습니다. */
+function ttsSavedNudgeInView(){
+  if (!ttsContWrap || ttsContWrap.hidden) return false;
+  const r = ttsContWrap.getBoundingClientRect();
+  return r.width > 0 && r.height > 0 &&
+    r.top >= 4 && r.bottom <= window.innerHeight - 12 &&
+    r.left >= 0 && r.right <= window.innerWidth;
+}
 function showTtsSavedNudgeNow(){
   if (!ttsSavedIds.length || !ttsBar || !ttsContWrap || ttsContWrap.hidden || $('#ttsSavedNudge')) return;
+  if (!ttsSavedNudgeInView()){ maybeShowTtsSavedNudge(); return; }
   try { if (localStorage.getItem(TTS_SAVED_NUDGE_LS) === TODAY) return; } catch(e){}
   const barRect = ttsBar.getBoundingClientRect();
   const wrapRect = ttsContWrap.getBoundingClientRect();
@@ -2791,17 +2810,25 @@ function showTtsSavedNudgeNow(){
 function maybeShowTtsSavedNudge(){
   if (!ttsSavedIds.length || !ttsContWrap || ttsContWrap.hidden || $('#ttsSavedNudge')) return;
   try { if (localStorage.getItem(TTS_SAVED_NUDGE_LS) === TODAY) return; } catch(e){}
-  if (ttsSavedNudgeObs) return;
+  if (ttsSavedNudgeObs || ttsSavedNudgeScroll) return;
   if ('IntersectionObserver' in window){
     ttsSavedNudgeObs = new IntersectionObserver(entries => {
-      if (entries.some(e => e.isIntersecting)){
-        ttsSavedNudgeObs.disconnect(); ttsSavedNudgeObs = null;
+      if (entries.some(e => e.isIntersecting && e.intersectionRatio >= 1) && ttsSavedNudgeInView()){
+        stopTtsSavedNudgeWatch();
         showTtsSavedNudgeNow();
       }
-    }, { threshold: 0.85 });
+    }, { threshold: 1, rootMargin: '-4px 0px -12px 0px' });
     ttsSavedNudgeObs.observe(ttsContWrap);
   } else {
-    showTtsSavedNudgeNow();
+    /* 관찰자를 못 쓰는 브라우저에서도 바로 띄우지 않고, 스크롤해 표기가 보일 때 띄웁니다. */
+    ttsSavedNudgeScroll = () => {
+      if (!ttsSavedNudgeInView()) return;
+      stopTtsSavedNudgeWatch();
+      showTtsSavedNudgeNow();
+    };
+    window.addEventListener('scroll', ttsSavedNudgeScroll, { passive: true });
+    window.addEventListener('resize', ttsSavedNudgeScroll);
+    ttsSavedNudgeScroll();
   }
 }
 function updateTtsContLabel(post){
