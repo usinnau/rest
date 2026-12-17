@@ -1290,7 +1290,7 @@
   .lantern-yard[data-bg="starry"] .lantern-author-1,
   .lantern-yard[data-bg="starry"] .lantern-empty{color:rgba(255,243,214,.80)}
   .lantern-yard[data-bg="starry"] .lantern-wish-1{color:#FFF7DF;text-shadow:0 1px 8px rgba(0,0,0,.88)}
-  .lantern-yard[data-bg="starry"] .lantern-svg{filter:drop-shadow(0 2px 14px rgba(255,172,62,.68))}
+  .lantern-yard[data-bg="starry"] .lantern-center:not(.unlit) .lantern-svg,.lantern-yard[data-bg="starry"] .lantern-item:not(.aged) .lantern-svg{filter:drop-shadow(0 2px 14px rgba(255,172,62,.68))}
   .lantern-yard[data-bg="starry"] .lantern-item:hover{background:rgba(255,190,90,.10)}
   .lantern-starry-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
   .starry-moon{
@@ -2001,7 +2001,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1720a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1725a</p>
   </footer>
 </div>
 
@@ -7410,6 +7410,7 @@ function renderLanterns(){
 }
 const LANTERN_CACHE_LS = 'shimteo.lantern.cache.v1';
 async function loadLanterns(force){
+  const hadUid = !!myUid;
   if (lanternList !== null && !force){ renderLanterns(); return; }
   if (lanternList === null){
     try {
@@ -7447,7 +7448,7 @@ async function loadLanterns(force){
       if (isLanternVisible(d, myUid)) list.push(Object.assign({ id: docSnap.id }, d));
     });
     const sig = arr => (arr || []).map(x => `${x.id||''}|${x.date||''}|${x.endDate||''}|${x.author||''}|${x.wish||''}|${x.bg||''}`).join('\n');
-    const changed = !lanternList || sig(lanternList) !== sig(list);
+    const changed = !hadUid || !lanternList || sig(lanternList) !== sig(list);
     lanternList = list;
     try { localStorage.setItem(LANTERN_CACHE_LS, JSON.stringify({ ts: Date.now(), items: list })); } catch (e){}
     if (changed) renderLanterns();
