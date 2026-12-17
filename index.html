@@ -1438,17 +1438,26 @@
   .candle-sub{margin:0 0 10px;font-size:12.5px;color:rgba(255,243,214,.74);text-align:left}
   .candle-arena{position:relative;width:100%;max-width:300px;height:262px;margin:4px auto 8px;display:flex;align-items:flex-end;justify-content:center;user-select:none;-webkit-user-select:none}
   .candle-halo{
-    position:absolute;left:50%;top:42%;width:290px;height:290px;margin:-145px 0 0 -145px;border-radius:50%;
-    background:radial-gradient(circle, rgba(255,228,138,.62) 0%, rgba(255,180,62,.34) 34%, rgba(242,120,32,.14) 58%, transparent 78%);
+    position:absolute;left:50%;top:42%;width:220px;height:220px;margin:-110px 0 0 -110px;border-radius:50%;
+    background:radial-gradient(circle, rgba(255,224,132,.48) 0%, rgba(255,176,62,.24) 36%, rgba(242,120,32,.09) 60%, transparent 76%);
     pointer-events:none;opacity:0;transform:scale(.9);transition:opacity .7s ease
   }
   .candle-halo-core{
-    position:absolute;left:50%;top:42%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;
-    background:radial-gradient(circle, rgba(255,248,204,.66) 0%, rgba(255,196,86,.26) 48%, transparent 76%);
+    position:absolute;left:50%;top:42%;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;
+    background:radial-gradient(circle, rgba(255,248,204,.54) 0%, rgba(255,196,86,.22) 48%, transparent 76%);
     pointer-events:none;opacity:0;transform:scale(.88);transition:opacity .5s ease
   }
   .candle-stage.is-lit .candle-halo{opacity:1;animation:candleHaloPulse 3.8s ease-in-out infinite}
   .candle-stage.is-lit .candle-halo-core{opacity:1;animation:candleCoreFlicker 2.3s ease-in-out infinite}
+  .candle-stage.is-lit.is-nudged .candle-halo{animation:candleHaloNudge .75s ease-out}
+  .candle-stage.is-lit.is-nudged .candle-halo-core{animation:candleHaloNudge .75s ease-out}
+  @keyframes candleHaloNudge{
+    0%{transform:translate(0,0) scale(1);opacity:.9}
+    22%{transform:translate(var(--nudge-x1,8px),-3px) scale(1.12);opacity:1}
+    50%{transform:translate(var(--nudge-x2,-5px),1px) scale(.94);opacity:.78}
+    78%{transform:translate(var(--nudge-x3,3px),-1px) scale(1.04);opacity:.95}
+    100%{transform:translate(0,0) scale(1);opacity:.9}
+  }
   @keyframes candleHaloPulse{
     0%,100%{opacity:.82;transform:scale(.94)}
     50%{opacity:1;transform:scale(1.12)}
@@ -2229,7 +2238,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1850a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1855a</p>
   </footer>
 </div>
 
@@ -8119,6 +8128,9 @@ function igniteTodayCandle(){
     stg.style.setProperty('--nudge-r1', a1 + 'deg');
     stg.style.setProperty('--nudge-r2', a2 + 'deg');
     stg.style.setProperty('--nudge-r3', a3 + 'deg');
+    stg.style.setProperty('--nudge-x1', Math.round(a1 * 0.5) + 'px');
+    stg.style.setProperty('--nudge-x2', Math.round(a2 * 0.5) + 'px');
+    stg.style.setProperty('--nudge-x3', Math.round(a3 * 0.5) + 'px');
     stg.classList.remove('is-nudged');
     void stg.offsetWidth;
     stg.classList.add('is-nudged');
