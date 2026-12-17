@@ -1931,7 +1931,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1540a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1545a</p>
   </footer>
 </div>
 
@@ -7194,6 +7194,7 @@ function renderLanterns(){
   const t1 = mixVisit(realOthers.filter(x => tierOf(x) === 1));
   const t2 = mixVisit(realOthers.filter(x => tierOf(x) === 2));
   const prioritized = t0.concat(t1, t2);
+  const needSeeds = Math.max(0, 9 - realOthers.length);
   const frontPool = prioritized.slice(0, 9).concat(mixVisit(SEED_LANTERNS.slice(0, needSeeds)));
   const topRow = frontPool.length >= 3 ? mixVisit(frontPool.slice(0, 3)) : mixVisit(frontPool);
   const subRows = frontPool.length > 3 ? frontPool.slice(3) : [];
