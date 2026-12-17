@@ -2349,7 +2349,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-2000a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-2005a</p>
   </footer>
 </div>
 
@@ -8039,14 +8039,7 @@ let candleDemoBurn = null;
 function loadCandleData(){
   try {
     const d = JSON.parse(localStorage.getItem(CANDLE_LS) || 'null');
-    if (d && typeof d === 'object'){
-      if (d.wish && (!d.wishes || !d.wishes[d.wishDate || TODAY])){
-        d.wishes = d.wishes || {};
-        d.wishes[d.wishDate || TODAY] = d.wish;
-        localStorage.setItem(CANDLE_LS, JSON.stringify(d));
-      }
-      return d;
-    }
+    if (d && typeof d === 'object') return d;
   } catch(e){}
   return { days: {}, litAt: 0, wish: '' };
 }
@@ -8204,7 +8197,7 @@ function renderCandleTab(){
     for (let i = 6; i >= 0; i--){
       const ymd = addDaysStr(TODAY, -i);
       const on = !!(d.days && d.days[ymd]);
-      const hasPastWish = i >= 0 && (on || !!(d.wishes && d.wishes[ymd]));
+      const hasPastWish = i > 0 && (on || !!(d.wishes && d.wishes[ymd]));
       if (hasPastWish){
         html += `<button type="button" class="candle-day on is-past-btn" data-past-ymd="${ymd}" title="${ymd} 소원 보기"><span>🕯️</span><span>${labels[6 - i]}</span></button>`;
       } else {
