@@ -1929,7 +1929,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1500a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1505a</p>
   </footer>
 </div>
 
@@ -7084,7 +7084,7 @@ const SEED_LANTERN_POOL = [
 ];
 const SEED_LANTERNS = SEED_LANTERN_POOL.slice().sort(()=> Math.random() - 0.5).slice(0, 9);
 const KOREAN_SURNAMES = new Set('김이박최정강조윤장임한오서신권황안송전홍유고문양손배백허남심노하곽성차주우구신임나민진엄채원천방공현함변염여추도소석선설마길연위표명기반왕금옥육인맹제탁국어은편용'.split(''));
-const MASK_NAME_EXCLUSIONS = /(기도|도반|스님|보살|거사|처사|불자|쉼터|등불|연꽃|마음|평안|행복|산책|바다|하늘|달빛|햇살|새벽|저녁|아침|소원|천도|발원|연꽃길|길벗|연화|청풍|송림|자비|무량|공덕|원력|선심|청정|부처|여래|천왕|관세음|아미타|석가모니|약사여래|지장|제석|재석|신중|문수|보현|미륵|비로자나|대세지|관음|산신|칠성|독성|용왕|조왕|신장|성중)$/;
+const MASK_NAME_EXCLUSIONS = /(기도|도반|스님|보살|거사|처사|불자|쉼터|등불|연꽃|마음|평안|행복|산책|바다|하늘|달빛|햇살|새벽|저녁|아침|소원|천도|발원|연꽃길|길벗|연화|청풍|송림|자비|무량|공덕|원력|선심|청정|부처|여래|천왕|관세음|아미타불|아미타|석가모니불|석가모니|약사여래불|약사여래|지장|제석천|재석천|제석|재석|신중|문수|보현|미륵|비로자나|대세지|관음|산신|칠성|독성|용왕|조왕|신장|성중)$/;
 function maskAddressInText(str){
   if (!str) return '';
   let out = String(str)
