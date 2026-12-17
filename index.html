@@ -1931,7 +1931,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1525a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1535a</p>
   </footer>
 </div>
 
@@ -7164,6 +7164,13 @@ function updateLanternPeriodNote(){
   const e = (unchanged && validYmd(savedEnd) && savedEnd >= s) ? savedEnd : addDaysStr(s, 6);
   note.textContent = `${fmtShortMD(s)}부터 ${fmtShortMD(e)}까지 마당에 켜집니다. 고른 배경은 내 마당과, 다른 분이 내 연등을 눌렀을 때 뜨는 팝업에 함께 머뭅니다.`;
 }
+const LANTERN_VISIT_SEED = String(Math.floor(Math.random() * 1e9));
+function lanternMixRank(key){
+  let h = 2166136261;
+  const s = LANTERN_VISIT_SEED + ':' + String(key || '');
+  for (let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return (h >>> 0);
+}
 function renderLanterns(){
   const items = Array.isArray(lanternList) ? lanternList : [];
   const cntEl = $('#lanternCount');
@@ -7174,11 +7181,15 @@ function renderLanterns(){
   const mine = items.find(x => (myUid && x.uid === myUid));
   applyLanternBg(mine ? lanternBgOf(mine) : 'default');
   const realOthers = items.filter(x => !(myUid && x.uid === myUid));
-  realOthers.sort((a, b) => lanternEnd(a).localeCompare(lanternEnd(b)));
+  realOthers.sort((a, b) => {
+    const cmp = lanternEnd(a).localeCompare(lanternEnd(b));
+    if (cmp !== 0) return cmp;
+    return lanternMixRank(a.id || a.uid || '') - lanternMixRank(b.id || b.uid || '');
+  });
   const needSeeds = Math.max(0, 9 - realOthers.length);
-  const mixByHash = (arr) => arr.sort((a, b) => hashOffset(a.id || a.uid || '').y - hashOffset(b.id || b.uid || '').y);
-  const front = mixByHash(realOthers.slice(0, 9).concat(SEED_LANTERNS.slice(0, needSeeds)));
-  const rest = mixByHash(realOthers.slice(9));
+  const mixVisit = (arr) => arr.sort((a, b) => lanternMixRank(a.id || a.uid || '') - lanternMixRank(b.id || b.uid || ''));
+  const front = mixVisit(realOthers.slice(0, 9).concat(SEED_LANTERNS.slice(0, needSeeds)));
+  const rest = mixVisit(realOthers.slice(9));
   const displayOthers = front.concat(rest);
   cntEl.textContent = '따뜻한 등불들이 마당을 밝히고 있습니다';
   if (footCta) footCta.hidden = !!mine;
