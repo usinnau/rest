@@ -1917,7 +1917,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1111b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1120b</p>
   </footer>
 </div>
 
@@ -3091,16 +3091,18 @@ function startTtsForCurrent(){
 function clearTtsSavedPickerCloseTimer(){
   clearTimeout(ttsSavedPickerCloseTimer); ttsSavedPickerCloseTimer = null; ttsSavedPickerCloseAt = 0;
 }
-function scheduleTtsSavedPickerClose(){
-  /* 회전한 뒤 손을 떼면 5초 뒤 닫힙니다. 다시 터치·회전하면 처음부터 다시 셉니다.
+function scheduleTtsSavedPickerClose(ms){
+  /* 회전한 뒤 손을 떼면 5초 뒤 닫힙니다. 글을 고르면 1.5초 보여주고 닫힙니다.
+     다시 터치·회전하면 닫힘을 취소하고 처음부터 다시 셉니다.
      다음 편으로 넘어가는 동기화는 이 마감 시각을 늘리거나 지우지 않습니다 */
+  const delay = ms || 5000;
   ttsSavedPickerCloseArmed = true;
   clearTimeout(ttsSavedPickerCloseTimer);
-  ttsSavedPickerCloseAt = Date.now() + 5000;
+  ttsSavedPickerCloseAt = Date.now() + delay;
   ttsSavedPickerCloseTimer = setTimeout(()=>{
     ttsSavedPickerCloseTimer = null;
     hideTtsSavedPicker();
-  }, 5000);
+  }, delay);
 }
 function hideTtsSavedPicker(){
   clearTtsSavedPickerCloseTimer();
@@ -3116,7 +3118,6 @@ function chooseTtsSavedPicker(idx){
   const ids = ttsSavedPickerIds();
   const id = ids.length ? ids[((idx % ids.length) + ids.length) % ids.length] : null;
   if (!id) return;
-  hideTtsSavedPicker();
   const savedIdx = ttsSavedIds.indexOf(id);
   if (savedIdx >= 0) {
     /* 아직 듣지 않은 글을 고르면, 다시 듣기로 앞에 넣어 둔 이미 들은 글은
@@ -3130,6 +3131,9 @@ function chooseTtsSavedPicker(idx){
       dropped.forEach(x => syncTtsSavedMark(x));
     }
     startSavedTts(ttsSavedIds.indexOf(id));
+    ttsSavedPickerFollow = true;
+    scheduleTtsSavedPickerClose(1500);
+    syncTtsSavedPicker();
     return;
   }
   /* 이미 들은 글을 다시 고르면 고른 그 글 하나만 남은 순서 앞에 넣습니다.
@@ -3143,6 +3147,9 @@ function chooseTtsSavedPicker(idx){
   syncTtsSavedMark(id);
   dropped.forEach(x => syncTtsSavedMark(x));
   startSavedTts(0);
+  ttsSavedPickerFollow = true;
+  scheduleTtsSavedPickerClose(1500);
+  syncTtsSavedPicker();
 }
 function syncTtsSavedPicker(){
   if (!ttsSavedPickerLayer || ttsSavedPickerLayer.hidden) return;
