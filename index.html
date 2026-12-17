@@ -1928,7 +1928,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1350a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1355a</p>
   </footer>
 </div>
 
@@ -7089,6 +7089,11 @@ function maskAddressInText(str){
     .replace(/(서울(?:특별시|시)?|부산(?:광역시|시)?|대구(?:광역시|시)?|인천(?:광역시|시)?|광주(?:광역시|시)?|대전(?:광역시|시)?|울산(?:광역시|시)?|세종(?:특별자치시|시)?|경기(?:도)?|강원(?:특별자치도|도)?|충청?[남북]도|충북|충남|전라?[남북]도|전북특별자치도|전북|전남|경상?[남북]도|경북|경남|제주(?:특별자치도|도)?)\s+[가-힣0-9]+(?:시|군|구)(?:\s+[가-힣0-9\-]+(?:구|읍|면|동|가|리|로|길))*(?:\s+[0-9]+(?:-[0-9]+)?(?:번지|호)?)?/g, '$1 ***')
     .replace(/[가-힣]{1,6}(?:구|군)\s+[가-힣0-9\-]+(?:동|읍|면|리|로|길)(?:\s+[0-9]+(?:-[0-9]+)?(?:번지|호)?)?/g, '***');
   out = out.replace(/((?:이름|성명|성함)\s*[:：]?\s*)([가-힣]{2,4})/g, (_, p1, nm) =>
+    (!MASK_NAME_EXCLUSIONS.test(nm) && KOREAN_SURNAMES.has(nm[0]))
+      ? p1 + (nm.length === 2 ? nm[0] + '*' : nm[0] + '*'.repeat(nm.length - 2) + nm[nm.length - 1])
+      : p1 + nm
+  );
+  out = out.replace(/([갑을병정무기경신임계][자축인묘진사오미신유술해]생\s+)([가-힣]{2,4})/g, (_, p1, nm) =>
     (!MASK_NAME_EXCLUSIONS.test(nm) && KOREAN_SURNAMES.has(nm[0]))
       ? p1 + (nm.length === 2 ? nm[0] + '*' : nm[0] + '*'.repeat(nm.length - 2) + nm[nm.length - 1])
       : p1 + nm
