@@ -1928,7 +1928,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1325a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1330a</p>
   </footer>
 </div>
 
@@ -8062,20 +8062,26 @@ function renderAdmLanterns(f){
     });
     delBox.append(delB, delYes, delNo);
 
-    const edit = document.createElement('div'); edit.className = 'adm-edit adm-lantern-dates'; edit.hidden = true;
+    const edit = document.createElement('div'); edit.className = 'adm-edit'; edit.hidden = true;
+    const wishIn = document.createElement('textarea'); wishIn.className = 'adm-ta'; wishIn.maxLength = 120;
+    wishIn.style.cssText = 'min-height:46px;margin:0 0 6px'; wishIn.value = item.wish || ''; wishIn.setAttribute('aria-label', '소원글 수정');
+    const datesRow = document.createElement('div'); datesRow.className = 'adm-lantern-dates';
     const startIn = document.createElement('input'); startIn.type = 'date'; startIn.value = start; startIn.setAttribute('aria-label', '시작일');
     const sep = document.createElement('span'); sep.textContent = '~';
     const endIn = document.createElement('input'); endIn.type = 'date'; endIn.value = end; endIn.setAttribute('aria-label', '종료일');
     const saveB = document.createElement('button'); saveB.type = 'button'; saveB.className = 'btn primary mini'; saveB.textContent = '저장';
     saveB.addEventListener('click', async ()=>{
       const date = startIn.value, endDate = endIn.value;
+      const wish = maskAddressInText(wishIn.value.trim()).slice(0, 120);
+      if (!wish){ toast('연등 서원 글을 입력해 주세요'); return; }
       if (!validYmd(date) || !validYmd(endDate) || endDate < date){ toast('시작일과 종료일을 확인해 주세요'); return; }
       saveB.disabled = true;
-      try { await f.updateDoc(f.doc(f.db, 'lanterns', item.id), { date, endDate }); toast('연등 날짜를 저장했습니다'); if (lanternList) loadLanterns(true); }
-      catch(e){ toast('연등 날짜 저장 실패: ' + (e.message || '권한을 확인해 주세요')); }
+      try { await f.updateDoc(f.doc(f.db, 'lanterns', item.id), { date, endDate, wish }); toast('연등을 저장했습니다'); if (lanternList) loadLanterns(true); }
+      catch(e){ toast('연등 저장 실패: ' + (e.message || '권한을 확인해 주세요')); }
       finally { saveB.disabled = false; }
     });
-    edit.append(startIn, sep, endIn, saveB);
+    datesRow.append(startIn, sep, endIn, saveB);
+    edit.append(wishIn, datesRow);
     main.addEventListener('click', ()=>{ edit.hidden = !edit.hidden; main.setAttribute('aria-expanded', String(!edit.hidden)); });
     row.append(main, delBox, edit);
     box.appendChild(row);
