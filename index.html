@@ -1931,7 +1931,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1535a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1540a</p>
   </footer>
 </div>
 
@@ -7181,15 +7181,24 @@ function renderLanterns(){
   const mine = items.find(x => (myUid && x.uid === myUid));
   applyLanternBg(mine ? lanternBgOf(mine) : 'default');
   const realOthers = items.filter(x => !(myUid && x.uid === myUid));
-  realOthers.sort((a, b) => {
-    const cmp = lanternEnd(a).localeCompare(lanternEnd(b));
-    if (cmp !== 0) return cmp;
-    return lanternMixRank(a.id || a.uid || '') - lanternMixRank(b.id || b.uid || '');
-  });
-  const needSeeds = Math.max(0, 9 - realOthers.length);
-  const mixVisit = (arr) => arr.sort((a, b) => lanternMixRank(a.id || a.uid || '') - lanternMixRank(b.id || b.uid || ''));
-  const front = mixVisit(realOthers.slice(0, 9).concat(SEED_LANTERNS.slice(0, needSeeds)));
-  const rest = mixVisit(realOthers.slice(9));
+  const end1 = addDaysStr(TODAY, 1);
+  const end3 = addDaysStr(TODAY, 3);
+  const tierOf = (x) => {
+    const e = lanternEnd(x);
+    if (e <= end1) return 0; // 오늘·내일 종료: 최상단 3칸 중 하나 우선
+    if (e <= end3) return 1; // 2~3일 남음: 상단 우선
+    return 2;                // 4일 이상 여유
+  };
+  const mixVisit = (arr) => arr.slice().sort((a, b) => lanternMixRank(a.id || a.uid || '') - lanternMixRank(b.id || b.uid || ''));
+  const t0 = mixVisit(realOthers.filter(x => tierOf(x) === 0));
+  const t1 = mixVisit(realOthers.filter(x => tierOf(x) === 1));
+  const t2 = mixVisit(realOthers.filter(x => tierOf(x) === 2));
+  const prioritized = t0.concat(t1, t2);
+  const frontPool = prioritized.slice(0, 9).concat(mixVisit(SEED_LANTERNS.slice(0, needSeeds)));
+  const topRow = frontPool.length >= 3 ? mixVisit(frontPool.slice(0, 3)) : mixVisit(frontPool);
+  const subRows = frontPool.length > 3 ? frontPool.slice(3) : [];
+  const front = topRow.concat(subRows);
+  const rest = mixVisit(prioritized.slice(9));
   const displayOthers = front.concat(rest);
   cntEl.textContent = '따뜻한 등불들이 마당을 밝히고 있습니다';
   if (footCta) footCta.hidden = !!mine;
