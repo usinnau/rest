@@ -1846,12 +1846,12 @@
     <div id="lanternWriteBg" hidden style="position:fixed;inset:0;z-index:1200;background:rgba(20,18,14,.56);display:none;align-items:center;justify-content:center;padding:18px">
       <div role="dialog" aria-modal="true" style="background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;max-width:360px;width:100%;padding:20px;box-shadow:0 16px 40px rgba(0,0,0,.24)">
         <h3 style="margin:0 0 6px;font-family:var(--serif);font-size:16px">🏮 오늘의 연등 밝히기</h3>
-        <p style="margin:0 0 12px;font-size:13px;color:var(--ink-soft)">가벼운 소원이나 발원을 적어 보세요. (실명·주소 등 개인정보는 가려서 올려 주세요)</p>
+        <p style="margin:0 0 12px;font-size:13px;color:var(--ink-soft)">절에서도 발원문은 법당에 올리고 등에는 별명만 적습니다. 실명·주소·전화번호는 적지 마세요.</p>
         <label class="sr" for="lanternWishInput">소원 한 줄</label>
         <textarea id="lanternWishInput" rows="3" maxlength="120" placeholder="예) 오늘 하루 모두 평안하고 건강하기를" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;font-size:14px;line-height:1.5;min-height:80px;max-height:160px;overflow-y:auto;resize:none;margin-bottom:4px"></textarea>
         <div id="lanternWishCount" style="text-align:right;font-size:11.5px;color:var(--ink-faint);margin-bottom:8px">0 / 120자</div>
-        <label class="sr" for="lanternNickInput">이름</label>
-        <input id="lanternNickInput" type="text" maxlength="20" placeholder="익명도반" style="width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;font-size:13.5px;margin-bottom:10px">
+        <label class="sr" for="lanternNickInput">법명이나 별명</label>
+        <input id="lanternNickInput" type="text" maxlength="20" placeholder="법명이나 별명 (예: 연꽃, 길벗)" style="width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;font-size:13.5px;margin-bottom:10px">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;border:1px solid var(--line-soft);background:var(--card-2);margin-bottom:6px">
           <label for="lanternStartDate" style="font-size:13px;color:var(--ink-soft);font-weight:500">🕯️ 시작 날짜</label>
           <input id="lanternStartDate" type="date" style="border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:var(--paper);color:var(--ink);font:inherit;font-size:13px">
@@ -1929,7 +1929,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1440a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1455a</p>
   </footer>
 </div>
 
@@ -7088,6 +7088,10 @@ const MASK_NAME_EXCLUSIONS = /(기도|도반|스님|보살|거사|처사|불자|
 function maskAddressInText(str){
   if (!str) return '';
   let out = String(str)
+    .replace(/\b01[016-9][-.\s]?\d{3,4}[-.\s]?\d{4}\b/g, '010-****-****')
+    .replace(/\b0(?:2|[3-6]\d)[-.\s]?\d{3,4}[-.\s]?\d{4}\b/g, '***-****-****')
+    .replace(/\b\d{6}-?[1-4]\d{6}\b/g, '******-*******')
+    .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '***')
     .replace(/(서울(?:특별시|시)?|부산(?:광역시|시)?|대구(?:광역시|시)?|인천(?:광역시|시)?|광주(?:광역시|시)?|대전(?:광역시|시)?|울산(?:광역시|시)?|세종(?:특별자치시|시)?|경기(?:도)?|강원(?:특별자치도|도)?|충청?[남북]도|충북|충남|전라?[남북]도|전북특별자치도|전북|전남|경상?[남북]도|경북|경남|제주(?:특별자치도|도)?)\s+[가-힣0-9]+(?:시|군|구)(?:\s+[가-힣0-9\-]+(?:구|읍|면|동|가|리|로|길))*(?:\s+[0-9]+(?:-[0-9]+)?(?:번지|호)?)?/g, '$1 ***')
     .replace(/[가-힣]{1,6}(?:구|군)\s+[가-힣0-9\-]+(?:동|읍|면|리|로|길)(?:\s+[0-9]+(?:-[0-9]+)?(?:번지|호)?)?/g, '***');
   out = out.replace(/((?:이름|성명|성함)\s*[:：]?\s*)([가-힣]{2,4})/g, (_, p1, nm) =>
@@ -7109,16 +7113,21 @@ function maskAddressInText(str){
 }
 function maskPersonName(raw){
   if (!raw) return '';
-  let s = maskAddressInText(String(raw)).trim();
-  const hasPrayerPrefix = s.startsWith('🙏');
-  const body = hasPrayerPrefix ? s.replace(/^🙏\s*/, '').trim() : s;
-  const m = body.match(/^([가-힣]{2,4}?)(\s*(?:님|도반님|거사님|보살님))?$/);
-  let masked = body;
-  if (m && !MASK_NAME_EXCLUSIONS.test(m[1]) && KOREAN_SURNAMES.has(m[1][0])){
-    const nm = m[1];
-    masked = (nm.length === 2 ? nm[0] + '*' : nm[0] + '*'.repeat(nm.length - 2) + nm[nm.length - 1]) + (m[2] || '');
-  }
-  return hasPrayerPrefix ? ('🙏 ' + masked) : masked;
+  return maskAddressInText(String(raw)).trim();
+}
+const LANTERN_MINE_RAW_LS = 'shimteo.lantern.mine.raw.v1';
+function loadLanternMineRaw(id){
+  try {
+    const o = JSON.parse(localStorage.getItem(LANTERN_MINE_RAW_LS) || 'null');
+    if (o && (!id || o.id === id)) return o;
+  } catch(e){}
+  return null;
+}
+function saveLanternMineRaw(id, wish, author){
+  try {
+    if (!id) localStorage.removeItem(LANTERN_MINE_RAW_LS);
+    else localStorage.setItem(LANTERN_MINE_RAW_LS, JSON.stringify({ id, wish: wish || '', author: author || '' }));
+  } catch(e){}
 }
 function addDaysStr(ymd, n){
   const [y,m,d] = (ymd || TODAY).split('-').map(Number);
@@ -7307,9 +7316,10 @@ function openLanternWrite(){
   const bg = $('#lanternWriteBg');
   if (!bg) return;
   const mine = (lanternList || []).find(x => (myUid && x.uid === myUid));
-  $('#lanternWishInput').value = mine ? (mine.wish || '') : '';
+  const rawMine = mine ? loadLanternMineRaw(mine.id) : null;
+  $('#lanternWishInput').value = mine ? ((rawMine && rawMine.wish) || mine.wish || '') : '';
   syncLanternWishBox();
-  $('#lanternNickInput').value = mine ? (mine.author || '') : (storedNick() || '');
+  $('#lanternNickInput').value = mine ? ((rawMine && rawMine.author) || mine.author || '') : (storedNick() || '');
   const sd = $('#lanternStartDate');
   if (sd){
     const locked = !!(mine && lanternStarted(mine));
@@ -7375,6 +7385,7 @@ $('#lanternDelYes')?.addEventListener('click', async ()=>{
   try {
     await f.deleteDoc(f.doc(f.db, 'lanterns', activeLantern.id));
     saveLanternBg(myUid, 'default');
+    saveLanternMineRaw(null);
     lanternList = (lanternList || []).filter(x => x.id !== activeLantern.id);
     closeLanternRead();
     renderLanterns();
@@ -7386,9 +7397,11 @@ $('#lanternDelYes')?.addEventListener('click', async ()=>{
 });
 $('#lanternWriteSave')?.addEventListener('click', async ()=>{
   if (isOffline()){ toast('인터넷 연결 후 연등을 밝힐 수 있습니다'); return; }
-  const wish = ($('#lanternWishInput').value || '').trim().slice(0, 120);
-  if (!wish){ toast('가벼운 소원 한 줄을 적어 주세요'); return; }
-  const author = ($('#lanternNickInput').value || '').trim().slice(0, 20) || '익명도반';
+  const rawWish = ($('#lanternWishInput').value || '').trim().slice(0, 120);
+  if (!rawWish){ toast('가벼운 소원 한 줄을 적어 주세요'); return; }
+  const rawAuthor = ($('#lanternNickInput').value || '').trim().slice(0, 20) || '익명도반';
+  const wish = maskAddressInText(rawWish).slice(0, 120);
+  const author = maskPersonName(rawAuthor).slice(0, 20) || '익명도반';
   const btn = $('#lanternWriteSave');
   if (btn){ btn.disabled = true; btn.textContent = '밝히는 중…'; }
   try {
@@ -7416,7 +7429,8 @@ $('#lanternWriteSave')?.addEventListener('click', async ()=>{
     }
     // merge:true 로 날짜를 바꾸지 않을 때는 관리자 종료일(endDate)을 지우지 않습니다.
     await f.setDoc(f.doc(f.db, 'lanterns', docId), payload, { merge: true });
-    saveNickname(author);
+    saveLanternMineRaw(docId, rawWish, rawAuthor);
+    saveNickname(rawAuthor);
     saveLanternBg(uid, bg, useDate);
     const updated = Object.assign({}, mine || {}, { id: docId }, payload);
     if (dateChanged || !mine) delete updated.endDate;
