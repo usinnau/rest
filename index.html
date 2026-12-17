@@ -1585,12 +1585,15 @@
     box-shadow:inset 0 0 0 2px rgba(253,249,238,.85),inset 0 0 0 3px rgba(176,138,74,.32);
     color:#261A0E;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center
   }
-  .jae-tablet-mang{font-family:var(--serif);font-size:19px;font-weight:700;color:#4B3219;line-height:1;margin-bottom:4px}
-  .jae-tablet-top{font-size:10px;letter-spacing:.1em;color:#7A5934;margin-bottom:5px;font-weight:600}
-  .jae-tablet-name{font-family:var(--serif);font-size:16px;font-weight:700;color:#1E1308;letter-spacing:.03em;margin-bottom:4px;word-break:break-word}
-  .jae-tablet-date{font-size:11px;color:#5A4329;line-height:1.4;word-break:keep-all}
-  .jae-tablet-wish{margin-top:8px;padding-top:7px;border-top:1px solid rgba(154,116,58,.32);color:#2A1F14;font-family:var(--serif);font-size:11.5px;font-weight:600;line-height:1.45;word-break:break-word;width:100%}
+  .jae-tablet-mang{font-family:var(--serif);font-size:20px;font-weight:700;color:#4B3219;line-height:1;margin-bottom:4px}
+  .jae-tablet-top{font-size:10px;letter-spacing:.08em;color:#7A5934;margin-bottom:5px;font-weight:600}
+  .jae-tablet-name{font-family:var(--serif);font-size:15.5px;font-weight:700;color:#1E1308;letter-spacing:.02em;margin-bottom:4px;word-break:keep-all;line-height:1.4}
+  .jae-tablet-offer{font-family:var(--serif);font-size:11.5px;font-weight:600;color:#5A3E20;margin-bottom:4px;word-break:keep-all}
+  .jae-tablet-date{font-size:10.5px;color:#5A4329;line-height:1.4;word-break:keep-all}
+  .jae-tablet-wish{margin-top:7px;padding-top:6px;border-top:1px solid rgba(154,116,58,.32);color:#2A1F14;font-family:var(--serif);font-size:11.5px;font-weight:600;line-height:1.45;word-break:break-word;width:100%}
   .jae-form-row1{display:flex;gap:8px;align-items:stretch}
+  .jae-form-row2{display:flex;gap:6px;align-items:stretch}
+  .jae-form-row2 select,.jae-form-row2 input{flex:1;min-width:0;padding:8px 8px;border-radius:8px;border:1px solid rgba(255,226,154,.24);background:rgba(14,10,6,.68);color:#FFF5DE;font:inherit;font-size:12.5px}
   .jae-pick-btn{
     flex:0 0 auto;min-width:102px;padding:8px 10px;border-radius:8px;
     border:1px solid rgba(255,214,132,.48);background:rgba(255,192,88,.16);
@@ -2300,6 +2303,7 @@
             <div class="jae-tablet-mang" aria-hidden="true">亡</div>
             <div class="jae-tablet-top" id="jaeTabletTop">極 樂 往 生 · 영가 위패</div>
             <div class="jae-tablet-name" id="jaeTabletName">아래에서 모실 분을 등록해 주세요</div>
+            <div class="jae-tablet-offer" id="jaeTabletOffer" hidden></div>
             <div class="jae-tablet-date" id="jaeTabletDate">재 선택 후 성함과 날짜를 입력하면 이 자리에 모셔집니다</div>
             <div class="jae-tablet-wish" id="jaeTabletWish" hidden></div>
           </div>
@@ -2320,9 +2324,38 @@
           <button class="jae-pick-btn" id="jaeTypeBtn" type="button" aria-haspopup="dialog">재 선택 ▾</button>
           <input id="jaeDateInput" type="date" aria-label="날짜">
         </div>
-        <label><span id="jaeNameLabel">영가 성함 (또는 호칭)</span>
-          <input id="jaeNameInput" type="text" maxlength="24" placeholder="먼저 재 선택에서 종류를 골라 주세요">
-        </label>
+        <div class="jae-form-row2">
+          <select id="jaeRelSelect" aria-label="영가와의 관계">
+            <option value="">관계 선택</option>
+            <option value="아버지(亡嚴父)">아버지 (亡嚴父)</option>
+            <option value="어머니(亡慈母)">어머니 (亡慈母)</option>
+            <option value="할아버지(亡祖父)">할아버지 (亡祖父)</option>
+            <option value="할머니(亡祖母)">할머니 (亡祖母)</option>
+            <option value="남편(亡家夫)">남편 (亡家夫)</option>
+            <option value="아내(亡室人)">아내 (亡室人)</option>
+            <option value="형·오빠(亡兄)">형·오빠 (亡兄)</option>
+            <option value="동생(亡弟)">동생 (亡弟)</option>
+            <option value="자녀(亡子女)">자녀 (亡子女)</option>
+            <option value="친지·인연">친지·인연</option>
+          </select>
+          <select id="jaeGenderSelect" aria-label="성별 (후인·유인)">
+            <option value="">성별(선택)</option>
+            <option value="M">남성 · 后人(후인)</option>
+            <option value="F">여성 · 孺人(유인)</option>
+          </select>
+        </div>
+        <div class="jae-form-row2">
+          <input id="jaeBonInput" type="text" maxlength="10" placeholder="본관 (예: 김해, 선택)">
+          <input id="jaeNameInput" type="text" maxlength="24" placeholder="영가 성함 또는 법명">
+        </div>
+        <div class="jae-form-row2">
+          <input id="jaeOfferInput" type="text" maxlength="20" placeholder="모시는 이 (예: 행효자 홍길동, 선택)">
+          <select id="jaeRoleSelect" aria-label="복위 또는 기부" style="flex:0 0 112px">
+            <option value="auto">자동(伏爲/記付)</option>
+            <option value="伏爲">伏爲 (복위·윗분)</option>
+            <option value="記付">記付 (기부·아랫분)</option>
+          </select>
+        </div>
         <label><span id="jaeWishLabel">아미타부처님 전에 올리는 말씀</span>
           <textarea id="jaeWishInput" rows="2" maxlength="80" placeholder="예: 아미타부처님 품 안에서 평안히 극락왕생하시옵소서"></textarea>
         </label>
@@ -2339,7 +2372,7 @@
       <h3>어떤 재를 모실까요?</h3>
       <div class="jae-types" id="jaeTypes" role="group" aria-label="재 종류 선택" style="margin:8px 0 0">
         <button type="button" data-jae-type="49" aria-pressed="false"><span>49재</span><span class="jae-q-ico" role="button" tabindex="0" data-jae-help="49" aria-label="49재 설명 보기"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.8" stroke="currentColor" stroke-width="1.35"/><path d="M6.2 6.3a1.9 1.9 0 0 1 3.6.7c0 1.2-1.8 1.4-1.8 2.6" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/><circle cx="8" cy="11.8" r=".8" fill="currentColor"/></svg></span></button>
-        <button type="button" data-jae-type="gijesa" aria-pressed="false"><span>기제사</span><span class="jae-q-ico" role="button" tabindex="0" data-jae-help="gijesa" aria-label="기제사 설명 보기"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.8" stroke="currentColor" stroke-width="1.35"/><path d="M6.2 6.3a1.9 1.9 0 0 1 3.6.7c0 1.2-1.8 1.4-1.8 2.6" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/><circle cx="8" cy="11.8" r=".8" fill="currentColor"/></svg></span></button>
+        <button type="button" data-jae-type="gijesa" aria-pressed="false"><span>기일재</span><span class="jae-q-ico" role="button" tabindex="0" data-jae-help="gijesa" aria-label="기일재 설명 보기"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.8" stroke="currentColor" stroke-width="1.35"/><path d="M6.2 6.3a1.9 1.9 0 0 1 3.6.7c0 1.2-1.8 1.4-1.8 2.6" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/><circle cx="8" cy="11.8" r=".8" fill="currentColor"/></svg></span></button>
         <button type="button" data-jae-type="cheondo" aria-pressed="false"><span>천도재</span><span class="jae-q-ico" role="button" tabindex="0" data-jae-help="cheondo" aria-label="천도재 설명 보기"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.8" stroke="currentColor" stroke-width="1.35"/><path d="M6.2 6.3a1.9 1.9 0 0 1 3.6.7c0 1.2-1.8 1.4-1.8 2.6" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/><circle cx="8" cy="11.8" r=".8" fill="currentColor"/></svg></span></button>
         <button type="button" data-jae-type="100" aria-pressed="false"><span>백일재</span><span class="jae-q-ico" role="button" tabindex="0" data-jae-help="100" aria-label="백일재 설명 보기"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.8" stroke="currentColor" stroke-width="1.35"/><path d="M6.2 6.3a1.9 1.9 0 0 1 3.6.7c0 1.2-1.8 1.4-1.8 2.6" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/><circle cx="8" cy="11.8" r=".8" fill="currentColor"/></svg></span></button>
         <button type="button" data-jae-type="joint" aria-pressed="false"><span>조상 합동</span><span class="jae-q-ico" role="button" tabindex="0" data-jae-help="joint" aria-label="조상 합동 설명 보기"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.8" stroke="currentColor" stroke-width="1.35"/><path d="M6.2 6.3a1.9 1.9 0 0 1 3.6.7c0 1.2-1.8 1.4-1.8 2.6" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/><circle cx="8" cy="11.8" r=".8" fill="currentColor"/></svg></span></button>
@@ -2414,7 +2447,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-0630a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-0640a</p>
   </footer>
 </div>
 
@@ -9471,20 +9504,20 @@ const JAE_META = {
     label: '49재',
     top: '極 樂 往 生 · 49재 위패',
     sub: '아미타부처님 품 안에 돌아가신 영가님을 모시고 1재부터 막재(49재)까지 정성껏 헤아립니다.',
-    defName: '故 영가님',
-    nameLabel: '영가 성함 (또는 호칭)',
-    namePh: '예: 홍길동 영가 / 사랑하는 할머니',
+    defName: '인연 靈駕',
+    nameLabel: '영가 성함 또는 법명',
+    namePh: '영가 성함 또는 법명 (예: 홍길동)',
     dateLabel: '돌아가신 날 (입적일)',
     dateEmpty: '입적일을 입력하면 1재~막재가 계산됩니다',
     wishPh: '예: 아미타부처님 품 안에서 평안히 극락왕생하시옵소서'
   },
   gijesa: {
-    label: '기제사',
-    top: '追 慕 報 恩 · 기제사 위패',
-    sub: '매년 돌아오는 기일(소상·대상)을 잊지 않고 공경하는 마음으로 추모합니다.',
-    defName: '故 영가님',
-    nameLabel: '영가 성함 (또는 호칭)',
-    namePh: '예: 아버님 영가 / 할머님 영가',
+    label: '기일재',
+    top: '追 遠 報 本 · 기일재 위패',
+    sub: '매년 돌아오는 기일(소상·대상)을 잊지 않고 영가의 극락왕생을 발원합니다.',
+    defName: '인연 靈駕',
+    nameLabel: '영가 성함 또는 법명',
+    namePh: '영가 성함 또는 법명',
     dateLabel: '돌아가신 날 (양력 기일)',
     dateEmpty: '기일을 입력하면 몇 주기와 다음 기일이 계산됩니다',
     wishPh: '예: 그리운 마음 모아 삼가 극락왕생을 발원합니다'
@@ -9493,9 +9526,9 @@ const JAE_META = {
     label: '천도재',
     top: '薦 度 極 樂 · 천도 위패',
     sub: '영가가 이승의 미련과 아픔을 모두 내려놓고 부처님 빛 따라 편안히 가시도록 빕니다.',
-    defName: '故 영가님',
-    nameLabel: '영가 성함 (또는 호칭)',
-    namePh: '예: 홍길동 영가 / 인연 영가님',
+    defName: '인연 靈駕',
+    nameLabel: '영가 성함 또는 법명',
+    namePh: '영가 성함 또는 법명',
     dateLabel: '천도 발원일 (선택)',
     dateEmpty: '기한 없이 정성으로 천도를 발원합니다',
     wishPh: '예: 모든 짐 내려놓고 아미타부처님 품으로 편히 가시옵소서'
@@ -9504,9 +9537,9 @@ const JAE_META = {
     label: '백일재',
     top: '百 日 回 向 · 백일재 위패',
     sub: '돌아가신 지 100일째 되는 날까지 정성을 모아 극락왕생을 회향합니다.',
-    defName: '故 영가님',
-    nameLabel: '영가 성함 (또는 호칭)',
-    namePh: '예: 홍길동 영가',
+    defName: '인연 靈駕',
+    nameLabel: '영가 성함 또는 법명',
+    namePh: '영가 성함 또는 법명',
     dateLabel: '돌아가신 날 (입적일)',
     dateEmpty: '입적일을 입력하면 백일재(100일째) 날짜가 계산됩니다',
     wishPh: '예: 백일 정성 회향하오니 극락왕생하시옵소서'
@@ -9515,9 +9548,9 @@ const JAE_META = {
     label: '조상 합동',
     top: '歷 代 先 亡 · 조상 합동 위패',
     sub: '집안의 역대 조상님과 인연 있는 모든 영가님을 함께 모시고 자비를 회향합니다.',
-    defName: '역대 조상님 · 인연 영가 일동',
+    defName: '역대 선망 조상 열위영가',
     nameLabel: '본관·집안 또는 모실 분들 (선택)',
-    namePh: '예: 김씨 집안 역대 조상님 일동',
+    namePh: '예: 김해 김씨 역대 조상',
     dateLabel: '기도일 (선택 · 백중/명절 등)',
     dateEmpty: '모든 조상님과 인연 영가님을 함께 모십니다',
     wishPh: '예: 집안의 모든 조상님과 인연 영가님 평안하시옵소서'
@@ -9526,7 +9559,7 @@ const JAE_META = {
     label: '영가천도',
     top: '慈 悲 抱 擁 · 영가천도',
     sub: '세상에 오래 머물지 못한 아기 영가나 함께했던 반려동물의 평안한 안식을 빕니다.',
-    defName: '사랑하는 작은 인연',
+    defName: '사랑하는 작은 인연 靈駕',
     nameLabel: '아기 또는 반려동물 이름',
     namePh: '예: 우리 해피 / 작은 천사',
     dateLabel: '떠난 날 (선택)',
@@ -9536,7 +9569,7 @@ const JAE_META = {
 };
 const JAE_HELP = {
   '49': { title: '49재 (칠칠재 · 1재~막재)', body: '돌아가신 날을 첫날로 삼아 7일마다 일곱 번(총 49일) 정성을 올리는 불교의 가장 대표적인 추모 기간이에요. 일곱 번째인 49일째를 “막재”라고 부르며, 그동안 영가가 낯선 길을 헤매지 않고 편안히 좋은 곳으로 가시길 비는 마음으로 기도합니다.' },
-  gijesa: { title: '기제사 (매년 기일 · 소상 · 대상)', body: '해마다 돌아오는 고인의 기일(돌아가신 날)에 모시는 제사예요. 돌아가신 지 1년 되는 날은 “소상”, 2년 되는 날은 “대상”이라고 부릅니다. 잊지 않고 다시 모여 고인의 은혜를 떠올리며 평안을 비는 날이에요.' },
+  gijesa: { title: '기일재 (매년 기일 · 소상 · 대상)', body: '해마다 돌아오는 고인의 기일(돌아가신 날)에 모시는 불교 기제예요. 돌아가신 지 1년 되는 날은 “소상”, 2년 되는 날은 “대상”이라고 부릅니다. 잊지 않고 다시 모여 고인의 은혜를 떠올리며 극락왕생을 비는 날이에요.' },
   cheondo: { title: '천도재 (상시 발원)', body: '49재 기간이 지났거나 날짜와 상관없이, 영가가 이승의 미련·서러움·아픔을 모두 내려놓고 부처님 빛을 따라 편안한 곳(극락)으로 건너가시길 빌어 드리는 재예요. 마음 쓰이는 분이 계실 때 언제든 올리실 수 있습니다.' },
   '100': { title: '백일재 (100일 회향)', body: '돌아가신 날로부터 100일째 되는 날 모시는 자리예요. 49재를 마친 뒤에도 채 가시지 않은 그리움을 달래며, 100일 동안 모은 기도와 정성을 영가께 고스란히 회향(돌려드림)하는 의미가 있습니다.' },
   joint: { title: '조상 합동 위령 (백중 · 명절)', body: '어느 한 분만 따로 모시는 대신, 우리 집안의 역대 조상님들과 인연 있는 모든 영가님을 한자리에 모시고 함께 평안을 비는 자리예요. 명절이나 백중(음력 7월 15일), 동지 같은 때 온 가족 마음 모으기 좋습니다.' },
@@ -9576,13 +9609,61 @@ function syncJaeFormLabels(){
   if ($('#jaeNameInput')) $('#jaeNameInput').placeholder = meta.namePh;
   if ($('#jaeWishInput')) $('#jaeWishInput').placeholder = meta.wishPh;
 }
+function formatJaeTabletLine(item, meta){
+  if (!item) return meta.defName;
+  const tp = item.type || '49';
+  const parts = [];
+  const relMap = {
+    '아버지(亡嚴父)': '亡嚴父',
+    '어머니(亡慈母)': '亡慈母',
+    '할아버지(亡祖父)': '亡祖父',
+    '할머니(亡祖母)': '亡祖母',
+    '남편(亡家夫)': '亡家夫',
+    '아내(亡室人)': '亡室人',
+    '형·오빠(亡兄)': '亡兄',
+    '동생(亡弟)': '亡弟',
+    '자녀(亡子女)': '亡子女'
+  };
+  if (item.rel && relMap[item.rel]) parts.push(relMap[item.rel]);
+  const bon = (item.bon || '').trim();
+  const gText = item.gender === 'M' ? '后人' : item.gender === 'F' ? '孺人' : '';
+  if (bon && gText) parts.push(`${bon} ${gText}`);
+  else if (bon) parts.push(bon);
+  else if (gText) parts.push(gText);
+  const nm = (item.name || '').trim();
+  if (nm){
+    if (tp === 'joint'){
+      const hasSuffix = /(영가|靈駕|일동)/.test(nm);
+      parts.push(hasSuffix ? nm : `${nm} 열위영가`);
+    } else {
+      const hasSuffix = /(영가|靈駕)$/.test(nm);
+      parts.push(hasSuffix ? nm : `${nm} 靈駕`);
+    }
+  } else if (!parts.length){
+    return meta.defName;
+  } else {
+    parts.push(tp === 'joint' ? '열위영가' : '靈駕');
+  }
+  return parts.join(' ');
+}
+function formatJaeOfferLine(item){
+  const offer = (item && item.offer || '').trim();
+  if (!offer) return '';
+  if (/(伏爲|복위|記付|기부)$/.test(offer)) return offer;
+  let role = item.role || 'auto';
+  if (role === 'auto'){
+    const isGibu = item.rel === '아내(亡室人)' || item.rel === '동생(亡弟)' || item.rel === '자녀(亡子女)';
+    role = isGibu ? '記付' : '伏爲';
+  }
+  return `${offer} ${role}`;
+}
 function renderJaeTab(){
   syncJaeFormLabels();
   const st = loadJaeList();
   const items = st.items || [];
   let cur = items.find(x => x.id === st.activeId) || items[0] || null;
   if (cur && st.activeId !== cur.id){ st.activeId = cur.id; saveJaeList(st); }
-  const tTop = $('#jaeTabletTop'), tName = $('#jaeTabletName'), tDate = $('#jaeTabletDate'), tWish = $('#jaeTabletWish');
+  const tTop = $('#jaeTabletTop'), tName = $('#jaeTabletName'), tOffer = $('#jaeTabletOffer'), tDate = $('#jaeTabletDate'), tWish = $('#jaeTabletWish');
   const badge = $('#jaeStatusBadge'), grid = $('#jaeGrid'), board = $('#jaeBoard'), subEl = $('#jaeSubText');
   if (grid) grid.textContent = '';
   if (board){
@@ -9595,7 +9676,7 @@ function renderJaeTab(){
       card.setAttribute('role', 'button'); card.tabIndex = 0;
       const opt = document.createElement('span'); opt.className = 'jae-mini-opt'; opt.textContent = m.label;
       const nm = document.createElement('span'); nm.className = 'jae-mini-name';
-      nm.textContent = item.name ? ((item.type === 'joint' || item.type === 'pet') ? item.name : `故 ${item.name}`) : m.defName;
+      nm.textContent = item.name ? ((/(영가|靈駕|일동)$/.test(item.name)) ? item.name : `${item.name} 靈駕`) : m.defName;
       const del = document.createElement('button'); del.type = 'button'; del.className = 'jae-mini-del'; del.textContent = '×'; del.title = '모신 위패 내리기';
       del.addEventListener('click', e=>{
         e.stopPropagation();
@@ -9615,6 +9696,7 @@ function renderJaeTab(){
   if (!cur){
     if (tTop) tTop.textContent = '極 樂 往 生 · 영가 위패';
     if (tName) tName.textContent = '아직 모신 분이 없습니다';
+    if (tOffer) tOffer.hidden = true;
     if (tDate) tDate.textContent = '아래에서 종류를 고르고 영가님을 모셔 주세요';
     if (tWish) tWish.hidden = true;
     if (badge) badge.textContent = '모시기 전';
@@ -9625,7 +9707,9 @@ function renderJaeTab(){
   const meta = JAE_META[tp];
   if (tTop) tTop.textContent = meta.top;
   if (subEl) subEl.textContent = meta.sub;
-  if (tName) tName.textContent = cur.name ? ((tp === 'joint' || tp === 'pet') ? cur.name : `故 ${cur.name}`) : meta.defName;
+  if (tName) tName.textContent = formatJaeTabletLine(cur, meta);
+  const offerLine = formatJaeOfferLine(cur);
+  if (tOffer){ tOffer.hidden = !offerLine; tOffer.textContent = offerLine; }
   if (tWish){ tWish.hidden = !cur.wish; tWish.textContent = cur.wish || ''; }
   const dt = (cur.date || '').trim();
   if (!dt || !/^\d{4}-\d{2}-\d{2}$/.test(dt)){
@@ -9720,20 +9804,30 @@ function renderJaeTab(){
       toast('먼저 재 종류(49재, 기제사 등)를 선택해 주세요');
       return;
     }
+    const relVal = ($('#jaeRelSelect')?.value || '').trim();
+    const genderVal = ($('#jaeGenderSelect')?.value || '').trim();
+    const bonVal = ($('#jaeBonInput')?.value || '').trim().slice(0, 10);
     const nameVal = ($('#jaeNameInput')?.value || '').trim().slice(0, 24);
+    const offerVal = ($('#jaeOfferInput')?.value || '').trim().slice(0, 20);
+    const roleVal = ($('#jaeRoleSelect')?.value || 'auto').trim();
     const dateVal = ($('#jaeDateInput')?.value || '').trim();
     const wishVal = ($('#jaeWishInput')?.value || '').trim().slice(0, 80);
-    if (!nameVal && !dateVal && !wishVal && formJaeType !== 'joint'){
-      toast('영가 성함이나 날짜를 입력해 주세요');
+    if (!nameVal && !dateVal && !wishVal && !relVal && formJaeType !== 'joint'){
+      toast('영가 성함이나 관계·날짜를 입력해 주세요');
       return;
     }
     const st = loadJaeList();
     const id = 'j' + Date.now();
     const items = (st.items || []).slice();
-    items.push({ id, type: formJaeType, name: nameVal, date: dateVal, wish: wishVal });
+    items.push({ id, type: formJaeType, rel: relVal, gender: genderVal, bon: bonVal, name: nameVal, offer: offerVal, role: roleVal, date: dateVal, wish: wishVal });
     saveJaeList({ activeId: id, items });
     formJaeType = '';
+    if ($('#jaeRelSelect')) $('#jaeRelSelect').value = '';
+    if ($('#jaeGenderSelect')) $('#jaeGenderSelect').value = '';
+    if ($('#jaeBonInput')) $('#jaeBonInput').value = '';
     if ($('#jaeNameInput')) $('#jaeNameInput').value = '';
+    if ($('#jaeOfferInput')) $('#jaeOfferInput').value = '';
+    if ($('#jaeRoleSelect')) $('#jaeRoleSelect').value = 'auto';
     if ($('#jaeDateInput')) $('#jaeDateInput').value = '';
     if ($('#jaeWishInput')) $('#jaeWishInput').value = '';
     renderJaeTab();
@@ -9742,7 +9836,12 @@ function renderJaeTab(){
   const clearBtn = $('#jaeClearBtn');
   if (clearBtn) clearBtn.addEventListener('click', ()=>{
     formJaeType = '';
+    if ($('#jaeRelSelect')) $('#jaeRelSelect').value = '';
+    if ($('#jaeGenderSelect')) $('#jaeGenderSelect').value = '';
+    if ($('#jaeBonInput')) $('#jaeBonInput').value = '';
     if ($('#jaeNameInput')) $('#jaeNameInput').value = '';
+    if ($('#jaeOfferInput')) $('#jaeOfferInput').value = '';
+    if ($('#jaeRoleSelect')) $('#jaeRoleSelect').value = 'auto';
     if ($('#jaeDateInput')) $('#jaeDateInput').value = '';
     if ($('#jaeWishInput')) $('#jaeWishInput').value = '';
     syncJaeFormLabels();
