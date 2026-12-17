@@ -1929,7 +1929,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1405a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1410a</p>
   </footer>
 </div>
 
@@ -7094,15 +7094,15 @@ function maskAddressInText(str){
       ? p1 + (nm.length === 2 ? nm[0] + '*' : nm[0] + '*'.repeat(nm.length - 2) + nm[nm.length - 1])
       : p1 + nm
   );
-  out = out.replace(/([갑을병정무기경신임계][자축인묘진사오미신유술해]생\s+)([가-힣]{2,4})/g, (_, p1, nm) =>
-    (!MASK_NAME_EXCLUSIONS.test(nm) && KOREAN_SURNAMES.has(nm[0]))
-      ? p1 + (nm.length === 2 ? nm[0] + '*' : nm[0] + '*'.repeat(nm.length - 2) + nm[nm.length - 1])
-      : p1 + nm
-  );
   out = out.replace(/([가-힣]{2,4}?)(\s*(?:도반님|거사님|보살님|불자님|어머님|아버님|할머님|할아버님|불자|도반|거사|보살|님|씨))/g, (full, nm, suf) =>
     (!MASK_NAME_EXCLUSIONS.test(nm) && KOREAN_SURNAMES.has(nm[0]))
       ? (nm.length === 2 ? nm[0] + '*' : nm[0] + '*'.repeat(nm.length - 2) + nm[nm.length - 1]) + suf
       : full
+  );
+  out = out.replace(/([갑을병정무기경신임계][자축인묘진사오미신유술해]생\s*)([가-힣]{2,4})/g, (_, p1, nm) =>
+    (!MASK_NAME_EXCLUSIONS.test(nm) && KOREAN_SURNAMES.has(nm[0]))
+      ? p1 + (nm.length === 2 ? nm[0] + '*' : nm[0] + '*'.repeat(nm.length - 2) + nm[nm.length - 1])
+      : p1 + nm
   );
   return out;
 }
