@@ -1900,7 +1900,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-0943b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-0950b</p>
   </footer>
 </div>
 
@@ -2634,7 +2634,20 @@ function stopRadioForTts(){
     else toast('글 듣기를 위해 라디오를 멈추었습니다', 4000);
   }
 }
-['touchstart','touchmove','wheel'].forEach(ev => window.addEventListener(ev, ()=>{ if (ttsPlaying) ttsUserScrollUntil = Date.now() + 5000; }, { passive: true }));
+['touchstart','touchmove','wheel'].forEach(ev => window.addEventListener(ev, e=>{
+  if (!ttsPlaying) return;
+  /* 원형 로터리 안에서 터치 중일 때는 5초 대기를 풀어 듣기 라인 스크롤이 그대로 이어지게 합니다.
+     롱프레스로 연 경우 터치 대상이 표기에 묶여 있을 수 있어 좌표로도 원 안인지 봅니다. */
+  const layer = (typeof ttsSavedPickerLayer !== 'undefined') ? ttsSavedPickerLayer : null;
+  if (layer && !layer.hidden) {
+    const t = (e.touches && e.touches[0]) || e;
+    const r = layer.getBoundingClientRect();
+    const inside = (e.target && layer.contains(e.target)) ||
+      (typeof t.clientX === 'number' && Math.hypot(t.clientX - (r.left + r.width / 2), t.clientY - (r.top + r.height / 2)) <= r.width / 2);
+    if (inside) { ttsUserScrollUntil = 0; return; }
+  }
+  ttsUserScrollUntil = Date.now() + 5000;
+}, { passive: true }));
 function renderHeroBodyTts(post){
   const box = $('#heroBody');
   if (!box) return;
@@ -3108,6 +3121,7 @@ function showTtsSavedPicker(cx, cy){
   ttsSavedPickerFollow = true;
   ttsSavedPickerIdx = curIdx >= 0 ? curIdx : Math.max(0, ids.indexOf(ttsSavedIds[0]));
   ttsSavedPickerLayer.hidden = false;
+  ttsUserScrollUntil = 0; /* 로터리 안에서는 듣기 스크롤 5초 대기 없이 그대로 이어집니다 */
   ttsSavedPickerShownAt = Date.now();
   renderTtsSavedPicker();
   const r = ttsContWrap.getBoundingClientRect();
