@@ -1929,7 +1929,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1400a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1405a</p>
   </footer>
 </div>
 
@@ -8080,8 +8080,14 @@ function renderAdmLanterns(f){
     delBox.append(delB, delYes, delNo);
 
     const edit = document.createElement('div'); edit.className = 'adm-edit'; edit.hidden = true;
+    const isRowPrayer = String(item.author || '').startsWith('🙏');
+    const authorRow = document.createElement('div'); authorRow.style.cssText = 'display:flex;gap:6px;align-items:center';
     const authorIn = document.createElement('input'); authorIn.type = 'text'; authorIn.className = 'adm-in'; authorIn.maxLength = 24;
-    authorIn.style.cssText = 'width:100%;box-sizing:border-box;margin:0'; authorIn.value = item.author || '익명도반'; authorIn.setAttribute('aria-label', '이름 수정');
+    authorIn.style.cssText = 'flex:1;min-width:0;margin:0'; authorIn.value = (item.author || '익명도반').replace(/^🙏\s*/, ''); authorIn.setAttribute('aria-label', '이름 수정');
+    const prayerLab = document.createElement('label'); prayerLab.style.cssText = 'display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--ink-soft);white-space:nowrap;flex:0 0 auto;cursor:pointer';
+    const prayerChk = document.createElement('input'); prayerChk.type = 'checkbox'; prayerChk.checked = isRowPrayer;
+    prayerLab.append(prayerChk, document.createTextNode('기도'));
+    authorRow.append(authorIn, prayerLab);
     const wishIn = document.createElement('textarea'); wishIn.className = 'adm-ta'; wishIn.maxLength = 120;
     wishIn.style.cssText = 'width:100%;box-sizing:border-box;min-height:74px;margin:0'; wishIn.value = item.wish || ''; wishIn.setAttribute('aria-label', '소원글 수정');
     const datesRow = document.createElement('div'); datesRow.className = 'adm-lantern-dates';
@@ -8091,7 +8097,8 @@ function renderAdmLanterns(f){
     const saveB = document.createElement('button'); saveB.type = 'button'; saveB.className = 'btn primary mini'; saveB.textContent = '저장';
     saveB.addEventListener('click', async ()=>{
       const date = startIn.value, endDate = endIn.value;
-      const author = maskPersonName(authorIn.value.trim() || '익명도반').slice(0, 24);
+      const rawA = authorIn.value.trim().replace(/^🙏\s*/, '') || (prayerChk.checked ? '기도' : '익명도반');
+      const author = maskPersonName(prayerChk.checked ? ('🙏 ' + rawA) : rawA).slice(0, 24);
       const wish = maskAddressInText(wishIn.value.trim()).slice(0, 120);
       if (!wish){ toast('연등 서원 글을 입력해 주세요'); return; }
       if (!validYmd(date) || !validYmd(endDate) || endDate < date){ toast('시작일과 종료일을 확인해 주세요'); return; }
@@ -8101,7 +8108,7 @@ function renderAdmLanterns(f){
       finally { saveB.disabled = false; }
     });
     datesRow.append(startIn, sep, endIn, saveB);
-    edit.append(authorIn, wishIn, datesRow);
+    edit.append(authorRow, wishIn, datesRow);
     main.addEventListener('click', ()=>{
       edit.hidden = !edit.hidden;
       summary.hidden = !edit.hidden;
