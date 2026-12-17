@@ -1599,12 +1599,20 @@
   .jae-offer-btn:active{transform:scale(.96)}
   .jae-incense-stage{position:relative;width:116px;height:114px;display:flex;align-items:flex-end;justify-content:center}
   .jae-incense-img{width:112px;height:auto;display:block;filter:drop-shadow(0 8px 14px rgba(0,0,0,.8))}
-  .jae-incense-svg{position:absolute;top:-22px;left:0;width:116px;height:66px;pointer-events:none;overflow:visible}
-  .jae-tray-stage{position:relative;width:146px;height:78px;display:flex;align-items:center;justify-content:center;margin-top:2px}
-  .jae-tray-img{width:146px;height:auto;display:block;filter:drop-shadow(0 8px 14px rgba(0,0,0,.75))}
-  .jae-cup-wrap{position:absolute;top:-8px;left:50%;transform:translateX(-50%);width:68px;height:54px;display:flex;align-items:center;justify-content:center}
-  .jae-cup-img{width:68px;height:auto;display:block;filter:drop-shadow(0 4px 8px rgba(0,0,0,.7))}
-  .jae-cup-svg{position:absolute;inset:0;width:68px;height:54px;pointer-events:none;overflow:visible}
+  .jae-incense-svg{position:absolute;top:-50px;left:0;width:116px;height:94px;pointer-events:none;overflow:visible}
+  .jae-tray-stage{position:relative;width:108px;height:58px;display:flex;align-items:center;justify-content:center;margin-top:2px}
+  .jae-tray-img{width:108px;height:auto;display:block;filter:drop-shadow(0 8px 14px rgba(0,0,0,.75))}
+  .jae-cup-wrap{position:absolute;top:-7px;left:50%;transform:translateX(-50%);width:54px;height:44px;display:flex;align-items:center;justify-content:center}
+  .jae-cup-img{width:54px;height:auto;display:block;filter:drop-shadow(0 4px 8px rgba(0,0,0,.7))}
+  .jae-cup-svg{position:absolute;inset:0;width:54px;height:44px;pointer-events:none;overflow:visible}
+  .jae-offer-bubble{
+    position:relative;max-width:250px;padding:6px 12px;border-radius:999px;margin-top:2px;
+    background:rgba(34,24,14,.92);border:1px solid rgba(255,214,132,.42);
+    color:#FFE9B5;font-size:11.5px;line-height:1.35;text-align:center;word-break:keep-all;
+    box-shadow:0 6px 16px rgba(0,0,0,.6);animation:jaeBubbleIn .25s ease
+  }
+  .jae-offer-bubble[hidden]{display:none!important}
+  @keyframes jaeBubbleIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
   .jae-smoke{opacity:0;transform-origin:center bottom}
   .jae-offering-bar.is-lit .jae-smoke{animation:jaeSmokeRise 3.4s ease-in-out infinite}
   .jae-offering-bar.is-lit .jae-smoke.s2{animation-delay:.9s}
@@ -1616,7 +1624,7 @@
   }
   .jae-water-fill{opacity:0;transition:opacity .4s ease}
   .jae-offering-bar.is-lit .jae-water-fill{opacity:.9}
-  .jae-water-ripple{opacity:0;transform-origin:34px 18px}
+  .jae-water-ripple{opacity:0;transform-origin:27px 14px}
   .jae-offer-btn.rippling .jae-water-ripple{animation:jaeRipple .7s ease-out}
   @keyframes jaeRipple{
     0%{opacity:.9;transform:scale(.45)}
@@ -1674,19 +1682,27 @@
     color:#FFE7B3;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap
   }
   .jae-form-row1 input[type="date"]{flex:1;min-width:0}
-  .jae-board{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;max-width:320px;margin:12px auto 0}
+  .jae-board{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:348px;margin:12px auto 0}
   .jae-mini{
-    position:relative;padding:10px 5px 8px;border-radius:8px 8px 5px 5px;
-    background:linear-gradient(180deg,rgba(44,34,23,.92),rgba(28,21,14,.95));
-    border:1px solid rgba(232,199,102,.32);color:#FFF5DE;cursor:pointer;text-align:center;
-    display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0
+    position:relative;min-height:132px;padding:28px 16px 26px;box-sizing:border-box;
+    background:url('images/jae-tablet-frame.webp') center/100% 100% no-repeat;
+    border:0;cursor:pointer;display:flex;align-items:stretch;justify-content:center;min-width:0;
+    transition:transform .15s ease,filter .2s ease
   }
-  .jae-mini.active{border-color:rgba(255,214,132,.88);box-shadow:0 0 12px rgba(255,196,88,.28);background:linear-gradient(180deg,#3A2B1B,#241A10)}
-  .jae-mini-opt{font-size:10px;padding:1px 6px;border-radius:999px;background:rgba(255,204,112,.16);color:#FFE29A;white-space:nowrap}
-  .jae-mini-name{font-family:var(--serif);font-size:12px;font-weight:600;color:#FFF2CC;line-height:1.3;word-break:break-word;max-width:100%}
+  .jae-mini:active{transform:scale(.97)}
+  .jae-mini.active{filter:drop-shadow(0 0 8px rgba(255,204,112,.48))}
+  .jae-mini-paper{
+    width:100%;padding:5px 4px;border-radius:2px;box-sizing:border-box;
+    background:linear-gradient(180deg,#FDF9EE 0%,#F3E7CC 100%);
+    border:1px solid rgba(176,138,74,.75);color:#261A0E;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center
+  }
+  .jae-mini-mang{font-family:var(--serif);font-size:10px;font-weight:700;color:#4B3219;line-height:1}
+  .jae-mini-opt{font-size:9px;padding:1px 4px;border-radius:999px;background:rgba(154,116,58,.16);color:#6B4A23;font-weight:600;white-space:nowrap}
+  .jae-mini-name{font-family:var(--serif);font-size:11px;font-weight:700;color:#1E1308;line-height:1.25;word-break:keep-all;max-width:100%}
   .jae-mini-del{
-    position:absolute;top:2px;right:3px;width:16px;height:16px;border:0;background:transparent;
-    color:rgba(255,232,178,.55);font-size:12px;line-height:1;cursor:pointer;padding:0
+    position:absolute;top:4px;right:4px;width:18px;height:18px;border:0;border-radius:999px;
+    background:rgba(20,14,8,.78);color:rgba(255,232,178,.78);font-size:12px;line-height:1;cursor:pointer;padding:0;z-index:2
   }
   .jae-mini-del:hover{color:#FFB4A2}
   .privacy-local-note{margin:10px auto 0;font-size:11.5px;color:rgba(255,243,214,.62);line-height:1.45}
@@ -2400,45 +2416,44 @@
       <div class="jae-offering-bar" id="jaeOfferingBar">
         <button type="button" class="jae-offer-btn" id="jaeIncenseBtn" title="향 올리기 (최대 3자루 · 1시간 동안 타들어감)">
           <div class="jae-incense-stage">
-            <svg class="jae-incense-svg" viewBox="0 0 116 66" aria-hidden="true">
+            <svg class="jae-incense-svg" viewBox="0 0 116 94" aria-hidden="true">
               <g id="jaeIncenseSticks">
                 <g data-stick="1" style="opacity:0">
                   <path class="jae-smoke s1" d="M58 14 C55 9 61 5 58 0" stroke="rgba(255,245,220,.65)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
-                  <line data-line="1" x1="58" y1="40" x2="58" y2="16" stroke="#9C7346" stroke-width="2" stroke-linecap="round"/>
-                  <circle data-tip="1" cx="58" cy="15.5" r="1.8" fill="#FF6B3D"/>
+                  <line data-line="1" x1="58" y1="72" x2="58" y2="16" stroke="#9C7346" stroke-width="2.1" stroke-linecap="round"/>
+                  <circle data-tip="1" cx="58" cy="15.5" r="1.9" fill="#FF6B3D"/>
                 </g>
                 <g data-stick="2" style="opacity:0">
-                  <path class="jae-smoke s2" d="M47 16 C44 11 50 7 47 2" stroke="rgba(255,245,220,.6)" stroke-width="1.4" fill="none" stroke-linecap="round"/>
-                  <line data-line="2" x1="51" y1="40" x2="47" y2="18" stroke="#9C7346" stroke-width="2" stroke-linecap="round"/>
-                  <circle data-tip="2" cx="47" cy="17.5" r="1.8" fill="#FF6B3D"/>
+                  <path class="jae-smoke s2" d="M45 16 C42 11 48 7 45 2" stroke="rgba(255,245,220,.6)" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+                  <line data-line="2" x1="51" y1="72" x2="45" y2="18" stroke="#9C7346" stroke-width="2.1" stroke-linecap="round"/>
+                  <circle data-tip="2" cx="45" cy="17.5" r="1.9" fill="#FF6B3D"/>
                 </g>
                 <g data-stick="3" style="opacity:0">
-                  <path class="jae-smoke s3" d="M69 16 C66 11 72 7 69 2" stroke="rgba(255,245,220,.6)" stroke-width="1.4" fill="none" stroke-linecap="round"/>
-                  <line data-line="3" x1="65" y1="40" x2="69" y2="18" stroke="#9C7346" stroke-width="2" stroke-linecap="round"/>
-                  <circle data-tip="3" cx="69" cy="17.5" r="1.8" fill="#FF6B3D"/>
+                  <path class="jae-smoke s3" d="M71 16 C68 11 74 7 71 2" stroke="rgba(255,245,220,.6)" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+                  <line data-line="3" x1="65" y1="72" x2="71" y2="18" stroke="#9C7346" stroke-width="2.1" stroke-linecap="round"/>
+                  <circle data-tip="3" cx="71" cy="17.5" r="1.9" fill="#FF6B3D"/>
                 </g>
               </g>
             </svg>
             <img class="jae-incense-img" src="images/jae-incense-burner.webp" alt="향로" loading="lazy" decoding="async">
           </div>
-          <span id="jaeIncenseLabel">향로 (비어 있음)</span>
         </button>
         <button type="button" class="jae-offer-btn" id="jaeWaterBtn" title="맑은 청수 올리기">
           <div class="jae-tray-stage">
             <img class="jae-tray-img" src="images/jae-tea-tray.webp" alt="" loading="lazy" decoding="async">
             <div class="jae-cup-wrap">
               <img class="jae-cup-img" src="images/jae-water-cup.webp" alt="청수잔" loading="lazy" decoding="async">
-              <svg class="jae-cup-svg" viewBox="0 0 68 54" aria-hidden="true">
-                <g class="jae-water-fill">
-                  <ellipse cx="34" cy="18" rx="23" ry="6.5" fill="rgba(162,218,245,.34)" stroke="rgba(218,244,255,.45)" stroke-width=".9"/>
-                  <ellipse cx="31" cy="17" rx="12" ry="2.6" fill="rgba(255,255,255,.22)"/>
+              <svg class="jae-cup-svg" viewBox="0 0 54 44" aria-hidden="true">
+                <g class="jae-water-fill" id="jaeWaterFillG">
+                  <ellipse id="jaeWaterEllipse" cx="27" cy="14" rx="18" ry="5" fill="rgba(162,218,245,.36)" stroke="rgba(218,244,255,.46)" stroke-width=".85"/>
+                  <ellipse id="jaeWaterHi" cx="24.5" cy="13.2" rx="9" ry="2" fill="rgba(255,255,255,.24)"/>
                 </g>
-                <ellipse class="jae-water-ripple" cx="34" cy="18" rx="15" ry="4" fill="none" stroke="#E5F7FF" stroke-width="1.2"/>
+                <ellipse class="jae-water-ripple" cx="27" cy="14" rx="12" ry="3.2" fill="none" stroke="#E5F7FF" stroke-width="1.1"/>
               </svg>
             </div>
           </div>
-          <span id="jaeWaterLabel">청수 (빈 잔)</span>
         </button>
+        <div class="jae-offer-bubble" id="jaeOfferBubble" hidden></div>
       </div>
       </div>
       <div class="jae-grid" id="jaeGrid"></div>
@@ -2626,7 +2641,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-0725a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-0735a</p>
   </footer>
 </div>
 
@@ -9861,39 +9876,53 @@ function formatJaeOfferLine(item){
 }
 const JAE_OFFER_LS = 'shimteo.jae.offering.v2';
 const JAE_INCENSE_MS = 60 * 60 * 1000;
-function loadJaeOffering(hasItem){
-  let arr = [];
+const JAE_WATER_MS = 12 * 60 * 60 * 1000;
+let jaeBubbleTimer = null;
+function showJaeBubble(msg){
+  const b = $('#jaeOfferBubble');
+  if (!b || !msg) return;
+  b.textContent = msg;
+  b.hidden = false;
+  if (jaeBubbleTimer) clearTimeout(jaeBubbleTimer);
+  jaeBubbleTimer = setTimeout(()=>{ b.hidden = true; }, 5000);
+}
+function loadJaeOfferingState(hasItem){
+  let sticks = [], waterAt = Date.now(), autoInit = true;
   try {
     const p = JSON.parse(localStorage.getItem(JAE_OFFER_LS) || '{}');
+    const now = Date.now();
     if (p && Array.isArray(p.sticks)){
-      const now = Date.now();
-      arr = p.sticks.filter(ts => typeof ts === 'number' && (now - ts) < JAE_INCENSE_MS).slice(0, 3);
+      sticks = p.sticks.filter(ts => typeof ts === 'number' && (now - ts) < JAE_INCENSE_MS).slice(0, 3);
     }
-    if (p && p.autoInit !== false && !arr.length && hasItem){
-      arr = [Date.now()];
-      localStorage.setItem(JAE_OFFER_LS, JSON.stringify({ sticks: arr, autoInit: true }));
+    if (p && typeof p.waterAt === 'number') waterAt = p.waterAt;
+    if (p && p.autoInit === false) autoInit = false;
+    if (autoInit && !sticks.length && hasItem){
+      sticks = [now];
+      waterAt = now;
+      localStorage.setItem(JAE_OFFER_LS, JSON.stringify({ sticks, waterAt, autoInit: true }));
     }
   } catch(e){}
-  if (!arr.length && hasItem && !localStorage.getItem(JAE_OFFER_LS)){
-    arr = [Date.now()];
-    try { localStorage.setItem(JAE_OFFER_LS, JSON.stringify({ sticks: arr, autoInit: true })); } catch(e){}
+  if (!sticks.length && hasItem && !localStorage.getItem(JAE_OFFER_LS)){
+    sticks = [Date.now()];
+    waterAt = Date.now();
+    try { localStorage.setItem(JAE_OFFER_LS, JSON.stringify({ sticks, waterAt, autoInit: true })); } catch(e){}
   }
-  return arr;
+  return { sticks, waterAt };
 }
-function saveJaeOffering(arr){
-  try { localStorage.setItem(JAE_OFFER_LS, JSON.stringify({ sticks: arr.slice(0, 3), autoInit: false })); } catch(e){}
+function saveJaeOfferingState(sticks, waterAt){
+  try { localStorage.setItem(JAE_OFFER_LS, JSON.stringify({ sticks: sticks.slice(0, 3), waterAt, autoInit: false })); } catch(e){}
 }
 function syncJaeOfferingUI(hasItem){
   const altar = $('#jaeAltar'), bar = $('#jaeOfferingBar');
-  const incLbl = $('#jaeIncenseLabel'), watLbl = $('#jaeWaterLabel');
   if (altar) altar.classList.toggle('is-lit', !!hasItem);
   if (bar) bar.classList.toggle('is-lit', !!hasItem);
-  const sticks = hasItem ? loadJaeOffering(true) : [];
+  const st = hasItem ? loadJaeOfferingState(true) : { sticks: [], waterAt: Date.now() };
+  const sticks = st.sticks;
   const now = Date.now();
   const baseCoords = [
-    { x1: 58, y1: 40, x2: 58, y2: 16 },
-    { x1: 51, y1: 40, x2: 47, y2: 18 },
-    { x1: 65, y1: 40, x2: 69, y2: 18 }
+    { x1: 58, y1: 72, x2: 58, y2: 16 },
+    { x1: 51, y1: 72, x2: 45, y2: 18 },
+    { x1: 65, y1: 72, x2: 71, y2: 18 }
   ];
   for (let idx = 1; idx <= 3; idx++){
     const g = $(`#jaeIncenseSticks [data-stick="${idx}"]`);
@@ -9905,7 +9934,7 @@ function syncJaeOfferingUI(hasItem){
       if (g) g.style.opacity = '0';
       continue;
     }
-    const rem = Math.max(0.08, 1 - (now - ts) / JAE_INCENSE_MS);
+    const rem = Math.max(0.06, 1 - (now - ts) / JAE_INCENSE_MS);
     const c = baseCoords[idx - 1];
     const cx = c.x1 + (c.x2 - c.x1) * rem;
     const cy = c.y1 + (c.y2 - c.y1) * rem;
@@ -9914,8 +9943,20 @@ function syncJaeOfferingUI(hasItem){
     if (tip){ tip.setAttribute('cx', cx.toFixed(1)); tip.setAttribute('cy', (cy - 0.5).toFixed(1)); }
     if (smk){ smk.style.transform = `translate(${(cx - c.x2).toFixed(1)}px, ${(cy - c.y2).toFixed(1)}px)`; }
   }
-  if (incLbl) incLbl.textContent = !hasItem ? '향로 (비어 있음)' : (sticks.length ? `향 ${sticks.length}자루 (터치 시 추가)` : '향 다 탐 · 터치해 새 향 올리기');
-  if (watLbl) watLbl.textContent = hasItem ? '청수 (터치 시 새 물)' : '청수 (빈 잔)';
+  const wEll = $('#jaeWaterEllipse'), wHi = $('#jaeWaterHi'), wG = $('#jaeWaterFillG');
+  if (wEll && wHi && wG){
+    if (!hasItem){
+      wG.style.opacity = '0';
+    } else {
+      const wRem = Math.max(0.36, 1 - (now - st.waterAt) / JAE_WATER_MS);
+      const cy = 14 + (1 - wRem) * 10;
+      const rx = 14.5 + wRem * 3.5;
+      wEll.setAttribute('cy', cy.toFixed(1));
+      wEll.setAttribute('rx', rx.toFixed(1));
+      wHi.setAttribute('cy', (cy - 0.8).toFixed(1));
+      wG.style.opacity = (0.55 + wRem * 0.38).toFixed(2);
+    }
+  }
 }
 setInterval(()=>{
   const pJae = $('#panel-jae');
@@ -9942,6 +9983,8 @@ function renderJaeTab(){
       const card = document.createElement('div');
       card.className = 'jae-mini' + (cur && cur.id === item.id ? ' active' : '');
       card.setAttribute('role', 'button'); card.tabIndex = 0;
+      const paper = document.createElement('div'); paper.className = 'jae-mini-paper';
+      const mang = document.createElement('span'); mang.className = 'jae-mini-mang'; mang.textContent = '亡';
       const opt = document.createElement('span'); opt.className = 'jae-mini-opt'; opt.textContent = m.label;
       const nm = document.createElement('span'); nm.className = 'jae-mini-name';
       nm.textContent = item.name ? ((/(영가|靈駕|일동)$/.test(item.name)) ? item.name : `${item.name} 靈駕`) : m.defName;
@@ -9957,7 +10000,8 @@ function renderJaeTab(){
         saveJaeList({ activeId: item.id, items });
         renderJaeTab();
       });
-      card.append(del, opt, nm);
+      paper.append(mang, opt, nm);
+      card.append(del, paper);
       board.appendChild(card);
     });
   }
@@ -10032,13 +10076,16 @@ function renderJaeTab(){
   } else {
     if (tDate) tDate.textContent = `${dt} · 함께한 날로부터 ${diffDays >= 1 ? diffDays + '일째' : '발원 예정'}`;
     if (badge) badge.textContent = tp === 'joint' ? '자비 회향' : tp === 'pet' ? '평안 발원' : '천도 발원';
-    addStep('발원일', `${base.getMonth()+1}/${base.getDate()}`, 'done');
-    addStep('마음', tp === 'pet' ? '평안 안식' : '극락왕생', 'next');
   }
 }
 (function initJaeEvents(){
   const openBtn = $('#openJaeTabBtn');
-  if (openBtn) openBtn.addEventListener('click', ()=>{ showTab('jae'); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  if (openBtn) openBtn.addEventListener('click', ()=>{
+    showTab('jae');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const st = loadJaeList();
+    if (st.items && st.items.length) showJaeBubble('향로(최대 3자루)나 청수잔을 눌러 정성을 올려 보세요 🙏');
+  });
   const pickerBg = $('#jaeTypePickerBg');
   const typeBtn = $('#jaeTypeBtn');
   if (typeBtn && pickerBg) typeBtn.addEventListener('click', ()=>{ pickerBg.hidden = false; });
@@ -10050,32 +10097,35 @@ function renderJaeTab(){
     if (pickerBg) pickerBg.hidden = true;
   }));
   if ($('#jaeIncenseBtn')) $('#jaeIncenseBtn').addEventListener('click', ()=>{
-    const st = loadJaeList();
-    if (!st.items || !st.items.length){
-      toast('먼저 아래에서 영가님을 모셔 주세요 🙏');
+    const list = loadJaeList();
+    if (!list.items || !list.items.length){
+      showJaeBubble('먼저 아래에서 영가님을 모시면 향을 올릴 수 있어요 🙏');
       return;
     }
-    const sticks = loadJaeOffering(true);
-    if (sticks.length < 3){
-      sticks.push(Date.now());
-      saveJaeOffering(sticks);
+    const off = loadJaeOfferingState(true);
+    if (off.sticks.length < 3){
+      off.sticks.push(Date.now());
+      saveJaeOfferingState(off.sticks, off.waterAt);
       syncJaeOfferingUI(true);
-      toast(sticks.length === 3 ? '향 세 자루(삼주향)를 정성껏 올렸습니다 🙏' : `향 ${sticks.length}자루를 올렸습니다`);
+      showJaeBubble(off.sticks.length === 3 ? '향 세 자루(삼주향)를 정성껏 올렸습니다 🙏' : `향 ${off.sticks.length}자루를 올렸습니다 🙏`);
     } else {
-      toast('이미 삼주향(세 자루)이 피어오르고 있습니다 🙏');
+      showJaeBubble('이미 삼주향(세 자루)이 피어오르고 있습니다 🙏');
     }
   });
   if ($('#jaeWaterBtn')) $('#jaeWaterBtn').addEventListener('click', ()=>{
-    const st = loadJaeList();
-    if (!st.items || !st.items.length){
-      toast('먼저 아래에서 영가님을 모셔 주세요 🙏');
+    const list = loadJaeList();
+    if (!list.items || !list.items.length){
+      showJaeBubble('먼저 아래에서 영가님을 모시면 청수를 올릴 수 있어요 💧');
       return;
     }
+    const off = loadJaeOfferingState(true);
+    saveJaeOfferingState(off.sticks, Date.now());
+    syncJaeOfferingUI(true);
     const btn = $('#jaeWaterBtn');
     btn.classList.remove('rippling');
     void btn.offsetWidth;
     btn.classList.add('rippling');
-    toast('맑은 청수를 새로 올렸습니다 💧');
+    showJaeBubble('맑은 청수를 새로 가득 올렸습니다 💧');
   });
   const manualBg = $('#jaeManualBg'), mTitle = $('#jaeManualTitle'), mJae = $('#jaeManualBodyJae'), mTab = $('#jaeManualBodyTablet');
   const openManual = (kind)=>{
