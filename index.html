@@ -358,6 +358,11 @@
   .tts-saved-picker-icon{display:inline-flex;flex:0 0 auto;width:1.05em;height:1.05em}
   .tts-saved-picker-icon svg{width:100%;height:100%;display:block}
   .tts-saved-picker-title{overflow:hidden;text-overflow:ellipsis}
+  .tts-saved-picker-title.marquee{flex:1 1 auto;min-width:0;text-overflow:clip;text-align:left;mask-image:linear-gradient(90deg,transparent,#000 10px,#000 calc(100% - 10px),transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 10px,#000 calc(100% - 10px),transparent)}
+  .tts-saved-picker-title-track{display:inline-flex;white-space:nowrap;animation:ttsPickerTitleFlow linear infinite;will-change:transform}
+  .tts-saved-picker-title-track>span{padding-right:2.2em}
+  @keyframes ttsPickerTitleFlow{0%,12%{transform:translateX(0)}88%,100%{transform:translateX(-50%)}}
+  @media (prefers-reduced-motion:reduce){.tts-saved-picker-title-track{animation:none}}
   .tts-saved-picker-item.paused{color:var(--ink-soft);font-weight:700}
   .tts-saved-picker-hint{margin-top:8px;max-width:72%;font-size:10px;line-height:1.35;color:var(--ink-faint);letter-spacing:.02em}
   .tts-cont[hidden]{display:none}
@@ -1931,7 +1936,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1545a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1447b</p>
   </footer>
 </div>
 
@@ -3289,7 +3294,25 @@ function renderTtsSavedPicker(){
     }
     const title = document.createElement('span');
     title.className = 'tts-saved-picker-title';
-    title.textContent = shortTtsTitle(id, off === 0 ? 15 : (Math.abs(off) === 1 ? 13 : 10));
+    const titleLimit = off === 0 ? 15 : (Math.abs(off) === 1 ? 13 : 10);
+    const fullTitle = String(((posts.find(x => x.id === id) || {}).title) || '').trim();
+    if (playing && fullTitle.length > titleLimit) {
+      /* 재생 중인 긴 제목만 아이콘은 가만히 두고 제목이 왼쪽으로 흐릅니다.
+         길이가 맞으면 기존처럼 그대로 보여줍니다 */
+      title.classList.add('marquee');
+      title.title = fullTitle;
+      const track = document.createElement('span');
+      track.className = 'tts-saved-picker-title-track';
+      track.style.animationDuration = Math.max(7, fullTitle.length * 0.5) + 's';
+      [0, 1].forEach(()=>{
+        const part = document.createElement('span');
+        part.textContent = fullTitle;
+        track.appendChild(part);
+      });
+      title.appendChild(track);
+    } else {
+      title.textContent = shortTtsTitle(id, titleLimit);
+    }
     b.appendChild(title);
     b.setAttribute('role', 'option');
     b.setAttribute('aria-selected', String(off === 0));
