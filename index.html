@@ -1640,11 +1640,11 @@
   }
   .jae-more-box{display:flex;flex-direction:column;gap:8px}
   .jae-more-box[hidden]{display:none!important}
-  .jae-manual-bar{display:flex;justify-content:center;margin:10px auto 4px}
+  .jae-manual-bar{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:12px auto 2px;max-width:340px}
   .jae-manual-btn{
-    display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:7px 12px;border-radius:999px;
     border:1px solid rgba(255,214,132,.36);background:rgba(255,192,88,.10);
-    color:#FFE7B3;font:inherit;font-size:12px;font-weight:600;cursor:pointer
+    color:#FFE7B3;font:inherit;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap
   }
   .jae-manual-card{max-height:78vh;overflow-y:auto}
   .jae-manual-sec{margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,226,154,.14)}
@@ -2442,12 +2442,6 @@
       </div>
       <div class="jae-grid" id="jaeGrid"></div>
       <div class="jae-board" id="jaeBoard" hidden></div>
-      <div class="jae-manual-bar">
-        <button class="jae-manual-btn" id="jaeManualBtn" type="button">
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 3.2A1.7 1.7 0 0 1 4.2 1.5H13v12H4.2a1.7 1.7 0 0 0-1.7 1.5V3.2Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/><path d="M2.5 13.5A1.7 1.7 0 0 1 4.2 12H13" stroke="currentColor" stroke-width="1.35"/></svg>
-          <span>재 설명서 · 위패 읽는 법</span>
-        </button>
-      </div>
       <div class="jae-form">
         <div class="jae-form-row1">
           <button class="jae-pick-btn" id="jaeTypeBtn" type="button" aria-haspopup="dialog">재 선택 ▾</button>
@@ -2502,6 +2496,16 @@
           <button id="jaeSaveBtn" type="button" style="background:rgba(255,192,88,.90);color:#1E1409">영가 모시기</button>
         </div>
       </div>
+      <div class="jae-manual-bar">
+        <button class="jae-manual-btn" id="jaeInfoBtn" type="button">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 3.2A1.7 1.7 0 0 1 4.2 1.5H13v12H4.2a1.7 1.7 0 0 0-1.7 1.5V3.2Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/><path d="M2.5 13.5A1.7 1.7 0 0 1 4.2 12H13" stroke="currentColor" stroke-width="1.35"/></svg>
+          <span>재 설명</span>
+        </button>
+        <button class="jae-manual-btn" id="jaeTabletInfoBtn" type="button">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="4" y="2" width="8" height="11" rx="1.2" stroke="currentColor" stroke-width="1.35"/><path d="M3 14h10" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>
+          <span>위패 설명</span>
+        </button>
+      </div>
       <p class="privacy-local-note">🔒 모신 영가 정보와 날짜는 서버로 가지 않고 내 폰에만 저장됩니다.</p>
     </div>
   </section>
@@ -2521,31 +2525,36 @@
   </div>
   <div id="jaeManualBg" class="jae-help-bg" hidden role="dialog" aria-modal="true" aria-labelledby="jaeManualTitle" style="z-index:235">
     <div class="jae-help-card jae-manual-card">
-      <h3 id="jaeManualTitle">📖 사찰의 재(齋)와 위패 설명서</h3>
-      <p>불교의 ‘재’는 유교식 제사와 달리, 떠난 영가께 부처님의 맑은 말씀을 들려드리고 살아있는 이가 함께 공덕을 지어 영가가 미련을 내려놓고 편안히 극락왕생하시길 비는 자리입니다.</p>
-      <div class="jae-manual-sec">
-        <h4>1. 여섯 가지 재의 뜻</h4>
-        <ul>
-          <li><b>49재(칠칠재)</b> : 별세하신 날을 첫날로 삼아 7일마다 일곱 번, 49일째(막재)까지 영가의 극락왕생을 비는 가장 대표적인 추모 기간입니다.</li>
-          <li><b>기일재(기제)</b> : 해마다 돌아오는 기일에 은혜를 기리는 날입니다. 1주기는 ‘소상’, 2주기는 ‘대상’이라 부릅니다.</li>
-          <li><b>천도재</b> : 날짜에 매이지 않고, 영가가 이승의 서러움·아픔을 내려놓고 좋은 곳으로 건너가시길 빌어 드리는 재입니다.</li>
-          <li><b>백일재</b> : 별세하신 지 100일째 되는 날, 백일 동안 모은 정성을 영가께 회향하는 자리입니다.</li>
-          <li><b>조상 합동 위령</b> : 집안의 역대 조상님과 인연 있는 모든 영가님을 한자리에 모시고 함께 평안을 빕니다.</li>
-          <li><b>영가천도</b> : 세상에 오래 머물지 못한 아기 영가나 가족처럼 함께한 반려동물의 평안한 안식을 빕니다.</li>
-        </ul>
+      <h3 id="jaeManualTitle">📖 사찰의 재(齋) 설명</h3>
+      <div id="jaeManualBodyJae">
+        <p>불교의 ‘재’는 유교식 제사와 달리, 떠난 영가께 부처님의 맑은 말씀을 들려드리고 살아있는 이가 함께 공덕을 지어 영가가 미련을 내려놓고 편안히 극락왕생하시길 비는 자리입니다.</p>
+        <div class="jae-manual-sec">
+          <h4>여섯 가지 재의 뜻</h4>
+          <ul>
+            <li><b>49재(칠칠재)</b> : 별세하신 날을 첫날로 삼아 7일마다 일곱 번, 49일째(막재)까지 영가의 극락왕생을 비는 가장 대표적인 추모 기간입니다.</li>
+            <li><b>기일재(기제)</b> : 해마다 돌아오는 기일에 은혜를 기리는 날입니다. 1주기는 ‘소상’, 2주기는 ‘대상’이라 부릅니다.</li>
+            <li><b>천도재</b> : 날짜에 매이지 않고, 영가가 이승의 서러움·아픔을 내려놓고 좋은 곳으로 건너가시길 빌어 드리는 재입니다.</li>
+            <li><b>백일재</b> : 별세하신 지 100일째 되는 날, 백일 동안 모은 정성을 영가께 회향하는 자리입니다.</li>
+            <li><b>조상 합동 위령</b> : 집안의 역대 조상님과 인연 있는 모든 영가님을 한자리에 모시고 함께 평안을 빕니다.</li>
+            <li><b>영가천도</b> : 세상에 오래 머물지 못한 아기 영가나 가족처럼 함께한 반려동물의 평안한 안식을 빕니다.</li>
+          </ul>
+        </div>
       </div>
-      <div class="jae-manual-sec">
-        <h4>2. 절 위패 읽고 쓰는 법</h4>
-        <ul>
-          <li><b>머리글 亡(망)</b> : 일반 영가 위패 맨 위에는 ‘亡’을 씁니다(스님은 ‘先’). 유교의 ‘顯考·故·神位’는 쓰지 않습니다.</li>
-          <li><b>관계와 호칭</b> : 아버지는 亡嚴父, 어머니는 亡慈母처럼 관계 뒤에 남성은 <b>后人(후인)</b>, 여성은 <b>孺人(유인)</b>을 붙이고 본관·성함 뒤에 <b>靈駕(영가)</b>를 씁니다.</li>
-          <li><b>두 분 이상 모실 때</b> : 부모님 등 두 분을 함께 모시면 ‘양위영가’, 여러 조상님은 ‘열위영가’라 합니다.</li>
-          <li><b>모시는 이 伏爲(복위) · 記付(기부)</b> : 아랫사람이 윗분을 모실 때는 ‘행효자 ○○○ <b>伏爲</b>’, 윗사람이 아랫분이나 남편이 아내를 모실 때는 ‘○○○ <b>記付</b>’라 씁니다.</li>
-        </ul>
-      </div>
-      <div class="jae-manual-sec">
-        <h4>3. 이 화면에서 쓰는 법</h4>
-        <p>‘재 선택’에서 종류를 고르면 날짜 칸에 맞는 안내가 뜹니다. 관계와 성함(두 분이면 쉼표 구분)만 적으셔도 관계에 맞춰 위패 형식이 자동 완성되며, 본관이나 모시는 분 성함까지 적고 싶을 때만 아래 ‘더 적기’를 열어 채우시면 됩니다.</p>
+      <div id="jaeManualBodyTablet" hidden>
+        <p>사찰의 영가 위패는 유교식 지방(顯考·故·神位)과 달리 한국 불교의 전통 예법을 따릅니다.</p>
+        <div class="jae-manual-sec">
+          <h4>위패 읽고 쓰는 법</h4>
+          <ul>
+            <li><b>머리글 亡(망)</b> : 일반 영가 위패 맨 위에는 ‘亡’을 씁니다(스님은 ‘先’). ‘故’ 자는 쓰지 않습니다.</li>
+            <li><b>관계와 호칭</b> : 아버지는 亡嚴父, 어머니는 亡慈母처럼 관계 뒤에 남성은 <b>后人(후인)</b>, 여성은 <b>孺人(유인)</b>을 붙이고 본관·성함 뒤에 <b>靈駕(영가)</b>를 씁니다.</li>
+            <li><b>두 분 이상 모실 때</b> : 부모님 등 두 분을 함께 모시면 ‘양위영가’, 여러 조상님은 ‘열위영가’라 합니다.</li>
+            <li><b>모시는 이 伏爲(복위) · 記付(기부)</b> : 아랫사람이 윗분을 모실 때는 ‘행효자 ○○○ <b>伏爲</b>’, 윗사람이 아랫분이나 남편이 아내를 모실 때는 ‘○○○ <b>記付</b>’라 씁니다.</li>
+          </ul>
+        </div>
+        <div class="jae-manual-sec">
+          <h4>이 화면에서 쓰는 법</h4>
+          <p>‘재 선택’에서 종류를 고른 뒤 관계와 성함(두 분이면 쉼표 구분)만 적으셔도 관계에 맞춰 위패 형식이 자동 완성됩니다. 본관이나 모시는 분 성함까지 적고 싶을 때만 ‘더 적기’를 열어 채우시면 됩니다.</p>
+        </div>
       </div>
       <div class="jae-help-foot"><button id="jaeManualClose" type="button">닫기</button></div>
     </div>
@@ -2616,7 +2625,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-0715a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-0720a</p>
   </footer>
 </div>
 
@@ -10067,8 +10076,17 @@ function renderJaeTab(){
     btn.classList.add('rippling');
     toast('맑은 청수를 새로 올렸습니다 💧');
   });
-  const manualBg = $('#jaeManualBg');
-  if ($('#jaeManualBtn') && manualBg) $('#jaeManualBtn').addEventListener('click', ()=>{ manualBg.hidden = false; });
+  const manualBg = $('#jaeManualBg'), mTitle = $('#jaeManualTitle'), mJae = $('#jaeManualBodyJae'), mTab = $('#jaeManualBodyTablet');
+  const openManual = (kind)=>{
+    if (!manualBg) return;
+    const isTab = kind === 'tablet';
+    if (mTitle) mTitle.textContent = isTab ? '🪷 절 위패 읽고 쓰는 법' : '📖 사찰의 재(齋) 설명';
+    if (mJae) mJae.hidden = isTab;
+    if (mTab) mTab.hidden = !isTab;
+    manualBg.hidden = false;
+  };
+  if ($('#jaeInfoBtn')) $('#jaeInfoBtn').addEventListener('click', ()=> openManual('jae'));
+  if ($('#jaeTabletInfoBtn')) $('#jaeTabletInfoBtn').addEventListener('click', ()=> openManual('tablet'));
   if ($('#jaeManualClose') && manualBg) $('#jaeManualClose').addEventListener('click', ()=>{ manualBg.hidden = true; });
   if (manualBg) manualBg.addEventListener('click', e=>{ if (e.target === manualBg) manualBg.hidden = true; });
   if ($('#jaeDateInput')) $('#jaeDateInput').addEventListener('change', syncJaeDateHint);
