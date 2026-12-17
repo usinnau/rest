@@ -1920,7 +1920,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1205b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1211b</p>
   </footer>
 </div>
 
@@ -6908,14 +6908,14 @@ document.addEventListener('click', async e => {
   const post = posts.find(x => x.id === currentPostId);
   if (!post) return;
   const url = 'https://usinnau.github.io/rest/';
-  const text = `${post.title}\n\n${post.body}${post.source ? `\n\n— ${post.source}` : ''}`;
+  const text = `${String(post.title || '').trim()}\n\n\n${String(post.body || '').trim()}\n\n\n- 마음 쉼터\n${url}`;
   if (navigator.share){
-    try { await navigator.share({ title: post.title, text, url }); return; }
+    try { await navigator.share({ text }); return; }
     catch(err){ if (err && err.name === 'AbortError') return; }
   }
   try {
     if (navigator.clipboard && navigator.clipboard.writeText){
-      await navigator.clipboard.writeText(`${text}\n\n${url}`);
+      await navigator.clipboard.writeText(text);
       toast('글과 마음 쉼터 주소를 복사했습니다');
       return;
     }
