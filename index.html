@@ -2076,10 +2076,10 @@
         <div class="candle-bg-veil"></div>
       </div>
       <div class="candle-head">
-        <h2>🕯️ 나를 밝히는 촛불</h2>
-        <span class="candle-streak" id="candleStreakBadge">불씨 0일째</span>
+        <h2>🕯️ 부처님 앞 소원 촛불</h2>
+        <span class="candle-streak" id="candleStreakBadge">소원 촛불 0일째</span>
       </div>
-      <p class="candle-sub" id="candleStatusText">성냥을 쓱 그어 오늘의 마음을 밝혀 보세요.</p>
+      <p class="candle-sub" id="candleStatusText">부처님 전에 촛불을 켜고 간절한 소원을 올려 보세요.</p>
 
       <div class="candle-arena" id="candleArena">
         <div class="candle-halo" aria-hidden="true"></div>
@@ -2139,8 +2139,8 @@
       </div>
 
       <div class="candle-wish-row">
-        <input id="candleWishInput" type="text" maxlength="40" placeholder="오늘 나를 비추는 한 줄 다짐" aria-label="오늘의 한 줄 다짐">
-        <button id="candleWishSave" type="button">새기기</button>
+        <input id="candleWishInput" type="text" maxlength="40" placeholder="부처님께 올릴 간절한 소원 한 줄" aria-label="부처님께 올릴 소원 한 줄">
+        <button id="candleWishSave" type="button">소원 올리기</button>
       </div>
 
       <div class="candle-week" id="candleWeek"></div>
@@ -2221,7 +2221,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1835a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1840a</p>
   </footer>
 </div>
 
@@ -4803,7 +4803,7 @@ function paintPopView(k){
       txt.insertBefore(cm, txt.firstChild);
     }
   } else if (hasCandle){
-    txt.hidden = false; txt.textContent = '🕯️ 나를 밝힌 날';
+    txt.hidden = false; txt.textContent = '🕯️ 소원 촛불을 올린 날';
   } else {
     txt.hidden = true; txt.textContent = '';
   }
@@ -8027,19 +8027,19 @@ function renderCandleTab(){
   }
   const streak = candleStreakCount(d.days);
   const badge = $('#candleStreakBadge');
-  if (badge) badge.textContent = `불씨 ${streak}일째`;
+  if (badge) badge.textContent = `소원 촛불 ${streak}일째`;
   const st = $('#candleStatusText');
   if (st){
     if (burn >= 0.96){
-      st.textContent = '초가 바닥까지 다 타서 고요히 꺼졌습니다. (끝남)';
+      st.textContent = '소원 촛불이 바닥까지 다 타서 고요히 꺼졌습니다.';
     } else if (isLitToday){
       st.textContent = burn >= 0.65
-        ? '오늘의 초가 촛농을 남기며 고요히 타오르고 있어요.'
-        : '오늘 나를 밝히는 촛불이 따뜻하게 켜졌어요.';
+        ? '올리신 소원이 촛불과 함께 끝까지 고요히 타오르고 있어요.'
+        : '부처님 전에 소원 촛불이 따뜻하게 켜졌습니다.';
     } else if (hasPast){
-      st.textContent = '어제 탄 몽당초가 남았네요. 성냥을 그어 새 초에 불을 붙여 주세요.';
+      st.textContent = '어제 올린 초가 다 탔네요. 새 초를 켜고 오늘의 소원을 올려 보세요.';
     } else {
-      st.textContent = '성냥을 쓱 그어 오늘의 마음을 밝혀 보세요.';
+      st.textContent = '부처님 전에 촛불을 켜고 간절한 소원을 올려 보세요.';
     }
   }
   const matchWrap = $('#matchAreaWrap');
@@ -8092,7 +8092,7 @@ function igniteTodayCandle(){
     }
     matchBusy = false;
     renderCandleTab();
-    toast('오늘의 촛불을 밝혔습니다 🕯️');
+    toast('부처님 전에 소원 촛불을 밝혔습니다 🙏');
   }, 820);
 }
 (function initCandleEvents(){
@@ -8123,7 +8123,7 @@ function igniteTodayCandle(){
     d.wish = ($('#candleWishInput')?.value || '').trim().slice(0, 40);
     saveCandleData(d);
     renderCandleTab();
-    toast(d.wish ? '촛불 아래 다짐을 새겼습니다' : '다짐을 비웠습니다');
+    toast(d.wish ? '부처님 전에 소원을 올렸습니다 🙏' : '소원을 비웠습니다');
   });
   const sl = $('#candleTimeSlider');
   if (sl) sl.addEventListener('input', ()=>{
@@ -8138,10 +8138,10 @@ function igniteTodayCandle(){
     }
     const st = $('#candleStatusText');
     if (st){
-      if (pct >= 96) st.textContent = '초가 바닥까지 다 타서 고요히 꺼졌습니다. (끝남)';
-      else if (pct >= 65) st.textContent = '초가 많이 닳아 남루한 몽당초가 되어 가고 있어요.';
-      else if (pct >= 25) st.textContent = '시간이 흐르며 촛농이 흘러내리고 있어요.';
-      else st.textContent = '오늘 나를 밝히는 촛불이 따뜻하게 켜졌어요.';
+      if (pct >= 96) st.textContent = '소원 촛불이 바닥까지 다 타서 고요히 꺼졌습니다.';
+      else if (pct >= 65) st.textContent = '초가 닳아 가며 끝까지 소원을 비추고 있어요.';
+      else if (pct >= 25) st.textContent = '촛농이 흐르며 소원이 고요히 타오르고 있어요.';
+      else st.textContent = '부처님 전에 소원 촛불이 따뜻하게 켜졌습니다.';
     }
   });
   const resetBtn = $('#candleResetTestBtn');
