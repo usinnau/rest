@@ -1937,7 +1937,7 @@
         </div>
       </div>
     </details>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1555a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1600a</p>
   </footer>
 </div>
 
@@ -7374,6 +7374,7 @@ async function loadLanterns(force){
       if (myUid && d && d.uid === myUid && lanternEnd(d) < expireCut){
         f.deleteDoc(f.doc(f.db, 'lanterns', docSnap.id)).catch(()=>{});
         saveLanternBg(myUid, 'default');
+        saveLanternMineRaw(null);
         return;
       }
       if (isLanternVisible(d, myUid)) list.push(Object.assign({ id: docSnap.id }, d));
