@@ -318,6 +318,7 @@
   .tts-wrap[hidden]{display:none}
   .tts-bar{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}
   .tts-btn{display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card-2);color:var(--ink);font-size:12px;font-weight:500;letter-spacing:-.01em;white-space:nowrap;flex-shrink:0;transition:.18s ease;cursor:pointer}
+  .tts-btn svg{width:1.15em;height:1.15em;flex:none;display:block}
   .tts-btn:hover{border-color:var(--sage);color:var(--sage);background:var(--sage-soft)}
   .tts-btn.playing{background:var(--sage);color:#fff;border-color:var(--sage);box-shadow:0 6px 16px -10px rgba(76,107,83,.9)}
   html[data-theme="dark"] .tts-btn.playing{background:#7FA287;color:#10130F;border-color:#7FA287}
@@ -1593,8 +1594,8 @@
         <p class="hero-src"><span class="tick"></span><span id="heroSrc"></span></p>
         <div class="tts-wrap" id="ttsBar" hidden>
           <div class="tts-bar">
-            <button class="tts-btn" id="ttsPlayBtn" type="button" aria-pressed="false">🔊 글 듣기</button>
-            <button class="tts-btn" id="ttsCfgBtn" type="button" aria-expanded="false">🎵 라디오 끄기 ▾</button>
+            <button class="tts-btn" id="ttsPlayBtn" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19z" fill="currentColor" stroke="none"/><path d="M15 9.5a4 4 0 0 1 0 5"/><path d="M17.5 7a7.5 7.5 0 0 1 0 10"/></svg><span>글 듣기</span></button>
+            <button class="tts-btn" id="ttsCfgBtn" type="button" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg><span>라디오 끄기 ▾</span></button>
             <label class="tts-cont" id="ttsContWrap"><input type="checkbox" id="ttsContChk"><span id="ttsContTxt">오늘 글 이어 듣기</span><span class="tts-rotary tts-rotary-prev" id="ttsRotaryPrev" hidden aria-hidden="true"><span class="tts-rotary-item prev2" id="ttsRotaryPrev2"></span><span class="tts-rotary-item prev1" id="ttsRotaryPrev1"></span></span><span class="tts-rotary tts-rotary-next" id="ttsRotaryNext" hidden aria-hidden="true"><span class="tts-rotary-item next" id="ttsRotaryNextTitle"></span></span></label><button class="tts-cont tts-saved" id="ttsSavedBtn" type="button" hidden>저장된 글 재생</button>
           </div>
           <div class="tts-pop" id="ttsPop" hidden>
@@ -1992,7 +1993,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1615b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1620b</p>
   </footer>
 </div>
 
@@ -2830,7 +2831,7 @@ function stopTtsBg(){
   try { ttsBgAudio.pause(); ttsBgAudio.removeAttribute('src'); ttsBgAudio.load(); } catch(e){}
 }
 function syncTtsBgUi(){
-  if (ttsCfgBtn) ttsCfgBtn.textContent = `🎵 ${TTS_BG_SHORT[ttsBgMode] || '끄기'} ▾`;
+  if (ttsCfgBtn) ttsCfgBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg><span>' + (TTS_BG_SHORT[ttsBgMode] || '끄기') + ' ▾</span>';
   $$('#ttsPop [data-tts-bg]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ttsBg === ttsBgMode)));
 }
 function postDayKey(p){ return String((p && p.date) || '').slice(0, 10); }
@@ -3078,7 +3079,7 @@ function updateTtsBtn(){
   if (!ttsPlayBtn) return;
   ttsPlayBtn.classList.toggle('playing', ttsPlaying);
   ttsPlayBtn.setAttribute('aria-pressed', String(ttsPlaying));
-  ttsPlayBtn.textContent = ttsPlaying ? '⏸ 잠깐 멈춤' : (ttsPaused ? '▶ 이어 읽기' : '🔊 글 듣기');
+  ttsPlayBtn.innerHTML = ttsPlaying ? '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><span>잠깐 멈춤</span>' : (ttsPaused ? '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span>이어 읽기</span>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19z" fill="currentColor" stroke="none"/><path d="M15 9.5a4 4 0 0 1 0 5"/><path d="M17.5 7a7.5 7.5 0 0 1 0 10"/></svg><span>글 듣기</span>');
   updateTtsContLabel();
 }
 function pauseTts(){
