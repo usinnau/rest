@@ -1451,6 +1451,22 @@
   .candle-stage.is-lit .candle-halo-core{opacity:1;animation:candleCoreFlicker 2.3s ease-in-out infinite}
   .candle-stage.is-lit.is-nudged .candle-halo{animation:candleHaloNudge .75s ease-out}
   .candle-stage.is-lit.is-nudged .candle-halo-core{animation:candleHaloNudge .75s ease-out}
+  .candle-stage.is-lit.is-pressed .candle-lit-flame{animation:candleFlameSquash .62s cubic-bezier(.22,1,.36,1)}
+  .candle-stage.is-lit.is-pressed .candle-halo,
+  .candle-stage.is-lit.is-pressed .candle-halo-core{animation:candleHaloSquash .62s cubic-bezier(.22,1,.36,1)}
+  @keyframes candleFlameSquash{
+    0%{transform:scaleY(1) scaleX(1)}
+    24%{transform:scaleY(.58) scaleX(1.26) translateY(3px)}
+    58%{transform:scaleY(1.18) scaleX(.90) translateY(-2px)}
+    82%{transform:scaleY(.95) scaleX(1.04)}
+    100%{transform:scaleY(1) scaleX(1)}
+  }
+  @keyframes candleHaloSquash{
+    0%{transform:scale(1);opacity:.9}
+    24%{transform:scale(.82);opacity:.65}
+    58%{transform:scale(1.14);opacity:1}
+    100%{transform:scale(1);opacity:.9}
+  }
   @keyframes candleHaloNudge{
     0%{transform:translate(0,0) scale(1);opacity:.9}
     22%{transform:translate(var(--nudge-x1,8px),-3px) scale(1.12);opacity:1}
@@ -2238,7 +2254,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1900a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261217-1905a</p>
   </footer>
 </div>
 
@@ -8137,13 +8153,15 @@ function igniteTodayCandle(){
     clearTimeout(stg._nudgeTimer);
     stg._nudgeTimer = setTimeout(()=> stg.classList.remove('is-nudged'), 760);
   }
+  let justSwiped = false;
   if (candleArenaEl){
     let sx = 0, swiping = false, lastSwipeAt = 0;
-    candleArenaEl.addEventListener('pointerdown', e=>{ sx = e.clientX; swiping = true; });
+    candleArenaEl.addEventListener('pointerdown', e=>{ sx = e.clientX; swiping = true; justSwiped = false; });
     candleArenaEl.addEventListener('pointermove', e=>{
       if (!swiping) return;
       const dx = e.clientX - sx;
       if (Math.abs(dx) >= 14){
+        justSwiped = true;
         const now = Date.now();
         if (now - lastSwipeAt > 160){
           lastSwipeAt = now;
@@ -8158,7 +8176,14 @@ function igniteTodayCandle(){
   }
   const candleSvgEl = $('#candleMainSvg');
   if (candleSvgEl) candleSvgEl.addEventListener('click', ()=>{
-    triggerCandleNudge(Math.random() < 0.5 ? 1 : -1, 1);
+    if (justSwiped){ justSwiped = false; return; }
+    const stg = $('#candleStage');
+    if (!stg || !stg.classList.contains('is-lit')) return;
+    stg.classList.remove('is-nudged', 'is-pressed');
+    void stg.offsetWidth;
+    stg.classList.add('is-pressed');
+    clearTimeout(stg._nudgeTimer);
+    stg._nudgeTimer = setTimeout(()=> stg.classList.remove('is-pressed'), 640);
   });
   const wishBtn = $('#candleWishSave');
   if (wishBtn) wishBtn.addEventListener('click', ()=>{
