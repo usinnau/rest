@@ -348,8 +348,8 @@
   .tts-cont{-webkit-touch-callout:none}
   .tts-saved-picker{position:fixed;z-index:85;width:min(268px,calc(100vw - 24px),calc(100dvh - 24px));aspect-ratio:1;border-radius:50%;padding:26px 18px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 42%,var(--card) 58%,var(--card-2) 100%);border:1px solid var(--line);box-shadow:0 20px 46px -18px rgba(36,33,29,.5),inset 0 0 0 6px var(--card),inset 0 0 0 7px var(--line);text-align:center;touch-action:none;user-select:none;-webkit-user-select:none;outline:none;overflow:hidden}
   .tts-saved-picker[hidden]{display:none}
-  .tts-saved-picker-ring{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);transform:rotate(-90deg);pointer-events:none;z-index:0}
-  .tts-saved-picker-ring circle{fill:none;stroke:rgba(76,107,83,.78);stroke-width:1.35;stroke-linecap:round;stroke-dasharray:302;stroke-dashoffset:0}
+  .tts-saved-picker-ring{position:absolute;inset:2px;width:calc(100% - 4px);height:calc(100% - 4px);transform:rotate(-90deg);pointer-events:none;z-index:0;filter:drop-shadow(0 0 2px rgba(58,92,68,.45))}
+  .tts-saved-picker-ring circle{fill:none;stroke:rgba(58,92,68,.95);stroke-width:2.8;stroke-linecap:round;stroke-dasharray:302;stroke-dashoffset:0}
   .tts-saved-picker-wheel,.tts-saved-picker-hint{position:relative;z-index:1}
   .tts-saved-picker.has-bg{background-image:linear-gradient(color-mix(in srgb,var(--card) 70%,transparent),color-mix(in srgb,var(--card) 84%,transparent)),var(--tts-picker-bg);background-size:cover;background-position:center;transition:background-image .25s ease}
   .tts-saved-picker-wheel{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;perspective:320px}
@@ -2757,7 +2757,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-1028b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-1030b</p>
   </footer>
 </div>
 
