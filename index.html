@@ -1116,11 +1116,26 @@
   }
   footer .qr-save:hover{border-color:rgba(76,107,83,.38);color:var(--sage);background:var(--sage-soft)}
   footer .qr-save:focus-visible{outline:2px solid var(--sage);outline-offset:2px}
+  /* ---------- footer 3 menu / bow ---------- */
+  .foot-menu3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:540px;margin:22px auto 18px}
+  .foot-menu3 button{min-width:0;box-sizing:border-box;padding:12px 4px 10px;border:1px solid var(--line-soft);border-radius:16px;background:var(--card);color:var(--ink-soft);font-family:var(--sans);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;box-shadow:var(--shadow)}
+  .foot-menu3 svg{width:23px;height:23px;color:var(--sage)}
+  .foot-menu3 b{font-size:14px;color:var(--ink);white-space:nowrap}
+  .foot-menu3 span{font-size:10px;letter-spacing:-.03em;line-height:1.35;white-space:nowrap;color:var(--ink-faint)}
+  .bow-card{box-sizing:border-box;padding:14px 14px 12px;overflow:hidden}
+  .bow-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .bow-head h2{margin:0;font-family:var(--serif);font-size:22px;letter-spacing:.04em}
+  .bow-pause{flex:0 0 auto;padding:7px 13px;border:1px solid var(--line);border-radius:999px;background:var(--card-2);color:var(--ink-soft);font:inherit;font-size:13px;cursor:pointer}
+  .bow-modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 10px}
+  .bow-modes button{min-width:0;min-height:44px;padding:8px 2px;line-height:1.3;border:1px solid var(--line);border-radius:13px;background:var(--card-2);color:var(--ink-soft);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+  .bow-modes button[aria-pressed="true"]{background:var(--sage);border-color:var(--sage);color:#fff}
+  .bow-stage{height:min(50dvh,330px);min-height:250px;border-radius:18px;background:linear-gradient(180deg,var(--sage-soft),var(--card-2));overflow:hidden}
+  .bow-stage svg{display:block;width:100%;height:100%}
+  .bow-desc{min-height:66px;margin:10px 2px 0;font-size:15px;line-height:1.55;color:var(--ink-soft);text-align:center}
+  .bow-desc b{color:var(--ink)}
   .foot-guide-row{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin:14px auto 4px;max-width:540px}
   #guideToggleBtn{order:3}
   .guide-card[hidden]{display:none}
-  #openCandleTabBtn{order:1;min-width:44px;padding:7px 12px;font-size:15px}
-  #openJaeTabBtn{order:2;min-width:44px;padding:7px 12px;font-size:15px}
   .guide-card{order:4;flex-basis:100%;width:100%;box-sizing:border-box;margin-top:8px}
   .guide-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 16px;border-radius:999px;border:1px solid var(--line-soft);background:var(--card);color:var(--ink-soft);font-family:var(--sans);font-size:13px;font-weight:500;cursor:pointer;list-style:none;transition:.18s ease}
   .guide-btn::-webkit-details-marker{display:none}
@@ -2797,7 +2812,44 @@
     </div>
   </div>
 
+  <!-- ======================= PANEL: 절하는 법 ======================= -->
+  <section id="panel-bow" role="tabpanel" hidden>
+    <div class="card bow-card">
+      <div class="bow-head"><h2>절하는 법</h2><button class="bow-pause" id="bowPauseBtn" type="button" aria-pressed="false">일시정지</button></div>
+      <div class="bow-modes" role="group" aria-label="절 자세 고르기">
+        <button type="button" data-bow-mode="hapjang" aria-pressed="true">합장</button>
+        <button type="button" data-bow-mode="banbae" aria-pressed="false">반배 (저두)</button>
+        <button type="button" data-bow-mode="keunjeol" aria-pressed="false">큰절 (오체투지)</button>
+      </div>
+      <div class="bow-stage" aria-label="절하는 자세 시연">
+        <svg viewBox="0 0 320 290" role="img" aria-label="수행자가 절하는 모습">
+          <circle cx="205" cy="105" r="78" fill="rgba(200,155,75,.14)"/>
+          <ellipse cx="165" cy="264" rx="118" ry="13" fill="rgba(76,107,83,.16)"/>
+          <line x1="28" y1="262" x2="292" y2="262" stroke="rgba(76,107,83,.35)" stroke-width="2" stroke-linecap="round"/>
+          <g id="bowRoot" transform="translate(150 148)">
+            <g id="bowLegBack" opacity=".55"><path d="M-12 0h24l-3 58H-9Z" fill="#6B7A6E"/><g id="bowShinBack" transform="translate(0 55)"><path d="M-10 0h20l-2 54H-8Z" fill="#5E6D61"/><path d="M-8 54h30c7 0 8 7 1 8H-8Z" fill="#3E3830"/></g></g>
+            <g id="bowLegFront"><path d="M-13 0h26l-3 58H-10Z" fill="#7C8B7E"/><g id="bowShinFront" transform="translate(0 55)"><path d="M-11 0h22l-2 54h-18Z" fill="#6B7A6E"/><path d="M-9 54h32c7 0 8 7 1 8H-9Z" fill="#463F35"/></g></g>
+            <g id="bowArmBack" opacity=".55"><path d="M-9 0h20l-2 43H-7Z" fill="#5E6D61"/><g id="bowForeBack" transform="translate(1 40)"><path d="M-8 0h17l-3 36H-5Z" fill="#6B7A6E"/><ellipse cx="1" cy="40" rx="6" ry="10" fill="#D9A982"/></g></g>
+            <g id="bowTorso">
+              <path d="M-25 6C-27-34-20-70-9-84h25c11 14 14 52 10 90Z" fill="#8A9A8C"/>
+              <path d="M-9-84 7-58 16-84" fill="none" stroke="#E8DFCE" stroke-width="5" stroke-linejoin="round"/>
+              <path d="M-24-12h49" stroke="#5E6D61" stroke-width="5"/>
+              <g id="bowHead"><circle cx="5" cy="-20" r="18" fill="#E3B48E"/><path d="M-13-24a18 18 0 0 1 34-7c-10-5-24-3-34 7Z" fill="#4A4238"/><circle cx="0" cy="-18" r="4" fill="#D9A982"/><path d="M17-16q5 3 0 7" fill="none" stroke="#B9825E" stroke-width="2" stroke-linecap="round"/></g>
+              <g id="bowArmFront"><path d="M-10 0h21l-2 44H-8Z" fill="#7C8B7E"/><g id="bowForeFront" transform="translate(1 41)"><path d="M-9 0h18l-3 37H-6Z" fill="#8A9A8C"/><g id="bowHand"><ellipse cx="1" cy="41" rx="6" ry="11" fill="#E3B48E"/></g></g></g>
+            </g>
+          </g>
+        </svg>
+      </div>
+      <p class="bow-desc" id="bowDesc" aria-live="polite"></p>
+    </div>
+  </section>
+
   <footer>
+    <div class="foot-menu3">
+      <button id="openCandleTabBtn" type="button" aria-label="소원촛불 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1.8 2 2.7 3.6 2.7 5.2a2.7 2.7 0 1 1-5.4 0C9.3 6.6 10.2 5 12 3Z"/><path d="M8 13h8v7a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1Z"/><path d="M5 21h14"/></svg><b>소원촛불</b><span>매일 초 밝히기</span></button>
+      <button id="openJaeTabBtn" type="button" aria-label="영가 49재 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 21V9l5-5 5 5v12"/><path d="M4 21h16"/><path d="M12 10v6M9.5 13h5"/></svg><b>영가 49재</b><span>위패 · 영가 모시기</span></button>
+      <button id="openBowTabBtn" type="button" aria-label="절하는 법 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="4.5" r="2"/><path d="M12 8l-3 4 4 2 1 7"/><path d="M9 12l-4 2M13 14l4 3M14 21l-3-4-4 4"/></svg><b>절하는 법</b><span>합장 · 반배 · 큰절</span></button>
+    </div>
     <div class="fm">쉼터 · 休</div>
     <p>매일 아침·점심·저녁, 짧은 글 한 편과 함께.<br>
     카카오톡 채널 <a href="https://pf.kakao.com/_xcxbSQs" target="_blank" rel="noopener">쉼터</a>에서 새 글과 경전 말씀을 전합니다.</p>
@@ -2821,8 +2873,6 @@
       </div>
     </div>
     <div class="foot-guide-row">
-      <button class="guide-btn" id="openCandleTabBtn" type="button" title="소원촛불" aria-label="소원촛불">🕯️</button>
-      <button class="guide-btn" id="openJaeTabBtn" type="button" title="영가 49재" aria-label="영가 49재">🙏</button>
       <button class="guide-btn" id="guideToggleBtn" type="button" aria-expanded="false" aria-controls="guideCard">📖 마음 쉼터 안내</button>
       <div class="guide-card" id="guideCard" hidden>
         <p class="guide-bless">🪷 날마다 좋은 날 되소서</p>
@@ -2855,7 +2905,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-0900a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-0840b</p>
   </footer>
 </div>
 
@@ -3170,7 +3220,7 @@ function bumpWithActive(d, field){
    Tabs
    ============================================================ */
 function showTab(name, opts={}){
-  const map = { today:'panel-today', breath:'panel-breath', cal:'panel-cal', lantern:'panel-lantern', candle:'panel-candle', jae:'panel-jae' };
+  const map = { today:'panel-today', breath:'panel-breath', cal:'panel-cal', lantern:'panel-lantern', candle:'panel-candle', jae:'panel-jae', bow:'panel-bow' };
   if (!map[name]) name = 'today';
   if (name === 'today'){ const hi = $('#heroImg'); if (hi) hi.loading = 'eager'; }
   const prevTab = state.tab;
@@ -3186,12 +3236,80 @@ function showTab(name, opts={}){
   if (name === 'lantern') loadLanterns();
   if (name === 'candle'){ candleSmokePlayed = false; renderCandleTab(); }
   if (name === 'jae') renderJaeTab();
+  if (name === 'bow') startBowDemo(); else stopBowDemo();
   if (prevTab === 'jae' && name !== 'jae' && typeof fadeOutJaeRitual === 'function') fadeOutJaeRitual(5);
   if (name !== 'breath' && bRun) pauseBreath({ keepAudio: true });
   if (name === 'breath') renderBreathStats();
   if (!opts.keepScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 $$('nav.tabs .seg [role=tab]').forEach(b => b.addEventListener('click', ()=> showTab(b.dataset.tab)));
+
+/* ---------- 절하는 법 : 인라인 SVG 관절 보간 ---------- */
+const BOW_POSES = {
+  stand:[150,148,0,4,-22,108,0,0,0],
+  hapjang:[150,148,2,7,-24,112,0,0,0],
+  banbae:[150,148,42,12,-24,112,0,0,0],
+  kneel:[142,202,48,14,-62,18,-34,122,0],
+  prostrate:[138,222,100,18,-150,-32,-42,128,0],
+  jeopjok:[138,222,100,18,-150,-32,-42,128,1]
+};
+const BOW_SEQ = {
+  hapjang:{dur:4200,keys:[[0,'hapjang','<b>합장</b> — 발을 모으고 바르게 서서 두 손바닥을 가슴 앞에 붙입니다.<br>어깨 힘을 빼고 숨을 고요히 쉽니다.'],[.5,'stand','<b>합장</b> — 손끝은 코끝 높이쯤, 팔꿈치는 몸에 붙이지 않습니다.<br>마음을 한곳에 모아 잠시 머뭅니다.'],[1,'hapjang','']]},
+  banbae:{dur:6000,keys:[[0,'hapjang','<b>반배</b> — 합장한 채 발을 모으고 바르게 섭니다.'],[.35,'banbae','<b>반배</b> — 허리를 35~45도 굽혀 정중히 인사합니다.<br>등은 곧게, 시선은 아래를 향합니다.'],[.58,'banbae','<b>반배</b> — 잠시 머물며 마음을 가다듬습니다.'],[.88,'hapjang','<b>반배</b> — 천천히 허리를 펴고 합장으로 돌아옵니다.'],[1,'hapjang','']]},
+  keunjeol:{dur:11000,keys:[[0,'hapjang','<b>큰절</b> — 합장하고 바르게 서서 마음을 모읍니다.'],[.16,'banbae','<b>큰절</b> — 허리를 굽히며 천천히 몸을 낮춥니다.'],[.34,'kneel','<b>큰절</b> — 두 무릎을 꿇고 엉덩이를 발뒤꿈치 쪽으로 내립니다.'],[.52,'prostrate','<b>큰절</b> — 두 손바닥과 이마를 바닥에 대고 몸을 낮춥니다.'],[.66,'jeopjok','<b>접족례</b> — 손바닥을 위로 젖혀 부처님 발을 받들 듯 공경합니다.'],[.78,'kneel','<b>큰절</b> — 팔꿈치를 짚고 무릎을 세우며 천천히 일어납니다.'],[.92,'banbae','<b>큰절</b> — 일어나 반배로 정중히 마무리합니다.'],[1,'hapjang','']]}
+};
+let bowMode='hapjang', bowPlaying=true, bowRaf=0, bowStart=0, bowPausedAt=0, bowDescIdx=-1;
+function bowPoseAt(mode,t){
+  const seq=BOW_SEQ[mode], keys=seq.keys;
+  let i=0; while(i<keys.length-2 && t>keys[i+1][0]) i++;
+  const a=keys[i], b=keys[i+1], span=Math.max(.0001,b[0]-a[0]);
+  let u=Math.min(1,Math.max(0,(t-a[0])/span)); u=u*u*(3-2*u);
+  const pa=BOW_POSES[a[1]], pb=BOW_POSES[b[1]];
+  return {pose:pa.map((v,j)=>v+(pb[j]-v)*u), desc:(u<.5?a[2]:b[2])||a[2]};
+}
+function bowApply(p){
+  const root=$('#bowRoot'); if(!root) return;
+  root.setAttribute('transform',`translate(${p[0]} ${p[1]})`);
+  $('#bowTorso').setAttribute('transform',`rotate(${p[2]})`);
+  $('#bowHead').setAttribute('transform',`translate(4 -82) rotate(${p[3]})`);
+  $('#bowArmFront').setAttribute('transform',`translate(11 -70) rotate(${p[4]})`);
+  $('#bowForeFront').setAttribute('transform',`translate(1 41) rotate(${p[5]})`);
+  const br=p[2]*Math.PI/180, bx=3*Math.cos(br)+70*Math.sin(br), by=3*Math.sin(br)-70*Math.cos(br);
+  $('#bowArmBack').setAttribute('transform',`translate(${bx} ${by}) rotate(${p[2]+p[4]})`);
+  $('#bowForeBack').setAttribute('transform',`translate(1 40) rotate(${p[5]})`);
+  $('#bowLegFront').setAttribute('transform',`translate(9 0) rotate(${p[6]})`);
+  $('#bowLegBack').setAttribute('transform',`translate(-9 0) rotate(${p[6]})`);
+  $('#bowShinFront').setAttribute('transform',`translate(0 55) rotate(${p[7]})`);
+  $('#bowShinBack').setAttribute('transform',`translate(0 55) rotate(${p[7]})`);
+  $('#bowHand').setAttribute('transform',`rotate(${p[8]*150} 1 41)`);
+}
+function bowFrame(now){
+  const panel=$('#panel-bow');
+  if(!panel || panel.hidden || !bowPlaying){ bowRaf=0; return; }
+  if(!bowStart) bowStart=now;
+  const seq=BOW_SEQ[bowMode], t=((now-bowStart)%seq.dur)/seq.dur;
+  const r=bowPoseAt(bowMode,t); bowApply(r.pose);
+  const desc=$('#bowDesc');
+  if(desc && desc.innerHTML!==r.desc) desc.innerHTML=r.desc;
+  bowRaf=requestAnimationFrame(bowFrame);
+}
+function startBowDemo(mode){
+  if(mode && BOW_SEQ[mode]) bowMode=mode;
+  $$('[data-bow-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.bowMode===bowMode)));
+  bowPlaying=true; bowStart=0;
+  const btn=$('#bowPauseBtn'); if(btn){ btn.textContent='일시정지'; btn.setAttribute('aria-pressed','false'); }
+  if(!bowRaf) bowRaf=requestAnimationFrame(bowFrame);
+}
+function stopBowDemo(){ bowPlaying=false; if(bowRaf) cancelAnimationFrame(bowRaf); bowRaf=0; }
+$$('[data-bow-mode]').forEach(b=>b.addEventListener('click',()=>startBowDemo(b.dataset.bowMode)));
+const bowPauseBtn=$('#bowPauseBtn');
+if(bowPauseBtn) bowPauseBtn.addEventListener('click',()=>{
+  if(bowPlaying){ bowPlaying=false; bowPausedAt=performance.now(); if(bowRaf) cancelAnimationFrame(bowRaf); bowRaf=0; bowPauseBtn.textContent='재생'; bowPauseBtn.setAttribute('aria-pressed','true'); }
+  else { bowPlaying=true; if(bowStart) bowStart+=performance.now()-bowPausedAt; bowPauseBtn.textContent='일시정지'; bowPauseBtn.setAttribute('aria-pressed','false'); if(!bowRaf) bowRaf=requestAnimationFrame(bowFrame); }
+});
+const openBowTabBtn=$('#openBowTabBtn');
+if(openBowTabBtn) openBowTabBtn.addEventListener('click',()=>{ showTab('bow'); window.scrollTo({top:0,behavior:'smooth'}); });
+
 $$('[data-goto]').forEach(b => b.addEventListener('click', ()=> showTab(b.dataset.goto)));
 $$('nav.tabs .seg [role=tab]').forEach((b,i,arr)=>{
   b.addEventListener('keydown', e=>{
