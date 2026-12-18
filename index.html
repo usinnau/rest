@@ -1117,15 +1117,17 @@
   footer .qr-save:hover{border-color:rgba(76,107,83,.38);color:var(--sage);background:var(--sage-soft)}
   footer .qr-save:focus-visible{outline:2px solid var(--sage);outline-offset:2px}
   /* ---------- footer 3 menu / bow ---------- */
-  .foot-menu3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;max-width:440px;margin:14px auto 12px}
+  .foot-menu3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:min(88%,330px);margin:14px auto 12px}
   .foot-menu3 button{min-width:0;overflow:hidden;box-sizing:border-box;padding:7px 1px 6px;border:1px solid var(--line-soft);border-radius:14px;background:var(--card);color:var(--ink-soft);font-family:var(--sans);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:var(--shadow)}
   .foot-menu3 svg{width:17px;height:17px;flex:none;color:var(--sage)}
-  .foot-menu3 b{width:100%;max-width:100%;text-align:center;font-size:clamp(11px,3.4vw,12.5px);line-height:1.25;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .foot-menu3 span{width:100%;max-width:100%;text-align:center;font-size:clamp(8px,2.5vw,9.5px);letter-spacing:-.06em;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink-faint)}
+  .foot-menu3 b{width:100%;max-width:100%;text-align:center;font-size:clamp(10.5px,3.2vw,12px);line-height:1.25;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .foot-menu3 span{width:100%;max-width:100%;text-align:center;font-size:clamp(7.5px,2.4vw,9px);letter-spacing:-.06em;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink-faint)}
   .bow-card{box-sizing:border-box;padding:14px 14px 12px;overflow:hidden}
   .bow-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
   .bow-head h2{margin:0;font-family:var(--serif);font-size:22px;letter-spacing:.04em}
-  .bow-pause{flex:0 0 auto;padding:7px 13px;border:1px solid var(--line);border-radius:999px;background:var(--card-2);color:var(--ink-soft);font:inherit;font-size:13px;cursor:pointer}
+  .bow-controls{flex:0 0 auto;display:flex;gap:5px}
+  .bow-pause{flex:0 0 auto;padding:6px 9px;border:1px solid var(--line);border-radius:999px;background:var(--card-2);color:var(--ink-soft);font:inherit;font-size:12px;white-space:nowrap;cursor:pointer}
+  .bow-pause[aria-pressed="true"]{background:var(--sage);border-color:var(--sage);color:#fff}
   .bow-modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 10px}
   .bow-modes button{min-width:0;overflow:hidden;min-height:42px;padding:7px 1px;line-height:1.3;border:1px solid var(--line);border-radius:13px;background:var(--card-2);color:var(--ink-soft);font:inherit;font-size:clamp(12px,3.6vw,13.5px);white-space:nowrap;font-weight:600;cursor:pointer}
   .bow-modes button[aria-pressed="true"]{background:var(--sage);border-color:var(--sage);color:#fff}
@@ -2815,7 +2817,7 @@
   <!-- ======================= PANEL: 절하는 법 ======================= -->
   <section id="panel-bow" role="tabpanel" hidden>
     <div class="card bow-card">
-      <div class="bow-head"><h2>절하는 법</h2><button class="bow-pause" id="bowPauseBtn" type="button" aria-pressed="false">일시정지</button></div>
+      <div class="bow-head"><h2>절하는 법</h2><div class="bow-controls"><button class="bow-pause" id="bowPlayBtn" type="button" aria-pressed="true">재생</button><button class="bow-pause" id="bowPauseBtn" type="button" aria-pressed="false">일시정지</button><button class="bow-pause" id="bowLoopBtn" type="button" aria-pressed="false">연속재생</button></div></div>
       <div class="bow-modes" role="group" aria-label="절 자세 고르기">
         <button type="button" data-bow-mode="hapjang" aria-pressed="true">합장</button>
         <button type="button" data-bow-mode="banbae" aria-pressed="false">반배 (저두)</button>
@@ -2907,7 +2909,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-0857b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-0902b</p>
   </footer>
 </div>
 
@@ -3256,7 +3258,8 @@ const BOW_POSES = {
   kneel:[142,202,48,14,-66,4,-34,130,0],
   prostrate:[130,212,94,16,-128,-62,-42,138,0],
   forehead:[130,214,98,22,-146,-48,-42,138,0],
-  jeopjok:[130,214,98,22,-146,-112,-42,138,-0.8],
+  jeopjokFlip:[130,214,98,22,-146,-48,-42,138,6],
+  jeopjok:[130,214,98,22,-146,-126,-42,138,84],
   goduHapjang:[132,209,58,8,7,-143,-42,138,0],
   rise:[142,197,26,10,7,-143,-29,114,0]
 };
@@ -3283,19 +3286,21 @@ const BOW_SEQ = {
     [.21,'kneelHapjang','<b>큰절</b> — 오른발을 밑에, 왼발을 위에 포개어<br>엉덩이로 깔고 앉습니다.'],
     [.28,'prostrate','<b>오체투지</b> — 오른손과 왼손을 동시에 나란히<br>바닥에 짚으며 몸을 낮춥니다.'],
     [.36,'forehead','<b>오체투지</b> — 이마를 땅에 대고<br>몸을 납작 엎드립니다.'],
-    [.44,'jeopjok','<b>접족례</b> — 두 손을 뒤집어 귀 높이까지 약간 들어 올립니다.<br>부처님 두 발을 받들 듯 공경합니다.'],
-    [.52,'jeopjok','<b>접족례</b> — 손을 귀 높이에 둔 채 잠시 머뭅니다.'],
-    [.58,'forehead','<b>큰절</b> — 두 손을 다시 엎어 바닥을 짚고<br>이마를 땅에 댑니다.'],
-    [.65,'goduHapjang','<b>고두례(유원반배)</b> — 마지막 절을 마치고 일어서기 전,<br>팔꿈치는 들지 말고 머리와 어깨만 들어 합장합니다.'],
-    [.73,'goduHapjang','<b>고두례(유원반배)</b> — 엎드린 자세에서 합장한 채<br>잠시 머뭅니다.'],
-    [.79,'forehead','<b>고두례(유원반배)</b> — 다시 두 손과 이마를<br>땅에 댑니다.'],
-    [.84,'kneel','<b>큰절</b> — 손을 다시 엎어 바닥을 짚고<br>발끝을 세웁니다.'],
-    [.89,'rise','<b>큰절</b> — 두 손을 모아 합장하며<br>천천히 일어납니다.'],
-    [.93,'deepBanbae','<b>큰절</b> — 일어나 반배를 깊이 숙여<br>정중히 마무리합니다.'],
+    [.42,'jeopjokFlip','<b>접족례</b> — 바닥에서 두 손바닥을<br>하늘을 보게 뒤집습니다.'],
+    [.48,'jeopjok','<b>접족례</b> — 손바닥 수평을 유지한 채<br>귀 근처까지 천천히 올립니다. 부처님 두 발을 받들 듯 공경합니다.'],
+    [.54,'jeopjok','<b>접족례</b> — 손바닥을 귀 근처에 둔 채<br>잠시 머뭅니다.'],
+    [.58,'jeopjokFlip','<b>접족례</b> — 손바닥 수평을 유지한 채<br>천천히 바닥으로 내려옵니다.'],
+    [.62,'forehead','<b>큰절</b> — 두 손을 다시 엎어 바닥을 짚고<br>이마를 땅에 댑니다.'],
+    [.68,'goduHapjang','<b>고두례(유원반배)</b> — 마지막 절을 마치고 일어서기 전,<br>팔꿈치는 들지 말고 머리와 어깨만 들어 합장합니다.'],
+    [.74,'goduHapjang','<b>고두례(유원반배)</b> — 엎드린 자세에서 합장한 채<br>잠시 머뭅니다.'],
+    [.80,'forehead','<b>고두례(유원반배)</b> — 다시 두 손과 이마를<br>땅에 댑니다.'],
+    [.85,'kneel','<b>큰절</b> — 손을 다시 엎어 바닥을 짚고<br>발끝을 세웁니다.'],
+    [.90,'rise','<b>큰절</b> — 두 손을 모아 합장하며<br>천천히 일어납니다.'],
+    [.94,'deepBanbae','<b>큰절</b> — 일어나 반배를 깊이 숙여<br>정중히 마무리합니다.'],
     [.97,'hapjang','<b>큰절</b> — 천천히 허리를 펴고 합장으로 돌아옵니다.'],
     [1,'hapjang','']]}
 };
-let bowMode='hapjang', bowPlaying=true, bowRaf=0, bowStart=0, bowPausedAt=0, bowDescIdx=-1;
+let bowMode='hapjang', bowPlaying=false, bowLoop=false, bowEnded=false, bowRaf=0, bowStart=0, bowBase=0;
 function bowPoseAt(mode,t){
   const seq=BOW_SEQ[mode], keys=seq.keys;
   let i=0; while(i<keys.length-2 && t>keys[i+1][0]) i++;
@@ -3318,31 +3323,59 @@ function bowApply(p){
   $('#bowLegBack').setAttribute('transform',`translate(-9 0) rotate(${p[6]})`);
   $('#bowShinFront').setAttribute('transform',`translate(0 55) rotate(${p[7]})`);
   $('#bowShinBack').setAttribute('transform',`translate(0 55) rotate(${p[7]})`);
-  $('#bowHand').setAttribute('transform',`rotate(${p[8]*150} 1 41)`);
+  $('#bowHand').setAttribute('transform',`rotate(${p[8]} 1 41)`);
+}
+function bowSyncBtns(){
+  const play=$('#bowPlayBtn'), pause=$('#bowPauseBtn'), loop=$('#bowLoopBtn');
+  if(play) play.setAttribute('aria-pressed',String(bowPlaying));
+  if(pause) pause.setAttribute('aria-pressed',String(!bowPlaying && !bowEnded && bowBase>0));
+  if(loop) loop.setAttribute('aria-pressed',String(bowLoop));
 }
 function bowFrame(now){
   const panel=$('#panel-bow');
   if(!panel || panel.hidden || !bowPlaying){ bowRaf=0; return; }
   if(!bowStart) bowStart=now;
-  const seq=BOW_SEQ[bowMode], t=((now-bowStart)%seq.dur)/seq.dur;
-  const r=bowPoseAt(bowMode,t); bowApply(r.pose);
+  const seq=BOW_SEQ[bowMode];
+  let elapsed=bowBase+(now-bowStart);
+  if(elapsed>=seq.dur){
+    if(bowLoop){ elapsed%=seq.dur; bowBase=elapsed; bowStart=now; }
+    else{
+      const r=bowPoseAt(bowMode,1); bowApply(r.pose);
+      bowPlaying=false; bowEnded=true; bowBase=seq.dur; bowStart=0; bowRaf=0; bowSyncBtns();
+      return;
+    }
+  }
+  const r=bowPoseAt(bowMode,elapsed/seq.dur); bowApply(r.pose);
   const desc=$('#bowDesc');
-  if(desc && desc.innerHTML!==r.desc) desc.innerHTML=r.desc;
+  if(desc && r.desc && desc.innerHTML!==r.desc) desc.innerHTML=r.desc;
   bowRaf=requestAnimationFrame(bowFrame);
 }
 function startBowDemo(mode){
   if(mode && BOW_SEQ[mode]) bowMode=mode;
   $$('[data-bow-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.bowMode===bowMode)));
-  bowPlaying=true; bowStart=0;
-  const btn=$('#bowPauseBtn'); if(btn){ btn.textContent='일시정지'; btn.setAttribute('aria-pressed','false'); }
+  bowPlaying=true; bowEnded=false; bowBase=0; bowStart=0;
+  bowSyncBtns();
   if(!bowRaf) bowRaf=requestAnimationFrame(bowFrame);
 }
-function stopBowDemo(){ bowPlaying=false; if(bowRaf) cancelAnimationFrame(bowRaf); bowRaf=0; }
+function stopBowDemo(){ bowPlaying=false; if(bowRaf) cancelAnimationFrame(bowRaf); bowRaf=0; bowSyncBtns(); }
 $$('[data-bow-mode]').forEach(b=>b.addEventListener('click',()=>startBowDemo(b.dataset.bowMode)));
-const bowPauseBtn=$('#bowPauseBtn');
+const bowPlayBtn=$('#bowPlayBtn'), bowPauseBtn=$('#bowPauseBtn'), bowLoopBtn=$('#bowLoopBtn');
+if(bowPlayBtn) bowPlayBtn.addEventListener('click',()=>{
+  if(bowPlaying) return;
+  if(bowEnded || bowBase>=BOW_SEQ[bowMode].dur){ startBowDemo(); return; }
+  bowPlaying=true; bowStart=0; bowSyncBtns();
+  if(!bowRaf) bowRaf=requestAnimationFrame(bowFrame);
+});
 if(bowPauseBtn) bowPauseBtn.addEventListener('click',()=>{
-  if(bowPlaying){ bowPlaying=false; bowPausedAt=performance.now(); if(bowRaf) cancelAnimationFrame(bowRaf); bowRaf=0; bowPauseBtn.textContent='재생'; bowPauseBtn.setAttribute('aria-pressed','true'); }
-  else { bowPlaying=true; if(bowStart) bowStart+=performance.now()-bowPausedAt; bowPauseBtn.textContent='일시정지'; bowPauseBtn.setAttribute('aria-pressed','false'); if(!bowRaf) bowRaf=requestAnimationFrame(bowFrame); }
+  if(!bowPlaying) return;
+  if(bowStart) bowBase+=performance.now()-bowStart;
+  bowPlaying=false; bowStart=0;
+  if(bowRaf) cancelAnimationFrame(bowRaf); bowRaf=0;
+  bowSyncBtns();
+});
+if(bowLoopBtn) bowLoopBtn.addEventListener('click',()=>{
+  bowLoop=!bowLoop; bowSyncBtns();
+  if(bowLoop && bowEnded) startBowDemo();
 });
 const openBowTabBtn=$('#openBowTabBtn');
 if(openBowTabBtn) openBowTabBtn.addEventListener('click',()=>{ showTab('bow'); window.scrollTo({top:0,behavior:'smooth'}); });
