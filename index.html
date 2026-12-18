@@ -27,6 +27,7 @@
 <script>try{var _s=JSON.parse(localStorage.getItem('shimteo.v1')||'{}');if(_s&&_s.tab&&_s.tab!=='today')document.documentElement.dataset.bootTab=_s.tab;}catch(e){}</script>
 <style>
   html[data-boot-tab] #panel-today{display:none!important}
+  html[data-boot-tab] .tabs, html[data-boot-tab] main{opacity:0}
   :root{
     --paper:#FAF7F2;
     --paper-2:#F2ECE1;
@@ -2789,7 +2790,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-1930a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-1945a</p>
   </footer>
 </div>
 
@@ -3433,6 +3434,9 @@ function renderHero(p, opts){
   if (!(opts && opts.keepSavedCont)) uncheckTtsSavedContForOther(p.id);
   if (!(opts && opts.keepTts) && typeof stopTts === 'function') stopTts();
   currentPostId = p.id;
+  if (!(opts && opts.skipCache)){
+    try { localStorage.setItem('shimteo.hero.cache.v1', JSON.stringify(p)); } catch(e){}
+  }
   const img = $('#heroImg');
   img.src = p.img; img.alt = `${p.title} 그림`;
   const sl = $('#heroSlot'); sl.textContent = p.slot; sl.className = slotKey(p.slot);
@@ -9727,14 +9731,25 @@ function renderInitialHero(){
   const firstSaved = posts.find(x => x.id === ttsSavedIds[0]);
   if (firstSaved) {
     /* 저장된 글이 있으면 본래 쉼터 글 대신 저장 글 재생 대기로 엽니다 */
-    renderHero(firstSaved, { keepTts: true });
+    if (currentPostId === firstSaved.id) {
+      renderArchive();
+      renderReadState();
+    } else {
+      renderHero(firstSaved, { keepTts: true });
+    }
     ttsSavedMode = true; ttsSavedIdx = 0; ttsSavedCurrentRemoved = false;
     if (ttsContChk) ttsContChk.checked = ttsSavedCont;
     updateTtsContLabel();
     return;
   }
   ttsSavedMode = false;
-  renderHero(posts[0], { keepSavedCont: true });
+  if (currentPostId === posts[0].id) {
+    renderArchive();
+    renderReadState();
+    if (typeof updateTtsContLabel === 'function') updateTtsContLabel(posts[0]);
+  } else {
+    renderHero(posts[0], { keepSavedCont: true });
+  }
 }
 async function refreshPostsIfStale(){
   const exp = expectedLatestPostId();
@@ -9833,6 +9848,20 @@ async function loadPosts(){
   renderPills(); renderBreathStats(); renderReadState();
   const initialTab = state.tab || 'today';
   if (initialTab !== 'today'){ const hi = $('#heroImg'); if (hi) hi.loading = 'lazy'; }
+  try {
+    const cachedHero = JSON.parse(localStorage.getItem('shimteo.hero.cache.v1') || 'null');
+    if (cachedHero && cachedHero.id){
+      const wantsSaved = Array.isArray(ttsSavedIds) && ttsSavedIds.length > 0;
+      if (!wantsSaved || cachedHero.id === ttsSavedIds[0]){
+        renderHero(cachedHero, { keepTts: true, keepSavedCont: true, skipCache: true });
+        if (wantsSaved){
+          ttsSavedMode = true; ttsSavedIdx = 0; ttsSavedCurrentRemoved = false;
+          if (ttsContChk) ttsContChk.checked = ttsSavedCont;
+          updateTtsContLabel();
+        }
+      }
+    }
+  } catch(e){}
   showTab(initialTab, { keepScroll: true, skipHistory: true });
   delete document.documentElement.dataset.bootTab;
   await loadPosts();
