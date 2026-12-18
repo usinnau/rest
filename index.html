@@ -2855,7 +2855,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-0850a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-0900a</p>
   </footer>
 </div>
 
@@ -11399,13 +11399,10 @@ function renderJaeTab(){
     if (id === 'jaeWishInput') return '부처님 전에 올릴 짧은 발원을 적어 주세요 (선택)';
     return '';
   };
-  const showJaeFocusTip = (el) => {
-    if (!formBox || !focusTip || !el) return;
-    const msg = getJaeFocusTipMsg(el.id);
-    if (!msg){ focusTip.hidden = true; return; }
-    if ($('#jaeTypeBubble')) $('#jaeTypeBubble').hidden = true;
-    focusTip.textContent = msg;
-    focusTip.hidden = false;
+  const positionJaeFocusTip = (el) => {
+    if (!formBox || !focusTip || !el || focusTip.hidden) return;
+    focusTip.style.left = '8px';
+    focusTip.style.top = '0px';
     const boxRect = formBox.getBoundingClientRect();
     const elRect = el.getBoundingClientRect();
     const tipW = focusTip.offsetWidth || 180;
@@ -11418,7 +11415,23 @@ function renderJaeTab(){
     focusTip.style.top = `${top.toFixed(1)}px`;
     focusTip.style.setProperty('--tip-x', `${arrowX.toFixed(1)}px`);
   };
-  const hideJaeFocusTip = () => { if (focusTip) focusTip.hidden = true; };
+  let jaeFocusRealignTimer = null;
+  const showJaeFocusTip = (el) => {
+    if (!formBox || !focusTip || !el) return;
+    const msg = getJaeFocusTipMsg(el.id);
+    if (!msg){ focusTip.hidden = true; return; }
+    if ($('#jaeTypeBubble')) $('#jaeTypeBubble').hidden = true;
+    focusTip.textContent = msg;
+    focusTip.hidden = false;
+    positionJaeFocusTip(el);
+    requestAnimationFrame(() => { if (document.activeElement === el) positionJaeFocusTip(el); });
+    if (jaeFocusRealignTimer) clearTimeout(jaeFocusRealignTimer);
+    jaeFocusRealignTimer = setTimeout(() => { if (document.activeElement === el) positionJaeFocusTip(el); }, 200);
+  };
+  const hideJaeFocusTip = () => {
+    if (jaeFocusRealignTimer) clearTimeout(jaeFocusRealignTimer);
+    if (focusTip) focusTip.hidden = true;
+  };
   ['jaeDateInput','jaeRelSelect','jaeNameInput','jaeStyleSelect','jaeGenderSelect','jaeBonInput','jaeOfferInput','jaeRoleSelect','jaeWishInput'].forEach(fid => {
     const fel = $('#' + fid);
     if (!fel) return;
