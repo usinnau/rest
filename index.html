@@ -1864,7 +1864,19 @@
   .jae-step strong{display:block;font-size:12.5px;color:#FFE7B3;margin-bottom:2px}
   .jae-step.done{background:rgba(255,204,112,.14);border-color:rgba(255,214,132,.34);color:#FFF2CC}
   .jae-step.next{background:rgba(255,192,88,.22);border-color:rgba(255,214,132,.78);box-shadow:0 0 12px rgba(255,196,88,.22);color:#FFF7E2}
-  .jae-form{max-width:344px;margin:14px auto 0;padding:10px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,226,154,.18);text-align:left;display:flex;flex-direction:column;gap:8px}
+  .jae-form{position:relative;max-width:344px;margin:14px auto 0;padding:10px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,226,154,.18);text-align:left;display:flex;flex-direction:column;gap:8px}
+  .jae-focus-tip{
+    position:absolute;left:8px;z-index:25;max-width:calc(100% - 16px);
+    padding:6px 10px;border-radius:10px;pointer-events:none;
+    background:#FFF7E8;color:#3A2616;border:1px solid rgba(208,154,74,.65);
+    font-size:11.5px;font-weight:700;line-height:1.35;word-break:keep-all;
+    box-shadow:0 6px 18px rgba(0,0,0,.45);animation:jaeBubblePop .18s ease-out
+  }
+  .jae-focus-tip::after{
+    content:'';position:absolute;left:var(--tip-x,24px);top:100%;transform:translateX(-50%);
+    border:6px solid transparent;border-top-color:#FFF7E8
+  }
+  .jae-focus-tip[hidden]{display:none!important}
   @media (max-width:380px){
     .jae-form-row1{gap:6px}
     .jae-form-row2{gap:4px}
@@ -2621,7 +2633,8 @@
         <button type="button" class="jae-manage-btn" id="jaeManageBtn">위패 내리기</button>
       </div>
       </div>
-      <div class="jae-form">
+      <div class="jae-form" id="jaeFormBox">
+        <div class="jae-focus-tip" id="jaeFocusTip" hidden></div>
         <div class="jae-form-row1">
           <div class="jae-pick-wrap">
             <div class="jae-type-bubble" id="jaeTypeBubble" hidden>먼저 재를 선택해 주세요 🙏</div>
@@ -2842,7 +2855,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-0840a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-0850a</p>
   </footer>
 </div>
 
@@ -11362,6 +11375,56 @@ function renderJaeTab(){
   });
   if ($('#jaeStyleHelpClose') && shBg) $('#jaeStyleHelpClose').addEventListener('click', ()=>{ shBg.hidden = true; });
   if (shBg) shBg.addEventListener('click', e=>{ if (e.target === shBg) shBg.hidden = true; });
+  const formBox = $('#jaeFormBox'), focusTip = $('#jaeFocusTip');
+  const getJaeFocusTipMsg = (id) => {
+    const isPlain = ($('#jaeStyleSelect')?.value || 'temple') === 'plain';
+    const isJoint = formJaeType === 'joint', isPet = formJaeType === 'pet';
+    if (id === 'jaeDateInput'){
+      if (!formJaeType) return '';
+      return (formJaeType === '49' || formJaeType === 'gijesa' || formJaeType === '100')
+        ? '돌아가신 날(양력)을 골라 주세요'
+        : '기도일이나 기념일을 골라 주세요 (선택)';
+    }
+    if (id === 'jaeRelSelect') return '모시는 분과의 관계를 골라 주세요';
+    if (id === 'jaeNameInput'){
+      if (isJoint) return '집안이나 모실 조상님을 적어 주세요';
+      if (isPet) return '아기 또는 반려동물 이름을 적어 주세요';
+      return '성함이나 법명을 적어 주세요 (두 분은 쉼표 구분)';
+    }
+    if (id === 'jaeStyleSelect') return '절 정식(한자)과 쉬운 한글 중 고르세요';
+    if (id === 'jaeGenderSelect') return '성별에 따라 후인·유인이 자동으로 붙습니다';
+    if (id === 'jaeBonInput') return '시조의 고향(예: 김해)을 적는 칸입니다 (선택)';
+    if (id === 'jaeOfferInput') return isPlain ? '재를 올리는 분 성함 (예: 아들 홍길동)' : '재를 올리는 분 (예: 행효자 홍길동)';
+    if (id === 'jaeRoleSelect') return isPlain ? '윗분은 삼가 올림, 아랫분 추모는 추모하며 적음' : '윗분은 伏爲(복위), 아랫분 추모는 記付(기부)';
+    if (id === 'jaeWishInput') return '부처님 전에 올릴 짧은 발원을 적어 주세요 (선택)';
+    return '';
+  };
+  const showJaeFocusTip = (el) => {
+    if (!formBox || !focusTip || !el) return;
+    const msg = getJaeFocusTipMsg(el.id);
+    if (!msg){ focusTip.hidden = true; return; }
+    if ($('#jaeTypeBubble')) $('#jaeTypeBubble').hidden = true;
+    focusTip.textContent = msg;
+    focusTip.hidden = false;
+    const boxRect = formBox.getBoundingClientRect();
+    const elRect = el.getBoundingClientRect();
+    const tipW = focusTip.offsetWidth || 180;
+    const tipH = focusTip.offsetHeight || 28;
+    const rawLeft = (elRect.left - boxRect.left) + (elRect.width / 2) - (tipW / 2);
+    const left = Math.max(8, Math.min(boxRect.width - tipW - 8, rawLeft));
+    const top = Math.max(-tipH - 6, (elRect.top - boxRect.top) - tipH - 7);
+    const arrowX = Math.max(14, Math.min(tipW - 14, (elRect.left - boxRect.left) + (elRect.width / 2) - left));
+    focusTip.style.left = `${left.toFixed(1)}px`;
+    focusTip.style.top = `${top.toFixed(1)}px`;
+    focusTip.style.setProperty('--tip-x', `${arrowX.toFixed(1)}px`);
+  };
+  const hideJaeFocusTip = () => { if (focusTip) focusTip.hidden = true; };
+  ['jaeDateInput','jaeRelSelect','jaeNameInput','jaeStyleSelect','jaeGenderSelect','jaeBonInput','jaeOfferInput','jaeRoleSelect','jaeWishInput'].forEach(fid => {
+    const fel = $('#' + fid);
+    if (!fel) return;
+    fel.addEventListener('focus', () => showJaeFocusTip(fel));
+    fel.addEventListener('blur', hideJaeFocusTip);
+  });
   const saveBtn = $('#jaeSaveBtn');
   const resetJaeForm = () => {
     formJaeType = '';
