@@ -231,12 +231,12 @@
   }
   .lantern-center.unlit{border-style:dashed;border-color:var(--line);background:transparent}
   .lantern-svg{width:54px;height:66px;display:block;filter:drop-shadow(0 6px 14px rgba(232,145,48,.35));animation:lsway 4.4s ease-in-out infinite}
-  .lantern-item .lantern-svg{filter:drop-shadow(0 6px 16px rgba(248,168,58,.52));animation:lanternGlow var(--gdur,4.6s) ease-in-out var(--gd,0s) infinite}
+  .lantern-item .lantern-svg{filter:drop-shadow(0 4px 10px rgba(248,168,58,.44));animation:lanternGlow var(--gdur,4.6s) ease-in-out var(--gd,0s) infinite}
   @keyframes lanternGlow{
     0%,100%{opacity:1}
     50%{opacity:.78}
   }
-  .lantern-center:not(.unlit) .lantern-svg{width:86px;height:104px;filter:drop-shadow(0 8px 22px rgba(255,184,76,.68));will-change:transform,opacity;animation:myLanternBreathe 5.2s ease-in-out infinite}
+  .lantern-center:not(.unlit) .lantern-svg{width:86px;height:104px;filter:drop-shadow(0 6px 16px rgba(255,184,76,.62));animation:myLanternBreathe 5.2s ease-in-out infinite}
   @keyframes myLanternBreathe{
     0%,100%{opacity:1;transform:translateY(0)}
     50%{opacity:.76;transform:translateY(-2px)}
@@ -1309,13 +1309,13 @@
   .lantern-starry-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
   .starry-moon{
     position:absolute;right:3%;top:3.5%;width:78px;height:78px;border-radius:50%;
-    background:radial-gradient(circle,rgba(255,232,154,.24) 0%,rgba(255,210,120,.10) 48%,transparent 72%);
-    mix-blend-mode:screen;pointer-events:none;
+    background:radial-gradient(circle,rgba(255,232,154,.28) 0%,rgba(255,210,120,.12) 48%,transparent 72%);
+    pointer-events:none;
     animation:moonPulse 7.2s ease-in-out infinite
   }
   .starry-star{
     position:absolute;border-radius:50%;background:#FFF7DF;
-    box-shadow:0 0 4px rgba(255,247,223,.85);pointer-events:none;
+    pointer-events:none;
     animation:starTwinkle var(--dur,3.8s) ease-in-out infinite
   }
   @keyframes moonPulse{
@@ -1371,7 +1371,7 @@
     margin-top:clamp(156px,40vw,220px);margin-bottom:10px;padding-top:8px
   }
   .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"],[data-bg="sinjung"]) .lantern-center:not(.unlit) .lantern-svg{
-    width:72px;height:88px;filter:drop-shadow(0 0 16px rgba(255,176,66,.68)) drop-shadow(0 8px 18px rgba(0,0,0,.42))
+    width:72px;height:88px;filter:drop-shadow(0 4px 14px rgba(255,176,66,.62))
   }
   .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"],[data-bg="sinjung"]) .lantern-center:not(.unlit) .lantern-svg.candle-svg{
     width:84px;height:102px;animation:none!important
@@ -1382,14 +1382,13 @@
     border-radius:18px
   }
   .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"],[data-bg="sinjung"]) .lantern-svg{
-    filter:drop-shadow(0 0 13px rgba(255,176,66,.62)) drop-shadow(0 7px 15px rgba(0,0,0,.42))
+    filter:drop-shadow(0 3px 10px rgba(255,176,66,.54))
   }
   .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"],[data-bg="sinjung"]) .lantern-wish-1{
     box-sizing:border-box;padding:4px 8px;border-radius:999px;
-    background:rgba(14,10,6,.74);border:1px solid rgba(255,226,154,.24);
+    background:rgba(14,10,6,.82);border:1px solid rgba(255,226,154,.24);
     color:#FFF7DF;text-shadow:0 1px 5px rgba(0,0,0,.9);
-    box-shadow:0 4px 12px rgba(0,0,0,.24);
-    -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)
+    box-shadow:0 4px 12px rgba(0,0,0,.24)
   }
   .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"],[data-bg="sinjung"]) .lantern-author-1{
     padding:2px 7px;border-radius:999px;background:rgba(14,10,6,.58);
@@ -2759,7 +2758,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-1246b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-1650a</p>
   </footer>
 </div>
 
