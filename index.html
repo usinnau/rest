@@ -2787,7 +2787,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-1851b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-1855b</p>
   </footer>
 </div>
 
@@ -4151,10 +4151,10 @@ function chooseTtsSavedPicker(idx, opts){
   const ids = ttsSavedPickerIds();
   const id = ids.length ? ids[((idx % ids.length) + ids.length) % ids.length] : null;
   if (!id) return;
-  /* 오른쪽 슬라이딩 재생은 기존 삭제 대기열을 그대로 두고 타이머도 멈춥니다.
-     그 밖의 재생 선택은 기존대로 삭제 선택 모드를 벗어납니다 */
-  const preserveDeleteQueue = !!(opts && opts.preserveDeleteQueue && pruneTtsSavedPickerDeleteIds().size);
-  if (!preserveDeleteQueue) ttsSavedPickerDeleteIds.clear();
+  /* 눌러서 재생하든 오른쪽 슬라이딩으로 재생하든, 삭제 대기열이 있으면
+     그대로 두고 로터리 타이머도 멈춥니다. 대기열이 없을 때만 기존대로
+     1.5초 뒤 닫힙니다 */
+  const preserveDeleteQueue = !!pruneTtsSavedPickerDeleteIds().size;
   const closeAfterChoose = ()=>{
     if (preserveDeleteQueue && pruneTtsSavedPickerDeleteIds().size) clearTtsSavedPickerCloseTimer();
     else scheduleTtsSavedPickerClose(1500);
@@ -4212,7 +4212,7 @@ function toggleTtsSavedPickerCenter(skipVibrate){
      다른 글이 가운데에 있으면 그 글부터 이어 듣기를 시작합니다 */
   const id = ttsSavedPickerCenterId;
   if (!id) return;
-  ttsSavedPickerDeleteIds.clear();
+  /* 재생/멈춤을 바꿔도 삭제 대기열은 그대로 둡니다 */
   if (!skipVibrate) { try { if (navigator.vibrate) navigator.vibrate(20); } catch(err){} }
   if (ttsPlaying && id === currentPostId) {
     pauseTts();
@@ -4391,8 +4391,10 @@ function handleTtsSavedPickerTap(idx, id, off, deleteArmed, onDeleteIcon){
        다른 글 선택(1.5초)과 달리 5초 유지로 덮어씁니다 */
     toggleTtsSavedPickerCenter(true);
     /* 현재 글이 가운데일 때 짧게 눌러 재생/일시정지하면
-       다른 글 선택(1.5초)과 달리 손 뗀 뒤 5초 동안 로터리를 유지합니다 */
-    scheduleTtsSavedPickerClose(5000);
+       다른 글 선택(1.5초)과 달리 손 뗀 뒤 5초 동안 로터리를 유지합니다.
+       다만 삭제 대기열이 있으면 대기열을 그대로 두고 타이머를 멈춥니다 */
+    if (pruneTtsSavedPickerDeleteIds().size) clearTtsSavedPickerCloseTimer();
+    else scheduleTtsSavedPickerClose(5000);
   }
   else if (off === 0) { chooseTtsSavedPicker(idx); }
   else {
