@@ -2725,7 +2725,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-1020a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-1030a</p>
   </footer>
 </div>
 
@@ -10313,7 +10313,7 @@ function renderJaeTab(){
     src.connect(bp); bp.connect(ng); ng.connect(jaeMaster);
     src.start(t); src.stop(t + 0.04);
   }
-  let moktakActive = false, moktakSeqTimers = [];
+  let moktakActive = false, moktakLocked = false, moktakSeqTimers = [];
   function clearMoktakSeq(){ moktakSeqTimers.forEach(clearTimeout); moktakSeqTimers = []; }
   function tapMoktakAnim(){
     const btn = $('#jaeMoktakBtn');
@@ -10327,18 +10327,19 @@ function renderJaeTab(){
     const btn = $('#jaeMoktakBtn');
     if (btn){ btn.classList.remove('tapping'); btn.classList.add('rolling'); }
     const hits = [
-      { ms: 0, amp: 0.92 },
-      { ms: 140, amp: 0.78 },
-      { ms: 245, amp: 0.64 },
-      { ms: 335, amp: 0.50 },
-      { ms: 560, amp: 0.86 }
+      { ms: 0, amp: 0.95 },
+      { ms: 115, amp: 0.80 },
+      { ms: 215, amp: 0.65 },
+      { ms: 310, amp: 0.48 }
     ];
     hits.forEach(h => {
       moktakSeqTimers.push(setTimeout(()=>{
         playMoktakHit(h.amp);
-        if (h.ms === 560 && btn){ btn.classList.remove('rolling'); tapMoktakAnim(); }
       }, h.ms));
     });
+    moktakSeqTimers.push(setTimeout(()=>{
+      if (btn) btn.classList.remove('rolling');
+    }, 450));
   }
   function playYoryeongRing(isFinale){
     const ctx = ensureJaeAudio();
@@ -10376,6 +10377,7 @@ function renderJaeTab(){
   function stopJaeRitual(kind){
     if (!kind || kind === 'moktak'){
       moktakActive = false;
+      moktakLocked = false;
       clearMoktakSeq();
       if (moktakTimer){ clearInterval(moktakTimer); moktakTimer = null; }
       if ($('#jaeMoktakBtn')){ $('#jaeMoktakBtn').classList.remove('is-playing'); $('#jaeMoktakBtn').classList.remove('rolling'); }
@@ -10401,6 +10403,7 @@ function renderJaeTab(){
     }
     jaeFadeTimer = setTimeout(()=>{
       moktakActive = false;
+      moktakLocked = false;
       clearMoktakSeq();
       if (moktakTimer){ clearInterval(moktakTimer); moktakTimer = null; }
       if (yoryeongTimer){ clearInterval(yoryeongTimer); yoryeongTimer = null; }
@@ -10443,39 +10446,45 @@ function renderJaeTab(){
     setTimeout(()=>{ if (moktakActive) playMoktakHit(1); }, 110);
   }
   if ($('#jaeMoktakBtn')) $('#jaeMoktakBtn').addEventListener('click', ()=>{
+    if (moktakLocked) return;
     if (moktakActive || moktakTimer){
       stopJaeRitual('moktak');
       restoreJaeGain();
+      moktakLocked = true;
       playMoktakOutro();
-      moktakSeqTimers.push(setTimeout(()=>{ if ($('#jaeMoktakBtn')) $('#jaeMoktakBtn').classList.remove('tapping'); }, 650));
+      moktakSeqTimers.push(setTimeout(()=>{
+        moktakLocked = false;
+        if ($('#jaeMoktakBtn')) $('#jaeMoktakBtn').classList.remove('tapping');
+      }, 520));
       showJaeBubble('목탁 소리를 마칩니다 🙏');
       return;
     }
     restoreJaeGain();
     ensureJaeAudio();
     moktakActive = true;
+    moktakLocked = true;
     clearMoktakSeq();
     $('#jaeMoktakBtn').classList.add('is-playing');
-    // 실제 사찰 산목탁 호흡: 천천히(딱!) -> 점점 빠르게 굴림 -> 끝에서 살짝 늦춰 본 박자 안착 (18타)
+    // 내림목탁(18타): 첫 '딱~' 뒤 넉넉한 여백 -> 느리게 가다 공이 바운드하듯 촘촘히 떨어져 본 박자 안착
     const intro = [
-      { ms: 90, amp: 1.12, mode: 'tap' },
-      { ms: 620, amp: 0.96, mode: 'tap' },
-      { ms: 1020, amp: 0.90, mode: 'tap' },
-      { ms: 1320, amp: 0.85, mode: 'roll' },
-      { ms: 1540, amp: 0.80 },
-      { ms: 1710, amp: 0.76 },
-      { ms: 1850, amp: 0.72 },
-      { ms: 1965, amp: 0.70 },
-      { ms: 2065, amp: 0.68 },
-      { ms: 2155, amp: 0.68 },
-      { ms: 2245, amp: 0.70 },
-      { ms: 2345, amp: 0.72 },
-      { ms: 2460, amp: 0.76 },
-      { ms: 2595, amp: 0.82 },
-      { ms: 2760, amp: 0.88, mode: 'tap' },
-      { ms: 2980, amp: 0.94, mode: 'tap' },
-      { ms: 3290, amp: 0.98, mode: 'tap' },
-      { ms: 3720, amp: 1.02, mode: 'tap' }
+      { ms: 90, amp: 1.14, mode: 'tap' },
+      { ms: 770, amp: 0.98, mode: 'tap' },
+      { ms: 1260, amp: 0.92, mode: 'tap' },
+      { ms: 1660, amp: 0.88, mode: 'tap' },
+      { ms: 1980, amp: 0.84, mode: 'tap' },
+      { ms: 2230, amp: 0.80, mode: 'roll' },
+      { ms: 2420, amp: 0.76 },
+      { ms: 2565, amp: 0.72 },
+      { ms: 2680, amp: 0.69 },
+      { ms: 2775, amp: 0.67 },
+      { ms: 2855, amp: 0.66 },
+      { ms: 2925, amp: 0.66 },
+      { ms: 2990, amp: 0.68 },
+      { ms: 3050, amp: 0.70 },
+      { ms: 3110, amp: 0.74 },
+      { ms: 3175, amp: 0.78 },
+      { ms: 3255, amp: 0.84, mode: 'tap' },
+      { ms: 3365, amp: 0.92, mode: 'tap' }
     ];
     const btn = $('#jaeMoktakBtn');
     tapMoktakAnim();
@@ -10494,10 +10503,11 @@ function renderJaeTab(){
     });
     moktakSeqTimers.push(setTimeout(()=>{
       if (!moktakActive) return;
+      moktakLocked = false;
       if (btn) btn.classList.remove('rolling');
       triggerMoktakBeat();
       moktakTimer = setInterval(triggerMoktakBeat, 820);
-    }, 4420));
+    }, 4050));
     showJaeBubble('목탁을 울립니다 · 다시 누르면 멈춰요 🙏');
   });
   function triggerYoryeongBeat(){
