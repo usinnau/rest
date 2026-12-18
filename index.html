@@ -29,6 +29,11 @@
   html[data-boot-tab] #panel-today{display:none!important}
   html[data-boot-tab] .tabs, html[data-boot-tab] main{opacity:0}
   html[data-boot-hero] #panel-today #hero{opacity:0}
+  .tabs, main, #panel-today #hero{transition:opacity .22s ease}
+  html[data-boot-tab]::after, html[data-boot-hero]::after{
+    content:"🪷";position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+    font-size:32px;opacity:.45;pointer-events:none;z-index:9999
+  }
   :root{
     --paper:#FAF7F2;
     --paper-2:#F2ECE1;
@@ -2791,7 +2796,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-1955a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-2005a</p>
   </footer>
 </div>
 
