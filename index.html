@@ -1117,11 +1117,11 @@
   footer .qr-save:hover{border-color:rgba(76,107,83,.38);color:var(--sage);background:var(--sage-soft)}
   footer .qr-save:focus-visible{outline:2px solid var(--sage);outline-offset:2px}
   /* ---------- footer 3 menu / bow ---------- */
-  .foot-menu3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-width:500px;margin:18px auto 14px}
-  .foot-menu3 button{min-width:0;overflow:hidden;box-sizing:border-box;padding:9px 2px 8px;border:1px solid var(--line-soft);border-radius:16px;background:var(--card);color:var(--ink-soft);font-family:var(--sans);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;box-shadow:var(--shadow)}
-  .foot-menu3 svg{width:20px;height:20px;color:var(--sage)}
-  .foot-menu3 b{max-width:100%;font-size:clamp(12px,3.7vw,13.5px);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .foot-menu3 span{max-width:100%;font-size:clamp(8.5px,2.7vw,10px);letter-spacing:-.05em;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink-faint)}
+  .foot-menu3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;max-width:440px;margin:14px auto 12px}
+  .foot-menu3 button{min-width:0;overflow:hidden;box-sizing:border-box;padding:7px 1px 6px;border:1px solid var(--line-soft);border-radius:14px;background:var(--card);color:var(--ink-soft);font-family:var(--sans);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:var(--shadow)}
+  .foot-menu3 svg{width:17px;height:17px;flex:none;color:var(--sage)}
+  .foot-menu3 b{width:100%;max-width:100%;text-align:center;font-size:clamp(11px,3.4vw,12.5px);line-height:1.25;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .foot-menu3 span{width:100%;max-width:100%;text-align:center;font-size:clamp(8px,2.5vw,9.5px);letter-spacing:-.06em;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink-faint)}
   .bow-card{box-sizing:border-box;padding:14px 14px 12px;overflow:hidden}
   .bow-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
   .bow-head h2{margin:0;font-family:var(--serif);font-size:22px;letter-spacing:.04em}
@@ -2907,7 +2907,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-0850b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-0857b</p>
   </footer>
 </div>
 
@@ -3249,17 +3249,51 @@ $$('nav.tabs .seg [role=tab]').forEach(b => b.addEventListener('click', ()=> sho
 /* ---------- 절하는 법 : 인라인 SVG 관절 보간 ---------- */
 const BOW_POSES = {
   stand:[150,148,0,4,-11,5,0,0,0],
-  hapjang:[150,148,2,7,7,-143,0,0,0],
-  banbae:[150,148,42,12,7,-143,0,0,0],
+  hapjang:[150,148,0,5,7,-143,0,0,0],
+  banbae:[150,148,38,11,7,-143,0,0,0],
+  deepBanbae:[150,148,50,15,7,-143,0,0,0],
+  kneelHapjang:[142,202,18,9,7,-143,-34,130,0],
   kneel:[142,202,48,14,-66,4,-34,130,0],
   prostrate:[130,212,94,16,-128,-62,-42,138,0],
-  godu:[130,214,98,22,-146,-48,-42,138,0],
-  jeopjok:[130,214,98,22,-146,-108,-42,138,-0.67]
+  forehead:[130,214,98,22,-146,-48,-42,138,0],
+  jeopjok:[130,214,98,22,-146,-112,-42,138,-0.8],
+  goduHapjang:[132,209,58,8,7,-143,-42,138,0],
+  rise:[142,197,26,10,7,-143,-29,114,0]
 };
 const BOW_SEQ = {
-  hapjang:{dur:18000,keys:[[0,'stand','<b>합장</b> — 발을 모으고 바르게 서서 두 손바닥을 가슴 앞에 붙입니다.'],[.15,'hapjang','<b>합장</b> — 손끝은 코끝 높이쯤에 두고, 어깨 힘을 빼며 팔꿈치는 몸에 붙이지 않습니다.'],[.5,'hapjang','<b>합장</b> — 숨을 고요히 쉬며 마음을 한곳에 모읍니다.<br>서두르지 말고 잠시 머뭅니다.'],[.82,'hapjang','<b>합장</b> — 잠시 머문 뒤 손을 천천히 내립니다.<br>마음은 그대로 고요히 둡니다.'],[1,'stand','']]},
-  banbae:{dur:26000,keys:[[0,'hapjang','<b>반배(저두)</b> — 합장한 채 발을 모으고 바르게 섭니다.'],[.18,'hapjang','<b>반배(저두)</b> — 숨을 들이쉬며 마음을 가다듬습니다.<br>어깨 힘을 빼고 천천히 준비합니다.'],[.42,'banbae','<b>반배(저두)</b> — 허리를 35~45도 굽혀 정중히 인사합니다.<br>등은 곧게 펴고 시선은 아래를 향합니다.'],[.68,'banbae','<b>반배(저두)</b> — 고개를 숙인 채 잠시 머뭅니다.<br>숨을 고요히 쉽니다.'],[.9,'hapjang','<b>반배(저두)</b> — 천천히 허리를 펴고 합장으로 돌아옵니다.'],[1,'hapjang','']]},
-  keunjeol:{dur:48000,keys:[[0,'hapjang','<b>큰절</b> — 합장하고 바르게 서서 마음을 모읍니다.'],[.08,'hapjang','<b>큰절</b> — 숨을 고르며 절할 준비를 합니다.<br>서두르지 않습니다.'],[.16,'banbae','<b>큰절</b> — 허리를 굽히며 천천히 몸을 낮춥니다.'],[.25,'kneel','<b>큰절</b> — 두 무릎을 꿇고 엉덩이를 발뒤꿈치 쪽으로 내립니다.'],[.33,'kneel','<b>큰절</b> — 무릎을 꿇은 채 자세를 안정시킵니다.<br>두 손은 바닥을 짚을 준비를 합니다.'],[.42,'prostrate','<b>오체투지</b> — 두 손바닥을 바닥에 대고 몸을 앞으로 낮춥니다.'],[.5,'godu','<b>고두례</b> — 이마를 바닥에 대고 머리를 숙여 공경합니다.<br>손바닥은 아직 바닥을 향합니다.'],[.58,'godu','<b>고두례</b> — 이마를 댄 채 잠시 머뭅니다.<br>숨을 고요히 쉽니다.'],[.67,'jeopjok','<b>접족례</b> — 손바닥을 위로 젖혀 귀 옆 높이까지 천천히 올립니다.<br>부처님 발을 받들 듯 공경합니다.'],[.76,'jeopjok','<b>접족례</b> — 손을 귀 옆에 둔 채 잠시 머뭅니다.'],[.84,'kneel','<b>큰절</b> — 팔꿈치를 짚고 무릎을 세우며 천천히 일어납니다.'],[.92,'banbae','<b>큰절</b> — 일어나 반배로 정중히 마무리합니다.'],[1,'hapjang','']]}
+  hapjang:{dur:26000,keys:[
+    [0,'stand','<b>합장</b> — 발을 모으고 바르게 섭니다.<br>고개는 반듯하고 공손하게 둡니다.'],
+    [.13,'hapjang','<b>합장</b> — 두 손바닥을 틈 없이 모읍니다.<br>손가락이 어그러지지 않게 나란히 붙입니다.'],
+    [.34,'hapjang','<b>합장</b> — 손목은 가슴 가운데 움푹 들어간 곳에서<br>손가락 두 마디쯤 떨어지게 둡니다.'],
+    [.55,'hapjang','<b>합장</b> — 손끝은 코끝을 향하게 자연스럽게 세우고,<br>팔꿈치는 들지 않습니다.'],
+    [.74,'hapjang','<b>합장</b> — 두 팔은 겨드랑이에서 약간 떨어지게 두고<br>숨을 고요히 쉬며 머뭅니다.'],
+    [.9,'hapjang','<b>합장</b> — 잠시 머문 뒤 손을 천천히 내립니다.'],
+    [1,'stand','']]},
+  banbae:{dur:32000,keys:[
+    [0,'hapjang','<b>반배(합장저두)</b> — 손바닥을 틈 없이 모으고<br>손끝은 코끝을 향하게 합장합니다.'],
+    [.18,'hapjang','<b>반배(합장저두)</b> — 팔꿈치를 들지 않고<br>두 팔을 겨드랑이에서 약간 떨어뜨립니다.'],
+    [.4,'banbae','<b>반배(합장저두)</b> — 합장한 상체 모양을 그대로 유지하며<br>허리를 30~45도 굽혀 정중히 인사합니다.'],
+    [.66,'banbae','<b>반배(합장저두)</b> — 숙인 자세로 잠시 머뭅니다.<br>숨을 고요히 쉽니다.'],
+    [.88,'hapjang','<b>반배(합장저두)</b> — 천천히 허리를 펴고 합장으로 돌아옵니다.<br>큰절 전후에도 이렇게 반배합니다.'],
+    [1,'hapjang','']]},
+  keunjeol:{dur:76000,keys:[
+    [0,'hapjang','<b>큰절</b> — 손바닥 틈 없이 합장하고 바르게 섭니다.<br>손끝은 코끝을 향하게 둡니다.'],
+    [.07,'banbae','<b>큰절</b> — 먼저 합장한 채 허리를 30~45도 굽혀<br>반배로 정중히 인사합니다.'],
+    [.14,'kneelHapjang','<b>큰절</b> — 합장한 상태 그대로 천천히 무릎을 꿇습니다.'],
+    [.21,'kneelHapjang','<b>큰절</b> — 오른발을 밑에, 왼발을 위에 포개어<br>엉덩이로 깔고 앉습니다.'],
+    [.28,'prostrate','<b>오체투지</b> — 오른손과 왼손을 동시에 나란히<br>바닥에 짚으며 몸을 낮춥니다.'],
+    [.36,'forehead','<b>오체투지</b> — 이마를 땅에 대고<br>몸을 납작 엎드립니다.'],
+    [.44,'jeopjok','<b>접족례</b> — 두 손을 뒤집어 귀 높이까지 약간 들어 올립니다.<br>부처님 두 발을 받들 듯 공경합니다.'],
+    [.52,'jeopjok','<b>접족례</b> — 손을 귀 높이에 둔 채 잠시 머뭅니다.'],
+    [.58,'forehead','<b>큰절</b> — 두 손을 다시 엎어 바닥을 짚고<br>이마를 땅에 댑니다.'],
+    [.65,'goduHapjang','<b>고두례(유원반배)</b> — 마지막 절을 마치고 일어서기 전,<br>팔꿈치는 들지 말고 머리와 어깨만 들어 합장합니다.'],
+    [.73,'goduHapjang','<b>고두례(유원반배)</b> — 엎드린 자세에서 합장한 채<br>잠시 머뭅니다.'],
+    [.79,'forehead','<b>고두례(유원반배)</b> — 다시 두 손과 이마를<br>땅에 댑니다.'],
+    [.84,'kneel','<b>큰절</b> — 손을 다시 엎어 바닥을 짚고<br>발끝을 세웁니다.'],
+    [.89,'rise','<b>큰절</b> — 두 손을 모아 합장하며<br>천천히 일어납니다.'],
+    [.93,'deepBanbae','<b>큰절</b> — 일어나 반배를 깊이 숙여<br>정중히 마무리합니다.'],
+    [.97,'hapjang','<b>큰절</b> — 천천히 허리를 펴고 합장으로 돌아옵니다.'],
+    [1,'hapjang','']]}
 };
 let bowMode='hapjang', bowPlaying=true, bowRaf=0, bowStart=0, bowPausedAt=0, bowDescIdx=-1;
 function bowPoseAt(mode,t){
