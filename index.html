@@ -1718,6 +1718,20 @@
   .jae-form-row2{display:flex;gap:6px;align-items:stretch}
   .jae-form-row2 select,.jae-form-row2 input{flex:1;min-width:0;padding:8px 8px;border-radius:8px;border:1px solid rgba(255,226,154,.24);background:rgba(14,10,6,.68);color:#FFF5DE;font:inherit;font-size:12.5px}
   #jaeRelSelect{flex:0 0 108px}
+  .jae-pick-wrap{position:relative;flex:0 0 auto}
+  .jae-type-bubble{
+    position:absolute;left:0;bottom:calc(100% + 9px);z-index:20;
+    background:#FFF7E8;color:#3A2616;border:1px solid rgba(208,154,74,.65);
+    border-radius:12px;padding:7px 11px;font-size:11.5px;font-weight:700;white-space:nowrap;
+    box-shadow:0 8px 20px rgba(0,0,0,.42);pointer-events:none;
+    animation:jaeBubblePop .2s ease-out
+  }
+  .jae-type-bubble::after{
+    content:'';position:absolute;left:22px;top:100%;
+    border:6px solid transparent;border-top-color:#FFF7E8
+  }
+  .jae-type-bubble[hidden]{display:none!important}
+  @keyframes jaeBubblePop{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
   .jae-pick-btn{
     flex:0 0 auto;min-width:102px;padding:8px 10px;border-radius:8px;
     border:1px solid rgba(255,214,132,.48);background:rgba(255,192,88,.16);
@@ -2534,7 +2548,10 @@
       </div>
       <div class="jae-form">
         <div class="jae-form-row1">
-          <button class="jae-pick-btn" id="jaeTypeBtn" type="button" aria-haspopup="dialog">재 선택 ▾</button>
+          <div class="jae-pick-wrap">
+            <div class="jae-type-bubble" id="jaeTypeBubble" hidden>먼저 재를 선택해 주세요 🙏</div>
+            <button class="jae-pick-btn" id="jaeTypeBtn" type="button" aria-haspopup="dialog">재 선택 ▾</button>
+          </div>
           <div class="jae-date-wrap is-empty" id="jaeDateWrap">
             <input id="jaeDateInput" type="date" aria-label="날짜">
             <span class="jae-date-hint" id="jaeDateHint">날짜 선택 (종류별 안내)</span>
@@ -2725,7 +2742,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-1035a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-1040a</p>
   </footer>
 </div>
 
@@ -10578,11 +10595,21 @@ function renderJaeTab(){
   if ($('#jaeManualClose') && manualBg) $('#jaeManualClose').addEventListener('click', ()=>{ manualBg.hidden = true; });
   if (manualBg) manualBg.addEventListener('click', e=>{ if (e.target === manualBg) manualBg.hidden = true; });
   if ($('#jaeDateInput')){
+    let jaeTypeBubbleTimer = null;
+    const showJaeTypeBubble = msg => {
+      const b = $('#jaeTypeBubble');
+      if (!b) return;
+      if (msg) b.textContent = msg;
+      b.hidden = false;
+      clearTimeout(jaeTypeBubbleTimer);
+      jaeTypeBubbleTimer = setTimeout(()=>{ b.hidden = true; }, 3200);
+    };
+    window._showJaeTypeBubble = showJaeTypeBubble;
     const guardDate = e => {
       if (!formJaeType){
         e.preventDefault();
         if (e.target.blur) e.target.blur();
-        toast('먼저 위 왼쪽에서 재를 선택해 주세요 🙏');
+        showJaeTypeBubble('먼저 재를 선택해 주세요 🙏');
       }
     };
     $('#jaeDateInput').addEventListener('click', guardDate);
@@ -10590,6 +10617,9 @@ function renderJaeTab(){
     $('#jaeDateInput').addEventListener('change', syncJaeDateHint);
     $('#jaeDateInput').addEventListener('input', syncJaeDateHint);
   }
+  if ($('#jaeTypeBtn')) $('#jaeTypeBtn').addEventListener('click', ()=>{
+    const b = $('#jaeTypeBubble'); if (b) b.hidden = true;
+  });
   const moreToggle = $('#jaeMoreToggle'), moreBox = $('#jaeMoreBox');
   if (moreToggle && moreBox) moreToggle.addEventListener('click', ()=>{
     const open = moreBox.hidden;
@@ -10600,7 +10630,7 @@ function renderJaeTab(){
   const saveBtn = $('#jaeSaveBtn');
   if (saveBtn) saveBtn.addEventListener('click', ()=>{
     if (!formJaeType){
-      toast('먼저 재 종류(49재, 기제사 등)를 선택해 주세요');
+      if (window._showJaeTypeBubble) window._showJaeTypeBubble('먼저 재를 선택해 주세요 🙏');
       return;
     }
     const relVal = ($('#jaeRelSelect')?.value || '').trim();
