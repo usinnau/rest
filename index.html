@@ -346,12 +346,12 @@
     background:#364D3B;transform:translateX(-50%) rotate(45deg)
   }
   .tts-cont{-webkit-touch-callout:none}
-  .tts-saved-picker{position:fixed;z-index:85;width:min(268px,calc(100vw - 24px),calc(100dvh - 24px));aspect-ratio:1;border-radius:50%;padding:26px 18px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 42%,var(--card) 58%,var(--card-2) 100%);border:1px solid var(--line);box-shadow:0 20px 46px -18px rgba(36,33,29,.5),inset 0 0 0 6px var(--card),inset 0 0 0 7px var(--line);text-align:center;touch-action:none;user-select:none;-webkit-user-select:none;outline:none;overflow:hidden}
+  .tts-saved-picker{position:fixed;z-index:85;width:min(268px,calc(100vw - 24px),calc(100vh - 24px));width:min(268px,calc(100vw - 24px),calc(100dvh - 24px));height:min(268px,calc(100vw - 24px),calc(100vh - 24px));height:min(268px,calc(100vw - 24px),calc(100dvh - 24px));aspect-ratio:1;border-radius:50%;padding:26px 18px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 42%,var(--card) 58%,var(--card-2) 100%);border:1px solid var(--line);box-shadow:0 20px 46px -18px rgba(36,33,29,.5),inset 0 0 0 6px var(--card),inset 0 0 0 7px var(--line);text-align:center;touch-action:none;user-select:none;-webkit-user-select:none;outline:none;overflow:hidden}
   .tts-saved-picker[hidden]{display:none}
-  .tts-saved-picker-ring{position:absolute;top:2px;left:2px;width:calc(100% - 4px);height:calc(100% - 4px);transform:rotate(-90deg);pointer-events:none;z-index:0}
+  .tts-saved-picker-ring{position:absolute;top:2px;left:2px;width:calc(100% - 4px);height:calc(100% - 4px);-webkit-transform:rotate(-90deg);transform:rotate(-90deg);pointer-events:none;z-index:0}
   .tts-saved-picker-ring circle{fill:none;stroke:rgba(58,92,68,.95);stroke-width:2.8;stroke-linecap:round;stroke-dasharray:302;stroke-dashoffset:0}
   .tts-saved-picker-wheel,.tts-saved-picker-hint{position:relative;z-index:1}
-  .tts-saved-picker.has-bg{background-image:linear-gradient(color-mix(in srgb,var(--card) 70%,transparent),color-mix(in srgb,var(--card) 84%,transparent)),var(--tts-picker-bg);background-size:cover;background-position:center;transition:background-image .25s ease}
+  .tts-saved-picker.has-bg{background-image:linear-gradient(rgba(250,247,240,.78),rgba(250,247,240,.86)),var(--tts-picker-bg);background-image:linear-gradient(color-mix(in srgb,var(--card) 70%,transparent),color-mix(in srgb,var(--card) 84%,transparent)),var(--tts-picker-bg);background-size:cover;background-position:center;transition:background-image .25s ease}
   .tts-saved-picker-wheel{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;perspective:320px}
   .tts-saved-picker-item{display:flex;align-items:center;justify-content:center;gap:5px;margin:0 auto;padding:5px 10px;border-radius:999px;background:transparent;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;transition:opacity .18s ease,transform .18s ease,background .18s ease}
   .tts-saved-picker-item.dist2{width:64%;font-size:10.5px;opacity:.32;transform:rotateX(38deg) scale(.9)}
@@ -2757,7 +2757,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-1034b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-1036b</p>
   </footer>
 </div>
 
@@ -3976,6 +3976,7 @@ function resetTtsSavedPickerRing(){
   if (!ttsSavedPickerRing) return;
   ttsSavedPickerRing.setAttribute('stroke-dashoffset', '0');
   ttsSavedPickerRing.setAttribute('opacity', '1');
+  if (ttsSavedPickerRing.style) { ttsSavedPickerRing.style.strokeDashoffset = '0'; ttsSavedPickerRing.style.opacity = '1'; }
 }
 function startTtsSavedPickerRing(delay){
   /* 손을 뗀 뒤부터 남은 시간(5초·1.5초)에 맞춰 고리가 줄어들며 옅어집니다.
@@ -3988,6 +3989,7 @@ function startTtsSavedPickerRing(delay){
     const k = Math.min(1, (now - t0) / delay);
     ttsSavedPickerRing.setAttribute('stroke-dashoffset', String(302 * k));
     ttsSavedPickerRing.setAttribute('opacity', String(1 - 0.88 * k));
+    if (ttsSavedPickerRing.style) { ttsSavedPickerRing.style.strokeDashoffset = String(302 * k); ttsSavedPickerRing.style.opacity = String(1 - 0.88 * k); }
     ttsSavedPickerRingRaf = k < 1 ? requestAnimationFrame(step) : 0;
   };
   ttsSavedPickerRingRaf = requestAnimationFrame(step);
@@ -4336,6 +4338,11 @@ function showTtsSavedPicker(cx, cy){
     ttsSavedPickerRing.setAttribute('stroke-linecap', 'round');
     ttsSavedPickerRing.setAttribute('stroke-dasharray', '302');
     ttsSavedPickerRing.setAttribute('stroke-dashoffset', '0');
+    const ringTrack = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    ringTrack.setAttribute('cx', '50'); ringTrack.setAttribute('cy', '50'); ringTrack.setAttribute('r', '48');
+    ringTrack.setAttribute('fill', 'none'); ringTrack.setAttribute('stroke', 'rgba(58,92,68,.22)');
+    ringTrack.setAttribute('stroke-width', '2.8');
+    ringSvg.appendChild(ringTrack);
     ringSvg.appendChild(ttsSavedPickerRing);
     const wheel = document.createElement('div');
     wheel.className = 'tts-saved-picker-wheel';
