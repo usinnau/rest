@@ -2784,7 +2784,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-1834b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-1837b</p>
   </footer>
 </div>
 
@@ -3363,9 +3363,10 @@ function attachArcLongPress(b, post){
       if (!ttsSavedIds.includes(post.id)){
         toggleTtsSaved(post.id);
         syncTtsSavedMark(post.id);
-        if (ttsSavedIds.length) showArcSavedLayer(sx, sy, post.id);
-        try { if (navigator.vibrate) navigator.vibrate(15); } catch(err){}
       }
+      /* 이미 저장된 글을 다시 오른쪽으로 밀어도 저장 레이어를 보여줍니다 */
+      if (ttsSavedIds.includes(post.id)) showArcSavedLayer(sx, sy, post.id);
+      try { if (navigator.vibrate) navigator.vibrate(15); } catch(err){}
     } else if (moved <= -SLIDE_ON){
       if (ttsSavedIds.includes(post.id)){
         removeTtsSaved(post.id);
