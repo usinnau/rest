@@ -2748,7 +2748,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-1115a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-1125a</p>
   </footer>
 </div>
 
@@ -9920,7 +9920,14 @@ function syncJaeFormLabels(){
     return;
   }
   if (pickBtn) pickBtn.textContent = `${meta.label} ▾`;
-  if ($('#jaeDateInput')) $('#jaeDateInput').title = meta.dateLabel;
+  if ($('#jaeDateInput')){
+    $('#jaeDateInput').title = meta.dateLabel;
+    if (formJaeType === '49' || formJaeType === 'gijesa' || formJaeType === '100'){
+      $('#jaeDateInput').setAttribute('max', TODAY);
+    } else {
+      $('#jaeDateInput').removeAttribute('max');
+    }
+  }
   if ($('#jaeNameInput')) $('#jaeNameInput').placeholder = meta.namePh;
   if ($('#jaeWishInput')) $('#jaeWishInput').placeholder = meta.wishPh;
   syncJaeDateHint();
@@ -9946,7 +9953,7 @@ function formatJaeTabletLine(item, meta){
   const bon = (item.bon || '').trim();
   let gVal = item.gender || 'auto';
   if (gVal === 'auto'){
-    if (item.rel === '아버지(亡嚴父)' || item.rel === '할아버지(亡祖父)' || item.rel === '남편(亡家夫)') gVal = 'M';
+    if (item.rel === '아버지(亡嚴父)' || item.rel === '할아버지(亡祖父)' || item.rel === '남편(亡家夫)' || item.rel === '형·오빠(亡兄)') gVal = 'M';
     else if (item.rel === '어머니(亡慈母)' || item.rel === '할머니(亡祖母)' || item.rel === '아내(亡室人)') gVal = 'F';
     else gVal = '';
   }
@@ -9954,8 +9961,8 @@ function formatJaeTabletLine(item, meta){
   if (bon && gText) parts.push(`${bon} ${gText}`);
   else if (bon) parts.push(bon);
   else if (gText && tp !== 'pet' && tp !== 'joint') parts.push(gText);
-  const nm = (item.name || '').trim();
-  const isMulti = item.rel === '부모님 함께' || item.rel === '조부모님 함께' || /[,·]/.test(nm);
+  const nm = (item.name || '').trim().replace(/\s*,\s*/g, ' · ');
+  const isMulti = item.rel === '부모님 함께' || item.rel === '조부모님 함께' || /[,·]/.test(item.name || '');
   if (nm){
     if (tp === 'joint'){
       parts.push(/(영가|靈駕|일동)/.test(nm) ? nm : `${nm} 열위영가`);
@@ -10081,7 +10088,7 @@ function syncJaeOfferingUI(hasItem){
 }
 setInterval(()=>{
   const pJae = $('#panel-jae');
-  if (pJae && !pJae.hidden){
+  if (pJae && pJae.classList.contains('active')){
     const st = loadJaeList();
     if (st.items && st.items.length) syncJaeOfferingUI(true);
   }
@@ -10138,7 +10145,9 @@ function renderJaeTab(){
       board.appendChild(card);
     });
   }
+  const mangEl = $('.jae-tablet-mang');
   if (!cur){
+    if (mangEl) mangEl.textContent = '亡';
     if (tTop) tTop.textContent = '極 樂 往 生 · 영가 위패';
     if (tName) tName.textContent = '아직 모신 분이 없습니다';
     if (tOffer) tOffer.hidden = true;
@@ -10150,6 +10159,7 @@ function renderJaeTab(){
   }
   const tp = JAE_META[cur.type] ? cur.type : '49';
   const meta = JAE_META[tp];
+  if (mangEl) mangEl.textContent = (tp === 'joint' || tp === 'pet') ? '蓮' : '亡';
   if (tTop) tTop.textContent = meta.top;
   if (subEl) subEl.textContent = meta.sub;
   if (tName) tName.textContent = formatJaeTabletLine(cur, meta);
@@ -10193,11 +10203,11 @@ function renderJaeTab(){
   } else if (tp === 'gijesa'){
     const ty = todayDt.getFullYear();
     let nextG = new Date(ty, base.getMonth(), base.getDate());
-    if (keyOf(nextG) < TODAY) nextG = new Date(ty + 1, base.getMonth(), base.getDate());
-    const cycle = nextG.getFullYear() - base.getFullYear();
+    if (keyOf(nextG) < TODAY || nextG.getFullYear() <= base.getFullYear()) nextG = new Date(Math.max(ty + 1, base.getFullYear() + 1), base.getMonth(), base.getDate());
+    const cycle = Math.max(1, nextG.getFullYear() - base.getFullYear());
     const rem = Math.round((nextG - todayDt) / 86400000);
     const cyLabel = cycle === 1 ? '소상 (1주기)' : cycle === 2 ? '대상 (2주기)' : `${cycle}주기`;
-    if (tDate) tDate.textContent = `기일 ${dt} · 다가오는 기제사 ${cyLabel}`;
+    if (tDate) tDate.textContent = `기일 ${dt} · 다가오는 기일재 ${cyLabel}`;
     if (badge) badge.textContent = rem === 0 ? `오늘 ${cyLabel}` : `${cyLabel} D-${rem}`;
     addStep(cyLabel, `${nextG.getMonth()+1}/${nextG.getDate()}`, 'next');
     addStep(rem === 0 ? '오늘 기일' : '남은 날', rem === 0 ? '합장 공양' : `D-${rem}`, rem === 0 ? 'done' : '');
@@ -10208,9 +10218,15 @@ function renderJaeTab(){
     if (badge) badge.textContent = rem < 0 ? '백일 회향 완료' : rem === 0 ? '오늘 백일재' : `백일재 D-${rem}`;
     addStep('백일재 (100일)', `${d100.getFullYear()}.${d100.getMonth()+1}.${d100.getDate()}`, k100 < TODAY ? 'done' : 'next');
     addStep('상태', rem < 0 ? '회향 완료 ✓' : rem === 0 ? '오늘 회향' : `D-${rem}`, rem <= 0 ? 'done' : '');
+  } else if (tp === 'pet'){
+    if (tDate) tDate.textContent = `${dt} · 떠난 날로부터 ${diffDays >= 1 ? diffDays + '일째' : '발원 예정'}`;
+    if (badge) badge.textContent = '평안 발원';
+  } else if (tp === 'joint'){
+    if (tDate) tDate.textContent = `${dt} · 합동 기도일`;
+    if (badge) badge.textContent = '자비 회향';
   } else {
-    if (tDate) tDate.textContent = `${dt} · 함께한 날로부터 ${diffDays >= 1 ? diffDays + '일째' : '발원 예정'}`;
-    if (badge) badge.textContent = tp === 'joint' ? '자비 회향' : tp === 'pet' ? '평안 발원' : '천도 발원';
+    if (tDate) tDate.textContent = `${dt} · 천도 발원일`;
+    if (badge) badge.textContent = '천도 발원';
   }
 }
 (function initJaeEvents(){
@@ -10655,13 +10671,18 @@ function renderJaeTab(){
     const relVal = (isJoint || isPet) ? '' : ($('#jaeRelSelect')?.value || '').trim();
     const genderVal = (isJoint || isPet) ? 'auto' : ($('#jaeGenderSelect')?.value || '').trim();
     const bonVal = isPet ? '' : ($('#jaeBonInput')?.value || '').trim().slice(0, 10);
-    const nameVal = ($('#jaeNameInput')?.value || '').trim().slice(0, 24);
+    const nameVal = ($('#jaeNameInput')?.value || '').trim().slice(0, 28);
     const offerVal = isPet ? '' : ($('#jaeOfferInput')?.value || '').trim().slice(0, 20);
     const roleVal = isPet ? 'auto' : ($('#jaeRoleSelect')?.value || 'auto').trim();
     const dateVal = ($('#jaeDateInput')?.value || '').trim();
     const wishVal = ($('#jaeWishInput')?.value || '').trim().slice(0, 80);
     if (needDate && !dateVal){
       toast('돌아가신 날(날짜)을 꼭 선택해 주세요 🙏');
+      if ($('#jaeDateInput')) $('#jaeDateInput').focus();
+      return;
+    }
+    if (needDate && dateVal > TODAY){
+      toast('돌아가신 날은 오늘 이전 날짜로 선택해 주세요 🙏');
       if ($('#jaeDateInput')) $('#jaeDateInput').focus();
       return;
     }
