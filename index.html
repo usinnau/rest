@@ -1504,8 +1504,8 @@
     35%{transform:rotate(2.4deg) scaleY(1.06) scaleX(.96)}
     70%{transform:rotate(-1.2deg) scaleY(.95) scaleX(1.03)}
   }
-  .candle-smoke{opacity:0;transform:translateY(0);pointer-events:none}
-  .candle-stage:not(.is-lit).is-stub .candle-smoke{animation:candleSmokeRise 4.5s ease-out infinite}
+  .candle-smoke{opacity:0;transform:translateY(0);pointer-events:none;transform-origin:70px 64px}
+  .candle-stage:not(.is-lit).is-stub .candle-smoke.is-smoking{animation:candleSmokeRise 3.8s ease-out var(--smoke-count,2) forwards}
   @keyframes candleSmokeRise{
     0%{opacity:0;transform:translateY(4px) scale(.85)}
     25%{opacity:.36;transform:translateY(-6px) scale(1)}
@@ -2404,8 +2404,10 @@
             <ellipse id="candleTopRim" cx="70" cy="78" rx="18" ry="4.5" fill="#EDE0C8"/>
             <path id="candleDrips" d="" fill="#F7ECD6" opacity=".92"/>
             <path id="candleWick" d="M70 78 Q71 71 70 66" stroke="#2D231B" stroke-width="2.4" stroke-linecap="round" fill="none"/>
-            <g class="candle-smoke" id="candleSmokeGroup">
-              <path d="M70 64 Q66 54 71 45 Q75 37 69 29" stroke="rgba(235,226,210,.55)" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <g id="candleSmokePos">
+              <g class="candle-smoke" id="candleSmokeGroup">
+                <path d="M70 64 Q66 54 71 45 Q75 37 69 29" stroke="rgba(235,226,210,.55)" stroke-width="2" fill="none" stroke-linecap="round"/>
+              </g>
             </g>
             <g id="candleFlamePos">
               <g class="candle-lit-flame" id="candleFlameGroup">
@@ -2770,7 +2772,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-1720a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-1730a</p>
   </footer>
 </div>
 
@@ -3098,7 +3100,7 @@ function showTab(name, opts={}){
   if (name === 'cal'){ renderCalendar(); refreshNotes(); loadShared(); syncDharmaReplies().catch(()=>{}); maybeShowCalNudge(); }
   else if (!notePop.hidden) closePop();
   if (name === 'lantern') loadLanterns();
-  if (name === 'candle') renderCandleTab();
+  if (name === 'candle'){ candleSmokePlayed = false; renderCandleTab(); }
   if (name === 'jae') renderJaeTab();
   if (prevTab === 'jae' && name !== 'jae' && typeof fadeOutJaeRitual === 'function') fadeOutJaeRitual(5);
   if (name !== 'breath' && bRun) pauseBreath({ keepAudio: true });
@@ -8725,6 +8727,7 @@ function paintCandleSvg(burn, isLit){
   const flamePos = $('#candleFlamePos');
   const halo = $('.candle-halo');
   const haloCore = $('.candle-halo-core');
+  const smokePos = $('#candleSmokePos');
   const smoke = $('#candleSmokeGroup');
   const dBody = `M52 ${topY} L88 ${topY} L88 ${botY} Q70 ${botY + 5} 52 ${botY} Z`;
   if (body) body.setAttribute('d', dBody);
@@ -8742,7 +8745,7 @@ function paintCandleSvg(burn, isLit){
   const haloTop = `${Math.round(42 + b * 36)}%`;
   if (halo) halo.style.top = haloTop;
   if (haloCore) haloCore.style.top = haloTop;
-  if (smoke) smoke.setAttribute('transform', `translate(0, ${wickTipY - 66})`);
+  if (smokePos) smokePos.setAttribute('transform', `translate(0, ${wickTipY - 66})`);
   if (pool){
     const prx = b < 0.2 ? 0 : Math.min(26, Math.round(14 + b * 14));
     const pry = b < 0.2 ? 0 : Math.min(5.5, Number((2 + b * 3.5).toFixed(1)));
@@ -8765,10 +8768,27 @@ function paintCandleSvg(burn, isLit){
   }
   const stage = $('#candleStage');
   if (stage){
-    stage.classList.toggle('is-lit', !!(isLit && !ended));
-    stage.classList.toggle('is-stub', b >= 0.55);
+    const litNow = !!(isLit && !ended);
+    const stubNow = b >= 0.55;
+    stage.classList.toggle('is-lit', litNow);
+    stage.classList.toggle('is-stub', stubNow);
+    if (smoke){
+      if (!litNow && stubNow){
+        if (!candleSmokePlayed){
+          candleSmokePlayed = true;
+          smoke.classList.remove('is-smoking');
+          void smoke.offsetWidth;
+          smoke.style.setProperty('--smoke-count', Math.random() < 0.5 ? '2' : '3');
+          smoke.classList.add('is-smoking');
+        }
+      } else {
+        candleSmokePlayed = false;
+        smoke.classList.remove('is-smoking');
+      }
+    }
   }
 }
+let candleSmokePlayed = false;
 function renderCandleTab(){
   const d = loadCandleData();
   const isLitToday = !!(d.days && d.days[TODAY]);
