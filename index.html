@@ -2754,7 +2754,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-1012b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-1014b</p>
   </footer>
 </div>
 
@@ -4042,14 +4042,14 @@ function chooseTtsSavedPicker(idx){
   scheduleTtsSavedPickerClose(1500);
   syncTtsSavedPicker();
 }
-function toggleTtsSavedPickerCenter(){
+function toggleTtsSavedPickerCenter(skipVibrate){
   /* 가운데 글을 길게 누르면 짧게 눌러 고르는 것과 달리 재생/멈춤을 바꿉니다.
      지금 그 글을 듣는 중이면 멈추고, 멈춰 둔 그 글이면 이어서 듣고,
      다른 글이 가운데에 있으면 그 글부터 이어 듣기를 시작합니다 */
   const id = ttsSavedPickerCenterId;
   if (!id) return;
   ttsSavedPickerDeleteId = null;
-  try { if (navigator.vibrate) navigator.vibrate(20); } catch(err){}
+  if (!skipVibrate) { try { if (navigator.vibrate) navigator.vibrate(20); } catch(err){} }
   if (ttsPlaying && id === currentPostId) {
     pauseTts();
     ttsSavedPickerFollow = true;
@@ -4225,7 +4225,13 @@ function renderTtsSavedPicker(){
         scheduleTtsSavedPickerClose();
         return;
       }
-      if (off === 0) { ttsSavedPickerDeleteId = null; chooseTtsSavedPicker(idx); }
+      if (off === 0 && id === currentPostId && (ttsPlaying || ttsPaused)) {
+        /* 재생 중이거나 일시정지된 글이 가운데에 있을 때 짧게 누르면
+           처음부터 다시 고르지 않고 일시정지/이어 재생으로 바꿉니다 */
+        toggleTtsSavedPickerCenter(true);
+        scheduleTtsSavedPickerClose(1500);
+      }
+      else if (off === 0) { ttsSavedPickerDeleteId = null; chooseTtsSavedPicker(idx); }
       else { ttsSavedPickerFollow = false; ttsSavedPickerIdx = idx; renderTtsSavedPicker(); scheduleTtsSavedPickerClose(); }
     });
     wheel.appendChild(b);
