@@ -2754,7 +2754,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-1021b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-1025b</p>
   </footer>
 </div>
 
@@ -4107,6 +4107,35 @@ function syncTtsSavedPicker(){
   }
   renderTtsSavedPicker();
 }
+function handleTtsSavedPickerTap(idx, id, off, deleteArmed, onDeleteIcon){
+  try { if (navigator.vibrate) navigator.vibrate(20); } catch(err){}
+  if (deleteArmed && onDeleteIcon) {
+    /* X를 누르면 그 저장글만 저장 해제하고, 로터리는 남은 순차 그대로 둡니다 */
+    ttsSavedPickerDeleteId = null;
+    ttsSavedHistoryIds = ttsSavedHistoryIds.filter(x => x !== id);
+    ttsSavedPickerOrderIds = ttsSavedPickerOrderIds.filter(x => x !== id);
+    ttsSavedDoneIds.delete(id);
+    if (removeTtsSaved(id)) toast('해당 글을 저장에서 지웠어요');
+    syncTtsSavedMark(id);
+    if (!ttsSavedPickerIds().length) { hideTtsSavedPicker(); return; }
+    ttsSavedPickerFollow = false;
+    renderTtsSavedPicker();
+    scheduleTtsSavedPickerClose();
+    return;
+  }
+  if (off === 0 && id === currentPostId) {
+    /* 재생 중·일시정지뿐 아니라 새로고침/새로 들어와 저장글이
+       쉼터 글에 재생 대기 상태로 떠 있는 경우도 현재 글로 봅니다.
+       가운데에서 짧게 누르면 일시정지/재생으로 바꾸고, 아래에서
+       다른 글 선택(1.5초)과 달리 5초 유지로 덮어씁니다 */
+    toggleTtsSavedPickerCenter(true);
+    /* 현재 글이 가운데일 때 짧게 눌러 재생/일시정지하면
+       다른 글 선택(1.5초)과 달리 손 뗀 뒤 5초 동안 로터리를 유지합니다 */
+    scheduleTtsSavedPickerClose(5000);
+  }
+  else if (off === 0) { ttsSavedPickerDeleteId = null; chooseTtsSavedPicker(idx); }
+  else { ttsSavedPickerFollow = false; ttsSavedPickerIdx = idx; renderTtsSavedPicker(); scheduleTtsSavedPickerClose(); }
+}
 function renderTtsSavedPicker(){
   if (!ttsSavedPickerLayer) return;
   const ids = ttsSavedPickerIds();
@@ -4172,6 +4201,7 @@ function renderTtsSavedPicker(){
     b.type = 'button';
     const deleteArmed = off === 0 && ttsSavedPickerDeleteId === id && ttsSavedIds.includes(id);
     b.className = 'tts-saved-picker-item dist' + Math.min(2, Math.abs(off)) + (heard ? ' heard' : '') + (playing ? ' playing' : '') + (paused ? ' paused' : '') + (deleteArmed ? ' delete-armed' : '');
+    b.dataset.idx = String(idx); b.dataset.off = String(off); b.dataset.postId = id;
     const iconSvg = deleteArmed
       ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'
       : (playing
@@ -4207,36 +4237,12 @@ function renderTtsSavedPicker(){
     b.setAttribute('role', 'option');
     b.setAttribute('aria-selected', String(off === 0));
     b.addEventListener('click', e=>{
-      /* 길게 눌러 로터리를 연 같은 터치의 클릭은 글 선택으로 이어지지 않습니다 */
+      /* 길게 눌러 로터리를 연 같은 터치의 클릭은 글 선택으로 이어지지 않습니다.
+         짧은 탭은 손 뗄 때(pointerup) 이미 처리하므로 뒤따라오는 클릭은 무시하고,
+         키보드 등으로 온 클릭만 여기서 처리합니다 */
       if (ttsSavedPickerOpeningHold || Date.now() < ttsSavedPickerIgnoreClickUntil) return;
       if (ttsSavedPickerLayer.dataset.dragged === '1' || ttsSavedPickerLayer.dataset.longPressed === '1') return;
-      try { if (navigator.vibrate) navigator.vibrate(20); } catch(err){}
-      if (deleteArmed && e.target.closest('.tts-saved-picker-icon.delete')) {
-        /* X를 누르면 그 저장글만 저장 해제하고, 로터리는 남은 순차 그대로 둡니다 */
-        ttsSavedPickerDeleteId = null;
-        ttsSavedHistoryIds = ttsSavedHistoryIds.filter(x => x !== id);
-        ttsSavedPickerOrderIds = ttsSavedPickerOrderIds.filter(x => x !== id);
-        ttsSavedDoneIds.delete(id);
-        if (removeTtsSaved(id)) toast('해당 글을 저장에서 지웠어요');
-        syncTtsSavedMark(id);
-        if (!ttsSavedPickerIds().length) { hideTtsSavedPicker(); return; }
-        ttsSavedPickerFollow = false;
-        renderTtsSavedPicker();
-        scheduleTtsSavedPickerClose();
-        return;
-      }
-      if (off === 0 && id === currentPostId) {
-        /* 재생 중·일시정지뿐 아니라 새로고침/새로 들어와 저장글이
-           쉼터 글에 재생 대기 상태로 떠 있는 경우도 현재 글로 봅니다.
-           가운데에서 짧게 누르면 일시정지/재생으로 바꾸고, 아래에서
-           다른 글 선택(1.5초)과 달리 5초 유지로 덮어씁니다 */
-        toggleTtsSavedPickerCenter(true);
-        /* 현재 글이 가운데일 때 짧게 눌러 재생/일시정지하면
-           다른 글 선택(1.5초)과 달리 손 뗀 뒤 5초 동안 로터리를 유지합니다 */
-        scheduleTtsSavedPickerClose(5000);
-      }
-      else if (off === 0) { ttsSavedPickerDeleteId = null; chooseTtsSavedPicker(idx); }
-      else { ttsSavedPickerFollow = false; ttsSavedPickerIdx = idx; renderTtsSavedPicker(); scheduleTtsSavedPickerClose(); }
+      handleTtsSavedPickerTap(idx, id, off, deleteArmed, !!(e.target.closest && e.target.closest('.tts-saved-picker-icon.delete')));
     });
     wheel.appendChild(b);
   });
@@ -4296,8 +4302,12 @@ function showTtsSavedPicker(cx, cy){
     document.body.appendChild(ttsSavedPickerLayer);
     let dragY = null, dragAcc = 0, dragStartX = null, dragStartY = null, dragOnCenter = false;
     let centerLongPressTimer = null;
+    let downTap = null;
     const clearCenterLongPress = ()=>{ clearTimeout(centerLongPressTimer); centerLongPressTimer = null; };
     ttsSavedPickerLayer.addEventListener('pointerdown', e=>{
+      /* 로터리 안에서 새로 누른 손입니다. 여는 손의 클릭 무시 창에
+         이 짧은 탭까지 먹히지 않게 무시 창을 여기서 풉니다 */
+      ttsSavedPickerIgnoreClickUntil = 0;
       clearTtsSavedPickerCloseTimer(); clearCenterLongPress();
       dragY = e.clientY; dragAcc = 0; dragStartX = e.clientX; dragStartY = e.clientY;
       dragOnCenter = !!(e.target.closest && e.target.closest('.tts-saved-picker-item.dist0'));
@@ -4305,6 +4315,12 @@ function showTtsSavedPicker(cx, cy){
       /* 가운데 글을 움직이지 않고 길게 누르면 재생/멈춤을 바꿉니다.
          삭제 X가 나온 상태나 X 자체를 누른 경우에는 걸지 않습니다 */
       const onDeleteIcon = !!(e.target.closest && e.target.closest('.tts-saved-picker-icon.delete'));
+      const downItem = e.target.closest ? e.target.closest('.tts-saved-picker-item') : null;
+      downTap = (downItem && downItem.dataset.postId && e.isPrimary !== false && (e.pointerType !== 'mouse' || e.button === 0))
+        ? { idx:Number(downItem.dataset.idx), off:Number(downItem.dataset.off), id:downItem.dataset.postId,
+            deleteArmed:downItem.classList.contains('delete-armed'), onDeleteIcon,
+            x:e.clientX, y:e.clientY, time:Date.now(), pointerId:e.pointerId }
+        : null;
       if (dragOnCenter && !onDeleteIcon && ttsSavedPickerDeleteId !== ttsSavedPickerCenterId
           && e.isPrimary !== false && (e.pointerType !== 'mouse' || e.button === 0)) {
         const pressedCenterId = ttsSavedPickerCenterId;
@@ -4353,7 +4369,7 @@ function showTtsSavedPicker(cx, cy){
         renderTtsSavedPicker();
       }
     });
-    ['pointerup','pointercancel'].forEach(ev => window.addEventListener(ev, ()=>{
+    ['pointerup','pointercancel'].forEach(ev => window.addEventListener(ev, e=>{
       clearCenterLongPress();
       const wasDragged = ttsSavedPickerLayer.dataset.dragged === '1';
       const wasPointerDown = ttsSavedPickerPointerDown;
@@ -4362,13 +4378,30 @@ function showTtsSavedPicker(cx, cy){
       ttsSavedPickerPointerDown = false;
       ttsSavedPickerOpeningHold = false;
       if (wasOpeningHold) {
-        /* 손을 떼는 순간 뒤따라오는 클릭이 가운데 글을 누른 것으로 되지 않게 막습니다 */
-        ttsSavedPickerIgnoreClickUntil = Date.now() + 700;
+        /* 손을 떼는 순간 뒤따라오는 클릭이 가운데 글을 누른 것으로 되지 않게 막습니다.
+           그 클릭은 바로 뒤에 오므로 짧게만 막고, 새로 누른 탭은 pointerdown에서 풉니다 */
+        ttsSavedPickerIgnoreClickUntil = Date.now() + 300;
         ttsSavedPickerLayer.style.pointerEvents = '';
       }
+      /* 짧은 탭은 클릭을 기다리지 않고 손 뗄 때 바로 처리합니다. 재렌더로 버튼이
+         바뀌거나 클릭이 늦게 오면 가끔 무응답이 되던 경로를 없앱니다.
+         처리한 뒤 뒤따라오는 클릭은 무시 창에 걸려 두 번 실행되지 않습니다 */
+      let handledTap = false;
+      if (ev === 'pointerup' && downTap && !wasOpeningHold && !ttsSavedPickerLayer.hidden
+          && ttsSavedPickerLayer.dataset.dragged !== '1'
+          && ttsSavedPickerLayer.dataset.longPressed !== '1'
+          && (downTap.pointerId == null || e.pointerId == null || downTap.pointerId === e.pointerId)
+          && Date.now() - downTap.time < 500
+          && Math.hypot(e.clientX - downTap.x, e.clientY - downTap.y) <= 14
+          && (downTap.off !== 0 || downTap.id === ttsSavedPickerCenterId)) {
+        handledTap = true;
+        ttsSavedPickerIgnoreClickUntil = Date.now() + 500;
+        handleTtsSavedPickerTap(downTap.idx, downTap.id, downTap.off, downTap.deleteArmed, downTap.onDeleteIcon);
+      }
+      if (!downTap || downTap.pointerId == null || e.pointerId == null || downTap.pointerId === e.pointerId) downTap = null;
       /* 여는 손이나 로터리 안에서 만지던 손을 뗄 때만 5초를 새로 셉니다.
          관계없는 터치 해제가 마감 시각을 뒤로 밀지 않습니다 */
-      if (!ttsSavedPickerLayer.hidden && (wasDragged || wasPointerDown || wasOpeningHold)) scheduleTtsSavedPickerClose();
+      if (!handledTap && !ttsSavedPickerLayer.hidden && (wasDragged || wasPointerDown || wasOpeningHold)) scheduleTtsSavedPickerClose();
       setTimeout(()=>{ ttsSavedPickerLayer.dataset.dragged = ''; ttsSavedPickerLayer.dataset.longPressed = ''; }, 60);
       if (ttsSavedPickerSyncPending) {
         ttsSavedPickerSyncPending = false;
