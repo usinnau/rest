@@ -24,7 +24,9 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js">
 <link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+<script>try{var _s=JSON.parse(localStorage.getItem('shimteo.v1')||'{}');if(_s&&_s.tab&&_s.tab!=='today')document.documentElement.dataset.bootTab=_s.tab;}catch(e){}</script>
 <style>
+  html[data-boot-tab] #panel-today{display:none!important}
   :root{
     --paper:#FAF7F2;
     --paper-2:#F2ECE1;
@@ -2787,7 +2789,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-1855b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-1930a</p>
   </footer>
 </div>
 
@@ -3104,6 +3106,7 @@ function bumpWithActive(d, field){
 function showTab(name, opts={}){
   const map = { today:'panel-today', breath:'panel-breath', cal:'panel-cal', lantern:'panel-lantern', candle:'panel-candle', jae:'panel-jae' };
   if (!map[name]) name = 'today';
+  if (name === 'today'){ const hi = $('#heroImg'); if (hi) hi.loading = 'eager'; }
   const prevTab = state.tab;
   state.tab = name; save();
   if (!opts.fromPop && !opts.skipHistory && prevTab !== name && window.history && history.pushState){
@@ -9828,12 +9831,15 @@ async function loadPosts(){
   }
   loadNickname(); syncNickRow();
   renderPills(); renderBreathStats(); renderReadState();
+  const initialTab = state.tab || 'today';
+  if (initialTab !== 'today'){ const hi = $('#heroImg'); if (hi) hi.loading = 'lazy'; }
+  showTab(initialTab, { keepScroll: true, skipHistory: true });
+  delete document.documentElement.dataset.bootTab;
   await loadPosts();
   renderCalendar(); refreshNotes();
   if (state.view !== 'list') state.view = 'calendar';
   save();
   setView(state.view, { silent: true });
-  showTab(state.tab || 'today', { keepScroll: true, skipHistory: true });
   try {
     if (window.history && history.replaceState){
       history.replaceState({ tab: state.tab || 'today' }, '');
