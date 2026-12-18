@@ -348,6 +348,9 @@
   .tts-cont{-webkit-touch-callout:none}
   .tts-saved-picker{position:fixed;z-index:85;width:min(268px,calc(100vw - 24px),calc(100dvh - 24px));aspect-ratio:1;border-radius:50%;padding:26px 18px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 42%,var(--card) 58%,var(--card-2) 100%);border:1px solid var(--line);box-shadow:0 20px 46px -18px rgba(36,33,29,.5),inset 0 0 0 6px var(--card),inset 0 0 0 7px var(--line);text-align:center;touch-action:none;user-select:none;-webkit-user-select:none;outline:none;overflow:hidden}
   .tts-saved-picker[hidden]{display:none}
+  .tts-saved-picker-ring{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);transform:rotate(-90deg);pointer-events:none;z-index:0}
+  .tts-saved-picker-ring circle{fill:none;stroke:rgba(76,107,83,.78);stroke-width:1.35;stroke-linecap:round;stroke-dasharray:302;stroke-dashoffset:0}
+  .tts-saved-picker-wheel,.tts-saved-picker-hint{position:relative;z-index:1}
   .tts-saved-picker.has-bg{background-image:linear-gradient(color-mix(in srgb,var(--card) 70%,transparent),color-mix(in srgb,var(--card) 84%,transparent)),var(--tts-picker-bg);background-size:cover;background-position:center;transition:background-image .25s ease}
   .tts-saved-picker-wheel{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;perspective:320px}
   .tts-saved-picker-item{display:flex;align-items:center;justify-content:center;gap:5px;margin:0 auto;padding:5px 10px;border-radius:999px;background:transparent;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;transition:opacity .18s ease,transform .18s ease,background .18s ease}
@@ -2754,7 +2757,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-1025b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-1028b</p>
   </footer>
 </div>
 
@@ -3578,6 +3581,7 @@ function highlightTtsChunk(idx){
 let ttsSavedPickerLayer = null, ttsSavedPickerIdx = 0, ttsSavedPickerShownAt = 0, ttsContLongPressSuppressUntil = 0;
 let ttsSavedPickerFollow = true, ttsSavedPickerCenterId = null, ttsSavedPickerPointerDown = false, ttsSavedPickerSyncPending = false, ttsSavedPickerSyncTimer = null, ttsSavedPickerLastCurrentId = null;
 let ttsSavedPickerCloseTimer = null, ttsSavedPickerCloseArmed = false, ttsSavedPickerCloseAt = 0, ttsSavedPickerOpeningHold = false, ttsSavedPickerIgnoreClickUntil = 0;
+let ttsSavedPickerRing = null; /* 원형 테두리: 남은 닫힘 시간을 줄어드는 고리로 보여줍니다 */
 let ttsSavedPickerDeleteId = null; /* 가운데 글을 좌우로 밀어 X가 나온 글(주황색) */
 const ttsBar = $('#ttsBar'), ttsPlayBtn = $('#ttsPlayBtn'), ttsCfgBtn = $('#ttsCfgBtn'), ttsPop = $('#ttsPop'), ttsResetBtn = $('#ttsResetBtn'), ttsContChk = $('#ttsContChk'), ttsContWrap = $('#ttsContWrap'), ttsContTxt = $('#ttsContTxt'), ttsRotaryPrev = $('#ttsRotaryPrev'), ttsRotaryPrev1 = $('#ttsRotaryPrev1'), ttsRotaryPrev2 = $('#ttsRotaryPrev2'), ttsRotaryNext = $('#ttsRotaryNext'), ttsRotaryNextTitle = $('#ttsRotaryNextTitle'), ttsSavedBtn = $('#ttsSavedBtn'), ttsBgAudio = $('#ttsBgAudio');
 function startTtsBg(){
@@ -3966,8 +3970,25 @@ function startTtsForCurrent(){
   clearTimeout(ttsNextTimer);
   ttsNextTimer = setTimeout(()=>{ if (ttsPlaying) speakNextChunk(); }, 80);
 }
+function resetTtsSavedPickerRing(){
+  /* 만지는 동안·회전 중에는 테두리 고리를 또렷하게 가득 채워 둡니다 */
+  if (!ttsSavedPickerRing) return;
+  ttsSavedPickerRing.style.transition = 'none';
+  ttsSavedPickerRing.style.strokeDashoffset = '0';
+  ttsSavedPickerRing.style.opacity = '1';
+}
+function startTtsSavedPickerRing(delay){
+  /* 손을 뗀 뒤부터 남은 시간(5초·1.5초)에 맞춰 고리가 줄어들며 옅어집니다 */
+  if (!ttsSavedPickerRing) return;
+  resetTtsSavedPickerRing();
+  void ttsSavedPickerRing.getBoundingClientRect();
+  ttsSavedPickerRing.style.transition = 'stroke-dashoffset ' + delay + 'ms linear, opacity ' + delay + 'ms linear';
+  ttsSavedPickerRing.style.strokeDashoffset = '302';
+  ttsSavedPickerRing.style.opacity = '.12';
+}
 function clearTtsSavedPickerCloseTimer(){
   clearTimeout(ttsSavedPickerCloseTimer); ttsSavedPickerCloseTimer = null; ttsSavedPickerCloseAt = 0;
+  resetTtsSavedPickerRing();
 }
 function scheduleTtsSavedPickerClose(ms){
   /* 회전한 뒤 손을 떼면 5초 뒤 닫힙니다. 글을 고르면 1.5초 보여주고 닫힙니다.
@@ -3977,6 +3998,7 @@ function scheduleTtsSavedPickerClose(ms){
   ttsSavedPickerCloseArmed = true;
   clearTimeout(ttsSavedPickerCloseTimer);
   ttsSavedPickerCloseAt = Date.now() + delay;
+  startTtsSavedPickerRing(delay);
   ttsSavedPickerCloseTimer = setTimeout(()=>{
     ttsSavedPickerCloseTimer = null;
     hideTtsSavedPicker();
@@ -4293,12 +4315,21 @@ function showTtsSavedPicker(cx, cy){
     ttsSavedPickerLayer.setAttribute('role', 'listbox');
     ttsSavedPickerLayer.setAttribute('aria-label', '저장된 글 고르기');
     ttsSavedPickerLayer.tabIndex = -1;
+    const ringSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    ringSvg.setAttribute('class', 'tts-saved-picker-ring');
+    ringSvg.setAttribute('viewBox', '0 0 100 100');
+    ringSvg.setAttribute('aria-hidden', 'true');
+    ttsSavedPickerRing = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    ttsSavedPickerRing.setAttribute('cx', '50');
+    ttsSavedPickerRing.setAttribute('cy', '50');
+    ttsSavedPickerRing.setAttribute('r', '48');
+    ringSvg.appendChild(ttsSavedPickerRing);
     const wheel = document.createElement('div');
     wheel.className = 'tts-saved-picker-wheel';
     const hint = document.createElement('div');
     hint.className = 'tts-saved-picker-hint';
     hint.textContent = '돌려 고르고 가운데를 누르세요';
-    ttsSavedPickerLayer.append(wheel, hint);
+    ttsSavedPickerLayer.append(ringSvg, wheel, hint);
     document.body.appendChild(ttsSavedPickerLayer);
     let dragY = null, dragAcc = 0, dragStartX = null, dragStartY = null, dragOnCenter = false;
     let centerLongPressTimer = null;
