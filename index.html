@@ -2748,7 +2748,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-1100a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-1110a</p>
   </footer>
 </div>
 
@@ -10351,9 +10351,8 @@ function renderJaeTab(){
     if (btn){ btn.classList.remove('tapping', 'tapping-fast'); btn.classList.add('rolling'); }
     const hits = [
       { ms: 0, amp: 0.95 },
-      { ms: 105, amp: 0.80 },
-      { ms: 205, amp: 0.65 },
-      { ms: 300, amp: 0.48 }
+      { ms: 105, amp: 0.72 },
+      { ms: 205, amp: 0.50 }
     ];
     hits.forEach(h => {
       moktakSeqTimers.push(setTimeout(()=>{
@@ -10362,7 +10361,7 @@ function renderJaeTab(){
     });
     moktakSeqTimers.push(setTimeout(()=>{
       if (btn) btn.classList.remove('rolling');
-    }, 360));
+    }, 310));
   }
   function playYoryeongRing(isFinale){
     const ctx = ensureJaeAudio();
@@ -10488,21 +10487,24 @@ function renderJaeTab(){
     moktakLocked = true;
     clearMoktakSeq();
     $('#jaeMoktakBtn').classList.add('is-playing');
-    // 연꽃님 녹음 실측 내림목탁 박자 흐름 (첫 타 +1295 +980 +775 +620 +480 +385 +350 +315 +265 +235 +210 +200ms)
+    // 내림목탁: 첫 '딱~' -> '딱~' 4번 -> 공이 바닥에 바운딩하듯 빨라지며 소리가 약해져 안착
     const intro = [
       { ms: 90, amp: 1.28, fast: false },
-      { ms: 1385, amp: 1.08, fast: false },
-      { ms: 2365, amp: 0.92, fast: false },
-      { ms: 3140, amp: 1.04, fast: false },
-      { ms: 3760, amp: 0.96, fast: false },
-      { ms: 4240, amp: 0.86, fast: false },
-      { ms: 4625, amp: 0.88, fast: false },
-      { ms: 4975, amp: 0.86, fast: true },
-      { ms: 5290, amp: 0.80, fast: true },
-      { ms: 5555, amp: 0.82, fast: true },
-      { ms: 5790, amp: 0.80, fast: true },
-      { ms: 6000, amp: 0.74, fast: true },
-      { ms: 6200, amp: 0.68, fast: true }
+      { ms: 1385, amp: 1.06, fast: false },
+      { ms: 2365, amp: 0.98, fast: false },
+      { ms: 3140, amp: 0.94, fast: false },
+      { ms: 3760, amp: 0.90, fast: false },
+      { ms: 4240, amp: 0.84, fast: false },
+      { ms: 4625, amp: 0.78, fast: false },
+      { ms: 4975, amp: 0.72, fast: true },
+      { ms: 5290, amp: 0.64, fast: true },
+      { ms: 5555, amp: 0.56, fast: true },
+      { ms: 5790, amp: 0.48, fast: true },
+      { ms: 5995, amp: 0.40, fast: true },
+      { ms: 6165, amp: 0.33, fast: true },
+      { ms: 6305, amp: 0.27, fast: true },
+      { ms: 6420, amp: 0.21, fast: true },
+      { ms: 6515, amp: 0.16, fast: true }
     ];
     const btn = $('#jaeMoktakBtn');
     if (btn) btn.classList.remove('rolling');
@@ -10518,7 +10520,7 @@ function renderJaeTab(){
       moktakLocked = false;
       triggerMoktakBeat();
       moktakTimer = setInterval(triggerMoktakBeat, 820);
-    }, 7020));
+    }, 7150));
     showJaeBubble('목탁을 울립니다 · 다시 누르면 멈춰요 🙏');
   });
   function triggerYoryeongBeat(){
