@@ -1596,8 +1596,8 @@
     position:relative;z-index:1
   }
   .jae-offering-bar{
-    display:flex;flex-direction:row;align-items:flex-end;justify-content:center;gap:8px;
-    margin:-22px auto 0;padding:0 4px 4px;position:relative;z-index:3
+    display:flex;flex-direction:row;align-items:flex-end;justify-content:center;gap:5px;
+    margin:-22px auto 0;padding:0 2px 4px;position:relative;z-index:3
   }
   .jae-offer-btn{
     position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;
@@ -1657,6 +1657,17 @@
   .jae-cup-wrap{position:absolute;top:-7px;left:50%;transform:translateX(-50%);width:48px;height:39px;display:flex;align-items:center;justify-content:center}
   .jae-cup-img{width:48px;height:auto;display:block;filter:drop-shadow(0 4px 8px rgba(0,0,0,.7))}
   .jae-cup-svg{position:absolute;inset:0;width:48px;height:39px;pointer-events:none;overflow:visible}
+  @media (max-width:400px){
+    .jae-offering-bar{gap:3px;padding:0 0 4px}
+    .jae-moktak-img{width:46px}
+    .jae-yoryeong-img{width:34px}
+    .jae-incense-stage{width:92px;height:96px}
+    .jae-incense-img{width:88px}
+    .jae-incense-svg{top:-62px;left:-4px;width:100px;height:100px}
+    .jae-tray-stage{width:82px;height:46px}
+    .jae-tray-img{width:82px}
+    .jae-cup-wrap,.jae-cup-img,.jae-cup-svg{width:42px;height:34px}
+  }
   .jae-offer-bubble{
     position:absolute;bottom:-26px;left:50%;transform:translateX(-50%);
     max-width:90vw;width:max-content;padding:6px 13px;border-radius:999px;pointer-events:none;z-index:6;
@@ -2758,7 +2769,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-1650a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-1700a</p>
   </footer>
 </div>
 
@@ -10694,7 +10705,10 @@ function renderJaeTab(){
     setTimeout(()=>{ if (moktakActive) playMoktakHit(1); }, 110);
   }
   if ($('#jaeMoktakBtn')) $('#jaeMoktakBtn').addEventListener('click', ()=>{
-    if (moktakLocked) return;
+    if (moktakLocked){
+      showJaeBubble('내림목탁 진행 중이에요 🙏');
+      return;
+    }
     if (moktakActive || moktakTimer){
       stopJaeRitual('moktak');
       restoreJaeGain();
