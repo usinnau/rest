@@ -1774,12 +1774,12 @@
   .jae-form-row1{display:flex;gap:8px;align-items:stretch}
   .jae-form-row2{display:flex;gap:6px;align-items:stretch}
   .jae-form-row2 select,.jae-form-row2 input{flex:1;min-width:0;padding:8px 8px;border-radius:8px;border:1px solid rgba(255,226,154,.24);background:rgba(14,10,6,.68);color:#FFF5DE;font:inherit;font-size:12.5px}
-  .jae-types button small{display:block;font-size:10px;opacity:.7;font-weight:400;margin-top:2px}
+  .jae-types button small{display:block;font-size:10px;opacity:.72;font-weight:400;margin-top:2px;line-height:1.2}
   .jae-style-row{display:flex;align-items:center;gap:6px}
   .jae-style-row select{flex:1;min-width:0;padding:7px 8px;border-radius:8px;border:1px solid rgba(255,226,154,.24);background:rgba(14,10,6,.68);color:#FFF5DE;font:inherit;font-size:12px}
   .jae-q-btn{width:28px;height:28px;flex:0 0 auto;border-radius:50%;border:1px solid rgba(255,226,154,.35);background:rgba(255,255,255,.06);color:#FFE7B3;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
   .jae-more-hint{font-size:11px;color:rgba(255,243,214,.62);line-height:1.4;margin:2px 0 0}
-  #jaeRelSelect{flex:0 0 108px}
+  #jaeRelSelect{flex:0 0 96px}
   .jae-pick-wrap{position:relative;flex:0 0 auto}
   .jae-type-bubble{
     position:absolute;left:0;bottom:calc(100% + 9px);z-index:20;
@@ -1795,9 +1795,9 @@
   .jae-type-bubble[hidden]{display:none!important}
   @keyframes jaeBubblePop{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
   .jae-pick-btn{
-    flex:0 0 auto;min-width:102px;padding:8px 10px;border-radius:8px;
+    flex:0 0 auto;min-width:86px;padding:8px 9px;border-radius:8px;
     border:1px solid rgba(255,214,132,.48);background:rgba(255,192,88,.16);
-    color:#FFE7B3;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap
+    color:#FFE7B3;font:inherit;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap
   }
   .jae-form-row1 input[type="date"]{flex:1;min-width:0}
   .jae-board{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:348px;margin:12px auto 0}
@@ -1836,7 +1836,7 @@
   .jae-del-btns .jae-del-yes{border-color:rgba(255,140,120,.55);background:rgba(205,68,54,.85);color:#FFF;font-weight:600}
   .privacy-local-note{margin:10px auto 0;font-size:11.5px;color:rgba(255,243,214,.62);line-height:1.45}
   .jae-types{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:320px;margin:0 auto 10px}
-  .jae-types button{padding:7px 5px;border-radius:9px;border:1px solid rgba(255,226,154,.22);background:rgba(255,255,255,.05);color:rgba(255,243,214,.84);font:inherit;font-size:12px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+  .jae-types button{padding:8px 4px;border-radius:9px;border:1px solid rgba(255,226,154,.22);background:rgba(255,255,255,.05);color:rgba(255,243,214,.84);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
   .jae-types button[aria-pressed="true"]{background:rgba(255,192,88,.24);border-color:rgba(255,214,132,.78);color:#FFF7E2;font-weight:700}
   .jae-q-ico{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;flex:0 0 auto;color:rgba(255,232,178,.82);cursor:pointer}
   .jae-q-ico:hover{color:#FFF5DE}
@@ -1863,7 +1863,13 @@
   .jae-step strong{display:block;font-size:12.5px;color:#FFE7B3;margin-bottom:2px}
   .jae-step.done{background:rgba(255,204,112,.14);border-color:rgba(255,214,132,.34);color:#FFF2CC}
   .jae-step.next{background:rgba(255,192,88,.22);border-color:rgba(255,214,132,.78);box-shadow:0 0 12px rgba(255,196,88,.22);color:#FFF7E2}
-  .jae-form{max-width:300px;margin:14px auto 0;padding:12px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,226,154,.18);text-align:left;display:flex;flex-direction:column;gap:8px}
+  .jae-form{max-width:344px;margin:14px auto 0;padding:10px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,226,154,.18);text-align:left;display:flex;flex-direction:column;gap:8px}
+  @media (max-width:380px){
+    .jae-form-row1{gap:6px}
+    .jae-form-row2 select,.jae-form-row2 input{font-size:12px;padding:8px 6px}
+    #jaeRelSelect{flex:0 0 88px}
+    .jae-date-hint{font-size:11px!important}
+  }
   .jae-form label{font-size:11.5px;color:rgba(255,243,214,.78);display:flex;flex-direction:column;gap:4px}
   .jae-form input,.jae-form textarea{width:100%;box-sizing:border-box;padding:8px 10px;border-radius:8px;border:1px solid rgba(255,226,154,.24);background:rgba(0,0,0,.35);color:#FFF5DE;font:inherit;font-size:13px}
   .jae-form-btns{display:flex;gap:8px;justify-content:flex-end;margin-top:2px}
@@ -2620,7 +2626,7 @@
           </div>
           <div class="jae-date-wrap is-empty" id="jaeDateWrap">
             <input id="jaeDateInput" type="date" aria-label="날짜">
-            <span class="jae-date-hint" id="jaeDateHint">날짜 (먼저 재를 선택하세요)</span>
+            <span class="jae-date-hint" id="jaeDateHint">날짜 (재 선택 후 입력)</span>
           </div>
         </div>
         <div class="jae-form-row2" id="jaeMainRow">
@@ -2834,7 +2840,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-0800a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-0815a</p>
   </footer>
 </div>
 
@@ -10460,7 +10466,7 @@ const JAE_META = {
     defName: '인연 靈駕',
     nameLabel: '영가 성함 또는 법명',
     namePh: '영가 성함 또는 법명',
-    dateLabel: '돌아가신 날 (양력 기일 · 필수)',
+    dateLabel: '돌아가신 날 (양력·필수)',
     dateEmpty: '기일을 입력하면 몇 주기와 다음 기일이 계산됩니다',
     wishPh: '예: 그리운 마음 모아 삼가 극락왕생을 발원합니다'
   },
@@ -10541,7 +10547,7 @@ function syncJaeDateHint(){
   const hasVal = !!(inp.value || '').trim();
   wrap.classList.toggle('is-empty', !hasVal);
   const meta = JAE_META[formJaeType];
-  hint.textContent = meta ? meta.dateLabel : '날짜 (먼저 재를 선택하세요)';
+  hint.textContent = meta ? meta.dateLabel : '날짜 (재 선택 후 입력)';
 }
 function syncJaeMoreToggleLabel(){
   const moreToggle = $('#jaeMoreToggle'), moreBox = $('#jaeMoreBox');
