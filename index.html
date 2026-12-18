@@ -372,6 +372,7 @@
   @keyframes ttsPickerTitleFlow{0%,12%{transform:translateX(0)}88%,100%{transform:translateX(-50%)}}
   @media (prefers-reduced-motion:reduce){.tts-saved-picker-title-track{animation:none}}
   .tts-saved-picker-item.paused{color:var(--ink-soft);font-weight:700}
+  .tts-saved-picker-item.center-sliding{will-change:transform;-webkit-backface-visibility:hidden;backface-visibility:hidden}
   .tts-saved-picker-item.delete-armed{color:#d96c00;background:rgba(230,126,0,.16);box-shadow:inset 0 0 0 1.5px rgba(217,108,0,.65)}
   .tts-saved-picker-icon.delete{position:relative;width:1.35em;height:1.35em;padding:.12em;border-radius:50%;color:#d96c00;background:rgba(230,126,0,.18);box-sizing:border-box}
   .tts-saved-picker-icon.delete::after{content:"";position:absolute;top:-10px;left:-10px;right:-10px;bottom:-10px;border-radius:50%}
@@ -446,7 +447,7 @@
   @media (min-width:640px){.archive.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}}
   .arc-item{
     display:flex;align-items:center;gap:13px;padding:12px 14px;border-radius:14px;text-align:left;width:100%;
-    border:1px solid var(--line-soft);background:var(--card);box-shadow:var(--shadow);transition:.2s ease
+    border:1px solid var(--line-soft);background:var(--card);box-shadow:var(--shadow);transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease
   }
   .archive.grid .arc-item{flex-direction:column;align-items:stretch;gap:6px;padding:8px;border-radius:12px;height:100%}
   .arc-item:hover{transform:translateY(-1px);box-shadow:var(--shadow-lift);border-color:var(--line)}
@@ -486,7 +487,9 @@
   .arc-view-btn:hover{border-color:var(--sage);color:var(--ink);background:var(--card-2)}
   .arc-item[aria-current="true"]{border-color:rgba(76,107,83,.4);background:linear-gradient(180deg,var(--card),var(--sage-soft))}
   .arc-item{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:pan-y}
-  .arc-item.arc-sliding{transition:none;position:relative;z-index:4;box-shadow:var(--shadow-lift)}
+  .arc-item.arc-pressing{will-change:transform}
+  .arc-item.arc-sliding{transition:none;position:relative;z-index:4;will-change:transform;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+  .arc-item.arc-slide-return{transition:transform .18s cubic-bezier(.22,.8,.36,1);position:relative;z-index:4;will-change:transform}
   .arc-item.arc-slide-save,.arc-item.arc-slide-save:hover{background:linear-gradient(rgba(227,181,5,.38),rgba(227,181,5,.38)),var(--card)}
   .arc-item.arc-slide-remove,.arc-item.arc-slide-remove:hover{background:linear-gradient(rgba(196,90,60,.20),rgba(196,90,60,.20)),var(--card)}
   .arc-item img{-webkit-user-drag:none;pointer-events:none}
@@ -2784,7 +2787,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-1837b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-1839b</p>
   </footer>
 </div>
 
@@ -3314,19 +3317,42 @@ function attachArcLongPress(b, post){
   /* 길게 누르기(350ms) 저장 토글 + 좌우 슬라이딩: 오른쪽=저장, 왼쪽=저장 해제.
      세로 움직임은 touch-action:pan-y 로 스크롤이 그대로 되고,
      가로로 확실히 밀 때만 카드가 손가락을 따라옵니다. */
-  let timer = null, sx = 0, sy = 0, dx = 0, sliding = false, longFired = false, activeId = null;
+  let timer = null, sx = 0, sy = 0, dx = 0, rawDx = 0, slideOffset = 0, sliding = false, longFired = false, activeId = null;
+  let slideFrame = 0, slideDir = 0, returnTimer = null;
   const SLIDE_ON = 44; /* 이만큼 밀고 놓으면 저장/해제가 확정됩니다 */
   const cancel = ()=>{ if (timer) { clearTimeout(timer); timer = null; } };
+  /* 이동은 프레임마다 한 번만 transform 으로 반영합니다(레이아웃·그림자 재계산 없음) */
+  const paintSlide = ()=>{
+    slideFrame = 0;
+    b.style.transform = 'translate3d(' + dx + 'px,0,0)';
+  };
+  const queueSlide = ()=>{ if (!slideFrame) slideFrame = requestAnimationFrame(paintSlide); };
   const resetSlide = ()=>{
-    sliding = false; dx = 0;
-    b.classList.remove('arc-sliding','arc-slide-save','arc-slide-remove');
-    b.style.transform = '';
+    const returning = sliding && dx !== 0;
+    sliding = false; dx = 0; rawDx = 0; slideDir = 0;
+    if (slideFrame) { cancelAnimationFrame(slideFrame); slideFrame = 0; }
+    b.classList.remove('arc-pressing','arc-sliding','arc-slide-save','arc-slide-remove');
+    if (returning) {
+      /* 손을 떼면 제자리로 부드럽게 돌아갑니다 */
+      b.classList.add('arc-slide-return');
+      b.style.transform = '';
+      clearTimeout(returnTimer);
+      returnTimer = setTimeout(()=>{ returnTimer = null; b.classList.remove('arc-slide-return'); }, 200);
+    } else {
+      b.style.transform = '';
+    }
   };
   b.addEventListener('pointerdown', e=>{
     if (e.pointerType === 'mouse' && e.button !== 0) return;
-    sx = e.clientX; sy = e.clientY; dx = 0; sliding = false; longFired = false; activeId = e.pointerId; cancel();
+    sx = e.clientX; sy = e.clientY; dx = 0; rawDx = 0; slideDir = 0; sliding = false; longFired = false; activeId = e.pointerId; cancel();
+    /* 누른 카드만 미리 합성 레이어로 올려 첫 움직임의 끊김을 줄입니다 */
+    clearTimeout(returnTimer); returnTimer = null;
+    b.classList.remove('arc-slide-return');
+    b.style.transform = '';
+    b.classList.add('arc-pressing');
     timer = setTimeout(()=>{
       timer = null; longFired = true;
+      b.classList.remove('arc-pressing');
       arcLongPressSuppressUntil = Date.now() + 700;
       const added = toggleTtsSaved(post.id);
       syncTtsSavedMark(post.id);
@@ -3340,21 +3366,29 @@ function attachArcLongPress(b, post){
     if (timer && Math.hypot(mx, my) > 10) cancel();
     if (longFired) return;
     if (!sliding){
-      if (Math.abs(mx) > 12 && Math.abs(mx) > Math.abs(my) * 1.2){
+      if (Math.abs(mx) > 8 && Math.abs(mx) > Math.abs(my) * 1.2){
         sliding = true;
+        /* 판정에 쓴 거리만큼 빼고 시작해 카드가 툭 튀지 않게 합니다.
+           저장/해제 확정 거리는 손가락 전체 이동(rawDx) 기준 그대로입니다 */
+        slideOffset = mx;
         b.classList.add('arc-sliding');
         try { b.setPointerCapture(e.pointerId); } catch(err){}
       } else return;
     }
-    dx = Math.max(-72, Math.min(72, mx));
-    b.style.transform = 'translateX(' + dx + 'px)';
-    b.classList.toggle('arc-slide-save', dx > 8);
-    b.classList.toggle('arc-slide-remove', dx < -8);
-  });
+    rawDx = mx;
+    dx = Math.max(-72, Math.min(72, mx - slideOffset));
+    queueSlide();
+    const dir = rawDx > 8 ? 1 : (rawDx < -8 ? -1 : 0);
+    if (dir !== slideDir) {
+      slideDir = dir;
+      b.classList.toggle('arc-slide-save', dir > 0);
+      b.classList.toggle('arc-slide-remove', dir < 0);
+    }
+  }, { passive:true });
   const finish = (apply)=>{
     cancel(); activeId = null;
-    if (!sliding) return;
-    const moved = dx;
+    if (!sliding) { b.classList.remove('arc-pressing'); return; }
+    const moved = rawDx;
     resetSlide();
     /* 슬라이딩 뒤 따라오는 클릭으로 글이 열리지 않게 막습니다 */
     arcLongPressSuppressUntil = Date.now() + 700;
@@ -3378,7 +3412,7 @@ function attachArcLongPress(b, post){
   b.addEventListener('pointerup', ()=>finish(true));
   b.addEventListener('pointercancel', ()=>finish(false));
   b.addEventListener('lostpointercapture', ()=>{ if (sliding) finish(false); });
-  b.addEventListener('pointerleave', ()=>{ if (!sliding) { cancel(); activeId = null; } });
+  b.addEventListener('pointerleave', ()=>{ if (!sliding) { cancel(); activeId = null; b.classList.remove('arc-pressing'); } });
   b.addEventListener('contextmenu', e=>{ if (Date.now() < arcLongPressSuppressUntil || timer || sliding) e.preventDefault(); });
 }
 let arcPage = 1;
@@ -4564,13 +4598,31 @@ function showTtsSavedPicker(cx, cy){
     hint.textContent = '돌려 고르고 가운데를 누르세요';
     ttsSavedPickerLayer.append(ringSvg, wheel, hint);
     document.body.appendChild(ttsSavedPickerLayer);
-    let dragY = null, dragAcc = 0, dragStartX = null, dragStartY = null, dragOnCenter = false, centerSlideX = 0;
+    let dragY = null, dragAcc = 0, dragStartX = null, dragStartY = null, dragOnCenter = false, centerSlideX = 0, centerSlideOffset = 0;
     let deleteArmedAtDown = false, deleteSlideToggled = false;
-    const applyCenterSlide = ()=>{
-      const centerItem = ttsSavedPickerLayer.querySelector('.tts-saved-picker-item.dist0');
-      if (!centerItem) return;
-      centerItem.style.transition = 'opacity .18s ease,background .18s ease';
-      centerItem.style.transform = centerSlideX ? 'translateX(' + centerSlideX + 'px)' : '';
+    let centerSlideItem = null, centerSlideFrame = 0, centerReturnTimer = null;
+    const paintCenterSlide = ()=>{
+      centerSlideFrame = 0;
+      if (!centerSlideItem || !centerSlideItem.isConnected || !centerSlideItem.classList.contains('dist0')) {
+        centerSlideItem = ttsSavedPickerLayer.querySelector('.tts-saved-picker-item.dist0');
+      }
+      if (!centerSlideItem) return;
+      centerSlideItem.classList.add('center-sliding');
+      centerSlideItem.style.transition = 'opacity .18s ease,background .18s ease';
+      centerSlideItem.style.transform = centerSlideX ? 'translate3d(' + centerSlideX + 'px,0,0)' : '';
+    };
+    const applyCenterSlide = (returning)=>{
+      if (returning && centerSlideItem && centerSlideItem.isConnected) {
+        /* 손을 떼면 제자리로 부드럽게 돌아갑니다 */
+        if (centerSlideFrame) { cancelAnimationFrame(centerSlideFrame); centerSlideFrame = 0; }
+        centerSlideItem.style.transition = 'transform .18s cubic-bezier(.22,.8,.36,1),opacity .18s ease,background .18s ease';
+        centerSlideItem.style.transform = '';
+        const item = centerSlideItem;
+        clearTimeout(centerReturnTimer);
+        centerReturnTimer = setTimeout(()=>{ centerReturnTimer = null; item.classList.remove('center-sliding'); }, 200);
+        return;
+      }
+      if (!centerSlideFrame) centerSlideFrame = requestAnimationFrame(paintCenterSlide);
     };
     let centerLongPressTimer = null;
     let downTap = null;
@@ -4580,7 +4632,7 @@ function showTtsSavedPicker(cx, cy){
          이 짧은 탭까지 먹히지 않게 무시 창을 여기서 풉니다 */
       ttsSavedPickerIgnoreClickUntil = 0;
       clearTtsSavedPickerCloseTimer(); clearCenterLongPress();
-      dragY = e.clientY; dragAcc = 0; dragStartX = e.clientX; dragStartY = e.clientY; centerSlideX = 0; applyCenterSlide();
+      dragY = e.clientY; dragAcc = 0; dragStartX = e.clientX; dragStartY = e.clientY; centerSlideX = 0; centerSlideOffset = 0;
       dragOnCenter = !!(e.target.closest && e.target.closest('.tts-saved-picker-item.dist0'));
       deleteArmedAtDown = dragOnCenter && ttsSavedPickerDeleteIds.has(ttsSavedPickerCenterId);
       deleteSlideToggled = false;
@@ -4620,7 +4672,10 @@ function showTtsSavedPicker(cx, cy){
         const dx = e.clientX - dragStartX, dy = e.clientY - dragStartY;
         if (Math.abs(dx) >= 6 && Math.abs(dx) > Math.abs(dy) * 1.2) {
           dragY = e.clientY;
-          centerSlideX = Math.max(-40, Math.min(40, Math.round(dx * .75)));
+          /* 판정에 쓴 거리만큼 빼고 시작해 글자가 툭 튀지 않게 합니다.
+             삭제 선택 거리(28px)는 손가락 전체 이동 기준 그대로입니다 */
+          if (!centerSlideOffset) centerSlideOffset = dx;
+          centerSlideX = Math.max(-40, Math.min(40, (dx - centerSlideOffset) * .75));
           ttsSavedPickerLayer.dataset.dragged = '1';
           clearTtsSavedPickerCloseTimer();
           if (Math.abs(dx) >= 28 && !deleteSlideToggled
@@ -4631,9 +4686,9 @@ function showTtsSavedPicker(cx, cy){
                  선택이 모두 풀리면 타이머는 손을 뗄 때 다시 시작됩니다 */
               ttsSavedPickerDeleteIds.delete(ttsSavedPickerCenterId);
               deleteSlideToggled = true;
-              dragStartX = e.clientX; dragStartY = e.clientY; centerSlideX = 0;
+              dragStartX = e.clientX; dragStartY = e.clientY; centerSlideX = 0; centerSlideOffset = 0;
               renderTtsSavedPicker();
-              applyCenterSlide();
+              applyCenterSlide(true);
               return;
             }
             if (!deleteArmedAtDown && !ttsSavedPickerDeleteIds.has(ttsSavedPickerCenterId)) {
@@ -4645,7 +4700,7 @@ function showTtsSavedPicker(cx, cy){
           applyCenterSlide();
           return;
         }
-        if (centerSlideX && Math.abs(dx) < 6) { centerSlideX = 0; applyCenterSlide(); }
+        if (centerSlideX && Math.abs(dx) < 6) { centerSlideX = 0; centerSlideOffset = 0; applyCenterSlide(true); }
       }
       dragAcc += e.clientY - dragY; dragY = e.clientY;
       while (Math.abs(dragAcc) >= 30) {
@@ -4654,7 +4709,7 @@ function showTtsSavedPicker(cx, cy){
         ttsSavedPickerLayer.dataset.dragged = '1';
         clearTtsSavedPickerCloseTimer();
         ttsSavedPickerFollow = false;
-        centerSlideX = 0;
+        centerSlideX = 0; centerSlideOffset = 0;
         /* 위아래로 돌려도 삭제 선택(X·주황색)은 풀리지 않습니다 */
         ttsSavedPickerIdx += step;
         try { if (navigator.vibrate && ttsSavedPickerOrderIds.length > 1) navigator.vibrate(10); } catch(err){}
@@ -4666,7 +4721,9 @@ function showTtsSavedPicker(cx, cy){
       const wasDragged = ttsSavedPickerLayer.dataset.dragged === '1';
       const wasPointerDown = ttsSavedPickerPointerDown;
       const wasOpeningHold = ttsSavedPickerOpeningHold;
-      dragY = null; centerSlideX = 0; applyCenterSlide();
+      dragY = null;
+      if (centerSlideX) { centerSlideX = 0; applyCenterSlide(true); }
+      centerSlideOffset = 0;
       ttsSavedPickerPointerDown = false;
       ttsSavedPickerOpeningHold = false;
       if (wasOpeningHold) {
