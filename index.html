@@ -2787,7 +2787,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-1848b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-1851b</p>
   </footer>
 </div>
 
@@ -4147,11 +4147,18 @@ function ttsSavedPickerIds(){
      유지해 둔 표시 순서를 그대로 씁니다 */
   return reconcileTtsSavedPickerOrder();
 }
-function chooseTtsSavedPicker(idx){
+function chooseTtsSavedPicker(idx, opts){
   const ids = ttsSavedPickerIds();
   const id = ids.length ? ids[((idx % ids.length) + ids.length) % ids.length] : null;
   if (!id) return;
-  ttsSavedPickerDeleteIds.clear(); /* 재생을 고르면 삭제 선택 모드를 벗어납니다 */
+  /* 오른쪽 슬라이딩 재생은 기존 삭제 대기열을 그대로 두고 타이머도 멈춥니다.
+     그 밖의 재생 선택은 기존대로 삭제 선택 모드를 벗어납니다 */
+  const preserveDeleteQueue = !!(opts && opts.preserveDeleteQueue && pruneTtsSavedPickerDeleteIds().size);
+  if (!preserveDeleteQueue) ttsSavedPickerDeleteIds.clear();
+  const closeAfterChoose = ()=>{
+    if (preserveDeleteQueue && pruneTtsSavedPickerDeleteIds().size) clearTtsSavedPickerCloseTimer();
+    else scheduleTtsSavedPickerClose(1500);
+  };
   const pickerOrderBefore = [...ids];
   const savedIdx = ttsSavedIds.indexOf(id);
   if (savedIdx >= 0) {
@@ -4159,9 +4166,11 @@ function chooseTtsSavedPicker(idx){
        빼서 남은 개수가 원래대로 돌아갑니다(예: 들은 글 2개·남은 글 2개에서
        들은 글을 골라 3개가 된 뒤 안 들은 글을 고르면 다시 2개).
        체크 기록과 바닥 표기 위 제목은 그대로 남습니다 */
-    const dropped = ttsSavedIds.filter(x => x !== id && ttsSavedDoneIds.has(x));
+    const dropped = ttsSavedIds.filter(x => x !== id && ttsSavedDoneIds.has(x)
+      && !(preserveDeleteQueue && ttsSavedPickerDeleteIds.has(x)));
     if (dropped.length) {
-      ttsSavedIds = ttsSavedIds.filter(x => x === id || !ttsSavedDoneIds.has(x));
+      ttsSavedIds = ttsSavedIds.filter(x => x === id || !ttsSavedDoneIds.has(x)
+        || (preserveDeleteQueue && ttsSavedPickerDeleteIds.has(x)));
       persistTtsSaved();
       dropped.forEach(x => syncTtsSavedMark(x));
     }
@@ -4174,7 +4183,7 @@ function chooseTtsSavedPicker(idx){
       ...ttsSavedIds
     ];
     ttsSavedPickerFollow = true;
-    scheduleTtsSavedPickerClose(1500);
+    closeAfterChoose();
     syncTtsSavedPicker();
     return;
   }
@@ -4185,14 +4194,16 @@ function chooseTtsSavedPicker(idx){
      고른 글 다음에는 아직 듣지 않은 글만 이어지게 합니다.
      로터리 표시 순서는 바꾸지 않아, 뒤에 들었던 글이 고른 글 위로
      튀지 않고 원래 순차 자리에 체크 표시로 남습니다 */
-  const dropped = ttsSavedIds.filter(x => x !== id && ttsSavedDoneIds.has(x));
-  ttsSavedIds = [id, ...ttsSavedIds.filter(x => x !== id && !ttsSavedDoneIds.has(x))];
+  const dropped = ttsSavedIds.filter(x => x !== id && ttsSavedDoneIds.has(x)
+    && !(preserveDeleteQueue && ttsSavedPickerDeleteIds.has(x)));
+  ttsSavedIds = [id, ...ttsSavedIds.filter(x => x !== id && (!ttsSavedDoneIds.has(x)
+    || (preserveDeleteQueue && ttsSavedPickerDeleteIds.has(x))))];
   persistTtsSaved();
   syncTtsSavedMark(id);
   dropped.forEach(x => syncTtsSavedMark(x));
   startSavedTts(0);
   ttsSavedPickerFollow = true;
-  scheduleTtsSavedPickerClose(1500);
+  closeAfterChoose();
   syncTtsSavedPicker();
 }
 function toggleTtsSavedPickerCenter(skipVibrate){
@@ -4667,8 +4678,8 @@ function showTtsSavedPicker(cx, cy){
           && Math.hypot(e.clientX - dragStartX, e.clientY - dragStartY) > 10) clearCenterLongPress();
       /* 가운데 글만 좌우로 밀면 글자가 미는 쪽으로 함께 움직입니다.
          왼쪽으로 밀 때만 삭제 대기(X·주황색)가 되고, 오른쪽으로 밀면
-         삭제 대기를 풀거나(대기가 없을 때) 손을 뗄 때 그 글부터 재생합니다.
-         미는 동안에는 닫힘 타이머와 링을 멈춰 둡니다 */
+         그 글 자체의 삭제 대기만 풀거나 손을 뗄 때 그 글부터 재생합니다.
+         다른 글의 삭제 대기열은 재생해도 그대로 두고 타이머도 멈춥니다 */
       if (dragOnCenter && dragStartX !== null) {
         const dx = e.clientX - dragStartX, dy = e.clientY - dragStartY;
         if (Math.abs(dx) >= 6 && Math.abs(dx) > Math.abs(dy) * 1.2) {
@@ -4700,8 +4711,8 @@ function showTtsSavedPicker(cx, cy){
               applyCenterSlide(true);
               return;
             } else if (!deleteArmedAtDown) {
-              /* 삭제 대기가 없는 글을 오른쪽으로 밀면 손을 뗄 때 그 글부터 재생합니다.
-                 다시 가운데로 되돌리고 놓으면 재생하지 않습니다 */
+              /* 삭제 대기 중이 아닌 글을 오른쪽으로 밀면 손을 뗄 때 그 글부터 재생합니다.
+                 다른 글의 삭제 대기열은 그대로 남고, 다시 가운데로 되돌리고 놓으면 재생하지 않습니다 */
               rightSlidePlayId = ttsSavedPickerCenterId;
               deleteSlideToggled = true;
             }
@@ -4760,12 +4771,13 @@ function showTtsSavedPicker(cx, cy){
       if (ev === 'pointerup' && rightSlidePlayId && !wasOpeningHold && !ttsSavedPickerLayer.hidden
           && dragStartX !== null && e.clientX - dragStartX >= 28
           && rightSlidePlayId === ttsSavedPickerCenterId) {
-        /* 오른쪽 슬라이딩 재생: 다른 글 선택과 같은 1.5초 닫힘을
+        /* 오른쪽 슬라이딩 재생: 삭제 대기열이 있으면 그대로 두고
+           로터리 타이머도 멈춥니다. 대기열이 없을 때만 기존 1.5초 닫힘이며,
            아래 5초 일정이 덮지 않게 handledTap으로 표시합니다 */
         handledTap = true;
         ttsSavedPickerIgnoreClickUntil = Date.now() + 500;
         try { if (navigator.vibrate) navigator.vibrate(20); } catch(err){}
-        chooseTtsSavedPicker(ttsSavedPickerIdx);
+        chooseTtsSavedPicker(ttsSavedPickerIdx, { preserveDeleteQueue:true });
       }
       rightSlidePlayId = null;
       /* 여는 손이나 로터리 안에서 만지던 손을 뗄 때만 5초를 새로 셉니다.
