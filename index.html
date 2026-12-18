@@ -376,12 +376,12 @@
   .tts-saved-picker-icon.delete{position:relative;width:1.35em;height:1.35em;padding:.12em;border-radius:50%;color:#d96c00;background:rgba(230,126,0,.18);box-sizing:border-box}
   .tts-saved-picker-icon.delete::after{content:"";position:absolute;top:-10px;left:-10px;right:-10px;bottom:-10px;border-radius:50%}
   .tts-saved-picker-hint{margin-top:8px;max-width:72%;font-size:10px;line-height:1.35;color:var(--ink-faint);letter-spacing:.02em}
-  .tts-saved-delete-confirm{position:fixed;top:0;left:0;right:0;bottom:0;z-index:9999;background:rgba(20,18,14,.52);display:flex;align-items:center;justify-content:center;padding:18px}
+  .tts-saved-delete-confirm{position:absolute;top:0;left:0;right:0;bottom:0;z-index:3;background:rgba(250,247,240,.88);background:color-mix(in srgb,var(--card) 88%,transparent);display:flex;align-items:center;justify-content:center;padding:18px;border-radius:50%}
   .tts-saved-delete-confirm[hidden]{display:none}
-  .tts-saved-delete-box{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;max-width:320px;width:100%;padding:20px;box-shadow:0 16px 40px rgba(0,0,0,.24);text-align:center;line-height:1.55}
-  .tts-saved-delete-msg{font-size:15.5px;font-weight:700;margin:0 0 16px}
+  .tts-saved-delete-box{background:var(--card);color:var(--ink);border:1px solid rgba(217,108,0,.38);border-radius:18px;width:78%;padding:16px 14px;box-shadow:0 12px 28px rgba(36,33,29,.18);text-align:center;line-height:1.5}
+  .tts-saved-delete-msg{font-size:14.5px;font-weight:700;margin:0 0 13px;word-break:keep-all}
   .tts-saved-delete-acts{display:flex;gap:8px}
-  .tts-saved-delete-acts button{flex:1;padding:11px 0;border-radius:11px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+  .tts-saved-delete-acts button{flex:1;padding:10px 0;border-radius:11px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
   .tts-saved-delete-no{border:1px solid var(--line);background:var(--card-2);color:var(--ink-soft)}
   .tts-saved-delete-yes{border:0;background:#d96c00;color:#fff}
   .tts-cont[hidden]{display:none}
@@ -2781,7 +2781,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-1811b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-1819b</p>
   </footer>
 </div>
 
@@ -4226,7 +4226,7 @@ function showTtsSavedPickerDeleteConfirm(ids){
     ttsSavedPickerDeleteConfirmLayer = document.createElement('div');
     ttsSavedPickerDeleteConfirmLayer.className = 'tts-saved-delete-confirm';
     ttsSavedPickerDeleteConfirmLayer.setAttribute('role', 'alertdialog');
-    ttsSavedPickerDeleteConfirmLayer.setAttribute('aria-modal', 'true');
+    ttsSavedPickerDeleteConfirmLayer.setAttribute('aria-modal', 'false');
     ttsSavedPickerDeleteConfirmLayer.setAttribute('aria-label', '선택한 저장글 삭제 확인');
     const box = document.createElement('div');
     box.className = 'tts-saved-delete-box';
@@ -4253,21 +4253,24 @@ function showTtsSavedPickerDeleteConfirm(ids){
       if (Date.now() - ttsSavedPickerDeleteConfirmShownAt < 700) return;
       if (e.target === ttsSavedPickerDeleteConfirmLayer) cancelTtsSavedPickerDeleteConfirm();
     });
+    /* 로터리 안에 뜨므로 확인창을 만지는 동안 뒤의 로터리가 돌지 않게 막습니다 */
+    ['pointerdown','wheel'].forEach(ev => ttsSavedPickerDeleteConfirmLayer.addEventListener(ev, e=>{ e.stopPropagation(); }, { passive:true }));
     ttsSavedPickerDeleteConfirmLayer.addEventListener('keydown', e=>{
-      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cancelTtsSavedPickerDeleteConfirm(); }
+      e.stopPropagation();
+      if (e.key === 'Escape') { e.preventDefault(); cancelTtsSavedPickerDeleteConfirm(); }
     });
-    document.body.appendChild(ttsSavedPickerDeleteConfirmLayer);
+    ttsSavedPickerLayer.appendChild(ttsSavedPickerDeleteConfirmLayer);
   }
   const msg = ttsSavedPickerDeleteConfirmLayer.querySelector('.tts-saved-delete-msg');
   if (msg) msg.textContent = '선택된 ' + ids.length + '편 지울까요?';
-  /* 로터리 위에 확실히 보이게 body 맨 뒤로 옮기고 표시를 직접 고정합니다 */
-  document.body.appendChild(ttsSavedPickerDeleteConfirmLayer);
+  /* 외부 팝업이 아니라 로터리 원형 안에 뜨게 로터리 맨 뒤로 옮깁니다 */
+  ttsSavedPickerLayer.appendChild(ttsSavedPickerDeleteConfirmLayer);
   ttsSavedPickerDeleteConfirmLayer.removeAttribute('hidden');
   ttsSavedPickerDeleteConfirmLayer.hidden = false;
   ttsSavedPickerDeleteConfirmLayer.style.display = 'flex';
   ttsSavedPickerDeleteConfirmLayer.style.visibility = 'visible';
   ttsSavedPickerDeleteConfirmLayer.style.opacity = '1';
-  ttsSavedPickerDeleteConfirmLayer.style.zIndex = '9999';
+  ttsSavedPickerDeleteConfirmLayer.style.zIndex = '3';
   ttsSavedPickerDeleteConfirmShownAt = Date.now();
   const noBtn = ttsSavedPickerDeleteConfirmLayer.querySelector('.tts-saved-delete-no');
   if (noBtn) { try { noBtn.focus(); } catch(err){} }
