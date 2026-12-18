@@ -375,6 +375,14 @@
   .tts-saved-picker-item.delete-armed{color:#d96c00;background:rgba(230,126,0,.16);box-shadow:inset 0 0 0 1.5px rgba(217,108,0,.65)}
   .tts-saved-picker-icon.delete{width:1.35em;height:1.35em;padding:.12em;border-radius:50%;color:#d96c00;background:rgba(230,126,0,.18);box-sizing:border-box}
   .tts-saved-picker-hint{margin-top:8px;max-width:72%;font-size:10px;line-height:1.35;color:var(--ink-faint);letter-spacing:.02em}
+  .tts-saved-delete-confirm{position:fixed;inset:0;z-index:1300;background:rgba(20,18,14,.52);display:flex;align-items:center;justify-content:center;padding:18px}
+  .tts-saved-delete-confirm[hidden]{display:none}
+  .tts-saved-delete-box{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;max-width:320px;width:100%;padding:20px;box-shadow:0 16px 40px rgba(0,0,0,.24);text-align:center;line-height:1.55}
+  .tts-saved-delete-msg{font-size:15.5px;font-weight:700;margin:0 0 16px}
+  .tts-saved-delete-acts{display:flex;gap:8px}
+  .tts-saved-delete-acts button{flex:1;padding:11px 0;border-radius:11px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+  .tts-saved-delete-no{border:1px solid var(--line);background:var(--card-2);color:var(--ink-soft)}
+  .tts-saved-delete-yes{border:0;background:#d96c00;color:#fff}
   .tts-cont[hidden]{display:none}
   .tts-cont input{width:14px;height:14px;accent-color:var(--sage);cursor:pointer;flex-shrink:0}
   .tts-saved{border:1px solid rgba(200,155,75,.55);background:rgba(246,223,120,.22);border-radius:999px;padding:5px 10px;font-family:var(--sans);font-weight:600;color:var(--ink)}
@@ -2772,7 +2780,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-1759b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-1807b</p>
   </footer>
 </div>
 
@@ -3597,7 +3605,12 @@ let ttsSavedPickerLayer = null, ttsSavedPickerIdx = 0, ttsSavedPickerShownAt = 0
 let ttsSavedPickerFollow = true, ttsSavedPickerCenterId = null, ttsSavedPickerPointerDown = false, ttsSavedPickerSyncPending = false, ttsSavedPickerSyncTimer = null, ttsSavedPickerLastCurrentId = null;
 let ttsSavedPickerCloseTimer = null, ttsSavedPickerCloseArmed = false, ttsSavedPickerCloseAt = 0, ttsSavedPickerOpeningHold = false, ttsSavedPickerIgnoreClickUntil = 0;
 let ttsSavedPickerRing = null, ttsSavedPickerRingTimer = null; /* 원형 테두리: 남은 닫힘 시간을 줄어드는 고리로 보여줍니다 */
-let ttsSavedPickerDeleteId = null; /* 가운데 글을 좌우로 밀어 X가 나온 글(주황색) */
+let ttsSavedPickerDeleteIds = new Set(); /* 좌우로 밀어 삭제 선택한 글들(X·주황색). 돌려도 풀리지 않습니다 */
+let ttsSavedPickerDeleteConfirmLayer = null, ttsSavedPickerDeletePendingIds = [];
+function pruneTtsSavedPickerDeleteIds(){
+  ttsSavedPickerDeleteIds.forEach(id=>{ if (!ttsSavedIds.includes(id)) ttsSavedPickerDeleteIds.delete(id); });
+  return ttsSavedPickerDeleteIds;
+}
 const ttsBar = $('#ttsBar'), ttsPlayBtn = $('#ttsPlayBtn'), ttsCfgBtn = $('#ttsCfgBtn'), ttsPop = $('#ttsPop'), ttsResetBtn = $('#ttsResetBtn'), ttsContChk = $('#ttsContChk'), ttsContWrap = $('#ttsContWrap'), ttsContTxt = $('#ttsContTxt'), ttsRotaryPrev = $('#ttsRotaryPrev'), ttsRotaryPrev1 = $('#ttsRotaryPrev1'), ttsRotaryPrev2 = $('#ttsRotaryPrev2'), ttsRotaryNext = $('#ttsRotaryNext'), ttsRotaryNextTitle = $('#ttsRotaryNextTitle'), ttsSavedBtn = $('#ttsSavedBtn'), ttsBgAudio = $('#ttsBgAudio');
 function startTtsBg(){
   if (!ttsBgAudio) return;
@@ -4035,7 +4048,9 @@ function hideTtsSavedPicker(){
   clearTtsSavedPickerCloseTimer();
   ttsSavedPickerCloseArmed = false;
   ttsSavedPickerOpeningHold = false;
-  ttsSavedPickerDeleteId = null;
+  ttsSavedPickerDeleteIds.clear();
+  ttsSavedPickerDeletePendingIds = [];
+  if (ttsSavedPickerDeleteConfirmLayer) ttsSavedPickerDeleteConfirmLayer.hidden = true;
   if (ttsSavedPickerLayer) { ttsSavedPickerLayer.hidden = true; ttsSavedPickerLayer.style.pointerEvents = ''; }
 }
 function ttsSavedPickerIds(){
@@ -4048,6 +4063,7 @@ function chooseTtsSavedPicker(idx){
   const ids = ttsSavedPickerIds();
   const id = ids.length ? ids[((idx % ids.length) + ids.length) % ids.length] : null;
   if (!id) return;
+  ttsSavedPickerDeleteIds.clear(); /* 재생을 고르면 삭제 선택 모드를 벗어납니다 */
   const pickerOrderBefore = [...ids];
   const savedIdx = ttsSavedIds.indexOf(id);
   if (savedIdx >= 0) {
@@ -4097,7 +4113,7 @@ function toggleTtsSavedPickerCenter(skipVibrate){
      다른 글이 가운데에 있으면 그 글부터 이어 듣기를 시작합니다 */
   const id = ttsSavedPickerCenterId;
   if (!id) return;
-  ttsSavedPickerDeleteId = null;
+  ttsSavedPickerDeleteIds.clear();
   if (!skipVibrate) { try { if (navigator.vibrate) navigator.vibrate(20); } catch(err){} }
   if (ttsPlaying && id === currentPostId) {
     pauseTts();
@@ -4119,9 +4135,11 @@ function syncTtsSavedPicker(){
   if (!ttsSavedPickerLayer || ttsSavedPickerLayer.hidden) return;
   /* 손을 뗀 뒤 정해진 5초 마감은 편이 바뀌어도 그대로입니다.
      마감이 지났으면 닫고, 타이머만 사라졌으면 남은 시간만 다시 겁니다 */
+  pruneTtsSavedPickerDeleteIds();
   if (ttsSavedPickerCloseArmed && !ttsSavedPickerCloseAt && !ttsSavedPickerPointerDown
-      && !ttsSavedPickerOpeningHold && !ttsSavedPickerDeleteId) {
-    /* X 상태로 타이머를 멈춰 둔 채 다음 편으로 넘어가 X가 풀린 경우 등,
+      && !ttsSavedPickerOpeningHold && !ttsSavedPickerDeleteIds.size
+      && !(ttsSavedPickerDeleteConfirmLayer && !ttsSavedPickerDeleteConfirmLayer.hidden)) {
+    /* 삭제 선택으로 타이머를 멈춰 둔 채 선택이 모두 풀린 경우 등,
        타이머 없이 열린 채 남지 않게 다시 겁니다 */
     scheduleTtsSavedPickerClose();
   }
@@ -4162,20 +4180,92 @@ function syncTtsSavedPicker(){
   }
   renderTtsSavedPicker();
 }
-function handleTtsSavedPickerTap(idx, id, off, deleteArmed, onDeleteIcon){
-  try { if (navigator.vibrate) navigator.vibrate(20); } catch(err){}
-  if (deleteArmed && onDeleteIcon) {
-    /* X를 누르면 그 저장글만 저장 해제하고, 로터리는 남은 순차 그대로 둡니다 */
-    ttsSavedPickerDeleteId = null;
+function deleteTtsSavedPickerSelected(snapshot){
+  const ids = [...new Set(snapshot || [])].filter(id => ttsSavedIds.includes(id));
+  if (!ids.length) {
+    pruneTtsSavedPickerDeleteIds();
+    if (ttsSavedPickerLayer && !ttsSavedPickerLayer.hidden) { renderTtsSavedPicker(); scheduleTtsSavedPickerClose(); }
+    return;
+  }
+  /* 뒤쪽 글부터 지워야 재생 위치(ttsSavedIdx)가 어긋나지 않습니다 */
+  ids.sort((a, b) => ttsSavedIds.indexOf(b) - ttsSavedIds.indexOf(a));
+  let removed = 0;
+  ids.forEach(id=>{
     ttsSavedHistoryIds = ttsSavedHistoryIds.filter(x => x !== id);
     ttsSavedPickerOrderIds = ttsSavedPickerOrderIds.filter(x => x !== id);
     ttsSavedDoneIds.delete(id);
-    if (removeTtsSaved(id)) toast('해당 글을 저장에서 지웠어요');
+    if (removeTtsSaved(id)) removed++;
     syncTtsSavedMark(id);
-    if (!ttsSavedPickerIds().length) { hideTtsSavedPicker(); return; }
-    ttsSavedPickerFollow = false;
-    renderTtsSavedPicker();
-    scheduleTtsSavedPickerClose();
+  });
+  ttsSavedPickerDeleteIds.clear();
+  if (removed === 1) toast('해당 글을 저장에서 지웠어요');
+  else if (removed > 1) toast('선택한 ' + removed + '편을 저장에서 지웠어요');
+  if (!ttsSavedPickerIds().length) { hideTtsSavedPicker(); return; }
+  ttsSavedPickerFollow = false;
+  renderTtsSavedPicker();
+  scheduleTtsSavedPickerClose();
+}
+function hideTtsSavedPickerDeleteConfirm(){
+  ttsSavedPickerDeletePendingIds = [];
+  if (ttsSavedPickerDeleteConfirmLayer) ttsSavedPickerDeleteConfirmLayer.hidden = true;
+}
+function cancelTtsSavedPickerDeleteConfirm(){
+  /* 아니오를 고르면 선택(X·주황색)은 그대로 두고 타이머도 멈춘 채로 둡니다 */
+  hideTtsSavedPickerDeleteConfirm();
+  clearTtsSavedPickerCloseTimer();
+  if (ttsSavedPickerLayer && !ttsSavedPickerLayer.hidden) renderTtsSavedPicker();
+}
+function showTtsSavedPickerDeleteConfirm(ids){
+  clearTtsSavedPickerCloseTimer();
+  ttsSavedPickerDeletePendingIds = [...ids];
+  if (!ttsSavedPickerDeleteConfirmLayer) {
+    ttsSavedPickerDeleteConfirmLayer = document.createElement('div');
+    ttsSavedPickerDeleteConfirmLayer.className = 'tts-saved-delete-confirm';
+    ttsSavedPickerDeleteConfirmLayer.setAttribute('role', 'alertdialog');
+    ttsSavedPickerDeleteConfirmLayer.setAttribute('aria-modal', 'true');
+    ttsSavedPickerDeleteConfirmLayer.setAttribute('aria-label', '선택한 저장글 삭제 확인');
+    const box = document.createElement('div');
+    box.className = 'tts-saved-delete-box';
+    const msg = document.createElement('p');
+    msg.className = 'tts-saved-delete-msg';
+    const acts = document.createElement('div');
+    acts.className = 'tts-saved-delete-acts';
+    const noBtn = document.createElement('button');
+    noBtn.type = 'button'; noBtn.className = 'tts-saved-delete-no'; noBtn.textContent = '아니오';
+    const yesBtn = document.createElement('button');
+    yesBtn.type = 'button'; yesBtn.className = 'tts-saved-delete-yes'; yesBtn.textContent = '예';
+    noBtn.addEventListener('click', cancelTtsSavedPickerDeleteConfirm);
+    yesBtn.addEventListener('click', ()=>{
+      const pending = ttsSavedPickerDeletePendingIds;
+      hideTtsSavedPickerDeleteConfirm();
+      deleteTtsSavedPickerSelected(pending);
+    });
+    acts.append(noBtn, yesBtn);
+    box.append(msg, acts);
+    ttsSavedPickerDeleteConfirmLayer.appendChild(box);
+    ttsSavedPickerDeleteConfirmLayer.addEventListener('click', e=>{
+      if (e.target === ttsSavedPickerDeleteConfirmLayer) cancelTtsSavedPickerDeleteConfirm();
+    });
+    ttsSavedPickerDeleteConfirmLayer.addEventListener('keydown', e=>{
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cancelTtsSavedPickerDeleteConfirm(); }
+    });
+    document.body.appendChild(ttsSavedPickerDeleteConfirmLayer);
+  }
+  const msg = ttsSavedPickerDeleteConfirmLayer.querySelector('.tts-saved-delete-msg');
+  if (msg) msg.textContent = '선택된 ' + ids.length + '편 지울까요?';
+  ttsSavedPickerDeleteConfirmLayer.hidden = false;
+  const noBtn = ttsSavedPickerDeleteConfirmLayer.querySelector('.tts-saved-delete-no');
+  if (noBtn) { try { noBtn.focus(); } catch(err){} }
+}
+function handleTtsSavedPickerTap(idx, id, off, deleteArmed, onDeleteIcon){
+  try { if (navigator.vibrate) navigator.vibrate(20); } catch(err){}
+  if (deleteArmed && onDeleteIcon) {
+    /* X를 누르면 선택한 글을 지웁니다. 1편이면 바로 지우고,
+       2편 이상이면 예/아니오로 먼저 확인합니다 */
+    const selected = [...pruneTtsSavedPickerDeleteIds()];
+    if (!selected.includes(id)) selected.push(id);
+    if (selected.length >= 2) showTtsSavedPickerDeleteConfirm(selected);
+    else deleteTtsSavedPickerSelected(selected);
     return;
   }
   if (off === 0 && id === currentPostId) {
@@ -4188,8 +4278,13 @@ function handleTtsSavedPickerTap(idx, id, off, deleteArmed, onDeleteIcon){
        다른 글 선택(1.5초)과 달리 손 뗀 뒤 5초 동안 로터리를 유지합니다 */
     scheduleTtsSavedPickerClose(5000);
   }
-  else if (off === 0) { ttsSavedPickerDeleteId = null; chooseTtsSavedPicker(idx); }
-  else { ttsSavedPickerFollow = false; ttsSavedPickerIdx = idx; renderTtsSavedPicker(); scheduleTtsSavedPickerClose(); }
+  else if (off === 0) { chooseTtsSavedPicker(idx); }
+  else {
+    ttsSavedPickerFollow = false; ttsSavedPickerIdx = idx; renderTtsSavedPicker();
+    /* 삭제 선택이 남아 있으면 타이머를 멈춘 채로 둡니다 */
+    if (ttsSavedPickerDeleteIds.size) clearTtsSavedPickerCloseTimer();
+    else scheduleTtsSavedPickerClose();
+  }
 }
 function renderTtsSavedPicker(){
   if (!ttsSavedPickerLayer) return;
@@ -4203,7 +4298,11 @@ function renderTtsSavedPicker(){
      4개 이상이면 양끝이 감겨 위쪽에도 보여줍니다(같은 글 중복 표시는 없음). */
   ttsSavedPickerIdx = ((ttsSavedPickerIdx % n) + n) % n;
   ttsSavedPickerCenterId = ids[ttsSavedPickerIdx];
-  if (ttsSavedPickerDeleteId && ttsSavedPickerDeleteId !== ttsSavedPickerCenterId) ttsSavedPickerDeleteId = null;
+  pruneTtsSavedPickerDeleteIds(); /* 위아래로 돌려도 삭제 선택은 풀리지 않습니다 */
+  const pickerHint = ttsSavedPickerLayer.querySelector('.tts-saved-picker-hint');
+  if (pickerHint) pickerHint.textContent = ttsSavedPickerDeleteIds.size
+    ? '삭제 선택 ' + ttsSavedPickerDeleteIds.size + '편 · X를 누르면 지웁니다'
+    : '돌려 고르고 가운데를 누르세요';
   /* 돌릴 때마다 가운데 글의 그림을 배경으로 깔고, 글자가 읽히게 카드색으로 가라앉힙니다 */
   const centerImg = String(((posts.find(x => x.id === ttsSavedPickerCenterId) || {}).img) || '').trim();
   if (centerImg) {
@@ -4254,7 +4353,7 @@ function renderTtsSavedPicker(){
     const paused = isCurrent && !ttsPlaying;
     const b = document.createElement('button');
     b.type = 'button';
-    const deleteArmed = off === 0 && ttsSavedPickerDeleteId === id && ttsSavedIds.includes(id);
+    const deleteArmed = ttsSavedPickerDeleteIds.has(id) && ttsSavedIds.includes(id);
     b.className = 'tts-saved-picker-item dist' + Math.min(2, Math.abs(off)) + (heard ? ' heard' : '') + (playing ? ' playing' : '') + (paused ? ' paused' : '') + (deleteArmed ? ' delete-armed' : '');
     b.dataset.idx = String(idx); b.dataset.off = String(off); b.dataset.postId = id;
     const iconSvg = deleteArmed
@@ -4270,7 +4369,10 @@ function renderTtsSavedPicker(){
     if (iconSvg) {
       icon = document.createElement('span');
       icon.className = 'tts-saved-picker-icon' + (deleteArmed ? ' delete' : '');
-      if (deleteArmed) { icon.setAttribute('role','button'); icon.setAttribute('aria-label','이 저장글 삭제'); icon.title = '이 저장글 삭제'; }
+      if (deleteArmed) {
+        const delLabel = ttsSavedPickerDeleteIds.size >= 2 ? '선택된 ' + ttsSavedPickerDeleteIds.size + '편 삭제' : '이 저장글 삭제';
+        icon.setAttribute('role','button'); icon.setAttribute('aria-label', delLabel); icon.title = delLabel;
+      }
       icon.innerHTML = iconSvg;
       b.appendChild(icon);
     }
@@ -4409,7 +4511,7 @@ function showTtsSavedPicker(cx, cy){
       clearTtsSavedPickerCloseTimer(); clearCenterLongPress();
       dragY = e.clientY; dragAcc = 0; dragStartX = e.clientX; dragStartY = e.clientY; centerSlideX = 0; applyCenterSlide();
       dragOnCenter = !!(e.target.closest && e.target.closest('.tts-saved-picker-item.dist0'));
-      deleteArmedAtDown = dragOnCenter && !!ttsSavedPickerDeleteId && ttsSavedPickerDeleteId === ttsSavedPickerCenterId;
+      deleteArmedAtDown = dragOnCenter && ttsSavedPickerDeleteIds.has(ttsSavedPickerCenterId);
       deleteSlideToggled = false;
       ttsSavedPickerPointerDown = true; ttsSavedPickerLayer.dataset.dragged = ''; ttsSavedPickerLayer.dataset.longPressed = '';
       /* 가운데 글을 움직이지 않고 길게 누르면 재생/멈춤을 바꿉니다.
@@ -4421,14 +4523,14 @@ function showTtsSavedPicker(cx, cy){
             deleteArmed:downItem.classList.contains('delete-armed'), onDeleteIcon,
             x:e.clientX, y:e.clientY, time:Date.now(), pointerId:e.pointerId }
         : null;
-      if (dragOnCenter && !onDeleteIcon && ttsSavedPickerDeleteId !== ttsSavedPickerCenterId
+      if (dragOnCenter && !onDeleteIcon && !ttsSavedPickerDeleteIds.has(ttsSavedPickerCenterId)
           && e.isPrimary !== false && (e.pointerType !== 'mouse' || e.button === 0)) {
         const pressedCenterId = ttsSavedPickerCenterId;
         centerLongPressTimer = setTimeout(()=>{
           centerLongPressTimer = null;
           if (ttsSavedPickerLayer.hidden || !ttsSavedPickerPointerDown || ttsSavedPickerOpeningHold) return;
           if (ttsSavedPickerLayer.dataset.dragged === '1' || ttsSavedPickerCenterId !== pressedCenterId) return;
-          if (ttsSavedPickerDeleteId === pressedCenterId) return;
+          if (ttsSavedPickerDeleteIds.has(pressedCenterId)) return;
           ttsSavedPickerLayer.dataset.longPressed = '1';
           toggleTtsSavedPickerCenter();
         }, 500);
@@ -4452,19 +4554,19 @@ function showTtsSavedPicker(cx, cy){
           clearTtsSavedPickerCloseTimer();
           if (Math.abs(dx) >= 28 && !deleteSlideToggled
               && ttsSavedPickerCenterId && ttsSavedIds.includes(ttsSavedPickerCenterId)) {
-            if (deleteArmedAtDown && ttsSavedPickerDeleteId === ttsSavedPickerCenterId) {
-              /* X가 나온 상태에서 다시 밀면 X·주황색을 풀고 제자리로 돌립니다.
-                 같은 손짓에서 다시 X가 켜지지 않게 토글은 한 번만 합니다.
-                 타이머는 손을 뗄 때 다시 시작됩니다 */
-              ttsSavedPickerDeleteId = null;
+            if (deleteArmedAtDown && ttsSavedPickerDeleteIds.has(ttsSavedPickerCenterId)) {
+              /* 선택된 글을 다시 밀면 그 글 선택만 풀고 제자리로 돌립니다.
+                 같은 손짓에서 다시 선택되지 않게 토글은 한 번만 합니다.
+                 선택이 모두 풀리면 타이머는 손을 뗄 때 다시 시작됩니다 */
+              ttsSavedPickerDeleteIds.delete(ttsSavedPickerCenterId);
               deleteSlideToggled = true;
               dragStartX = e.clientX; dragStartY = e.clientY; centerSlideX = 0;
               renderTtsSavedPicker();
               applyCenterSlide();
               return;
             }
-            if (!deleteArmedAtDown && ttsSavedPickerDeleteId !== ttsSavedPickerCenterId) {
-              ttsSavedPickerDeleteId = ttsSavedPickerCenterId;
+            if (!deleteArmedAtDown && !ttsSavedPickerDeleteIds.has(ttsSavedPickerCenterId)) {
+              ttsSavedPickerDeleteIds.add(ttsSavedPickerCenterId);
               deleteSlideToggled = true;
               renderTtsSavedPicker();
             }
@@ -4482,7 +4584,7 @@ function showTtsSavedPicker(cx, cy){
         clearTtsSavedPickerCloseTimer();
         ttsSavedPickerFollow = false;
         centerSlideX = 0;
-        ttsSavedPickerDeleteId = null; /* 위아래로 움직이면 X와 주황색은 사라집니다 */
+        /* 위아래로 돌려도 삭제 선택(X·주황색)은 풀리지 않습니다 */
         ttsSavedPickerIdx += step;
         try { if (navigator.vibrate && ttsSavedPickerOrderIds.length > 1) navigator.vibrate(10); } catch(err){}
         renderTtsSavedPicker();
@@ -4521,10 +4623,9 @@ function showTtsSavedPicker(cx, cy){
       /* 여는 손이나 로터리 안에서 만지던 손을 뗄 때만 5초를 새로 셉니다.
          관계없는 터치 해제가 마감 시각을 뒤로 밀지 않습니다 */
       if (!handledTap && !ttsSavedPickerLayer.hidden && (wasDragged || wasPointerDown || wasOpeningHold)) {
-        if (ttsSavedPickerDeleteId && ttsSavedPickerDeleteId === ttsSavedPickerCenterId) {
-          /* 슬라이딩해 X가 나온 상태에서는 손을 떼도 닫힘 타이머와 링을
-             멈춰 둡니다. 다시 슬라이딩해 X를 풀거나 위아래로 돌리면
-             그때부터 타이머가 다시 시작됩니다 */
+        if (ttsSavedPickerDeleteIds.size) {
+          /* 삭제 선택이 남아 있으면 손을 떼도 닫힘 타이머와 링을 멈춰 둡니다.
+             선택을 모두 풀면 그때부터 타이머가 다시 시작됩니다 */
           clearTtsSavedPickerCloseTimer();
         } else scheduleTtsSavedPickerClose();
       }
@@ -4539,22 +4640,34 @@ function showTtsSavedPicker(cx, cy){
     ttsSavedPickerLayer.addEventListener('wheel', e=>{
       e.preventDefault();
       ttsSavedPickerFollow = false;
-      ttsSavedPickerDeleteId = null;
       ttsSavedPickerIdx += e.deltaY > 0 ? 1 : -1;
       try { if (navigator.vibrate && ttsSavedPickerOrderIds.length > 1) navigator.vibrate(10); } catch(err){}
       renderTtsSavedPicker();
-      scheduleTtsSavedPickerClose();
+      if (ttsSavedPickerDeleteIds.size) clearTtsSavedPickerCloseTimer();
+      else scheduleTtsSavedPickerClose();
     }, { passive:false });
     ttsSavedPickerLayer.addEventListener('keydown', e=>{
-      if (e.key === 'ArrowDown') { e.preventDefault(); ttsSavedPickerFollow = false; ttsSavedPickerDeleteId = null; ttsSavedPickerIdx++; try { if (navigator.vibrate && ttsSavedPickerOrderIds.length > 1) navigator.vibrate(10); } catch(err){} renderTtsSavedPicker(); scheduleTtsSavedPickerClose(); }
-      else if (e.key === 'ArrowUp') { e.preventDefault(); ttsSavedPickerFollow = false; ttsSavedPickerDeleteId = null; ttsSavedPickerIdx--; try { if (navigator.vibrate && ttsSavedPickerOrderIds.length > 1) navigator.vibrate(10); } catch(err){} renderTtsSavedPicker(); scheduleTtsSavedPickerClose(); }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault(); ttsSavedPickerFollow = false;
+        ttsSavedPickerIdx += e.key === 'ArrowDown' ? 1 : -1;
+        try { if (navigator.vibrate && ttsSavedPickerOrderIds.length > 1) navigator.vibrate(10); } catch(err){}
+        renderTtsSavedPicker();
+        if (ttsSavedPickerDeleteIds.size) clearTtsSavedPickerCloseTimer();
+        else scheduleTtsSavedPickerClose();
+      }
       else if (e.key === 'Enter') { e.preventDefault(); chooseTtsSavedPicker(ttsSavedPickerIdx); }
       else if (e.key === 'Escape') hideTtsSavedPicker();
     });
     document.addEventListener('pointerdown', e=>{
-      if (!ttsSavedPickerLayer.hidden && Date.now() - ttsSavedPickerShownAt >= 300 && !ttsSavedPickerLayer.contains(e.target) && !(ttsContWrap && ttsContWrap.contains(e.target))) hideTtsSavedPicker();
+      if (!ttsSavedPickerLayer.hidden && Date.now() - ttsSavedPickerShownAt >= 300 && !ttsSavedPickerLayer.contains(e.target)
+          && !(ttsSavedPickerDeleteConfirmLayer && !ttsSavedPickerDeleteConfirmLayer.hidden && ttsSavedPickerDeleteConfirmLayer.contains(e.target))
+          && !(ttsContWrap && ttsContWrap.contains(e.target))) hideTtsSavedPicker();
     }, true);
-    document.addEventListener('keydown', e=>{ if (e.key === 'Escape') hideTtsSavedPicker(); });
+    document.addEventListener('keydown', e=>{
+      if (e.key !== 'Escape') return;
+      if (ttsSavedPickerDeleteConfirmLayer && !ttsSavedPickerDeleteConfirmLayer.hidden) cancelTtsSavedPickerDeleteConfirm();
+      else hideTtsSavedPicker();
+    });
     window.addEventListener('resize', hideTtsSavedPicker);
   }
   const ids = ttsSavedPickerIds();
