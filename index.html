@@ -1603,7 +1603,16 @@
   }
   .candle-wish-row input::placeholder{color:rgba(255,243,214,.45)}
   .candle-wish-row button{padding:8px 12px;border-radius:10px;border:0;background:rgba(255,192,88,.88);color:#1E1409;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
-  .jae-altar-wrap{max-width:356px;margin:clamp(170px,calc(50vw - 15px),230px) auto 12px}
+  .jae-altar-zone{position:relative;margin:clamp(170px,calc(50vw - 15px),230px) auto 0;padding-bottom:10px}
+  .jae-altar-zone::before{
+    content:"";position:absolute;inset:-24px -14px 0;z-index:0;pointer-events:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='88' viewBox='0 0 88 88'%3E%3Cg fill='none' stroke='%23FFD684' stroke-opacity='.075' stroke-width='.9'%3E%3Ccircle cx='44' cy='44' r='34'/%3E%3Ccircle cx='44' cy='44' r='22'/%3E%3Ccircle cx='44' cy='44' r='7'/%3E%3Cpath d='M44 10 C49 23 49 31 44 37 C39 31 39 23 44 10ZM44 78 C49 65 49 57 44 51 C39 57 39 65 44 78ZM10 44 C23 39 31 39 37 44 C31 49 23 49 10 44ZM78 44 C65 39 57 39 51 44 C57 49 65 49 78 44Z'/%3E%3Cpath d='M20 20 C31 25 36 31 39 39 C31 36 25 31 20 20ZM68 20 C57 25 52 31 49 39 C57 36 63 31 68 20ZM20 68 C31 63 36 57 39 49 C31 52 25 57 20 68ZM68 68 C57 63 52 57 49 49 C57 52 63 57 68 68Z'/%3E%3C/g%3E%3C/svg%3E");
+    background-size:88px 88px;background-position:center top;
+    -webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 12%,#000 86%,transparent 100%);
+    mask-image:linear-gradient(180deg,transparent 0%,#000 12%,#000 86%,transparent 100%)
+  }
+  .jae-altar-zone>*{position:relative;z-index:1}
+  .jae-altar-wrap{max-width:356px;margin:0 auto 12px}
   .jae-altar{display:flex;align-items:flex-end;justify-content:center;gap:4px}
   .jae-altar-candle-box{position:relative;width:44px;flex:0 0 auto;z-index:2;display:flex;justify-content:center}
   .jae-altar-candle-img{width:44px;height:auto;display:block;filter:drop-shadow(0 6px 10px rgba(0,0,0,.7))}
@@ -2495,6 +2504,7 @@
         <span class="candle-streak" id="jaeStatusBadge">모시기 전</span>
       </div>
       <p class="candle-sub" id="jaeSubText">아미타부처님 품 안에 영가님을 정성껏 모시고 극락왕생을 발원합니다.</p>
+      <div class="jae-altar-zone">
       <div class="jae-altar-wrap">
       <div class="jae-altar" id="jaeAltar">
         <div class="jae-altar-candle-box" aria-hidden="true">
@@ -2595,6 +2605,7 @@
       <div class="jae-board" id="jaeBoard" hidden></div>
       <div class="jae-board-actions" id="jaeBoardActions" hidden>
         <button type="button" class="jae-manage-btn" id="jaeManageBtn">위패 내리기</button>
+      </div>
       </div>
       <div class="jae-form">
         <div class="jae-form-row1">
@@ -2796,7 +2807,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-2005a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-0735a</p>
   </footer>
 </div>
 
