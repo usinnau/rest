@@ -2754,7 +2754,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-1018b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-1021b</p>
   </footer>
 </div>
 
@@ -4225,9 +4225,11 @@ function renderTtsSavedPicker(){
         scheduleTtsSavedPickerClose();
         return;
       }
-      if (off === 0 && id === currentPostId && (ttsPlaying || ttsPaused)) {
-        /* 재생 중이거나 일시정지된 글이 가운데에 있을 때 짧게 누르면
-           처음부터 다시 고르지 않고 일시정지/이어 재생으로 바꿉니다 */
+      if (off === 0 && id === currentPostId) {
+        /* 재생 중·일시정지뿐 아니라 새로고침/새로 들어와 저장글이
+           쉼터 글에 재생 대기 상태로 떠 있는 경우도 현재 글로 봅니다.
+           가운데에서 짧게 누르면 일시정지/재생으로 바꾸고, 아래에서
+           다른 글 선택(1.5초)과 달리 5초 유지로 덮어씁니다 */
         toggleTtsSavedPickerCenter(true);
         /* 현재 글이 가운데일 때 짧게 눌러 재생/일시정지하면
            다른 글 선택(1.5초)과 달리 손 뗀 뒤 5초 동안 로터리를 유지합니다 */
