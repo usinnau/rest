@@ -2627,7 +2627,7 @@
       <h3>어떤 재를 모실까요?</h3>
       <div class="jae-types" id="jaeTypes" role="group" aria-label="재 종류 선택" style="margin:8px 0 0">
         <button type="button" data-jae-type="49" aria-pressed="false"><span>49재</span></button>
-        <button type="button" data-jae-type="gijesa" aria-pressed="false"><span>기일재</span></button>
+        <button type="button" data-jae-type="gijesa" aria-pressed="false"><span>기제사</span></button>
         <button type="button" data-jae-type="cheondo" aria-pressed="false"><span>천도재</span></button>
         <button type="button" data-jae-type="100" aria-pressed="false"><span>백일재</span></button>
         <button type="button" data-jae-type="joint" aria-pressed="false"><span>조상 합동</span></button>
@@ -2655,12 +2655,16 @@
           <h4>여섯 가지 재의 뜻</h4>
           <ul>
             <li><b>49재(칠칠재)</b> : 별세하신 날을 첫날로 삼아 7일마다 일곱 번, 49일째(막재)까지 영가의 극락왕생을 비는 가장 대표적인 추모 기간입니다.</li>
-            <li><b>기일재(기제)</b> : 해마다 돌아오는 기일에 은혜를 기리는 날입니다. 1주기는 ‘소상’, 2주기는 ‘대상’이라 부릅니다. 음력 기일인 경우 그해 양력 날짜로 입력하거나 매년 음력일에 정성을 올리시면 됩니다.</li>
+            <li><b>기제사(매년 기일)</b> : 해마다 돌아오는 기일에 은혜를 기리는 날입니다. 1주기는 ‘소상’, 2주기는 ‘대상’이라 부릅니다. 음력 기일인 경우 그해 양력 날짜로 입력하거나 매년 음력일에 정성을 올리시면 됩니다.</li>
             <li><b>천도재</b> : 날짜에 매이지 않고, 영가가 이승의 서러움·아픔을 내려놓고 좋은 곳으로 건너가시길 빌어 드리는 재입니다.</li>
             <li><b>백일재</b> : 별세하신 지 100일째 되는 날, 백일 동안 모은 정성을 영가께 회향하는 자리입니다.</li>
             <li><b>조상 합동 위령</b> : 집안의 역대 조상님과 인연 있는 모든 영가님을 한자리에 모시고 함께 평안을 빕니다.</li>
             <li><b>영가천도</b> : 세상에 오래 머물지 못한 아기 영가나 가족처럼 함께한 반려동물의 평안한 안식을 빕니다.</li>
           </ul>
+        </div>
+        <div class="jae-manual-sec">
+          <h4>이 화면에서 쓰는 법</h4>
+          <p><b>49재·기제사·백일재</b>는 돌아가신 날(오늘 이전)을 꼭 선택해 주셔야 날짜가 계산되며, <b>천도재·조상 합동·영가천도</b>는 날짜 없이도 모실 수 있습니다. 여러 분을 모시면 아래 목록에 쌓여 위패마다 향(최대 3자루·1/3 이하 시 교체)과 청수가 따로 기억되며, ‘위패 내리기’로 정리할 수 있습니다.</p>
         </div>
       </div>
       <div id="jaeManualBodyTablet" hidden>
@@ -2676,7 +2680,7 @@
         </div>
         <div class="jae-manual-sec">
           <h4>이 화면에서 쓰는 법</h4>
-          <p>‘재 선택’에서 종류를 고른 뒤 관계와 성함(두 분이면 쉼표 구분)만 적으셔도 관계에 맞춰 위패 형식이 자동 완성됩니다. 본관이나 모시는 분 성함까지 적고 싶을 때만 ‘더 적기’를 열어 채우시면 됩니다.</p>
+          <p>‘재 선택’에서 종류를 고른 뒤 날짜와 관계·성함을 적으시면 사찰 예법에 맞춰 위패가 자동 완성됩니다. 두 분을 쉼표(,)로 구분해 적으시면 ‘홍길동 · 김영희 양위영가’처럼 이어져 표시되며, 본관이나 모시는 분 성함까지 적고 싶을 때만 ‘더 적기’를 열어 채우시면 됩니다.</p>
         </div>
       </div>
       <div class="jae-help-foot"><button id="jaeManualClose" type="button">닫기</button></div>
@@ -2748,7 +2752,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-1125a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-1135a</p>
   </footer>
 </div>
 
@@ -9814,8 +9818,8 @@ const JAE_META = {
     wishPh: '예: 아미타부처님 품 안에서 평안히 극락왕생하시옵소서'
   },
   gijesa: {
-    label: '기일재',
-    top: '追 遠 報 本 · 기일재 위패',
+    label: '기제사',
+    top: '追 遠 報 本 · 기제사 위패',
     sub: '매년 돌아오는 기일(소상·대상)을 잊지 않고 영가의 극락왕생을 발원합니다.',
     defName: '인연 靈駕',
     nameLabel: '영가 성함 또는 법명',
@@ -9871,7 +9875,7 @@ const JAE_META = {
 };
 const JAE_HELP = {
   '49': { title: '49재 (칠칠재 · 1재~막재)', body: '돌아가신 날을 첫날로 삼아 7일마다 일곱 번(총 49일) 정성을 올리는 불교의 가장 대표적인 추모 기간이에요. 일곱 번째인 49일째를 “막재”라고 부르며, 그동안 영가가 낯선 길을 헤매지 않고 편안히 좋은 곳으로 가시길 비는 마음으로 기도합니다.' },
-  gijesa: { title: '기일재 (매년 기일 · 소상 · 대상)', body: '해마다 돌아오는 고인의 기일(돌아가신 날)에 모시는 불교 기제예요. 돌아가신 지 1년 되는 날은 “소상”, 2년 되는 날은 “대상”이라고 부릅니다. 잊지 않고 다시 모여 고인의 은혜를 떠올리며 극락왕생을 비는 날이에요.' },
+  gijesa: { title: '기제사 (매년 기일 · 소상 · 대상)', body: '해마다 돌아오는 고인의 기일(돌아가신 날)에 모시는 자리예요. 돌아가신 지 1년 되는 날은 “소상”, 2년 되는 날은 “대상”이라고 부릅니다. 잊지 않고 다시 모여 고인의 은혜를 떠올리며 극락왕생을 비는 날이에요.' },
   cheondo: { title: '천도재 (상시 발원)', body: '49재 기간이 지났거나 날짜와 상관없이, 영가가 이승의 미련·서러움·아픔을 모두 내려놓고 부처님 빛을 따라 편안한 곳(극락)으로 건너가시길 빌어 드리는 재예요. 마음 쓰이는 분이 계실 때 언제든 올리실 수 있습니다.' },
   '100': { title: '백일재 (100일 회향)', body: '돌아가신 날로부터 100일째 되는 날 모시는 자리예요. 49재를 마친 뒤에도 채 가시지 않은 그리움을 달래며, 100일 동안 모은 기도와 정성을 영가께 고스란히 회향(돌려드림)하는 의미가 있습니다.' },
   joint: { title: '조상 합동 위령 (백중 · 명절)', body: '어느 한 분만 따로 모시는 대신, 우리 집안의 역대 조상님들과 인연 있는 모든 영가님을 한자리에 모시고 함께 평안을 비는 자리예요. 명절이나 백중(음력 7월 15일), 동지 같은 때 온 가족 마음 모으기 좋습니다.' },
@@ -10207,7 +10211,7 @@ function renderJaeTab(){
     const cycle = Math.max(1, nextG.getFullYear() - base.getFullYear());
     const rem = Math.round((nextG - todayDt) / 86400000);
     const cyLabel = cycle === 1 ? '소상 (1주기)' : cycle === 2 ? '대상 (2주기)' : `${cycle}주기`;
-    if (tDate) tDate.textContent = `기일 ${dt} · 다가오는 기일재 ${cyLabel}`;
+    if (tDate) tDate.textContent = `기일 ${dt} · 다가오는 기제사 ${cyLabel}`;
     if (badge) badge.textContent = rem === 0 ? `오늘 ${cyLabel}` : `${cyLabel} D-${rem}`;
     addStep(cyLabel, `${nextG.getMonth()+1}/${nextG.getDate()}`, 'next');
     addStep(rem === 0 ? '오늘 기일' : '남은 날', rem === 0 ? '합장 공양' : `D-${rem}`, rem === 0 ? 'done' : '');
