@@ -485,7 +485,10 @@
   }
   .arc-view-btn:hover{border-color:var(--sage);color:var(--ink);background:var(--card-2)}
   .arc-item[aria-current="true"]{border-color:rgba(76,107,83,.4);background:linear-gradient(180deg,var(--card),var(--sage-soft))}
-  .arc-item{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+  .arc-item{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  .arc-item.arc-sliding{transition:none;position:relative;z-index:4;box-shadow:var(--shadow-lift)}
+  .arc-item.arc-slide-save,.arc-item.arc-slide-save:hover{background:linear-gradient(rgba(227,181,5,.38),rgba(227,181,5,.38)),var(--card)}
+  .arc-item.arc-slide-remove,.arc-item.arc-slide-remove:hover{background:linear-gradient(rgba(196,90,60,.20),rgba(196,90,60,.20)),var(--card)}
   .arc-item img{-webkit-user-drag:none;pointer-events:none}
   .arc-item.saved-done,.arc-item.saved-done:hover{background:linear-gradient(rgba(127,162,135,.30),rgba(127,162,135,.30)),var(--card)}
   .arc-item.saved,.arc-item.saved:hover{background:linear-gradient(rgba(227,181,5,.28),rgba(227,181,5,.28)),var(--card)}
@@ -2781,7 +2784,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-1819b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-1834b</p>
   </footer>
 </div>
 
@@ -3308,13 +3311,22 @@ function showArcSavedLayer(x, y, id){
   arcSavedLayer.style.top = Math.max(8, top) + 'px';
 }
 function attachArcLongPress(b, post){
-  let timer = null, sx = 0, sy = 0;
+  /* 길게 누르기(350ms) 저장 토글 + 좌우 슬라이딩: 오른쪽=저장, 왼쪽=저장 해제.
+     세로 움직임은 touch-action:pan-y 로 스크롤이 그대로 되고,
+     가로로 확실히 밀 때만 카드가 손가락을 따라옵니다. */
+  let timer = null, sx = 0, sy = 0, dx = 0, sliding = false, longFired = false, activeId = null;
+  const SLIDE_ON = 44; /* 이만큼 밀고 놓으면 저장/해제가 확정됩니다 */
   const cancel = ()=>{ if (timer) { clearTimeout(timer); timer = null; } };
+  const resetSlide = ()=>{
+    sliding = false; dx = 0;
+    b.classList.remove('arc-sliding','arc-slide-save','arc-slide-remove');
+    b.style.transform = '';
+  };
   b.addEventListener('pointerdown', e=>{
     if (e.pointerType === 'mouse' && e.button !== 0) return;
-    sx = e.clientX; sy = e.clientY; cancel();
+    sx = e.clientX; sy = e.clientY; dx = 0; sliding = false; longFired = false; activeId = e.pointerId; cancel();
     timer = setTimeout(()=>{
-      timer = null;
+      timer = null; longFired = true;
       arcLongPressSuppressUntil = Date.now() + 700;
       const added = toggleTtsSaved(post.id);
       syncTtsSavedMark(post.id);
@@ -3323,10 +3335,50 @@ function attachArcLongPress(b, post){
     }, 350);
   });
   b.addEventListener('pointermove', e=>{
-    if (timer && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) cancel();
+    if (activeId !== null && e.pointerId !== activeId) return;
+    const mx = e.clientX - sx, my = e.clientY - sy;
+    if (timer && Math.hypot(mx, my) > 10) cancel();
+    if (longFired) return;
+    if (!sliding){
+      if (Math.abs(mx) > 12 && Math.abs(mx) > Math.abs(my) * 1.2){
+        sliding = true;
+        b.classList.add('arc-sliding');
+        try { b.setPointerCapture(e.pointerId); } catch(err){}
+      } else return;
+    }
+    dx = Math.max(-72, Math.min(72, mx));
+    b.style.transform = 'translateX(' + dx + 'px)';
+    b.classList.toggle('arc-slide-save', dx > 8);
+    b.classList.toggle('arc-slide-remove', dx < -8);
   });
-  ['pointerup','pointercancel','pointerleave'].forEach(ev => b.addEventListener(ev, cancel));
-  b.addEventListener('contextmenu', e=>{ if (Date.now() < arcLongPressSuppressUntil || timer) e.preventDefault(); });
+  const finish = (apply)=>{
+    cancel(); activeId = null;
+    if (!sliding) return;
+    const moved = dx;
+    resetSlide();
+    /* 슬라이딩 뒤 따라오는 클릭으로 글이 열리지 않게 막습니다 */
+    arcLongPressSuppressUntil = Date.now() + 700;
+    if (!apply) return;
+    if (moved >= SLIDE_ON){
+      if (!ttsSavedIds.includes(post.id)){
+        toggleTtsSaved(post.id);
+        syncTtsSavedMark(post.id);
+        if (ttsSavedIds.length) showArcSavedLayer(sx, sy, post.id);
+        try { if (navigator.vibrate) navigator.vibrate(15); } catch(err){}
+      }
+    } else if (moved <= -SLIDE_ON){
+      if (ttsSavedIds.includes(post.id)){
+        removeTtsSaved(post.id);
+        toast('글 듣기 저장을 취소했어요');
+        try { if (navigator.vibrate) navigator.vibrate(15); } catch(err){}
+      }
+    }
+  };
+  b.addEventListener('pointerup', ()=>finish(true));
+  b.addEventListener('pointercancel', ()=>finish(false));
+  b.addEventListener('lostpointercapture', ()=>{ if (sliding) finish(false); });
+  b.addEventListener('pointerleave', ()=>{ if (!sliding) { cancel(); activeId = null; } });
+  b.addEventListener('contextmenu', e=>{ if (Date.now() < arcLongPressSuppressUntil || timer || sliding) e.preventDefault(); });
 }
 let arcPage = 1;
 
@@ -3399,7 +3451,7 @@ function renderArchive(){
     b.type = 'button'; b.className = 'arc-item' + (ttsSavedIds.includes(p.id) ? ' saved' : (ttsSavedDoneIds.has(p.id) ? ' saved-done' : ''));
     b.dataset.postId = p.id;
     b.setAttribute('aria-pressed', String(ttsSavedIds.includes(p.id)));
-    b.title = '길게 누르면 글 듣기 저장 / 취소';
+    b.title = '길게 누르거나 오른쪽으로 밀면 글 듣기 저장, 왼쪽으로 밀면 저장 해제';
     attachArcLongPress(b, p);
     const im = document.createElement('img'); im.src = p.img; im.alt = ''; im.loading = 'lazy';
     const wrap = document.createElement('span'); wrap.style.minWidth = '0'; wrap.style.flex = '1';
