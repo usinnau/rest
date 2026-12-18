@@ -24,7 +24,7 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js">
 <link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
-<script>try{var _s=JSON.parse(localStorage.getItem('shimteo.v1')||'{}');if(_s&&_s.tab&&_s.tab!=='today'){document.documentElement.dataset.bootTab=_s.tab;}else{document.documentElement.dataset.bootHero='1';}}catch(e){}</script>
+<script>try{var _s=JSON.parse(localStorage.getItem('shimteo.v1')||'{}');if(_s&&_s.tab&&_s.tab!=='today'){document.documentElement.dataset.bootTab=_s.tab;}else{document.documentElement.dataset.bootHero='1';}setTimeout(function(){delete document.documentElement.dataset.bootTab;delete document.documentElement.dataset.bootHero;},1500);}catch(e){}</script>
 <style>
   html[data-boot-tab] #panel-today{display:none!important}
   html[data-boot-tab] .tabs, html[data-boot-tab] main{opacity:0}
@@ -2834,7 +2834,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-0750a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-0800a</p>
   </footer>
 </div>
 
@@ -9877,7 +9877,7 @@ async function loadPosts(){
   }
 }
 
-(async function boot(){
+async function _bootRun(){
   if (!IS_ADMIN_URL){
     refreshSharedWhenSignedIn();
     ensureUidOrInit().then(uid => { if (uid) syncDharmaReplies(); }).catch(()=>{});
@@ -9926,7 +9926,7 @@ async function loadPosts(){
     showTab(t, { fromPop: true, keepScroll: true });
   });
   subscribeToday();
-})();
+}
 
 async function initAdminPanel(){
   const panel = $('#adminPanel');
@@ -11401,6 +11401,7 @@ function renderJaeTab(){
     toast('입력 칸을 비웠습니다');
   });
 })();
+_bootRun();
 </script>
 </body>
 </html>
