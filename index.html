@@ -2770,7 +2770,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-1710a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-1720a</p>
   </footer>
 </div>
 
@@ -10766,7 +10766,7 @@ function renderJaeTab(){
       triggerMoktakBeat();
       moktakTimer = setInterval(triggerMoktakBeat, 820);
     }, 8120));
-    showJaeBubble('목탁을 울립니다 · 다시 누르면 멈춰요 🙏');
+    showJaeBubble('내림목탁이 끝나면 다시 눌러 마칠 수 있어요 🙏');
   });
   function triggerYoryeongBeat(){
     const btn = $('#jaeYoryeongBtn');
@@ -10795,7 +10795,7 @@ function renderJaeTab(){
     $('#jaeYoryeongBtn').classList.add('is-playing');
     yoryeongTimer = setInterval(triggerYoryeongBeat, 1120);
     triggerYoryeongBeat();
-    showJaeBubble('요령을 울립니다 · 다시 누르면 멈춰요 🔔');
+    showJaeBubble('요령을 울립니다 · 다시 누르면 마칩니다 🔔');
   });
   document.addEventListener('visibilitychange', ()=>{
     if (document.hidden && (moktakActive || moktakTimer || yoryeongTimer)) window.fadeOutJaeRitual(5);
