@@ -350,8 +350,8 @@
   .tts-saved-picker[hidden]{display:none}
   .tts-saved-picker-ring{position:absolute;top:2px;left:2px;width:calc(100% - 4px);height:calc(100% - 4px);-webkit-transform:rotate(-90deg);transform:rotate(-90deg);pointer-events:none;z-index:0}
   .tts-saved-picker-ring circle{fill:none}
-  .tts-saved-picker-ring .ring-track{stroke:rgba(76,107,83,.16);stroke-width:.8}
-  .tts-saved-picker-ring .ring-progress{stroke:url(#ttsRingGrad);stroke-width:1.3;stroke-linecap:round;stroke-dasharray:302;stroke-dashoffset:0}
+  .tts-saved-picker-ring .ring-track{stroke:rgba(76,107,83,.16);stroke-width:1}
+  .tts-saved-picker-ring .ring-progress{stroke:url(#ttsRingGrad);stroke-width:1.6;stroke-linecap:round;stroke-dasharray:302;stroke-dashoffset:0}
   .tts-saved-picker-wheel,.tts-saved-picker-hint{position:relative;z-index:1}
   .tts-saved-picker.has-bg{background-image:linear-gradient(rgba(250,247,240,.78),rgba(250,247,240,.86)),var(--tts-picker-bg);background-image:linear-gradient(color-mix(in srgb,var(--card) 70%,transparent),color-mix(in srgb,var(--card) 84%,transparent)),var(--tts-picker-bg);background-size:cover;background-position:center;transition:background-image .25s ease}
   .tts-saved-picker-wheel{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;perspective:320px}
@@ -2772,7 +2772,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-1727b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261218-1755b</p>
   </footer>
 </div>
 
@@ -4366,7 +4366,7 @@ function showTtsSavedPicker(cx, cy){
     /* CSS 선택자에 기대지 않게 그리기 속성을 직접 적어 둡니다(웨일 호환) */
     ttsSavedPickerRing.setAttribute('fill', 'none');
     ttsSavedPickerRing.setAttribute('stroke', 'url(#ttsRingGrad)');
-    ttsSavedPickerRing.setAttribute('stroke-width', '1.3');
+    ttsSavedPickerRing.setAttribute('stroke-width', '1.6');
     ttsSavedPickerRing.setAttribute('stroke-linecap', 'round');
     ttsSavedPickerRing.setAttribute('stroke-dasharray', '302');
     ttsSavedPickerRing.setAttribute('stroke-dashoffset', '0');
@@ -4375,7 +4375,7 @@ function showTtsSavedPicker(cx, cy){
     ringTrack.setAttribute('cx', '50'); ringTrack.setAttribute('cy', '50'); ringTrack.setAttribute('r', '48');
     ringTrack.setAttribute('fill', 'none'); ringTrack.setAttribute('stroke', 'rgba(76,107,83,.16)');
     if (ringTrack.style) ringTrack.style.stroke = 'rgba(76,107,83,.16)';
-    ringTrack.setAttribute('stroke-width', '.8');
+    ringTrack.setAttribute('stroke-width', '1');
     ringSvg.appendChild(ringTrack);
     ringSvg.appendChild(ttsSavedPickerRing);
     const wheel = document.createElement('div');
@@ -4385,7 +4385,13 @@ function showTtsSavedPicker(cx, cy){
     hint.textContent = '돌려 고르고 가운데를 누르세요';
     ttsSavedPickerLayer.append(ringSvg, wheel, hint);
     document.body.appendChild(ttsSavedPickerLayer);
-    let dragY = null, dragAcc = 0, dragStartX = null, dragStartY = null, dragOnCenter = false;
+    let dragY = null, dragAcc = 0, dragStartX = null, dragStartY = null, dragOnCenter = false, centerSlideX = 0;
+    const applyCenterSlide = ()=>{
+      const centerItem = ttsSavedPickerLayer.querySelector('.tts-saved-picker-item.dist0');
+      if (!centerItem) return;
+      centerItem.style.transition = 'opacity .18s ease,background .18s ease';
+      centerItem.style.transform = centerSlideX ? 'translateX(' + centerSlideX + 'px)' : '';
+    };
     let centerLongPressTimer = null;
     let downTap = null;
     const clearCenterLongPress = ()=>{ clearTimeout(centerLongPressTimer); centerLongPressTimer = null; };
@@ -4394,7 +4400,7 @@ function showTtsSavedPicker(cx, cy){
          이 짧은 탭까지 먹히지 않게 무시 창을 여기서 풉니다 */
       ttsSavedPickerIgnoreClickUntil = 0;
       clearTtsSavedPickerCloseTimer(); clearCenterLongPress();
-      dragY = e.clientY; dragAcc = 0; dragStartX = e.clientX; dragStartY = e.clientY;
+      dragY = e.clientY; dragAcc = 0; dragStartX = e.clientX; dragStartY = e.clientY; centerSlideX = 0; applyCenterSlide();
       dragOnCenter = !!(e.target.closest && e.target.closest('.tts-saved-picker-item.dist0'));
       ttsSavedPickerPointerDown = true; ttsSavedPickerLayer.dataset.dragged = ''; ttsSavedPickerLayer.dataset.longPressed = '';
       /* 가운데 글을 움직이지 않고 길게 누르면 재생/멈춤을 바꿉니다.
@@ -4425,21 +4431,26 @@ function showTtsSavedPicker(cx, cy){
       /* 조금이라도 움직이면 길게 누르기가 아니라 돌리기·밀기로 봅니다 */
       if (centerLongPressTimer && dragStartX !== null
           && Math.hypot(e.clientX - dragStartX, e.clientY - dragStartY) > 10) clearCenterLongPress();
-      /* 가운데 글만 좌우로 밀면 플레이 아이콘 자리에 X가 나오고 제목이 주황색이 됩니다 */
+      /* 가운데 글만 좌우로 밀면 글자가 미는 쪽으로 함께 움직이고,
+         일정 거리부터 플레이 아이콘 자리에 X가 나오며 제목이 주황색이 됩니다.
+         미는 동안에는 닫힘 타이머와 링을 멈춰 둡니다 */
       if (dragOnCenter && dragStartX !== null) {
         const dx = e.clientX - dragStartX, dy = e.clientY - dragStartY;
-        if (Math.abs(dx) >= 28 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-          dragStartX = null;
-          if (ttsSavedPickerCenterId && ttsSavedIds.includes(ttsSavedPickerCenterId) && ttsSavedPickerDeleteId !== ttsSavedPickerCenterId) {
+        if (Math.abs(dx) >= 6 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+          dragY = e.clientY;
+          centerSlideX = Math.max(-40, Math.min(40, Math.round(dx * .75)));
+          ttsSavedPickerLayer.dataset.dragged = '1';
+          clearTtsSavedPickerCloseTimer();
+          if (Math.abs(dx) >= 28
+              && ttsSavedPickerCenterId && ttsSavedIds.includes(ttsSavedPickerCenterId)
+              && ttsSavedPickerDeleteId !== ttsSavedPickerCenterId) {
             ttsSavedPickerDeleteId = ttsSavedPickerCenterId;
-            ttsSavedPickerLayer.dataset.dragged = '1';
-            clearTtsSavedPickerCloseTimer();
             renderTtsSavedPicker();
-          } else if (ttsSavedPickerDeleteId) {
-            ttsSavedPickerLayer.dataset.dragged = '1';
           }
+          applyCenterSlide();
           return;
         }
+        if (centerSlideX && Math.abs(dx) < 6) { centerSlideX = 0; applyCenterSlide(); }
       }
       dragAcc += e.clientY - dragY; dragY = e.clientY;
       while (Math.abs(dragAcc) >= 30) {
@@ -4448,6 +4459,7 @@ function showTtsSavedPicker(cx, cy){
         ttsSavedPickerLayer.dataset.dragged = '1';
         clearTtsSavedPickerCloseTimer();
         ttsSavedPickerFollow = false;
+        centerSlideX = 0;
         ttsSavedPickerDeleteId = null; /* 위아래로 움직이면 X와 주황색은 사라집니다 */
         ttsSavedPickerIdx += step;
         try { if (navigator.vibrate && ttsSavedPickerOrderIds.length > 1) navigator.vibrate(10); } catch(err){}
@@ -4459,7 +4471,7 @@ function showTtsSavedPicker(cx, cy){
       const wasDragged = ttsSavedPickerLayer.dataset.dragged === '1';
       const wasPointerDown = ttsSavedPickerPointerDown;
       const wasOpeningHold = ttsSavedPickerOpeningHold;
-      dragY = null;
+      dragY = null; centerSlideX = 0; applyCenterSlide();
       ttsSavedPickerPointerDown = false;
       ttsSavedPickerOpeningHold = false;
       if (wasOpeningHold) {
