@@ -1167,6 +1167,9 @@
   .bow-pin{position:absolute;z-index:2;display:flex;align-items:center;pointer-events:none;transform:translate(-5px,-50%);transition:left .16s linear,top .16s linear,opacity .28s ease}
   .bow-pin[hidden]{display:none}
   .bow-pin.is-left{flex-direction:row-reverse;transform:translate(calc(-100% + 5px),-50%)}
+  .bow-pin.is-up{align-items:flex-end;transform:translate(-5px,-100%)}
+  .bow-pin.is-up.is-left{transform:translate(calc(-100% + 5px),-100%)}
+  .bow-pin.is-up .bow-pin-tag{transform:translateY(-16px)}
   .bow-pin-dot{width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid var(--sage);flex:0 0 auto;animation:bowPinPulse 1.8s ease-out infinite}
   .bow-pin-line{width:14px;height:1.5px;background:rgba(255,255,255,.85);flex:0 0 auto}
   .bow-pin-tag{font-style:normal;font-size:11.5px;font-weight:600;line-height:1.25;color:#fff;background:rgba(28,32,29,.72);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);padding:4px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.28);white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.2)}
@@ -2948,7 +2951,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1745a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1755a</p>
   </footer>
 </div>
 
@@ -3447,6 +3450,7 @@ function bowRealRender(frac, detailStop){
       pin.style.left=activePin[1]+'%';
       pin.style.top=activePin[2]+'%';
       pin.classList.toggle('is-left',activePin[1]>52);
+      pin.classList.toggle('is-up',activePin[2]>72);
       if(pinTag.textContent!==activePin[3]) pinTag.textContent=activePin[3];
     }else{
       let i=0; while(i<pins.length-1 && frac>=pins[i+1][0]) i++;
@@ -3462,6 +3466,7 @@ function bowRealRender(frac, detailStop){
       pin.style.left=x.toFixed(1)+'%';
       pin.style.top=y.toFixed(1)+'%';
       pin.classList.toggle('is-left',x>52);
+      pin.classList.toggle('is-up',y>72);
       if(pinTag.textContent!==a[3]) pinTag.textContent=a[3];
     }
     const zm=$('#bowRealZoom');
