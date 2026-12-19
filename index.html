@@ -508,7 +508,6 @@
   .arc-item.saved,.arc-item.saved:hover{background:linear-gradient(rgba(227,181,5,.28),rgba(227,181,5,.28)),var(--card)}
   .arc-saved-layer{position:fixed;z-index:90;pointer-events:auto;touch-action:manipulation;min-width:188px;padding:6px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:0 18px 44px -18px rgba(36,33,29,.45);display:grid;gap:2px}
   .arc-saved-layer[hidden]{display:none}
-  .arc-saved-shield{position:fixed;z-index:91;background:transparent;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   .arc-saved-layer button{position:relative;display:flex;align-items:center;gap:9px;width:100%;padding:11px 13px;border-radius:11px;font-size:14px;color:var(--ink);text-align:left;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   .arc-saved-layer button::before{content:"";position:absolute;inset:-1px -6px}
   .arc-saved-layer button>*{pointer-events:none}
@@ -3054,7 +3053,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-2145b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-2149b</p>
   </footer>
 </div>
 
@@ -5443,7 +5442,12 @@ function uncheckTtsSavedContForOther(id){
   else if (chk) chk.checked = false;
   if (changed) persistTtsSaved();
 }
-let arcLongPressSuppressUntil = 0;
+/* 슬라이딩·길게 누르기·바깥 누름으로 끝난 제스처 뒤에 브라우저가 보내는
+   click 한 번만 받아 버리기 위한 상태입니다. 시간으로 재지 않습니다:
+   그 click이 오면 소비하고, 오지 않은 채 다음 pointerdown이 오면
+   지난 제스처는 click이 없었던 것이므로 그 자리에서 풉니다.
+   덕분에 레이어가 뜨자마자 누른 정상 클릭은 막히지 않습니다. */
+let arcAwaitingGestureClick = false;
 function syncTtsSavedMark(id){
   $$('.arc-item').forEach(b => {
     if (b.dataset.postId !== String(id)) return;
@@ -5500,37 +5504,31 @@ let arcSavedLayer = null;
 let arcSavedDelAllBtn = null;
 let arcSavedPlayBtn = null;
 let arcSavedTargetId = null;
-let arcSavedLayerShownAt = 0;
 let arcSavedLayerScrollY = 0;
-let arcSavedLayerSuppressClickUntil = 0;
-let arcSavedLayerSuppressX = -9999, arcSavedLayerSuppressY = -9999;
-let arcSavedShield = null, arcSavedShieldTimer = null;
-/* 레이어가 닫힌 자리에 잠깐 투명 방패를 남겨, 뒤따르는 click/touchend가
-   바닥 원글로 새지 않게 합니다. 방패는 레이어 자리만 덮으므로 다른 곳의
-   정상적인 다음 누름은 막지 않습니다. */
-function armArcSavedShield(){
-  if (!arcSavedLayer || arcSavedLayer.hidden) return;
-  const r = arcSavedLayer.getBoundingClientRect();
-  if (!arcSavedShield){
-    arcSavedShield = document.createElement('div');
-    arcSavedShield.className = 'arc-saved-shield';
-    arcSavedShield.setAttribute('aria-hidden', 'true');
-    ['pointerdown','pointerup','touchstart','touchend','click'].forEach(ev =>
-      arcSavedShield.addEventListener(ev, e=>{ e.preventDefault(); e.stopPropagation(); }));
-    document.body.appendChild(arcSavedShield);
-  }
-  const pad = 28;
-  arcSavedShield.style.left = Math.max(0, r.left - pad) + 'px';
-  arcSavedShield.style.top = Math.max(0, r.top - pad) + 'px';
-  arcSavedShield.style.width = (r.width + pad * 2) + 'px';
-  arcSavedShield.style.height = (r.height + pad * 2) + 'px';
-  arcSavedShield.hidden = false;
-  clearTimeout(arcSavedShieldTimer);
-  arcSavedShieldTimer = setTimeout(()=>{ arcSavedShieldTimer = null; if (arcSavedShield) arcSavedShield.hidden = true; }, 500);
-}
 function hideArcSavedLayer(){
   if (arcSavedLayer) arcSavedLayer.hidden = true;
 }
+/* 제스처 뒤 click 소비와 레이어 바깥 누름 닫기는 레이어가 처음 만들어지기
+   전(첫 슬라이딩)에도 동작해야 하므로 여기서 한 번만 등록합니다. */
+document.addEventListener('pointerdown', e=>{
+  /* 지난 제스처의 click이 있었다면 이 pointerdown보다 먼저 도착했으므로,
+     아직 남아 있는 대기 상태는 click이 없었던 제스처의 것입니다.
+     새 누름을 막지 않도록 여기서 풉니다. */
+  arcAwaitingGestureClick = false;
+  if (arcSavedLayer && !arcSavedLayer.hidden && !arcSavedLayer.contains(e.target)){
+    /* 바깥 첫 누름은 닫기만 합니다. 이 누름의 click 한 번은 아래
+       캡처 핸들러가 소비해 바닥 원글이 열리지 않습니다. */
+    hideArcSavedLayer();
+    arcAwaitingGestureClick = true;
+    e.stopPropagation();
+  }
+}, true);
+document.addEventListener('click', e=>{
+  if (e.detail === 0) return; /* 키보드 Enter/Space는 그대로 */
+  if (!arcAwaitingGestureClick) return;
+  arcAwaitingGestureClick = false;
+  e.preventDefault(); e.stopPropagation();
+}, true);
 function clearTtsSaved(){
   ttsSavedIds = [];
   ttsSavedHistoryIds = [];
@@ -5566,25 +5564,12 @@ function showArcSavedLayer(x, y, id){
     arcSavedPlayBtn = playBtn;
     playBtn.type = 'button';
     playBtn.setAttribute('role', 'menuitem');
-    /* 슬라이딩 직후에는 브라우저가 뒤따르는 click을 버리는 경우가 있어,
-       손을 떼는 순간(pointerup) 바로 반응하고 뒤의 click은 한 번만 막습니다.
-       키보드 Enter/Space는 click으로 들어오므로 그대로 받습니다. */
+    /* 버튼은 정상 click으로 한 번만 실행합니다. pointerup에서 먼저 실행해
+       레이어를 숨기면 뒤따르는 click의 대상이 바닥 원글로 새어 나갈 수
+       있으므로, click이 버튼에 닿은 뒤에 닫는 것이 근본적인 순서입니다. */
     const bindArcSavedBtn = (btn, fn)=>{
-      let suppressClickUntil = 0, downId = null;
-      btn.addEventListener('pointerdown', e=>{ downId = e.pointerId; });
-      btn.addEventListener('pointerup', e=>{
-        if (e.pointerType === 'mouse' && e.button !== 0) return;
-        if (downId === null || e.pointerId !== downId) return; /* 레이어를 연 손가락의 해제는 받지 않음 */
-        downId = null;
-        suppressClickUntil = Date.now() + 700;
-        arcSavedLayerSuppressClickUntil = suppressClickUntil;
-        arcSavedLayerSuppressX = e.clientX; arcSavedLayerSuppressY = e.clientY;
-        armArcSavedShield();
-        e.stopPropagation(); e.preventDefault();
-        fn();
-      });
-      btn.addEventListener('click', ()=>{
-        if (Date.now() < suppressClickUntil) { suppressClickUntil = 0; return; }
+      btn.addEventListener('click', e=>{
+        e.preventDefault(); e.stopPropagation();
         fn();
       });
     };
@@ -5600,45 +5585,15 @@ function showArcSavedLayer(x, y, id){
     /* 레이어 안 터치는 바닥 원글로 전파하지 않습니다 */
     ['pointerdown','pointerup','click'].forEach(ev =>
       arcSavedLayer.addEventListener(ev, e=>{ e.stopPropagation(); }));
-    document.addEventListener('pointerdown', e=>{
-      if (!arcSavedLayer.hidden && !arcSavedLayer.contains(e.target)){
-        /* 바깥 첫 누름은 닫기만 하고, 뒤따르는 click이 원글을 열지 않게 막습니다 */
-        arcSavedLayerSuppressClickUntil = Date.now() + 700;
-        arcSavedLayerSuppressX = e.clientX; arcSavedLayerSuppressY = e.clientY;
-        armArcSavedShield();
-        hideArcSavedLayer();
-        e.stopPropagation();
-      }
-    }, true);
-    document.addEventListener('click', e=>{
-      if (e.detail === 0) return; /* 키보드 Enter/Space는 그대로 */
-      if (arcSavedLayer && !arcSavedLayer.hidden && !arcSavedLayer.contains(e.target)){
-        e.preventDefault(); e.stopPropagation(); return;
-      }
-      if (Date.now() < arcSavedLayerSuppressClickUntil && !(arcSavedLayer && arcSavedLayer.contains(e.target))
-          && Math.hypot(e.clientX - arcSavedLayerSuppressX, e.clientY - arcSavedLayerSuppressY) < 90){
-        /* 한 번 삼키고 풀지 않습니다. 뒤따르는 이벤트가 또 와도 같은 자리면 막고,
-           다른 곳의 정상적인 다음 누름은 그대로 받습니다 */
-        e.preventDefault(); e.stopPropagation();
-      }
-    }, true);
-    document.addEventListener('touchend', e=>{
-      if (Date.now() >= arcSavedLayerSuppressClickUntil) return;
-      const t = e.changedTouches && e.changedTouches[0];
-      if (t && Math.hypot(t.clientX - arcSavedLayerSuppressX, t.clientY - arcSavedLayerSuppressY) < 90){
-        e.preventDefault(); e.stopPropagation();
-      }
-    }, true);
     document.addEventListener('keydown', e=>{ if (e.key === 'Escape') hideArcSavedLayer(); });
     window.addEventListener('scroll', ()=>{
-      if (Date.now() - arcSavedLayerShownAt >= 700 && Math.abs(window.scrollY - arcSavedLayerScrollY) > 24) hideArcSavedLayer();
+      if (Math.abs(window.scrollY - arcSavedLayerScrollY) > 24) hideArcSavedLayer();
     }, { passive:true });
     window.addEventListener('resize', hideArcSavedLayer);
   }
   if (arcSavedDelAllBtn) arcSavedDelAllBtn.style.display = ttsSavedIds.length >= 2 ? '' : 'none';
   if (arcSavedPlayBtn) arcSavedPlayBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.6"/><rect x="17" y="14" width="4" height="6" rx="1.6"/></svg><span>' + (ttsSavedIds.length >= 2 ? `저장된 글 ${ttsSavedIds.length}편 듣기` : '저장된 글 듣기') + '</span>';
   arcSavedLayer.hidden = false;
-  arcSavedLayerShownAt = Date.now();
   arcSavedLayerScrollY = window.scrollY;
   const w = arcSavedLayer.offsetWidth, h = arcSavedLayer.offsetHeight;
   const left = Math.min(Math.max(8, x - w / 2), Math.max(8, window.innerWidth - w - 8));
@@ -5689,7 +5644,6 @@ function attachArcLongPress(b, post){
     timer = setTimeout(()=>{
       timer = null; longFired = true;
       b.classList.remove('arc-pressing');
-      arcLongPressSuppressUntil = Date.now() + 700;
       const added = toggleTtsSaved(post.id);
       syncTtsSavedMark(post.id);
       if (added && ttsSavedIds.length) showArcSavedLayer(sx, sy, post.id);
@@ -5723,11 +5677,18 @@ function attachArcLongPress(b, post){
   }, { passive:true });
   const finish = (apply)=>{
     cancel(); activeId = null;
-    if (!sliding) { b.classList.remove('arc-pressing'); return; }
+    if (!sliding) {
+      b.classList.remove('arc-pressing');
+      /* 길게 눌러 레이어를 연 손가락의 해제는 팝업/원글 클릭이 아닙니다.
+         뒤따라오는 click 한 번만 소비합니다. */
+      if (longFired && apply) arcAwaitingGestureClick = true;
+      return;
+    }
     const moved = rawDx;
     resetSlide();
-    /* 슬라이딩 뒤 따라오는 클릭으로 글이 열리지 않게 막습니다 */
-    arcLongPressSuppressUntil = Date.now() + 700;
+    /* 슬라이딩 뒤 따라오는 click 한 번만 소비해 글이 열리지 않게 합니다.
+       레이어를 여는 경우에도 이 해제가 팝업 클릭으로 처리되지 않습니다. */
+    if (apply) arcAwaitingGestureClick = true;
     if (!apply) return;
     if (moved >= SLIDE_ON){
       if (!ttsSavedIds.includes(post.id)){
@@ -5749,7 +5710,7 @@ function attachArcLongPress(b, post){
   b.addEventListener('pointercancel', ()=>finish(false));
   b.addEventListener('lostpointercapture', ()=>{ if (sliding) finish(false); });
   b.addEventListener('pointerleave', ()=>{ if (!sliding) { cancel(); activeId = null; b.classList.remove('arc-pressing'); } });
-  b.addEventListener('contextmenu', e=>{ if (Date.now() < arcLongPressSuppressUntil || timer || sliding) e.preventDefault(); });
+  b.addEventListener('contextmenu', e=>{ if (timer || sliding || longFired) e.preventDefault(); });
 }
 let arcPage = 1;
 
@@ -5835,9 +5796,9 @@ function renderArchive(){
     const go = document.createElement('span'); go.className = 'go'; go.textContent = '읽기 →';
     b.append(im, wrap, go);
     b.addEventListener('click', ()=>{
-      if (Date.now() < arcLongPressSuppressUntil) return;
+      /* 슬라이딩·길게 누르기·바깥 누름 뒤의 click은 문서 캡처 단계에서
+         이미 소비됐습니다. 레이어가 떠 있는 동안의 원글 클릭만 막습니다. */
       if (arcSavedLayer && !arcSavedLayer.hidden) return;
-      if (Date.now() < arcSavedLayerSuppressClickUntil) return;
       b.classList.add('arc-toss');
       window.scrollTo({ top: 0, behavior: 'smooth' });
       setTimeout(()=>{
