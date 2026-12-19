@@ -505,10 +505,10 @@
   .arc-item img{-webkit-user-drag:none;pointer-events:none}
   .arc-item.saved-done,.arc-item.saved-done:hover{background:linear-gradient(rgba(127,162,135,.30),rgba(127,162,135,.30)),var(--card)}
   .arc-item.saved,.arc-item.saved:hover{background:linear-gradient(rgba(227,181,5,.28),rgba(227,181,5,.28)),var(--card)}
-  .arc-saved-layer{position:fixed;z-index:80;min-width:188px;padding:6px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:0 18px 44px -18px rgba(36,33,29,.45);display:grid;gap:2px}
+  .arc-saved-layer{position:fixed;z-index:90;pointer-events:auto;touch-action:manipulation;min-width:188px;padding:6px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:0 18px 44px -18px rgba(36,33,29,.45);display:grid;gap:2px}
   .arc-saved-layer[hidden]{display:none}
   .arc-saved-layer button{position:relative;display:flex;align-items:center;gap:9px;width:100%;padding:11px 13px;border-radius:11px;font-size:14px;color:var(--ink);text-align:left;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-  .arc-saved-layer button::before{content:"";position:absolute;inset:-6px -6px}
+  .arc-saved-layer button::before{content:"";position:absolute;inset:-1px -6px}
   .arc-saved-layer button>*{pointer-events:none}
   .arc-saved-layer button:active{background:var(--sage-soft)}
   .arc-saved-layer button:hover,.arc-saved-layer button:focus-visible{background:var(--sage-soft)}
@@ -3052,7 +3052,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-2119b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-2123b</p>
   </footer>
 </div>
 
@@ -5499,6 +5499,7 @@ let arcSavedDelAllBtn = null;
 let arcSavedPlayBtn = null;
 let arcSavedTargetId = null;
 let arcSavedLayerShownAt = 0;
+let arcSavedLayerScrollY = 0;
 function hideArcSavedLayer(){
   if (arcSavedLayer) arcSavedLayer.hidden = true;
 }
@@ -5552,7 +5553,7 @@ function showArcSavedLayer(x, y, id){
     }, true);
     document.addEventListener('keydown', e=>{ if (e.key === 'Escape') hideArcSavedLayer(); });
     window.addEventListener('scroll', ()=>{
-      if (Date.now() - arcSavedLayerShownAt >= 700) hideArcSavedLayer();
+      if (Date.now() - arcSavedLayerShownAt >= 700 && Math.abs(window.scrollY - arcSavedLayerScrollY) > 24) hideArcSavedLayer();
     }, { passive:true });
     window.addEventListener('resize', hideArcSavedLayer);
   }
@@ -5560,6 +5561,7 @@ function showArcSavedLayer(x, y, id){
   if (arcSavedPlayBtn) arcSavedPlayBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.6"/><rect x="17" y="14" width="4" height="6" rx="1.6"/></svg><span>' + (ttsSavedIds.length >= 2 ? `저장된 글 ${ttsSavedIds.length}편 듣기` : '저장된 글 듣기') + '</span>';
   arcSavedLayer.hidden = false;
   arcSavedLayerShownAt = Date.now();
+  arcSavedLayerScrollY = window.scrollY;
   const w = arcSavedLayer.offsetWidth, h = arcSavedLayer.offsetHeight;
   const left = Math.min(Math.max(8, x - w / 2), Math.max(8, window.innerWidth - w - 8));
   const fingerGap = 40;
