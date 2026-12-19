@@ -3057,7 +3057,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-0719b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-0723b</p>
   </footer>
 </div>
 
@@ -3524,9 +3524,10 @@ function savedPickerToggleSaved(a, id){
   if (a.onAdd) a.onAdd(id);
   return true;
 }
-function savedPickerResolveStartCont(single, checked){
-  /* 오른쪽 슬라이딩(single)은 처음부터 재생하되 이어듣기 체크를 그대로 둡니다 */
-  return single ? !!checked : true;
+function savedPickerResolveStartCont(single, checked, keepCont){
+  /* 오른쪽 슬라이딩(single)은 처음부터 재생하되 이어듣기 체크를 그대로 둡니다.
+     keepCont(니까야)는 로터리에서 다른 글을 골라 재생해도 체크 상태를 바꾸지 않습니다 */
+  return (single || keepCont) ? !!checked : true;
 }
 function updateSavedRotaryTitles(o){
   const prevWrap = o.prevWrap(), nextWrap = o.nextWrap();
@@ -3851,7 +3852,8 @@ async function startNikayaSaved(seq, opts){
   if (!nikayaState.savedSeqs.length) return;
   nikayaState.savedSeqs = savedPickerRotateTo(nikayaState.savedSeqs, seq || nikayaState.savedSeqs[0]);
   nikayaState.savedMode = true;
-  nikayaState.savedCont = savedPickerResolveStartCont(opts && opts.single, nikayaSavedContChk && nikayaSavedContChk.checked);
+  /* 로터리에서 다른 글을 선택·재생해도 이어듣기 체크는 기존 상태를 따라갑니다 */
+  nikayaState.savedCont = savedPickerResolveStartCont(opts && opts.single, nikayaSavedContChk && nikayaSavedContChk.checked, true);
   persistNikayaSaved();
   if (typeof nkPicker !== 'undefined' && nkPicker) nkPicker.syncCont();
   if (opts && opts.single){ saveNikayaPos(nikayaState.savedSeqs[0], 0); nikayaState.ttsIdx = 0; }
