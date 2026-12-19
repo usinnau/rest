@@ -25,6 +25,8 @@ for fp in files:
         assert item["seq"] == expected_seq, f"seq gap/dup: expected {expected_seq}, got {item['seq']}"
         assert f_start <= item["seq"] <= f_end, f"seq {item['seq']} out of file range {fn}"
         assert len(item["body"].strip()) >= 100, f"body too short at seq {expected_seq}"
+        assert len(re.findall(r"\[B:[^\]]+\]", item["body"])) == len(re.findall(r"\[/B\]", item["body"])), f"unmatched [B] tag at seq {expected_seq}"
+        assert item["body"].count("[P]") == item["body"].count("[/P]"), f"unmatched [P] tag at seq {expected_seq}"
         expected_seq += 1
         last_id = item["id"]
     chunks.append({"file": fn, "from": arr[0]["seq"], "to": arr[-1]["seq"], "count": len(arr)})
