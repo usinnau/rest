@@ -1146,6 +1146,7 @@
   #panel-bow-real{min-width:0;max-width:100%}
   .bow-real-stage{position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:pan-y;user-select:none;width:min(88vw,320px);aspect-ratio:3/4;max-height:56dvh;margin:0 auto;border-radius:18px;overflow:hidden;background:var(--card-2)}
   .bow-real-stage:focus,.bow-real-stage:focus-visible{outline:none}
+  .bow-zoom-wrap{position:relative;width:100%;height:100%;transform-origin:50% 50%;transition:transform .78s cubic-bezier(.22,.8,.36,1);will-change:transform}
   .bow-real-stage img,.bow-real-stage video{display:block;width:100%;height:100%;object-fit:cover;object-position:center 32%}
   .bow-real-stage [hidden]{display:none}
   .bow-progress-row{position:absolute;left:12px;right:12px;bottom:10px;z-index:3;display:flex;align-items:center;gap:8px}
@@ -2866,8 +2867,10 @@
         <button type="button" data-bow-real-mode="keunjeol" aria-pressed="false">큰절</button>
       </div>
       <div class="bow-real-stage" id="bowRealStage">
-        <video id="bowRealVideo" muted playsinline preload="none" hidden aria-label="수행자가 절하는 실사 영상"></video>
-        <div class="bow-pin" id="bowRealPin" hidden><i class="bow-pin-dot"></i><span class="bow-pin-line"></span><em class="bow-pin-tag" id="bowRealPinTag"></em></div>
+        <div class="bow-zoom-wrap" id="bowRealZoom">
+          <video id="bowRealVideo" muted playsinline preload="none" hidden aria-label="수행자가 절하는 실사 영상"></video>
+          <div class="bow-pin" id="bowRealPin" hidden><i class="bow-pin-dot"></i><span class="bow-pin-line"></span><em class="bow-pin-tag" id="bowRealPinTag"></em></div>
+        </div>
         <button class="bow-toggle" id="bowRealToggleBtn" type="button" aria-label="일시정지"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg></button>
         <div class="bow-progress-row">
           <input class="bow-progress" id="bowRealProgress" type="range" min="0" max="1000" step="1" value="0" aria-label="실사 절 동작 진행 위치">
@@ -2941,7 +2944,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1350a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1400a</p>
   </footer>
 </div>
 
@@ -3302,27 +3305,27 @@ const BOW_REAL_PINS = {
 const BOW_REAL_STOPS = {
   chasu:[
     [.06,44,93,'발뒤꿈치 모으기','<b>[정밀] 1. 발 모으기</b> — 차렷 자세에서 두 발뒤꿈치를 가지런히 붙이고 발끝을 살짝 열어 중심을 세웁니다.'],
-    [.32,58,38,'단전 차수','<b>[정밀] 2. 차수 손 모양</b> — 왼손 손등을 위로 하여 오른손으로 가볍게 감싸 쥐고 엄지를 교차해 배꼽(단전) 부근에 둡니다.'],
+    [.32,58,38,'단전 차수','<b>[정밀] 2. 차수 손 모양</b> — 왼손 손등을 위로 하여 오른손으로 가볍게 감싸 쥐고 엄지를 교차해 배꼽(단전) 부근에 둡니다.',1.25],
     [.80,52,20,'턱과 시선','<b>[정밀] 3. 턱·시선</b> — 허리와 가슴을 바르게 세우고 턱을 가볍게 당긴 채 시선은 자신의 콧등이나 발 앞을 고요히 봅니다.']
   ],
   hapjang:[
     [.06,48,94,'발 가지런히','<b>[정밀] 1. 서는 자세</b> — 두 발을 모으고 고개를 반듯하게 세워 마음을 가다듬습니다.'],
-    [.26,62,28,'손바닥 밀착','<b>[정밀] 2. 손바닥 모으기</b> — 열 손가락과 손바닥 사이에 빈틈이 없도록 가지런히 붙입니다. 나와 부처님이 하나라는 공경의 뜻입니다.'],
-    [.54,64,23,'코끝 높이','<b>[정밀] 3. 손끝 높이</b> — 손목은 가슴에서 두 마디쯤 떼고 손끝은 45도 기울여 코끝 높이를 향합니다.'],
+    [.26,62,28,'손바닥 밀착','<b>[정밀] 2. 손바닥 모으기</b> — 열 손가락과 손바닥 사이에 빈틈이 없도록 가지런히 붙입니다. 나와 부처님이 하나라는 공경의 뜻입니다.',1.24],
+    [.54,64,23,'코끝 높이','<b>[정밀] 3. 손끝 높이</b> — 손목은 가슴에서 두 마디쯤 떼고 손끝은 45도 기울여 코끝 높이를 향합니다.',1.24],
     [.80,50,35,'겨드랑이 공간','<b>[정밀] 4. 겨드랑이 여유</b> — 팔꿈치를 너무 들거나 옆구리에 꽉 붙이지 말고, 겨드랑이에 달걀 하나 들어갈 만큼 가볍게 뗍니다.']
   ],
   banbae:[
     [.06,62,28,'가슴 앞 합장','<b>[정밀] 1. 합장 준비</b> — 손바닥을 틈 없이 모으고 손끝을 코끝 방향으로 세워 정중히 섭니다.'],
     [.34,44,45,'허리 30~45° 숙이기','<b>[정밀] 2. 반배 숙이기</b> — 등은 굽지 않게 펴고 허리만 30~45도 숙입니다. 고개만 까딱하지 않고 상체가 함께 내려갑니다.'],
-    [.60,67,43,'흐트러짐 없는 합장','<b>[정밀] 3. 합장 유지</b> — 숙인 상태에서도 합장한 손이 아래로 축 처지지 않게 가슴 앞 거리를 그대로 지켜 고요히 머뭅니다.'],
+    [.60,67,43,'흐트러짐 없는 합장','<b>[정밀] 3. 합장 유지</b> — 숙인 상태에서도 합장한 손이 아래로 축 처지지 않게 가슴 앞 거리를 그대로 지켜 고요히 머뭅니다.',1.2],
     [.85,62,28,'천천히 허리 펴기','<b>[정밀] 4. 돌아오기</b> — 합장을 유지한 채 천천히 허리를 펴고 본래 합장 자세로 돌아옵니다.']
   ],
   keunjeol:[
     [.12,67,43,'시작 반배','<b>[정밀] 1. 합장 반배</b> — 큰절을 시작할 때 먼저 합장하고 허리를 숙여 정중히 반배를 올립니다.'],
-    [.28,21,88,'발 포개고 꿇기','<b>[정밀] 2. 무릎 꿇기</b> — 두 무릎을 꿇으면서 오른발을 아래, 왼발을 위에 X자로 포개어 엉덩이를 뒤꿈치에 깊이 붙입니다.'],
+    [.28,21,88,'발 포개고 꿇기','<b>[정밀] 2. 무릎 꿇기</b> — 두 무릎을 꿇으면서 오른발을 아래, 왼발을 위에 X자로 포개어 엉덩이를 뒤꿈치에 깊이 붙입니다.',1.26],
     [.38,77,84,'오체투지','<b>[정밀] 3. 오체투지</b> — 양손·두 팔꿈치·두 무릎·이마 다섯 곳이 땅에 닿도록 몸을 낮춥니다. 엉덩이가 들리지 않게 합니다.'],
-    [.49,78,84,'접족례','<b>[정밀] 4. 접족례</b> — 팔꿈치를 땅에 댄 채 손목만 돌려 손바닥이 하늘을 보게 해 귀밑 높이까지 올려 부처님 발을 받듭니다.'],
-    [.62,78,84,'고두례','<b>[정밀] 5. 고두례(유원반배)</b> — 삼배·108배 중 마지막 절에서 고개를 살짝 들어 코와 바닥 사이에 합장하고 간절히 발원합니다.'],
+    [.49,78,84,'접족례','<b>[정밀] 4. 접족례</b> — 팔꿈치를 땅에 댄 채 손목만 돌려 손바닥이 하늘을 보게 해 귀밑 높이까지 올려 부처님 발을 받듭니다.',1.28],
+    [.62,78,84,'고두례','<b>[정밀] 5. 고두례(유원반배)</b> — 삼배·108배 중 마지막 절에서 고개를 살짝 들어 코와 바닥 사이에 합장하고 간절히 발원합니다.',1.26],
     [.77,75,86,'일어날 준비','<b>[정밀] 6. 손·이마 내리기</b> — 다시 손바닥을 엎어 바닥을 짚고 일어날 힘을 모읍니다.'],
     [.86,46,88,'발 세워 기립','<b>[정밀] 7. 일어나기</b> — 엉덩이부터 들지 말고 바닥을 짚은 손의 탄력과 발끝을 세워 무릎·허리를 곧게 펴며 일어납니다.'],
     [.94,62,28,'합장 반배 마무리','<b>[정밀] 8. 마무리 반배</b> — 일어선 뒤 다시 한 번 정중히 합장 반배를 올리고 마칩니다.']
@@ -3408,6 +3411,16 @@ function bowRealRender(frac, detailStop){
       pin.style.top=y.toFixed(1)+'%';
       pin.classList.toggle('is-left',x>52);
       if(pinTag.textContent!==a[3]) pinTag.textContent=a[3];
+    }
+    const zm=$('#bowRealZoom');
+    if(zm){
+      const z=(bowRealGuideMode===1 && !bowRealEnded && (bowRealPlaying || bowRealHolding) && activePin && activePin[5])?activePin[5]:1;
+      if(z>1){
+        zm.style.transformOrigin=activePin[1]+'% '+activePin[2]+'%';
+        zm.style.transform='scale('+z+')';
+      }else{
+        zm.style.transform='scale(1)';
+      }
     }
   }
 }
