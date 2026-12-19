@@ -386,7 +386,7 @@
   .tts-saved-picker-icon.delete{position:relative;width:1.35em;height:1.35em;padding:.12em;border-radius:50%;color:#d96c00;background:rgba(230,126,0,.18);box-sizing:border-box}
   .tts-saved-picker-icon.delete::after{content:"";position:absolute;top:-10px;left:-10px;right:-10px;bottom:-10px;border-radius:50%}
   .tts-saved-picker-hint{margin-top:8px;max-width:72%;font-size:10px;line-height:1.35;color:var(--ink-faint);letter-spacing:.02em}
-  .tts-saved-delete-confirm{position:absolute;top:0;left:0;right:0;bottom:0;z-index:3;background:rgba(250,247,240,.88);background:color-mix(in srgb,var(--card) 88%,transparent);display:flex;align-items:center;justify-content:center;padding:18px;border-radius:50%}
+  .tts-saved-delete-confirm{position:absolute;top:0;left:0;right:0;bottom:0;z-index:3;pointer-events:auto;touch-action:manipulation;background:rgba(250,247,240,.88);background:color-mix(in srgb,var(--card) 88%,transparent);display:flex;align-items:center;justify-content:center;padding:18px;border-radius:50%}
   .tts-saved-delete-confirm[hidden]{display:none}
   .tts-saved-delete-box{background:var(--card);color:var(--ink);border:1px solid rgba(217,108,0,.38);border-radius:18px;width:78%;padding:16px 14px;box-shadow:0 12px 28px rgba(36,33,29,.18);text-align:center;line-height:1.5}
   .tts-saved-delete-msg{font-size:14.5px;font-weight:700;margin:0 0 13px;word-break:keep-all}
@@ -3039,7 +3039,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1934b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-2029b</p>
   </footer>
 </div>
 
@@ -3769,6 +3769,12 @@ function savedPickerCreateConfirm(parent, hooks){
   });
   parent.appendChild(layer);
   return layer;
+}
+function savedPickerHideConfirm(layer){
+  if (!layer) return;
+  layer.hidden = true;
+  layer.setAttribute('hidden', '');
+  layer.style.display = 'none';
 }
 function savedPickerShowConfirm(layer, parent, count){
   const msg = layer.querySelector('.tts-saved-delete-msg');
