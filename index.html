@@ -1143,13 +1143,18 @@
   .nikaya-body{touch-action:pan-y}
   .nikaya-tts-btn svg,.nikaya-btn svg{width:15px;height:15px;flex:none}
   .nikaya-save-btn[aria-pressed="true"]{background:#f3d98b;color:#5c4a12;border-color:#d9b84f}
-  .nikaya-saved-row{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:12.5px;color:var(--ink-soft)}
-  .nikaya-saved-row label{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:600}
-  .nikaya-saved-panel{margin:0 0 12px;padding:10px 12px;border:1px solid var(--line-soft);border-radius:12px;background:rgba(255,255,255,.5)}
-  html[data-theme="dark"] .nikaya-saved-panel{background:rgba(0,0,0,.2)}
-  .nikaya-saved-item{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line-soft);font-size:13px}
-  .nikaya-saved-item:last-child{border-bottom:0}
-  .nikaya-saved-item button:first-child{flex:1;min-width:0;text-align:left;background:none;border:0;font:inherit;color:var(--ink);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .nikaya-tts-row{justify-content:flex-start}
+  .nikaya-tts-row>*{flex:none}
+  .nikaya-saved-wrap{margin-left:auto;min-width:0;font-weight:600;-webkit-touch-callout:none}
+  .nikaya-saved-wrap #nikayaContTxt{overflow:hidden;text-overflow:ellipsis}
+  .nikaya-picker .ring-progress{stroke:url(#nkRingGrad)}
+  @media (max-width:380px){
+    .nikaya-tts-row{gap:5px}
+    .nikaya-tts-btn{padding:6px 8px;font-size:11.5px}
+    .nikaya-tts-row .nikaya-btn{padding:7px 8px;font-size:11.5px}
+    .nikaya-saved-wrap{font-size:11px;gap:4px}
+    .nikaya-saved-wrap input{width:13px;height:13px}
+  }
   .nk-sent{transition:background .3s ease,color .3s ease;border-radius:4px;padding:2px 3px;margin:0 -3px}
   .nk-sent.active{background:#F6DF78;color:#1A1A1A;border-bottom:2px solid #C89B4B;box-decoration-break:clone;-webkit-box-decoration-break:clone}
   html[data-theme="dark"] .nk-sent.active{background:rgba(200,155,75,.34);color:#FFF5DE;border-bottom:2px solid #E5B968}
@@ -2936,12 +2941,8 @@
       <div class="nikaya-tts-row">
         <button type="button" class="nikaya-tts-btn" id="nikayaTtsBtn" aria-pressed="false"></button>
         <button type="button" class="nikaya-btn nikaya-save-btn" id="nikayaSaveBtn" aria-pressed="false"></button>
-        <button type="button" class="nikaya-btn" id="nikayaSavedListBtn" aria-expanded="false">저장글</button>
+        <label class="tts-cont nikaya-saved-wrap" id="nikayaContWrap"><input type="checkbox" id="nikayaContChk"><span id="nikayaContTxt">저장글</span><span class="tts-rotary tts-rotary-prev" id="nkRotaryPrev" hidden aria-hidden="true"><span class="tts-rotary-item prev2" id="nkRotaryPrev2"></span><span class="tts-rotary-item prev1" id="nkRotaryPrev1"></span></span><span class="tts-rotary tts-rotary-next" id="nkRotaryNext" hidden aria-hidden="true"><span class="tts-rotary-item next" id="nkRotaryNextTitle"></span></span></label>
       </div>
-      <div class="nikaya-saved-row" id="nikayaSavedRow" hidden>
-        <label id="nikayaContWrap"><input type="checkbox" id="nikayaContChk"><span id="nikayaContTxt">이어듣기</span></label>
-      </div>
-      <div class="nikaya-saved-panel" id="nikayaSavedPanel" hidden></div>
       <p class="nikaya-meta" id="nikayaMeta"></p>
       <h3 class="nikaya-title" id="nikayaTitle"></h3>
       <p class="nikaya-sub" id="nikayaSub"></p>
@@ -3020,7 +3021,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1820b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1826b</p>
   </footer>
 </div>
 
@@ -3374,6 +3375,9 @@ if (openNikayaTabBtn) openNikayaTabBtn.addEventListener('click', ()=>{ showTab('
 const NIKAYA_SAVED_LS = 'shimteo.nikaya.saved', NIKAYA_POS_LS = 'shimteo.nikaya.pos';
 nikayaState.savedSeqs = []; nikayaState.savedCont = false; nikayaState.savedMode = false;
 nikayaState.ttsPaused = false; nikayaState.ttsChunks = []; nikayaState.ttsIdx = 0;
+/* 쉬는 글 로터리와 같은 표시 기록(메모리만): 들은 편은 저장에서 빠져도
+   체크 표시로 로터리와 표기 위에 남고, 새로고침하면 사라집니다 */
+nikayaState.savedHistorySeqs = []; nikayaState.savedDoneSeqs = new Set(); nikayaState.pickerOrderSeqs = [];
 try {
   const sv = JSON.parse(localStorage.getItem(NIKAYA_SAVED_LS) || 'null');
   if (sv && Array.isArray(sv.ids)) nikayaState.savedSeqs = [...new Set(sv.ids.filter(n => Number.isInteger(n) && n > 0))];
@@ -3413,36 +3417,41 @@ function updateNikayaTtsBtn(){
   }
   updateNikayaSavedUi();
 }
-function updateNikayaSavedUi(){
-  const row = $('#nikayaSavedRow'); if (!row) return;
-  const n = nikayaState.savedSeqs.length;
-  row.hidden = !n;
-  const chk = $('#nikayaContChk'), txt = $('#nikayaContTxt');
-  if (chk) chk.checked = nikayaState.savedCont;
-  if (txt) txt.textContent = '이어듣기';
-  const listBtn = $('#nikayaSavedListBtn');
-  if (listBtn) listBtn.textContent = n >= 2 ? '저장된 ' + n + '편 이어듣기' : (n === 1 ? '저장된 글 듣기' : '저장글');
-  const panel = $('#nikayaSavedPanel');
-  if (panel && !panel.hidden) renderNikayaSavedList();
+function nikayaTitleOf(seq){
+  const item = nikayaState.items.find(x => x.seq === seq);
+  return item ? String(item.title || '').trim() : (seq + '편');
 }
-function renderNikayaSavedList(){
-  const panel = $('#nikayaSavedPanel'); if (!panel) return;
-  panel.innerHTML = '';
-  if (!nikayaState.savedSeqs.length){ panel.textContent = '저장한 경전이 없습니다.'; return; }
-  nikayaState.savedSeqs.forEach(seq => {
-    const item = nikayaState.items.find(x => x.seq === seq);
-    const row = document.createElement('div'); row.className = 'nikaya-saved-item';
-    const go = document.createElement('button'); go.type = 'button';
-    go.textContent = seq + '편' + (item ? ' · ' + item.title : '');
-    go.addEventListener('click', ()=>{ startNikayaSaved(seq); });
-    const del = document.createElement('button'); del.type = 'button'; del.className = 'nikaya-btn';
-    del.textContent = '저장 해제';
-    del.addEventListener('click', ()=>{
-      nikayaState.savedSeqs = nikayaState.savedSeqs.filter(x => x !== seq);
-      persistNikayaSaved(); updateNikayaTtsBtn();
-    });
-    row.appendChild(go); row.appendChild(del); panel.appendChild(row);
-  });
+function shortNikayaTitle(seq, maxLen){
+  const t = nikayaTitleOf(seq), max = Math.max(4, maxLen || 16);
+  return t.length > max ? t.slice(0, max - 1) + '…' : t;
+}
+function updateNikayaSavedUi(){
+  const n = nikayaState.savedSeqs.length;
+  const chk = $('#nikayaContChk'), txt = $('#nikayaContTxt');
+  if (chk){ chk.checked = nikayaState.savedCont; chk.hidden = !n; }
+  const base = n >= 2 ? '저장된 ' + n + '편 이어듣기' : (n === 1 ? '저장된 글 듣기' : '저장글');
+  if (txt) txt.textContent = base;
+  /* 쉬는 글과 같은 바닥 로터리 표기: 위는 이전·이이전, 아래는 다음 편 */
+  const prevWrap = $('#nkRotaryPrev'), nextWrap = $('#nkRotaryNext');
+  if (prevWrap && nextWrap){
+    if (!n){ prevWrap.hidden = true; nextWrap.hidden = true; }
+    else {
+      let hist = nikayaState.savedHistorySeqs.filter(seq => !nikayaState.savedSeqs.includes(seq));
+      if (!hist.length) hist = [...nikayaState.savedDoneSeqs].filter(seq => seq !== nikayaState.seq && nikayaState.savedSeqs.includes(seq));
+      const prev1 = hist[hist.length - 1], prev2 = hist[hist.length - 2];
+      const p1 = $('#nkRotaryPrev1'), p2 = $('#nkRotaryPrev2');
+      if (p1) p1.textContent = prev1 ? shortNikayaTitle(prev1, base.length - 1) : '';
+      if (p2) p2.textContent = prev2 ? shortNikayaTitle(prev2, base.length - 2) : '';
+      prevWrap.hidden = !(prev1 || prev2);
+      const curIdx = nikayaState.savedSeqs.indexOf(nikayaState.seq);
+      let nextSeq = curIdx >= 0 ? (nikayaState.savedSeqs[curIdx + 1] || null) : (nikayaState.savedSeqs[0] || null);
+      if (nextSeq === nikayaState.seq) nextSeq = null;
+      const nt = $('#nkRotaryNextTitle');
+      if (nt) nt.textContent = nextSeq ? shortNikayaTitle(nextSeq, base.length - 1) : '';
+      nextWrap.hidden = !nextSeq;
+    }
+  }
+  if (typeof syncNikayaPicker === 'function') syncNikayaPicker();
 }
 function highlightNikayaChunk(idx){
   $$('#nikayaBody .nk-sent.active').forEach(el => el.classList.remove('active'));
@@ -3463,11 +3472,39 @@ function pauseNikayaTts(){
   updateNikayaTtsBtn();
 }
 function stopNikayaTts(){ pauseNikayaTts(); }
+function cleanNikayaTtsText(t){
+  let v = String(t || '');
+  /* 화면 표시는 그대로 두고 읽기만 건너뜁니다.
+     '범망경 (梵網經)'처럼 우리말 뒤 괄호·대괄호 안 한문은 같은 말을
+     반복해 읽으므로 빼고, 우리말 없이 한문만 있는 문구도 넘어갑니다 */
+  v = v.replace(/\([^)]*\)|\[[^\]]*\]|【[^】]*】/g, m =>
+    (/[\u3400-\u9fff]/.test(m) && !/[가-힣]/.test(m)) ? '' : m);
+  /* '범망경 梵網經'처럼 우리말 바로 뒤에 붙은 같은 한문 표기도 뺍니다 */
+  v = v.replace(/([가-힣]+)\s+[\u3400-\u9fff]+([가-힣]{0,3})(?=[\s,.:;!?]|$)/g, '$1$2');
+  if (/[\u3400-\u9fff]/.test(v) && !/[가-힣]/.test(v)) return '';
+  return v.replace(/\s+/g, ' ').replace(/([가-힣])\s+(을|를|이|가|은|는|의|에|와|과|도|만|으로|로)(?=[\s,.:;!?]|$)/g, '$1$2').replace(/\s+([,.:;!?])/g, '$1').trim();
+}
 function nikayaChunksOf(item){
-  const chunks = [item.group + ', ' + item.title + (item.parts > 1 ? ' ' + item.part + '편' : '') + (item.sub ? ', ' + item.sub : '')];
+  const raw = [item.group + ', ' + item.title + (item.parts > 1 ? ' ' + item.part + '편' : '') + (item.sub ? ', ' + item.sub : '')];
   String(item.body || '').split(/\n+/).forEach(line => {
     const t = line.trim(); if (!t) return;
-    (t.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [t]).forEach(x => { const v = x.trim(); if (v) chunks.push(v); });
+    (t.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [t]).forEach(x => { const v = x.trim(); if (v) raw.push(v); });
+  });
+  /* 처음부터가 아니라 '범망경'이 나오는 지점부터 읽습니다.
+     앞부분은 빈 문구로 두어 하이라이트 번호는 화면 문장과 그대로 맞춥니다 */
+  const startAt = raw.findIndex(t => t.includes('범망경'));
+  if (startAt >= 0){
+    for (let i = 0; i < startAt; i++) raw[i] = '';
+    raw[startAt] = raw[startAt].slice(raw[startAt].indexOf('범망경'));
+  }
+  const chunks = [];
+  let prevNorm = '';
+  raw.forEach(t => {
+    const v = cleanNikayaTtsText(t);
+    const norm = v.replace(/[\s,.:;!?'"“”‘’()[\]]/g, '');
+    /* 바로 앞 문구와 같은 문구는 중복이라 읽지 않고 넘어갑니다 */
+    chunks.push(v && norm && norm !== prevNorm ? v : '');
+    if (norm) prevNorm = norm;
   });
   return chunks;
 }
@@ -3481,6 +3518,9 @@ async function finishNikayaTts(){
   if (typeof releaseTtsWakeLock === 'function') releaseTtsWakeLock();
   if (nikayaState.savedMode){
     nikayaState.savedSeqs = nikayaState.savedSeqs.filter(x => x !== doneSeq);
+    nikayaState.savedDoneSeqs.add(doneSeq);
+    nikayaState.savedHistorySeqs = nikayaState.savedHistorySeqs.filter(x => x !== doneSeq);
+    nikayaState.savedHistorySeqs.push(doneSeq);
     persistNikayaSaved();
     if (nikayaState.savedCont && nikayaState.savedSeqs.length){
       updateNikayaTtsBtn();
@@ -3498,6 +3538,7 @@ async function finishNikayaTts(){
 }
 function speakNikayaChunk(myGen){
   if (!nikayaState.ttsOn || myGen !== nikayaState.ttsGen) return;
+  while (nikayaState.ttsIdx < nikayaState.ttsChunks.length && !nikayaState.ttsChunks[nikayaState.ttsIdx]) nikayaState.ttsIdx++;
   if (nikayaState.ttsIdx >= nikayaState.ttsChunks.length){ finishNikayaTts(); return; }
   saveNikayaPos(nikayaState.seq, nikayaState.ttsIdx);
   highlightNikayaChunk(nikayaState.ttsIdx);
@@ -3545,10 +3586,14 @@ if (nikayaSaveBtn) nikayaSaveBtn.addEventListener('click', ()=>{
   const seq = nikayaState.seq;
   if (nikayaState.savedSeqs.includes(seq)){
     nikayaState.savedSeqs = nikayaState.savedSeqs.filter(x => x !== seq);
+    if (!nikayaState.savedHistorySeqs.includes(seq)) nikayaState.pickerOrderSeqs = nikayaState.pickerOrderSeqs.filter(x => x !== seq);
     toast('저장을 해제했습니다');
   } else {
+    nikayaState.savedDoneSeqs.delete(seq);
+    nikayaState.savedHistorySeqs = nikayaState.savedHistorySeqs.filter(x => x !== seq);
     nikayaState.savedSeqs.push(seq);
-    toast('저장했습니다. 저장된 글에서 이어 들을 수 있어요');
+    nikayaState.pickerOrderSeqs = nikayaState.pickerOrderSeqs.filter(x => x !== seq);
+    toast('저장했습니다. 저장글 표기를 길게 누르면 골라 들을 수 있어요');
   }
   persistNikayaSaved(); updateNikayaTtsBtn();
 });
@@ -3558,20 +3603,685 @@ if (nikayaContChk) nikayaContChk.addEventListener('change', ()=>{
 });
 const nikayaContWrap = $('#nikayaContWrap');
 if (nikayaContWrap) nikayaContWrap.addEventListener('click', e=>{
-  if (!nikayaState.savedSeqs.length) return;
+  if (Date.now() < nkContLongPressSuppressUntil){ e.preventDefault(); return; }
+  if (!nikayaState.savedSeqs.length){
+    e.preventDefault();
+    if (nikayaState.savedHistorySeqs.length) showNikayaPicker();
+    else toast('저장한 경전이 없습니다');
+    return;
+  }
+  /* 저장글 재생 중에는 체크만 켜고 끄게 두고, 아니면 누르는 것만으로
+     체크와 함께 첫 저장 편 재생을 시작합니다(쉬는 글과 같은 방식) */
   if (nikayaState.savedMode && (nikayaState.ttsOn || nikayaState.ttsPaused)) return;
-  if (e.target === nikayaContChk) return;
   e.preventDefault();
+  nikayaState.savedCont = true; persistNikayaSaved();
   startNikayaSaved();
 });
-const nikayaSavedListBtn = $('#nikayaSavedListBtn');
-if (nikayaSavedListBtn) nikayaSavedListBtn.addEventListener('click', ()=>{
-  const panel = $('#nikayaSavedPanel'); if (!panel) return;
-  if (!nikayaState.savedSeqs.length){ toast('저장한 경전이 없습니다'); return; }
-  panel.hidden = !panel.hidden;
-  nikayaSavedListBtn.setAttribute('aria-expanded', String(!panel.hidden));
-  if (!panel.hidden) renderNikayaSavedList();
-});
+/* 저장글 표기를 길게 누르면(350ms) 원형 로터리가 뜹니다 */
+if (nikayaContWrap){
+  let lpTimer = null, lpX = 0, lpY = 0;
+  const lpCancel = ()=>{ if (lpTimer){ clearTimeout(lpTimer); lpTimer = null; } };
+  nikayaContWrap.addEventListener('pointerdown', e=>{
+    if (!nikayaState.savedSeqs.length && !nikayaState.savedHistorySeqs.length) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    lpX = e.clientX; lpY = e.clientY; lpCancel();
+    lpTimer = setTimeout(()=>{
+      lpTimer = null;
+      nkContLongPressSuppressUntil = Date.now() + 700;
+      showNikayaPicker(lpX, lpY, true);
+      try { if (navigator.vibrate) navigator.vibrate(15); } catch(err){}
+    }, 350);
+  });
+  nikayaContWrap.addEventListener('pointermove', e=>{
+    if (lpTimer && Math.hypot(e.clientX - lpX, e.clientY - lpY) > 10) lpCancel();
+  });
+  ['pointerup','pointercancel','pointerleave'].forEach(ev => nikayaContWrap.addEventListener(ev, lpCancel));
+  nikayaContWrap.addEventListener('contextmenu', e=>{
+    if ((nikayaState.savedSeqs.length || nikayaState.savedHistorySeqs.length)
+        && (Date.now() < nkContLongPressSuppressUntil || lpTimer)) e.preventDefault();
+  });
+}
+
+/* ---------- 니까야 저장글 원형 로터리 (쉬는 글 로터리 그대로, 니까야용 분리) ---------- */
+let nkPickerLayer = null, nkPickerIdx = 0, nkPickerCenterSeq = null, nkPickerShownAt = 0;
+let nkPickerFollow = true, nkPickerPointerDown = false, nkPickerOpeningHold = false, nkPickerIgnoreClickUntil = 0;
+let nkPickerCloseTimer = null, nkPickerCloseArmed = false, nkPickerCloseAt = 0, nkPickerLastCurrentSeq = null, nkPickerSyncPending = false;
+let nkPickerRing = null, nkPickerRingTimer = null;
+let nkPickerDeleteSeqs = new Set();
+let nkPickerConfirmLayer = null, nkPickerPendingSeqs = [], nkPickerConfirmShownAt = 0;
+let nkContLongPressSuppressUntil = 0;
+function nkPickerSeqs(){
+  const universe = [...nikayaState.savedHistorySeqs.filter(seq => !nikayaState.savedSeqs.includes(seq)), ...nikayaState.savedSeqs];
+  const set = new Set(universe);
+  const kept = [...new Set(nikayaState.pickerOrderSeqs)].filter(seq => set.has(seq));
+  const keptSet = new Set(kept);
+  nikayaState.pickerOrderSeqs = [...kept, ...universe.filter(seq => !keptSet.has(seq))];
+  return [...nikayaState.pickerOrderSeqs];
+}
+function pruneNkPickerDeleteSeqs(){
+  nkPickerDeleteSeqs.forEach(seq => { if (!nikayaState.savedSeqs.includes(seq)) nkPickerDeleteSeqs.delete(seq); });
+  return nkPickerDeleteSeqs;
+}
+function resetNkPickerRing(){
+  if (nkPickerRingTimer){ clearInterval(nkPickerRingTimer); nkPickerRingTimer = null; }
+  if (!nkPickerRing) return;
+  nkPickerRing.setAttribute('stroke-dashoffset', '0');
+  nkPickerRing.setAttribute('opacity', '1');
+  if (nkPickerRing.style){ nkPickerRing.style.strokeDashoffset = '0'; nkPickerRing.style.opacity = '1'; }
+}
+function startNkPickerRing(delay){
+  if (!nkPickerRing) return;
+  resetNkPickerRing();
+  const t0 = Date.now();
+  const draw = ()=>{
+    const k = Math.min(1, (Date.now() - t0) / delay);
+    const off = String(Math.round(302 * k * 10) / 10);
+    const op = String(Math.round((1 - 0.55 * k) * 100) / 100);
+    nkPickerRing.setAttribute('stroke-dashoffset', off);
+    nkPickerRing.setAttribute('opacity', op);
+    if (nkPickerRing.style){ nkPickerRing.style.strokeDashoffset = off; nkPickerRing.style.opacity = op; }
+    if (k >= 1 && nkPickerRingTimer){ clearInterval(nkPickerRingTimer); nkPickerRingTimer = null; }
+  };
+  draw();
+  nkPickerRingTimer = setInterval(draw, 50);
+}
+function clearNkPickerCloseTimer(){
+  clearTimeout(nkPickerCloseTimer); nkPickerCloseTimer = null; nkPickerCloseAt = 0;
+  resetNkPickerRing();
+}
+function scheduleNkPickerClose(ms){
+  const delay = ms || 5000;
+  nkPickerCloseArmed = true;
+  clearTimeout(nkPickerCloseTimer);
+  nkPickerCloseAt = Date.now() + delay;
+  startNkPickerRing(delay);
+  nkPickerCloseTimer = setTimeout(()=>{ nkPickerCloseTimer = null; hideNikayaPicker(); }, delay);
+}
+function hideNikayaPicker(){
+  clearNkPickerCloseTimer();
+  nkPickerCloseArmed = false;
+  nkPickerOpeningHold = false;
+  nkPickerDeleteSeqs.clear();
+  nkPickerPendingSeqs = [];
+  if (nkPickerConfirmLayer){ nkPickerConfirmLayer.hidden = true; nkPickerConfirmLayer.style.display = 'none'; }
+  if (nkPickerLayer){ nkPickerLayer.hidden = true; nkPickerLayer.style.pointerEvents = ''; }
+}
+function syncNikayaPicker(){
+  if (!nkPickerLayer || nkPickerLayer.hidden) return;
+  pruneNkPickerDeleteSeqs();
+  if (nkPickerCloseArmed && !nkPickerCloseAt && !nkPickerPointerDown && !nkPickerOpeningHold
+      && !nkPickerDeleteSeqs.size && !(nkPickerConfirmLayer && !nkPickerConfirmLayer.hidden)){
+    scheduleNkPickerClose();
+  }
+  if (nkPickerCloseArmed && nkPickerCloseAt && !nkPickerPointerDown){
+    const remain = nkPickerCloseAt - Date.now();
+    if (remain <= 0){ hideNikayaPicker(); return; }
+    if (!nkPickerCloseTimer){
+      nkPickerCloseTimer = setTimeout(()=>{ nkPickerCloseTimer = null; hideNikayaPicker(); }, remain);
+    }
+  }
+  const changed = nkPickerLastCurrentSeq !== null && nikayaState.seq !== nkPickerLastCurrentSeq;
+  if (nkPickerPointerDown){
+    if (changed && !nkPickerFollow) nkPickerLastCurrentSeq = nikayaState.seq;
+    nkPickerSyncPending = true;
+    return;
+  }
+  if (changed && nikayaState.savedMode && nikayaState.ttsOn) nkPickerFollow = true;
+  nkPickerLastCurrentSeq = nikayaState.seq;
+  const seqs = nkPickerSeqs();
+  if (!seqs.length){ hideNikayaPicker(); return; }
+  if (nkPickerFollow){
+    const curIdx = seqs.indexOf(nikayaState.seq);
+    const firstIdx = nikayaState.savedSeqs.length ? seqs.indexOf(nikayaState.savedSeqs[0]) : -1;
+    if (curIdx >= 0) nkPickerIdx = curIdx;
+    else if (firstIdx >= 0) nkPickerIdx = firstIdx;
+  } else if (nkPickerCenterSeq){
+    const keepIdx = seqs.indexOf(nkPickerCenterSeq);
+    if (keepIdx >= 0) nkPickerIdx = keepIdx;
+  }
+  renderNikayaPicker();
+}
+function chooseNikayaPicker(idx){
+  const seqs = nkPickerSeqs();
+  const seq = seqs.length ? seqs[((idx % seqs.length) + seqs.length) % seqs.length] : null;
+  if (!seq) return;
+  const preserveDeleteQueue = !!pruneNkPickerDeleteSeqs().size;
+  const closeAfterChoose = ()=>{
+    if (preserveDeleteQueue && pruneNkPickerDeleteSeqs().size) clearNkPickerCloseTimer();
+    else scheduleNkPickerClose(1500);
+  };
+  const orderBefore = [...seqs];
+  if (nikayaState.savedSeqs.includes(seq)){
+    /* 안 들은 편을 고르면 다시 듣기로 앞에 넣어 둔 들은 편은 빼서 개수를 되돌립니다 */
+    nikayaState.savedSeqs = nikayaState.savedSeqs.filter(x => x === seq || !nikayaState.savedDoneSeqs.has(x)
+      || (preserveDeleteQueue && nkPickerDeleteSeqs.has(x)));
+    persistNikayaSaved();
+    startNikayaSaved(seq);
+    nikayaState.pickerOrderSeqs = [...orderBefore.filter(x => !nikayaState.savedSeqs.includes(x)), ...nikayaState.savedSeqs];
+  } else {
+    /* 들은 편을 다시 고르면 그 편 하나만 남은 순서 앞에 넣습니다 */
+    nikayaState.savedSeqs = [seq, ...nikayaState.savedSeqs.filter(x => x !== seq && (!nikayaState.savedDoneSeqs.has(x)
+      || (preserveDeleteQueue && nkPickerDeleteSeqs.has(x))))];
+    persistNikayaSaved();
+    startNikayaSaved(seq);
+  }
+  nkPickerFollow = true;
+  closeAfterChoose();
+  syncNikayaPicker();
+}
+function toggleNikayaPickerCenter(skipVibrate){
+  const seq = nkPickerCenterSeq;
+  if (!seq) return;
+  if (!skipVibrate){ try { if (navigator.vibrate) navigator.vibrate(20); } catch(e){} }
+  if (seq === nikayaState.seq && nikayaState.ttsOn){
+    pauseNikayaTts();
+    nkPickerFollow = true;
+    renderNikayaPicker();
+    return;
+  }
+  if (seq === nikayaState.seq && (nikayaState.ttsPaused || nikayaPos())){
+    if (nikayaState.savedSeqs.includes(seq)) nikayaState.savedMode = true;
+    playNikayaTts();
+    nkPickerFollow = true;
+    renderNikayaPicker();
+    return;
+  }
+  chooseNikayaPicker(nkPickerIdx);
+}
+function deleteNikayaPickerSelected(snapshot){
+  const seqs = [...new Set(snapshot || [])].filter(seq => nikayaState.savedSeqs.includes(seq));
+  if (!seqs.length){
+    pruneNkPickerDeleteSeqs();
+    if (nkPickerLayer && !nkPickerLayer.hidden){ renderNikayaPicker(); scheduleNkPickerClose(); }
+    return;
+  }
+  seqs.forEach(seq => {
+    nikayaState.savedSeqs = nikayaState.savedSeqs.filter(x => x !== seq);
+    nikayaState.savedHistorySeqs = nikayaState.savedHistorySeqs.filter(x => x !== seq);
+    nikayaState.pickerOrderSeqs = nikayaState.pickerOrderSeqs.filter(x => x !== seq);
+    nikayaState.savedDoneSeqs.delete(seq);
+  });
+  if (!nikayaState.savedSeqs.length && !nikayaState.ttsOn && !nikayaState.ttsPaused) nikayaState.savedMode = false;
+  persistNikayaSaved();
+  nkPickerDeleteSeqs.clear();
+  toast(seqs.length === 1 ? '해당 경전을 저장에서 지웠어요' : '선택한 ' + seqs.length + '편을 저장에서 지웠어요');
+  updateNikayaTtsBtn();
+  if (!nkPickerSeqs().length){ hideNikayaPicker(); return; }
+  nkPickerFollow = false;
+  renderNikayaPicker();
+  scheduleNkPickerClose();
+}
+function hideNikayaPickerConfirm(){
+  nkPickerPendingSeqs = [];
+  if (nkPickerConfirmLayer){ nkPickerConfirmLayer.hidden = true; nkPickerConfirmLayer.style.display = 'none'; }
+}
+function cancelNikayaPickerConfirm(){
+  hideNikayaPickerConfirm();
+  clearNkPickerCloseTimer();
+  if (nkPickerLayer && !nkPickerLayer.hidden) renderNikayaPicker();
+}
+function showNikayaPickerConfirm(seqs){
+  clearNkPickerCloseTimer();
+  nkPickerPendingSeqs = [...seqs];
+  if (!nkPickerConfirmLayer){
+    nkPickerConfirmLayer = document.createElement('div');
+    nkPickerConfirmLayer.className = 'tts-saved-delete-confirm';
+    nkPickerConfirmLayer.setAttribute('role', 'alertdialog');
+    nkPickerConfirmLayer.setAttribute('aria-label', '선택한 저장글 삭제 확인');
+    const box = document.createElement('div');
+    box.className = 'tts-saved-delete-box';
+    const msg = document.createElement('p');
+    msg.className = 'tts-saved-delete-msg';
+    const acts = document.createElement('div');
+    acts.className = 'tts-saved-delete-acts';
+    const noBtn = document.createElement('button');
+    noBtn.type = 'button'; noBtn.className = 'tts-saved-delete-no'; noBtn.textContent = '아니오';
+    const yesBtn = document.createElement('button');
+    yesBtn.type = 'button'; yesBtn.className = 'tts-saved-delete-yes'; yesBtn.textContent = '예';
+    noBtn.addEventListener('click', ()=>{ if (Date.now() - nkPickerConfirmShownAt < 700) return; cancelNikayaPickerConfirm(); });
+    yesBtn.addEventListener('click', ()=>{
+      if (Date.now() - nkPickerConfirmShownAt < 700) return;
+      const pending = nkPickerPendingSeqs;
+      hideNikayaPickerConfirm();
+      deleteNikayaPickerSelected(pending);
+    });
+    acts.append(noBtn, yesBtn);
+    box.append(msg, acts);
+    nkPickerConfirmLayer.appendChild(box);
+    nkPickerConfirmLayer.addEventListener('click', e=>{
+      if (Date.now() - nkPickerConfirmShownAt < 700) return;
+      if (e.target === nkPickerConfirmLayer) cancelNikayaPickerConfirm();
+    });
+    ['pointerdown','wheel'].forEach(ev => nkPickerConfirmLayer.addEventListener(ev, e=>{ e.stopPropagation(); }, { passive:true }));
+    nkPickerConfirmLayer.addEventListener('keydown', e=>{
+      e.stopPropagation();
+      if (e.key === 'Escape'){ e.preventDefault(); cancelNikayaPickerConfirm(); }
+    });
+    nkPickerLayer.appendChild(nkPickerConfirmLayer);
+  }
+  const msg = nkPickerConfirmLayer.querySelector('.tts-saved-delete-msg');
+  if (msg) msg.textContent = '선택된 ' + seqs.length + '편 지울까요?';
+  nkPickerLayer.appendChild(nkPickerConfirmLayer);
+  nkPickerConfirmLayer.removeAttribute('hidden');
+  nkPickerConfirmLayer.hidden = false;
+  nkPickerConfirmLayer.style.display = 'flex';
+  nkPickerConfirmLayer.style.visibility = 'visible';
+  nkPickerConfirmLayer.style.opacity = '1';
+  nkPickerConfirmLayer.style.zIndex = '3';
+  nkPickerConfirmShownAt = Date.now();
+  const noBtn = nkPickerConfirmLayer.querySelector('.tts-saved-delete-no');
+  if (noBtn){ try { noBtn.focus(); } catch(e){} }
+}
+function handleNikayaPickerTap(idx, seq, off, deleteArmed, onDeleteIcon){
+  try { if (navigator.vibrate) navigator.vibrate(20); } catch(e){}
+  if (deleteArmed && onDeleteIcon){
+    const selected = [...pruneNkPickerDeleteSeqs()];
+    if (!selected.includes(seq)) selected.push(seq);
+    if (selected.length >= 2) showNikayaPickerConfirm(selected);
+    else deleteNikayaPickerSelected(selected);
+    return;
+  }
+  if (off === 0 && seq === nikayaState.seq){
+    toggleNikayaPickerCenter(true);
+    if (pruneNkPickerDeleteSeqs().size) clearNkPickerCloseTimer();
+    else scheduleNkPickerClose(5000);
+  } else if (off === 0){
+    chooseNikayaPicker(idx);
+  } else {
+    nkPickerFollow = false; nkPickerIdx = idx; renderNikayaPicker();
+    if (nkPickerDeleteSeqs.size) clearNkPickerCloseTimer();
+    else scheduleNkPickerClose();
+  }
+}
+function renderNikayaPicker(){
+  if (!nkPickerLayer) return;
+  const seqs = nkPickerSeqs();
+  const n = seqs.length;
+  if (!n){ hideNikayaPicker(); return; }
+  nkPickerIdx = ((nkPickerIdx % n) + n) % n;
+  nkPickerCenterSeq = seqs[nkPickerIdx];
+  pruneNkPickerDeleteSeqs();
+  const hint = nkPickerLayer.querySelector('.tts-saved-picker-hint');
+  if (hint) hint.textContent = nkPickerDeleteSeqs.size
+    ? '삭제 선택 ' + nkPickerDeleteSeqs.size + '편 · X를 누르면 지웁니다'
+    : '돌려 고르고 가운데를 누르세요';
+  const wheel = nkPickerLayer.querySelector('.tts-saved-picker-wheel');
+  wheel.textContent = '';
+  const visibleIdx = { '-2':-1, '-1':-1, '0':-1, '1':-1, '2':-1 };
+  const usedIdx = new Set();
+  [false, true].forEach(wrapPass => {
+    [0,-1,1,-2,2].forEach(off => {
+      if (visibleIdx[off] >= 0) return;
+      const raw = nkPickerIdx + off;
+      const out = raw < 0 || raw >= n;
+      if (out !== wrapPass) return;
+      if (out && n <= 3) return;
+      const idx = out ? ((raw % n) + n) % n : raw;
+      if (usedIdx.has(idx)) return;
+      usedIdx.add(idx);
+      visibleIdx[off] = idx;
+    });
+  });
+  const marqueeCandidates = [];
+  [-2,-1,0,1,2].forEach(off => {
+    const idx = visibleIdx[off];
+    if (idx < 0){
+      const spacer = document.createElement('div');
+      spacer.className = 'tts-saved-picker-item dist' + Math.min(2, Math.abs(off));
+      spacer.style.visibility = 'hidden';
+      spacer.setAttribute('aria-hidden', 'true');
+      spacer.textContent = '\u00a0';
+      wheel.appendChild(spacer);
+      return;
+    }
+    const seq = seqs[idx];
+    const heard = seq !== nikayaState.seq && (!nikayaState.savedSeqs.includes(seq) || nikayaState.savedDoneSeqs.has(seq));
+    const isCurrent = !heard && seq === nikayaState.seq;
+    const playing = isCurrent && nikayaState.ttsOn;
+    const paused = isCurrent && !nikayaState.ttsOn;
+    const deleteArmed = nkPickerDeleteSeqs.has(seq) && nikayaState.savedSeqs.includes(seq);
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tts-saved-picker-item dist' + Math.min(2, Math.abs(off)) + (heard ? ' heard' : '') + (playing ? ' playing' : '') + (paused ? ' paused' : '') + (deleteArmed ? ' delete-armed' : '');
+    b.dataset.idx = String(idx); b.dataset.off = String(off); b.dataset.seq = String(seq);
+    const iconSvg = deleteArmed
+      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+      : (playing
+      ? '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/></svg>'
+      : (paused
+        ? '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>'
+        : (heard
+          ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 6.5"/></svg>'
+          : '')));
+    let icon = null;
+    if (iconSvg){
+      icon = document.createElement('span');
+      icon.className = 'tts-saved-picker-icon' + (deleteArmed ? ' delete' : '');
+      if (deleteArmed){
+        const delLabel = nkPickerDeleteSeqs.size >= 2 ? '선택된 ' + nkPickerDeleteSeqs.size + '편 삭제' : '이 저장글 삭제';
+        icon.setAttribute('role','button'); icon.setAttribute('aria-label', delLabel); icon.title = delLabel;
+      }
+      icon.innerHTML = iconSvg;
+      b.appendChild(icon);
+    }
+    const title = document.createElement('span');
+    title.className = 'tts-saved-picker-title';
+    const fullTitle = nikayaTitleOf(seq);
+    if (off === 0 || isCurrent){
+      title.textContent = fullTitle;
+      title.title = fullTitle;
+      marqueeCandidates.push({ item:b, icon, title, fullTitle });
+    } else {
+      title.textContent = shortNikayaTitle(seq, Math.abs(off) === 1 ? 13 : 10);
+    }
+    b.appendChild(title);
+    b.setAttribute('role', 'option');
+    b.setAttribute('aria-selected', String(off === 0));
+    b.addEventListener('click', e=>{
+      if (nkPickerOpeningHold || Date.now() < nkPickerIgnoreClickUntil) return;
+      if (nkPickerLayer.dataset.dragged === '1' || nkPickerLayer.dataset.longPressed === '1') return;
+      handleNikayaPickerTap(idx, seq, off, deleteArmed, !!(e.target.closest && e.target.closest('.tts-saved-picker-icon.delete')));
+    });
+    wheel.appendChild(b);
+  });
+  marqueeCandidates.forEach(({ item, icon, title, fullTitle })=>{
+    const itemStyle = getComputedStyle(item);
+    const iconWidth = icon ? icon.offsetWidth + (parseFloat(itemStyle.columnGap) || 0) : 0;
+    const availableWidth = item.clientWidth
+      - (parseFloat(itemStyle.paddingLeft) || 0)
+      - (parseFloat(itemStyle.paddingRight) || 0)
+      - iconWidth;
+    const titleStyle = getComputedStyle(title);
+    let measuredWidth = 0;
+    try {
+      const ctx = document.createElement('canvas').getContext('2d');
+      ctx.font = titleStyle.fontStyle + ' ' + titleStyle.fontVariant + ' ' + titleStyle.fontWeight + ' ' + titleStyle.fontSize + ' ' + titleStyle.fontFamily;
+      measuredWidth = ctx.measureText(fullTitle).width;
+      const letterSpacing = parseFloat(titleStyle.letterSpacing);
+      if (letterSpacing) measuredWidth += letterSpacing * fullTitle.length;
+    } catch(e){}
+    if (Math.max(title.scrollWidth, measuredWidth) <= availableWidth - 4) return;
+    title.classList.add('marquee');
+    title.textContent = '';
+    const track = document.createElement('span');
+    track.className = 'tts-saved-picker-title-track';
+    track.style.animationDuration = Math.max(7, fullTitle.length * 0.5) + 's';
+    [0, 1].forEach(()=>{
+      const part = document.createElement('span');
+      part.textContent = fullTitle;
+      track.appendChild(part);
+    });
+    title.appendChild(track);
+  });
+}
+function showNikayaPicker(cx, cy, fromLongPress){
+  const wrap = $('#nikayaContWrap');
+  if ((!nikayaState.savedSeqs.length && !nikayaState.savedHistorySeqs.length) || !wrap) return;
+  if (!nkPickerLayer){
+    nkPickerLayer = document.createElement('div');
+    nkPickerLayer.className = 'tts-saved-picker nikaya-picker';
+    nkPickerLayer.setAttribute('role', 'listbox');
+    nkPickerLayer.setAttribute('aria-label', '저장된 경전 고르기');
+    nkPickerLayer.tabIndex = -1;
+    const ringSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    ringSvg.setAttribute('class', 'tts-saved-picker-ring');
+    ringSvg.setAttribute('viewBox', '0 0 100 100');
+    ringSvg.setAttribute('aria-hidden', 'true');
+    const ringDefs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+    const ringGrad = document.createElementNS('http://www.w3.org/2000/svg', 'linearGradient');
+    ringGrad.setAttribute('id', 'nkRingGrad');
+    ringGrad.setAttribute('x1', '0'); ringGrad.setAttribute('y1', '0');
+    ringGrad.setAttribute('x2', '1'); ringGrad.setAttribute('y2', '1');
+    [['0%', '#4c6b53'], ['55%', '#6d8f6a'], ['100%', '#b08d4f']].forEach(([off, col])=>{
+      const stop = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
+      stop.setAttribute('offset', off); stop.setAttribute('stop-color', col);
+      ringGrad.appendChild(stop);
+    });
+    ringDefs.appendChild(ringGrad);
+    ringSvg.appendChild(ringDefs);
+    nkPickerRing = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    nkPickerRing.setAttribute('class', 'ring-progress');
+    nkPickerRing.setAttribute('cx', '50');
+    nkPickerRing.setAttribute('cy', '50');
+    nkPickerRing.setAttribute('r', '48');
+    nkPickerRing.setAttribute('fill', 'none');
+    nkPickerRing.setAttribute('stroke', 'url(#nkRingGrad)');
+    nkPickerRing.setAttribute('stroke-width', '1.6');
+    nkPickerRing.setAttribute('stroke-linecap', 'round');
+    nkPickerRing.setAttribute('stroke-dasharray', '302');
+    nkPickerRing.setAttribute('stroke-dashoffset', '0');
+    const ringTrack = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    ringTrack.setAttribute('class', 'ring-track');
+    ringTrack.setAttribute('cx', '50'); ringTrack.setAttribute('cy', '50'); ringTrack.setAttribute('r', '48');
+    ringTrack.setAttribute('fill', 'none'); ringTrack.setAttribute('stroke', 'rgba(76,107,83,.16)');
+    if (ringTrack.style) ringTrack.style.stroke = 'rgba(76,107,83,.16)';
+    ringTrack.setAttribute('stroke-width', '1');
+    ringSvg.appendChild(ringTrack);
+    ringSvg.appendChild(nkPickerRing);
+    const wheel = document.createElement('div');
+    wheel.className = 'tts-saved-picker-wheel';
+    const hint = document.createElement('div');
+    hint.className = 'tts-saved-picker-hint';
+    hint.textContent = '돌려 고르고 가운데를 누르세요';
+    nkPickerLayer.append(ringSvg, wheel, hint);
+    document.body.appendChild(nkPickerLayer);
+    let dragY = null, dragAcc = 0, dragStartX = null, dragStartY = null, dragOnCenter = false, centerSlideX = 0, centerSlideOffset = 0;
+    let deleteArmedAtDown = false, deleteSlideToggled = false, rightSlidePlaySeq = null;
+    let centerSlideItem = null, centerSlideFrame = 0, centerReturnTimer = null;
+    const paintCenterSlide = ()=>{
+      centerSlideFrame = 0;
+      if (!centerSlideItem || !centerSlideItem.isConnected || !centerSlideItem.classList.contains('dist0')){
+        centerSlideItem = nkPickerLayer.querySelector('.tts-saved-picker-item.dist0');
+      }
+      if (!centerSlideItem) return;
+      centerSlideItem.classList.add('center-sliding');
+      centerSlideItem.style.transition = 'opacity .18s ease,background .18s ease';
+      centerSlideItem.style.transform = centerSlideX ? 'translate3d(' + centerSlideX + 'px,0,0)' : '';
+    };
+    const applyCenterSlide = (returning)=>{
+      if (returning && centerSlideItem && centerSlideItem.isConnected){
+        if (centerSlideFrame){ cancelAnimationFrame(centerSlideFrame); centerSlideFrame = 0; }
+        centerSlideItem.style.transition = 'transform .18s cubic-bezier(.22,.8,.36,1),opacity .18s ease,background .18s ease';
+        centerSlideItem.style.transform = '';
+        const item = centerSlideItem;
+        clearTimeout(centerReturnTimer);
+        centerReturnTimer = setTimeout(()=>{ centerReturnTimer = null; item.classList.remove('center-sliding'); }, 200);
+        return;
+      }
+      if (!centerSlideFrame) centerSlideFrame = requestAnimationFrame(paintCenterSlide);
+    };
+    let centerLongPressTimer = null;
+    let downTap = null;
+    const clearCenterLongPress = ()=>{ clearTimeout(centerLongPressTimer); centerLongPressTimer = null; };
+    nkPickerLayer.addEventListener('pointerdown', e=>{
+      nkPickerIgnoreClickUntil = 0;
+      clearNkPickerCloseTimer(); clearCenterLongPress();
+      dragY = e.clientY; dragAcc = 0; dragStartX = e.clientX; dragStartY = e.clientY; centerSlideX = 0; centerSlideOffset = 0;
+      dragOnCenter = !!(e.target.closest && e.target.closest('.tts-saved-picker-item.dist0'));
+      deleteArmedAtDown = dragOnCenter && nkPickerDeleteSeqs.has(nkPickerCenterSeq);
+      deleteSlideToggled = false; rightSlidePlaySeq = null;
+      nkPickerPointerDown = true; nkPickerLayer.dataset.dragged = ''; nkPickerLayer.dataset.longPressed = '';
+      const onDeleteIcon = !!(e.target.closest && e.target.closest('.tts-saved-picker-icon.delete'));
+      const downItem = e.target.closest ? e.target.closest('.tts-saved-picker-item') : null;
+      downTap = (downItem && downItem.dataset.seq && e.isPrimary !== false && (e.pointerType !== 'mouse' || e.button === 0))
+        ? { idx:Number(downItem.dataset.idx), off:Number(downItem.dataset.off), seq:Number(downItem.dataset.seq),
+            deleteArmed:downItem.classList.contains('delete-armed'), onDeleteIcon,
+            x:e.clientX, y:e.clientY, time:Date.now(), pointerId:e.pointerId }
+        : null;
+      if (dragOnCenter && !onDeleteIcon && !nkPickerDeleteSeqs.has(nkPickerCenterSeq)
+          && e.isPrimary !== false && (e.pointerType !== 'mouse' || e.button === 0)){
+        const pressedCenterSeq = nkPickerCenterSeq;
+        centerLongPressTimer = setTimeout(()=>{
+          centerLongPressTimer = null;
+          if (nkPickerLayer.hidden || !nkPickerPointerDown || nkPickerOpeningHold) return;
+          if (nkPickerLayer.dataset.dragged === '1' || nkPickerCenterSeq !== pressedCenterSeq) return;
+          if (nkPickerDeleteSeqs.has(pressedCenterSeq)) return;
+          nkPickerLayer.dataset.longPressed = '1';
+          toggleNikayaPickerCenter();
+        }, 500);
+      }
+    });
+    nkPickerLayer.addEventListener('contextmenu', e=>{ if (e.target.closest && e.target.closest('.tts-saved-picker-item.dist0')) e.preventDefault(); });
+    nkPickerLayer.addEventListener('pointermove', e=>{
+      if (dragY === null) return;
+      if (centerLongPressTimer && dragStartX !== null
+          && Math.hypot(e.clientX - dragStartX, e.clientY - dragStartY) > 10) clearCenterLongPress();
+      if (dragOnCenter && dragStartX !== null){
+        const dx = e.clientX - dragStartX, dy = e.clientY - dragStartY;
+        if (Math.abs(dx) >= 6 && Math.abs(dx) > Math.abs(dy) * 1.2){
+          dragY = e.clientY;
+          if (!centerSlideOffset) centerSlideOffset = dx;
+          centerSlideX = Math.max(-40, Math.min(40, (dx - centerSlideOffset) * .75));
+          nkPickerLayer.dataset.dragged = '1';
+          clearNkPickerCloseTimer();
+          if (Math.abs(dx) >= 28 && !deleteSlideToggled && nkPickerCenterSeq){
+            if (dx < 0){
+              deleteSlideToggled = true;
+              if (!deleteArmedAtDown && !nkPickerDeleteSeqs.has(nkPickerCenterSeq)
+                  && nikayaState.savedSeqs.includes(nkPickerCenterSeq)){
+                nkPickerDeleteSeqs.add(nkPickerCenterSeq);
+                renderNikayaPicker();
+              }
+            } else if (nkPickerDeleteSeqs.has(nkPickerCenterSeq)){
+              nkPickerDeleteSeqs.delete(nkPickerCenterSeq);
+              deleteSlideToggled = true;
+              dragStartX = e.clientX; dragStartY = e.clientY; centerSlideX = 0; centerSlideOffset = 0;
+              renderNikayaPicker();
+              applyCenterSlide(true);
+              return;
+            } else if (!deleteArmedAtDown){
+              rightSlidePlaySeq = nkPickerCenterSeq;
+              deleteSlideToggled = true;
+            }
+          }
+          applyCenterSlide();
+          return;
+        }
+        if (centerSlideX && Math.abs(dx) < 6){ centerSlideX = 0; centerSlideOffset = 0; applyCenterSlide(true); }
+      }
+      dragAcc += e.clientY - dragY; dragY = e.clientY;
+      while (Math.abs(dragAcc) >= 30){
+        const step = dragAcc < 0 ? 1 : -1;
+        dragAcc -= step * -30;
+        nkPickerLayer.dataset.dragged = '1';
+        clearNkPickerCloseTimer();
+        nkPickerFollow = false;
+        centerSlideX = 0; centerSlideOffset = 0;
+        nkPickerIdx += step;
+        try { if (navigator.vibrate && nikayaState.pickerOrderSeqs.length > 1) navigator.vibrate(10); } catch(err){}
+        renderNikayaPicker();
+      }
+    });
+    ['pointerup','pointercancel'].forEach(ev => window.addEventListener(ev, e=>{
+      if (!nkPickerLayer || nkPickerLayer.hidden) return;
+      clearCenterLongPress();
+      const wasDragged = nkPickerLayer.dataset.dragged === '1';
+      const wasPointerDown = nkPickerPointerDown;
+      const wasOpeningHold = nkPickerOpeningHold;
+      dragY = null;
+      if (centerSlideX){ centerSlideX = 0; applyCenterSlide(true); }
+      centerSlideOffset = 0;
+      nkPickerPointerDown = false;
+      nkPickerOpeningHold = false;
+      if (wasOpeningHold){
+        nkPickerIgnoreClickUntil = Date.now() + 300;
+        nkPickerLayer.style.pointerEvents = '';
+      }
+      let handledTap = false;
+      if (ev === 'pointerup' && downTap && !wasOpeningHold
+          && nkPickerLayer.dataset.dragged !== '1'
+          && nkPickerLayer.dataset.longPressed !== '1'
+          && (downTap.pointerId == null || e.pointerId == null || downTap.pointerId === e.pointerId)
+          && Date.now() - downTap.time < 500
+          && Math.hypot(e.clientX - downTap.x, e.clientY - downTap.y) <= 14
+          && (downTap.off !== 0 || downTap.seq === nkPickerCenterSeq)){
+        handledTap = true;
+        nkPickerIgnoreClickUntil = Date.now() + 500;
+        handleNikayaPickerTap(downTap.idx, downTap.seq, downTap.off, downTap.deleteArmed, downTap.onDeleteIcon);
+      }
+      if (!downTap || downTap.pointerId == null || e.pointerId == null || downTap.pointerId === e.pointerId) downTap = null;
+      if (ev === 'pointerup' && rightSlidePlaySeq && !wasOpeningHold
+          && dragStartX !== null && e.clientX - dragStartX >= 28
+          && rightSlidePlaySeq === nkPickerCenterSeq){
+        handledTap = true;
+        nkPickerIgnoreClickUntil = Date.now() + 500;
+        try { if (navigator.vibrate) navigator.vibrate(20); } catch(err){}
+        chooseNikayaPicker(nkPickerIdx);
+      }
+      rightSlidePlaySeq = null;
+      if (!handledTap && (wasDragged || wasPointerDown || wasOpeningHold)){
+        if (nkPickerDeleteSeqs.size) clearNkPickerCloseTimer();
+        else scheduleNkPickerClose();
+      }
+      setTimeout(()=>{ nkPickerLayer.dataset.dragged = ''; nkPickerLayer.dataset.longPressed = ''; }, 60);
+      if (nkPickerSyncPending){
+        nkPickerSyncPending = false;
+        setTimeout(syncNikayaPicker, 90);
+      }
+    }));
+    nkPickerLayer.addEventListener('wheel', e=>{
+      e.preventDefault();
+      nkPickerFollow = false;
+      nkPickerIdx += e.deltaY > 0 ? 1 : -1;
+      try { if (navigator.vibrate && nikayaState.pickerOrderSeqs.length > 1) navigator.vibrate(10); } catch(err){}
+      renderNikayaPicker();
+      if (nkPickerDeleteSeqs.size) clearNkPickerCloseTimer();
+      else scheduleNkPickerClose();
+    }, { passive:false });
+    nkPickerLayer.addEventListener('keydown', e=>{
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){
+        e.preventDefault(); nkPickerFollow = false;
+        nkPickerIdx += e.key === 'ArrowDown' ? 1 : -1;
+        try { if (navigator.vibrate && nikayaState.pickerOrderSeqs.length > 1) navigator.vibrate(10); } catch(err){}
+        renderNikayaPicker();
+        if (nkPickerDeleteSeqs.size) clearNkPickerCloseTimer();
+        else scheduleNkPickerClose();
+      }
+      else if (e.key === 'Enter'){ e.preventDefault(); chooseNikayaPicker(nkPickerIdx); }
+      else if (e.key === 'Escape') hideNikayaPicker();
+    });
+    document.addEventListener('pointerdown', e=>{
+      const w = $('#nikayaContWrap');
+      if (!nkPickerLayer.hidden && Date.now() - nkPickerShownAt >= 300 && !nkPickerLayer.contains(e.target)
+          && !(nkPickerConfirmLayer && !nkPickerConfirmLayer.hidden && nkPickerConfirmLayer.contains(e.target))
+          && !(w && w.contains(e.target))) hideNikayaPicker();
+    }, true);
+    document.addEventListener('keydown', e=>{
+      if (e.key !== 'Escape' || !nkPickerLayer || nkPickerLayer.hidden) return;
+      if (nkPickerConfirmLayer && !nkPickerConfirmLayer.hidden) cancelNikayaPickerConfirm();
+      else hideNikayaPicker();
+    });
+    window.addEventListener('resize', hideNikayaPicker);
+  }
+  const seqs = nkPickerSeqs();
+  if (!seqs.length) return;
+  const curIdx = seqs.indexOf(nikayaState.seq);
+  nkPickerFollow = true;
+  nkPickerLastCurrentSeq = nikayaState.seq;
+  nkPickerIdx = curIdx >= 0 ? curIdx : (nikayaState.savedSeqs.length ? Math.max(0, seqs.indexOf(nikayaState.savedSeqs[0])) : seqs.length - 1);
+  clearNkPickerCloseTimer();
+  nkPickerCloseArmed = true;
+  nkPickerOpeningHold = !!fromLongPress;
+  nkPickerLayer.style.pointerEvents = fromLongPress ? 'none' : '';
+  nkPickerLayer.hidden = false;
+  nkPickerShownAt = Date.now();
+  renderNikayaPicker();
+  const r = wrap.getBoundingClientRect();
+  const w = nkPickerLayer.offsetWidth, h = nkPickerLayer.offsetHeight;
+  const centerX = (typeof cx === 'number') ? cx : r.left + r.width / 2;
+  const centerY = (typeof cy === 'number') ? cy : r.top + r.height / 2;
+  const left = Math.min(Math.max(8, centerX - w / 2), Math.max(8, window.innerWidth - w - 8));
+  const top = Math.min(Math.max(8, centerY - h / 2), Math.max(8, window.innerHeight - h - 8));
+  nkPickerLayer.style.left = left + 'px';
+  nkPickerLayer.style.top = top + 'px';
+  try { nkPickerLayer.focus({ preventScroll:true }); } catch(e){}
+  if (!fromLongPress) scheduleNkPickerClose();
+  /* 저장한 편 제목은 그 편이 든 묶음을 불러온 뒤 채웁니다 */
+  Promise.all(nkPickerSeqs().map(seq => ensureNikayaChunkFor(seq)))
+    .then(()=>{ if (nkPickerLayer && !nkPickerLayer.hidden) renderNikayaPicker(); })
+    .catch(()=>{});
+}
+
 
 async function loadNikayaCatalog(){
   if (nikayaState.catalog) { renderNikayaSeq(nikayaState.seq); return; }
