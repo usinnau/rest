@@ -3039,7 +3039,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1925b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1930b</p>
   </footer>
 </div>
 
@@ -3468,7 +3468,7 @@ function updateNikayaSavedUi(){
 ['touchstart','touchmove','wheel'].forEach(ev => window.addEventListener(ev, e=>{
   if (!nikayaState.ttsOn) return;
   /* 로터리 안에서 터치 중일 때는 쉬는 글처럼 5초 대기를 풀어 스크롤이 이어지게 합니다 */
-  const layer = (typeof nkPickerLayer !== 'undefined') ? nkPickerLayer : null;
+  const layer = (typeof nkPicker !== 'undefined' && nkPicker) ? nkPicker.layer : null;
   if (layer && !layer.hidden) {
     const t = (e.touches && e.touches[0]) || e;
     const r = layer.getBoundingClientRect();
@@ -3522,41 +3522,15 @@ function stopNikayaTts(){
   highlightNikayaChunk(-1);
   updateNikayaTtsBtn();
 }
-function cleanNikayaTtsText(t){
-  let v = String(t || '');
-  /* 화면 표시는 그대로 두고 읽기만 건너뜁니다.
-     '범망경 (梵網經)'처럼 우리말 뒤 괄호·대괄호 안 한문은 같은 말을
-     반복해 읽으므로 빼고, 우리말 없이 한문만 있는 문구도 넘어갑니다 */
-  v = v.replace(/\([^)]*\)|\[[^\]]*\]|【[^】]*】/g, m =>
-    (/[\u3400-\u9fff]/.test(m) && !/[가-힣]/.test(m)) ? '' : m);
-  /* '범망경 梵網經'처럼 우리말 바로 뒤에 붙은 같은 한문 표기도 뺍니다 */
-  v = v.replace(/([가-힣]+)\s+[\u3400-\u9fff]+([가-힣]{0,3})(?=[\s,.:;!?]|$)/g, '$1$2');
-  if (/[\u3400-\u9fff]/.test(v) && !/[가-힣]/.test(v)) return '';
-  return v.replace(/\s+/g, ' ').replace(/([가-힣])\s+(을|를|이|가|은|는|의|에|와|과|도|만|으로|로)(?=[\s,.:;!?]|$)/g, '$1$2').replace(/\s+([,.:;!?])/g, '$1').trim();
-}
+function cleanNikayaTtsText(t){ return savedPickerCleanTtsText(t);}
 function nikayaChunksOf(item){
-  const raw = [item.group + ', ' + item.title + (item.parts > 1 ? ' ' + item.part + '편' : '') + (item.sub ? ', ' + item.sub : '')];
+  const raw = [item.group + ', ' + item.title + (item.parts > 1? ' ' + item.part + '편': '') + (item.sub? ', ' + item.sub: '')];
   String(item.body || '').split(/\n+/).forEach(line => {
-    const t = line.trim(); if (!t) return;
-    (t.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [t]).forEach(x => { const v = x.trim(); if (v) raw.push(v); });
-  });
-  /* 처음부터가 아니라 '범망경'이 나오는 지점부터 읽습니다.
-     앞부분은 빈 문구로 두어 하이라이트 번호는 화면 문장과 그대로 맞춥니다 */
-  const startAt = raw.findIndex(t => t.includes('범망경'));
-  if (startAt >= 0){
-    for (let i = 0; i < startAt; i++) raw[i] = '';
-    raw[startAt] = raw[startAt].slice(raw[startAt].indexOf('범망경'));
-  }
-  const chunks = [];
-  let prevNorm = '';
-  raw.forEach(t => {
-    const v = cleanNikayaTtsText(t);
-    const norm = v.replace(/[\s,.:;!?'"“”‘’()[\]]/g, '');
-    /* 바로 앞 문구와 같은 문구는 중복이라 읽지 않고 넘어갑니다 */
-    chunks.push(v && norm && norm !== prevNorm ? v : '');
-    if (norm) prevNorm = norm;
-  });
-  return chunks;
+      const t = line.trim(); if (!t) return;
+      (t.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [t]).forEach(x => { const v = x.trim(); if (v) raw.push(v);});
+    });
+  /* 쉬는 글과 같은 읽기 함수: 시작 지점만 '범망경'으로 넘깁니다 */
+  return savedPickerTtsChunks(raw, { startMarker:'범망경', skipDuplicateHanja:true});
 }
 async function finishNikayaTts(){
   const doneSeq = nikayaState.seq;
@@ -3800,581 +3774,675 @@ function savedPickerShowConfirm(layer, parent, count){
   const noBtn = layer.querySelector('.tts-saved-delete-no');
   if (noBtn){ try { noBtn.focus(); } catch(e){} }
 }
-function savedPickerHideConfirm(layer){
-  if (layer){ layer.hidden = true; layer.style.display = 'none'; }
+/* 읽기 문구도 같은 함수로 만듭니다. 쉬는 글은 제목부터, 니까야는
+'범망경'부터가 시작 지점만 다르고, 중복 한문 건너뛰기는 같습니다.
+건너뛴 문구는 빈칸으로 두어 하이라이트 번호가 화면과 그대로 맞습니다. */
+function savedPickerCleanTtsText(t){
+  let v = String(t || '');
+  v = v.replace(/\([^)]*\)|\[[^\]]*\]|]*】/g, m =>
+    (/[\u3400-\u9fff]/.test(m) &&!/[가-힣]/.test(m))? '': m);
+  v = v.replace(/([가-힣]+)\s+[\u3400-\u9fff]+([가-힣]{0,3})(?=[\s,.:;!?]|$)/g, '$1$2');
+  if (/[\u3400-\u9fff]/.test(v) &&!/[가-힣]/.test(v)) return '';
+  return v.replace(/\s+/g, ' ').replace(/([가-힣])\s+(을|를|이|가|은|는|의|에|와|과|도|만|으로|로)(?=[\s,.:;!?]|$)/g, '$1$2').replace(/\s+([,.:;!?])/g, '$1').trim();
 }
-let nkPickerLayer = null, nkPickerIdx = 0, nkPickerCenterSeq = null, nkPickerShownAt = 0;
-let nkPickerFollow = true, nkPickerPointerDown = false, nkPickerOpeningHold = false, nkPickerIgnoreClickUntil = 0;
-let nkPickerCloseTimer = null, nkPickerCloseArmed = false, nkPickerCloseAt = 0, nkPickerLastCurrentSeq = null, nkPickerSyncPending = false;
-let nkPickerRing = null, nkPickerRingTimer = null;
-let nkPickerDeleteSeqs = new Set();
-let nkPickerConfirmLayer = null, nkPickerPendingSeqs = [], nkPickerConfirmShownAt = 0;
-let nkContLongPressSuppressUntil = 0;
-function nkPickerSeqs(){
-  const universe = [...nikayaState.savedHistorySeqs.filter(seq => !nikayaState.savedSeqs.includes(seq)), ...nikayaState.savedSeqs];
-  nikayaState.pickerOrderSeqs = savedPickerOrder(universe, nikayaState.pickerOrderSeqs);
-  return [...nikayaState.pickerOrderSeqs];
-}
-function pruneNkPickerDeleteSeqs(){ return savedPickerPruneDelete(nkPickerDeleteSeqs, nikayaState.savedSeqs); }
-function resetNkPickerRing(){ nkPickerRingTimer = savedPickerRingReset(nkPickerRing, nkPickerRingTimer); }
-function startNkPickerRing(delay){ savedPickerRingStart(nkPickerRing, delay, resetNkPickerRing, t=>{ nkPickerRingTimer = t; }); }
-function clearNkPickerCloseTimer(){
-  clearTimeout(nkPickerCloseTimer); nkPickerCloseTimer = null; nkPickerCloseAt = 0;
-  resetNkPickerRing();
-}
-function scheduleNkPickerClose(ms){
-  nkPickerCloseArmed = true;
-  const r = savedPickerScheduleClose(ms, nkPickerCloseTimer, startNkPickerRing, ()=>{ nkPickerCloseTimer = null; hideNikayaPicker(); });
-  nkPickerCloseTimer = r.timer; nkPickerCloseAt = r.at;
-}
-function hideNikayaPicker(){
-  clearNkPickerCloseTimer();
-  nkPickerCloseArmed = false;
-  nkPickerOpeningHold = false;
-  nkPickerDeleteSeqs.clear();
-  nkPickerPendingSeqs = [];
-  if (nkPickerConfirmLayer){ nkPickerConfirmLayer.hidden = true; nkPickerConfirmLayer.style.display = 'none'; }
-  if (nkPickerLayer){ nkPickerLayer.hidden = true; nkPickerLayer.style.pointerEvents = ''; }
-}
-function syncNikayaPicker(){
-  if (!nkPickerLayer || nkPickerLayer.hidden) return;
-  pruneNkPickerDeleteSeqs();
-  if (nkPickerCloseArmed && !nkPickerCloseAt && !nkPickerPointerDown && !nkPickerOpeningHold
-      && !nkPickerDeleteSeqs.size && !(nkPickerConfirmLayer && !nkPickerConfirmLayer.hidden)){
-    scheduleNkPickerClose();
-  }
-  if (nkPickerCloseArmed && nkPickerCloseAt && !nkPickerPointerDown){
-    const remain = nkPickerCloseAt - Date.now();
-    if (remain <= 0){ hideNikayaPicker(); return; }
-    if (!nkPickerCloseTimer){
-      nkPickerCloseTimer = setTimeout(()=>{ nkPickerCloseTimer = null; hideNikayaPicker(); }, remain);
+function savedPickerTtsChunks(raw, opts){
+  const list = [...raw];
+  const marker = opts && opts.startMarker;
+  if (marker){
+    const startAt = list.findIndex(t => t.includes(marker));
+    if (startAt >= 0){
+      for (let i = 0; i < startAt; i++) list[i] = '';
+      list[startAt] = list[startAt].slice(list[startAt].indexOf(marker));
     }
   }
-  const changed = nkPickerLastCurrentSeq !== null && nikayaState.seq !== nkPickerLastCurrentSeq;
-  if (nkPickerPointerDown){
-    if (changed && !nkPickerFollow) nkPickerLastCurrentSeq = nikayaState.seq;
-    nkPickerSyncPending = true;
-    return;
-  }
-  if (changed && nikayaState.savedMode && nikayaState.ttsOn) nkPickerFollow = true;
-  nkPickerLastCurrentSeq = nikayaState.seq;
-  const seqs = nkPickerSeqs();
-  if (!seqs.length){ hideNikayaPicker(); return; }
-  if (nkPickerFollow){
-    const curIdx = seqs.indexOf(nikayaState.seq);
-    const firstIdx = nikayaState.savedSeqs.length ? seqs.indexOf(nikayaState.savedSeqs[0]) : -1;
-    if (curIdx >= 0) nkPickerIdx = curIdx;
-    else if (firstIdx >= 0) nkPickerIdx = firstIdx;
-  } else if (nkPickerCenterSeq){
-    const keepIdx = seqs.indexOf(nkPickerCenterSeq);
-    if (keepIdx >= 0) nkPickerIdx = keepIdx;
-  }
-  renderNikayaPicker();
-}
-function chooseNikayaPicker(idx, opts){
-  const seqs = nkPickerSeqs();
-  const seq = seqs.length ? seqs[((idx % seqs.length) + seqs.length) % seqs.length] : null;
-  if (!seq) return;
-  const preserveDeleteQueue = !!pruneNkPickerDeleteSeqs().size;
-  const closeAfterChoose = ()=>{
-    if (preserveDeleteQueue && pruneNkPickerDeleteSeqs().size) clearNkPickerCloseTimer();
-    else scheduleNkPickerClose(1500);
-  };
-  const orderBefore = [...seqs];
-  if (nikayaState.savedSeqs.includes(seq)){
-    /* 안 들은 편을 고르면 다시 듣기로 앞에 넣어 둔 들은 편은 빼서 개수를 되돌립니다 */
-    nikayaState.savedSeqs = nikayaState.savedSeqs.filter(x => x === seq || !nikayaState.savedDoneSeqs.has(x)
-      || (preserveDeleteQueue && nkPickerDeleteSeqs.has(x)));
-    persistNikayaSaved();
-    startNikayaSaved(seq, opts);
-    nikayaState.pickerOrderSeqs = [...orderBefore.filter(x => !nikayaState.savedSeqs.includes(x)), ...nikayaState.savedSeqs];
-  } else {
-    /* 들은 편을 다시 고르면 그 편 하나만 남은 순서 앞에 넣습니다 */
-    nikayaState.savedSeqs = [seq, ...nikayaState.savedSeqs.filter(x => x !== seq && (!nikayaState.savedDoneSeqs.has(x)
-      || (preserveDeleteQueue && nkPickerDeleteSeqs.has(x))))];
-    persistNikayaSaved();
-    startNikayaSaved(seq, opts);
-  }
-  nkPickerFollow = true;
-  closeAfterChoose();
-  syncNikayaPicker();
-}
-function toggleNikayaPickerCenter(skipVibrate){
-  const seq = nkPickerCenterSeq;
-  if (!seq) return;
-  if (!skipVibrate){ try { if (navigator.vibrate) navigator.vibrate(20); } catch(e){} }
-  if (seq === nikayaState.seq && nikayaState.ttsOn){
-    pauseNikayaTts();
-    nkPickerFollow = true;
-    renderNikayaPicker();
-    return;
-  }
-  if (seq === nikayaState.seq && nikayaState.ttsPaused){
-    if (nikayaState.savedSeqs.includes(seq)) nikayaState.savedMode = true;
-    playNikayaTts();
-    nkPickerFollow = true;
-    renderNikayaPicker();
-    return;
-  }
-  chooseNikayaPicker(nkPickerIdx);
-}
-function deleteNikayaPickerSelected(snapshot){
-  const seqs = [...new Set(snapshot || [])].filter(seq => nikayaState.savedSeqs.includes(seq));
-  if (!seqs.length){
-    pruneNkPickerDeleteSeqs();
-    if (nkPickerLayer && !nkPickerLayer.hidden){ renderNikayaPicker(); scheduleNkPickerClose(); }
-    return;
-  }
-  seqs.forEach(seq => {
-    nikayaState.savedSeqs = nikayaState.savedSeqs.filter(x => x !== seq);
-    nikayaState.savedHistorySeqs = nikayaState.savedHistorySeqs.filter(x => x !== seq);
-    nikayaState.pickerOrderSeqs = nikayaState.pickerOrderSeqs.filter(x => x !== seq);
-    nikayaState.savedDoneSeqs.delete(seq);
-  });
-  if (!nikayaState.savedSeqs.length && !nikayaState.ttsOn && !nikayaState.ttsPaused) nikayaState.savedMode = false;
-  persistNikayaSaved();
-  nkPickerDeleteSeqs.clear();
-  toast(seqs.length === 1 ? '해당 경전을 저장에서 지웠어요' : '선택한 ' + seqs.length + '편을 저장에서 지웠어요');
-  updateNikayaTtsBtn();
-  if (!nkPickerSeqs().length){ hideNikayaPicker(); return; }
-  nkPickerFollow = false;
-  renderNikayaPicker();
-  scheduleNkPickerClose();
-}
-function hideNikayaPickerConfirm(){ nkPickerPendingSeqs = []; savedPickerHideConfirm(nkPickerConfirmLayer); }
-function cancelNikayaPickerConfirm(){
-  hideNikayaPickerConfirm();
-  clearNkPickerCloseTimer();
-  if (nkPickerLayer && !nkPickerLayer.hidden) renderNikayaPicker();
-}
-function showNikayaPickerConfirm(seqs){
-  clearNkPickerCloseTimer();
-  nkPickerPendingSeqs = [...seqs];
-  if (!nkPickerConfirmLayer){
-    nkPickerConfirmLayer = savedPickerCreateConfirm(nkPickerLayer, {
-      shownAt: ()=>nkPickerConfirmShownAt,
-      onCancel: cancelNikayaPickerConfirm,
-      onYes: ()=>{ const pending = nkPickerPendingSeqs; hideNikayaPickerConfirm(); deleteNikayaPickerSelected(pending); }
+  if (!(opts && opts.skipDuplicateHanja)) return list.filter(Boolean);
+  const chunks = [];
+  let prevNorm = '';
+  list.forEach(t => {
+      const v = savedPickerCleanTtsText(t);
+      const norm = v.replace(/[\s,.:;!?'"\u201c\u201d\u2018\u2019()[\]]/g, '');
+      chunks.push(v && norm && norm!== prevNorm? v: '');
+      if (norm) prevNorm = norm;
     });
-  }
-  savedPickerShowConfirm(nkPickerConfirmLayer, nkPickerLayer, seqs.length);
-  nkPickerConfirmShownAt = Date.now();
+  return chunks;
 }
-function handleNikayaPickerTap(idx, seq, off, deleteArmed, onDeleteIcon){
-  try { if (navigator.vibrate) navigator.vibrate(20); } catch(e){}
-  if (deleteArmed && onDeleteIcon){
-    const selected = [...pruneNkPickerDeleteSeqs()];
-    if (!selected.includes(seq)) selected.push(seq);
-    if (selected.length >= 2) showNikayaPickerConfirm(selected);
-    else deleteNikayaPickerSelected(selected);
-    return;
+
+/* ===== 저장글 로터리 공통 함수 하나 =====
+그리기·포인터·고르기·토글까지 여기서 한 번만 구현합니다.
+쉬는 글과 니까야의 차이는 아래 옵션으로만 넘깁니다:
+데이터 목록·저장 키·배경 그림 유무·읽기 시작 지점·재생 콜백.
+저장 데이터 자체는 각자 분리해 둡니다. */
+function createSavedPicker(opts){
+  let layer = null, idx = 0, centerId = null, shownAt = 0;
+  let follow = true, pointerDown = false, openingHold = false, ignoreClickUntil = 0;
+  let closeTimer = null, closeArmed = false, closeAt = 0, lastCurrentId = null;
+  let syncPending = false, syncTimer = null;
+  let ring = null, ringTimer = null;
+  const deleteIds = new Set();
+  let confirmLayer = null, pendingIds = [], confirmShownAt = 0;
+  const pruneDelete = ()=>savedPickerPruneDelete(deleteIds, opts.saved());
+  function resetRing(){ ringTimer = savedPickerRingReset(ring, ringTimer);}
+  function startRing(delay){ savedPickerRingStart(ring, delay, resetRing, t=>{ ringTimer = t;});}
+  function clearCloseTimer(){ clearTimeout(closeTimer); closeTimer = null; closeAt = 0; resetRing();}
+  function scheduleClose(ms){
+    closeArmed = true;
+    const r = savedPickerScheduleClose(ms, closeTimer, startRing, ()=>{ closeTimer = null; hide();});
+    closeTimer = r.timer; closeAt = r.at;
   }
-  if (off === 0 && seq === nikayaState.seq){
-    toggleNikayaPickerCenter(true);
-    if (pruneNkPickerDeleteSeqs().size) clearNkPickerCloseTimer();
-    else scheduleNkPickerClose(5000);
-  } else if (off === 0){
-    chooseNikayaPicker(idx);
-  } else {
-    nkPickerFollow = false; nkPickerIdx = idx; renderNikayaPicker();
-    if (nkPickerDeleteSeqs.size) clearNkPickerCloseTimer();
-    else scheduleNkPickerClose();
+  function hide(){
+    clearCloseTimer();
+    closeArmed = false;
+    openingHold = false;
+    deleteIds.clear();
+    pendingIds = [];
+    if (confirmLayer){ confirmLayer.hidden = true; confirmLayer.style.display = 'none';}
+    if (layer){ layer.hidden = true; layer.style.pointerEvents = '';}
   }
-}
-function renderNikayaPicker(){
-  if (!nkPickerLayer) return;
-  const seqs = nkPickerSeqs();
-  const n = seqs.length;
-  if (!n){ hideNikayaPicker(); return; }
-  nkPickerIdx = savedPickerWrap(nkPickerIdx, n);
-  nkPickerCenterSeq = seqs[nkPickerIdx];
-  pruneNkPickerDeleteSeqs();
-  const hint = nkPickerLayer.querySelector('.tts-saved-picker-hint');
-  if (hint) hint.textContent = savedPickerHintText(nkPickerDeleteSeqs.size);
-  const wheel = nkPickerLayer.querySelector('.tts-saved-picker-wheel');
-  wheel.textContent = '';
-  const visibleIdx = { '-2':-1, '-1':-1, '0':-1, '1':-1, '2':-1 };
-  const usedIdx = new Set();
-  [false, true].forEach(wrapPass => {
-    [0,-1,1,-2,2].forEach(off => {
-      if (visibleIdx[off] >= 0) return;
-      const raw = nkPickerIdx + off;
-      const out = raw < 0 || raw >= n;
-      if (out !== wrapPass) return;
-      if (out && n <= 3) return;
-      const idx = out ? ((raw % n) + n) % n : raw;
-      if (usedIdx.has(idx)) return;
-      usedIdx.add(idx);
-      visibleIdx[off] = idx;
-    });
-  });
-  const marqueeCandidates = [];
-  [-2,-1,0,1,2].forEach(off => {
-    const idx = visibleIdx[off];
-    if (idx < 0){
-      const spacer = document.createElement('div');
-      spacer.className = 'tts-saved-picker-item dist' + Math.min(2, Math.abs(off));
-      spacer.style.visibility = 'hidden';
-      spacer.setAttribute('aria-hidden', 'true');
-      spacer.textContent = '\u00a0';
-      wheel.appendChild(spacer);
+  function sync(){
+    if (!layer || layer.hidden) return;
+    pruneDelete();
+    if (closeArmed &&!closeAt &&!pointerDown &&!openingHold
+        &&!deleteIds.size &&!(confirmLayer &&!confirmLayer.hidden)){
+      scheduleClose();
+    }
+    if (closeArmed && closeAt &&!pointerDown){
+      const remain = closeAt - Date.now();
+      if (remain <= 0){ hide(); return;}
+      if (!closeTimer){
+        closeTimer = setTimeout(()=>{ closeTimer = null; hide();}, remain);
+      }
+    }
+    const changed = lastCurrentId!== null && opts.current()!== lastCurrentId;
+    if (pointerDown){
+      if (changed &&!follow) lastCurrentId = opts.current();
+      syncPending = true;
       return;
     }
-    const seq = seqs[idx];
-    const heard = seq !== nikayaState.seq && (!nikayaState.savedSeqs.includes(seq) || nikayaState.savedDoneSeqs.has(seq));
-    const isCurrent = !heard && seq === nikayaState.seq;
-    const playing = isCurrent && nikayaState.ttsOn;
-    const paused = isCurrent && !nikayaState.ttsOn;
-    const deleteArmed = nkPickerDeleteSeqs.has(seq) && nikayaState.savedSeqs.includes(seq);
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'tts-saved-picker-item dist' + Math.min(2, Math.abs(off)) + (heard ? ' heard' : '') + (playing ? ' playing' : '') + (paused ? ' paused' : '') + (deleteArmed ? ' delete-armed' : '');
-    b.dataset.idx = String(idx); b.dataset.off = String(off); b.dataset.seq = String(seq);
-    const iconSvg = deleteArmed
-      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'
-      : (playing
-      ? '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/></svg>'
-      : (paused
-        ? '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>'
-        : (heard
-          ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 6.5"/></svg>'
-          : '')));
-    let icon = null;
-    if (iconSvg){
-      icon = document.createElement('span');
-      icon.className = 'tts-saved-picker-icon' + (deleteArmed ? ' delete' : '');
-      if (deleteArmed){
-        const delLabel = nkPickerDeleteSeqs.size >= 2 ? '선택된 ' + nkPickerDeleteSeqs.size + '편 삭제' : '이 저장글 삭제';
-        icon.setAttribute('role','button'); icon.setAttribute('aria-label', delLabel); icon.title = delLabel;
-      }
-      icon.innerHTML = iconSvg;
-      b.appendChild(icon);
+    if (changed && opts.savedMode() && opts.isPlaying()) follow = true;
+    lastCurrentId = opts.current();
+    const ids = opts.items();
+    if (!ids.length){ hide(); return;}
+    if (follow){
+      const curIdx = ids.indexOf(opts.current());
+      const firstIdx = opts.saved().length? ids.indexOf(opts.saved()[0]): -1;
+      if (curIdx >= 0) idx = curIdx;
+      else if (firstIdx >= 0) idx = firstIdx;
+    } else if (centerId!== null && centerId!== undefined){
+      const keepIdx = ids.indexOf(centerId);
+      if (keepIdx >= 0) idx = keepIdx;
     }
-    const title = document.createElement('span');
-    title.className = 'tts-saved-picker-title';
-    const fullTitle = nikayaTitleOf(seq);
-    if (off === 0 || isCurrent){
-      title.textContent = fullTitle;
-      title.title = fullTitle;
-      marqueeCandidates.push({ item:b, icon, title, fullTitle });
+    render();
+  }
+  function choose(at, chooseOpts){
+    const ids = opts.items();
+    const id = ids.length? ids[savedPickerWrap(at, ids.length)]: null;
+    if (id === null || id === undefined) return;
+    const preserveDeleteQueue =!!pruneDelete().size;
+    const closeAfterChoose = ()=>{
+      if (preserveDeleteQueue && pruneDelete().size) clearCloseTimer();
+      else scheduleClose(1500);
+    };
+    const orderBefore = [...ids];
+    const done = opts.done();
+    const dropped = opts.saved().filter(x => x!== id && done.has(x)
+        &&!(preserveDeleteQueue && deleteIds.has(x)));
+    if (opts.saved().includes(id)){
+      /* 안 들은 글을 고르면 다시 듣기로 앞에 넣어 둔 들은 글은 빼서 개수를 되돌립니다 */
+      if (dropped.length){
+        opts.setSaved(opts.saved().filter(x => x === id ||!done.has(x)
+              || (preserveDeleteQueue && deleteIds.has(x))));
+        opts.persist();
+        if (opts.onDropped) opts.onDropped(dropped, null);
+      }
+      opts.play(id, chooseOpts);
+      opts.setOrder([...orderBefore.filter(x =>!opts.saved().includes(x)),...opts.saved()]);
     } else {
-      title.textContent = shortNikayaTitle(seq, Math.abs(off) === 1 ? 13 : 10);
+      /* 들은 글을 다시 고르면 그 글 하나만 남은 순서 앞에 넣습니다 */
+      opts.setSaved([id,...opts.saved().filter(x => x!== id && (!done.has(x)
+                || (preserveDeleteQueue && deleteIds.has(x))))]);
+      opts.persist();
+      if (opts.onDropped) opts.onDropped(dropped, id);
+      opts.play(id, chooseOpts);
     }
-    b.appendChild(title);
-    b.setAttribute('role', 'option');
-    b.setAttribute('aria-selected', String(off === 0));
-    b.addEventListener('click', e=>{
-      if (nkPickerOpeningHold || Date.now() < nkPickerIgnoreClickUntil) return;
-      if (nkPickerLayer.dataset.dragged === '1' || nkPickerLayer.dataset.longPressed === '1') return;
-      handleNikayaPickerTap(idx, seq, off, deleteArmed, !!(e.target.closest && e.target.closest('.tts-saved-picker-icon.delete')));
-    });
-    wheel.appendChild(b);
-  });
-  marqueeCandidates.forEach(({ item, icon, title, fullTitle })=>{
-    const itemStyle = getComputedStyle(item);
-    const iconWidth = icon ? icon.offsetWidth + (parseFloat(itemStyle.columnGap) || 0) : 0;
-    const availableWidth = item.clientWidth
-      - (parseFloat(itemStyle.paddingLeft) || 0)
-      - (parseFloat(itemStyle.paddingRight) || 0)
-      - iconWidth;
-    const titleStyle = getComputedStyle(title);
-    let measuredWidth = 0;
-    try {
-      const ctx = document.createElement('canvas').getContext('2d');
-      ctx.font = titleStyle.fontStyle + ' ' + titleStyle.fontVariant + ' ' + titleStyle.fontWeight + ' ' + titleStyle.fontSize + ' ' + titleStyle.fontFamily;
-      measuredWidth = ctx.measureText(fullTitle).width;
-      const letterSpacing = parseFloat(titleStyle.letterSpacing);
-      if (letterSpacing) measuredWidth += letterSpacing * fullTitle.length;
-    } catch(e){}
-    if (Math.max(title.scrollWidth, measuredWidth) <= availableWidth - 4) return;
-    title.classList.add('marquee');
-    title.textContent = '';
-    const track = document.createElement('span');
-    track.className = 'tts-saved-picker-title-track';
-    track.style.animationDuration = Math.max(7, fullTitle.length * 0.5) + 's';
-    [0, 1].forEach(()=>{
-      const part = document.createElement('span');
-      part.textContent = fullTitle;
-      track.appendChild(part);
-    });
-    title.appendChild(track);
-  });
-}
-function showNikayaPicker(cx, cy, fromLongPress){
-  const wrap = $('#nikayaContWrap');
-  if ((!nikayaState.savedSeqs.length && !nikayaState.savedHistorySeqs.length) || !wrap) return;
-  if (!nkPickerLayer){
-    nkPickerLayer = document.createElement('div');
-    nkPickerLayer.className = 'tts-saved-picker nikaya-picker';
-    nkPickerLayer.setAttribute('role', 'listbox');
-    nkPickerLayer.setAttribute('aria-label', '저장된 경전 고르기');
-    nkPickerLayer.tabIndex = -1;
-    const ringSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    ringSvg.setAttribute('class', 'tts-saved-picker-ring');
-    ringSvg.setAttribute('viewBox', '0 0 100 100');
-    ringSvg.setAttribute('aria-hidden', 'true');
-    const ringDefs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
-    const ringGrad = document.createElementNS('http://www.w3.org/2000/svg', 'linearGradient');
-    ringGrad.setAttribute('id', 'nkRingGrad');
-    ringGrad.setAttribute('x1', '0'); ringGrad.setAttribute('y1', '0');
-    ringGrad.setAttribute('x2', '1'); ringGrad.setAttribute('y2', '1');
-    [['0%', '#4c6b53'], ['55%', '#6d8f6a'], ['100%', '#b08d4f']].forEach(([off, col])=>{
-      const stop = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
-      stop.setAttribute('offset', off); stop.setAttribute('stop-color', col);
-      ringGrad.appendChild(stop);
-    });
-    ringDefs.appendChild(ringGrad);
-    ringSvg.appendChild(ringDefs);
-    nkPickerRing = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-    nkPickerRing.setAttribute('class', 'ring-progress');
-    nkPickerRing.setAttribute('cx', '50');
-    nkPickerRing.setAttribute('cy', '50');
-    nkPickerRing.setAttribute('r', '48');
-    nkPickerRing.setAttribute('fill', 'none');
-    nkPickerRing.setAttribute('stroke', 'url(#nkRingGrad)');
-    nkPickerRing.setAttribute('stroke-width', '1.6');
-    nkPickerRing.setAttribute('stroke-linecap', 'round');
-    nkPickerRing.setAttribute('stroke-dasharray', '302');
-    nkPickerRing.setAttribute('stroke-dashoffset', '0');
-    const ringTrack = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-    ringTrack.setAttribute('class', 'ring-track');
-    ringTrack.setAttribute('cx', '50'); ringTrack.setAttribute('cy', '50'); ringTrack.setAttribute('r', '48');
-    ringTrack.setAttribute('fill', 'none'); ringTrack.setAttribute('stroke', 'rgba(76,107,83,.16)');
-    if (ringTrack.style) ringTrack.style.stroke = 'rgba(76,107,83,.16)';
-    ringTrack.setAttribute('stroke-width', '1');
-    ringSvg.appendChild(ringTrack);
-    ringSvg.appendChild(nkPickerRing);
-    const wheel = document.createElement('div');
-    wheel.className = 'tts-saved-picker-wheel';
-    const hint = document.createElement('div');
-    hint.className = 'tts-saved-picker-hint';
-    hint.textContent = '돌려 고르고 가운데를 누르세요';
-    nkPickerLayer.append(ringSvg, wheel, hint);
-    document.body.appendChild(nkPickerLayer);
-    let dragY = null, dragAcc = 0, dragStartX = null, dragStartY = null, dragOnCenter = false, centerSlideX = 0, centerSlideOffset = 0;
-    let deleteArmedAtDown = false, deleteSlideToggled = false, rightSlidePlaySeq = null;
-    /* 오른쪽으로 밀어 둔 동안 로터리 밑 안내글에 처음부터 듣는다고 알립니다 */
-    const paintNkRightSlideHint = (on)=>{
-      const el = nkPickerLayer.querySelector('.tts-saved-picker-hint');
-      if (!el) return;
-      el.textContent = savedPickerHintText(nkPickerDeleteSeqs.size, on);
-    };
-    let centerSlideItem = null, centerSlideFrame = 0, centerReturnTimer = null;
-    const paintCenterSlide = ()=>{
-      centerSlideFrame = 0;
-      if (!centerSlideItem || !centerSlideItem.isConnected || !centerSlideItem.classList.contains('dist0')){
-        centerSlideItem = nkPickerLayer.querySelector('.tts-saved-picker-item.dist0');
-      }
-      if (!centerSlideItem) return;
-      centerSlideItem.classList.add('center-sliding');
-      centerSlideItem.style.transition = 'opacity .18s ease,background .18s ease';
-      centerSlideItem.style.transform = centerSlideX ? 'translate3d(' + centerSlideX + 'px,0,0)' : '';
-    };
-    const applyCenterSlide = (returning)=>{
-      if (returning && centerSlideItem && centerSlideItem.isConnected){
-        if (centerSlideFrame){ cancelAnimationFrame(centerSlideFrame); centerSlideFrame = 0; }
-        centerSlideItem.style.transition = 'transform .18s cubic-bezier(.22,.8,.36,1),opacity .18s ease,background .18s ease';
-        centerSlideItem.style.transform = '';
-        const item = centerSlideItem;
-        clearTimeout(centerReturnTimer);
-        centerReturnTimer = setTimeout(()=>{ centerReturnTimer = null; item.classList.remove('center-sliding'); }, 200);
-        return;
-      }
-      if (!centerSlideFrame) centerSlideFrame = requestAnimationFrame(paintCenterSlide);
-    };
-    let centerLongPressTimer = null;
-    let downTap = null;
-    const clearCenterLongPress = ()=>{ clearTimeout(centerLongPressTimer); centerLongPressTimer = null; };
-    nkPickerLayer.addEventListener('pointerdown', e=>{
-      nkPickerIgnoreClickUntil = 0;
-      clearNkPickerCloseTimer(); clearCenterLongPress();
-      dragY = e.clientY; dragAcc = 0; dragStartX = e.clientX; dragStartY = e.clientY; centerSlideX = 0; centerSlideOffset = 0;
-      dragOnCenter = !!(e.target.closest && e.target.closest('.tts-saved-picker-item.dist0'));
-      deleteArmedAtDown = dragOnCenter && nkPickerDeleteSeqs.has(nkPickerCenterSeq);
-      deleteSlideToggled = false; rightSlidePlaySeq = null;
-      nkPickerPointerDown = true; nkPickerLayer.dataset.dragged = ''; nkPickerLayer.dataset.longPressed = '';
-      const onDeleteIcon = !!(e.target.closest && e.target.closest('.tts-saved-picker-icon.delete'));
-      const downItem = e.target.closest ? e.target.closest('.tts-saved-picker-item') : null;
-      downTap = (downItem && downItem.dataset.seq && e.isPrimary !== false && (e.pointerType !== 'mouse' || e.button === 0))
-        ? { idx:Number(downItem.dataset.idx), off:Number(downItem.dataset.off), seq:Number(downItem.dataset.seq),
-            deleteArmed:downItem.classList.contains('delete-armed'), onDeleteIcon,
-            x:e.clientX, y:e.clientY, time:Date.now(), pointerId:e.pointerId }
-        : null;
-      if (dragOnCenter && !onDeleteIcon && !nkPickerDeleteSeqs.has(nkPickerCenterSeq)
-          && e.isPrimary !== false && (e.pointerType !== 'mouse' || e.button === 0)){
-        const pressedCenterSeq = nkPickerCenterSeq;
-        centerLongPressTimer = setTimeout(()=>{
-          centerLongPressTimer = null;
-          if (nkPickerLayer.hidden || !nkPickerPointerDown || nkPickerOpeningHold) return;
-          if (nkPickerLayer.dataset.dragged === '1' || nkPickerCenterSeq !== pressedCenterSeq) return;
-          if (nkPickerDeleteSeqs.has(pressedCenterSeq)) return;
-          nkPickerLayer.dataset.longPressed = '1';
-          toggleNikayaPickerCenter();
-        }, 500);
-      }
-    });
-    nkPickerLayer.addEventListener('contextmenu', e=>{ if (e.target.closest && e.target.closest('.tts-saved-picker-item.dist0')) e.preventDefault(); });
-    nkPickerLayer.addEventListener('pointermove', e=>{
-      if (dragY === null) return;
-      if (centerLongPressTimer && dragStartX !== null
-          && Math.hypot(e.clientX - dragStartX, e.clientY - dragStartY) > 10) clearCenterLongPress();
-      if (dragOnCenter && dragStartX !== null){
-        const dx = e.clientX - dragStartX, dy = e.clientY - dragStartY;
-        if (Math.abs(dx) >= 6 && Math.abs(dx) > Math.abs(dy) * 1.2){
-          dragY = e.clientY;
-          if (!centerSlideOffset) centerSlideOffset = dx;
-          centerSlideX = Math.max(-40, Math.min(40, (dx - centerSlideOffset) * .75));
-          nkPickerLayer.dataset.dragged = '1';
-          clearNkPickerCloseTimer();
-          if (Math.abs(dx) >= 28 && !deleteSlideToggled && nkPickerCenterSeq){
-            if (dx < 0){
-              deleteSlideToggled = true;
-              if (!deleteArmedAtDown && !nkPickerDeleteSeqs.has(nkPickerCenterSeq)
-                  && nikayaState.savedSeqs.includes(nkPickerCenterSeq)){
-                nkPickerDeleteSeqs.add(nkPickerCenterSeq);
-                renderNikayaPicker();
-              }
-            } else if (nkPickerDeleteSeqs.has(nkPickerCenterSeq)){
-              nkPickerDeleteSeqs.delete(nkPickerCenterSeq);
-              deleteSlideToggled = true;
-              dragStartX = e.clientX; dragStartY = e.clientY; centerSlideX = 0; centerSlideOffset = 0;
-              renderNikayaPicker();
-              applyCenterSlide(true);
-              return;
-            } else if (!deleteArmedAtDown){
-              rightSlidePlaySeq = nkPickerCenterSeq;
-              deleteSlideToggled = true;
-            }
-          }
-          paintNkRightSlideHint(dx >= 28 && !!rightSlidePlaySeq && rightSlidePlaySeq === nkPickerCenterSeq);
-          applyCenterSlide();
+    follow = true;
+    closeAfterChoose();
+    sync();
+  }
+  function toggleCenter(skipVibrate){
+    const id = centerId;
+    if (id === null || id === undefined) return;
+    if (!skipVibrate) savedPickerVibrate(20);
+    if (id === opts.current() && opts.isPlaying()){
+      opts.onPause();
+      follow = true;
+      render();
+      return;
+    }
+    if (id === opts.current() && opts.canResume()){
+      opts.onResume();
+      follow = true;
+      render();
+      return;
+    }
+    choose(idx);
+  }
+  function deleteSelected(snapshot){
+    const ids = [...new Set(snapshot || [])].filter(id => opts.saved().includes(id));
+    if (!ids.length){
+      pruneDelete();
+      if (layer &&!layer.hidden){ render(); scheduleClose();}
+      return;
+    }
+    opts.deleteItems(ids);
+    deleteIds.clear();
+    if (!opts.items().length){ hide(); return;}
+    follow = false;
+    render();
+    scheduleClose();
+  }
+  function hideConfirm(){ pendingIds = []; savedPickerHideConfirm(confirmLayer);}
+  function cancelConfirm(){
+    hideConfirm();
+    clearCloseTimer();
+    if (layer &&!layer.hidden) render();
+  }
+  function showConfirm(ids){
+    clearCloseTimer();
+    pendingIds = [...ids];
+    if (!confirmLayer){
+      confirmLayer = savedPickerCreateConfirm(layer, {
+          shownAt: ()=>confirmShownAt,
+          onCancel: cancelConfirm,
+          onYes: ()=>{ const pending = pendingIds; hideConfirm(); deleteSelected(pending);}
+        });
+    }
+    savedPickerShowConfirm(confirmLayer, layer, ids.length);
+    confirmShownAt = Date.now();
+  }
+  function handleTap(at, id, off, deleteArmed, onDeleteIcon){
+    savedPickerVibrate(20);
+    if (deleteArmed && onDeleteIcon){
+      const selected = [...pruneDelete()];
+      if (!selected.includes(id)) selected.push(id);
+      if (selected.length >= 2) showConfirm(selected);
+      else deleteSelected(selected);
+      return;
+    }
+    if (off === 0 && id === opts.current()){
+      toggleCenter(true);
+      if (pruneDelete().size) clearCloseTimer();
+      else scheduleClose(5000);
+    } else if (off === 0){
+      choose(at);
+    } else {
+      follow = false; idx = at; render();
+      if (deleteIds.size) clearCloseTimer();
+      else scheduleClose();
+    }
+  }
+  function render(){
+    if (!layer) return;
+    const ids = opts.items();
+    const n = ids.length;
+    if (!n){ hide(); return;}
+    idx = savedPickerWrap(idx, n);
+    centerId = ids[idx];
+    pruneDelete();
+    const hint = layer.querySelector('.tts-saved-picker-hint');
+    if (hint) hint.textContent = savedPickerHintText(deleteIds.size);
+    /* 그림이 있으면 가운데 글 그림을 배경으로 깔고, 없으면 배경 없이 둡니다 */
+    const centerImg = opts.bgOf? String(opts.bgOf(centerId) || '').trim(): '';
+    if (centerImg){
+      layer.style.setProperty('--tts-picker-bg', 'url("' + centerImg.replace(/["\\]/g, '') + '")');
+      layer.classList.add('has-bg');
+    } else {
+      layer.style.removeProperty('--tts-picker-bg');
+      layer.classList.remove('has-bg');
+    }
+    const wheel = layer.querySelector('.tts-saved-picker-wheel');
+    wheel.textContent = '';
+    const visibleIdx = { '-2':-1, '-1':-1, '0':-1, '1':-1, '2':-1};
+    const usedIdx = new Set();
+    [false, true].forEach(wrapPass => {
+        [0,-1,1,-2,2].forEach(off => {
+            if (visibleIdx[off] >= 0) return;
+            const raw = idx + off;
+            const out = raw < 0 || raw >= n;
+            if (out!== wrapPass) return;
+            if (out && n <= 3) return;
+            const at = out? savedPickerWrap(raw, n): raw;
+            if (usedIdx.has(at)) return;
+            usedIdx.add(at);
+            visibleIdx[off] = at;
+          });
+      });
+    const marqueeCandidates = [];
+    [-2,-1,0,1,2].forEach(off => {
+        const at = visibleIdx[off];
+        if (at < 0){
+          const spacer = document.createElement('div');
+          spacer.className = 'tts-saved-picker-item dist' + Math.min(2, Math.abs(off));
+          spacer.style.visibility = 'hidden';
+          spacer.setAttribute('aria-hidden', 'true');
+          spacer.textContent = '\u00a0';
+          wheel.appendChild(spacer);
           return;
         }
-        if (centerSlideX && Math.abs(dx) < 6){ centerSlideX = 0; centerSlideOffset = 0; paintNkRightSlideHint(false); applyCenterSlide(true); }
-      }
-      dragAcc += e.clientY - dragY; dragY = e.clientY;
-      while (Math.abs(dragAcc) >= 30){
-        const step = dragAcc < 0 ? 1 : -1;
-        dragAcc -= step * -30;
-        nkPickerLayer.dataset.dragged = '1';
-        clearNkPickerCloseTimer();
-        nkPickerFollow = false;
-        centerSlideX = 0; centerSlideOffset = 0;
-        nkPickerIdx += step;
-        try { if (navigator.vibrate && nikayaState.pickerOrderSeqs.length > 1) navigator.vibrate(10); } catch(err){}
-        renderNikayaPicker();
-      }
-    });
-    ['pointerup','pointercancel'].forEach(ev => window.addEventListener(ev, e=>{
-      if (!nkPickerLayer || nkPickerLayer.hidden) return;
-      clearCenterLongPress();
-      const wasDragged = nkPickerLayer.dataset.dragged === '1';
-      const wasPointerDown = nkPickerPointerDown;
-      const wasOpeningHold = nkPickerOpeningHold;
-      dragY = null;
-      paintNkRightSlideHint(false);
-      if (centerSlideX){ centerSlideX = 0; applyCenterSlide(true); }
-      centerSlideOffset = 0;
-      nkPickerPointerDown = false;
-      nkPickerOpeningHold = false;
-      if (wasOpeningHold){
-        nkPickerIgnoreClickUntil = Date.now() + 300;
-        nkPickerLayer.style.pointerEvents = '';
-      }
-      let handledTap = false;
-      if (ev === 'pointerup' && downTap && !wasOpeningHold
-          && nkPickerLayer.dataset.dragged !== '1'
-          && nkPickerLayer.dataset.longPressed !== '1'
-          && (downTap.pointerId == null || e.pointerId == null || downTap.pointerId === e.pointerId)
-          && Date.now() - downTap.time < 500
-          && Math.hypot(e.clientX - downTap.x, e.clientY - downTap.y) <= 14
-          && (downTap.off !== 0 || downTap.seq === nkPickerCenterSeq)){
-        handledTap = true;
-        nkPickerIgnoreClickUntil = Date.now() + 500;
-        handleNikayaPickerTap(downTap.idx, downTap.seq, downTap.off, downTap.deleteArmed, downTap.onDeleteIcon);
-      }
-      if (!downTap || downTap.pointerId == null || e.pointerId == null || downTap.pointerId === e.pointerId) downTap = null;
-      if (ev === 'pointerup' && rightSlidePlaySeq && !wasOpeningHold
-          && dragStartX !== null && e.clientX - dragStartX >= 28
-          && rightSlidePlaySeq === nkPickerCenterSeq){
-        handledTap = true;
-        nkPickerIgnoreClickUntil = Date.now() + 500;
-        try { if (navigator.vibrate) navigator.vibrate(20); } catch(err){}
-        chooseNikayaPicker(nkPickerIdx, { single:true });
-      }
-      rightSlidePlaySeq = null;
-      if (!handledTap && (wasDragged || wasPointerDown || wasOpeningHold)){
-        if (nkPickerDeleteSeqs.size) clearNkPickerCloseTimer();
-        else scheduleNkPickerClose();
-      }
-      setTimeout(()=>{ nkPickerLayer.dataset.dragged = ''; nkPickerLayer.dataset.longPressed = ''; }, 60);
-      if (nkPickerSyncPending){
-        nkPickerSyncPending = false;
-        setTimeout(syncNikayaPicker, 90);
-      }
-    }));
-    nkPickerLayer.addEventListener('wheel', e=>{
-      e.preventDefault();
-      nkPickerFollow = false;
-      nkPickerIdx += e.deltaY > 0 ? 1 : -1;
-      try { if (navigator.vibrate && nikayaState.pickerOrderSeqs.length > 1) navigator.vibrate(10); } catch(err){}
-      renderNikayaPicker();
-      if (nkPickerDeleteSeqs.size) clearNkPickerCloseTimer();
-      else scheduleNkPickerClose();
-    }, { passive:false });
-    nkPickerLayer.addEventListener('keydown', e=>{
-      if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){
-        e.preventDefault(); nkPickerFollow = false;
-        nkPickerIdx += e.key === 'ArrowDown' ? 1 : -1;
-        try { if (navigator.vibrate && nikayaState.pickerOrderSeqs.length > 1) navigator.vibrate(10); } catch(err){}
-        renderNikayaPicker();
-        if (nkPickerDeleteSeqs.size) clearNkPickerCloseTimer();
-        else scheduleNkPickerClose();
-      }
-      else if (e.key === 'Enter'){ e.preventDefault(); chooseNikayaPicker(nkPickerIdx); }
-      else if (e.key === 'Escape') hideNikayaPicker();
-    });
-    document.addEventListener('pointerdown', e=>{
-      const w = $('#nikayaContWrap');
-      if (!nkPickerLayer.hidden && Date.now() - nkPickerShownAt >= 300 && !nkPickerLayer.contains(e.target)
-          && !(nkPickerConfirmLayer && !nkPickerConfirmLayer.hidden && nkPickerConfirmLayer.contains(e.target))
-          && !(w && w.contains(e.target))) hideNikayaPicker();
-    }, true);
-    document.addEventListener('keydown', e=>{
-      if (e.key !== 'Escape' || !nkPickerLayer || nkPickerLayer.hidden) return;
-      if (nkPickerConfirmLayer && !nkPickerConfirmLayer.hidden) cancelNikayaPickerConfirm();
-      else hideNikayaPicker();
-    });
-    window.addEventListener('resize', hideNikayaPicker);
+        const id = ids[at];
+        const heard = id!== opts.current() && (!opts.saved().includes(id) || opts.done().has(id));
+        const isCurrent =!heard && id === opts.current();
+        const playing = isCurrent && opts.isPlaying();
+        const paused = isCurrent &&!opts.isPlaying();
+        const deleteArmed = deleteIds.has(id) && opts.saved().includes(id);
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'tts-saved-picker-item dist' + Math.min(2, Math.abs(off)) + (heard? ' heard': '') + (playing? ' playing': '') + (paused? ' paused': '') + (deleteArmed? ' delete-armed': '');
+        b.dataset.idx = String(at); b.dataset.off = String(off); b.dataset[opts.datasetKey] = String(id);
+        const iconSvg = deleteArmed
+          ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+          : (playing
+            ? '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/></svg>'
+            : (paused
+              ? '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>'
+              : (heard
+                ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 6.5"/></svg>'
+                : '')));
+        let icon = null;
+        if (iconSvg){
+          icon = document.createElement('span');
+          icon.className = 'tts-saved-picker-icon' + (deleteArmed? ' delete': '');
+          if (deleteArmed){
+            const delLabel = deleteIds.size >= 2? '선택된 ' + deleteIds.size + '편 삭제': '이 저장글 삭제';
+            icon.setAttribute('role','button'); icon.setAttribute('aria-label', delLabel); icon.title = delLabel;
+          }
+          icon.innerHTML = iconSvg;
+          b.appendChild(icon);
+        }
+        const title = document.createElement('span');
+        title.className = 'tts-saved-picker-title';
+        const fullTitle = opts.titleOf(id);
+        if (off === 0 || isCurrent){
+          title.textContent = fullTitle;
+          title.title = fullTitle;
+          marqueeCandidates.push({ item:b, icon, title, fullTitle});
+        } else {
+          title.textContent = opts.shortTitle(id, Math.abs(off) === 1? 13: 10);
+        }
+        b.appendChild(title);
+        b.setAttribute('role', 'option');
+        b.setAttribute('aria-selected', String(off === 0));
+        b.addEventListener('click', e=>{
+            if (openingHold || Date.now() < ignoreClickUntil) return;
+            if (layer.dataset.dragged === '1' || layer.dataset.longPressed === '1') return;
+            handleTap(at, id, off, deleteArmed,!!(e.target.closest && e.target.closest('.tts-saved-picker-icon.delete')));
+          });
+        wheel.appendChild(b);
+      });
+    marqueeCandidates.forEach(({ item, icon, title, fullTitle})=>{
+        const itemStyle = getComputedStyle(item);
+        const iconWidth = icon? icon.offsetWidth + (parseFloat(itemStyle.columnGap) || 0): 0;
+        const availableWidth = item.clientWidth
+        - (parseFloat(itemStyle.paddingLeft) || 0)
+        - (parseFloat(itemStyle.paddingRight) || 0)
+        - iconWidth;
+        const titleStyle = getComputedStyle(title);
+        let measuredWidth = 0;
+        try {
+          const ctx = document.createElement('canvas').getContext('2d');
+          ctx.font = titleStyle.fontStyle + ' ' + titleStyle.fontVariant + ' ' + titleStyle.fontWeight + ' ' + titleStyle.fontSize + ' ' + titleStyle.fontFamily;
+          measuredWidth = ctx.measureText(fullTitle).width;
+          const letterSpacing = parseFloat(titleStyle.letterSpacing);
+          if (letterSpacing) measuredWidth += letterSpacing * fullTitle.length;
+        } catch(e){}
+        if (Math.max(title.scrollWidth, measuredWidth) <= availableWidth - 4) return;
+        title.classList.add('marquee');
+        title.textContent = '';
+        const track = document.createElement('span');
+        track.className = 'tts-saved-picker-title-track';
+        track.style.animationDuration = Math.max(7, fullTitle.length * 0.5) + 's';
+        [0, 1].forEach(()=>{
+            const part = document.createElement('span');
+            part.textContent = fullTitle;
+            track.appendChild(part);
+          });
+        title.appendChild(track);
+      });
   }
-  const seqs = nkPickerSeqs();
-  if (!seqs.length) return;
-  const curIdx = seqs.indexOf(nikayaState.seq);
-  nkPickerFollow = true;
-  nkPickerLastCurrentSeq = nikayaState.seq;
-  nkPickerIdx = curIdx >= 0 ? curIdx : (nikayaState.savedSeqs.length ? Math.max(0, seqs.indexOf(nikayaState.savedSeqs[0])) : seqs.length - 1);
-  clearNkPickerCloseTimer();
-  nkPickerCloseArmed = true;
-  nkPickerOpeningHold = !!fromLongPress;
-  nkPickerLayer.style.pointerEvents = fromLongPress ? 'none' : '';
-  nkPickerLayer.hidden = false;
-  nkPickerShownAt = Date.now();
-  renderNikayaPicker();
-  const r = wrap.getBoundingClientRect();
-  const w = nkPickerLayer.offsetWidth, h = nkPickerLayer.offsetHeight;
-  const centerX = (typeof cx === 'number') ? cx : r.left + r.width / 2;
-  const centerY = (typeof cy === 'number') ? cy : r.top + r.height / 2;
-  const left = Math.min(Math.max(8, centerX - w / 2), Math.max(8, window.innerWidth - w - 8));
-  const top = Math.min(Math.max(8, centerY - h / 2), Math.max(8, window.innerHeight - h - 8));
-  nkPickerLayer.style.left = left + 'px';
-  nkPickerLayer.style.top = top + 'px';
-  try { nkPickerLayer.focus({ preventScroll:true }); } catch(e){}
-  if (!fromLongPress) scheduleNkPickerClose();
-  /* 저장한 편 제목은 그 편이 든 묶음을 불러온 뒤 채웁니다 */
-  Promise.all(nkPickerSeqs().map(seq => ensureNikayaChunkFor(seq)))
-    .then(()=>{ if (nkPickerLayer && !nkPickerLayer.hidden) renderNikayaPicker(); })
-    .catch(()=>{});
+  function show(cx, cy, fromLongPress){
+    const wrap = opts.anchor();
+    if (!opts.canShow() ||!wrap) return;
+    if (opts.onShow) opts.onShow();
+    if (!layer){
+      layer = document.createElement('div');
+      layer.className = 'tts-saved-picker' + (opts.className? ' ' + opts.className: '');
+      layer.setAttribute('role', 'listbox');
+      layer.setAttribute('aria-label', opts.ariaLabel);
+      layer.tabIndex = -1;
+      const ringSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      ringSvg.setAttribute('class', 'tts-saved-picker-ring');
+      ringSvg.setAttribute('viewBox', '0 0 100 100');
+      ringSvg.setAttribute('aria-hidden', 'true');
+      const ringDefs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+      const ringGrad = document.createElementNS('http://www.w3.org/2000/svg', 'linearGradient');
+      ringGrad.setAttribute('id', opts.ringGradId);
+      ringGrad.setAttribute('x1', '0'); ringGrad.setAttribute('y1', '0');
+      ringGrad.setAttribute('x2', '1'); ringGrad.setAttribute('y2', '1');
+      [['0%', '#4c6b53'], ['55%', '#6d8f6a'], ['100%', '#b08d4f']].forEach(([off, col])=>{
+          const stop = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
+          stop.setAttribute('offset', off); stop.setAttribute('stop-color', col);
+          ringGrad.appendChild(stop);
+        });
+      ringDefs.appendChild(ringGrad);
+      ringSvg.appendChild(ringDefs);
+      ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      ring.setAttribute('class', 'ring-progress');
+      ring.setAttribute('cx', '50');
+      ring.setAttribute('cy', '50');
+      ring.setAttribute('r', '48');
+      ring.setAttribute('fill', 'none');
+      ring.setAttribute('stroke', 'url(#' + opts.ringGradId + ')');
+      ring.setAttribute('stroke-width', '1.6');
+      ring.setAttribute('stroke-linecap', 'round');
+      ring.setAttribute('stroke-dasharray', '302');
+      ring.setAttribute('stroke-dashoffset', '0');
+      const ringTrack = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      ringTrack.setAttribute('class', 'ring-track');
+      ringTrack.setAttribute('cx', '50'); ringTrack.setAttribute('cy', '50'); ringTrack.setAttribute('r', '48');
+      ringTrack.setAttribute('fill', 'none'); ringTrack.setAttribute('stroke', 'rgba(76,107,83,.16)');
+      if (ringTrack.style) ringTrack.style.stroke = 'rgba(76,107,83,.16)';
+      ringTrack.setAttribute('stroke-width', '1');
+      ringSvg.appendChild(ringTrack);
+      ringSvg.appendChild(ring);
+      const wheel = document.createElement('div');
+      wheel.className = 'tts-saved-picker-wheel';
+      const hint = document.createElement('div');
+      hint.className = 'tts-saved-picker-hint';
+      hint.textContent = '돌려 고르고 가운데를 누르세요';
+      layer.append(ringSvg, wheel, hint);
+      document.body.appendChild(layer);
+      let dragY = null, dragAcc = 0, dragStartX = null, dragStartY = null, dragOnCenter = false, centerSlideX = 0, centerSlideOffset = 0;
+      let deleteArmedAtDown = false, deleteSlideToggled = false, rightSlidePlayId = null;
+      const paintRightSlideHint = (on)=>{
+        const el = layer.querySelector('.tts-saved-picker-hint');
+        if (!el) return;
+        el.textContent = savedPickerHintText(deleteIds.size, on);
+      };
+      let centerSlideItem = null, centerSlideFrame = 0, centerReturnTimer = null;
+      const paintCenterSlide = ()=>{
+        centerSlideFrame = 0;
+        if (!centerSlideItem ||!centerSlideItem.isConnected ||!centerSlideItem.classList.contains('dist0')){
+          centerSlideItem = layer.querySelector('.tts-saved-picker-item.dist0');
+        }
+        if (!centerSlideItem) return;
+        centerSlideItem.classList.add('center-sliding');
+        centerSlideItem.style.transition = 'opacity.18s ease,background.18s ease';
+        centerSlideItem.style.transform = centerSlideX? 'translate3d(' + centerSlideX + 'px,0,0)': '';
+      };
+      const applyCenterSlide = (returning)=>{
+        if (returning && centerSlideItem && centerSlideItem.isConnected){
+          if (centerSlideFrame){ cancelAnimationFrame(centerSlideFrame); centerSlideFrame = 0;}
+          centerSlideItem.style.transition = 'transform.18s cubic-bezier(.22,.8,.36,1),opacity.18s ease,background.18s ease';
+          centerSlideItem.style.transform = '';
+          const item = centerSlideItem;
+          clearTimeout(centerReturnTimer);
+          centerReturnTimer = setTimeout(()=>{ centerReturnTimer = null; item.classList.remove('center-sliding');}, 200);
+          return;
+        }
+        if (!centerSlideFrame) centerSlideFrame = requestAnimationFrame(paintCenterSlide);
+      };
+      let centerLongPressTimer = null;
+      let downTap = null;
+      const clearCenterLongPress = ()=>{ clearTimeout(centerLongPressTimer); centerLongPressTimer = null;};
+      layer.addEventListener('pointerdown', e=>{
+          ignoreClickUntil = 0;
+          clearCloseTimer(); clearCenterLongPress();
+          dragY = e.clientY; dragAcc = 0; dragStartX = e.clientX; dragStartY = e.clientY; centerSlideX = 0; centerSlideOffset = 0;
+          dragOnCenter =!!(e.target.closest && e.target.closest('.tts-saved-picker-item.dist0'));
+          deleteArmedAtDown = dragOnCenter && deleteIds.has(centerId);
+          deleteSlideToggled = false; rightSlidePlayId = null;
+          pointerDown = true; layer.dataset.dragged = ''; layer.dataset.longPressed = '';
+          const onDeleteIcon =!!(e.target.closest && e.target.closest('.tts-saved-picker-icon.delete'));
+          const downItem = e.target.closest? e.target.closest('.tts-saved-picker-item'): null;
+          downTap = (downItem && downItem.dataset[opts.datasetKey] && e.isPrimary!== false && (e.pointerType!== 'mouse' || e.button === 0))
+            ? { idx:Number(downItem.dataset.idx), off:Number(downItem.dataset.off), id:opts.parseId(downItem.dataset[opts.datasetKey]),
+            deleteArmed:downItem.classList.contains('delete-armed'), onDeleteIcon,
+            x:e.clientX, y:e.clientY, time:Date.now(), pointerId:e.pointerId}
+            : null;
+          if (dragOnCenter &&!onDeleteIcon &&!deleteIds.has(centerId)
+              && e.isPrimary!== false && (e.pointerType!== 'mouse' || e.button === 0)){
+            const pressedCenterId = centerId;
+            centerLongPressTimer = setTimeout(()=>{
+                centerLongPressTimer = null;
+                if (layer.hidden ||!pointerDown || openingHold) return;
+                if (layer.dataset.dragged === '1' || centerId!== pressedCenterId) return;
+                if (deleteIds.has(pressedCenterId)) return;
+                layer.dataset.longPressed = '1';
+                toggleCenter();
+              }, 500);
+          }
+        });
+      layer.addEventListener('contextmenu', e=>{ if (e.target.closest && e.target.closest('.tts-saved-picker-item.dist0')) e.preventDefault();});
+      layer.addEventListener('pointermove', e=>{
+          if (dragY === null) return;
+          if (centerLongPressTimer && dragStartX!== null
+              && Math.hypot(e.clientX - dragStartX, e.clientY - dragStartY) > 10) clearCenterLongPress();
+          if (dragOnCenter && dragStartX!== null){
+            const dx = e.clientX - dragStartX, dy = e.clientY - dragStartY;
+            if (Math.abs(dx) >= 6 && Math.abs(dx) > Math.abs(dy) * 1.2){
+              dragY = e.clientY;
+              if (!centerSlideOffset) centerSlideOffset = dx;
+              centerSlideX = Math.max(-40, Math.min(40, (dx - centerSlideOffset) *.75));
+              layer.dataset.dragged = '1';
+              clearCloseTimer();
+              if (Math.abs(dx) >= 28 &&!deleteSlideToggled && centerId!== null && centerId!== undefined){
+                if (dx < 0){
+                  deleteSlideToggled = true;
+                  if (!deleteArmedAtDown &&!deleteIds.has(centerId)
+                      && opts.saved().includes(centerId)){
+                    deleteIds.add(centerId);
+                    render();
+                  }
+                } else if (deleteIds.has(centerId)){
+                  deleteIds.delete(centerId);
+                  deleteSlideToggled = true;
+                  dragStartX = e.clientX; dragStartY = e.clientY; centerSlideX = 0; centerSlideOffset = 0;
+                  render();
+                  applyCenterSlide(true);
+                  return;
+                } else if (!deleteArmedAtDown){
+                  rightSlidePlayId = centerId;
+                  deleteSlideToggled = true;
+                }
+              }
+              paintRightSlideHint(dx >= 28 &&!!rightSlidePlayId && rightSlidePlayId === centerId);
+              applyCenterSlide();
+              return;
+            }
+            if (centerSlideX && Math.abs(dx) < 6){ centerSlideX = 0; centerSlideOffset = 0; paintRightSlideHint(false); applyCenterSlide(true);}
+          }
+          dragAcc += e.clientY - dragY; dragY = e.clientY;
+          while (Math.abs(dragAcc) >= 30){
+            const step = dragAcc < 0? 1: -1;
+            dragAcc -= step * -30;
+            layer.dataset.dragged = '1';
+            clearCloseTimer();
+            follow = false;
+            centerSlideX = 0; centerSlideOffset = 0;
+            idx += step;
+            if (opts.items().length > 1) savedPickerVibrate(10);
+            render();
+          }
+        });
+      ['pointerup','pointercancel'].forEach(ev => window.addEventListener(ev, e=>{
+            clearCenterLongPress();
+            const wasDragged = layer.dataset.dragged === '1';
+            const wasPointerDown = pointerDown;
+            const wasOpeningHold = openingHold;
+            dragY = null;
+            paintRightSlideHint(false);
+            if (centerSlideX){ centerSlideX = 0; applyCenterSlide(true);}
+            centerSlideOffset = 0;
+            pointerDown = false;
+            openingHold = false;
+            if (wasOpeningHold){
+              ignoreClickUntil = Date.now() + 300;
+              layer.style.pointerEvents = '';
+            }
+            let handledTap = false;
+            if (ev === 'pointerup' && downTap &&!wasOpeningHold &&!layer.hidden
+                && layer.dataset.dragged!== '1'
+                && layer.dataset.longPressed!== '1'
+                && (downTap.pointerId == null || e.pointerId == null || downTap.pointerId === e.pointerId)
+                && Date.now() - downTap.time < 500
+                && Math.hypot(e.clientX - downTap.x, e.clientY - downTap.y) <= 14
+                && (downTap.off!== 0 || downTap.id === centerId)){
+              handledTap = true;
+              ignoreClickUntil = Date.now() + 500;
+              handleTap(downTap.idx, downTap.id, downTap.off, downTap.deleteArmed, downTap.onDeleteIcon);
+            }
+            if (!downTap || downTap.pointerId == null || e.pointerId == null || downTap.pointerId === e.pointerId) downTap = null;
+            if (ev === 'pointerup' && rightSlidePlayId!== null && rightSlidePlayId!== undefined &&!wasOpeningHold &&!layer.hidden
+                && dragStartX!== null && e.clientX - dragStartX >= 28
+                && rightSlidePlayId === centerId){
+              handledTap = true;
+              ignoreClickUntil = Date.now() + 500;
+              savedPickerVibrate(20);
+              choose(idx, opts.rightSlideOpts);
+            }
+            rightSlidePlayId = null;
+            if (!handledTap &&!layer.hidden && (wasDragged || wasPointerDown || wasOpeningHold)){
+              if (deleteIds.size) clearCloseTimer();
+              else scheduleClose();
+            }
+            setTimeout(()=>{ layer.dataset.dragged = ''; layer.dataset.longPressed = '';}, 60);
+            if (syncPending){
+              syncPending = false;
+              clearTimeout(syncTimer);
+              syncTimer = setTimeout(sync, 90);
+            }
+          }));
+      layer.addEventListener('wheel', e=>{
+          e.preventDefault();
+          follow = false;
+          idx += e.deltaY > 0? 1: -1;
+          if (opts.items().length > 1) savedPickerVibrate(10);
+          render();
+          if (deleteIds.size) clearCloseTimer();
+          else scheduleClose();
+        }, { passive:false});
+      layer.addEventListener('keydown', e=>{
+          if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){
+            e.preventDefault(); follow = false;
+            idx += e.key === 'ArrowDown'? 1: -1;
+            if (opts.items().length > 1) savedPickerVibrate(10);
+            render();
+            if (deleteIds.size) clearCloseTimer();
+            else scheduleClose();
+          }
+          else if (e.key === 'Enter'){ e.preventDefault(); choose(idx);}
+          else if (e.key === 'Escape') hide();
+        });
+      document.addEventListener('pointerdown', e=>{
+          const w = opts.anchor();
+          if (!layer.hidden && Date.now() - shownAt >= 300 &&!layer.contains(e.target)
+              &&!(confirmLayer &&!confirmLayer.hidden && confirmLayer.contains(e.target))
+              &&!(w && w.contains(e.target))) hide();
+        }, true);
+      document.addEventListener('keydown', e=>{
+          if (e.key!== 'Escape') return;
+          if (!opts.escapeWhenHidden && layer.hidden) return;
+          if (confirmLayer &&!confirmLayer.hidden) cancelConfirm();
+          else hide();
+        });
+      window.addEventListener('resize', hide);
+    }
+    const ids = opts.items();
+    if (!ids.length) return;
+    const curIdx = ids.indexOf(opts.current());
+    follow = true;
+    lastCurrentId = opts.current();
+    idx = curIdx >= 0? curIdx: (opts.saved().length? Math.max(0, ids.indexOf(opts.saved()[0])): ids.length - 1);
+    clearCloseTimer();
+    closeArmed = true;
+    openingHold = opts.openingHoldDefault? true:!!fromLongPress;
+    layer.style.pointerEvents = openingHold? 'none': '';
+    layer.hidden = false;
+    shownAt = Date.now();
+    render();
+    const r = wrap.getBoundingClientRect();
+    const w = layer.offsetWidth, h = layer.offsetHeight;
+    const centerX = (typeof cx === 'number')? cx: r.left + r.width / 2;
+    const centerY = (typeof cy === 'number')? cy: r.top + r.height / 2;
+    const left = Math.min(Math.max(8, centerX - w / 2), Math.max(8, window.innerWidth - w - 8));
+    const top = Math.min(Math.max(8, centerY - h / 2), Math.max(8, window.innerHeight - h - 8));
+    layer.style.left = left + 'px';
+    layer.style.top = top + 'px';
+    try { layer.focus({ preventScroll:true});} catch(e){}
+    if (!openingHold) scheduleClose();
+    if (opts.afterShow) opts.afterShow(api);
+  }
+  const api = { show, hide, sync, render, choose, toggleCenter, get layer(){ return layer;}};
+  return api;
 }
+let nkContLongPressSuppressUntil = 0;
+/* 니까야 로터리: 공통 함수에 니까야 데이터·재생만 옵션으로 넘깁니다.
+배경 그림 없음, 읽기 시작은 '범망경', 저장 키는 니까야용으로 분리. */
+var nkPicker = createSavedPicker({
+    storageKey: NIKAYA_SAVED_LS,
+    readStart: '범망경',
+    skipDuplicateHanja: true,
+    className: 'nikaya-picker',
+    ariaLabel: '저장된 경전 고르기',
+    ringGradId: 'nkRingGrad',
+    datasetKey: 'seq',
+    parseId: v => Number(v),
+    anchor: ()=>$('#nikayaContWrap'),
+    canShow: ()=>!!(nikayaState.savedSeqs.length || nikayaState.savedHistorySeqs.length),
+    items: ()=>{
+      const universe = [...nikayaState.savedHistorySeqs.filter(seq =>!nikayaState.savedSeqs.includes(seq)),...nikayaState.savedSeqs];
+      nikayaState.pickerOrderSeqs = savedPickerOrder(universe, nikayaState.pickerOrderSeqs);
+      return [...nikayaState.pickerOrderSeqs];
+    },
+    saved: ()=>nikayaState.savedSeqs,
+    setSaved: v => { nikayaState.savedSeqs = v;},
+    done: ()=>nikayaState.savedDoneSeqs,
+    setOrder: v => { nikayaState.pickerOrderSeqs = v;},
+    persist: persistNikayaSaved,
+    current: ()=>nikayaState.seq,
+    isPlaying: ()=>nikayaState.ttsOn,
+    savedMode: ()=>nikayaState.savedMode,
+    titleOf: seq => nikayaTitleOf(seq),
+    shortTitle: (seq, limit) => shortNikayaTitle(seq, limit),
+    bgOf: ()=> '',
+    play: (seq, chooseOpts) => startNikayaSaved(seq, chooseOpts),
+    rightSlideOpts: { single:true},
+    canResume: ()=>nikayaState.ttsPaused,
+    onPause: pauseNikayaTts,
+    onResume: ()=>{
+      if (nikayaState.savedSeqs.includes(nikayaState.seq)) nikayaState.savedMode = true;
+      playNikayaTts();
+    },
+    deleteItems: seqs => {
+      seqs.forEach(seq => {
+          nikayaState.savedSeqs = nikayaState.savedSeqs.filter(x => x!== seq);
+          nikayaState.savedHistorySeqs = nikayaState.savedHistorySeqs.filter(x => x!== seq);
+          nikayaState.pickerOrderSeqs = nikayaState.pickerOrderSeqs.filter(x => x!== seq);
+          nikayaState.savedDoneSeqs.delete(seq);
+        });
+      if (!nikayaState.savedSeqs.length &&!nikayaState.ttsOn &&!nikayaState.ttsPaused) nikayaState.savedMode = false;
+      persistNikayaSaved();
+      toast(seqs.length === 1? '해당 경전을 저장에서 지웠어요': '선택한 ' + seqs.length + '편을 저장에서 지웠어요');
+      updateNikayaTtsBtn();
+    },
+    afterShow: api => {
+      /* 저장한 편 제목은 그 편이 든 묶음을 불러온 뒤 채웁니다 */
+      Promise.all(api.layer? nikayaState.pickerOrderSeqs.map(seq => ensureNikayaChunkFor(seq)): [])
+        .then(()=>{ if (api.layer &&!api.layer.hidden) api.render();})
+        .catch(()=>{});
+    }
+  });
+function showNikayaPicker(cx, cy, fromLongPress){ nkPicker.show(cx, cy, fromLongPress);}
+function syncNikayaPicker(){ if (typeof nkPicker!== 'undefined' && nkPicker) nkPicker.sync();}
 
 
 async function loadNikayaCatalog(){
@@ -5528,7 +5596,7 @@ function stopRadioForTts(){
   if (!ttsPlaying) return;
   /* 원형 로터리 안에서 터치 중일 때는 5초 대기를 풀어 듣기 라인 스크롤이 그대로 이어지게 합니다.
      롱프레스로 연 경우 터치 대상이 표기에 묶여 있을 수 있어 좌표로도 원 안인지 봅니다. */
-  const layer = (typeof ttsSavedPickerLayer !== 'undefined') ? ttsSavedPickerLayer : null;
+  const layer = (typeof ttsSavedPicker !== 'undefined' && ttsSavedPicker) ? ttsSavedPicker.layer : null;
   if (layer && !layer.hidden) {
     const t = (e.touches && e.touches[0]) || e;
     const r = layer.getBoundingClientRect();
@@ -5577,13 +5645,7 @@ function highlightTtsChunk(idx){
     try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch(e){}
   }
 }
-let ttsSavedPickerLayer = null, ttsSavedPickerIdx = 0, ttsSavedPickerShownAt = 0, ttsContLongPressSuppressUntil = 0;
-let ttsSavedPickerFollow = true, ttsSavedPickerCenterId = null, ttsSavedPickerPointerDown = false, ttsSavedPickerSyncPending = false, ttsSavedPickerSyncTimer = null, ttsSavedPickerLastCurrentId = null;
-let ttsSavedPickerCloseTimer = null, ttsSavedPickerCloseArmed = false, ttsSavedPickerCloseAt = 0, ttsSavedPickerOpeningHold = false, ttsSavedPickerIgnoreClickUntil = 0;
-let ttsSavedPickerRing = null, ttsSavedPickerRingTimer = null; /* 원형 테두리: 남은 닫힘 시간을 줄어드는 고리로 보여줍니다 */
-let ttsSavedPickerDeleteIds = new Set(); /* 왼쪽으로 밀어 삭제 선택한 글들(X·주황색). 돌려도 풀리지 않습니다 */
-let ttsSavedPickerDeleteConfirmLayer = null, ttsSavedPickerDeletePendingIds = [], ttsSavedPickerDeleteConfirmShownAt = 0;
-function pruneTtsSavedPickerDeleteIds(){ return savedPickerPruneDelete(ttsSavedPickerDeleteIds, ttsSavedIds); }
+let ttsContLongPressSuppressUntil = 0;
 const ttsBar = $('#ttsBar'), ttsPlayBtn = $('#ttsPlayBtn'), ttsCfgBtn = $('#ttsCfgBtn'), ttsPop = $('#ttsPop'), ttsResetBtn = $('#ttsResetBtn'), ttsContChk = $('#ttsContChk'), ttsContWrap = $('#ttsContWrap'), ttsContTxt = $('#ttsContTxt'), ttsRotaryPrev = $('#ttsRotaryPrev'), ttsRotaryPrev1 = $('#ttsRotaryPrev1'), ttsRotaryPrev2 = $('#ttsRotaryPrev2'), ttsRotaryNext = $('#ttsRotaryNext'), ttsRotaryNextTitle = $('#ttsRotaryNextTitle'), ttsSavedBtn = $('#ttsSavedBtn'), ttsBgAudio = $('#ttsBgAudio');
 const nikayaTtsCfgBtn = $('#nikayaTtsCfgBtn'), nikayaTtsPop = $('#nikayaTtsPop');
 function startTtsBg(){
@@ -5846,15 +5908,15 @@ document.addEventListener('visibilitychange', ()=>{
   if (document.visibilityState === 'visible' && ttsPlaying) acquireTtsWakeLock();
 });
 function splitTtsChunks(post){
-  const chunks = [];
-  if (post.title) chunks.push(post.title + '.');
-  const raw = String(post.body || '').replace(/\n+/g, '\n');
-  raw.split('\n').forEach(line => {
-    const t = line.trim(); if (!t) return;
-    const parts = t.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [t];
-    parts.forEach(s => { const x = s.trim(); if (x) chunks.push(x); });
-  });
-  return chunks;
+  const raw = [];
+  if (post.title) raw.push(post.title + '.');
+  String(post.body || '').replace(/\n+/g, '\n').split('\n').forEach(line => {
+      const t = line.trim(); if (!t) return;
+      const parts = t.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [t];
+      parts.forEach(x => { const v = x.trim(); if (v) raw.push(v);});
+    });
+  /* 니까야와 같은 읽기 함수: 시작 지점은 제목, 중복 한문 건너뛰기는 같습니다 */
+  return savedPickerTtsChunks(raw, { startMarker:null, skipDuplicateHanja:true});
 }
 function updateTtsBtn(){
   if (!ttsPlayBtn) return;
@@ -5906,6 +5968,7 @@ function scrollToQuickAfterTts(){
 }
 function speakNextChunk(){
   if (!ttsPlaying) return;
+  while (ttsIdx < ttsQueue.length && !ttsQueue[ttsIdx]) ttsIdx++;
   if (ttsIdx >= ttsQueue.length) {
     const hadSaved = ttsSavedIds.length > 0;
     if (currentPostId) { ttsHeardIds.add(currentPostId); markTtsDone(currentPostId); }
@@ -5978,704 +6041,68 @@ function startTtsForCurrent(){
   clearTimeout(ttsNextTimer);
   ttsNextTimer = setTimeout(()=>{ if (ttsPlaying) speakNextChunk(); }, 80);
 }
-function resetTtsSavedPickerRing(){ ttsSavedPickerRingTimer = savedPickerRingReset(ttsSavedPickerRing, ttsSavedPickerRingTimer); }
-function startTtsSavedPickerRing(delay){ savedPickerRingStart(ttsSavedPickerRing, delay, resetTtsSavedPickerRing, t=>{ ttsSavedPickerRingTimer = t; }); }
-function clearTtsSavedPickerCloseTimer(){
-  clearTimeout(ttsSavedPickerCloseTimer); ttsSavedPickerCloseTimer = null; ttsSavedPickerCloseAt = 0;
-  resetTtsSavedPickerRing();
-}
-function scheduleTtsSavedPickerClose(ms){
-  ttsSavedPickerCloseArmed = true;
-  const r = savedPickerScheduleClose(ms, ttsSavedPickerCloseTimer, startTtsSavedPickerRing, ()=>{ ttsSavedPickerCloseTimer = null; hideTtsSavedPicker(); });
-  ttsSavedPickerCloseTimer = r.timer; ttsSavedPickerCloseAt = r.at;
-}
-function hideTtsSavedPicker(){
-  clearTtsSavedPickerCloseTimer();
-  ttsSavedPickerCloseArmed = false;
-  ttsSavedPickerOpeningHold = false;
-  ttsSavedPickerDeleteIds.clear();
-  ttsSavedPickerDeletePendingIds = [];
-  if (ttsSavedPickerDeleteConfirmLayer) { ttsSavedPickerDeleteConfirmLayer.hidden = true; ttsSavedPickerDeleteConfirmLayer.style.display = 'none'; }
-  if (ttsSavedPickerLayer) { ttsSavedPickerLayer.hidden = true; ttsSavedPickerLayer.style.pointerEvents = ''; }
-}
-function ttsSavedPickerIds(){
-  /* 들은 글과 남은 글을 한 줄 순차로 봅니다. 다시 듣기로 고른 들은 글이
-     남은 목록 앞에 들어가도, 그 뒤에 들었던 글까지 위로 튀지 않게
-     유지해 둔 표시 순서를 그대로 씁니다 */
-  return reconcileTtsSavedPickerOrder();
-}
-function chooseTtsSavedPicker(idx, opts){
-  const ids = ttsSavedPickerIds();
-  const id = ids.length ? ids[((idx % ids.length) + ids.length) % ids.length] : null;
-  if (!id) return;
-  /* 눌러서 재생하든 오른쪽 슬라이딩으로 재생하든, 삭제 대기열이 있으면
-     그대로 두고 로터리 타이머도 멈춥니다. 대기열이 없을 때만 기존대로
-     1.5초 뒤 닫힙니다 */
-  const preserveDeleteQueue = !!pruneTtsSavedPickerDeleteIds().size;
-  const closeAfterChoose = ()=>{
-    if (preserveDeleteQueue && pruneTtsSavedPickerDeleteIds().size) clearTtsSavedPickerCloseTimer();
-    else scheduleTtsSavedPickerClose(1500);
-  };
-  const pickerOrderBefore = [...ids];
-  const savedIdx = ttsSavedIds.indexOf(id);
-  if (savedIdx >= 0) {
-    /* 아직 듣지 않은 글을 고르면, 다시 듣기로 앞에 넣어 둔 이미 들은 글은
-       빼서 남은 개수가 원래대로 돌아갑니다(예: 들은 글 2개·남은 글 2개에서
-       들은 글을 골라 3개가 된 뒤 안 들은 글을 고르면 다시 2개).
-       체크 기록과 바닥 표기 위 제목은 그대로 남습니다 */
-    const dropped = ttsSavedIds.filter(x => x !== id && ttsSavedDoneIds.has(x)
-      && !(preserveDeleteQueue && ttsSavedPickerDeleteIds.has(x)));
-    if (dropped.length) {
-      ttsSavedIds = ttsSavedIds.filter(x => x === id || !ttsSavedDoneIds.has(x)
-        || (preserveDeleteQueue && ttsSavedPickerDeleteIds.has(x)));
-      persistTtsSaved();
+/* 쉬는 글 로터리: 공통 함수에 쉬는 글 데이터·재생만 옵션으로 넘깁니다.
+배경 그림 있음, 읽기 시작은 제목, 저장 키는 쉬는 글용으로 분리. */
+var ttsSavedPicker = createSavedPicker({
+    storageKey: TTS_SAVED_LS,
+    readStart: '제목',
+    skipDuplicateHanja: true,
+    className: '',
+    ariaLabel: '저장된 글 고르기',
+    ringGradId: 'ttsRingGrad',
+    datasetKey: 'postId',
+    parseId: v => v,
+    anchor: ()=>ttsContWrap,
+    canShow: ()=>!!(ttsSavedIds.length || ttsSavedHistoryIds.length),
+    items: ()=>reconcileTtsSavedPickerOrder(),
+    saved: ()=>ttsSavedIds,
+    setSaved: v => { ttsSavedIds = v;},
+    done: ()=>ttsSavedDoneIds,
+    setOrder: v => { ttsSavedPickerOrderIds = v;},
+    persist: persistTtsSaved,
+    current: ()=>currentPostId,
+    isPlaying: ()=>ttsPlaying,
+    savedMode: ()=>ttsSavedMode,
+    titleOf: id => String(((posts.find(x => x.id === id) || {}).title) || '').trim(),
+    shortTitle: (id, limit) => shortTtsTitle(id, limit),
+    bgOf: id => String(((posts.find(x => x.id === id) || {}).img) || '').trim(),
+    play: (id, chooseOpts) => startSavedTts(ttsSavedIds.indexOf(id), chooseOpts),
+    onDropped: (dropped, addedId) => {
+      if (addedId) syncTtsSavedMark(addedId);
       dropped.forEach(x => syncTtsSavedMark(x));
+    },
+    rightSlideOpts: { preserveDeleteQueue:true, single:true},
+    openingHoldDefault: true,
+    escapeWhenHidden: true,
+    onShow: ()=>{
+      dismissTtsSavedNudge();
+      ttsUserScrollUntil = 0; /* 로터리 안에서는 듣기 스크롤 5초 대기 없이 그대로 이어집니다 */
+    },
+    canResume: ()=>ttsPaused && ttsQueue.length && ttsIdx < ttsQueue.length,
+    onPause: pauseTts,
+    onResume: ()=>{
+      stopRadioForTts(); startTtsBg();
+      ttsPlaying = true; ttsPaused = false;
+      updateTtsBtn(); acquireTtsWakeLock(); speakNextChunk();
+    },
+    deleteItems: ids => {
+      /* 뒤쪽 글부터 지워야 재생 위치(ttsSavedIdx)가 어긋나지 않습니다 */
+      ids.sort((a, b) => ttsSavedIds.indexOf(b) - ttsSavedIds.indexOf(a));
+      let removed = 0;
+      ids.forEach(id=>{
+          ttsSavedHistoryIds = ttsSavedHistoryIds.filter(x => x!== id);
+          ttsSavedPickerOrderIds = ttsSavedPickerOrderIds.filter(x => x!== id);
+          ttsSavedDoneIds.delete(id);
+          if (removeTtsSaved(id)) removed++;
+          syncTtsSavedMark(id);
+        });
+      if (removed === 1) toast('해당 글을 저장에서 지웠어요');
+      else if (removed > 1) toast('선택한 ' + removed + '편을 저장에서 지웠어요');
     }
-    startSavedTts(ttsSavedIds.indexOf(id), opts);
-    /* 안 들은 글을 고르면 들은 글은 위쪽에 그대로 두고, 남은 글만
-       고른 글부터의 새 순차로 이어 붙입니다. 그래야 중심 아래가
-       실제 다음 재생 순서와 같고, 위는 이전·이이전으로 남습니다 */
-    ttsSavedPickerOrderIds = [
-      ...pickerOrderBefore.filter(x => !ttsSavedIds.includes(x)),
-      ...ttsSavedIds
-    ];
-    ttsSavedPickerFollow = true;
-    closeAfterChoose();
-    syncTtsSavedPicker();
-    return;
-  }
-  /* 이미 들은 글을 다시 고르면 고른 그 글 하나만 남은 순서 앞에 넣습니다.
-     그 뒤에 들었던 글까지 함께 돌아오지 않으며, 이미 들은 기록(체크)과
-     바닥 표기 위 제목은 그대로 남습니다(새로고침하면 사라집니다).
-     앞서 다시 듣기로 넣어 둔 들은 글이 남아 있으면 함께 빼서,
-     고른 글 다음에는 아직 듣지 않은 글만 이어지게 합니다.
-     로터리 표시 순서는 바꾸지 않아, 뒤에 들었던 글이 고른 글 위로
-     튀지 않고 원래 순차 자리에 체크 표시로 남습니다 */
-  const dropped = ttsSavedIds.filter(x => x !== id && ttsSavedDoneIds.has(x)
-    && !(preserveDeleteQueue && ttsSavedPickerDeleteIds.has(x)));
-  ttsSavedIds = [id, ...ttsSavedIds.filter(x => x !== id && (!ttsSavedDoneIds.has(x)
-    || (preserveDeleteQueue && ttsSavedPickerDeleteIds.has(x))))];
-  persistTtsSaved();
-  syncTtsSavedMark(id);
-  dropped.forEach(x => syncTtsSavedMark(x));
-  startSavedTts(0, opts);
-  ttsSavedPickerFollow = true;
-  closeAfterChoose();
-  syncTtsSavedPicker();
-}
-function toggleTtsSavedPickerCenter(skipVibrate){
-  /* 가운데 글을 길게 누르면 짧게 눌러 고르는 것과 달리 재생/멈춤을 바꿉니다.
-     지금 그 글을 듣는 중이면 멈추고, 멈춰 둔 그 글이면 이어서 듣고,
-     다른 글이 가운데에 있으면 그 글부터 이어 듣기를 시작합니다 */
-  const id = ttsSavedPickerCenterId;
-  if (!id) return;
-  /* 재생/멈춤을 바꿔도 삭제 대기열은 그대로 둡니다 */
-  if (!skipVibrate) { try { if (navigator.vibrate) navigator.vibrate(20); } catch(err){} }
-  if (ttsPlaying && id === currentPostId) {
-    pauseTts();
-    ttsSavedPickerFollow = true;
-    renderTtsSavedPicker();
-    return;
-  }
-  if (ttsPaused && id === currentPostId && ttsQueue.length && ttsIdx < ttsQueue.length) {
-    stopRadioForTts(); startTtsBg();
-    ttsPlaying = true; ttsPaused = false;
-    updateTtsBtn(); acquireTtsWakeLock(); speakNextChunk();
-    ttsSavedPickerFollow = true;
-    renderTtsSavedPicker();
-    return;
-  }
-  chooseTtsSavedPicker(ttsSavedPickerIdx);
-}
-function syncTtsSavedPicker(){
-  if (!ttsSavedPickerLayer || ttsSavedPickerLayer.hidden) return;
-  /* 손을 뗀 뒤 정해진 5초 마감은 편이 바뀌어도 그대로입니다.
-     마감이 지났으면 닫고, 타이머만 사라졌으면 남은 시간만 다시 겁니다 */
-  pruneTtsSavedPickerDeleteIds();
-  if (ttsSavedPickerCloseArmed && !ttsSavedPickerCloseAt && !ttsSavedPickerPointerDown
-      && !ttsSavedPickerOpeningHold && !ttsSavedPickerDeleteIds.size
-      && !(ttsSavedPickerDeleteConfirmLayer && !ttsSavedPickerDeleteConfirmLayer.hidden)) {
-    /* 삭제 선택으로 타이머를 멈춰 둔 채 선택이 모두 풀린 경우 등,
-       타이머 없이 열린 채 남지 않게 다시 겁니다 */
-    scheduleTtsSavedPickerClose();
-  }
-  if (ttsSavedPickerCloseArmed && ttsSavedPickerCloseAt && !ttsSavedPickerPointerDown) {
-    const remain = ttsSavedPickerCloseAt - Date.now();
-    if (remain <= 0) { hideTtsSavedPicker(); return; }
-    if (!ttsSavedPickerCloseTimer) {
-      ttsSavedPickerCloseTimer = setTimeout(()=>{
-        ttsSavedPickerCloseTimer = null;
-        hideTtsSavedPicker();
-      }, remain);
-    }
-  }
-  /* 듣기가 끝나 다음 저장글로 넘어간 순간을 알아챕니다. 다른 글로 회전시켜 둔
-     상태(아직 선택 안 함)라도, 로터리를 만지고 있지 않으면 중심을 현재
-     재생되는 글로 스포트합니다. 만지고 있는 동안 넘어간 경우에는 그 전환은
-     제외해, 손을 뗀 뒤에도 회전시켜 둔 중심을 그대로 둡니다 */
-  const pickerCurrentChanged = ttsSavedPickerLastCurrentId !== null && currentPostId !== ttsSavedPickerLastCurrentId;
-  if (ttsSavedPickerPointerDown) {
-    if (pickerCurrentChanged && !ttsSavedPickerFollow) ttsSavedPickerLastCurrentId = currentPostId;
-    ttsSavedPickerSyncPending = true;
-    return;
-  }
-  if (pickerCurrentChanged && ttsSavedMode && ttsPlaying) ttsSavedPickerFollow = true;
-  ttsSavedPickerLastCurrentId = currentPostId;
-  const ids = ttsSavedPickerIds();
-  if (!ids.length) { hideTtsSavedPicker(); return; }
-  if (ttsSavedPickerFollow) {
-    /* 띄워 둔 채 다음 편으로 넘어가면 중심·이전·다음과 초록/회색을 현재 재생에 맞춥니다 */
-    const curIdx = ids.indexOf(currentPostId);
-    const firstIdx = ttsSavedIds.length ? ids.indexOf(ttsSavedIds[0]) : -1;
-    if (curIdx >= 0) ttsSavedPickerIdx = curIdx;
-    else if (firstIdx >= 0) ttsSavedPickerIdx = firstIdx;
-  } else if (ttsSavedPickerCenterId) {
-    /* 사용자가 돌려 고른 중심은 그대로 두고 색·제목만 갱신합니다 */
-    const keepIdx = ids.indexOf(ttsSavedPickerCenterId);
-    if (keepIdx >= 0) ttsSavedPickerIdx = keepIdx;
-  }
-  renderTtsSavedPicker();
-}
-function deleteTtsSavedPickerSelected(snapshot){
-  const ids = [...new Set(snapshot || [])].filter(id => ttsSavedIds.includes(id));
-  if (!ids.length) {
-    pruneTtsSavedPickerDeleteIds();
-    if (ttsSavedPickerLayer && !ttsSavedPickerLayer.hidden) { renderTtsSavedPicker(); scheduleTtsSavedPickerClose(); }
-    return;
-  }
-  /* 뒤쪽 글부터 지워야 재생 위치(ttsSavedIdx)가 어긋나지 않습니다 */
-  ids.sort((a, b) => ttsSavedIds.indexOf(b) - ttsSavedIds.indexOf(a));
-  let removed = 0;
-  ids.forEach(id=>{
-    ttsSavedHistoryIds = ttsSavedHistoryIds.filter(x => x !== id);
-    ttsSavedPickerOrderIds = ttsSavedPickerOrderIds.filter(x => x !== id);
-    ttsSavedDoneIds.delete(id);
-    if (removeTtsSaved(id)) removed++;
-    syncTtsSavedMark(id);
   });
-  ttsSavedPickerDeleteIds.clear();
-  if (removed === 1) toast('해당 글을 저장에서 지웠어요');
-  else if (removed > 1) toast('선택한 ' + removed + '편을 저장에서 지웠어요');
-  if (!ttsSavedPickerIds().length) { hideTtsSavedPicker(); return; }
-  ttsSavedPickerFollow = false;
-  renderTtsSavedPicker();
-  scheduleTtsSavedPickerClose();
-}
-function hideTtsSavedPickerDeleteConfirm(){ ttsSavedPickerDeletePendingIds = []; savedPickerHideConfirm(ttsSavedPickerDeleteConfirmLayer); }
-function cancelTtsSavedPickerDeleteConfirm(){
-  /* 아니오를 고르면 선택(X·주황색)은 그대로 두고 타이머도 멈춘 채로 둡니다 */
-  hideTtsSavedPickerDeleteConfirm();
-  clearTtsSavedPickerCloseTimer();
-  if (ttsSavedPickerLayer && !ttsSavedPickerLayer.hidden) renderTtsSavedPicker();
-}
-function showTtsSavedPickerDeleteConfirm(ids){
-  clearTtsSavedPickerCloseTimer();
-  ttsSavedPickerDeletePendingIds = [...ids];
-  if (!ttsSavedPickerDeleteConfirmLayer) {
-    ttsSavedPickerDeleteConfirmLayer = savedPickerCreateConfirm(ttsSavedPickerLayer, {
-      shownAt: ()=>ttsSavedPickerDeleteConfirmShownAt,
-      onCancel: cancelTtsSavedPickerDeleteConfirm,
-      onYes: ()=>{ const pending = ttsSavedPickerDeletePendingIds; hideTtsSavedPickerDeleteConfirm(); deleteTtsSavedPickerSelected(pending); }
-    });
-  }
-  savedPickerShowConfirm(ttsSavedPickerDeleteConfirmLayer, ttsSavedPickerLayer, ids.length);
-  ttsSavedPickerDeleteConfirmShownAt = Date.now();
-}
-function handleTtsSavedPickerTap(idx, id, off, deleteArmed, onDeleteIcon){
-  try { if (navigator.vibrate) navigator.vibrate(20); } catch(err){}
-  if (deleteArmed && onDeleteIcon) {
-    /* X를 누르면 선택한 글을 지웁니다. 1편이면 바로 지우고,
-       2편 이상이면 예/아니오로 먼저 확인합니다 */
-    const selected = [...pruneTtsSavedPickerDeleteIds()];
-    if (!selected.includes(id)) selected.push(id);
-    if (selected.length >= 2) showTtsSavedPickerDeleteConfirm(selected);
-    else deleteTtsSavedPickerSelected(selected);
-    return;
-  }
-  if (off === 0 && id === currentPostId) {
-    /* 재생 중·일시정지뿐 아니라 새로고침/새로 들어와 저장글이
-       쉼터 글에 재생 대기 상태로 떠 있는 경우도 현재 글로 봅니다.
-       가운데에서 짧게 누르면 일시정지/재생으로 바꾸고, 아래에서
-       다른 글 선택(1.5초)과 달리 5초 유지로 덮어씁니다 */
-    toggleTtsSavedPickerCenter(true);
-    /* 현재 글이 가운데일 때 짧게 눌러 재생/일시정지하면
-       다른 글 선택(1.5초)과 달리 손 뗀 뒤 5초 동안 로터리를 유지합니다.
-       다만 삭제 대기열이 있으면 대기열을 그대로 두고 타이머를 멈춥니다 */
-    if (pruneTtsSavedPickerDeleteIds().size) clearTtsSavedPickerCloseTimer();
-    else scheduleTtsSavedPickerClose(5000);
-  }
-  else if (off === 0) { chooseTtsSavedPicker(idx); }
-  else {
-    ttsSavedPickerFollow = false; ttsSavedPickerIdx = idx; renderTtsSavedPicker();
-    /* 삭제 선택이 남아 있으면 타이머를 멈춘 채로 둡니다 */
-    if (ttsSavedPickerDeleteIds.size) clearTtsSavedPickerCloseTimer();
-    else scheduleTtsSavedPickerClose();
-  }
-}
-function renderTtsSavedPicker(){
-  if (!ttsSavedPickerLayer) return;
-  const ids = ttsSavedPickerIds();
-  const n = ids.length;
-  if (!n) { hideTtsSavedPicker(); return; }
-  /* 회전 로터리: 중심 위로도 이어져 보입니다. 이미 들은 글이 있으면
-     현재 위치 바로 위가 그 글, 그 위가 이이전 글입니다(들은 글은 저장에서
-     빠져도 체크 표시로 이 목록에 계속 남습니다. 메모리에만 두어 새로고침하면 사라집니다).
-     전체가 3개 이하면 한쪽으로 다 보여주므로 반대쪽은 비우고,
-     4개 이상이면 양끝이 감겨 위쪽에도 보여줍니다(같은 글 중복 표시는 없음). */
-  ttsSavedPickerIdx = savedPickerWrap(ttsSavedPickerIdx, n);
-  ttsSavedPickerCenterId = ids[ttsSavedPickerIdx];
-  pruneTtsSavedPickerDeleteIds(); /* 위아래로 돌려도 삭제 선택은 풀리지 않습니다 */
-  const pickerHint = ttsSavedPickerLayer.querySelector('.tts-saved-picker-hint');
-  if (pickerHint) pickerHint.textContent = savedPickerHintText(ttsSavedPickerDeleteIds.size);
-  /* 돌릴 때마다 가운데 글의 그림을 배경으로 깔고, 글자가 읽히게 카드색으로 가라앉힙니다 */
-  const centerImg = String(((posts.find(x => x.id === ttsSavedPickerCenterId) || {}).img) || '').trim();
-  if (centerImg) {
-    ttsSavedPickerLayer.style.setProperty('--tts-picker-bg', 'url("' + centerImg.replace(/["\\]/g, '') + '")');
-    ttsSavedPickerLayer.classList.add('has-bg');
-  } else {
-    ttsSavedPickerLayer.style.removeProperty('--tts-picker-bg');
-    ttsSavedPickerLayer.classList.remove('has-bg');
-  }
-  const wheel = ttsSavedPickerLayer.querySelector('.tts-saved-picker-wheel');
-  wheel.textContent = '';
-  const visibleIdx = { '-2':-1, '-1':-1, '0':-1, '1':-1, '2':-1 };
-  const usedIdx = new Set();
-  /* 실제 순서 안에 있는 자리를 먼저 채우고, 남은 자리만 감겨 채웁니다.
-     그래야 들은 이전·이이전 글이 위쪽 제자리를 빼앗기지 않습니다 */
-  [false, true].forEach(wrapPass=>{
-    [0,-1,1,-2,2].forEach(off=>{
-      if (visibleIdx[off] >= 0) return;
-      const raw = ttsSavedPickerIdx + off;
-      const out = raw < 0 || raw >= n;
-      if (out !== wrapPass) return;
-      if (out && n <= 3) return;
-      const idx = out ? ((raw % n) + n) % n : raw;
-      if (usedIdx.has(idx)) return;
-      usedIdx.add(idx);
-      visibleIdx[off] = idx;
-    });
-  });
-  const marqueeCandidates = [];
-  [-2,-1,0,1,2].forEach(off=>{
-    const idx = visibleIdx[off];
-    if (idx < 0) {
-      const spacer = document.createElement('div');
-      spacer.className = 'tts-saved-picker-item dist' + Math.min(2, Math.abs(off));
-      spacer.style.visibility = 'hidden';
-      spacer.setAttribute('aria-hidden', 'true');
-      spacer.textContent = '\u00a0';
-      wheel.appendChild(spacer);
-      return;
-    }
-    const id = ids[idx];
-    const heard = id !== currentPostId && (!ttsSavedIds.includes(id) || ttsSavedDoneIds.has(id));
-    /* 듣기 전 대기 상태(ttsPaused가 아직 아닌 경우)라도, 지금 표시 중인 글과
-       로터리 가운데 글이 같으면 재생 아이콘을 보여줍니다. 재생 중에는
-       일반적인 플레이어처럼 일시정지 아이콘을 보여줍니다 */
-    const isCurrent = !heard && id === currentPostId;
-    const playing = isCurrent && ttsPlaying;
-    const paused = isCurrent && !ttsPlaying;
-    const b = document.createElement('button');
-    b.type = 'button';
-    const deleteArmed = ttsSavedPickerDeleteIds.has(id) && ttsSavedIds.includes(id);
-    b.className = 'tts-saved-picker-item dist' + Math.min(2, Math.abs(off)) + (heard ? ' heard' : '') + (playing ? ' playing' : '') + (paused ? ' paused' : '') + (deleteArmed ? ' delete-armed' : '');
-    b.dataset.idx = String(idx); b.dataset.off = String(off); b.dataset.postId = id;
-    const iconSvg = deleteArmed
-      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'
-      : (playing
-      ? '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/></svg>'
-      : (paused
-        ? '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>'
-        : (heard
-          ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 6.5"/></svg>'
-          : '')));
-    let icon = null;
-    if (iconSvg) {
-      icon = document.createElement('span');
-      icon.className = 'tts-saved-picker-icon' + (deleteArmed ? ' delete' : '');
-      if (deleteArmed) {
-        const delLabel = ttsSavedPickerDeleteIds.size >= 2 ? '선택된 ' + ttsSavedPickerDeleteIds.size + '편 삭제' : '이 저장글 삭제';
-        icon.setAttribute('role','button'); icon.setAttribute('aria-label', delLabel); icon.title = delLabel;
-      }
-      icon.innerHTML = iconSvg;
-      b.appendChild(icon);
-    }
-    const title = document.createElement('span');
-    title.className = 'tts-saved-picker-title';
-    const titleLimit = off === 0 ? 15 : (Math.abs(off) === 1 ? 13 : 10);
-    const fullTitle = String(((posts.find(x => x.id === id) || {}).title) || '').trim();
-    if (off === 0 || isCurrent) {
-      /* 가운데 글은 플레이 여부와 상관없이, 현재 글(재생 중·일시정지 모두)도
-         전체 제목을 먼저 넣어 두고 실제 표시 폭에서 잘리는지 재어 그때만
-         흐르게 합니다. 글자 수 기준이면 가운데 큰 글씨에서 잘려도 안 흐를 수 있습니다 */
-      title.textContent = fullTitle;
-      title.title = fullTitle;
-      marqueeCandidates.push({ item: b, icon, title, fullTitle });
-    } else {
-      title.textContent = shortTtsTitle(id, titleLimit);
-    }
-    b.appendChild(title);
-    b.setAttribute('role', 'option');
-    b.setAttribute('aria-selected', String(off === 0));
-    b.addEventListener('click', e=>{
-      /* 길게 눌러 로터리를 연 같은 터치의 클릭은 글 선택으로 이어지지 않습니다.
-         짧은 탭은 손 뗄 때(pointerup) 이미 처리하므로 뒤따라오는 클릭은 무시하고,
-         키보드 등으로 온 클릭만 여기서 처리합니다 */
-      if (ttsSavedPickerOpeningHold || Date.now() < ttsSavedPickerIgnoreClickUntil) return;
-      if (ttsSavedPickerLayer.dataset.dragged === '1' || ttsSavedPickerLayer.dataset.longPressed === '1') return;
-      handleTtsSavedPickerTap(idx, id, off, deleteArmed, !!(e.target.closest && e.target.closest('.tts-saved-picker-icon.delete')));
-    });
-    wheel.appendChild(b);
-  });
-  /* 배치된 실제 폭으로 잘림을 판정합니다. 제목만 재면 앞에 붙은 플레이·일시정지
-     아이콘 가로값만큼 뒤가 잘려도 안 흐를 수 있어, 아이콘과 간격까지 빼고
-     남은 폭에 제목이 들어가는지 봅니다. 아이콘은 가만히 두고 제목만 흐릅니다 */
-  marqueeCandidates.forEach(({ item, icon, title, fullTitle })=>{
-    const itemStyle = getComputedStyle(item);
-    const iconWidth = icon ? icon.offsetWidth + (parseFloat(itemStyle.columnGap) || 0) : 0;
-    const availableWidth = item.clientWidth
-      - (parseFloat(itemStyle.paddingLeft) || 0)
-      - (parseFloat(itemStyle.paddingRight) || 0)
-      - iconWidth;
-    /* 말줄임으로 잘린 제목은 브라우저에 따라 scrollWidth가 보이는 폭과
-       같게 나와 잘림을 놓칠 수 있습니다(아이콘 때문에 뒤만 잘리는 경우).
-       전체 제목 폭을 캔버스로 직접 재어, 아이콘을 빼고 남은 폭에
-       여유 있게 들어갈 때만 흐르지 않게 합니다 */
-    const titleStyle = getComputedStyle(title);
-    let measuredWidth = 0;
-    try {
-      const ctx = document.createElement('canvas').getContext('2d');
-      ctx.font = titleStyle.fontStyle + ' ' + titleStyle.fontVariant + ' ' + titleStyle.fontWeight + ' ' + titleStyle.fontSize + ' ' + titleStyle.fontFamily;
-      measuredWidth = ctx.measureText(fullTitle).width;
-      const letterSpacing = parseFloat(titleStyle.letterSpacing);
-      if (letterSpacing) measuredWidth += letterSpacing * fullTitle.length;
-    } catch(e){}
-    const titleWidth = Math.max(title.scrollWidth, measuredWidth);
-    if (titleWidth <= availableWidth - 4) return;
-    title.classList.add('marquee');
-    title.textContent = '';
-    const track = document.createElement('span');
-    track.className = 'tts-saved-picker-title-track';
-    track.style.animationDuration = Math.max(7, fullTitle.length * 0.5) + 's';
-    [0, 1].forEach(()=>{
-      const part = document.createElement('span');
-      part.textContent = fullTitle;
-      track.appendChild(part);
-    });
-    title.appendChild(track);
-  });
-}
-function showTtsSavedPicker(cx, cy){
-  if ((!ttsSavedIds.length && !ttsSavedHistoryIds.length) || !ttsContWrap) return;
-  dismissTtsSavedNudge();
-  if (!ttsSavedPickerLayer) {
-    ttsSavedPickerLayer = document.createElement('div');
-    ttsSavedPickerLayer.className = 'tts-saved-picker';
-    ttsSavedPickerLayer.setAttribute('role', 'listbox');
-    ttsSavedPickerLayer.setAttribute('aria-label', '저장된 글 고르기');
-    ttsSavedPickerLayer.tabIndex = -1;
-    const ringSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    ringSvg.setAttribute('class', 'tts-saved-picker-ring');
-    ringSvg.setAttribute('viewBox', '0 0 100 100');
-    ringSvg.setAttribute('aria-hidden', 'true');
-    const ringDefs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
-    const ringGrad = document.createElementNS('http://www.w3.org/2000/svg', 'linearGradient');
-    ringGrad.setAttribute('id', 'ttsRingGrad');
-    ringGrad.setAttribute('x1', '0'); ringGrad.setAttribute('y1', '0');
-    ringGrad.setAttribute('x2', '1'); ringGrad.setAttribute('y2', '1');
-    [['0%', '#4c6b53'], ['55%', '#6d8f6a'], ['100%', '#b08d4f']].forEach(([off, col])=>{
-      const stop = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
-      stop.setAttribute('offset', off); stop.setAttribute('stop-color', col);
-      ringGrad.appendChild(stop);
-    });
-    ringDefs.appendChild(ringGrad);
-    ringSvg.appendChild(ringDefs);
-    ttsSavedPickerRing = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-    ttsSavedPickerRing.setAttribute('class', 'ring-progress');
-    ttsSavedPickerRing.setAttribute('cx', '50');
-    ttsSavedPickerRing.setAttribute('cy', '50');
-    ttsSavedPickerRing.setAttribute('r', '48');
-    /* CSS 선택자에 기대지 않게 그리기 속성을 직접 적어 둡니다(웨일 호환) */
-    ttsSavedPickerRing.setAttribute('fill', 'none');
-    ttsSavedPickerRing.setAttribute('stroke', 'url(#ttsRingGrad)');
-    ttsSavedPickerRing.setAttribute('stroke-width', '1.6');
-    ttsSavedPickerRing.setAttribute('stroke-linecap', 'round');
-    ttsSavedPickerRing.setAttribute('stroke-dasharray', '302');
-    ttsSavedPickerRing.setAttribute('stroke-dashoffset', '0');
-    const ringTrack = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-    ringTrack.setAttribute('class', 'ring-track');
-    ringTrack.setAttribute('cx', '50'); ringTrack.setAttribute('cy', '50'); ringTrack.setAttribute('r', '48');
-    ringTrack.setAttribute('fill', 'none'); ringTrack.setAttribute('stroke', 'rgba(76,107,83,.16)');
-    if (ringTrack.style) ringTrack.style.stroke = 'rgba(76,107,83,.16)';
-    ringTrack.setAttribute('stroke-width', '1');
-    ringSvg.appendChild(ringTrack);
-    ringSvg.appendChild(ttsSavedPickerRing);
-    const wheel = document.createElement('div');
-    wheel.className = 'tts-saved-picker-wheel';
-    const hint = document.createElement('div');
-    hint.className = 'tts-saved-picker-hint';
-    hint.textContent = '돌려 고르고 가운데를 누르세요';
-    ttsSavedPickerLayer.append(ringSvg, wheel, hint);
-    document.body.appendChild(ttsSavedPickerLayer);
-    let dragY = null, dragAcc = 0, dragStartX = null, dragStartY = null, dragOnCenter = false, centerSlideX = 0, centerSlideOffset = 0;
-    let deleteArmedAtDown = false, deleteSlideToggled = false, rightSlidePlayId = null;
-    /* 오른쪽으로 밀어 둔 동안 로터리 밑 안내글에 처음부터 듣는다고 알립니다 */
-    const paintRightSlideHint = (on)=>{
-      const el = ttsSavedPickerLayer.querySelector('.tts-saved-picker-hint');
-      if (!el) return;
-      el.textContent = savedPickerHintText(ttsSavedPickerDeleteIds.size, on);
-    };
-    let centerSlideItem = null, centerSlideFrame = 0, centerReturnTimer = null;
-    const paintCenterSlide = ()=>{
-      centerSlideFrame = 0;
-      if (!centerSlideItem || !centerSlideItem.isConnected || !centerSlideItem.classList.contains('dist0')) {
-        centerSlideItem = ttsSavedPickerLayer.querySelector('.tts-saved-picker-item.dist0');
-      }
-      if (!centerSlideItem) return;
-      centerSlideItem.classList.add('center-sliding');
-      centerSlideItem.style.transition = 'opacity .18s ease,background .18s ease';
-      centerSlideItem.style.transform = centerSlideX ? 'translate3d(' + centerSlideX + 'px,0,0)' : '';
-    };
-    const applyCenterSlide = (returning)=>{
-      if (returning && centerSlideItem && centerSlideItem.isConnected) {
-        /* 손을 떼면 제자리로 부드럽게 돌아갑니다 */
-        if (centerSlideFrame) { cancelAnimationFrame(centerSlideFrame); centerSlideFrame = 0; }
-        centerSlideItem.style.transition = 'transform .18s cubic-bezier(.22,.8,.36,1),opacity .18s ease,background .18s ease';
-        centerSlideItem.style.transform = '';
-        const item = centerSlideItem;
-        clearTimeout(centerReturnTimer);
-        centerReturnTimer = setTimeout(()=>{ centerReturnTimer = null; item.classList.remove('center-sliding'); }, 200);
-        return;
-      }
-      if (!centerSlideFrame) centerSlideFrame = requestAnimationFrame(paintCenterSlide);
-    };
-    let centerLongPressTimer = null;
-    let downTap = null;
-    const clearCenterLongPress = ()=>{ clearTimeout(centerLongPressTimer); centerLongPressTimer = null; };
-    ttsSavedPickerLayer.addEventListener('pointerdown', e=>{
-      /* 로터리 안에서 새로 누른 손입니다. 여는 손의 클릭 무시 창에
-         이 짧은 탭까지 먹히지 않게 무시 창을 여기서 풉니다 */
-      ttsSavedPickerIgnoreClickUntil = 0;
-      clearTtsSavedPickerCloseTimer(); clearCenterLongPress();
-      dragY = e.clientY; dragAcc = 0; dragStartX = e.clientX; dragStartY = e.clientY; centerSlideX = 0; centerSlideOffset = 0;
-      dragOnCenter = !!(e.target.closest && e.target.closest('.tts-saved-picker-item.dist0'));
-      deleteArmedAtDown = dragOnCenter && ttsSavedPickerDeleteIds.has(ttsSavedPickerCenterId);
-      deleteSlideToggled = false; rightSlidePlayId = null;
-      ttsSavedPickerPointerDown = true; ttsSavedPickerLayer.dataset.dragged = ''; ttsSavedPickerLayer.dataset.longPressed = '';
-      /* 가운데 글을 움직이지 않고 길게 누르면 재생/멈춤을 바꿉니다.
-         삭제 X가 나온 상태나 X 자체를 누른 경우에는 걸지 않습니다 */
-      const onDeleteIcon = !!(e.target.closest && e.target.closest('.tts-saved-picker-icon.delete'));
-      const downItem = e.target.closest ? e.target.closest('.tts-saved-picker-item') : null;
-      downTap = (downItem && downItem.dataset.postId && e.isPrimary !== false && (e.pointerType !== 'mouse' || e.button === 0))
-        ? { idx:Number(downItem.dataset.idx), off:Number(downItem.dataset.off), id:downItem.dataset.postId,
-            deleteArmed:downItem.classList.contains('delete-armed'), onDeleteIcon,
-            x:e.clientX, y:e.clientY, time:Date.now(), pointerId:e.pointerId }
-        : null;
-      if (dragOnCenter && !onDeleteIcon && !ttsSavedPickerDeleteIds.has(ttsSavedPickerCenterId)
-          && e.isPrimary !== false && (e.pointerType !== 'mouse' || e.button === 0)) {
-        const pressedCenterId = ttsSavedPickerCenterId;
-        centerLongPressTimer = setTimeout(()=>{
-          centerLongPressTimer = null;
-          if (ttsSavedPickerLayer.hidden || !ttsSavedPickerPointerDown || ttsSavedPickerOpeningHold) return;
-          if (ttsSavedPickerLayer.dataset.dragged === '1' || ttsSavedPickerCenterId !== pressedCenterId) return;
-          if (ttsSavedPickerDeleteIds.has(pressedCenterId)) return;
-          ttsSavedPickerLayer.dataset.longPressed = '1';
-          toggleTtsSavedPickerCenter();
-        }, 500);
-      }
-    });
-    ttsSavedPickerLayer.addEventListener('contextmenu', e=>{ if (e.target.closest && e.target.closest('.tts-saved-picker-item.dist0')) e.preventDefault(); });
-    ttsSavedPickerLayer.addEventListener('pointermove', e=>{
-      if (dragY === null) return;
-      /* 조금이라도 움직이면 길게 누르기가 아니라 돌리기·밀기로 봅니다 */
-      if (centerLongPressTimer && dragStartX !== null
-          && Math.hypot(e.clientX - dragStartX, e.clientY - dragStartY) > 10) clearCenterLongPress();
-      /* 가운데 글만 좌우로 밀면 글자가 미는 쪽으로 함께 움직입니다.
-         왼쪽으로 밀 때만 삭제 대기(X·주황색)가 되고, 오른쪽으로 밀면
-         그 글 자체의 삭제 대기만 풀거나, 손을 뗄 때 그 글을 처음부터 단편으로 재생합니다.
-         다른 글의 삭제 대기열은 재생해도 그대로 두고 타이머도 멈춥니다 */
-      if (dragOnCenter && dragStartX !== null) {
-        const dx = e.clientX - dragStartX, dy = e.clientY - dragStartY;
-        if (Math.abs(dx) >= 6 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-          dragY = e.clientY;
-          /* 판정에 쓴 거리만큼 빼고 시작해 글자가 툭 튀지 않게 합니다.
-             삭제 선택 거리(28px)는 손가락 전체 이동 기준 그대로입니다 */
-          if (!centerSlideOffset) centerSlideOffset = dx;
-          centerSlideX = Math.max(-40, Math.min(40, (dx - centerSlideOffset) * .75));
-          ttsSavedPickerLayer.dataset.dragged = '1';
-          clearTtsSavedPickerCloseTimer();
-          if (Math.abs(dx) >= 28 && !deleteSlideToggled && ttsSavedPickerCenterId) {
-            if (dx < 0) {
-              /* 왼쪽으로 밀 때만 삭제 대기(X·주황색)로 선택합니다.
-                 이미 선택된 글은 왼쪽으로 다시 밀어도 그대로 둡니다 */
-              deleteSlideToggled = true;
-              if (!deleteArmedAtDown && !ttsSavedPickerDeleteIds.has(ttsSavedPickerCenterId)
-                  && ttsSavedIds.includes(ttsSavedPickerCenterId)) {
-                ttsSavedPickerDeleteIds.add(ttsSavedPickerCenterId);
-                renderTtsSavedPicker();
-              }
-            } else if (ttsSavedPickerDeleteIds.has(ttsSavedPickerCenterId)) {
-              /* 삭제 대기인 글을 오른쪽으로 밀면 그 글 선택만 풀고 제자리로 돌립니다.
-                 같은 손짓에서 다시 선택되지 않게 한 번만 처리합니다.
-                 선택이 모두 풀리면 타이머는 손을 뗄 때 다시 시작됩니다 */
-              ttsSavedPickerDeleteIds.delete(ttsSavedPickerCenterId);
-              deleteSlideToggled = true;
-              dragStartX = e.clientX; dragStartY = e.clientY; centerSlideX = 0; centerSlideOffset = 0;
-              renderTtsSavedPicker();
-              applyCenterSlide(true);
-              return;
-            } else if (!deleteArmedAtDown) {
-              /* 삭제 대기 중이 아닌 글을 오른쪽으로 밀면 손을 뗄 때 그 글을 처음부터 단편으로 재생합니다.
-                 다른 글의 삭제 대기열은 그대로 남고, 다시 가운데로 되돌리고 놓으면 재생하지 않습니다 */
-              rightSlidePlayId = ttsSavedPickerCenterId;
-              deleteSlideToggled = true;
-            }
-          }
-          paintRightSlideHint(dx >= 28 && !!rightSlidePlayId && rightSlidePlayId === ttsSavedPickerCenterId);
-          applyCenterSlide();
-          return;
-        }
-        if (centerSlideX && Math.abs(dx) < 6) { centerSlideX = 0; centerSlideOffset = 0; paintRightSlideHint(false); applyCenterSlide(true); }
-      }
-      dragAcc += e.clientY - dragY; dragY = e.clientY;
-      while (Math.abs(dragAcc) >= 30) {
-        const step = dragAcc < 0 ? 1 : -1;
-        dragAcc -= step * -30;
-        ttsSavedPickerLayer.dataset.dragged = '1';
-        clearTtsSavedPickerCloseTimer();
-        ttsSavedPickerFollow = false;
-        centerSlideX = 0; centerSlideOffset = 0;
-        /* 위아래로 돌려도 삭제 선택(X·주황색)은 풀리지 않습니다 */
-        ttsSavedPickerIdx += step;
-        try { if (navigator.vibrate && ttsSavedPickerOrderIds.length > 1) navigator.vibrate(10); } catch(err){}
-        renderTtsSavedPicker();
-      }
-    });
-    ['pointerup','pointercancel'].forEach(ev => window.addEventListener(ev, e=>{
-      clearCenterLongPress();
-      const wasDragged = ttsSavedPickerLayer.dataset.dragged === '1';
-      const wasPointerDown = ttsSavedPickerPointerDown;
-      const wasOpeningHold = ttsSavedPickerOpeningHold;
-      dragY = null;
-      paintRightSlideHint(false);
-      if (centerSlideX) { centerSlideX = 0; applyCenterSlide(true); }
-      centerSlideOffset = 0;
-      ttsSavedPickerPointerDown = false;
-      ttsSavedPickerOpeningHold = false;
-      if (wasOpeningHold) {
-        /* 손을 떼는 순간 뒤따라오는 클릭이 가운데 글을 누른 것으로 되지 않게 막습니다.
-           그 클릭은 바로 뒤에 오므로 짧게만 막고, 새로 누른 탭은 pointerdown에서 풉니다 */
-        ttsSavedPickerIgnoreClickUntil = Date.now() + 300;
-        ttsSavedPickerLayer.style.pointerEvents = '';
-      }
-      /* 짧은 탭은 클릭을 기다리지 않고 손 뗄 때 바로 처리합니다. 재렌더로 버튼이
-         바뀌거나 클릭이 늦게 오면 가끔 무응답이 되던 경로를 없앱니다.
-         처리한 뒤 뒤따라오는 클릭은 무시 창에 걸려 두 번 실행되지 않습니다 */
-      let handledTap = false;
-      if (ev === 'pointerup' && downTap && !wasOpeningHold && !ttsSavedPickerLayer.hidden
-          && ttsSavedPickerLayer.dataset.dragged !== '1'
-          && ttsSavedPickerLayer.dataset.longPressed !== '1'
-          && (downTap.pointerId == null || e.pointerId == null || downTap.pointerId === e.pointerId)
-          && Date.now() - downTap.time < 500
-          && Math.hypot(e.clientX - downTap.x, e.clientY - downTap.y) <= 14
-          && (downTap.off !== 0 || downTap.id === ttsSavedPickerCenterId)) {
-        handledTap = true;
-        ttsSavedPickerIgnoreClickUntil = Date.now() + 500;
-        handleTtsSavedPickerTap(downTap.idx, downTap.id, downTap.off, downTap.deleteArmed, downTap.onDeleteIcon);
-      }
-      if (!downTap || downTap.pointerId == null || e.pointerId == null || downTap.pointerId === e.pointerId) downTap = null;
-      if (ev === 'pointerup' && rightSlidePlayId && !wasOpeningHold && !ttsSavedPickerLayer.hidden
-          && dragStartX !== null && e.clientX - dragStartX >= 28
-          && rightSlidePlayId === ttsSavedPickerCenterId) {
-        /* 오른쪽 슬라이딩 재생: 삭제 대기열이 있으면 그대로 두고
-           로터리 타이머도 멈춥니다. 대기열이 없을 때만 기존 1.5초 닫힘이며,
-           아래 5초 일정이 덮지 않게 handledTap으로 표시합니다 */
-        handledTap = true;
-        ttsSavedPickerIgnoreClickUntil = Date.now() + 500;
-        try { if (navigator.vibrate) navigator.vibrate(20); } catch(err){}
-        chooseTtsSavedPicker(ttsSavedPickerIdx, { preserveDeleteQueue:true, single:true });
-      }
-      rightSlidePlayId = null;
-      /* 여는 손이나 로터리 안에서 만지던 손을 뗄 때만 5초를 새로 셉니다.
-         관계없는 터치 해제가 마감 시각을 뒤로 밀지 않습니다 */
-      if (!handledTap && !ttsSavedPickerLayer.hidden && (wasDragged || wasPointerDown || wasOpeningHold)) {
-        if (ttsSavedPickerDeleteIds.size) {
-          /* 삭제 선택이 남아 있으면 손을 떼도 닫힘 타이머와 링을 멈춰 둡니다.
-             선택을 모두 풀면 그때부터 타이머가 다시 시작됩니다 */
-          clearTtsSavedPickerCloseTimer();
-        } else scheduleTtsSavedPickerClose();
-      }
-      setTimeout(()=>{ ttsSavedPickerLayer.dataset.dragged = ''; ttsSavedPickerLayer.dataset.longPressed = ''; }, 60);
-      if (ttsSavedPickerSyncPending) {
-        ttsSavedPickerSyncPending = false;
-        /* 탭 선택(click)이 먼저 처리되도록 잠깐 뒤에 재생 상태만 맞춥니다 */
-        clearTimeout(ttsSavedPickerSyncTimer);
-        ttsSavedPickerSyncTimer = setTimeout(syncTtsSavedPicker, 90);
-      }
-    }));
-    ttsSavedPickerLayer.addEventListener('wheel', e=>{
-      e.preventDefault();
-      ttsSavedPickerFollow = false;
-      ttsSavedPickerIdx += e.deltaY > 0 ? 1 : -1;
-      try { if (navigator.vibrate && ttsSavedPickerOrderIds.length > 1) navigator.vibrate(10); } catch(err){}
-      renderTtsSavedPicker();
-      if (ttsSavedPickerDeleteIds.size) clearTtsSavedPickerCloseTimer();
-      else scheduleTtsSavedPickerClose();
-    }, { passive:false });
-    ttsSavedPickerLayer.addEventListener('keydown', e=>{
-      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-        e.preventDefault(); ttsSavedPickerFollow = false;
-        ttsSavedPickerIdx += e.key === 'ArrowDown' ? 1 : -1;
-        try { if (navigator.vibrate && ttsSavedPickerOrderIds.length > 1) navigator.vibrate(10); } catch(err){}
-        renderTtsSavedPicker();
-        if (ttsSavedPickerDeleteIds.size) clearTtsSavedPickerCloseTimer();
-        else scheduleTtsSavedPickerClose();
-      }
-      else if (e.key === 'Enter') { e.preventDefault(); chooseTtsSavedPicker(ttsSavedPickerIdx); }
-      else if (e.key === 'Escape') hideTtsSavedPicker();
-    });
-    document.addEventListener('pointerdown', e=>{
-      if (!ttsSavedPickerLayer.hidden && Date.now() - ttsSavedPickerShownAt >= 300 && !ttsSavedPickerLayer.contains(e.target)
-          && !(ttsSavedPickerDeleteConfirmLayer && !ttsSavedPickerDeleteConfirmLayer.hidden && ttsSavedPickerDeleteConfirmLayer.contains(e.target))
-          && !(ttsContWrap && ttsContWrap.contains(e.target))) hideTtsSavedPicker();
-    }, true);
-    document.addEventListener('keydown', e=>{
-      if (e.key !== 'Escape') return;
-      if (ttsSavedPickerDeleteConfirmLayer && !ttsSavedPickerDeleteConfirmLayer.hidden) cancelTtsSavedPickerDeleteConfirm();
-      else hideTtsSavedPicker();
-    });
-    window.addEventListener('resize', hideTtsSavedPicker);
-  }
-  const ids = ttsSavedPickerIds();
-  const curIdx = ids.indexOf(currentPostId);
-  /* 현재 듣는(또는 표시 중인 저장) 글이 중심, 아니면 다음 들려줄 첫 저장글이 중심입니다.
-     중심 위는 이전·전전글, 아래는 다음글이 됩니다 */
-  ttsSavedPickerFollow = true;
-  ttsSavedPickerLastCurrentId = currentPostId;
-  ttsSavedPickerIdx = curIdx >= 0 ? curIdx : (ttsSavedIds.length ? Math.max(0, ids.indexOf(ttsSavedIds[0])) : ids.length - 1);
-  /* 길게 눌러 연 경우에도 손을 떼는 순간부터 5초 뒤 닫힙니다.
-     누르고 있는 동안에는 마감 시각을 잡지 않습니다 */
-  clearTtsSavedPickerCloseTimer();
-  ttsSavedPickerCloseArmed = true;
-  ttsSavedPickerOpeningHold = true;
-  /* 여는 손가락이 닿아 있는 동안에는 로터리 글이 눌린 것처럼 보이지 않게
-     터치를 받지 않고, 손을 뗀 뒤부터 돌리고 고를 수 있게 합니다 */
-  ttsSavedPickerLayer.style.pointerEvents = 'none';
-  ttsSavedPickerLayer.hidden = false;
-  ttsUserScrollUntil = 0; /* 로터리 안에서는 듣기 스크롤 5초 대기 없이 그대로 이어집니다 */
-  ttsSavedPickerShownAt = Date.now();
-  renderTtsSavedPicker();
-  const r = ttsContWrap.getBoundingClientRect();
-  const w = ttsSavedPickerLayer.offsetWidth, h = ttsSavedPickerLayer.offsetHeight;
-  /* 누른 그 자리가 원의 중심이 되게 하되, 화면 밖으로만 나가지 않게 조정합니다 */
-  const centerX = (typeof cx === 'number') ? cx : r.left + r.width / 2;
-  const centerY = (typeof cy === 'number') ? cy : r.top + r.height / 2;
-  const left = Math.min(Math.max(8, centerX - w / 2), Math.max(8, window.innerWidth - w - 8));
-  const top = Math.min(Math.max(8, centerY - h / 2), Math.max(8, window.innerHeight - h - 8));
-  ttsSavedPickerLayer.style.left = left + 'px';
-  ttsSavedPickerLayer.style.top = top + 'px';
-  try { ttsSavedPickerLayer.focus({ preventScroll:true }); } catch(e){}
-}
+function showTtsSavedPicker(cx, cy){ ttsSavedPicker.show(cx, cy);}
+function hideTtsSavedPicker(){ if (typeof ttsSavedPicker!== 'undefined' && ttsSavedPicker) ttsSavedPicker.hide();}
+function syncTtsSavedPicker(){ if (typeof ttsSavedPicker!== 'undefined' && ttsSavedPicker) ttsSavedPicker.sync();}
 function startSavedTts(startIdx, opts){
   if (typeof pauseNikayaTts === 'function') pauseNikayaTts();
   if (!hasSpeech) { toast('이 기기에서는 글 듣기를 지원하지 않아요'); return; }
