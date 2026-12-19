@@ -1147,6 +1147,18 @@
   .bow-desc{min-height:66px;margin:10px 2px 0;font-size:15px;line-height:1.55;color:var(--ink-soft);text-align:center;word-break:keep-all;overflow-wrap:break-word}
   @media(max-width:380px){.bow-card{padding:12px 12px 11px}.bow-modes{gap:5px}.bow-toggle{left:10px;top:10px;width:50px;height:50px}.bow-toggle svg{width:27px;height:27px}.bow-desc{font-size:14.5px}}
   .bow-desc b{color:var(--ink)}
+  /* ---------- 실사 절하는 법 (새 페이지, 기존 #panel-bow와 별개) ---------- */
+  #panel-bow-real{min-width:0;max-width:100%}
+  .bow-real-stage{position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent;width:min(88vw,320px);aspect-ratio:3/4;max-height:56dvh;margin:0 auto;border-radius:18px;overflow:hidden;background:var(--card-2)}
+  .bow-real-stage:focus,.bow-real-stage:focus-visible{outline:none}
+  .bow-real-stage img,.bow-real-stage video{display:block;width:100%;height:100%;object-fit:cover;object-position:center 32%}
+  .bow-real-stage [hidden]{display:none}
+  .bow-real-stage .bow-progress{bottom:2px}
+  .bow-real-stage .bow-progress::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--sage) var(--p),rgba(255,255,255,.55) var(--p))}
+  .bow-real-stage .bow-progress::-moz-range-track{background:rgba(255,255,255,.55)}
+  .bow-real-icon-btn{order:2;flex:0 0 auto;width:36px;height:36px;padding:0;border-radius:50%;border:1px solid var(--line-soft);background:var(--card);color:var(--sage);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:.18s ease}
+  .bow-real-icon-btn svg{width:20px;height:20px}
+  .bow-real-icon-btn:hover{border-color:rgba(76,107,83,.38);background:var(--sage-soft)}
   .foot-guide-row{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin:14px auto 4px;max-width:540px}
   #guideToggleBtn{order:3}
   .guide-card[hidden]{display:none}
@@ -2863,6 +2875,27 @@
     </div>
   </section>
 
+
+  <!-- ======================= PANEL: 실사 절하는 법 (새 페이지) ======================= -->
+  <section id="panel-bow-real" role="tabpanel" hidden>
+    <div class="card bow-card">
+      <div class="bow-head"><h2>절하는 법</h2><div class="bow-controls"><button class="bow-pause" id="bowRealLoopBtn" type="button" aria-pressed="false">연속재생</button></div></div>
+      <div class="bow-modes" role="group" aria-label="실사 절 자세 고르기">
+        <button type="button" data-bow-real-mode="chasu" aria-pressed="true">차수</button>
+        <button type="button" data-bow-real-mode="hapjang" aria-pressed="false">합장</button>
+        <button type="button" data-bow-real-mode="banbae" aria-pressed="false">반배</button>
+        <button type="button" data-bow-real-mode="keunjeol" aria-pressed="false">큰절</button>
+      </div>
+      <div class="bow-real-stage" id="bowRealStage">
+        <img id="bowRealImg" data-src="images/bow-hapjang.jpg" alt="승복을 입은 수행자가 합장한 모습" hidden>
+        <video id="bowRealVideo" muted playsinline preload="none" hidden aria-label="수행자가 절하는 실사 영상"></video>
+        <button class="bow-toggle" id="bowRealToggleBtn" type="button" aria-label="일시정지"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg></button>
+        <input class="bow-progress" id="bowRealProgress" type="range" min="0" max="1000" step="1" value="0" aria-label="실사 절 동작 진행 위치">
+      </div>
+      <p class="bow-desc" id="bowRealDesc" aria-live="polite"></p>
+    </div>
+  </section>
+
   <footer>
     <div class="foot-menu3">
       <button id="openCandleTabBtn" type="button" aria-label="소원촛불 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1.8 2 2.7 3.6 2.7 5.2a2.7 2.7 0 1 1-5.4 0C9.3 6.6 10.2 5 12 3Z"/><path d="M8 13h8v7a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1Z"/><path d="M5 21h14"/></svg><b>소원촛불</b><span>매일 초 밝히기</span></button>
@@ -2892,6 +2925,7 @@
       </div>
     </div>
     <div class="foot-guide-row">
+      <button class="bow-real-icon-btn" id="openBowRealBtn" type="button" aria-label="실사 절하는 법 열기" title="실사 절하는 법"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="4.5" r="2"/><path d="M12 8l-3 4 4 2 1 7"/><path d="M9 12l-4 2M13 14l4 3M14 21l-3-4-4 4"/></svg></button>
       <button class="guide-btn" id="guideToggleBtn" type="button" aria-expanded="false" aria-controls="guideCard">📖 마음 쉼터 안내</button>
       <div class="guide-card" id="guideCard" hidden>
         <p class="guide-bless">🪷 날마다 좋은 날 되소서</p>
@@ -2924,7 +2958,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-0958b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1020b</p>
   </footer>
 </div>
 
@@ -3239,7 +3273,7 @@ function bumpWithActive(d, field){
    Tabs
    ============================================================ */
 function showTab(name, opts={}){
-  const map = { today:'panel-today', breath:'panel-breath', cal:'panel-cal', lantern:'panel-lantern', candle:'panel-candle', jae:'panel-jae', bow:'panel-bow' };
+  const map = { today:'panel-today', breath:'panel-breath', cal:'panel-cal', lantern:'panel-lantern', candle:'panel-candle', jae:'panel-jae', bow:'panel-bow', bowReal:'panel-bow-real' };
   if (!map[name]) name = 'today';
   if (name === 'today'){ const hi = $('#heroImg'); if (hi) hi.loading = 'eager'; }
   const prevTab = state.tab;
@@ -3256,6 +3290,7 @@ function showTab(name, opts={}){
   if (name === 'candle'){ candleSmokePlayed = false; renderCandleTab(); }
   if (name === 'jae') renderJaeTab();
   if (name === 'bow') startBowDemo(); else stopBowDemo();
+  if (name === 'bowReal') startBowReal(); else pauseBowReal();
   if (prevTab === 'jae' && name !== 'jae' && typeof fadeOutJaeRitual === 'function') fadeOutJaeRitual(5);
   if (name !== 'breath' && bRun) pauseBreath({ keepAudio: true });
   if (name === 'breath') renderBreathStats();
@@ -3468,6 +3503,170 @@ if(bowProgress) bowProgress.addEventListener('input',()=>{
 });
 const openBowTabBtn=$('#openBowTabBtn');
 if(openBowTabBtn) openBowTabBtn.addEventListener('click',()=>{ showTab('bow'); window.scrollTo({top:0,behavior:'smooth'}); });
+
+/* ---------- 실사 절하는 법 (새 페이지) : 누르기 전에는 사진·영상을 받지 않습니다 ---------- */
+/* 차수·반배·큰절은 영상, 합장은 사진 위에서 설명이 진행됩니다.
+   설명 단계는 벡터 절 페이지(BOW_SEQ)의 정밀 단계를 그대로 따릅니다. */
+const BOW_REAL = {
+  chasu:{src:'images/bow-chasu.mp4',dur:6},
+  hapjang:{dur:16},
+  banbae:{src:'images/bow-banbae.mp4',dur:6},
+  keunjeol:{src:'images/bow-keunjeol.mp4',dur:12}
+};
+let bowRealMode='chasu', bowRealPlaying=false, bowRealLoop=false, bowRealEnded=false;
+let bowRealRaf=0, bowRealBase=0, bowRealStart=0, bowRealPendingFrac=null;
+let bowRealWakeLock=null, bowRealWakeLockPending=false;
+async function acquireBowRealWakeLock(){
+  if(!bowRealPlaying || bowRealWakeLock || bowRealWakeLockPending || !('wakeLock' in navigator)) return;
+  bowRealWakeLockPending=true;
+  try{
+    const lock=await navigator.wakeLock.request('screen');
+    lock.addEventListener('release',()=>{ if(bowRealWakeLock===lock) bowRealWakeLock=null; });
+    const panel=$('#panel-bow-real');
+    if(bowRealPlaying && panel && !panel.hidden) bowRealWakeLock=lock;
+    else { try{ await lock.release(); }catch(e){} }
+  }catch(e){}
+  bowRealWakeLockPending=false;
+}
+function releaseBowRealWakeLock(){
+  const lock=bowRealWakeLock; bowRealWakeLock=null;
+  if(lock){ try{ lock.release(); }catch(e){} }
+}
+document.addEventListener('visibilitychange',()=>{
+  const panel=$('#panel-bow-real');
+  if(document.visibilityState==='visible' && bowRealPlaying && panel && !panel.hidden) acquireBowRealWakeLock();
+});
+function bowRealDuration(){
+  const v=$('#bowRealVideo');
+  if(bowRealMode!=='hapjang' && v && v.duration && isFinite(v.duration)) return v.duration;
+  return BOW_REAL[bowRealMode].dur;
+}
+function bowRealElapsed(){
+  if(bowRealMode==='hapjang'){
+    return bowRealBase + ((bowRealPlaying && bowRealStart) ? (performance.now()-bowRealStart)/1000 : 0);
+  }
+  const v=$('#bowRealVideo');
+  return v ? v.currentTime : 0;
+}
+function bowRealRender(frac){
+  frac=Math.min(1,Math.max(0,frac));
+  const keys=BOW_SEQ[bowRealMode].keys;
+  let text=keys[0][2];
+  keys.forEach(k=>{ if(k[2] && frac>=k[0]) text=k[2]; });
+  const desc=$('#bowRealDesc');
+  if(desc && text && desc.innerHTML!==text) desc.innerHTML=text;
+  const bar=$('#bowRealProgress');
+  if(bar){ bar.value=Math.round(frac*1000); bar.style.setProperty('--p',(frac*100)+'%'); }
+}
+function bowRealSyncBtns(){
+  const loop=$('#bowRealLoopBtn'), toggle=$('#bowRealToggleBtn');
+  if(loop) loop.setAttribute('aria-pressed',String(bowRealLoop));
+  if(toggle){
+    toggle.innerHTML=bowRealPlaying
+      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg>'
+      : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';
+    toggle.setAttribute('aria-label',bowRealPlaying?'일시정지':'재생');
+  }
+}
+function bowRealFinish(){
+  bowRealRender(1);
+  if(bowRealLoop){ bowRealPlaying=false; bowRealSeek(0); bowRealPlay(); return; }
+  bowRealPlaying=false; bowRealEnded=true; bowRealStart=0;
+  const v=$('#bowRealVideo'); if(v && !v.paused) v.pause();
+  releaseBowRealWakeLock(); bowRealSyncBtns();
+}
+function bowRealFrame(){
+  const panel=$('#panel-bow-real');
+  if(!panel || panel.hidden || !bowRealPlaying){ bowRealRaf=0; return; }
+  const dur=bowRealDuration(), elapsed=bowRealElapsed();
+  if(elapsed>=dur){ bowRealRaf=0; bowRealFinish(); return; }
+  bowRealRender(dur ? elapsed/dur : 0);
+  bowRealRaf=requestAnimationFrame(bowRealFrame);
+}
+function bowRealPlay(){
+  if(bowRealPlaying) return;
+  if(bowRealEnded){ bowRealSeek(0); }
+  bowRealEnded=false; bowRealPlaying=true;
+  if(bowRealMode==='hapjang'){ bowRealStart=performance.now(); }
+  else{
+    const v=$('#bowRealVideo');
+    if(v){ const pr=v.play(); if(pr && pr.catch) pr.catch(()=>{}); }
+  }
+  bowRealSyncBtns(); acquireBowRealWakeLock();
+  if(!bowRealRaf) bowRealRaf=requestAnimationFrame(bowRealFrame);
+}
+function bowRealPause(){
+  if(bowRealMode==='hapjang' && bowRealPlaying && bowRealStart){
+    bowRealBase=Math.min(BOW_REAL.hapjang.dur, bowRealBase+(performance.now()-bowRealStart)/1000);
+  }
+  bowRealPlaying=false; bowRealStart=0;
+  const v=$('#bowRealVideo'); if(v && !v.paused) v.pause();
+  if(bowRealRaf) cancelAnimationFrame(bowRealRaf); bowRealRaf=0;
+  releaseBowRealWakeLock(); bowRealSyncBtns();
+}
+function pauseBowReal(){ bowRealPause(); }
+function bowRealSeek(frac){
+  frac=Math.min(1,Math.max(0,frac));
+  bowRealEnded=false; bowRealPendingFrac=null;
+  if(bowRealMode==='hapjang'){
+    bowRealBase=frac*BOW_REAL.hapjang.dur;
+    if(bowRealPlaying) bowRealStart=performance.now();
+  }else{
+    const v=$('#bowRealVideo');
+    if(v){
+      if(v.duration && isFinite(v.duration)) v.currentTime=frac*v.duration;
+      else bowRealPendingFrac=frac;
+    }
+  }
+  bowRealRender(frac);
+}
+function setBowRealMode(mode){
+  if(!BOW_REAL[mode]) mode='chasu';
+  bowRealPause();
+  bowRealMode=mode; bowRealEnded=false; bowRealBase=0; bowRealStart=0; bowRealPendingFrac=null;
+  $$('[data-bow-real-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.bowRealMode===mode)));
+  const img=$('#bowRealImg'), v=$('#bowRealVideo');
+  if(mode==='hapjang'){
+    if(v) v.hidden=true;
+    if(img){ if(!img.getAttribute('src')) img.src=img.dataset.src; img.hidden=false; }
+  }else{
+    if(img) img.hidden=true;
+    if(v){
+      v.hidden=false;
+      if(v.dataset.mode!==mode){ v.dataset.mode=mode; v.src=BOW_REAL[mode].src; }
+      else { try{ v.currentTime=0; }catch(e){} }
+    }
+  }
+  bowRealRender(0);
+  bowRealPlay();
+}
+function startBowReal(){ setBowRealMode(bowRealMode); }
+$$('[data-bow-real-mode]').forEach(b=>b.addEventListener('click',()=>setBowRealMode(b.dataset.bowRealMode)));
+const bowRealLoopBtn=$('#bowRealLoopBtn'), bowRealToggleBtn=$('#bowRealToggleBtn'), bowRealStage=$('#bowRealStage'), bowRealProgress=$('#bowRealProgress'), bowRealVideo=$('#bowRealVideo');
+if(bowRealToggleBtn) bowRealToggleBtn.addEventListener('click',e=>{ e.stopPropagation(); if(bowRealPlaying) bowRealPause(); else bowRealPlay(); });
+if(bowRealStage) bowRealStage.addEventListener('click',e=>{
+  if(e.target.closest('#bowRealProgress,#bowRealToggleBtn')) return;
+  if(bowRealPlaying) bowRealPause(); else bowRealPlay();
+});
+if(bowRealLoopBtn) bowRealLoopBtn.addEventListener('click',()=>{
+  bowRealLoop=!bowRealLoop; bowRealSyncBtns();
+  if(bowRealLoop && bowRealEnded) bowRealPlay();
+});
+if(bowRealProgress) bowRealProgress.addEventListener('input',()=>{
+  bowRealSeek(Number(bowRealProgress.value)/1000);
+  bowRealSyncBtns();
+});
+if(bowRealVideo){
+  bowRealVideo.addEventListener('loadedmetadata',()=>{
+    if(bowRealPendingFrac!==null && bowRealVideo.duration){
+      bowRealVideo.currentTime=bowRealPendingFrac*bowRealVideo.duration;
+      bowRealPendingFrac=null;
+    }
+  });
+  bowRealVideo.addEventListener('ended',()=>{ if(bowRealPlaying) bowRealFinish(); });
+}
+const openBowRealBtn=$('#openBowRealBtn');
+if(openBowRealBtn) openBowRealBtn.addEventListener('click',()=>{ showTab('bowReal'); window.scrollTo({top:0,behavior:'smooth'}); });
 
 $$('[data-goto]').forEach(b => b.addEventListener('click', ()=> showTab(b.dataset.goto)));
 $$('nav.tabs .seg [role=tab]').forEach((b,i,arr)=>{
