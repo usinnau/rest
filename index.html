@@ -2887,7 +2887,6 @@
         <button type="button" data-bow-real-mode="keunjeol" aria-pressed="false">큰절</button>
       </div>
       <div class="bow-real-stage" id="bowRealStage">
-        <img id="bowRealImg" data-src="images/bow-hapjang.jpg" alt="승복을 입은 수행자가 합장한 모습" hidden>
         <video id="bowRealVideo" muted playsinline preload="none" hidden aria-label="수행자가 절하는 실사 영상"></video>
         <button class="bow-toggle" id="bowRealToggleBtn" type="button" aria-label="일시정지"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg></button>
         <input class="bow-progress" id="bowRealProgress" type="range" min="0" max="1000" step="1" value="0" aria-label="실사 절 동작 진행 위치">
@@ -2958,7 +2957,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1020b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1034b</p>
   </footer>
 </div>
 
@@ -3504,14 +3503,20 @@ if(bowProgress) bowProgress.addEventListener('input',()=>{
 const openBowTabBtn=$('#openBowTabBtn');
 if(openBowTabBtn) openBowTabBtn.addEventListener('click',()=>{ showTab('bow'); window.scrollTo({top:0,behavior:'smooth'}); });
 
-/* ---------- 실사 절하는 법 (새 페이지) : 누르기 전에는 사진·영상을 받지 않습니다 ---------- */
-/* 차수·반배·큰절은 영상, 합장은 사진 위에서 설명이 진행됩니다.
-   설명 단계는 벡터 절 페이지(BOW_SEQ)의 정밀 단계를 그대로 따릅니다. */
+/* ---------- 실사 절하는 법 (새 페이지) : 누르기 전에는 영상을 받지 않습니다 ---------- */
+/* 차수·합장·반배·큰절 모두 영상입니다. 설명은 벡터 절 페이지의 정밀 단계를
+   새 영상 길이(차수 8초·합장 8초·반배 6초·큰절 21초)에 맞춰 나눕니다. */
 const BOW_REAL = {
-  chasu:{src:'images/bow-chasu.mp4',dur:6},
-  hapjang:{dur:16},
+  chasu:{src:'images/bow-chasu.mp4',dur:8},
+  hapjang:{src:'images/bow-hapjang.mp4',dur:8},
   banbae:{src:'images/bow-banbae.mp4',dur:6},
-  keunjeol:{src:'images/bow-keunjeol.mp4',dur:12}
+  keunjeol:{src:'images/bow-keunjeol.mp4',dur:21}
+};
+const BOW_REAL_DESC = {
+  chasu:[[0,'<b>차수</b> — 자연스러운 차렷자세에서 발뒤꿈치를 가지런히 모으고 바르게 섭니다.'],[.25,'<b>차수</b> — 왼손 손등을 오른손으로 가볍게 잡고, 오른손 검지와 중지 사이에 왼손 손가락과 손등 관절이 오게 합니다.'],[.55,'<b>차수</b> — 엄지는 자연스럽게 교차해 명치 부근에 가볍게 둡니다. 허리와 가슴을 펴고 턱을 당기며 시선은 콧등에 둡니다.'],[.82,'<b>차수</b> — 앉아 있을 때는 무릎 위에 단정히 두고, 이 자세로 고요히 숨을 쉬며 머뭅니다.']],
+  hapjang:[[0,'<b>합장</b> — 자연스러운 차렷자세에서 발을 모으고 바르게 섭니다. 고개는 반듯하고 공손하게 둡니다.'],[.25,'<b>합장</b> — 두 손바닥을 틈 없이 모으고 손가락이 어그러지지 않게 나란히 붙입니다.'],[.55,'<b>합장</b> — 손목은 가슴 가운데에서 손가락 두 마디쯤 떨어지게, 손끝은 코끝을 향하게 세우고 팔꿈치는 들지 않습니다.'],[.82,'<b>합장</b> — 두 팔은 겨드랑이에서 약간 떨어지게 두고 숨을 고요히 쉬며 머뭅니다.']],
+  banbae:[[0,'<b>반배(합장저두)</b> — 손바닥을 틈 없이 모으고 손끝은 코끝을 향하게 합장합니다.'],[.35,'<b>반배(합장저두)</b> — 합장한 상체 모양을 그대로 유지하며 허리를 30~45도 굽혀 정중히 인사합니다.'],[.65,'<b>반배(합장저두)</b> — 숙인 자세로 잠시 머물며 숨을 고요히 쉽니다.'],[.85,'<b>반배(합장저두)</b> — 천천히 허리를 펴고 합장으로 돌아옵니다. 큰절 전후에도 이렇게 반배합니다.']],
+  keunjeol:[[0,'<b>큰절</b> — 손바닥 틈 없이 합장하고 바르게 선 뒤, 합장한 채 허리를 30~45도 굽혀 반배합니다.'],[.12,'<b>큰절</b> — 합장한 상태 그대로 무릎을 꿇고, 오른발을 밑에 왼발을 위에 포개어 엉덩이로 깔고 앉습니다.'],[.24,'<b>오체투지</b> — 합장한 손을 풀어 돌리며 손등이 하늘을 향하게 내리고, 오른손과 왼손을 동시에 나란히 바닥에 짚습니다.'],[.36,'<b>오체투지</b> — 이마를 땅에 대고 몸을 납작 엎드립니다. 두 팔꿈치·두 무릎·이마가 바닥에 닿습니다.'],[.46,'<b>접족례</b> — 바닥에 댄 손을 손목에서 천천히 돌려 손날을 거쳐 두 손바닥이 하늘을 보도록 뒤집습니다.'],[.56,'<b>접족례</b> — 손바닥 수평을 유지하고 손끝은 머리 끝을 넘지 않게 귀 근처까지 올려, 부처님 두 발을 받들 듯 공경하며 머뭅니다.'],[.66,'<b>접족례</b> — 손바닥 수평을 유지한 채 천천히 내리고, 손목을 돌려 손날을 거쳐 손등이 하늘을 향하게 바닥을 짚으며 이마를 땅에 댑니다.'],[.76,'<b>고두례(유원반배)</b> — 팔꿈치는 땅에 댄 채 허리 쪽으로 조금 옮기고, 고개를 살짝 들어 코와 바닥 사이에 합장해 머뭅니다.'],[.86,'<b>고두례(유원반배)</b> — 팔꿈치를 땅에 댄 채 천천히 손을 내리고 다시 두 손과 이마를 땅에 댑니다.'],[.93,'<b>큰절</b> — 손을 엎어 바닥을 짚고 발끝을 세워 합장하며 일어나, 반배를 깊이 숙인 뒤 합장으로 마무리합니다.']]
 };
 let bowRealMode='chasu', bowRealPlaying=false, bowRealLoop=false, bowRealEnded=false;
 let bowRealRaf=0, bowRealBase=0, bowRealStart=0, bowRealPendingFrac=null;
@@ -3538,21 +3543,18 @@ document.addEventListener('visibilitychange',()=>{
 });
 function bowRealDuration(){
   const v=$('#bowRealVideo');
-  if(bowRealMode!=='hapjang' && v && v.duration && isFinite(v.duration)) return v.duration;
+  if(v && v.duration && isFinite(v.duration)) return v.duration;
   return BOW_REAL[bowRealMode].dur;
 }
 function bowRealElapsed(){
-  if(bowRealMode==='hapjang'){
-    return bowRealBase + ((bowRealPlaying && bowRealStart) ? (performance.now()-bowRealStart)/1000 : 0);
-  }
   const v=$('#bowRealVideo');
   return v ? v.currentTime : 0;
 }
 function bowRealRender(frac){
   frac=Math.min(1,Math.max(0,frac));
-  const keys=BOW_SEQ[bowRealMode].keys;
-  let text=keys[0][2];
-  keys.forEach(k=>{ if(k[2] && frac>=k[0]) text=k[2]; });
+  const keys=BOW_REAL_DESC[bowRealMode];
+  let text=keys[0][1];
+  keys.forEach(k=>{ if(k[1] && frac>=k[0]) text=k[1]; });
   const desc=$('#bowRealDesc');
   if(desc && text && desc.innerHTML!==text) desc.innerHTML=text;
   const bar=$('#bowRealProgress');
@@ -3587,18 +3589,12 @@ function bowRealPlay(){
   if(bowRealPlaying) return;
   if(bowRealEnded){ bowRealSeek(0); }
   bowRealEnded=false; bowRealPlaying=true;
-  if(bowRealMode==='hapjang'){ bowRealStart=performance.now(); }
-  else{
-    const v=$('#bowRealVideo');
-    if(v){ const pr=v.play(); if(pr && pr.catch) pr.catch(()=>{}); }
-  }
+  const v=$('#bowRealVideo');
+  if(v){ const pr=v.play(); if(pr && pr.catch) pr.catch(()=>{}); }
   bowRealSyncBtns(); acquireBowRealWakeLock();
   if(!bowRealRaf) bowRealRaf=requestAnimationFrame(bowRealFrame);
 }
 function bowRealPause(){
-  if(bowRealMode==='hapjang' && bowRealPlaying && bowRealStart){
-    bowRealBase=Math.min(BOW_REAL.hapjang.dur, bowRealBase+(performance.now()-bowRealStart)/1000);
-  }
   bowRealPlaying=false; bowRealStart=0;
   const v=$('#bowRealVideo'); if(v && !v.paused) v.pause();
   if(bowRealRaf) cancelAnimationFrame(bowRealRaf); bowRealRaf=0;
@@ -3608,15 +3604,10 @@ function pauseBowReal(){ bowRealPause(); }
 function bowRealSeek(frac){
   frac=Math.min(1,Math.max(0,frac));
   bowRealEnded=false; bowRealPendingFrac=null;
-  if(bowRealMode==='hapjang'){
-    bowRealBase=frac*BOW_REAL.hapjang.dur;
-    if(bowRealPlaying) bowRealStart=performance.now();
-  }else{
-    const v=$('#bowRealVideo');
-    if(v){
-      if(v.duration && isFinite(v.duration)) v.currentTime=frac*v.duration;
-      else bowRealPendingFrac=frac;
-    }
+  const v=$('#bowRealVideo');
+  if(v){
+    if(v.duration && isFinite(v.duration)) v.currentTime=frac*v.duration;
+    else bowRealPendingFrac=frac;
   }
   bowRealRender(frac);
 }
@@ -3625,17 +3616,11 @@ function setBowRealMode(mode){
   bowRealPause();
   bowRealMode=mode; bowRealEnded=false; bowRealBase=0; bowRealStart=0; bowRealPendingFrac=null;
   $$('[data-bow-real-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.bowRealMode===mode)));
-  const img=$('#bowRealImg'), v=$('#bowRealVideo');
-  if(mode==='hapjang'){
-    if(v) v.hidden=true;
-    if(img){ if(!img.getAttribute('src')) img.src=img.dataset.src; img.hidden=false; }
-  }else{
-    if(img) img.hidden=true;
-    if(v){
-      v.hidden=false;
-      if(v.dataset.mode!==mode){ v.dataset.mode=mode; v.src=BOW_REAL[mode].src; }
-      else { try{ v.currentTime=0; }catch(e){} }
-    }
+  const v=$('#bowRealVideo');
+  if(v){
+    v.hidden=false;
+    if(v.dataset.mode!==mode){ v.dataset.mode=mode; v.src=BOW_REAL[mode].src; }
+    else { try{ v.currentTime=0; }catch(e){} }
   }
   bowRealRender(0);
   bowRealPlay();
