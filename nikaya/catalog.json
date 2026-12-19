@@ -1,0 +1,13 @@
+{
+  "lastSeq": 1,
+  "lastId": "dn1",
+  "updated": "2026-12-19",
+  "chunks": [
+    {
+      "file": "0001-0005.json",
+      "from": 1,
+      "to": 1,
+      "count": 1
+    }
+  ]
+}

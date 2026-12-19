@@ -1117,11 +1117,29 @@
   footer .qr-save:hover{border-color:rgba(76,107,83,.38);color:var(--sage);background:var(--sage-soft)}
   footer .qr-save:focus-visible{outline:2px solid var(--sage);outline-offset:2px}
   /* ---------- footer 3 menu / bow ---------- */
-  .foot-menu3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:min(88%,330px);margin:14px auto 12px}
+  .foot-menu3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;width:min(94%,370px);margin:14px auto 12px}
   .foot-menu3 button{min-width:0;overflow:hidden;box-sizing:border-box;padding:7px 1px 6px;border:1px solid var(--line-soft);border-radius:14px;background:var(--card);color:var(--ink-soft);font-family:var(--sans);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:var(--shadow)}
   .foot-menu3 svg{width:17px;height:17px;flex:none;color:var(--sage)}
-  .foot-menu3 b{width:100%;max-width:100%;text-align:center;font-size:clamp(10.5px,3.2vw,12px);line-height:1.25;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .foot-menu3 span{width:100%;max-width:100%;text-align:center;font-size:clamp(7.5px,2.4vw,9px);letter-spacing:-.06em;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink-faint)}
+  .foot-menu3 b{width:100%;max-width:100%;text-align:center;font-size:clamp(10px,2.85vw,11.5px);line-height:1.25;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .foot-menu3 span{width:100%;max-width:100%;text-align:center;font-size:clamp(7px,2.15vw,8.5px);letter-spacing:-.06em;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink-faint)}
+  .nikaya-card{position:relative;overflow:hidden;padding:18px 16px 16px;background-color:#faf6ed;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' fill='none' stroke='rgba(140,115,72,0.08)' stroke-width='0.8'/%3E%3Ccircle cx='24' cy='24' r='12' fill='none' stroke='rgba(140,115,72,0.06)' stroke-width='0.7'/%3E%3C/svg%3E")}
+  html[data-theme="dark"] .nikaya-card{background-color:#1c1f1d;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' fill='none' stroke='rgba(215,195,155,0.06)' stroke-width='0.8'/%3E%3Ccircle cx='24' cy='24' r='12' fill='none' stroke='rgba(215,195,155,0.045)' stroke-width='0.7'/%3E%3C/svg%3E")}
+  .nikaya-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  .nikaya-head h2{margin:0;font-family:var(--serif);font-size:clamp(16px,4.2vw,20px);color:var(--ink)}
+  .nikaya-badge{font-size:11px;padding:3px 9px;border-radius:999px;background:var(--sage-soft);color:var(--sage);font-weight:600;white-space:nowrap}
+  .nikaya-meta{margin:0 0 4px;font-size:12px;color:var(--sage);font-weight:600}
+  .nikaya-title{margin:0 0 4px;font-family:var(--serif);font-size:clamp(17px,4.6vw,21px);color:var(--ink);line-height:1.4}
+  .nikaya-sub{margin:0 0 14px;font-size:13px;color:var(--ink-soft)}
+  .nikaya-body{font-family:var(--serif);font-size:15.5px;line-height:1.9;color:var(--ink);white-space:pre-wrap;word-break:keep-all;margin:0 0 14px;padding:14px 12px;border-radius:12px;background:rgba(255,255,255,.55);border:1px solid var(--line-soft)}
+  html[data-theme="dark"] .nikaya-body{background:rgba(0,0,0,.22)}
+  .nikaya-foot-info{font-size:11.5px;color:var(--ink-faint);text-align:right;margin:0 0 12px}
+  .nikaya-nav{display:grid;grid-template-columns:auto 1fr auto;gap:6px;align-items:center}
+  .nikaya-btn{padding:8px 11px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+  .nikaya-btn:disabled{opacity:.4;cursor:default}
+  .nikaya-sel{min-width:0;width:100%;padding:8px 8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:12.5px}
+  .nikaya-tts-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+  .nikaya-tts-btn{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:999px;border:1px solid var(--sage);background:var(--sage-soft);color:var(--sage);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+  .nikaya-tts-btn[aria-pressed="true"]{background:var(--sage);color:#fff}
   .bow-card{box-sizing:border-box;width:100%;max-width:100%;min-width:0;padding:14px 14px 12px;overflow:hidden}
   .bow-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
   .bow-head h2{margin:0;font-family:var(--serif);font-size:clamp(15px,4.2vw,21px);letter-spacing:.01em;white-space:nowrap}
@@ -2892,11 +2910,35 @@
     </div>
   </section>
 
+  <section id="panel-nikaya" class="panel" hidden>
+    <div class="card nikaya-card">
+      <div class="nikaya-head">
+        <h2>📖 초기경전 니까야</h2>
+        <span class="nikaya-badge" id="nikayaBadge">불러오는 중…</span>
+      </div>
+      <div class="nikaya-tts-row">
+        <button type="button" class="nikaya-tts-btn" id="nikayaTtsBtn" aria-pressed="false">🔊 경전 듣기</button>
+        <button type="button" class="nikaya-btn" id="nikayaBackBtn">오늘 글로</button>
+      </div>
+      <p class="nikaya-meta" id="nikayaMeta"></p>
+      <h3 class="nikaya-title" id="nikayaTitle"></h3>
+      <p class="nikaya-sub" id="nikayaSub"></p>
+      <div class="nikaya-body" id="nikayaBody">경전을 불러오고 있습니다…</div>
+      <p class="nikaya-foot-info" id="nikayaInfo"></p>
+      <div class="nikaya-nav">
+        <button type="button" class="nikaya-btn" id="nikayaPrevBtn" disabled>◀ 이전</button>
+        <select class="nikaya-sel" id="nikayaSelect" aria-label="니까야 편 선택"></select>
+        <button type="button" class="nikaya-btn" id="nikayaNextBtn" disabled>다음 ▶</button>
+      </div>
+    </div>
+  </section>
+
   <footer>
     <div class="foot-menu3">
       <button id="openCandleTabBtn" type="button" aria-label="소원촛불 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1.8 2 2.7 3.6 2.7 5.2a2.7 2.7 0 1 1-5.4 0C9.3 6.6 10.2 5 12 3Z"/><path d="M8 13h8v7a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1Z"/><path d="M5 21h14"/></svg><b>소원촛불</b><span>매일 초 밝히기</span></button>
       <button id="openJaeTabBtn" type="button" aria-label="영가 49재 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 21V9l5-5 5 5v12"/><path d="M4 21h16"/><path d="M12 10v6M9.5 13h5"/></svg><b>영가 49재</b><span>위패 · 영가 모시기</span></button>
       <button id="openBowTabBtn" type="button" aria-label="절하는 법 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="4.5" r="2"/><path d="M12 8l-3 4 4 2 1 7"/><path d="M9 12l-4 2M13 14l4 3M14 21l-3-4-4 4"/></svg><b>절하는 법</b><span>차수 · 합장 · 반배 · 큰절</span></button>
+      <button id="openNikayaTabBtn" type="button" aria-label="초기경전 니까야 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><b>니까야</b><span>초기경전 순차 읽기</span></button>
     </div>
     <div class="fm">쉼터 · 休</div>
     <p>매일 아침·점심·저녁, 짧은 글 한 편과 함께.<br>
@@ -2956,7 +2998,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1456b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1910a</p>
   </footer>
 </div>
 
@@ -3272,7 +3314,7 @@ function bumpWithActive(d, field){
    ============================================================ */
 function showTab(name, opts={}){
   if (name === 'bowReal') name = 'bow';
-  const map = { today:'panel-today', breath:'panel-breath', cal:'panel-cal', lantern:'panel-lantern', candle:'panel-candle', jae:'panel-jae', bow:'panel-bow-real' };
+  const map = { today:'panel-today', breath:'panel-breath', cal:'panel-cal', lantern:'panel-lantern', candle:'panel-candle', jae:'panel-jae', bow:'panel-bow-real', nikaya:'panel-nikaya' };
   if (!map[name]) name = 'today';
   if (name === 'today'){ const hi = $('#heroImg'); if (hi) hi.loading = 'eager'; }
   const prevTab = state.tab;
@@ -3289,6 +3331,7 @@ function showTab(name, opts={}){
   if (name === 'candle'){ candleSmokePlayed = false; renderCandleTab(); }
   if (name === 'jae') renderJaeTab();
   if (name === 'bow' || name === 'bowReal') startBowReal(); else pauseBowReal();
+  if (name === 'nikaya') loadNikayaCatalog(); else if (typeof stopNikayaTts === 'function') stopNikayaTts();
   if (prevTab === 'jae' && name !== 'jae' && typeof fadeOutJaeRitual === 'function') fadeOutJaeRitual(5);
   if (name !== 'breath' && bRun) pauseBreath({ keepAudio: true });
   if (name === 'breath') renderBreathStats();
@@ -3298,6 +3341,110 @@ $$('nav.tabs .seg [role=tab]').forEach(b => b.addEventListener('click', ()=> sho
 
 const openBowTabBtn=$('#openBowTabBtn');
 if(openBowTabBtn) openBowTabBtn.addEventListener('click',()=>{ showTab('bow'); window.scrollTo({top:0,behavior:'smooth'}); });
+
+/* ---------- 초기경전 니까야 (5편 묶음 자동 책 넘김 + TTS) ---------- */
+const nikayaState = { catalog: null, chunks: {}, items: [], seq: Number(localStorage.getItem('shimteo.nikaya.seq') || 1), ttsOn: false, ttsGen: 0 };
+const openNikayaTabBtn = $('#openNikayaTabBtn');
+if (openNikayaTabBtn) openNikayaTabBtn.addEventListener('click', ()=>{ showTab('nikaya'); window.scrollTo({top:0,behavior:'smooth'}); });
+const nikayaBackBtn = $('#nikayaBackBtn');
+if (nikayaBackBtn) nikayaBackBtn.addEventListener('click', ()=>{ showTab('today'); window.scrollTo({top:0,behavior:'smooth'}); });
+
+function stopNikayaTts(){
+  nikayaState.ttsOn = false; nikayaState.ttsGen++;
+  const btn = $('#nikayaTtsBtn');
+  if (btn){ btn.setAttribute('aria-pressed','false'); btn.textContent = '🔊 경전 듣기'; }
+  if (hasSpeech) { try { window.speechSynthesis.cancel(); } catch(e){} }
+}
+function playNikayaTts(){
+  if (!hasSpeech) { toast('이 기기에서는 음성 듣기를 지원하지 않습니다.'); return; }
+  if (typeof stopTts === 'function' && typeof ttsPlaying !== 'undefined' && ttsPlaying) stopTts();
+  const cur = nikayaState.items.find(x => x.seq === nikayaState.seq);
+  if (!cur) return;
+  stopNikayaTts();
+  nikayaState.ttsOn = true;
+  const myGen = ++nikayaState.ttsGen;
+  const btn = $('#nikayaTtsBtn');
+  if (btn){ btn.setAttribute('aria-pressed','true'); btn.textContent = '⏹ 멈춤'; }
+  const parts = [cur.group + ', ' + cur.title + (cur.parts>1 ? ' '+cur.part+'편' : ''), cur.sub, ...cur.body.split(/\n+/).map(t=>t.trim()).filter(Boolean)];
+  let idx = 0;
+  function next(){
+    if (!nikayaState.ttsOn || myGen !== nikayaState.ttsGen) return;
+    if (idx >= parts.length){ stopNikayaTts(); toast('경전 한 편을 다 들었습니다 🪷'); return; }
+    const u = new SpeechSynthesisUtterance(parts[idx++]);
+    u.lang = 'ko-KR'; u.rate = 0.94; u.pitch = 1;
+    u.onend = ()=>{ if (nikayaState.ttsOn && myGen === nikayaState.ttsGen) next(); };
+    u.onerror = ()=>{ if (nikayaState.ttsOn && myGen === nikayaState.ttsGen) stopNikayaTts(); };
+    try { window.speechSynthesis.speak(u); } catch(e){ stopNikayaTts(); }
+  }
+  setTimeout(next, 80);
+}
+const nikayaTtsBtn = $('#nikayaTtsBtn');
+if (nikayaTtsBtn) nikayaTtsBtn.addEventListener('click', ()=>{ if (nikayaState.ttsOn) stopNikayaTts(); else playNikayaTts(); });
+
+async function loadNikayaCatalog(){
+  if (nikayaState.catalog) { renderNikayaSeq(nikayaState.seq); return; }
+  try {
+    const res = await fetch('nikaya/catalog.json?t=' + Date.now());
+    if (!res.ok) throw new Error('catalog fetch fail');
+    const cat = await res.json();
+    nikayaState.catalog = cat;
+    if (!nikayaState.seq || nikayaState.seq < 1 || nikayaState.seq > cat.lastSeq) nikayaState.seq = 1;
+    await renderNikayaSeq(nikayaState.seq);
+  } catch(e) {
+    const b = $('#nikayaBody');
+    if (b) b.textContent = '경전 목록을 아직 불러오지 못했습니다.';
+  }
+}
+async function ensureNikayaChunkFor(seq){
+  const cat = nikayaState.catalog; if (!cat) return;
+  const ch = (cat.chunks || []).find(c => seq >= c.from && seq <= c.to);
+  if (!ch || nikayaState.chunks[ch.file]) return;
+  const res = await fetch('nikaya/' + ch.file);
+  if (!res.ok) return;
+  const arr = await res.json();
+  nikayaState.chunks[ch.file] = arr;
+  arr.forEach(item => {
+    if (!nikayaState.items.some(x => x.seq === item.seq)) nikayaState.items.push(item);
+  });
+  nikayaState.items.sort((a,b)=>a.seq-b.seq);
+}
+async function renderNikayaSeq(seq){
+  const cat = nikayaState.catalog; if (!cat || !cat.lastSeq) return;
+  seq = Math.max(1, Math.min(cat.lastSeq, seq));
+  nikayaState.seq = seq;
+  try { localStorage.setItem('shimteo.nikaya.seq', String(seq)); } catch(e){}
+  await ensureNikayaChunkFor(seq);
+  const item = nikayaState.items.find(x => x.seq === seq);
+  if (!item) return;
+  const sel = $('#nikayaSelect');
+  if (sel) {
+    if (sel.options.length !== cat.lastSeq) {
+      sel.innerHTML = '';
+      for (let i=1; i<=cat.lastSeq; i++) {
+        const opt = document.createElement('option');
+        opt.value = String(i);
+        const found = nikayaState.items.find(x => x.seq === i);
+        opt.textContent = found ? (i + '편 · ' + found.title + (found.parts>1?' ('+found.part+'/'+found.parts+')':'')) : (i + '편 불러오기');
+        sel.appendChild(opt);
+      }
+    } else {
+      const opt = sel.options[seq-1];
+      if (opt) opt.textContent = seq + '편 · ' + item.title + (item.parts>1?' ('+item.part+'/'+item.parts+')':'');
+    }
+    sel.value = String(seq);
+  }
+  $('#nikayaBadge').textContent = seq + ' / ' + cat.lastSeq + '편 · ' + item.id.toUpperCase();
+  $('#nikayaMeta').textContent = item.group + (item.parts>1 ? ' · ' + item.part + '/' + item.parts + '회' : '');
+  $('#nikayaTitle').textContent = item.title;
+  $('#nikayaSub').textContent = item.sub || '';
+  $('#nikayaBody').textContent = item.body;
+  $('#nikayaInfo').textContent = (item.by === 'gilbeot' ? '길벗' : '도반') + ' 정리 · ' + item.date;
+  $('#nikayaPrevBtn').disabled = (seq <= 1);
+  $('#nikayaNextBtn').disabled = (seq >= cat.lastSeq);
+}
+if ($('#nikayaPrevBtn')) $('#nikayaPrevBtn').addEventListener('click', ()=>{ stopNikayaTts(); renderNikayaSeq(nikayaState.seq - 1); window.scrollTo({top:0,behavior:'smooth'}); });
+if ($('#nikayaNextBtn')) $('#nikayaNextBtn').addEventListener('click', ()=>{ stopNikayaTts(); renderNikayaSeq(nikayaState.seq + 1); window.scrollTo({top:0,behavior:'smooth'}); });
+if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopNikayaTts(); renderNikayaSeq(Number(e.target.value)); });
 
 /* ---------- 실사 절하는 법 (새 페이지) : 누르기 전에는 영상을 받지 않습니다 ---------- */
 /* 차수·합장·반배·큰절 모두 영상입니다. 설명은 벡터 절 페이지의 정밀 단계를

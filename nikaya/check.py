@@ -1,0 +1,37 @@
+import json, glob, os, re, sys
+
+base = os.path.dirname(os.path.abspath(__file__))
+files = sorted(glob.glob(os.path.join(base, "[0-9][0-9][0-9][0-9]-[0-9][0-9][0-9][0-9].json")))
+if not files:
+    print("CHECK_FAIL: no chunk files"); sys.exit(1)
+
+req_keys = {"seq", "id", "part", "parts", "group", "title", "sub", "body", "by", "date"}
+expected_seq = 1
+chunks = []
+last_id = ""
+
+for fp in files:
+    fn = os.path.basename(fp)
+    m = re.match(r"^(\d{4})-(\d{4})\.json$", fn)
+    assert m, f"bad filename: {fn}"
+    f_start, f_end = int(m.group(1)), int(m.group(2))
+    assert (f_end - f_start) == 4 and f_start % 5 == 1, f"chunk must be 5-item range: {fn}"
+    with open(fp, "r", encoding="utf-8") as f:
+        arr = json.load(f)
+    assert isinstance(arr, list) and 1 <= len(arr) <= 5, f"bad item count in {fn}"
+    for item in arr:
+        missing = req_keys - set(item.keys())
+        assert not missing, f"missing keys {missing} in {fn}"
+        assert item["seq"] == expected_seq, f"seq gap/dup: expected {expected_seq}, got {item['seq']}"
+        assert f_start <= item["seq"] <= f_end, f"seq {item['seq']} out of file range {fn}"
+        assert len(item["body"].strip()) >= 100, f"body too short at seq {expected_seq}"
+        expected_seq += 1
+        last_id = item["id"]
+    chunks.append({"file": fn, "from": arr[0]["seq"], "to": arr[-1]["seq"], "count": len(arr)})
+
+last_seq = expected_seq - 1
+with open(os.path.join(base, "catalog.json"), "r", encoding="utf-8") as f:
+    cat = json.load(f)
+assert cat.get("lastSeq") == last_seq, f"catalog lastSeq mismatch: {cat.get('lastSeq')} != {last_seq}"
+assert cat.get("chunks") == chunks, "catalog chunks mismatch"
+print(f"CHECK_PASS: {last_seq} items across {len(chunks)} chunk(s), lastId={last_id}")
