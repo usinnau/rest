@@ -1141,6 +1141,18 @@
   .nikaya-tts-btn{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:999px;border:1px solid var(--sage);background:var(--sage-soft);color:var(--sage);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
   .nikaya-tts-btn[aria-pressed="true"]{background:var(--sage);color:#fff}
   .nikaya-body{touch-action:pan-y}
+  .nikaya-tts-btn svg,.nikaya-btn svg{width:15px;height:15px;flex:none}
+  .nikaya-save-btn[aria-pressed="true"]{background:#f3d98b;color:#5c4a12;border-color:#d9b84f}
+  .nikaya-saved-row{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:12.5px;color:var(--ink-soft)}
+  .nikaya-saved-row label{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:600}
+  .nikaya-saved-panel{margin:0 0 12px;padding:10px 12px;border:1px solid var(--line-soft);border-radius:12px;background:rgba(255,255,255,.5)}
+  html[data-theme="dark"] .nikaya-saved-panel{background:rgba(0,0,0,.2)}
+  .nikaya-saved-item{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line-soft);font-size:13px}
+  .nikaya-saved-item:last-child{border-bottom:0}
+  .nikaya-saved-item button:first-child{flex:1;min-width:0;text-align:left;background:none;border:0;font:inherit;color:var(--ink);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .nk-sent{transition:background .3s ease,color .3s ease;border-radius:4px;padding:2px 3px;margin:0 -3px}
+  .nk-sent.active{background:#F6DF78;color:#1A1A1A;border-bottom:2px solid #C89B4B;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+  html[data-theme="dark"] .nk-sent.active{background:rgba(200,155,75,.34);color:#FFF5DE;border-bottom:2px solid #E5B968}
   .nk-p{margin:0 0 12px;padding:3px 6px;border-radius:8px;transition:background .25s ease}
   .nk-p:last-child{margin-bottom:0}
   .nk-p.active{background:rgba(215,176,84,.24);box-shadow:inset 3px 0 0 var(--sage)}
@@ -2922,9 +2934,15 @@
         <span class="nikaya-badge" id="nikayaBadge">불러오는 중…</span>
       </div>
       <div class="nikaya-tts-row">
-        <button type="button" class="nikaya-tts-btn" id="nikayaTtsBtn" aria-pressed="false">🔊 경전 듣기</button>
+        <button type="button" class="nikaya-tts-btn" id="nikayaTtsBtn" aria-pressed="false"></button>
+        <button type="button" class="nikaya-btn nikaya-save-btn" id="nikayaSaveBtn" aria-pressed="false"></button>
         <button type="button" class="nikaya-btn" id="nikayaBackBtn">오늘 글로</button>
       </div>
+      <div class="nikaya-saved-row" id="nikayaSavedRow" hidden>
+        <label id="nikayaContWrap"><input type="checkbox" id="nikayaContChk"><span id="nikayaContTxt">저장된 글 듣기</span></label>
+        <button type="button" class="nikaya-btn" id="nikayaSavedListBtn" aria-expanded="false">저장 목록</button>
+      </div>
+      <div class="nikaya-saved-panel" id="nikayaSavedPanel" hidden></div>
       <p class="nikaya-meta" id="nikayaMeta"></p>
       <h3 class="nikaya-title" id="nikayaTitle"></h3>
       <p class="nikaya-sub" id="nikayaSub"></p>
@@ -3003,7 +3021,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1950a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1815b</p>
   </footer>
 </div>
 
@@ -3354,52 +3372,206 @@ if (openNikayaTabBtn) openNikayaTabBtn.addEventListener('click', ()=>{ showTab('
 const nikayaBackBtn = $('#nikayaBackBtn');
 if (nikayaBackBtn) nikayaBackBtn.addEventListener('click', ()=>{ showTab('today'); window.scrollTo({top:0,behavior:'smooth'}); });
 
-function highlightNikayaP(pIdx){
-  $$('#nikayaBody .nk-p.active').forEach(el => el.classList.remove('active'));
-  if (pIdx < 0) return;
-  const el = $('#nikayaBody .nk-p[data-idx="'+pIdx+'"]');
+/* 쉬는 글 TTS와 같은 방식: 문장 하이라이트·멈춤 후 이어 듣기·저장글 이어듣기.
+   저장 목록과 듣던 위치는 니까야용으로 따로 기기에만 둡니다. */
+const NIKAYA_SAVED_LS = 'shimteo.nikaya.saved', NIKAYA_POS_LS = 'shimteo.nikaya.pos';
+nikayaState.savedSeqs = []; nikayaState.savedCont = false; nikayaState.savedMode = false;
+nikayaState.ttsPaused = false; nikayaState.ttsChunks = []; nikayaState.ttsIdx = 0;
+try {
+  const sv = JSON.parse(localStorage.getItem(NIKAYA_SAVED_LS) || 'null');
+  if (sv && Array.isArray(sv.ids)) nikayaState.savedSeqs = [...new Set(sv.ids.filter(n => Number.isInteger(n) && n > 0))];
+  nikayaState.savedCont = !!(sv && sv.cont);
+} catch(e){}
+function persistNikayaSaved(){
+  try { localStorage.setItem(NIKAYA_SAVED_LS, JSON.stringify({ ids: nikayaState.savedSeqs, cont: nikayaState.savedCont })); } catch(e){}
+}
+function nikayaPos(){
+  try { const p = JSON.parse(localStorage.getItem(NIKAYA_POS_LS) || 'null'); return (p && p.seq && p.idx > 0) ? p : null; } catch(e){ return null; }
+}
+function saveNikayaPos(seq, idx){
+  try {
+    if (idx > 0) localStorage.setItem(NIKAYA_POS_LS, JSON.stringify({ seq, idx }));
+    else localStorage.removeItem(NIKAYA_POS_LS);
+  } catch(e){}
+}
+const NK_ICON = {
+  play:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19z" fill="currentColor" stroke="none"/><path d="M15 9.5a4 4 0 0 1 0 5"/><path d="M17.5 7a7.5 7.5 0 0 1 0 10"/></svg>',
+  pause:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
+  resume:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>',
+  bookmark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>'
+};
+function updateNikayaTtsBtn(){
+  const btn = $('#nikayaTtsBtn'); if (!btn) return;
+  btn.setAttribute('aria-pressed', String(nikayaState.ttsOn));
+  const pos = nikayaPos();
+  const resumable = nikayaState.ttsPaused || (pos && pos.seq === nikayaState.seq);
+  btn.innerHTML = nikayaState.ttsOn ? NK_ICON.pause + '<span>잠깐 멈춤</span>'
+    : resumable ? NK_ICON.resume + '<span>이어 듣기</span>'
+    : NK_ICON.play + '<span>경전 듣기</span>';
+  const saveBtn = $('#nikayaSaveBtn');
+  if (saveBtn){
+    const on = nikayaState.savedSeqs.includes(nikayaState.seq);
+    saveBtn.setAttribute('aria-pressed', String(on));
+    saveBtn.innerHTML = NK_ICON.bookmark + '<span>' + (on ? '저장 해제' : '저장') + '</span>';
+  }
+  updateNikayaSavedUi();
+}
+function updateNikayaSavedUi(){
+  const row = $('#nikayaSavedRow'); if (!row) return;
+  const n = nikayaState.savedSeqs.length;
+  row.hidden = !n;
+  const chk = $('#nikayaContChk'), txt = $('#nikayaContTxt');
+  if (chk) chk.checked = nikayaState.savedCont;
+  if (txt) txt.textContent = n >= 2 ? '저장된 ' + n + '편 이어듣기' : '저장된 글 듣기';
+  const panel = $('#nikayaSavedPanel');
+  if (panel && !panel.hidden) renderNikayaSavedList();
+}
+function renderNikayaSavedList(){
+  const panel = $('#nikayaSavedPanel'); if (!panel) return;
+  panel.innerHTML = '';
+  if (!nikayaState.savedSeqs.length){ panel.textContent = '저장한 경전이 없습니다.'; return; }
+  nikayaState.savedSeqs.forEach(seq => {
+    const item = nikayaState.items.find(x => x.seq === seq);
+    const row = document.createElement('div'); row.className = 'nikaya-saved-item';
+    const go = document.createElement('button'); go.type = 'button';
+    go.textContent = seq + '편' + (item ? ' · ' + item.title : '');
+    go.addEventListener('click', ()=>{ startNikayaSaved(seq); });
+    const del = document.createElement('button'); del.type = 'button'; del.className = 'nikaya-btn';
+    del.textContent = '저장 해제';
+    del.addEventListener('click', ()=>{
+      nikayaState.savedSeqs = nikayaState.savedSeqs.filter(x => x !== seq);
+      persistNikayaSaved(); updateNikayaTtsBtn();
+    });
+    row.appendChild(go); row.appendChild(del); panel.appendChild(row);
+  });
+}
+function highlightNikayaChunk(idx){
+  $$('#nikayaBody .nk-sent.active').forEach(el => el.classList.remove('active'));
+  if (idx <= 0) return;
+  const el = $('#nikayaBody .nk-sent[data-chunk="' + idx + '"]');
   if (!el) return;
   el.classList.add('active');
   try { el.scrollIntoView({ behavior:'smooth', block:'center' }); } catch(e){}
 }
-function stopNikayaTts(){
-  nikayaState.ttsOn = false; nikayaState.ttsGen++;
-  highlightNikayaP(-1);
-  const btn = $('#nikayaTtsBtn');
-  if (btn){ btn.setAttribute('aria-pressed','false'); btn.textContent = '🔊 경전 듣기'; }
+function pauseNikayaTts(){
+  if (!nikayaState.ttsOn && !nikayaState.ttsPaused) { updateNikayaTtsBtn(); return; }
+  nikayaState.ttsOn = false; nikayaState.ttsPaused = true; nikayaState.ttsGen++;
+  saveNikayaPos(nikayaState.seq, nikayaState.ttsIdx);
   if (hasSpeech) { try { window.speechSynthesis.cancel(); } catch(e){} }
+  if (typeof stopTtsBg === 'function') stopTtsBg();
+  if (typeof restoreExistingRadioForTts === 'function') restoreExistingRadioForTts();
+  if (typeof releaseTtsWakeLock === 'function') releaseTtsWakeLock();
+  updateNikayaTtsBtn();
+}
+function stopNikayaTts(){ pauseNikayaTts(); }
+function nikayaChunksOf(item){
+  const chunks = [item.group + ', ' + item.title + (item.parts > 1 ? ' ' + item.part + '편' : '') + (item.sub ? ', ' + item.sub : '')];
+  String(item.body || '').split(/\n+/).forEach(line => {
+    const t = line.trim(); if (!t) return;
+    (t.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [t]).forEach(x => { const v = x.trim(); if (v) chunks.push(v); });
+  });
+  return chunks;
+}
+async function finishNikayaTts(){
+  const doneSeq = nikayaState.seq;
+  nikayaState.ttsOn = false; nikayaState.ttsPaused = false; nikayaState.ttsIdx = 0;
+  saveNikayaPos(doneSeq, 0);
+  highlightNikayaChunk(-1);
+  if (typeof stopTtsBg === 'function') stopTtsBg();
+  if (typeof restoreExistingRadioForTts === 'function') restoreExistingRadioForTts();
+  if (typeof releaseTtsWakeLock === 'function') releaseTtsWakeLock();
+  if (nikayaState.savedMode){
+    nikayaState.savedSeqs = nikayaState.savedSeqs.filter(x => x !== doneSeq);
+    persistNikayaSaved();
+    if (nikayaState.savedCont && nikayaState.savedSeqs.length){
+      updateNikayaTtsBtn();
+      await renderNikayaSeq(nikayaState.savedSeqs[0]);
+      window.scrollTo({top:0,behavior:'smooth'});
+      setTimeout(()=>playNikayaTts(), 380);
+      return;
+    }
+    nikayaState.savedMode = false;
+    toast(nikayaState.savedSeqs.length ? '저장된 경전을 들었습니다 🪷' : '저장된 경전을 모두 들었습니다 🪷');
+  } else {
+    toast('경전 한 편을 다 들었습니다 🪷');
+  }
+  updateNikayaTtsBtn();
+}
+function speakNikayaChunk(myGen){
+  if (!nikayaState.ttsOn || myGen !== nikayaState.ttsGen) return;
+  if (nikayaState.ttsIdx >= nikayaState.ttsChunks.length){ finishNikayaTts(); return; }
+  saveNikayaPos(nikayaState.seq, nikayaState.ttsIdx);
+  highlightNikayaChunk(nikayaState.ttsIdx);
+  const u = new SpeechSynthesisUtterance(nikayaState.ttsChunks[nikayaState.ttsIdx]);
+  u.lang = 'ko-KR'; u.rate = 0.94; u.pitch = 1;
+  u.onend = ()=>{ if (nikayaState.ttsOn && myGen === nikayaState.ttsGen){ nikayaState.ttsIdx++; speakNikayaChunk(myGen); } };
+  u.onerror = ()=>{ if (nikayaState.ttsOn && myGen === nikayaState.ttsGen) pauseNikayaTts(); };
+  try { window.speechSynthesis.speak(u); } catch(e){ pauseNikayaTts(); }
 }
 function playNikayaTts(){
   if (!hasSpeech) { toast('이 기기에서는 음성 듣기를 지원하지 않습니다.'); return; }
-  if (typeof stopTts === 'function' && typeof ttsPlaying !== 'undefined' && ttsPlaying) stopTts();
   const cur = nikayaState.items.find(x => x.seq === nikayaState.seq);
   if (!cur) return;
-  stopNikayaTts();
-  nikayaState.ttsOn = true;
-  const myGen = ++nikayaState.ttsGen;
-  const btn = $('#nikayaTtsBtn');
-  if (btn){ btn.setAttribute('aria-pressed','true'); btn.textContent = '⏹ 멈춤'; }
-  const paras = cur.body.split(/\n+/).map(t=>t.trim()).filter(Boolean);
-  const parts = [
-    { text: cur.group + ', ' + cur.title + (cur.parts>1 ? ' '+cur.part+'편' : '') + (cur.sub ? ', '+cur.sub : ''), pIdx: -1 },
-    ...paras.map((t,i)=>({ text: t, pIdx: i }))
-  ];
-  let idx = 0;
-  function next(){
-    if (!nikayaState.ttsOn || myGen !== nikayaState.ttsGen) return;
-    if (idx >= parts.length){ stopNikayaTts(); toast('경전 한 편을 다 들었습니다 🪷'); return; }
-    const step = parts[idx++];
-    highlightNikayaP(step.pIdx);
-    const u = new SpeechSynthesisUtterance(step.text);
-    u.lang = 'ko-KR'; u.rate = 0.94; u.pitch = 1;
-    u.onend = ()=>{ if (nikayaState.ttsOn && myGen === nikayaState.ttsGen) next(); };
-    u.onerror = ()=>{ if (nikayaState.ttsOn && myGen === nikayaState.ttsGen) stopNikayaTts(); };
-    try { window.speechSynthesis.speak(u); } catch(e){ stopNikayaTts(); }
+  if (typeof stopTts === 'function') stopTts();
+  nikayaState.ttsGen++;
+  if (hasSpeech) { try { window.speechSynthesis.cancel(); } catch(e){} }
+  nikayaState.ttsChunks = nikayaChunksOf(cur);
+  const pos = nikayaPos();
+  nikayaState.ttsIdx = (pos && pos.seq === nikayaState.seq && pos.idx < nikayaState.ttsChunks.length) ? pos.idx : 0;
+  nikayaState.ttsOn = true; nikayaState.ttsPaused = false;
+  if (typeof stopRadioForTts === 'function') stopRadioForTts();
+  if (typeof startTtsBg === 'function') startTtsBg();
+  if (typeof acquireTtsWakeLock === 'function') acquireTtsWakeLock();
+  updateNikayaTtsBtn();
+  const myGen = nikayaState.ttsGen;
+  setTimeout(()=>speakNikayaChunk(myGen), 80);
+}
+async function startNikayaSaved(seq){
+  if (!nikayaState.savedSeqs.length) return;
+  const idx = Math.max(0, nikayaState.savedSeqs.indexOf(seq || nikayaState.savedSeqs[0]));
+  if (idx > 0){
+    nikayaState.savedSeqs = [...nikayaState.savedSeqs.slice(idx), ...nikayaState.savedSeqs.slice(0, idx)];
+    persistNikayaSaved();
   }
-  setTimeout(next, 80);
+  nikayaState.savedMode = true;
+  nikayaState.savedCont = true; persistNikayaSaved();
+  await renderNikayaSeq(nikayaState.savedSeqs[0]);
+  window.scrollTo({top:0,behavior:'smooth'});
+  playNikayaTts();
 }
 const nikayaTtsBtn = $('#nikayaTtsBtn');
-if (nikayaTtsBtn) nikayaTtsBtn.addEventListener('click', ()=>{ if (nikayaState.ttsOn) stopNikayaTts(); else playNikayaTts(); });
+if (nikayaTtsBtn) nikayaTtsBtn.addEventListener('click', ()=>{ if (nikayaState.ttsOn) pauseNikayaTts(); else playNikayaTts(); });
+const nikayaSaveBtn = $('#nikayaSaveBtn');
+if (nikayaSaveBtn) nikayaSaveBtn.addEventListener('click', ()=>{
+  const seq = nikayaState.seq;
+  if (nikayaState.savedSeqs.includes(seq)){
+    nikayaState.savedSeqs = nikayaState.savedSeqs.filter(x => x !== seq);
+    toast('저장을 해제했습니다');
+  } else {
+    nikayaState.savedSeqs.push(seq);
+    toast('저장했습니다. 저장된 글에서 이어 들을 수 있어요');
+  }
+  persistNikayaSaved(); updateNikayaTtsBtn();
+});
+const nikayaContChk = $('#nikayaContChk');
+if (nikayaContChk) nikayaContChk.addEventListener('change', ()=>{
+  nikayaState.savedCont = nikayaContChk.checked; persistNikayaSaved();
+});
+const nikayaContWrap = $('#nikayaContWrap');
+if (nikayaContWrap) nikayaContWrap.addEventListener('click', e=>{
+  if (!nikayaState.savedSeqs.length) return;
+  if (nikayaState.savedMode && (nikayaState.ttsOn || nikayaState.ttsPaused)) return;
+  if (e.target === nikayaContChk) return;
+  e.preventDefault();
+  startNikayaSaved();
+});
+const nikayaSavedListBtn = $('#nikayaSavedListBtn');
+if (nikayaSavedListBtn) nikayaSavedListBtn.addEventListener('click', ()=>{
+  const panel = $('#nikayaSavedPanel'); if (!panel) return;
+  panel.hidden = !panel.hidden;
+  nikayaSavedListBtn.setAttribute('aria-expanded', String(!panel.hidden));
+  if (!panel.hidden) renderNikayaSavedList();
+});
 
 async function loadNikayaCatalog(){
   if (nikayaState.catalog) { renderNikayaSeq(nikayaState.seq); return; }
@@ -3459,11 +3631,23 @@ async function renderNikayaSeq(seq){
   $('#nikayaSub').textContent = item.sub || '';
   const bodyEl = $('#nikayaBody');
   bodyEl.innerHTML = '';
-  item.body.split(/\n+/).map(t=>t.trim()).filter(Boolean).forEach((p, idx)=>{
+  let chunkNo = 0;
+  item.body.split(/\n+/).map(t=>t.trim()).filter(Boolean).forEach(p=>{
     const pe = document.createElement('p');
-    pe.className = 'nk-p'; pe.dataset.idx = String(idx); pe.textContent = p;
+    pe.className = 'nk-p';
+    (p.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [p]).forEach((sent, si)=>{
+      const v = sent.trim(); if (!v) return;
+      if (si > 0) pe.appendChild(document.createTextNode(' '));
+      const sp = document.createElement('span');
+      sp.className = 'nk-sent'; sp.dataset.chunk = String(++chunkNo); sp.textContent = v;
+      pe.appendChild(sp);
+    });
     bodyEl.appendChild(pe);
   });
+  nikayaState.ttsPaused = false;
+  updateNikayaTtsBtn();
+  const pos = nikayaPos();
+  if (pos && pos.seq === seq) highlightNikayaChunk(pos.idx);
   $('#nikayaInfo').textContent = (item.by === 'gilbeot' ? '길벗' : '도반') + ' 정리 · ' + item.date;
   $('#nikayaPrevBtn').disabled = (seq <= 1);
   $('#nikayaNextBtn').disabled = (seq >= cat.lastSeq);
@@ -3488,11 +3672,11 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
     if (dx < 0){
       if (nikayaState.seq > 1){
         stopNikayaTts(); renderNikayaSeq(nikayaState.seq - 1); window.scrollTo({top:0,behavior:'smooth'});
-      } else { toast('첫 번째 경전입니다 🪷'); }
+      } else { toast('처음 글입니다'); }
     } else if (dx > 0){
       if (nikayaState.seq < cat.lastSeq){
         stopNikayaTts(); renderNikayaSeq(nikayaState.seq + 1); window.scrollTo({top:0,behavior:'smooth'});
-      } else { toast('아직 마지막 편입니다 🪷'); }
+      } else { toast('다음편은 준비중입니다'); }
     }
   }, { passive: true });
 })();
@@ -5767,6 +5951,7 @@ function showTtsSavedPicker(cx, cy){
   try { ttsSavedPickerLayer.focus({ preventScroll:true }); } catch(e){}
 }
 function startSavedTts(startIdx){
+  if (typeof pauseNikayaTts === 'function') pauseNikayaTts();
   if (!hasSpeech) { toast('이 기기에서는 글 듣기를 지원하지 않아요'); return; }
   let idx = Math.min(Math.max(0, startIdx || 0), Math.max(0, ttsSavedIds.length - 1));
   const first = posts.find(x => x.id === ttsSavedIds[idx]);
@@ -5815,6 +6000,7 @@ if (ttsPlayBtn) {
   ttsPlayBtn.addEventListener('click', ()=>{
     if (!hasSpeech) { toast('이 기기에서는 글 듣기를 지원하지 않아요'); return; }
     if (ttsPlaying) { pauseTts(); return; }
+    if (typeof pauseNikayaTts === 'function') pauseNikayaTts();
     ttsUserScrollUntil = 0;
     stopRadioForTts();
     startTtsBg();
