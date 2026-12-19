@@ -1140,6 +1140,9 @@
   .bow-progress::-moz-range-thumb{width:16px;height:16px;border:2px solid #fff;border-radius:50%;background:var(--sage);box-shadow:0 1px 5px rgba(0,0,0,.25)}
   .bow-stage svg{display:block;width:100%;height:100%}
   .bow-stage:focus,.bow-stage:focus-visible{outline:none}
+  .bow-toggle{position:absolute;left:12px;top:12px;z-index:2;width:54px;height:54px;padding:0;border:1px solid rgba(76,107,83,.28);border-radius:50%;background:rgba(255,255,255,.82);color:var(--sage);cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(76,107,83,.18);-webkit-tap-highlight-color:transparent}
+  .bow-toggle svg{width:30px;height:30px;fill:currentColor}
+  .bow-toggle:focus,.bow-toggle:focus-visible{outline:none}
   .bow-desc{min-height:66px;margin:10px 2px 0;font-size:15px;line-height:1.55;color:var(--ink-soft);text-align:center}
   .bow-desc b{color:var(--ink)}
   .foot-guide-row{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin:14px auto 4px;max-width:540px}
@@ -2824,13 +2827,13 @@
   <!-- ======================= PANEL: 절하는 법 ======================= -->
   <section id="panel-bow" role="tabpanel" hidden>
     <div class="card bow-card">
-      <div class="bow-head"><h2>절하는 법</h2><div class="bow-controls"><button class="bow-pause" id="bowPlayBtn" type="button" aria-pressed="true">재생</button><button class="bow-pause" id="bowPauseBtn" type="button" aria-pressed="false">일시정지</button><button class="bow-pause" id="bowLoopBtn" type="button" aria-pressed="false">연속재생</button></div></div>
+      <div class="bow-head"><h2>절하는 법</h2><div class="bow-controls"><button class="bow-pause" id="bowLoopBtn" type="button" aria-pressed="false">연속재생</button></div></div>
       <div class="bow-modes" role="group" aria-label="절 자세 고르기">
         <button type="button" data-bow-mode="hapjang" aria-pressed="true">합장</button>
         <button type="button" data-bow-mode="banbae" aria-pressed="false">반배 (저두)</button>
         <button type="button" data-bow-mode="keunjeol" aria-pressed="false">큰절 (오체투지)</button>
       </div>
-      <div class="bow-stage" id="bowStage" role="button" tabindex="0" aria-label="절하는 자세 시연, 누르면 일시정지 또는 재생">
+      <div class="bow-stage" id="bowStage">
         <svg viewBox="0 0 320 290" role="img" aria-label="수행자가 절하는 모습"><defs><linearGradient id="bowSkin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EFBE96"/><stop offset="1" stop-color="#D69C72"/></linearGradient><linearGradient id="bowCloth" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9AAB9C"/><stop offset="1" stop-color="#748574"/></linearGradient><linearGradient id="bowPants" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#879787"/><stop offset="1" stop-color="#667565"/></linearGradient></defs>
           <circle cx="205" cy="105" r="78" fill="rgba(200,155,75,.14)"/>
           <ellipse cx="165" cy="264" rx="118" ry="13" fill="rgba(76,107,83,.16)"/>
@@ -2850,6 +2853,7 @@
             </g>
           </g>
         </svg>
+        <button class="bow-toggle" id="bowToggleBtn" type="button" aria-label="일시정지"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg></button>
         <input class="bow-progress" id="bowProgress" type="range" min="0" max="1000" step="1" value="0" aria-label="절 동작 진행 위치">
       </div>
       <p class="bow-desc" id="bowDesc" aria-live="polite"></p>
@@ -2917,7 +2921,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-0919b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-0921b</p>
   </footer>
 </div>
 
@@ -3365,10 +3369,14 @@ function bowRenderAt(elapsed){
   if(bar){ bar.value=Math.round(t*1000); bar.style.setProperty('--p',(t*100)+'%'); }
 }
 function bowSyncBtns(){
-  const play=$('#bowPlayBtn'), pause=$('#bowPauseBtn'), loop=$('#bowLoopBtn');
-  if(play) play.setAttribute('aria-pressed',String(bowPlaying));
-  if(pause) pause.setAttribute('aria-pressed',String(!bowPlaying && !bowEnded && bowBase>0));
+  const loop=$('#bowLoopBtn'), toggle=$('#bowToggleBtn');
   if(loop) loop.setAttribute('aria-pressed',String(bowLoop));
+  if(toggle){
+    toggle.innerHTML=bowPlaying
+      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg>'
+      : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';
+    toggle.setAttribute('aria-label',bowPlaying?'일시정지':'재생');
+  }
 }
 function bowFrame(now){
   const panel=$('#panel-bow');
@@ -3398,7 +3406,7 @@ function startBowDemo(mode){
 }
 function stopBowDemo(){ bowPlaying=false; releaseBowWakeLock(); if(bowRaf) cancelAnimationFrame(bowRaf); bowRaf=0; bowSyncBtns(); }
 $$('[data-bow-mode]').forEach(b=>b.addEventListener('click',()=>startBowDemo(b.dataset.bowMode)));
-const bowPlayBtn=$('#bowPlayBtn'), bowPauseBtn=$('#bowPauseBtn'), bowLoopBtn=$('#bowLoopBtn');
+const bowLoopBtn=$('#bowLoopBtn'), bowToggleBtn=$('#bowToggleBtn');
 function bowPlay(){
   if(bowPlaying) return;
   if(bowEnded || bowBase>=BOW_SEQ[bowMode].dur){ startBowDemo(); return; }
@@ -3412,17 +3420,11 @@ function bowPause(){
   if(bowRaf) cancelAnimationFrame(bowRaf); bowRaf=0;
   bowSyncBtns();
 }
-if(bowPlayBtn) bowPlayBtn.addEventListener('click',bowPlay);
-if(bowPauseBtn) bowPauseBtn.addEventListener('click',bowPause);
+if(bowToggleBtn) bowToggleBtn.addEventListener('click',e=>{ e.stopPropagation(); if(bowPlaying) bowPause(); else bowPlay(); });
 const bowStage=$('#bowStage');
 if(bowStage){
   bowStage.addEventListener('click',e=>{
-    if(e.target.closest('#bowProgress')) return;
-    if(bowPlaying) bowPause(); else bowPlay();
-  });
-  bowStage.addEventListener('keydown',e=>{
-    if(e.key!=='Enter' && e.key!==' ') return;
-    e.preventDefault();
+    if(e.target.closest('#bowProgress,#bowToggleBtn')) return;
     if(bowPlaying) bowPause(); else bowPlay();
   });
 }
