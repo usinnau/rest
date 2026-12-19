@@ -1148,6 +1148,8 @@
   .bow-real-stage:focus,.bow-real-stage:focus-visible{outline:none}
   .bow-zoom-wrap{position:relative;width:100%;height:100%;transform-origin:50% 50%;transition:transform .78s cubic-bezier(.22,.8,.36,1);will-change:transform}
   .bow-real-stage img,.bow-real-stage video{display:block;width:100%;height:100%;object-fit:cover;object-position:center 32%}
+  .bow-real-stage video.is-pre{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .22s ease}
+  .bow-real-stage video.is-pre.is-show{opacity:1}
   .bow-real-stage [hidden]{display:none}
   .bow-progress-row{position:absolute;left:12px;right:12px;bottom:10px;z-index:3;display:flex;align-items:center;gap:8px}
   .bow-progress-row .bow-progress{position:static;flex:1 1 auto;width:auto;margin:0}
@@ -2869,6 +2871,7 @@
       <div class="bow-real-stage" id="bowRealStage">
         <div class="bow-zoom-wrap" id="bowRealZoom">
           <video id="bowRealVideo" muted playsinline preload="none" hidden aria-label="수행자가 절하는 실사 영상"></video>
+          <video id="bowRealVideo2" class="is-pre" muted playsinline preload="none" hidden aria-hidden="true"></video>
           <div class="bow-pin" id="bowRealPin" hidden><i class="bow-pin-dot"></i><span class="bow-pin-line"></span><em class="bow-pin-tag" id="bowRealPinTag"></em></div>
         </div>
         <button class="bow-toggle" id="bowRealToggleBtn" type="button" aria-label="일시정지"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg></button>
@@ -2944,7 +2947,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1410a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1420a</p>
   </footer>
 </div>
 
@@ -3337,7 +3340,14 @@ const BOW_REAL_DESC = {
   banbae:[[0,'<b>반배(합장저두)</b> — 손바닥을 틈 없이 모으고 손끝은 코끝을 향하게 합장합니다.'],[.34,'<b>반배(합장저두)</b> — 합장한 상체 모양을 그대로 유지하며 허리를 30~45도 굽혀 정중히 인사합니다.'],[.62,'<b>반배(합장저두)</b> — 숙인 자세로 잠시 머물며 숨을 고요히 쉽니다.'],[.86,'<b>반배(합장저두)</b> — 천천히 허리를 펴고 합장으로 돌아옵니다. 큰절 전후에도 이렇게 반배합니다.']],
   keunjeol:[[0,'<b>큰절</b> — 손바닥 틈 없이 합장하고 바르게 서서 마음을 모읍니다.'],[.12,'<b>큰절</b> — 합장한 채 허리를 30~45도 굽혀 정중히 반배합니다.'],[.27,'<b>큰절</b> — 두 무릎을 꿇고 오른발을 밑에, 왼발을 위에 포개어 엉덩이로 깔고 앉습니다.'],[.37,'<b>오체투지</b> — 양손과 두 팔꿈치, 두 무릎, 이마를 바닥에 대고 몸을 낮춥니다.'],[.48,'<b>접족례</b> — 손목을 돌려 두 손바닥이 하늘을 향하게 귀밑 높이까지 올려 부처님 발을 받들 듯 공경합니다.'],[.61,'<b>고두례(유원반배)</b> — 여러 절을 올릴 때 마지막 절에서 고개를 살짝 들어 코와 바닥 사이에 합장해 머뭅니다.'],[.77,'<b>큰절</b> — 다시 손바닥과 이마를 바닥에 댄 뒤 일어날 준비를 합니다.'],[.86,'<b>큰절</b> — 손으로 바닥을 밀며 발끝과 무릎을 세워 허리를 곧게 펴고 일어납니다.'],[.93,'<b>큰절</b> — 합장 반배로 정중히 마무리합니다.']]
 };
-const BOW_REAL_RATES=[1,0.7,0.5]; const BOW_REAL_COURSE=['chasu','hapjang','banbae','keunjeol','banbae','chasu']; let bowRealMode='chasu', bowRealPlaying=false, bowRealLoop=false, bowRealEnded=false, bowRealRateIdx=0, bowRealGuideMode=0, bowRealStopIdx=-1, bowRealHolding=false, bowRealHoldTimer=0, bowRealCourse=false, bowRealCourseIdx=0;
+const BOW_REAL_RATES=[1,0.7,0.5]; const BOW_REAL_COURSE=[
+  {mode:'chasu',from:0,to:0.76},
+  {mode:'hapjang',from:0.24,to:0.74},
+  {mode:'banbae',from:0.12,to:0.90},
+  {mode:'keunjeol',from:0.10,to:0.92},
+  {mode:'banbae',from:0.12,to:0.88},
+  {mode:'chasu',from:0.22,to:0.98}
+]; let bowRealMode='chasu', bowRealPlaying=false, bowRealLoop=false, bowRealEnded=false, bowRealRateIdx=0, bowRealGuideMode=0, bowRealStopIdx=-1, bowRealHolding=false, bowRealHoldTimer=0, bowRealCourse=false, bowRealCourseIdx=0;
 let bowRealRaf=0, bowRealBase=0, bowRealStart=0, bowRealPendingFrac=null;
 let bowRealWakeLock=null, bowRealWakeLockPending=false;
 async function acquireBowRealWakeLock(){
@@ -3473,16 +3483,11 @@ function bowRealSyncBtns(){
 }
 function bowRealFinish(){
   if(bowRealCourse){
-    if(bowRealCourseIdx < BOW_REAL_COURSE.length - 1){
-      bowRealCourseIdx++;
-      bowRealPlaying=false;
-      setBowRealMode(BOW_REAL_COURSE[bowRealCourseIdx], true, true);
-      return;
-    }
-    if(bowRealLoop){
-      bowRealCourseIdx=0;
-      bowRealPlaying=false;
-      setBowRealMode(BOW_REAL_COURSE[0], true, true);
+    const hasNext=bowRealCourseIdx < BOW_REAL_COURSE.length - 1;
+    if(hasNext || bowRealLoop){
+      bowRealCourseIdx=hasNext ? bowRealCourseIdx+1 : 0;
+      const step=BOW_REAL_COURSE[bowRealCourseIdx];
+      bowRealSwapNext(step);
       return;
     }
     bowRealCourse=false; bowRealCourseIdx=0;
@@ -3497,7 +3502,8 @@ function bowRealFrame(){
   const panel=$('#panel-bow-real');
   if(!panel || panel.hidden || !bowRealPlaying){ bowRealRaf=0; return; }
   const dur=bowRealDuration(), elapsed=bowRealElapsed(), frac=dur?elapsed/dur:0;
-  if(elapsed>=dur){ bowRealRaf=0; bowRealFinish(); return; }
+  const courseEnd=bowRealCourse?(BOW_REAL_COURSE[bowRealCourseIdx]?.to??1):1;
+  if(elapsed>=dur || (bowRealCourse && frac>=courseEnd)){ bowRealRaf=0; bowRealFinish(); return; }
   if(bowRealGuideMode===1 && !bowRealHolding){
     const stops=BOW_REAL_STOPS[bowRealMode]||[];
     const nextIdx=bowRealStopIdx+1;
@@ -3561,7 +3567,55 @@ function bowRealSeek(frac){
   }
   bowRealRender(frac);
 }
-function setBowRealMode(mode, autoPlay=true, keepCourse=false){
+function bowRealPreloadNext(){
+  const v2=$('#bowRealVideo2');
+  if(!v2) return;
+  if(!bowRealCourse){ v2.hidden=true; v2.classList.remove('is-show'); return; }
+  const nextIdx=bowRealCourseIdx < BOW_REAL_COURSE.length - 1 ? bowRealCourseIdx + 1 : (bowRealLoop ? 0 : -1);
+  if(nextIdx<0){ v2.hidden=true; return; }
+  const nextStep=BOW_REAL_COURSE[nextIdx];
+  const nextSrc=BOW_REAL[nextStep.mode].src;
+  v2.hidden=false;
+  if(v2.dataset.mode!==nextStep.mode){
+    v2.dataset.mode=nextStep.mode;
+    v2.preload='auto';
+    v2.src=nextSrc;
+    v2.onloadedmetadata=()=>{ try{ v2.currentTime=(BOW_REAL[nextStep.mode].dur||8)*nextStep.from; }catch(e){} };
+  }else{
+    try{ v2.currentTime=(BOW_REAL[nextStep.mode].dur||8)*nextStep.from; }catch(e){}
+  }
+}
+function bowRealSwapNext(step){
+  const v1=$('#bowRealVideo'), v2=$('#bowRealVideo2');
+  bowRealClearHold();
+  bowRealMode=step.mode; bowRealEnded=false; bowRealStopIdx=-1; bowRealPendingFrac=null;
+  $$('[data-bow-real-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.bowRealMode===step.mode)));
+  const r=bowRealGuideMode===1 && bowRealRateIdx===0 ? (bowRealMode==='keunjeol'?0.48:0.42) : BOW_REAL_RATES[bowRealRateIdx];
+  if(v2 && v2.dataset.mode===step.mode && v2.readyState>=2){
+    try{ v2.currentTime=(BOW_REAL[step.mode].dur||8)*step.from; }catch(e){}
+    v2.playbackRate=r;
+    v2.classList.add('is-show');
+    const pr2=v2.play(); if(pr2 && pr2.catch) pr2.catch(()=>{});
+    setTimeout(()=>{
+      if(v1){
+        v1.dataset.mode=step.mode;
+        v1.src=BOW_REAL[step.mode].src;
+        const tNow=v2.currentTime||((BOW_REAL[step.mode].dur||8)*step.from);
+        const onRdy=()=>{ try{ v1.currentTime=v2.currentTime||tNow; }catch(e){} v1.playbackRate=r; const p1=v1.play(); if(p1&&p1.catch) p1.catch(()=>{}); v2.classList.remove('is-show'); v2.pause(); bowRealPreloadNext(); };
+        if(v1.readyState>=2) onRdy();
+        else v1.addEventListener('canplay',onRdy,{once:true});
+      }
+    },180);
+  }else{
+    bowRealPlaying=false;
+    setBowRealMode(step.mode, true, true, step.from);
+    return;
+  }
+  bowRealRender(step.from);
+  bowRealSyncBtns();
+  if(!bowRealRaf) bowRealRaf=requestAnimationFrame(bowRealFrame);
+}
+function setBowRealMode(mode, autoPlay=true, keepCourse=false, startFrac=0){
   if(!keepCourse){ bowRealCourse=false; bowRealCourseIdx=0; }
   if(!BOW_REAL[mode]) mode='chasu';
   bowRealPause();
@@ -3571,11 +3625,16 @@ function setBowRealMode(mode, autoPlay=true, keepCourse=false){
   if(v){
     v.hidden=false;
     v.preload='metadata';
-    if(v.dataset.mode!==mode){ v.dataset.mode=mode; v.src=BOW_REAL[mode].src; }
-    else { try{ v.currentTime=0; }catch(e){} }
+    const t0=(BOW_REAL[mode].dur||8)*startFrac;
+    if(v.dataset.mode!==mode){
+      v.dataset.mode=mode; v.src=BOW_REAL[mode].src;
+      if(startFrac>0) v.addEventListener('loadedmetadata',()=>{ try{ v.currentTime=t0; }catch(e){} },{once:true});
+    }
+    else { try{ v.currentTime=t0; }catch(e){} }
     v.playbackRate=BOW_REAL_RATES[bowRealRateIdx];
   }
-  bowRealRender(0);
+  bowRealRender(startFrac);
+  bowRealPreloadNext();
   if(autoPlay) bowRealPlay();
 }
 function startBowReal(){ setBowRealMode(bowRealMode, false); }
@@ -3655,7 +3714,7 @@ if(bowRealCourseBtn) bowRealCourseBtn.addEventListener('click',()=>{
     return;
   }
   bowRealCourse=true; bowRealCourseIdx=0;
-  setBowRealMode(BOW_REAL_COURSE[0], true, true);
+  setBowRealMode(BOW_REAL_COURSE[0].mode, true, true, BOW_REAL_COURSE[0].from);
 });
 if(bowRealLoopBtn) bowRealLoopBtn.addEventListener('click',()=>{
   bowRealLoop=!bowRealLoop; bowRealSyncBtns();
