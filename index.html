@@ -1140,6 +1140,11 @@
   .nikaya-tts-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
   .nikaya-tts-btn{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:999px;border:1px solid var(--sage);background:var(--sage-soft);color:var(--sage);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
   .nikaya-tts-btn[aria-pressed="true"]{background:var(--sage);color:#fff}
+  .nikaya-body{touch-action:pan-y}
+  .nk-p{margin:0 0 12px;padding:3px 6px;border-radius:8px;transition:background .25s ease}
+  .nk-p:last-child{margin-bottom:0}
+  .nk-p.active{background:rgba(215,176,84,.24);box-shadow:inset 3px 0 0 var(--sage)}
+  html[data-theme="dark"] .nk-p.active{background:rgba(215,176,84,.22)}
   .bow-card{box-sizing:border-box;width:100%;max-width:100%;min-width:0;padding:14px 14px 12px;overflow:hidden}
   .bow-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
   .bow-head h2{margin:0;font-family:var(--serif);font-size:clamp(15px,4.2vw,21px);letter-spacing:.01em;white-space:nowrap}
@@ -2998,7 +3003,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1910a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1930a</p>
   </footer>
 </div>
 
@@ -3349,8 +3354,17 @@ if (openNikayaTabBtn) openNikayaTabBtn.addEventListener('click', ()=>{ showTab('
 const nikayaBackBtn = $('#nikayaBackBtn');
 if (nikayaBackBtn) nikayaBackBtn.addEventListener('click', ()=>{ showTab('today'); window.scrollTo({top:0,behavior:'smooth'}); });
 
+function highlightNikayaP(pIdx){
+  $$('#nikayaBody .nk-p.active').forEach(el => el.classList.remove('active'));
+  if (pIdx < 0) return;
+  const el = $('#nikayaBody .nk-p[data-idx="'+pIdx+'"]');
+  if (!el) return;
+  el.classList.add('active');
+  try { el.scrollIntoView({ behavior:'smooth', block:'center' }); } catch(e){}
+}
 function stopNikayaTts(){
   nikayaState.ttsOn = false; nikayaState.ttsGen++;
+  highlightNikayaP(-1);
   const btn = $('#nikayaTtsBtn');
   if (btn){ btn.setAttribute('aria-pressed','false'); btn.textContent = '🔊 경전 듣기'; }
   if (hasSpeech) { try { window.speechSynthesis.cancel(); } catch(e){} }
@@ -3365,12 +3379,18 @@ function playNikayaTts(){
   const myGen = ++nikayaState.ttsGen;
   const btn = $('#nikayaTtsBtn');
   if (btn){ btn.setAttribute('aria-pressed','true'); btn.textContent = '⏹ 멈춤'; }
-  const parts = [cur.group + ', ' + cur.title + (cur.parts>1 ? ' '+cur.part+'편' : ''), cur.sub, ...cur.body.split(/\n+/).map(t=>t.trim()).filter(Boolean)];
+  const paras = cur.body.split(/\n+/).map(t=>t.trim()).filter(Boolean);
+  const parts = [
+    { text: cur.group + ', ' + cur.title + (cur.parts>1 ? ' '+cur.part+'편' : '') + (cur.sub ? ', '+cur.sub : ''), pIdx: -1 },
+    ...paras.map((t,i)=>({ text: t, pIdx: i }))
+  ];
   let idx = 0;
   function next(){
     if (!nikayaState.ttsOn || myGen !== nikayaState.ttsGen) return;
     if (idx >= parts.length){ stopNikayaTts(); toast('경전 한 편을 다 들었습니다 🪷'); return; }
-    const u = new SpeechSynthesisUtterance(parts[idx++]);
+    const step = parts[idx++];
+    highlightNikayaP(step.pIdx);
+    const u = new SpeechSynthesisUtterance(step.text);
     u.lang = 'ko-KR'; u.rate = 0.94; u.pitch = 1;
     u.onend = ()=>{ if (nikayaState.ttsOn && myGen === nikayaState.ttsGen) next(); };
     u.onerror = ()=>{ if (nikayaState.ttsOn && myGen === nikayaState.ttsGen) stopNikayaTts(); };
@@ -3437,7 +3457,13 @@ async function renderNikayaSeq(seq){
   $('#nikayaMeta').textContent = item.group + (item.parts>1 ? ' · ' + item.part + '/' + item.parts + '회' : '');
   $('#nikayaTitle').textContent = item.title;
   $('#nikayaSub').textContent = item.sub || '';
-  $('#nikayaBody').textContent = item.body;
+  const bodyEl = $('#nikayaBody');
+  bodyEl.innerHTML = '';
+  item.body.split(/\n+/).map(t=>t.trim()).filter(Boolean).forEach((p, idx)=>{
+    const pe = document.createElement('p');
+    pe.className = 'nk-p'; pe.dataset.idx = String(idx); pe.textContent = p;
+    bodyEl.appendChild(pe);
+  });
   $('#nikayaInfo').textContent = (item.by === 'gilbeot' ? '길벗' : '도반') + ' 정리 · ' + item.date;
   $('#nikayaPrevBtn').disabled = (seq <= 1);
   $('#nikayaNextBtn').disabled = (seq >= cat.lastSeq);
@@ -3445,6 +3471,27 @@ async function renderNikayaSeq(seq){
 if ($('#nikayaPrevBtn')) $('#nikayaPrevBtn').addEventListener('click', ()=>{ stopNikayaTts(); renderNikayaSeq(nikayaState.seq - 1); window.scrollTo({top:0,behavior:'smooth'}); });
 if ($('#nikayaNextBtn')) $('#nikayaNextBtn').addEventListener('click', ()=>{ stopNikayaTts(); renderNikayaSeq(nikayaState.seq + 1); window.scrollTo({top:0,behavior:'smooth'}); });
 if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopNikayaTts(); renderNikayaSeq(Number(e.target.value)); });
+(function(){
+  const bodyEl = $('#nikayaBody'); if (!bodyEl) return;
+  let sx = 0, sy = 0, tracking = false;
+  bodyEl.addEventListener('touchstart', e=>{
+    if (!e.touches || e.touches.length !== 1) return;
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY; tracking = true;
+  }, { passive: true });
+  bodyEl.addEventListener('touchend', e=>{
+    if (!tracking || !e.changedTouches || !e.changedTouches.length) return;
+    tracking = false;
+    const dx = e.changedTouches[0].clientX - sx;
+    const dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) < 58 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+    const cat = nikayaState.catalog; if (!cat) return;
+    if (dx < 0 && nikayaState.seq > 1){
+      stopNikayaTts(); renderNikayaSeq(nikayaState.seq - 1); window.scrollTo({top:0,behavior:'smooth'});
+    } else if (dx > 0 && nikayaState.seq < cat.lastSeq){
+      stopNikayaTts(); renderNikayaSeq(nikayaState.seq + 1); window.scrollTo({top:0,behavior:'smooth'});
+    }
+  }, { passive: true });
+})();
 
 /* ---------- 실사 절하는 법 (새 페이지) : 누르기 전에는 영상을 받지 않습니다 ---------- */
 /* 차수·합장·반배·큰절 모두 영상입니다. 설명은 벡터 절 페이지의 정밀 단계를
