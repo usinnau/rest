@@ -3049,7 +3049,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-2056b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-2059b</p>
   </footer>
 </div>
 
@@ -3450,8 +3450,8 @@ function shortNikayaTitle(seq, maxLen){
   const t = nikayaTitleOf(seq), max = Math.max(4, maxLen || 16);
   return t.length > max ? t.slice(0, max - 1) + '…' : t;
 }
-/* 저장글 말풍선 안내 공통 함수: 쉬는 글·니까야가 같은 문구·로직을 쓰고,
-   하루 한 번 기록(lsKey)만 각자 따로 둡니다. 앞으로 또 생겨도 이 함수를 씁니다. */
+/* 저장글 말풍선 안내: 따로 만들지 않고 아래 createSavedPicker 세트 안에서만 만듭니다.
+   로터리를 추가하면 말풍선도 자동으로 함께 붙고, 하루 한 번 기록(lsKey)만 각자 따로 둡니다. */
 function createSavedNudge(opts){
   let timer = null, obs = null, scrollFn = null;
   function stopWatch(){
@@ -3540,14 +3540,6 @@ function createSavedNudge(opts){
   }
   return { maybeShow, dismiss };
 }
-const nikayaSavedNudge = createSavedNudge({
-  id: 'nikayaSavedNudge',
-  lsKey: 'shimteo.nikaya.savedNudge',
-  hasSaved: () => !!(nikayaState.savedSeqs && nikayaState.savedSeqs.length),
-  container: () => document.querySelector('.nikaya-tts-row'),
-  target: () => $('#nikayaContWrap'),
-  placement: 'below'
-});
 function updateNikayaSavedUi(){
   const n = nikayaState.savedSeqs.length;
   const wrap = $('#nikayaContWrap'), txt = $('#nikayaContTxt'), cnt = $('#nikayaSavedCount');
@@ -3581,7 +3573,7 @@ function updateNikayaSavedUi(){
     }
   }
   if (typeof syncNikayaPicker === 'function') syncNikayaPicker();
-  if (n) nikayaSavedNudge.maybeShow(); else nikayaSavedNudge.dismiss();
+  if (typeof nkPicker !== 'undefined' && nkPicker){ if (n) nkPicker.maybeShowNudge(); else nkPicker.dismissNudge(); }
 }
 ['touchstart','touchmove','wheel'].forEach(ev => window.addEventListener(ev, e=>{
   if (!nikayaState.ttsOn) return;
@@ -3949,12 +3941,23 @@ function savedPickerTtsChunks(raw, opts){
   return chunks;
 }
 
-/* ===== 저장글 로터리 공통 함수 하나 =====
-그리기·포인터·고르기·토글까지 여기서 한 번만 구현합니다.
+/* ===== 저장글 로터리 공통 세트 하나 =====
+그리기·포인터·고르기·토글과 저장 말풍선 안내까지 여기서 한 번만 구현합니다.
 쉬는 글과 니까야의 차이는 아래 옵션으로만 넘깁니다:
-데이터 목록·저장 키·배경 그림 유무·읽기 시작 지점·재생 콜백.
+데이터 목록·저장 키·배경 그림 유무·읽기 시작 지점·재생 콜백·말풍선 자리.
+말풍선은 opts.nudge를 따로 주지 않아도 자동으로 붙습니다(끄려면 nudge:false).
+하루 한 번 기록 키는 기본으로 storageKey+'Nudge'를 써서 각자 분리됩니다.
 저장 데이터 자체는 각자 분리해 둡니다. */
 function createSavedPicker(opts){
+  const nudgeOpts = opts.nudge === false ? null : (opts.nudge || {});
+  const nudge = nudgeOpts ? createSavedNudge({
+    id: nudgeOpts.id || ((opts.ringGradId || 'saved').replace(/RingGrad$/, '') + 'SavedNudge'),
+    lsKey: nudgeOpts.lsKey || ((opts.storageKey || 'shimteo.saved') + 'Nudge'),
+    hasSaved: nudgeOpts.hasSaved || (()=>!!(opts.saved() && opts.saved().length)),
+    container: nudgeOpts.container || (()=>{ const a = opts.anchor(); return a ? a.parentElement : null; }),
+    target: nudgeOpts.target || opts.anchor,
+    placement: nudgeOpts.placement
+  }) : null;
   let layer = null, idx = 0, centerId = null, shownAt = 0;
   let follow = true, pointerDown = false, openingHold = false, ignoreClickUntil = 0;
   let closeTimer = null, closeArmed = false, closeAt = 0, lastCurrentId = null;
@@ -4253,6 +4256,7 @@ function createSavedPicker(opts){
   function show(cx, cy, fromLongPress){
     const wrap = opts.anchor();
     if (!opts.canShow() ||!wrap) return;
+    if (nudge) nudge.dismiss();
     if (opts.onShow) opts.onShow();
     if (!layer){
       layer = document.createElement('div');
@@ -4523,7 +4527,12 @@ function createSavedPicker(opts){
     if (!openingHold) scheduleClose();
     if (opts.afterShow) opts.afterShow(api);
   }
-  const api = { show, hide, sync, render, choose, toggleCenter, get layer(){ return layer;}};
+  const api = { show, hide, sync, render, choose, toggleCenter,
+    maybeShowNudge: ()=>{ if (nudge) nudge.maybeShow(); },
+    dismissNudge: ()=>{ if (nudge) nudge.dismiss(); },
+    nudge,
+    get layer(){ return layer;}};
+  if (nudge) nudge.maybeShow();
   return api;
 }
 let nkContLongPressSuppressUntil = 0;
@@ -4539,6 +4548,12 @@ var nkPicker = createSavedPicker({
     datasetKey: 'seq',
     parseId: v => Number(v),
     anchor: ()=>$('#nikayaContWrap'),
+    nudge: {
+      id: 'nikayaSavedNudge',
+      lsKey: 'shimteo.nikaya.savedNudge',
+      container: () => document.querySelector('.nikaya-tts-row'),
+      placement: 'below'
+    },
     canShow: ()=>!!(nikayaState.savedSeqs.length || nikayaState.savedHistorySeqs.length),
     items: ()=>{
       const universe = [...nikayaState.savedHistorySeqs.filter(seq =>!nikayaState.savedSeqs.includes(seq)),...nikayaState.savedSeqs];
@@ -5848,15 +5863,6 @@ function updateTtsRotary(){
   if (ttsRotaryNextTitle) ttsRotaryNextTitle.textContent = nextId ? shortTtsTitle(nextId, baseLen - 1) : '';
   ttsRotaryNext.hidden = !nextId;
 }
-const ttsSavedNudge = createSavedNudge({
-  id: 'ttsSavedNudge',
-  lsKey: 'shimteo.tts.savedNudge',
-  hasSaved: () => ttsSavedIds.length > 0,
-  container: () => ttsBar,
-  target: () => ttsContWrap
-});
-function maybeShowTtsSavedNudge(){ ttsSavedNudge.maybeShow(); }
-function dismissTtsSavedNudge(){ ttsSavedNudge.dismiss(); }
 function updateTtsContLabel(post){
   if (typeof syncTtsSavedPicker === 'function') syncTtsSavedPicker();
   if (!ttsContWrap || !ttsContTxt) return;
@@ -5865,10 +5871,10 @@ function updateTtsContLabel(post){
     ttsContWrap.hidden = false;
     ttsContTxt.textContent = ttsSavedIds.length >= 2 ? `저장된 ${ttsSavedIds.length}편 이어듣기` : '저장된 글 듣기';
     updateTtsRotary();
-    maybeShowTtsSavedNudge();
+    if (typeof ttsSavedPicker !== 'undefined' && ttsSavedPicker) ttsSavedPicker.maybeShowNudge();
     return;
   }
-  dismissTtsSavedNudge();
+  if (typeof ttsSavedPicker !== 'undefined' && ttsSavedPicker) ttsSavedPicker.dismissNudge();
   if (ttsSavedBtn) ttsSavedBtn.hidden = true;
   updateTtsRotary();
   /* 오늘 글 이어 듣기 체크도 세션 안에서만 유지합니다(새로 열면 해제) */
@@ -6123,6 +6129,11 @@ var ttsSavedPicker = createSavedPicker({
     datasetKey: 'postId',
     parseId: v => v,
     anchor: ()=>ttsContWrap,
+    nudge: {
+      id: 'ttsSavedNudge',
+      lsKey: 'shimteo.tts.savedNudge',
+      container: () => ttsBar
+    },
     canShow: ()=>!!(ttsSavedIds.length || ttsSavedHistoryIds.length),
     items: ()=>reconcileTtsSavedPickerOrder(),
     saved: ()=>ttsSavedIds,
@@ -6145,7 +6156,6 @@ var ttsSavedPicker = createSavedPicker({
     openingHoldDefault: true,
     escapeWhenHidden: true,
     onShow: ()=>{
-      dismissTtsSavedNudge();
       ttsUserScrollUntil = 0; /* 로터리 안에서는 듣기 스크롤 5초 대기 없이 그대로 이어집니다 */
     },
     canResume: ()=>ttsPaused && ttsQueue.length && ttsIdx < ttsQueue.length,
