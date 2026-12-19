@@ -505,9 +505,11 @@
   .arc-item img{-webkit-user-drag:none;pointer-events:none}
   .arc-item.saved-done,.arc-item.saved-done:hover{background:linear-gradient(rgba(127,162,135,.30),rgba(127,162,135,.30)),var(--card)}
   .arc-item.saved,.arc-item.saved:hover{background:linear-gradient(rgba(227,181,5,.28),rgba(227,181,5,.28)),var(--card)}
-  .arc-saved-layer{position:fixed;z-index:80;min-width:188px;padding:6px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:0 18px 44px -18px rgba(36,33,29,.45);display:grid;gap:2px}
+  .arc-saved-layer{position:fixed;z-index:80;min-width:min(232px,calc(100vw - 16px));padding:6px;box-sizing:border-box;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:0 18px 44px -18px rgba(36,33,29,.45);display:grid;gap:2px}
   .arc-saved-layer[hidden]{display:none}
-  .arc-saved-layer button{display:flex;align-items:center;gap:9px;width:100%;padding:11px 13px;border-radius:11px;font-size:14px;color:var(--ink);text-align:left;cursor:pointer}
+  .arc-saved-layer button{display:flex;align-items:center;gap:9px;width:100%;min-height:52px;padding:14px 15px;border-radius:11px;font-size:14.5px;color:var(--ink);text-align:left;cursor:pointer;box-sizing:border-box;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .arc-saved-layer button>*{pointer-events:none}
+  .arc-saved-layer button:active{background:var(--sage-soft)}
   .arc-saved-layer button:hover,.arc-saved-layer button:focus-visible{background:var(--sage-soft)}
   .arc-saved-layer button.del{color:var(--coral)}
   .arc-saved-layer button svg{width:1.05em;height:1.05em;flex:0 0 auto}
@@ -3049,7 +3051,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-2107b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-2116b</p>
   </footer>
 </div>
 
