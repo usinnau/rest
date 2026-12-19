@@ -3053,7 +3053,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-2149b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-2155b</p>
   </footer>
 </div>
 
@@ -5516,11 +5516,13 @@ document.addEventListener('pointerdown', e=>{
      새 누름을 막지 않도록 여기서 풉니다. */
   arcAwaitingGestureClick = false;
   if (arcSavedLayer && !arcSavedLayer.hidden && !arcSavedLayer.contains(e.target)){
-    /* 바깥 첫 누름은 닫기만 합니다. 이 누름의 click 한 번은 아래
-       캡처 핸들러가 소비해 바닥 원글이 열리지 않습니다. */
     hideArcSavedLayer();
     arcAwaitingGestureClick = true;
-    e.stopPropagation();
+    /* 지난글 카드 위 누름은 막지 않습니다. 레이어를 닫은 채 바로
+       다음 글을 슬라이딩·길게 누를 수 있어야 하고, 그냥 탭한 경우의
+       click 한 번은 아래 캡처 핸들러가 소비해 원글이 열리지 않습니다.
+       카드 밖 바깥 첫 누름만 닫기로 소비합니다. */
+    if (!(e.target.closest && e.target.closest('.arc-item'))) e.stopPropagation();
   }
 }, true);
 document.addEventListener('click', e=>{
