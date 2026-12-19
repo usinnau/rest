@@ -1144,7 +1144,7 @@
   @media(max-width:380px){.bow-card{padding:12px 12px 11px}.bow-modes{gap:5px}.bow-toggle{left:10px;top:10px;width:50px;height:50px}.bow-toggle svg{width:27px;height:27px}.bow-desc{font-size:14.5px}}
   .bow-desc b{color:var(--ink)}
   #panel-bow-real{min-width:0;max-width:100%}
-  .bow-real-stage{position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent;width:min(88vw,320px);aspect-ratio:3/4;max-height:56dvh;margin:0 auto;border-radius:18px;overflow:hidden;background:var(--card-2)}
+  .bow-real-stage{position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:pan-y;user-select:none;width:min(88vw,320px);aspect-ratio:3/4;max-height:56dvh;margin:0 auto;border-radius:18px;overflow:hidden;background:var(--card-2)}
   .bow-real-stage:focus,.bow-real-stage:focus-visible{outline:none}
   .bow-real-stage img,.bow-real-stage video{display:block;width:100%;height:100%;object-fit:cover;object-position:center 32%}
   .bow-real-stage [hidden]{display:none}
@@ -2913,7 +2913,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1120a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1130a</p>
   </footer>
 </div>
 
@@ -3382,10 +3382,42 @@ function startBowReal(){ setBowRealMode(bowRealMode); }
 $$('[data-bow-real-mode]').forEach(b=>b.addEventListener('click',()=>setBowRealMode(b.dataset.bowRealMode)));
 const bowRealLoopBtn=$('#bowRealLoopBtn'), bowRealToggleBtn=$('#bowRealToggleBtn'), bowRealStage=$('#bowRealStage'), bowRealProgress=$('#bowRealProgress'), bowRealVideo=$('#bowRealVideo');
 if(bowRealToggleBtn) bowRealToggleBtn.addEventListener('click',e=>{ e.stopPropagation(); if(bowRealPlaying) bowRealPause(); else bowRealPlay(); });
-if(bowRealStage) bowRealStage.addEventListener('click',e=>{
-  if(e.target.closest('#bowRealProgress,#bowRealToggleBtn')) return;
-  if(bowRealPlaying) bowRealPause(); else bowRealPlay();
-});
+let bowRealDrag={on:false,moved:false,x:0,y:0,frac:0,suppressUntil:0};
+if(bowRealStage){
+  bowRealStage.addEventListener('pointerdown',e=>{
+    if(e.target.closest('#bowRealProgress,#bowRealToggleBtn')) return;
+    if(e.pointerType==='mouse' && e.button!==0) return;
+    const dur=bowRealDuration();
+    bowRealDrag={on:true,moved:false,x:e.clientX,y:e.clientY,frac:dur?bowRealElapsed()/dur:0,suppressUntil:bowRealDrag.suppressUntil};
+  });
+  bowRealStage.addEventListener('pointermove',e=>{
+    if(!bowRealDrag.on) return;
+    const dx=e.clientX-bowRealDrag.x, dy=e.clientY-bowRealDrag.y;
+    if(!bowRealDrag.moved){
+      if(Math.abs(dx)>8 && Math.abs(dx)>Math.abs(dy)*1.1){
+        bowRealDrag.moved=true;
+        try{ bowRealStage.setPointerCapture(e.pointerId); }catch(err){}
+      }else if(Math.abs(dy)>12){
+        bowRealDrag.on=false;
+        return;
+      }else return;
+    }
+    const w=Math.max(120,bowRealStage.clientWidth||300);
+    bowRealSeek(bowRealDrag.frac+dx/w);
+    bowRealSyncBtns();
+  });
+  const endBowDrag=()=>{
+    if(bowRealDrag.moved) bowRealDrag.suppressUntil=Date.now()+320;
+    bowRealDrag.on=false; bowRealDrag.moved=false;
+  };
+  bowRealStage.addEventListener('pointerup',endBowDrag);
+  bowRealStage.addEventListener('pointercancel',endBowDrag);
+  bowRealStage.addEventListener('click',e=>{
+    if(e.target.closest('#bowRealProgress,#bowRealToggleBtn')) return;
+    if(Date.now()<bowRealDrag.suppressUntil) return;
+    if(bowRealPlaying) bowRealPause(); else bowRealPlay();
+  });
+}
 if(bowRealLoopBtn) bowRealLoopBtn.addEventListener('click',()=>{
   bowRealLoop=!bowRealLoop; bowRealSyncBtns();
   if(bowRealLoop && bowRealEnded) bowRealPlay();
