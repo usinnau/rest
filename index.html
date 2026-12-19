@@ -1158,6 +1158,8 @@
   .bow-pin-dot{width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid var(--sage);flex:0 0 auto;animation:bowPinPulse 1.8s ease-out infinite}
   .bow-pin-line{width:14px;height:1.5px;background:rgba(255,255,255,.85);flex:0 0 auto}
   .bow-pin-tag{font-style:normal;font-size:11.5px;font-weight:600;line-height:1.25;color:#fff;background:rgba(28,32,29,.72);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);padding:4px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.28);white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+  .bow-pause.is-detail{background:#8b6b3b;border-color:#8b6b3b;color:#fff}
+  .bow-real-stage.is-holding .bow-pin-tag{background:rgba(92,68,32,.84);border-color:rgba(255,228,175,.55)}
   #panel-bow-real .bow-modes{grid-template-columns:repeat(4,1fr)}
   #panel-bow-real .bow-modes button{font-size:13px}
   .bow-real-stage .bow-progress{bottom:2px;touch-action:none}
@@ -2924,7 +2926,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1255a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1300a</p>
   </footer>
 </div>
 
@@ -3277,18 +3279,41 @@ const BOW_REAL = {
   keunjeol:{src:'images/bow-keunjeol.mp4',dur:21}
 };
 const BOW_REAL_PINS = {
-  chasu:[[0,44,93,'발뒤꿈치 모으기'],[.22,58,38,'왼손 위 오른손 · 아랫배(단전)'],[.55,58,38,'아랫배(단전)에 가볍게'],[.80,54,16,'턱 당기고 시선 콧등']],
-  hapjang:[[0,48,94,'두 발 가지런히 모으기'],[.22,62,28,'손바닥 틈 없이 모으기'],[.52,64,23,'손끝은 코끝 높이'],[.78,50,35,'겨드랑이 살짝 떼기']],
-  banbae:[[0,62,28,'가슴 앞 합장'],[.32,44,45,'허리 30~45° 숙이기'],[.62,44,45,'숙인 채 고요히 머무르기'],[.86,62,28,'천천히 허리 펴기']],
-  keunjeol:[[0,62,28,'합장 후 반배'],[.14,21,88,'오른발 밑 · 왼발 위 포개기'],[.27,71,88,'양손 바닥 짚기'],[.38,77,82,'이마 · 팔꿈치 · 무릎 닿기'],[.50,76,84,'접족례 · 손바닥 위로(귀밑)'],[.74,70,85,'고두례 · 마지막 절에 합장'],[.91,62,28,'합장 후 반배 마무리']]
+  chasu:[[0,44,93,'발뒤꿈치 모으기'],[.25,58,38,'왼손 위 오른손 · 아랫배(단전)'],[.55,58,38,'아랫배(단전)에 가볍게'],[.80,52,20,'턱 당기고 시선 콧등']],
+  hapjang:[[0,48,94,'두 발 가지런히 모으기'],[.24,62,28,'손바닥 틈 없이 모으기'],[.52,64,23,'손끝은 코끝 높이'],[.78,50,35,'겨드랑이 살짝 떼기']],
+  banbae:[[0,62,28,'가슴 앞 합장'],[.34,44,45,'허리 30~45° 숙이기'],[.62,67,43,'합장 위치 흐트러짐 없이'],[.86,62,28,'천천히 허리 펴기']],
+  keunjeol:[[0,62,28,'합장 후 반배'],[.12,67,43,'허리 굽혀 반배'],[.27,21,88,'오른발 밑 · 왼발 위 포개기'],[.37,77,84,'오체투지 · 이마와 팔꿈치'],[.48,78,84,'접족례 · 손바닥 위로(귀밑)'],[.61,78,84,'고두례 · 마지막 절 합장'],[.77,75,86,'손·이마 짚고 일어날 준비'],[.86,46,88,'발 세우고 무릎 밀어 기립'],[.93,62,28,'합장 반배로 마무리']]
+};
+const BOW_REAL_STOPS = {
+  chasu:[
+    [.28,58,38,'단전 차수','<b>[정밀] 차수 손 모양</b> — 왼손 손등을 위로 하여 오른손으로 가볍게 감싸 쥐고 엄지를 교차해 배꼽(단전) 부근에 둡니다.'],
+    [.82,52,20,'턱과 시선','<b>[정밀] 턱·시선</b> — 허리와 가슴을 바르게 세우고 턱을 가볍게 당긴 채 시선은 자신의 콧등이나 발 앞을 고요히 봅니다.']
+  ],
+  hapjang:[
+    [.26,62,28,'손바닥 밀착','<b>[정밀] 손바닥 모으기</b> — 열 손가락과 손바닥 사이에 빈틈이 없도록 가지런히 붙입니다. 나와 부처님이 하나라는 공경의 뜻입니다.'],
+    [.54,64,23,'코끝 높이','<b>[정밀] 손끝 높이</b> — 손목은 가슴에서 두 마디쯤 떼고 손끝은 45도 기울여 코끝 높이를 향합니다.'],
+    [.80,50,35,'겨드랑이 공간','<b>[정밀] 겨드랑이 여유</b> — 팔꿈치를 너무 들거나 옆구리에 꽉 붙이지 말고, 겨드랑이에 달걀 하나 들어갈 만큼 가볍게 뗍니다.']
+  ],
+  banbae:[
+    [.36,44,45,'허리 굽힘 각도','<b>[정밀] 반배 숙이기</b> — 등은 굽지 않게 펴고 허리만 30~45도 숙입니다. 고개만 까딱하지 않고 상체가 함께 내려갑니다.'],
+    [.64,67,43,'고정된 합장','<b>[정밀] 합장 유지</b> — 숙인 상태에서도 합장한 손이 아래로 축 처지지 않게 가슴 앞 거리를 그대로 지켜 1~2초 머뭅니다.']
+  ],
+  keunjeol:[
+    [.12,67,43,'시작 반배','<b>[정밀] 1. 합장 반배</b> — 큰절을 시작할 때 먼저 합장하고 허리를 숙여 정중히 반배를 올립니다.'],
+    [.28,21,88,'발 포개고 꿇기','<b>[정밀] 2. 무릎 꿇기</b> — 두 무릎을 꿇으면서 오른발을 아래, 왼발을 위에 X자로 포개어 엉덩이를 뒤꿈치에 깊이 붙입니다.'],
+    [.38,77,84,'오체투지','<b>[정밀] 3. 오체투지</b> — 양손·두 팔꿈치·두 무릎·이마 다섯 곳이 땅에 닿도록 몸을 낮춥니다. 엉덩이가 들리지 않게 합니다.'],
+    [.49,78,84,'접족례','<b>[정밀] 4. 접족례</b> — 팔꿈치를 땅에 댄 채 손목만 돌려 손바닥이 하늘을 보게 해 귀밑 높이까지 올려 부처님 발을 받듭니다.'],
+    [.62,78,84,'고두례','<b>[정밀] 5. 고두례(유원반배)</b> — 삼배·108배 중 마지막 절에서 고개를 살짝 들어 코와 바닥 사이에 합장하고 간절히 발원합니다.'],
+    [.86,46,88,'발 세워 기립','<b>[정밀] 6. 일어나기</b> — 엉덩이부터 들지 말고 바닥을 짚은 손의 탄력과 발끝을 세워 무릎·허리를 곧게 펴며 일어나 합장 반배로 마칩니다.']
+  ]
 };
 const BOW_REAL_DESC = {
-  chasu:[[0,'<b>차수</b> — 자연스러운 차렷자세에서 발뒤꿈치를 가지런히 모으고 바르게 섭니다.'],[.25,'<b>차수</b> — 왼손 손등 위를 오른손으로 가볍게 감싸 쥐고, 엄지를 자연스럽게 교차합니다.'],[.55,'<b>차수</b> — 모은 손은 아랫배(단전)에 가볍게 둡니다. 허리와 가슴을 펴고 턱을 당기며 시선은 콧등에 둡니다.'],[.82,'<b>차수</b> — 앉아 있을 때는 무릎 위에 단정히 두고, 이 자세로 고요히 숨을 쉬며 머뭅니다.']],
-  hapjang:[[0,'<b>합장</b> — 자연스러운 차렷자세에서 발을 모으고 바르게 섭니다. 고개는 반듯하고 공손하게 둡니다.'],[.25,'<b>합장</b> — 두 손바닥을 틈 없이 모으고 손가락이 어그러지지 않게 나란히 붙입니다.'],[.55,'<b>합장</b> — 손목은 가슴 가운데에서 손가락 두 마디쯤 떨어지게, 손끝은 코끝을 향하게 세우고 팔꿈치는 들지 않습니다.'],[.82,'<b>합장</b> — 두 팔은 겨드랑이에서 약간 떨어지게 두고 숨을 고요히 쉬며 머뭅니다.']],
-  banbae:[[0,'<b>반배(합장저두)</b> — 손바닥을 틈 없이 모으고 손끝은 코끝을 향하게 합장합니다.'],[.35,'<b>반배(합장저두)</b> — 합장한 상체 모양을 그대로 유지하며 허리를 30~45도 굽혀 정중히 인사합니다.'],[.65,'<b>반배(합장저두)</b> — 숙인 자세로 잠시 머물며 숨을 고요히 쉽니다.'],[.85,'<b>반배(합장저두)</b> — 천천히 허리를 펴고 합장으로 돌아옵니다. 큰절 전후에도 이렇게 반배합니다.']],
-  keunjeol:[[0,'<b>큰절</b> — 손바닥 틈 없이 합장하고 바르게 선 뒤, 합장한 채 허리를 30~45도 굽혀 반배합니다.'],[.12,'<b>큰절</b> — 합장한 상태 그대로 무릎을 꿇고, 오른발을 밑에 왼발을 위에 포개어 엉덩이로 깔고 앉습니다.'],[.24,'<b>오체투지</b> — 합장한 손을 풀어 돌리며 손등이 하늘을 향하게 내리고, 오른손과 왼손을 동시에 나란히 바닥에 짚습니다.'],[.36,'<b>오체투지</b> — 이마를 땅에 대고 몸을 납작 엎드립니다. 두 팔꿈치·두 무릎·이마가 바닥에 닿습니다.'],[.46,'<b>접족례</b> — 바닥에 댄 손을 손목에서 천천히 돌려 손날을 거쳐 두 손바닥이 하늘을 보도록 뒤집습니다.'],[.56,'<b>접족례</b> — 손바닥 수평을 유지하고 손끝은 머리 끝을 넘지 않게 귀 근처까지 올려, 부처님 두 발을 받들 듯 공경하며 머뭅니다.'],[.66,'<b>접족례</b> — 손바닥 수평을 유지한 채 천천히 내리고, 손목을 돌려 손날을 거쳐 손등이 하늘을 향하게 바닥을 짚으며 이마를 땅에 댑니다.'],[.76,'<b>고두례(유원반배)</b> — 삼배·108배 등 여러 절을 할 때 마지막 절에서 팔꿈치는 땅에 댄 채 고개를 살짝 들어 코와 바닥 사이에 합장해 머뭅니다.'],[.86,'<b>고두례(유원반배)</b> — 팔꿈치를 땅에 댄 채 천천히 손을 내리고 다시 두 손과 이마를 땅에 댑니다.'],[.93,'<b>큰절</b> — 손을 엎어 바닥을 짚고 발끝을 세워 합장하며 일어나, 반배를 깊이 숙인 뒤 합장으로 마무리합니다.']]
+  chasu:[[0,'<b>차수</b> — 자연스러운 차렷자세에서 발뒤꿈치를 가지런히 모으고 바르게 섭니다.'],[.25,'<b>차수</b> — 왼손 손등 위를 오른손으로 가볍게 감싸 쥐고, 엄지를 자연스럽게 교차합니다.'],[.55,'<b>차수</b> — 모은 손은 아랫배(단전)에 가볍게 둡니다. 허리와 가슴을 펴고 턱을 당기며 시선은 콧등에 둡니다.'],[.80,'<b>차수</b> — 앉아 있을 때는 무릎 위에 단정히 두고, 이 자세로 고요히 숨을 쉬며 머뭅니다.']],
+  hapjang:[[0,'<b>합장</b> — 자연스러운 차렷자세에서 발을 모으고 바르게 섭니다. 고개는 반듯하고 공손하게 둡니다.'],[.24,'<b>합장</b> — 두 손바닥을 틈 없이 모으고 손가락이 어그러지지 않게 나란히 붙입니다.'],[.52,'<b>합장</b> — 손목은 가슴 가운데에서 손가락 두 마디쯤 떨어지게, 손끝은 코끝을 향하게 세우고 팔꿈치는 들지 않습니다.'],[.78,'<b>합장</b> — 두 팔은 겨드랑이에서 약간 떨어지게 두고 숨을 고요히 쉬며 머뭅니다.']],
+  banbae:[[0,'<b>반배(합장저두)</b> — 손바닥을 틈 없이 모으고 손끝은 코끝을 향하게 합장합니다.'],[.34,'<b>반배(합장저두)</b> — 합장한 상체 모양을 그대로 유지하며 허리를 30~45도 굽혀 정중히 인사합니다.'],[.62,'<b>반배(합장저두)</b> — 숙인 자세로 잠시 머물며 숨을 고요히 쉽니다.'],[.86,'<b>반배(합장저두)</b> — 천천히 허리를 펴고 합장으로 돌아옵니다. 큰절 전후에도 이렇게 반배합니다.']],
+  keunjeol:[[0,'<b>큰절</b> — 손바닥 틈 없이 합장하고 바르게 서서 마음을 모읍니다.'],[.12,'<b>큰절</b> — 합장한 채 허리를 30~45도 굽혀 정중히 반배합니다.'],[.27,'<b>큰절</b> — 두 무릎을 꿇고 오른발을 밑에, 왼발을 위에 포개어 엉덩이로 깔고 앉습니다.'],[.37,'<b>오체투지</b> — 양손과 두 팔꿈치, 두 무릎, 이마를 바닥에 대고 몸을 낮춥니다.'],[.48,'<b>접족례</b> — 손목을 돌려 두 손바닥이 하늘을 향하게 귀밑 높이까지 올려 부처님 발을 받들 듯 공경합니다.'],[.61,'<b>고두례(유원반배)</b> — 여러 절을 올릴 때 마지막 절에서 고개를 살짝 들어 코와 바닥 사이에 합장해 머뭅니다.'],[.77,'<b>큰절</b> — 다시 손바닥과 이마를 바닥에 댄 뒤 일어날 준비를 합니다.'],[.86,'<b>큰절</b> — 손으로 바닥을 밀며 발끝과 무릎을 세워 허리를 곧게 펴고 일어납니다.'],[.93,'<b>큰절</b> — 합장 반배로 정중히 마무리합니다.']]
 };
-const BOW_REAL_RATES=[1,0.7,0.5]; let bowRealMode='chasu', bowRealPlaying=false, bowRealLoop=false, bowRealEnded=false, bowRealRateIdx=0, bowRealShowPins=true;
+const BOW_REAL_RATES=[1,0.7,0.5]; let bowRealMode='chasu', bowRealPlaying=false, bowRealLoop=false, bowRealEnded=false, bowRealRateIdx=0, bowRealGuideMode=0, bowRealStopIdx=-1, bowRealHolding=false, bowRealHoldTimer=0;
 let bowRealRaf=0, bowRealBase=0, bowRealStart=0, bowRealPendingFrac=null;
 let bowRealWakeLock=null, bowRealWakeLockPending=false;
 async function acquireBowRealWakeLock(){
@@ -3320,19 +3345,25 @@ function bowRealElapsed(){
   const v=$('#bowRealVideo');
   return v ? v.currentTime : 0;
 }
-function bowRealRender(frac){
+function bowRealRender(frac, detailStop){
   frac=Math.min(1,Math.max(0,frac));
   const keys=BOW_REAL_DESC[bowRealMode];
-  let text=keys[0][1];
-  keys.forEach(k=>{ if(k[1] && frac>=k[0]) text=k[1]; });
+  let text=detailStop?detailStop[4]:keys[0][1];
+  if(!detailStop) keys.forEach(k=>{ if(k[1] && frac>=k[0]) text=k[1]; });
   const desc=$('#bowRealDesc');
   if(desc && text && desc.innerHTML!==text) desc.innerHTML=text;
   const bar=$('#bowRealProgress');
   if(bar){ bar.value=Math.round(frac*1000); bar.style.setProperty('--p',(frac*100)+'%'); }
   const pin=$('#bowRealPin'), pinTag=$('#bowRealPinTag'), pins=BOW_REAL_PINS[bowRealMode];
   if(pin && pinTag && pins && pins.length){
-    if(!bowRealShowPins || bowRealEnded || (!bowRealPlaying && frac<=0.001)){ pin.hidden=true; }
-    else{
+    if(bowRealGuideMode===2 || bowRealEnded || (!bowRealPlaying && !bowRealHolding && frac<=0.001)){ pin.hidden=true; }
+    else if(detailStop){
+      pin.hidden=false;
+      pin.style.left=detailStop[1]+'%';
+      pin.style.top=detailStop[2]+'%';
+      pin.classList.toggle('is-left',detailStop[1]>52);
+      if(pinTag.textContent!==detailStop[3]) pinTag.textContent=detailStop[3];
+    }else{
       let i=0; while(i<pins.length-1 && frac>=pins[i+1][0]) i++;
       const a=pins[i], b=pins[Math.min(i+1,pins.length-1)];
       let x=a[1], y=a[2];
@@ -3350,6 +3381,11 @@ function bowRealRender(frac){
     }
   }
 }
+function bowRealClearHold(){
+  clearTimeout(bowRealHoldTimer); bowRealHoldTimer=0;
+  bowRealHolding=false;
+  const st=$('#bowRealStage'); if(st) st.classList.remove('is-holding');
+}
 let bowRealFlashTimer=0;
 function bowRealFlashToggle(){
   const st=$('#bowRealStage'); if(!st) return;
@@ -3359,8 +3395,13 @@ function bowRealFlashToggle(){
 }
 function bowRealSyncBtns(){
   const st=$('#bowRealStage'), pinBtn=$('#bowRealPinBtn'), loop=$('#bowRealLoopBtn'), rate=$('#bowRealRateBtn'), toggle=$('#bowRealToggleBtn');
-  if(pinBtn) pinBtn.setAttribute('aria-pressed',String(bowRealShowPins));
-  if(st) st.classList.toggle('is-paused',!bowRealPlaying);
+  if(pinBtn){
+    const labels=['자세안내','정밀자세','안내끄기'];
+    pinBtn.textContent=labels[bowRealGuideMode];
+    pinBtn.setAttribute('aria-pressed',String(bowRealGuideMode!==2));
+    pinBtn.classList.toggle('is-detail',bowRealGuideMode===1);
+  }
+  if(st) st.classList.toggle('is-paused',!bowRealPlaying && !bowRealHolding);
   if(loop) loop.setAttribute('aria-pressed',String(bowRealLoop));
   if(rate){ const r=BOW_REAL_RATES[bowRealRateIdx]; rate.textContent=(r===1?'1배속':r+'배속'); rate.setAttribute('aria-pressed',String(r!==1)); }
   if(toggle){
@@ -3380,21 +3421,46 @@ function bowRealFinish(){
 function bowRealFrame(){
   const panel=$('#panel-bow-real');
   if(!panel || panel.hidden || !bowRealPlaying){ bowRealRaf=0; return; }
-  const dur=bowRealDuration(), elapsed=bowRealElapsed();
+  const dur=bowRealDuration(), elapsed=bowRealElapsed(), frac=dur?elapsed/dur:0;
   if(elapsed>=dur){ bowRealRaf=0; bowRealFinish(); return; }
-  bowRealRender(dur ? elapsed/dur : 0);
+  if(bowRealGuideMode===1 && !bowRealHolding){
+    const stops=BOW_REAL_STOPS[bowRealMode]||[];
+    const nextIdx=bowRealStopIdx+1;
+    if(nextIdx<stops.length && frac>=stops[nextIdx][0]){
+      const stp=stops[nextIdx];
+      bowRealStopIdx=nextIdx;
+      bowRealHolding=true; bowRealPlaying=false; bowRealRaf=0;
+      const v=$('#bowRealVideo'); if(v && !v.paused) v.pause();
+      const stEl=$('#bowRealStage'); if(stEl) stEl.classList.add('is-holding');
+      bowRealSyncBtns();
+      bowRealRender(frac,stp);
+      bowRealHoldTimer=setTimeout(()=>{
+        if(!bowRealHolding) return;
+        bowRealClearHold();
+        bowRealPlay(true);
+      },2600);
+      return;
+    }
+  }
+  bowRealRender(frac);
   bowRealRaf=requestAnimationFrame(bowRealFrame);
 }
-function bowRealPlay(){
+function bowRealPlay(silent){
+  bowRealClearHold();
   if(bowRealPlaying) return;
-  if(bowRealEnded){ bowRealSeek(0); }
+  if(bowRealEnded){ bowRealSeek(0); bowRealStopIdx=-1; }
   bowRealEnded=false; bowRealPlaying=true;
   const v=$('#bowRealVideo');
-  if(v){ v.playbackRate=BOW_REAL_RATES[bowRealRateIdx]; const pr=v.play(); if(pr && pr.catch) pr.catch(()=>{}); }
-  bowRealSyncBtns(); bowRealFlashToggle(); acquireBowRealWakeLock();
+  if(v){
+    const r=bowRealGuideMode===1 && bowRealRateIdx===0 ? 0.75 : BOW_REAL_RATES[bowRealRateIdx];
+    v.playbackRate=r;
+    const pr=v.play(); if(pr && pr.catch) pr.catch(()=>{});
+  }
+  bowRealSyncBtns(); if(!silent) bowRealFlashToggle(); acquireBowRealWakeLock();
   if(!bowRealRaf) bowRealRaf=requestAnimationFrame(bowRealFrame);
 }
 function bowRealPause(){
+  bowRealClearHold();
   bowRealPlaying=false; bowRealStart=0;
   const v=$('#bowRealVideo'); if(v && !v.paused) v.pause();
   if(bowRealRaf) cancelAnimationFrame(bowRealRaf); bowRealRaf=0;
@@ -3403,7 +3469,8 @@ function bowRealPause(){
 function pauseBowReal(){ bowRealPause(); }
 function bowRealSeek(frac){
   frac=Math.min(1,Math.max(0,frac));
-  bowRealEnded=false; bowRealPendingFrac=null;
+  bowRealClearHold(); bowRealEnded=false; bowRealPendingFrac=null;
+  const stops=BOW_REAL_STOPS[bowRealMode]||[]; let si=-1; stops.forEach((p,idx)=>{ if(frac>=p[0]-0.01) si=idx; }); bowRealStopIdx=si;
   const v=$('#bowRealVideo');
   if(v){
     if(v.duration && isFinite(v.duration)) v.currentTime=frac*v.duration;
@@ -3414,7 +3481,7 @@ function bowRealSeek(frac){
 function setBowRealMode(mode, autoPlay=true){
   if(!BOW_REAL[mode]) mode='chasu';
   bowRealPause();
-  bowRealMode=mode; bowRealEnded=false; bowRealBase=0; bowRealStart=0; bowRealPendingFrac=null;
+  bowRealMode=mode; bowRealEnded=false; bowRealStopIdx=-1; bowRealBase=0; bowRealStart=0; bowRealPendingFrac=null;
   $$('[data-bow-real-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.bowRealMode===mode)));
   const v=$('#bowRealVideo');
   if(v){
@@ -3464,11 +3531,20 @@ if(bowRealStage){
   bowRealStage.addEventListener('click',e=>{
     if(e.target.closest('#bowRealProgress,#bowRealToggleBtn')) return;
     if(Date.now()<bowRealDrag.suppressUntil) return;
+    if(bowRealHolding){ bowRealPlay(true); return; }
     if(bowRealPlaying) bowRealPause(); else bowRealPlay();
   });
 }
 if(bowRealPinBtn) bowRealPinBtn.addEventListener('click',()=>{
-  bowRealShowPins=!bowRealShowPins;
+  bowRealGuideMode=(bowRealGuideMode+1)%3;
+  bowRealClearHold();
+  if(bowRealGuideMode===1){
+    const dur=bowRealDuration(), f=dur?bowRealElapsed()/dur:0;
+    const stops=BOW_REAL_STOPS[bowRealMode]||[]; let si=-1; stops.forEach((p,idx)=>{ if(f>=p[0]) si=idx; }); bowRealStopIdx=si;
+    if(bowRealPlaying){ const v=$('#bowRealVideo'); if(v) v.playbackRate=(bowRealRateIdx===0?0.75:BOW_REAL_RATES[bowRealRateIdx]); }
+  }else if(bowRealPlaying){
+    const v=$('#bowRealVideo'); if(v) v.playbackRate=BOW_REAL_RATES[bowRealRateIdx];
+  }
   bowRealSyncBtns();
   const dur=bowRealDuration();
   bowRealRender(dur?bowRealElapsed()/dur:0);
