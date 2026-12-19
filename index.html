@@ -1122,17 +1122,18 @@
   .foot-menu3 svg{width:17px;height:17px;flex:none;color:var(--sage)}
   .foot-menu3 b{width:100%;max-width:100%;text-align:center;font-size:clamp(10.5px,3.2vw,12px);line-height:1.25;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .foot-menu3 span{width:100%;max-width:100%;text-align:center;font-size:clamp(7.5px,2.4vw,9px);letter-spacing:-.06em;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink-faint)}
-  .bow-card{box-sizing:border-box;padding:14px 14px 12px;overflow:hidden}
-  .bow-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-  .bow-head h2{margin:0;font-family:var(--serif);font-size:22px;letter-spacing:.04em}
+  #panel-bow{min-width:0;max-width:100%}
+  .bow-card{box-sizing:border-box;width:100%;max-width:100%;min-width:0;padding:14px 14px 12px;overflow:hidden}
+  .bow-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+  .bow-head h2{margin:0;font-family:var(--serif);font-size:22px;letter-spacing:.04em;white-space:nowrap}
   .bow-controls{flex:0 0 auto;display:flex;gap:5px}
   .bow-pause{flex:0 0 auto;padding:6px 9px;border:1px solid var(--line);border-radius:999px;background:var(--card-2);color:var(--ink-soft);font:inherit;font-size:12px;white-space:nowrap;cursor:pointer}
   .bow-pause[aria-pressed="true"]{background:var(--sage);border-color:var(--sage);color:#fff}
-  .bow-modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 10px}
-  .bow-modes button{min-width:0;overflow:hidden;min-height:42px;padding:7px 1px;line-height:1.3;border:1px solid var(--line);border-radius:13px;background:var(--card-2);color:var(--ink-soft);font:inherit;font-size:clamp(12px,3.6vw,13.5px);white-space:nowrap;font-weight:600;cursor:pointer}
+  .bow-modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%;margin:12px 0 10px}
+  .bow-modes button{box-sizing:border-box;width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;min-height:42px;padding:7px 1px;line-height:1.3;border:1px solid var(--line);border-radius:13px;background:var(--card-2);color:var(--ink-soft);font:inherit;font-size:clamp(11px,3.3vw,13px);white-space:nowrap;font-weight:600;cursor:pointer}
   .bow-modes button[aria-pressed="true"]{background:var(--sage);border-color:var(--sage);color:#fff}
-  .bow-stage{position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent;height:min(50dvh,330px);min-height:250px;border-radius:18px;background:linear-gradient(180deg,var(--sage-soft),var(--card-2));overflow:hidden}
-  .bow-progress{--p:0%;position:absolute;left:9%;right:9%;bottom:7px;width:82%;height:26px;margin:0;-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer;touch-action:none}
+  .bow-stage{position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent;width:min(100%,364px);aspect-ratio:320/290;height:auto;margin:0 auto;border-radius:18px;background:linear-gradient(180deg,var(--sage-soft),var(--card-2));overflow:hidden}
+  .bow-progress{--p:0%;position:absolute;left:9%;right:9%;bottom:calc(9.65% - 13px);width:82%;height:26px;margin:0;-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer;touch-action:none}
   .bow-progress::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:linear-gradient(90deg,var(--sage) var(--p),rgba(76,107,83,.22) var(--p))}
   .bow-progress::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:20px;height:20px;margin-top:-7px;border:2px solid #fff;border-radius:50%;background:var(--sage);box-shadow:0 1px 5px rgba(0,0,0,.25)}
   .bow-progress::-moz-range-track{height:6px;border-radius:999px;background:rgba(76,107,83,.22)}
@@ -1143,7 +1144,8 @@
   .bow-toggle{position:absolute;left:12px;top:12px;z-index:2;width:54px;height:54px;padding:0;border:1px solid rgba(76,107,83,.28);border-radius:50%;background:rgba(255,255,255,.82);color:var(--sage);cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(76,107,83,.18);-webkit-tap-highlight-color:transparent}
   .bow-toggle svg{width:30px;height:30px;fill:currentColor}
   .bow-toggle:focus,.bow-toggle:focus-visible{outline:none}
-  .bow-desc{min-height:66px;margin:10px 2px 0;font-size:15px;line-height:1.55;color:var(--ink-soft);text-align:center}
+  .bow-desc{min-height:66px;margin:10px 2px 0;font-size:15px;line-height:1.55;color:var(--ink-soft);text-align:center;word-break:keep-all;overflow-wrap:break-word}
+  @media(max-width:380px){.bow-card{padding:12px 12px 11px}.bow-modes{gap:5px}.bow-toggle{left:10px;top:10px;width:50px;height:50px}.bow-toggle svg{width:27px;height:27px}.bow-desc{font-size:14.5px}}
   .bow-desc b{color:var(--ink)}
   .foot-guide-row{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin:14px auto 4px;max-width:540px}
   #guideToggleBtn{order:3}
@@ -2829,9 +2831,10 @@
     <div class="card bow-card">
       <div class="bow-head"><h2>절하는 법</h2><div class="bow-controls"><button class="bow-pause" id="bowLoopBtn" type="button" aria-pressed="false">연속재생</button></div></div>
       <div class="bow-modes" role="group" aria-label="절 자세 고르기">
+        <button type="button" data-bow-mode="chasu" aria-pressed="false">차수</button>
         <button type="button" data-bow-mode="hapjang" aria-pressed="true">합장</button>
-        <button type="button" data-bow-mode="banbae" aria-pressed="false">반배 (저두)</button>
-        <button type="button" data-bow-mode="keunjeol" aria-pressed="false">큰절 (오체투지)</button>
+        <button type="button" data-bow-mode="banbae" aria-pressed="false">반배</button>
+        <button type="button" data-bow-mode="keunjeol" aria-pressed="false">큰절</button>
       </div>
       <div class="bow-stage" id="bowStage">
         <svg viewBox="0 0 320 290" role="img" aria-label="수행자가 절하는 모습"><defs><linearGradient id="bowSkin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EFBE96"/><stop offset="1" stop-color="#D69C72"/></linearGradient><linearGradient id="bowCloth" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9AAB9C"/><stop offset="1" stop-color="#748574"/></linearGradient><linearGradient id="bowPants" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#879787"/><stop offset="1" stop-color="#667565"/></linearGradient></defs>
@@ -2864,7 +2867,7 @@
     <div class="foot-menu3">
       <button id="openCandleTabBtn" type="button" aria-label="소원촛불 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1.8 2 2.7 3.6 2.7 5.2a2.7 2.7 0 1 1-5.4 0C9.3 6.6 10.2 5 12 3Z"/><path d="M8 13h8v7a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1Z"/><path d="M5 21h14"/></svg><b>소원촛불</b><span>매일 초 밝히기</span></button>
       <button id="openJaeTabBtn" type="button" aria-label="영가 49재 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 21V9l5-5 5 5v12"/><path d="M4 21h16"/><path d="M12 10v6M9.5 13h5"/></svg><b>영가 49재</b><span>위패 · 영가 모시기</span></button>
-      <button id="openBowTabBtn" type="button" aria-label="절하는 법 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="4.5" r="2"/><path d="M12 8l-3 4 4 2 1 7"/><path d="M9 12l-4 2M13 14l4 3M14 21l-3-4-4 4"/></svg><b>절하는 법</b><span>합장 · 반배 · 큰절</span></button>
+      <button id="openBowTabBtn" type="button" aria-label="절하는 법 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="4.5" r="2"/><path d="M12 8l-3 4 4 2 1 7"/><path d="M9 12l-4 2M13 14l4 3M14 21l-3-4-4 4"/></svg><b>절하는 법</b><span>차수 · 합장 · 반배 · 큰절</span></button>
     </div>
     <div class="fm">쉼터 · 休</div>
     <p>매일 아침·점심·저녁, 짧은 글 한 편과 함께.<br>
@@ -2921,7 +2924,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-0939b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-0947b</p>
   </footer>
 </div>
 
@@ -3263,6 +3266,7 @@ $$('nav.tabs .seg [role=tab]').forEach(b => b.addEventListener('click', ()=> sho
 /* ---------- 절하는 법 : 인라인 SVG 관절 보간 ---------- */
 const BOW_POSES = {
   stand:[150,148,0,4,-11,5,0,0,0,0],
+  chasu:[150,148,0,9,14,-52,0,0,75,0],
   hapjang:[150,148,0,5,7,-143,0,0,0,0],
   banbae:[150,148,38,11,7,-143,0,0,0,0],
   deepBanbae:[150,148,50,15,7,-143,0,0,0,0],
@@ -3277,6 +3281,15 @@ const BOW_POSES = {
   rise:[142,197,26,10,7,-143,-29,114,0,0]
 };
 const BOW_SEQ = {
+  chasu:{dur:32000,keys:[
+    [0,'stand','<b>차수</b> — 사찰·법당 안에서 서 있거나 걸을 때의 손 자세입니다.<br>발뒤꿈치를 가지런히 모으고 바르게 섭니다.'],
+    [.14,'chasu','<b>차수</b> — 왼손 손등을 오른손으로 가볍게 잡습니다.<br>억지로 힘을 주지 않고 단정히 모읍니다.'],
+    [.32,'chasu','<b>차수</b> — 오른손 검지와 중지 사이에<br>왼손 손가락과 손등 관절이 오게 합니다.'],
+    [.5,'chasu','<b>차수</b> — 엄지는 자연스럽게 교차해<br>아랫배(단전)에 가볍게 댑니다.'],
+    [.66,'chasu','<b>차수</b> — 허리와 가슴을 펴고 턱을 당기며<br>시선은 콧등에 둡니다.'],
+    [.8,'chasu','<b>차수</b> — 앉아 있을 때는 차수한 손을<br>무릎 위에 단정히 둡니다.'],
+    [.9,'chasu','<b>차수</b> — 이 자세로 고요히 숨을 쉬며 머뭅니다.'],
+    [1,'stand','']]},
   hapjang:{dur:26000,keys:[
     [0,'stand','<b>합장</b> — 발을 모으고 바르게 섭니다.<br>고개는 반듯하고 공손하게 둡니다.'],
     [.13,'hapjang','<b>합장</b> — 두 손바닥을 틈 없이 모읍니다.<br>손가락이 어그러지지 않게 나란히 붙입니다.'],
