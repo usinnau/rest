@@ -3039,7 +3039,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1908b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1917b</p>
   </footer>
 </div>
 
@@ -3395,6 +3395,7 @@ const NIKAYA_SAVED_LS = 'shimteo.nikaya.saved';
 try { localStorage.removeItem('shimteo.nikaya.pos'); } catch(e){}
 nikayaState.savedSeqs = []; nikayaState.savedCont = false; nikayaState.savedMode = false;
 nikayaState.ttsPaused = false; nikayaState.ttsChunks = []; nikayaState.ttsIdx = 0;
+let nkUserScrollUntil = 0, nkUserScrollTimer = null; /* 쉬는 글처럼 터치 스크롤 중엔 5초 대기 */
 /* 쉬는 글 로터리와 같은 표시 기록(메모리만): 들은 편은 저장에서 빠져도
    체크 표시로 로터리와 표기 위에 남고, 새로고침하면 사라집니다 */
 nikayaState.savedHistorySeqs = []; nikayaState.savedDoneSeqs = new Set(); nikayaState.pickerOrderSeqs = [];
@@ -3464,13 +3465,35 @@ function updateNikayaSavedUi(){
   }
   if (typeof syncNikayaPicker === 'function') syncNikayaPicker();
 }
+['touchstart','touchmove','wheel'].forEach(ev => window.addEventListener(ev, e=>{
+  if (!nikayaState.ttsOn) return;
+  /* 로터리 안에서 터치 중일 때는 쉬는 글처럼 5초 대기를 풀어 스크롤이 이어지게 합니다 */
+  const layer = (typeof nkPickerLayer !== 'undefined') ? nkPickerLayer : null;
+  if (layer && !layer.hidden) {
+    const t = (e.touches && e.touches[0]) || e;
+    const r = layer.getBoundingClientRect();
+    const inside = (e.target && layer.contains(e.target)) ||
+      (typeof t.clientX === 'number' && Math.hypot(t.clientX - (r.left + r.width / 2), t.clientY - (r.top + r.height / 2)) <= r.width / 2);
+    if (inside) { nkUserScrollUntil = 0; return; }
+  }
+  nkUserScrollUntil = Date.now() + 5000;
+  clearTimeout(nkUserScrollTimer);
+  nkUserScrollTimer = setTimeout(()=>{
+    nkUserScrollTimer = null;
+    if (!nikayaState.ttsOn || Date.now() < nkUserScrollUntil) return;
+    const el = $('#nikayaBody .nk-sent.active');
+    if (el) { try { el.scrollIntoView({ behavior:'smooth', block:'center' }); } catch(err){} }
+  }, 5000);
+}, { passive: true }));
 function highlightNikayaChunk(idx){
   $$('#nikayaBody .nk-sent.active').forEach(el => el.classList.remove('active'));
   if (idx <= 0) return;
   const el = $('#nikayaBody .nk-sent[data-chunk="' + idx + '"]');
   if (!el) return;
   el.classList.add('active');
-  try { el.scrollIntoView({ behavior:'smooth', block:'center' }); } catch(e){}
+  if (Date.now() >= nkUserScrollUntil) {
+    try { el.scrollIntoView({ behavior:'smooth', block:'center' }); } catch(e){}
+  }
 }
 function pauseNikayaTts(){
   if (!nikayaState.ttsOn && !nikayaState.ttsPaused) { updateNikayaTtsBtn(); return; }
