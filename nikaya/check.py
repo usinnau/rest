@@ -38,6 +38,13 @@ for fp in files:
                 assert p_txt.startswith("[B:"), f"missing [B] marker on Buddha speech at seq {expected_seq}: {p_txt[:30]}"
             if re.search(r"\[B:[^\]]+\]", p_txt):
                 assert idx_p + 1 < len(paras) and paras[idx_p + 1].startswith("[P]") and paras[idx_p + 1].endswith("[/P]"), f"[B] must be followed by [P] at seq {expected_seq}"
+        assert not re.search(r"\[Q:\s*(부처님|세존|여래)", item["body"]), f"[Q] cannot have Buddha as questioner at seq {expected_seq}"
+        q_pos = [m.start() for m in re.finditer(r"\[Q:[^\]]+\]", item["body"])]
+        for qi, qp in enumerate(q_pos):
+            q_end = q_pos[qi + 1] if qi + 1 < len(q_pos) else len(item["body"])
+            assert re.search(r"\[B:[^\]]+\]", item["body"][qp:q_end]), f"[Q] without following [B] answer at seq {expected_seq}"
+        for bm in re.finditer(r"\[B:[^\]]+\](.*?)\[/B\]", item["body"], re.S):
+            assert bm.group(1).count("“") == bm.group(1).count("”"), f"unbalanced quotes inside [B] at seq {expected_seq}"
         expected_seq += 1
         last_id = item["id"]
     chunks.append({"file": fn, "from": arr[0]["seq"], "to": arr[-1]["seq"], "count": len(arr)})
