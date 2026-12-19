@@ -1147,7 +1147,7 @@
   .bow-real-stage{position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:pan-y;user-select:none;width:min(88vw,320px);aspect-ratio:3/4;max-height:56dvh;margin:0 auto;border-radius:18px;overflow:hidden;background:var(--card-2)}
   .bow-real-stage:focus,.bow-real-stage:focus-visible{outline:none}
   .bow-zoom-wrap{position:relative;width:100%;height:100%;transform-origin:50% 50%;transition:transform .78s cubic-bezier(.22,.8,.36,1);will-change:transform}
-  .bow-real-stage img,.bow-real-stage video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center 32%;transition:opacity .28s ease}
+  .bow-real-stage img,.bow-real-stage video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center 32%;transition:opacity .35s ease}
   .bow-real-stage video.is-off{opacity:0;pointer-events:none}
   .bow-real-stage [hidden]{display:none}
   .bow-progress-row{position:absolute;left:12px;right:12px;bottom:10px;z-index:3;display:flex;align-items:center;gap:8px}
@@ -2946,7 +2946,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1440a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1450a</p>
   </footer>
 </div>
 
@@ -3340,11 +3340,10 @@ const BOW_REAL_DESC = {
   keunjeol:[[0,'<b>큰절</b> — 손바닥 틈 없이 합장하고 바르게 서서 마음을 모읍니다.'],[.12,'<b>큰절</b> — 합장한 채 허리를 30~45도 굽혀 정중히 반배합니다.'],[.27,'<b>큰절</b> — 두 무릎을 꿇고 오른발을 밑에, 왼발을 위에 포개어 엉덩이로 깔고 앉습니다.'],[.37,'<b>오체투지</b> — 양손과 두 팔꿈치, 두 무릎, 이마를 바닥에 대고 몸을 낮춥니다.'],[.48,'<b>접족례</b> — 손목을 돌려 두 손바닥이 하늘을 향하게 귀밑 높이까지 올려 부처님 발을 받들 듯 공경합니다.'],[.61,'<b>고두례(유원반배)</b> — 여러 절을 올릴 때 마지막 절에서 고개를 살짝 들어 코와 바닥 사이에 합장해 머뭅니다.'],[.77,'<b>큰절</b> — 다시 손바닥과 이마를 바닥에 댄 뒤 일어날 준비를 합니다.'],[.86,'<b>큰절</b> — 손으로 바닥을 밀며 발끝과 무릎을 세워 허리를 곧게 펴고 일어납니다.'],[.93,'<b>큰절</b> — 합장 반배로 정중히 마무리합니다.']]
 };
 const BOW_REAL_RATES=[1,0.7,0.5]; const BOW_REAL_COURSE=[
-  {mode:'chasu',from:0,to:0.70},
-  {mode:'hapjang',from:0.20,to:0.72},
-  {mode:'banbae',from:0.08,to:0.92},
-  {mode:'keunjeol',from:0.06,to:0.94},
-  {mode:'banbae',from:0.08,to:0.92},
+  {mode:'chasu',from:0,to:0.68},
+  {mode:'hapjang',from:0.22,to:0.72},
+  {mode:'keunjeol',from:0.04,to:0.94},
+  {mode:'banbae',from:0.12,to:0.88},
   {mode:'chasu',from:0.20,to:0.98}
 ];
 let bowRealActiveVid=0;
@@ -3606,7 +3605,7 @@ function bowRealSwapNext(step){
     nxt.classList.remove('is-off');
     if(cur){
       cur.classList.add('is-off');
-      setTimeout(()=>{ if(cur!==bowRealVid()){ cur.pause(); bowRealPreloadNext(); } },300);
+      setTimeout(()=>{ if(cur!==bowRealVid()){ cur.pause(); bowRealPreloadNext(); } },360);
     }else{
       bowRealPreloadNext();
     }
