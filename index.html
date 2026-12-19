@@ -2916,7 +2916,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-0906b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-0909b</p>
   </footer>
 </div>
 
@@ -3308,6 +3308,27 @@ const BOW_SEQ = {
     [1,'hapjang','']]}
 };
 let bowMode='hapjang', bowPlaying=false, bowLoop=false, bowEnded=false, bowRaf=0, bowStart=0, bowBase=0;
+let bowWakeLock=null, bowWakeLockPending=false;
+async function acquireBowWakeLock(){
+  if(!bowPlaying || bowWakeLock || bowWakeLockPending || !('wakeLock' in navigator)) return;
+  bowWakeLockPending=true;
+  try{
+    const lock=await navigator.wakeLock.request('screen');
+    lock.addEventListener('release',()=>{ if(bowWakeLock===lock) bowWakeLock=null; });
+    const panel=$('#panel-bow');
+    if(bowPlaying && panel && !panel.hidden) bowWakeLock=lock;
+    else { try{ await lock.release(); }catch(e){} }
+  }catch(e){}
+  bowWakeLockPending=false;
+}
+function releaseBowWakeLock(){
+  const lock=bowWakeLock; bowWakeLock=null;
+  if(lock){ try{ lock.release(); }catch(e){} }
+}
+document.addEventListener('visibilitychange',()=>{
+  const panel=$('#panel-bow');
+  if(document.visibilityState==='visible' && bowPlaying && panel && !panel.hidden) acquireBowWakeLock();
+});
 function bowPoseAt(mode,t){
   const seq=BOW_SEQ[mode], keys=seq.keys;
   let i=0; while(i<keys.length-2 && t>keys[i+1][0]) i++;
@@ -3356,7 +3377,7 @@ function bowFrame(now){
     if(bowLoop){ elapsed%=seq.dur; bowBase=elapsed; bowStart=now; }
     else{
       bowRenderAt(seq.dur);
-      bowPlaying=false; bowEnded=true; bowBase=seq.dur; bowStart=0; bowRaf=0; bowSyncBtns();
+      bowPlaying=false; bowEnded=true; bowBase=seq.dur; bowStart=0; bowRaf=0; releaseBowWakeLock(); bowSyncBtns();
       return;
     }
   }
@@ -3369,21 +3390,22 @@ function startBowDemo(mode){
   bowPlaying=true; bowEnded=false; bowBase=0; bowStart=0;
   bowRenderAt(0);
   bowSyncBtns();
+  acquireBowWakeLock();
   if(!bowRaf) bowRaf=requestAnimationFrame(bowFrame);
 }
-function stopBowDemo(){ bowPlaying=false; if(bowRaf) cancelAnimationFrame(bowRaf); bowRaf=0; bowSyncBtns(); }
+function stopBowDemo(){ bowPlaying=false; releaseBowWakeLock(); if(bowRaf) cancelAnimationFrame(bowRaf); bowRaf=0; bowSyncBtns(); }
 $$('[data-bow-mode]').forEach(b=>b.addEventListener('click',()=>startBowDemo(b.dataset.bowMode)));
 const bowPlayBtn=$('#bowPlayBtn'), bowPauseBtn=$('#bowPauseBtn'), bowLoopBtn=$('#bowLoopBtn');
 if(bowPlayBtn) bowPlayBtn.addEventListener('click',()=>{
   if(bowPlaying) return;
   if(bowEnded || bowBase>=BOW_SEQ[bowMode].dur){ startBowDemo(); return; }
-  bowPlaying=true; bowStart=0; bowSyncBtns();
+  bowPlaying=true; bowStart=0; bowSyncBtns(); acquireBowWakeLock();
   if(!bowRaf) bowRaf=requestAnimationFrame(bowFrame);
 });
 if(bowPauseBtn) bowPauseBtn.addEventListener('click',()=>{
   if(!bowPlaying) return;
   if(bowStart) bowBase+=performance.now()-bowStart;
-  bowPlaying=false; bowStart=0;
+  bowPlaying=false; bowStart=0; releaseBowWakeLock();
   if(bowRaf) cancelAnimationFrame(bowRaf); bowRaf=0;
   bowSyncBtns();
 });
