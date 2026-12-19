@@ -1141,8 +1141,13 @@
   .nikaya-tts-pop{left:0;width:min(272px,100%);min-width:0;box-sizing:border-box}
   .nikaya-body{touch-action:pan-y}
   .nikaya-btn svg{width:15px;height:15px;flex:none}
-  .nikaya-saved-wrap{width:76px;height:50px;border-radius:50%;background:var(--sage-soft);border:1px solid var(--sage);justify-content:center;box-sizing:border-box}
-  .nikaya-saved-wrap:has(input:checked){background:#f3d98b;border-color:#d9b84f;color:#5c4a12}
+  .nikaya-saved-wrap{width:58px;height:58px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.65),transparent 55%),var(--sage-soft);border:1.5px solid var(--sage);justify-content:center;box-sizing:border-box;font:inherit;color:inherit;padding:0;box-shadow:0 2px 8px rgba(90,110,80,.18),inset 0 0 0 3px rgba(255,255,255,.35);transition:background .2s ease,border-color .2s ease,transform .12s ease}
+  .nikaya-saved-wrap:active{transform:scale(.96)}
+  .nikaya-saved-wrap.is-saved{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.7),transparent 55%),#f3d98b;border-color:#d9b84f;color:#5c4a12}
+  .nikaya-save-check{width:15px;height:15px;flex:none;border:1.5px solid currentColor;border-radius:4px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;font-size:11px;line-height:1;font-weight:800;color:#fff;background:transparent;pointer-events:none}
+  .nikaya-saved-wrap.is-saved .nikaya-save-check{background:var(--sage);border-color:var(--sage)}
+  .nikaya-saved-wrap.is-saved .nikaya-save-check::after{content:"✓"}
+  .nikaya-saved-wrap #nikayaContTxt,.nikaya-saved-wrap .nikaya-saved-count{pointer-events:none}
   .nikaya-saved-count{position:absolute;top:-5px;right:-4px;padding:1px 6px;border-radius:999px;background:var(--sage);color:#fff;font-size:10px;font-weight:700;line-height:1.5}
   .nikaya-saved-count[hidden]{display:none}
   .nikaya-tts-row{justify-content:flex-start}
@@ -1154,8 +1159,8 @@
     .nikaya-tts-row{gap:5px}
     .nikaya-tts-row .tts-btn{padding:5px 7px;font-size:11px}
     .nikaya-tts-row .nikaya-btn{padding:7px 8px;font-size:11.5px}
-    .nikaya-saved-wrap{font-size:11px;gap:4px;width:68px;height:46px}
-    .nikaya-saved-wrap input{width:13px;height:13px}
+    .nikaya-saved-wrap{font-size:11px;gap:4px;width:54px;height:54px}
+    .nikaya-save-check{width:13px;height:13px}
   }
   .nk-sent{transition:background .3s ease,color .3s ease;border-radius:4px;padding:2px 3px;margin:0 -3px}
   .nk-sent.active{background:#F6DF78;color:#1A1A1A;border-bottom:2px solid #C89B4B;box-decoration-break:clone;-webkit-box-decoration-break:clone}
@@ -2954,7 +2959,7 @@
             <label class="tts-restart"><input type="checkbox" id="nikayaTtsResetBtn"><span>처음부터 다시 듣기</span></label>
           </div>
         </div>
-        <label class="tts-cont nikaya-saved-wrap" id="nikayaContWrap" title="짧게 누르면 저장·해제, 길게 누르면 골라 듣기"><input type="checkbox" id="nikayaSaveChk" aria-label="이 편 저장"><span id="nikayaContTxt">저장</span><span class="nikaya-saved-count" id="nikayaSavedCount" hidden></span><span class="tts-rotary tts-rotary-prev" id="nkRotaryPrev" hidden aria-hidden="true"><span class="tts-rotary-item prev2" id="nkRotaryPrev2"></span><span class="tts-rotary-item prev1" id="nkRotaryPrev1"></span></span><span class="tts-rotary tts-rotary-next" id="nkRotaryNext" hidden aria-hidden="true"><span class="tts-rotary-item next" id="nkRotaryNextTitle"></span></span></label>
+        <button type="button" class="tts-cont nikaya-saved-wrap" id="nikayaContWrap" aria-pressed="false" aria-label="이 편 저장" title="짧게 누르면 저장·해제, 길게 누르면 골라 듣기"><span class="nikaya-save-check" aria-hidden="true"></span><span id="nikayaContTxt">저장</span><span class="nikaya-saved-count" id="nikayaSavedCount" hidden></span><span class="tts-rotary tts-rotary-prev" id="nkRotaryPrev" hidden aria-hidden="true"><span class="tts-rotary-item prev2" id="nkRotaryPrev2"></span><span class="tts-rotary-item prev1" id="nkRotaryPrev1"></span></span><span class="tts-rotary tts-rotary-next" id="nkRotaryNext" hidden aria-hidden="true"><span class="tts-rotary-item next" id="nkRotaryNextTitle"></span></span></button>
       </div>
       <p class="nikaya-meta" id="nikayaMeta"></p>
       <h3 class="nikaya-title" id="nikayaTitle"></h3>
@@ -3034,7 +3039,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1846b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1851b</p>
   </footer>
 </div>
 
@@ -3394,10 +3399,10 @@ nikayaState.savedHistorySeqs = []; nikayaState.savedDoneSeqs = new Set(); nikaya
 try {
   const sv = JSON.parse(localStorage.getItem(NIKAYA_SAVED_LS) || 'null');
   if (sv && Array.isArray(sv.ids)) nikayaState.savedSeqs = [...new Set(sv.ids.filter(n => Number.isInteger(n) && n > 0))];
-  nikayaState.savedCont = !!(sv && sv.cont);
+  /* 이어듣기는 새로고침·재실행 시 해제 상태로 시작합니다(저장글만 유지) */
 } catch(e){}
 function persistNikayaSaved(){
-  try { localStorage.setItem(NIKAYA_SAVED_LS, JSON.stringify({ ids: nikayaState.savedSeqs, cont: nikayaState.savedCont })); } catch(e){}
+  try { localStorage.setItem(NIKAYA_SAVED_LS, JSON.stringify({ ids: nikayaState.savedSeqs })); } catch(e){}
 }
 function nikayaPos(){
   try { const p = JSON.parse(localStorage.getItem(NIKAYA_POS_LS) || 'null'); return (p && p.seq && p.idx > 0) ? p : null; } catch(e){ return null; }
@@ -3435,8 +3440,9 @@ function shortNikayaTitle(seq, maxLen){
 }
 function updateNikayaSavedUi(){
   const n = nikayaState.savedSeqs.length;
-  const chk = $('#nikayaSaveChk'), txt = $('#nikayaContTxt'), cnt = $('#nikayaSavedCount');
-  if (chk) chk.checked = nikayaState.savedSeqs.includes(nikayaState.seq);
+  const wrap = $('#nikayaContWrap'), txt = $('#nikayaContTxt'), cnt = $('#nikayaSavedCount');
+  const isSaved = nikayaState.savedSeqs.includes(nikayaState.seq);
+  if (wrap){ wrap.classList.toggle('is-saved', isSaved); wrap.setAttribute('aria-pressed', String(isSaved)); }
   if (txt) txt.textContent = '저장';
   if (cnt){ cnt.hidden = !n; cnt.textContent = n + '편'; }
   const base = n >= 2 ? '저장된 ' + n + '편 이어듣기' : '저장된 글 듣기';
