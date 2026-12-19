@@ -3039,7 +3039,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1903b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1908b</p>
   </footer>
 </div>
 
@@ -4104,7 +4104,7 @@ function showNikayaPicker(cx, cy, fromLongPress){
       const el = nkPickerLayer.querySelector('.tts-saved-picker-hint');
       if (!el) return;
       el.textContent = on
-        ? '놓으면 \u2018' + shortNikayaTitle(nkPickerCenterSeq, 10) + '\u2019 처음부터 듣습니다'
+        ? '놓으면 처음부터 듣습니다'
         : (nkPickerDeleteSeqs.size
           ? '삭제 선택 ' + nkPickerDeleteSeqs.size + '편 · X를 누르면 지웁니다'
           : '돌려 고르고 가운데를 누르세요');
@@ -6466,7 +6466,7 @@ function showTtsSavedPicker(cx, cy){
       const el = ttsSavedPickerLayer.querySelector('.tts-saved-picker-hint');
       if (!el) return;
       el.textContent = on
-        ? '놓으면 \u2018' + shortTtsTitle(ttsSavedPickerCenterId, 10) + '\u2019 처음부터 듣습니다'
+        ? '놓으면 처음부터 듣습니다'
         : (ttsSavedPickerDeleteIds.size
           ? '삭제 선택 ' + ttsSavedPickerDeleteIds.size + '편 · X를 누르면 지웁니다'
           : '돌려 고르고 가운데를 누르세요');
