@@ -1141,7 +1141,10 @@
   .nikaya-tts-pop{left:0;width:min(272px,100%);min-width:0;box-sizing:border-box}
   .nikaya-body{touch-action:pan-y}
   .nikaya-btn svg{width:15px;height:15px;flex:none}
-  .nikaya-save-btn[aria-pressed="true"]{background:#f3d98b;color:#5c4a12;border-color:#d9b84f}
+  .nikaya-saved-wrap{width:76px;height:50px;border-radius:50%;background:var(--sage-soft);border:1px solid var(--sage);justify-content:center;box-sizing:border-box}
+  .nikaya-saved-wrap:has(input:checked){background:#f3d98b;border-color:#d9b84f;color:#5c4a12}
+  .nikaya-saved-count{position:absolute;top:-5px;right:-4px;padding:1px 6px;border-radius:999px;background:var(--sage);color:#fff;font-size:10px;font-weight:700;line-height:1.5}
+  .nikaya-saved-count[hidden]{display:none}
   .nikaya-tts-row{justify-content:flex-start}
   .nikaya-tts-row>*{flex:none}
   .nikaya-saved-wrap{margin-left:auto;min-width:0;flex:0 1 auto;font-weight:600;-webkit-touch-callout:none}
@@ -1151,7 +1154,7 @@
     .nikaya-tts-row{gap:5px}
     .nikaya-tts-row .tts-btn{padding:5px 7px;font-size:11px}
     .nikaya-tts-row .nikaya-btn{padding:7px 8px;font-size:11.5px}
-    .nikaya-saved-wrap{font-size:11px;gap:4px}
+    .nikaya-saved-wrap{font-size:11px;gap:4px;width:68px;height:46px}
     .nikaya-saved-wrap input{width:13px;height:13px}
   }
   .nk-sent{transition:background .3s ease,color .3s ease;border-radius:4px;padding:2px 3px;margin:0 -3px}
@@ -2951,8 +2954,7 @@
             <label class="tts-restart"><input type="checkbox" id="nikayaTtsResetBtn"><span>처음부터 다시 듣기</span></label>
           </div>
         </div>
-        <button type="button" class="nikaya-btn nikaya-save-btn" id="nikayaSaveBtn" aria-pressed="false"></button>
-        <label class="tts-cont nikaya-saved-wrap" id="nikayaContWrap"><input type="checkbox" id="nikayaContChk"><span id="nikayaContTxt">저장글</span><span class="tts-rotary tts-rotary-prev" id="nkRotaryPrev" hidden aria-hidden="true"><span class="tts-rotary-item prev2" id="nkRotaryPrev2"></span><span class="tts-rotary-item prev1" id="nkRotaryPrev1"></span></span><span class="tts-rotary tts-rotary-next" id="nkRotaryNext" hidden aria-hidden="true"><span class="tts-rotary-item next" id="nkRotaryNextTitle"></span></span></label>
+        <label class="tts-cont nikaya-saved-wrap" id="nikayaContWrap" title="짧게 누르면 저장·해제, 길게 누르면 골라 듣기"><input type="checkbox" id="nikayaSaveChk" aria-label="이 편 저장"><span id="nikayaContTxt">저장</span><span class="nikaya-saved-count" id="nikayaSavedCount" hidden></span><span class="tts-rotary tts-rotary-prev" id="nkRotaryPrev" hidden aria-hidden="true"><span class="tts-rotary-item prev2" id="nkRotaryPrev2"></span><span class="tts-rotary-item prev1" id="nkRotaryPrev1"></span></span><span class="tts-rotary tts-rotary-next" id="nkRotaryNext" hidden aria-hidden="true"><span class="tts-rotary-item next" id="nkRotaryNextTitle"></span></span></label>
       </div>
       <p class="nikaya-meta" id="nikayaMeta"></p>
       <h3 class="nikaya-title" id="nikayaTitle"></h3>
@@ -3032,7 +3034,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1834b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1846b</p>
   </footer>
 </div>
 
@@ -3421,12 +3423,6 @@ function updateNikayaTtsBtn(){
   btn.innerHTML = nikayaState.ttsOn ? NK_ICON.pause + '<span>잠깐 멈춤</span>'
     : resumable ? NK_ICON.resume + '<span>이어 듣기</span>'
     : NK_ICON.play + '<span>글 듣기</span>';
-  const saveBtn = $('#nikayaSaveBtn');
-  if (saveBtn){
-    const on = nikayaState.savedSeqs.includes(nikayaState.seq);
-    saveBtn.setAttribute('aria-pressed', String(on));
-    saveBtn.innerHTML = NK_ICON.bookmark + '<span>' + (on ? '저장 해제' : '저장') + '</span>';
-  }
   updateNikayaSavedUi();
 }
 function nikayaTitleOf(seq){
@@ -3439,10 +3435,11 @@ function shortNikayaTitle(seq, maxLen){
 }
 function updateNikayaSavedUi(){
   const n = nikayaState.savedSeqs.length;
-  const chk = $('#nikayaContChk'), txt = $('#nikayaContTxt');
-  if (chk){ chk.checked = nikayaState.savedCont; chk.hidden = !n; }
-  const base = n >= 2 ? '저장된 ' + n + '편 이어듣기' : (n === 1 ? '저장된 글 듣기' : '저장글');
-  if (txt) txt.textContent = base;
+  const chk = $('#nikayaSaveChk'), txt = $('#nikayaContTxt'), cnt = $('#nikayaSavedCount');
+  if (chk) chk.checked = nikayaState.savedSeqs.includes(nikayaState.seq);
+  if (txt) txt.textContent = '저장';
+  if (cnt){ cnt.hidden = !n; cnt.textContent = n + '편'; }
+  const base = n >= 2 ? '저장된 ' + n + '편 이어듣기' : '저장된 글 듣기';
   /* 쉬는 글과 같은 바닥 로터리 표기: 위는 이전·이이전, 아래는 다음 편 */
   const prevWrap = $('#nkRotaryPrev'), nextWrap = $('#nkRotaryNext');
   if (prevWrap && nextWrap){
@@ -3608,8 +3605,8 @@ if (nikayaTtsResetBtn) nikayaTtsResetBtn.addEventListener('change', ()=>{
   highlightNikayaChunk(-1);
   playNikayaTts();
 });
-const nikayaSaveBtn = $('#nikayaSaveBtn');
-if (nikayaSaveBtn) nikayaSaveBtn.addEventListener('click', ()=>{
+const nikayaContWrap = $('#nikayaContWrap');
+function toggleNikayaSaveCurrent(){
   const seq = nikayaState.seq;
   if (nikayaState.savedSeqs.includes(seq)){
     nikayaState.savedSeqs = nikayaState.savedSeqs.filter(x => x !== seq);
@@ -3620,42 +3617,33 @@ if (nikayaSaveBtn) nikayaSaveBtn.addEventListener('click', ()=>{
     nikayaState.savedHistorySeqs = nikayaState.savedHistorySeqs.filter(x => x !== seq);
     nikayaState.savedSeqs.push(seq);
     nikayaState.pickerOrderSeqs = nikayaState.pickerOrderSeqs.filter(x => x !== seq);
-    toast('저장했습니다. 저장글 표기를 길게 누르면 골라 들을 수 있어요');
+    nikayaState.savedCont = true;
+    toast('저장했습니다. 동그라미를 길게 누르면 골라 들을 수 있어요');
   }
   persistNikayaSaved(); updateNikayaTtsBtn();
-});
-const nikayaContChk = $('#nikayaContChk');
-if (nikayaContChk) nikayaContChk.addEventListener('change', ()=>{
-  nikayaState.savedCont = nikayaContChk.checked; persistNikayaSaved();
-});
-const nikayaContWrap = $('#nikayaContWrap');
+}
 if (nikayaContWrap) nikayaContWrap.addEventListener('click', e=>{
-  if (Date.now() < nkContLongPressSuppressUntil){ e.preventDefault(); return; }
-  if (!nikayaState.savedSeqs.length){
-    e.preventDefault();
-    if (nikayaState.savedHistorySeqs.length) showNikayaPicker();
-    else toast('저장한 경전이 없습니다');
+  e.preventDefault();
+  if (Date.now() < nkContLongPressSuppressUntil) return;
+  /* 위·아래 이전/다음 편 제목을 누르면 저장 토글이 아니라 로터리를 엽니다 */
+  if (e.target.closest && e.target.closest('.tts-rotary')){
+    if (nikayaState.savedSeqs.length || nikayaState.savedHistorySeqs.length) showNikayaPicker(e.clientX, e.clientY);
     return;
   }
-  /* 저장글 재생 중에는 체크만 켜고 끄게 두고, 아니면 누르는 것만으로
-     체크와 함께 첫 저장 편 재생을 시작합니다(쉬는 글과 같은 방식) */
-  if (nikayaState.savedMode && (nikayaState.ttsOn || nikayaState.ttsPaused)) return;
-  e.preventDefault();
-  nikayaState.savedCont = true; persistNikayaSaved();
-  startNikayaSaved();
+  toggleNikayaSaveCurrent();
 });
 /* 저장글 표기를 길게 누르면(350ms) 원형 로터리가 뜹니다 */
 if (nikayaContWrap){
   let lpTimer = null, lpX = 0, lpY = 0;
   const lpCancel = ()=>{ if (lpTimer){ clearTimeout(lpTimer); lpTimer = null; } };
   nikayaContWrap.addEventListener('pointerdown', e=>{
-    if (!nikayaState.savedSeqs.length && !nikayaState.savedHistorySeqs.length) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     lpX = e.clientX; lpY = e.clientY; lpCancel();
     lpTimer = setTimeout(()=>{
       lpTimer = null;
       nkContLongPressSuppressUntil = Date.now() + 700;
-      showNikayaPicker(lpX, lpY, true);
+      if (nikayaState.savedSeqs.length || nikayaState.savedHistorySeqs.length) showNikayaPicker(lpX, lpY, true);
+      else toast('저장한 경전이 없습니다');
       try { if (navigator.vibrate) navigator.vibrate(15); } catch(err){}
     }, 350);
   });
@@ -3664,8 +3652,7 @@ if (nikayaContWrap){
   });
   ['pointerup','pointercancel','pointerleave'].forEach(ev => nikayaContWrap.addEventListener(ev, lpCancel));
   nikayaContWrap.addEventListener('contextmenu', e=>{
-    if ((nikayaState.savedSeqs.length || nikayaState.savedHistorySeqs.length)
-        && (Date.now() < nkContLongPressSuppressUntil || lpTimer)) e.preventDefault();
+    if (Date.now() < nkContLongPressSuppressUntil || lpTimer) e.preventDefault();
   });
 }
 
