@@ -2948,7 +2948,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1735a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1745a</p>
   </footer>
 </div>
 
@@ -3761,6 +3761,7 @@ if(bowRealRateBtn) bowRealRateBtn.addEventListener('click',()=>{
   if(v) v.playbackRate=BOW_REAL_RATES[bowRealRateIdx];
   bowRealSyncBtns();
 });
+let bowRealPopGuard=false;
 function setBowRealFull(full, fromPop){
   const card=$('#panel-bow-real .bow-card'); if(!card) return;
   card.classList.toggle('is-full',full);
@@ -3772,15 +3773,11 @@ function setBowRealFull(full, fromPop){
       : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
   }
   if(full){
-    try{ if(!(history.state && history.state.bowFull)) history.pushState({bowFull:1},''); }catch(e){}
+    try{ if(!(history.state && history.state.bowFull)) history.pushState({tab:'bow',bowFull:1},''); }catch(e){}
   }else if(!fromPop){
-    try{ if(history.state && history.state.bowFull) history.back(); }catch(e){}
+    try{ if(history.state && history.state.bowFull){ bowRealPopGuard=true; history.back(); } }catch(e){}
   }
 }
-window.addEventListener('popstate',()=>{
-  const card=$('#panel-bow-real .bow-card');
-  if(card && card.classList.contains('is-full')) setBowRealFull(false, true);
-});
 if(bowRealFullBtn) bowRealFullBtn.addEventListener('click',e=>{
   e.stopPropagation();
   const card=$('#panel-bow-real .bow-card'); if(!card) return;
@@ -10563,6 +10560,9 @@ async function _bootRun(){
     }
   } catch(e){}
   window.addEventListener('popstate', e => {
+    if(bowRealPopGuard){ bowRealPopGuard=false; return; }
+    const bowCard=$('#panel-bow-real .bow-card');
+    if(bowCard && bowCard.classList.contains('is-full')){ setBowRealFull(false, true); return; }
     const t = (e.state && e.state.tab) ? e.state.tab : 'today';
     showTab(t, { fromPop: true, keepScroll: true });
   });
