@@ -1122,7 +1122,6 @@
   .foot-menu3 svg{width:17px;height:17px;flex:none;color:var(--sage)}
   .foot-menu3 b{width:100%;max-width:100%;text-align:center;font-size:clamp(10.5px,3.2vw,12px);line-height:1.25;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .foot-menu3 span{width:100%;max-width:100%;text-align:center;font-size:clamp(7.5px,2.4vw,9px);letter-spacing:-.06em;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink-faint)}
-  #panel-bow{min-width:0;max-width:100%}
   .bow-card{box-sizing:border-box;width:100%;max-width:100%;min-width:0;padding:14px 14px 12px;overflow:hidden}
   .bow-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
   .bow-head h2{margin:0;font-family:var(--serif);font-size:22px;letter-spacing:.04em;white-space:nowrap}
@@ -1132,22 +1131,18 @@
   .bow-modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%;margin:12px 0 10px}
   .bow-modes button{box-sizing:border-box;width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;min-height:42px;padding:7px 1px;line-height:1.3;border:1px solid var(--line);border-radius:13px;background:var(--card-2);color:var(--ink-soft);font:inherit;font-size:clamp(11px,3.3vw,13px);white-space:nowrap;font-weight:600;cursor:pointer}
   .bow-modes button[aria-pressed="true"]{background:var(--sage);border-color:var(--sage);color:#fff}
-  .bow-stage{position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent;width:min(100%,364px);aspect-ratio:320/290;height:auto;margin:0 auto;border-radius:18px;background:linear-gradient(180deg,var(--sage-soft),var(--card-2));overflow:hidden}
   .bow-progress{--p:0%;position:absolute;z-index:3;left:9%;right:9%;bottom:0;width:82%;height:20px;margin:0;padding:0;box-sizing:border-box;-webkit-appearance:none;appearance:none;background:transparent;border:0;border-radius:0;box-shadow:none;cursor:pointer;touch-action:none}
   .bow-progress::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:linear-gradient(90deg,var(--sage) var(--p),rgba(76,107,83,.42) var(--p))}
   .bow-progress::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;margin-top:-6px;border:2px solid #fff;border-radius:50%;background:var(--sage);box-shadow:0 1px 5px rgba(0,0,0,.25)}
   .bow-progress::-moz-range-track{height:6px;border-radius:999px;background:rgba(76,107,83,.42)}
   .bow-progress::-moz-range-progress{height:6px;border-radius:999px;background:var(--sage)}
   .bow-progress::-moz-range-thumb{width:16px;height:16px;border:2px solid #fff;border-radius:50%;background:var(--sage);box-shadow:0 1px 5px rgba(0,0,0,.25)}
-  .bow-stage svg{display:block;width:100%;height:100%}
-  .bow-stage:focus,.bow-stage:focus-visible{outline:none}
   .bow-toggle{position:absolute;left:12px;top:12px;z-index:2;width:54px;height:54px;padding:0;border:1px solid rgba(76,107,83,.28);border-radius:50%;background:rgba(255,255,255,.82);color:var(--sage);cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(76,107,83,.18);-webkit-tap-highlight-color:transparent}
   .bow-toggle svg{width:30px;height:30px;fill:currentColor}
   .bow-toggle:focus,.bow-toggle:focus-visible{outline:none}
   .bow-desc{min-height:66px;margin:10px 2px 0;font-size:15px;line-height:1.55;color:var(--ink-soft);text-align:center;word-break:keep-all;overflow-wrap:break-word}
   @media(max-width:380px){.bow-card{padding:12px 12px 11px}.bow-modes{gap:5px}.bow-toggle{left:10px;top:10px;width:50px;height:50px}.bow-toggle svg{width:27px;height:27px}.bow-desc{font-size:14.5px}}
   .bow-desc b{color:var(--ink)}
-  /* ---------- 실사 절하는 법 (새 페이지, 기존 #panel-bow와 별개) ---------- */
   #panel-bow-real{min-width:0;max-width:100%}
   .bow-real-stage{position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent;width:min(88vw,320px);aspect-ratio:3/4;max-height:56dvh;margin:0 auto;border-radius:18px;overflow:hidden;background:var(--card-2)}
   .bow-real-stage:focus,.bow-real-stage:focus-visible{outline:none}
@@ -1158,9 +1153,6 @@
   .bow-real-stage .bow-progress{bottom:2px;touch-action:none}
   .bow-real-stage .bow-progress::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--sage) var(--p),rgba(255,255,255,.55) var(--p))}
   .bow-real-stage .bow-progress::-moz-range-track{background:rgba(255,255,255,.55)}
-  .bow-real-icon-btn{order:2;flex:0 0 auto;width:36px;height:36px;padding:0;border-radius:50%;border:1px solid var(--line-soft);background:var(--card);color:var(--sage);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:.18s ease}
-  .bow-real-icon-btn svg{width:20px;height:20px}
-  .bow-real-icon-btn:hover{border-color:rgba(76,107,83,.38);background:var(--sage-soft)}
   .foot-guide-row{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin:14px auto 4px;max-width:540px}
   #guideToggleBtn{order:3}
   .guide-card[hidden]{display:none}
@@ -2840,45 +2832,8 @@
     </div>
   </div>
 
+
   <!-- ======================= PANEL: 절하는 법 ======================= -->
-  <section id="panel-bow" role="tabpanel" hidden>
-    <div class="card bow-card">
-      <div class="bow-head"><h2>절하는 법</h2><div class="bow-controls"><button class="bow-pause" id="bowLoopBtn" type="button" aria-pressed="false">연속재생</button></div></div>
-      <div class="bow-modes" role="group" aria-label="절 자세 고르기">
-        <button type="button" data-bow-mode="chasu" aria-pressed="true">차수</button>
-        <button type="button" data-bow-mode="hapjang" aria-pressed="false">합장</button>
-        <button type="button" data-bow-mode="banbae" aria-pressed="false">반배</button>
-        <button type="button" data-bow-mode="keunjeol" aria-pressed="false">큰절</button>
-      </div>
-      <div class="bow-stage" id="bowStage">
-        <svg viewBox="0 0 320 290" role="img" aria-label="수행자가 절하는 모습"><defs><linearGradient id="bowSkin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EFBE96"/><stop offset="1" stop-color="#D69C72"/></linearGradient><linearGradient id="bowCloth" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9AAB9C"/><stop offset="1" stop-color="#748574"/></linearGradient><linearGradient id="bowPants" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#879787"/><stop offset="1" stop-color="#667565"/></linearGradient></defs>
-          <circle cx="205" cy="105" r="78" fill="rgba(200,155,75,.14)"/>
-          <ellipse cx="165" cy="264" rx="118" ry="13" fill="rgba(76,107,83,.16)"/>
-          <line x1="28" y1="262" x2="292" y2="262" stroke="rgba(76,107,83,.35)" stroke-width="2" stroke-linecap="round"/>
-          <g id="bowRoot" transform="translate(150 148)">
-            <g id="bowLegBack" opacity=".5"><path d="M-11-4C-13 16-12 38-9 57h17c2-20 2-42-1-61Z" fill="#66756A"/><circle cx="-1" cy="55" r="8" fill="#66756A"/><g id="bowShinBack" transform="translate(0 55)"><path d="M-8-2C-9 18-8 38-6 54h15c1-18 0-38-3-56Z" fill="#59665C"/><path d="M-7 52h24c8 1 12 4 11 8H-7c-3-2-3-6 0-8Z" fill="#3E3830"/><path d="M20 55h7M21 58h7" stroke="#3E3830" stroke-width="2" stroke-linecap="round"/></g></g>
-            <g id="bowLegFront"><path d="M-12-5C-14 16-13 39-10 58h19c2-21 2-43-1-63Z" fill="url(#bowPants)"/><circle cx="0" cy="56" r="8.5" fill="#7C8B7E"/><g id="bowShinFront" transform="translate(0 55)"><path d="M-9-2C-10 18-9 38-7 54h17c1-18 0-38-3-56Z" fill="url(#bowPants)"/><path d="M-8 52h26c8 1 12 4 11 8H-8c-3-2-3-6 0-8Z" fill="#463F35"/><path d="M20 53c3 0 6 1 8 3M21 57c3 0 6 1 8 2" stroke="#463F35" stroke-width="1.8" fill="none" stroke-linecap="round"/></g></g>
-            <g id="bowArmBack" opacity=".5"><path d="M-8-2C-10 14-9 30-6 44h17c2-16 1-32-3-46Z" fill="#59665C"/><circle cx="2" cy="42" r="7" fill="#59665C"/><g id="bowForeBack" transform="translate(1 40)"><path d="M-7-2C-8 12-7 26-4 37h14c1-13 0-27-3-39Z" fill="#66756A"/><path d="M-4 34h14l-1 6H-3Z" fill="#E8DFCE"/><g id="bowHandBack"><path d="M-2 40c-2 6-1 12 2 16 2 3 6 2 7-1 1-5 0-11-2-15Z" fill="url(#bowSkin)"/><path d="M1 45v8M4 45v8" stroke="#B57E56" stroke-width="1.2" fill="none" stroke-linecap="round"/><g class="bow-hand-back" opacity="0"><path d="M3 40c3 4 4 10 3 15l-3 1c1-5 0-11-2-15Z" fill="#A96F45" opacity=".62"/><path d="M4 44c1 3 1 6 0 9M1 44c1 3 1 6 0 9" stroke="#7E4F30" stroke-width="1.1" fill="none" stroke-linecap="round"/></g><g class="bow-hand-palm" opacity="0"><path d="M3 40c3 4 4 10 3 15l-3 1c1-5 0-11-2-15Z" fill="#F7D7B2" opacity=".95"/><path d="M-2 41c-2 5-1 11 2 15l3-1c-2-4-3-9-2-13Z" fill="#A96F45" opacity=".55"/><path d="M4 44c1 3 1 6 0 9M1 45c1 2 1 5 0 8" stroke="#C98F62" stroke-width="1.1" fill="none" stroke-linecap="round"/></g></g></g></g>
-            <g id="bowTorso">
-              <path d="M-24 10C-27-24-22-62-11-82c7-5 24-5 31 1 8 18 10 56 6 91-16 5-36 5-52 0Z" fill="url(#bowCloth)"/>
-              <path d="M-11-82 5-54 20-81l-6-4-9 16-10-15Z" fill="#EFE6D4"/>
-              <path d="M5-54-8 8M5-54l13 62" stroke="rgba(94,109,97,.45)" stroke-width="2.5" fill="none"/>
-              <path d="M-25-14h52" stroke="#5E6D61" stroke-width="6"/>
-              <path d="M-24 10c16 5 36 5 52 0l-2-8H-22Z" fill="#7C8B7E"/>
-              <g id="bowHead"><path d="M-4 0h13l-1 16H-2Z" fill="url(#bowSkin)"/><path d="M-3 6c4 3 8 3 12 0l-1 6H-2Z" fill="rgba(150,95,60,.22)"/><path d="M-11-31c5-7 18-9 26-3 6 5 8 13 6 20l4 5c1 2-1 4-4 4l-1 4c3 1 2 4-1 5l1 3c-1 4-6 7-12 7-10 0-18-8-19-20-1-9 0-19 0-25Z" fill="url(#bowSkin)"/><path d="M-11-30c6-8 20-9 29-2-8-3-20-2-28 5Z" fill="#554A3E"/><ellipse cx="-1" cy="-16" rx="4.2" ry="6.2" fill="#DFA87E"/><path d="M-2-19c2 1 2 5 0 7" stroke="#B57E56" stroke-width="1.5" fill="none"/><path d="M10-23q4-1 7 0M11-19q3 1 6 0" stroke="#7A563C" stroke-width="1.7" fill="none" stroke-linecap="round"/><path d="M20-13q-2 3-5 3M16-4q3 1 5 0" stroke="#A97652" stroke-width="1.6" fill="none" stroke-linecap="round"/></g>
-              <g id="bowArmFront"><path d="M-9-3C-11 14-10 31-7 45h18c2-17 1-34-3-48Z" fill="url(#bowCloth)"/><circle cx="2" cy="43" r="7.5" fill="#7C8B7E"/><g id="bowForeFront" transform="translate(1 41)"><path d="M-8-2C-9 12-8 27-5 38h15c1-14 0-28-3-40Z" fill="url(#bowCloth)"/><path d="M-5 35h15l-1 6H-4Z" fill="#E8DFCE"/><g id="bowHand"><path d="M-3 41c-2 7-1 13 2 17 2 3 7 2 8-1 1-6 0-12-2-16Z" fill="url(#bowSkin)"/><path d="M0 46v9M3 46v9" stroke="#B57E56" stroke-width="1.2" fill="none" stroke-linecap="round"/><g class="bow-hand-back" opacity="0"><path d="M3 41c3 4 5 10 4 16l-3 1c1-6 0-12-2-16Z" fill="#A96F45" opacity=".62"/><path d="M5 45c1 3 1 7 0 10M2 45c1 3 1 7 0 10" stroke="#7E4F30" stroke-width="1.1" fill="none" stroke-linecap="round"/></g><g class="bow-hand-palm" opacity="0"><path d="M3 41c3 4 5 10 4 16l-3 1c1-6 0-12-2-16Z" fill="#F7D7B2" opacity=".95"/><path d="M-3 42c-2 5-1 12 2 16l3-1c-2-4-3-10-2-14Z" fill="#A96F45" opacity=".55"/><path d="M5 45c1 3 1 7 0 10M2 46c1 3 1 6 0 9" stroke="#C98F62" stroke-width="1.1" fill="none" stroke-linecap="round"/></g></g></g></g>
-            </g>
-          </g>
-        </svg>
-        <button class="bow-toggle" id="bowToggleBtn" type="button" aria-label="일시정지"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg></button>
-        <input class="bow-progress" id="bowProgress" type="range" min="0" max="1000" step="1" value="0" aria-label="절 동작 진행 위치">
-      </div>
-      <p class="bow-desc" id="bowDesc" aria-live="polite"></p>
-    </div>
-  </section>
-
-
-  <!-- ======================= PANEL: 실사 절하는 법 (새 페이지) ======================= -->
   <section id="panel-bow-real" role="tabpanel" hidden>
     <div class="card bow-card">
       <div class="bow-head"><h2>절하는 법</h2><div class="bow-controls"><button class="bow-pause" id="bowRealLoopBtn" type="button" aria-pressed="false">연속재생</button></div></div>
@@ -2926,7 +2881,6 @@
       </div>
     </div>
     <div class="foot-guide-row">
-      <button class="bow-real-icon-btn" id="openBowRealBtn" type="button" aria-label="실사 절하는 법 열기" title="실사 절하는 법"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="4.5" r="2"/><path d="M12 8l-3 4 4 2 1 7"/><path d="M9 12l-4 2M13 14l4 3M14 21l-3-4-4 4"/></svg></button>
       <button class="guide-btn" id="guideToggleBtn" type="button" aria-expanded="false" aria-controls="guideCard">📖 마음 쉼터 안내</button>
       <div class="guide-card" id="guideCard" hidden>
         <p class="guide-bless">🪷 날마다 좋은 날 되소서</p>
@@ -2959,7 +2913,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1100a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1110a</p>
   </footer>
 </div>
 
@@ -3274,7 +3228,7 @@ function bumpWithActive(d, field){
    Tabs
    ============================================================ */
 function showTab(name, opts={}){
-  const map = { today:'panel-today', breath:'panel-breath', cal:'panel-cal', lantern:'panel-lantern', candle:'panel-candle', jae:'panel-jae', bow:'panel-bow', bowReal:'panel-bow-real' };
+  const map = { today:'panel-today', breath:'panel-breath', cal:'panel-cal', lantern:'panel-lantern', candle:'panel-candle', jae:'panel-jae', bow:'panel-bow-real', bowReal:'panel-bow-real' };
   if (!map[name]) name = 'today';
   if (name === 'today'){ const hi = $('#heroImg'); if (hi) hi.loading = 'eager'; }
   const prevTab = state.tab;
@@ -3290,8 +3244,7 @@ function showTab(name, opts={}){
   if (name === 'lantern') loadLanterns();
   if (name === 'candle'){ candleSmokePlayed = false; renderCandleTab(); }
   if (name === 'jae') renderJaeTab();
-  if (name === 'bow') startBowDemo(); else stopBowDemo();
-  if (name === 'bowReal') startBowReal(); else pauseBowReal();
+  if (name === 'bow' || name === 'bowReal') startBowReal(); else pauseBowReal();
   if (prevTab === 'jae' && name !== 'jae' && typeof fadeOutJaeRitual === 'function') fadeOutJaeRitual(5);
   if (name !== 'breath' && bRun) pauseBreath({ keepAudio: true });
   if (name === 'breath') renderBreathStats();
@@ -3299,209 +3252,6 @@ function showTab(name, opts={}){
 }
 $$('nav.tabs .seg [role=tab]').forEach(b => b.addEventListener('click', ()=> showTab(b.dataset.tab)));
 
-/* ---------- 절하는 법 : 인라인 SVG 관절 보간 ---------- */
-const BOW_POSES = {
-  stand:[150,148,0,4,-11,5,0,0,0,0,1],
-  chasu:[150,148,0,9,34,-124,0,0,35,0,1],
-  hapjang:[150,148,0,5,7,-143,0,0,-8,0,.92],
-  banbae:[150,148,38,11,7,-143,0,0,2,0,.96],
-  deepBanbae:[150,148,50,15,7,-143,0,0,4,0,.96],
-  kneelHapjang:[142,202,18,9,7,-143,-34,130,10,0,.9],
-  lowerHands:[136,210,62,14,-28,-92,-40,136,18,-.55,.5],
-  kneel:[142,202,48,14,-66,4,-34,130,8,-.35,.55],
-  prostrate:[130,212,94,16,-48,-134,-42,138,-4,-1,1],
-  forehead:[130,214,98,22,-48,-140,-42,138,0,-1,1],
-  jeopjokTurn:[130,214,98,22,-48,-140,-42,138,-14,0,.18],
-  jeopjokFlip:[130,214,98,22,-48,-140,-42,138,8,1,1],
-  jeopjok:[130,214,98,22,-48,-178,-42,138,38,1,1],
-  goduMid:[130,214,90,16,-62,-124,-42,138,15,-.35,.45],
-  goduHapjang:[130,214,94,12,-53,-140,-42,138,25,0,.9],
-  rise:[142,197,26,10,7,-143,-29,114,-4,0,.9]
-};
-const BOW_SEQ = {
-  chasu:{dur:32000,keys:[
-    [0,'stand','<b>차수</b> — 사찰·법당 안에서 서 있거나 걸을 때의 손 자세입니다.<br>발뒤꿈치를 가지런히 모으고 바르게 섭니다.'],
-    [.14,'chasu','<b>차수</b> — 왼손 손등을 오른손으로 가볍게 잡습니다.<br>억지로 힘을 주지 않고 단정히 모읍니다.'],
-    [.32,'chasu','<b>차수</b> — 오른손 검지와 중지 사이에<br>왼손 손가락과 손등 관절이 오게 합니다.'],
-    [.5,'chasu','<b>차수</b> — 엄지는 자연스럽게 교차해<br>명치 부근에 가볍게 둡니다.'],
-    [.66,'chasu','<b>차수</b> — 허리와 가슴을 펴고 턱을 당기며<br>시선은 콧등에 둡니다.'],
-    [.8,'chasu','<b>차수</b> — 앉아 있을 때는 차수한 손을<br>무릎 위에 단정히 둡니다.'],
-    [.9,'chasu','<b>차수</b> — 이 자세로 고요히 숨을 쉬며 머뭅니다.'],
-    [1,'stand','']]},
-  hapjang:{dur:26000,keys:[
-    [0,'stand','<b>합장</b> — 발을 모으고 바르게 섭니다.<br>고개는 반듯하고 공손하게 둡니다.'],
-    [.13,'hapjang','<b>합장</b> — 두 손바닥을 틈 없이 모읍니다.<br>손가락이 어그러지지 않게 나란히 붙입니다.'],
-    [.34,'hapjang','<b>합장</b> — 손목은 가슴 가운데 움푹 들어간 곳에서<br>손가락 두 마디쯤 떨어지게 둡니다.'],
-    [.55,'hapjang','<b>합장</b> — 손끝은 코끝을 향하게 자연스럽게 세우고,<br>팔꿈치는 들지 않습니다.'],
-    [.74,'hapjang','<b>합장</b> — 두 팔은 겨드랑이에서 약간 떨어지게 두고<br>숨을 고요히 쉬며 머뭅니다.'],
-    [.9,'hapjang','<b>합장</b> — 잠시 머문 뒤 손을 천천히 내립니다.'],
-    [1,'stand','']]},
-  banbae:{dur:32000,keys:[
-    [0,'hapjang','<b>반배(합장저두)</b> — 손바닥을 틈 없이 모으고<br>손끝은 코끝을 향하게 합장합니다.'],
-    [.18,'hapjang','<b>반배(합장저두)</b> — 팔꿈치를 들지 않고<br>두 팔을 겨드랑이에서 약간 떨어뜨립니다.'],
-    [.4,'banbae','<b>반배(합장저두)</b> — 합장한 상체 모양을 그대로 유지하며<br>허리를 30~45도 굽혀 정중히 인사합니다.'],
-    [.66,'banbae','<b>반배(합장저두)</b> — 숙인 자세로 잠시 머뭅니다.<br>숨을 고요히 쉽니다.'],
-    [.88,'hapjang','<b>반배(합장저두)</b> — 천천히 허리를 펴고 합장으로 돌아옵니다.<br>큰절 전후에도 이렇게 반배합니다.'],
-    [1,'hapjang','']]},
-  keunjeol:{dur:76000,keys:[
-    [0,'hapjang','<b>큰절</b> — 손바닥 틈 없이 합장하고 바르게 섭니다.<br>손끝은 코끝을 향하게 둡니다.'],
-    [.07,'banbae','<b>큰절</b> — 먼저 합장한 채 허리를 30~45도 굽혀<br>반배로 정중히 인사합니다.'],
-    [.14,'kneelHapjang','<b>큰절</b> — 합장한 상태 그대로 천천히 무릎을 꿇습니다.'],
-    [.21,'kneelHapjang','<b>큰절</b> — 오른발을 밑에, 왼발을 위에 포개어<br>엉덩이로 깔고 앉습니다.'],
-    [.25,'lowerHands','<b>오체투지</b> — 합장한 손을 천천히 풀어 돌리며<br>손등이 하늘을 향하게 바닥으로 내립니다.'],
-    [.28,'prostrate','<b>오체투지</b> — 오른손과 왼손을 동시에 나란히<br>바닥에 짚으며 몸을 낮춥니다.'],
-    [.36,'forehead','<b>오체투지</b> — 이마를 땅에 대고<br>몸을 납작 엎드립니다.'],
-    [.40,'jeopjokTurn','<b>접족례</b> — 바닥에 댄 손을 손목에서 천천히 돌려<br>손날이 먼저 보이게 합니다.'],
-    [.43,'jeopjokFlip','<b>접족례</b> — 두 손바닥이 하늘을 보도록<br>끝까지 뒤집습니다.'],
-    [.48,'jeopjok','<b>접족례</b> — 손바닥 수평을 유지하고 손끝은 머리 끝을 넘지 않게<br>귀 근처까지 천천히 올립니다. 부처님 두 발을 받들 듯 공경합니다.'],
-    [.54,'jeopjok','<b>접족례</b> — 손바닥을 귀 근처에 둔 채<br>잠시 머뭅니다.'],
-    [.58,'jeopjokFlip','<b>접족례</b> — 손바닥 수평을 유지한 채<br>천천히 바닥으로 내려옵니다.'],
-    [.60,'jeopjokTurn','<b>접족례</b> — 바닥 가까이에서 손목을 천천히 돌려<br>손날을 거쳐 손등이 하늘을 향하게 합니다.'],
-    [.62,'forehead','<b>큰절</b> — 두 손을 다시 엎어 바닥을 짚고<br>이마를 땅에 댑니다.'],
-    [.65,'goduMid','<b>고두례(유원반배)</b> — 마지막 절을 마치고 일어서기 전,<br>팔꿈치는 땅에 댄 채 허리 쪽으로 조금 옮깁니다.'],
-    [.68,'goduHapjang','<b>고두례(유원반배)</b> — 팔꿈치는 땅에 댄 채 고개를 살짝 들어<br>코와 바닥 사이에 합장합니다.'],
-    [.74,'goduHapjang','<b>고두례(유원반배)</b> — 팔꿈치를 땅에 댄 채 코와 바닥 사이에<br>합장하고 잠시 머뭅니다.'],
-    [.77,'goduMid','<b>고두례(유원반배)</b> — 팔꿈치를 땅에 댄 채<br>천천히 손을 내립니다.'],
-    [.80,'forehead','<b>고두례(유원반배)</b> — 다시 두 손과 이마를<br>땅에 댑니다.'],
-    [.85,'kneel','<b>큰절</b> — 손을 다시 엎어 바닥을 짚고<br>발끝을 세웁니다.'],
-    [.90,'rise','<b>큰절</b> — 두 손을 모아 합장하며<br>천천히 일어납니다.'],
-    [.94,'deepBanbae','<b>큰절</b> — 일어나 반배를 깊이 숙여<br>정중히 마무리합니다.'],
-    [.97,'hapjang','<b>큰절</b> — 천천히 허리를 펴고 합장으로 돌아옵니다.'],
-    [1,'hapjang','']]}
-};
-let bowMode='chasu', bowPlaying=false, bowLoop=false, bowEnded=false, bowRaf=0, bowStart=0, bowBase=0;
-let bowWakeLock=null, bowWakeLockPending=false;
-async function acquireBowWakeLock(){
-  if(!bowPlaying || bowWakeLock || bowWakeLockPending || !('wakeLock' in navigator)) return;
-  bowWakeLockPending=true;
-  try{
-    const lock=await navigator.wakeLock.request('screen');
-    lock.addEventListener('release',()=>{ if(bowWakeLock===lock) bowWakeLock=null; });
-    const panel=$('#panel-bow');
-    if(bowPlaying && panel && !panel.hidden) bowWakeLock=lock;
-    else { try{ await lock.release(); }catch(e){} }
-  }catch(e){}
-  bowWakeLockPending=false;
-}
-function releaseBowWakeLock(){
-  const lock=bowWakeLock; bowWakeLock=null;
-  if(lock){ try{ lock.release(); }catch(e){} }
-}
-document.addEventListener('visibilitychange',()=>{
-  const panel=$('#panel-bow');
-  if(document.visibilityState==='visible' && bowPlaying && panel && !panel.hidden) acquireBowWakeLock();
-});
-function bowPoseAt(mode,t){
-  const seq=BOW_SEQ[mode], keys=seq.keys;
-  let i=0; while(i<keys.length-2 && t>keys[i+1][0]) i++;
-  const a=keys[i], b=keys[i+1], span=Math.max(.0001,b[0]-a[0]);
-  let u=Math.min(1,Math.max(0,(t-a[0])/span)); u=u*u*(3-2*u);
-  const pa=BOW_POSES[a[1]], pb=BOW_POSES[b[1]];
-  return {pose:pa.map((v,j)=>v+(pb[j]-v)*u), desc:a[2]};
-}
-function bowApply(p){
-  const root=$('#bowRoot'); if(!root) return;
-  root.setAttribute('transform',`translate(${p[0]} ${p[1]})`);
-  $('#bowTorso').setAttribute('transform',`rotate(${p[2]})`);
-  $('#bowHead').setAttribute('transform',`translate(4 -82) rotate(${p[3]})`);
-  $('#bowArmFront').setAttribute('transform',`translate(11 -70) rotate(${p[4]})`);
-  $('#bowForeFront').setAttribute('transform',`translate(1 41) rotate(${p[5]})`);
-  const br=p[2]*Math.PI/180, bx=3*Math.cos(br)+70*Math.sin(br);
-  const by=3*Math.sin(br)-70*Math.cos(br)+9*Math.min(1,Math.max(0,(p[2]-50)/35));
-  $('#bowArmBack').setAttribute('transform',`translate(${bx} ${by}) rotate(${p[2]+p[4]})`);
-  $('#bowForeBack').setAttribute('transform',`translate(1 40) rotate(${p[5]})`);
-  const handTurn=Math.max(.12,Math.min(1,p[10]===undefined?1:p[10]));
-  const handBack=$('#bowHandBack'); if(handBack) handBack.setAttribute('transform',`rotate(${p[8]} 2 40) translate(2 40) scale(${handTurn} 1) translate(-2 -40)`);
-  $('#bowLegFront').setAttribute('transform',`translate(9 0) rotate(${p[6]})`);
-  $('#bowLegBack').setAttribute('transform',`translate(-9 0) rotate(${p[6]})`);
-  $('#bowShinFront').setAttribute('transform',`translate(0 55) rotate(${p[7]})`);
-  $('#bowShinBack').setAttribute('transform',`translate(0 55) rotate(${p[7]})`);
-  $('#bowHand').setAttribute('transform',`rotate(${p[8]} 1 41) translate(1 41) scale(${handTurn} 1) translate(-1 -41)`);
-  const palm=p[9]||0;
-  $$('.bow-hand-back').forEach(el=>el.setAttribute('opacity',String(Math.max(0,-palm))));
-  $$('.bow-hand-palm').forEach(el=>el.setAttribute('opacity',String(Math.max(0,palm))));
-}
-function bowRenderAt(elapsed){
-  const seq=BOW_SEQ[bowMode], t=Math.min(1,Math.max(0,elapsed/seq.dur));
-  const r=bowPoseAt(bowMode,t); bowApply(r.pose);
-  const desc=$('#bowDesc');
-  if(desc && r.desc && desc.innerHTML!==r.desc) desc.innerHTML=r.desc;
-  const bar=$('#bowProgress');
-  if(bar){ bar.value=Math.round(t*1000); bar.style.setProperty('--p',(t*100)+'%'); }
-}
-function bowSyncBtns(){
-  const loop=$('#bowLoopBtn'), toggle=$('#bowToggleBtn');
-  if(loop) loop.setAttribute('aria-pressed',String(bowLoop));
-  if(toggle){
-    toggle.innerHTML=bowPlaying
-      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg>'
-      : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';
-    toggle.setAttribute('aria-label',bowPlaying?'일시정지':'재생');
-  }
-}
-function bowFrame(now){
-  const panel=$('#panel-bow');
-  if(!panel || panel.hidden || !bowPlaying){ bowRaf=0; return; }
-  if(!bowStart) bowStart=now;
-  const seq=BOW_SEQ[bowMode];
-  let elapsed=bowBase+(now-bowStart);
-  if(elapsed>=seq.dur){
-    if(bowLoop){ elapsed%=seq.dur; bowBase=elapsed; bowStart=now; }
-    else{
-      bowRenderAt(seq.dur);
-      bowPlaying=false; bowEnded=true; bowBase=seq.dur; bowStart=0; bowRaf=0; releaseBowWakeLock(); bowSyncBtns();
-      return;
-    }
-  }
-  bowRenderAt(elapsed);
-  bowRaf=requestAnimationFrame(bowFrame);
-}
-function startBowDemo(mode){
-  if(mode && BOW_SEQ[mode]) bowMode=mode;
-  $$('[data-bow-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.bowMode===bowMode)));
-  bowPlaying=true; bowEnded=false; bowBase=0; bowStart=0;
-  bowRenderAt(0);
-  bowSyncBtns();
-  acquireBowWakeLock();
-  if(!bowRaf) bowRaf=requestAnimationFrame(bowFrame);
-}
-function stopBowDemo(){ bowPlaying=false; releaseBowWakeLock(); if(bowRaf) cancelAnimationFrame(bowRaf); bowRaf=0; bowSyncBtns(); }
-$$('[data-bow-mode]').forEach(b=>b.addEventListener('click',()=>startBowDemo(b.dataset.bowMode)));
-const bowLoopBtn=$('#bowLoopBtn'), bowToggleBtn=$('#bowToggleBtn');
-function bowPlay(){
-  if(bowPlaying) return;
-  if(bowEnded || bowBase>=BOW_SEQ[bowMode].dur){ startBowDemo(); return; }
-  bowPlaying=true; bowStart=0; bowSyncBtns(); acquireBowWakeLock();
-  if(!bowRaf) bowRaf=requestAnimationFrame(bowFrame);
-}
-function bowPause(){
-  if(!bowPlaying) return;
-  if(bowStart) bowBase+=performance.now()-bowStart;
-  bowPlaying=false; bowStart=0; releaseBowWakeLock();
-  if(bowRaf) cancelAnimationFrame(bowRaf); bowRaf=0;
-  bowSyncBtns();
-}
-if(bowToggleBtn) bowToggleBtn.addEventListener('click',e=>{ e.stopPropagation(); if(bowPlaying) bowPause(); else bowPlay(); });
-const bowStage=$('#bowStage');
-if(bowStage){
-  bowStage.addEventListener('click',e=>{
-    if(e.target.closest('#bowProgress,#bowToggleBtn')) return;
-    if(bowPlaying) bowPause(); else bowPlay();
-  });
-}
-if(bowLoopBtn) bowLoopBtn.addEventListener('click',()=>{
-  bowLoop=!bowLoop; bowSyncBtns();
-  if(bowLoop && bowEnded) startBowDemo();
-});
-const bowProgress=$('#bowProgress');
-if(bowProgress) bowProgress.addEventListener('input',()=>{
-  const seq=BOW_SEQ[bowMode];
-  bowBase=seq.dur*(Number(bowProgress.value)/1000);
-  bowEnded=false;
-  if(bowPlaying) bowStart=performance.now();
-  bowRenderAt(bowBase);
-  bowSyncBtns();
-});
 const openBowTabBtn=$('#openBowTabBtn');
 if(openBowTabBtn) openBowTabBtn.addEventListener('click',()=>{ showTab('bow'); window.scrollTo({top:0,behavior:'smooth'}); });
 
@@ -3652,8 +3402,6 @@ if(bowRealVideo){
   });
   bowRealVideo.addEventListener('ended',()=>{ if(bowRealPlaying) bowRealFinish(); });
 }
-const openBowRealBtn=$('#openBowRealBtn');
-if(openBowRealBtn) openBowRealBtn.addEventListener('click',()=>{ showTab('bowReal'); window.scrollTo({top:0,behavior:'smooth'}); });
 
 $$('[data-goto]').forEach(b => b.addEventListener('click', ()=> showTab(b.dataset.goto)));
 $$('nav.tabs .seg [role=tab]').forEach((b,i,arr)=>{
