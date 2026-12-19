@@ -3053,7 +3053,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-2203b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-2207b</p>
   </footer>
 </div>
 
@@ -5531,8 +5531,10 @@ document.addEventListener('pointerdown', e=>{
 }, true);
 document.addEventListener('click', e=>{
   if (e.detail === 0) return; /* 키보드 Enter/Space는 그대로 */
-  /* 레이어 메뉴를 누른 click은 어떤 대기 상태에서도 소비하지 않습니다 */
-  if (arcSavedLayer && arcSavedLayer.contains(e.target)){ arcAwaitingGestureClick = false; return; }
+  /* 레이어 메뉴는 pointerup에서 이미 실행됐으므로, 그 뒤 따라오는 click은
+     대기 상태일 때 여기서 소비합니다. 메뉴를 새로 누른 경우는 pointerdown
+     캡처가 대기 상태를 먼저 풀므로 정상 실행이 막히지 않습니다. */
+  if (arcSavedLayer && arcSavedLayer.contains(e.target) && !arcAwaitingGestureClick) return;
   if (!arcAwaitingGestureClick) return;
   arcAwaitingGestureClick = false;
   e.preventDefault(); e.stopPropagation();
@@ -5577,13 +5579,27 @@ function showArcSavedLayer(x, y, id){
     arcSavedPlayBtn = playBtn;
     playBtn.type = 'button';
     playBtn.setAttribute('role', 'menuitem');
-    /* 버튼은 정상 click으로 한 번만 실행합니다. pointerup에서 먼저 실행해
-       레이어를 숨기면 뒤따르는 click의 대상이 바닥 원글로 새어 나갈 수
-       있으므로, click이 버튼에 닿은 뒤에 닫는 것이 근본적인 순서입니다. */
+    /* 메뉴는 레이어 안에서 새로 시작한 누름의 pointerup에서 바로 실행합니다.
+       슬라이딩으로 연 제스처의 click이 늦게 도착하거나 브라우저가 첫
+       click을 버려도, 뜨자마자 누른 메뉴가 먹통이 되지 않습니다.
+       실행 뒤 따라오는 click 한 번은 대기 상태로 소비해 바닥 원글로
+       새지 않게 하고, 다음 pointerdown이 오면 대기 상태는 풀립니다. */
     const bindArcSavedBtn = (btn, fn)=>{
-      btn.addEventListener('click', e=>{
+      let downId = null;
+      btn.addEventListener('pointerdown', e=>{ downId = e.pointerId; });
+      btn.addEventListener('pointercancel', ()=>{ downId = null; });
+      btn.addEventListener('pointerup', e=>{
+        if (downId === null || e.pointerId !== downId) return;
+        downId = null;
+        const r = btn.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
         e.preventDefault(); e.stopPropagation();
         fn();
+        arcAwaitingGestureClick = true;
+      });
+      btn.addEventListener('click', e=>{
+        e.preventDefault(); e.stopPropagation();
+        if (e.detail === 0) fn(); /* 키보드 Enter/Space */
       });
     };
     bindArcSavedBtn(delAllBtn, clearTtsSaved);
@@ -5699,9 +5715,6 @@ function attachArcLongPress(b, post){
     }
     const moved = rawDx;
     resetSlide();
-    /* 슬라이딩 뒤 따라오는 click 한 번만 소비해 글이 열리지 않게 합니다.
-       레이어를 여는 경우에도 이 해제가 팝업 클릭으로 처리되지 않습니다. */
-    if (apply) arcAwaitingGestureClick = true;
     if (!apply) return;
     if (moved >= SLIDE_ON){
       if (!ttsSavedIds.includes(post.id)){
@@ -5718,6 +5731,10 @@ function attachArcLongPress(b, post){
         try { if (navigator.vibrate) navigator.vibrate(15); } catch(err){}
       }
     }
+    /* 슬라이딩 뒤 따라오는 click 한 번만 소비합니다. 레이어를 띄운 뒤에
+       세워야 그 click이 메뉴로 처리되지 않고, 메뉴를 새로 누르면
+       pointerdown 캡처가 이 상태를 풀어 바로 실행됩니다. */
+    arcAwaitingGestureClick = true;
   };
   b.addEventListener('pointerup', ()=>finish(true));
   b.addEventListener('pointercancel', ()=>finish(false));
