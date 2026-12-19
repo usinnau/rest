@@ -3049,7 +3049,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-2059b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-2105b</p>
   </footer>
 </div>
 
@@ -3410,18 +3410,13 @@ const NIKAYA_SAVED_LS = 'shimteo.nikaya.saved';
 try { localStorage.removeItem('shimteo.nikaya.pos'); } catch(e){}
 nikayaState.savedSeqs = []; nikayaState.savedCont = false; nikayaState.savedMode = false;
 nikayaState.ttsPaused = false; nikayaState.ttsChunks = []; nikayaState.ttsIdx = 0;
-let nkUserScrollUntil = 0, nkUserScrollTimer = null; /* 쉬는 글처럼 터치 스크롤 중엔 5초 대기 */
+let nkScrollGuard = null; /* 공통 스크롤 5초 대기(아래에서 만듭니다) */
 /* 쉬는 글 로터리와 같은 표시 기록(메모리만): 들은 편은 저장에서 빠져도
    체크 표시로 로터리와 표기 위에 남고, 새로고침하면 사라집니다 */
 nikayaState.savedHistorySeqs = []; nikayaState.savedDoneSeqs = new Set(); nikayaState.pickerOrderSeqs = [];
-try {
-  const sv = JSON.parse(localStorage.getItem(NIKAYA_SAVED_LS) || 'null');
-  if (sv && Array.isArray(sv.ids)) nikayaState.savedSeqs = [...new Set(sv.ids.filter(n => Number.isInteger(n) && n > 0))];
-  /* 이어듣기는 새로고침·재실행 시 해제 상태로 시작합니다(저장글만 유지) */
-} catch(e){}
-function persistNikayaSaved(){
-  try { localStorage.setItem(NIKAYA_SAVED_LS, JSON.stringify({ ids: nikayaState.savedSeqs })); } catch(e){}
-}
+/* 이어듣기는 새로고침·재실행 시 해제 상태로 시작합니다(저장글만 유지) */
+nikayaState.savedSeqs = loadSavedIds(NIKAYA_SAVED_LS, n => Number.isInteger(n) && n > 0);
+function persistNikayaSaved(){ persistSavedIds(NIKAYA_SAVED_LS, nikayaState.savedSeqs); }
 function nikayaPos(){ return null; }
 function saveNikayaPos(){
   try { localStorage.removeItem('shimteo.nikaya.pos'); } catch(e){}
@@ -3446,9 +3441,163 @@ function nikayaTitleOf(seq){
   const item = nikayaState.items.find(x => x.seq === seq);
   return item ? String(item.title || '').trim() : (seq + '편');
 }
-function shortNikayaTitle(seq, maxLen){
-  const t = nikayaTitleOf(seq), max = Math.max(4, maxLen || 16);
+function shortNikayaTitle(seq, maxLen){ return savedPickerShortTitle(nikayaTitleOf(seq), maxLen); }
+/* ===== 저장글·로터리 공통 세트 핵심 =====
+   쉬는 글·니까야와 앞으로 추가될 로터리는 아래 함수들을 함께 씁니다.
+   페이지마다 다른 것은 저장 키·데이터 모양·제목/그림·읽기 시작 지점·
+   본문 나누기·저장 입구·다음 글 그리기·해제 시점뿐이며 옵션으로 넘깁니다. */
+function savedPickerShortTitle(title, maxLen){
+  const t = String(title || '').trim(), max = Math.max(4, maxLen || 16);
   return t.length > max ? t.slice(0, max - 1) + '…' : t;
+}
+function loadSavedIds(key, filter){
+  try {
+    const sv = JSON.parse(localStorage.getItem(key) || 'null');
+    if (sv && Array.isArray(sv.ids)) return [...new Set(sv.ids.filter(filter))];
+  } catch(e){}
+  return [];
+}
+function persistSavedIds(key, ids){
+  try { localStorage.setItem(key, JSON.stringify({ ids })); } catch(e){}
+}
+function savedPickerItems(saved, history, order){
+  const universe = [...history.filter(id => !saved.includes(id)), ...saved];
+  return savedPickerOrder(universe, order);
+}
+function savedPickerRotateTo(saved, id){
+  const idx = saved.indexOf(id);
+  return idx > 0 ? [...saved.slice(idx), ...saved.slice(0, idx)] : [...saved];
+}
+function savedPickerRemoveSaved(a, id, markDone){
+  const i = a.saved().indexOf(id);
+  if (i >= 0) a.setSaved(a.saved().filter(x => x !== id));
+  if (markDone){
+    a.done().add(id);
+    a.setHistory([...a.history().filter(x => x !== id), id]);
+  }
+  return i;
+}
+function savedPickerForgetSaved(a, id){
+  if (!a.keepSaved) a.setSaved(a.saved().filter(x => x !== id));
+  a.setHistory(a.history().filter(x => x !== id));
+  if (a.setOrder) a.setOrder(a.order().filter(x => x !== id));
+  a.done().delete(id);
+}
+function savedPickerToggleSaved(a, id){
+  if (a.saved().includes(id)){
+    if (a.remove) a.remove(id);
+    else {
+      a.setSaved(a.saved().filter(x => x !== id));
+      if (!a.saved().length && a.clearContWhenEmpty && a.setCont) a.setCont(false);
+      if (a.setOrder && a.order && !a.history().includes(id)) a.setOrder(a.order().filter(x => x !== id));
+    }
+    return false;
+  }
+  a.done().delete(id);
+  a.setHistory(a.history().filter(x => x !== id));
+  a.setSaved([...a.saved(), id]);
+  if (a.setOrder && a.order) a.setOrder(a.order().filter(x => x !== id));
+  if (a.contOnAdd && a.setCont) a.setCont(true);
+  if (a.onAdd) a.onAdd(id);
+  return true;
+}
+function savedPickerResolveStartCont(single, checked){
+  /* 오른쪽 슬라이딩(single)은 처음부터 재생하되 이어듣기 체크를 그대로 둡니다 */
+  return single ? !!checked : true;
+}
+function updateSavedRotaryTitles(o){
+  const prevWrap = o.prevWrap(), nextWrap = o.nextWrap();
+  if (!prevWrap || !nextWrap) return;
+  const saved = o.saved();
+  if (!saved.length){ prevWrap.hidden = true; nextWrap.hidden = true; return; }
+  let hist = o.history().filter(id => !saved.includes(id));
+  if (!hist.length) hist = [...o.done()].filter(id => id !== o.current() && saved.includes(id));
+  const prev1 = hist[hist.length - 1], prev2 = hist[hist.length - 2];
+  const baseLen = o.baseLabel().length;
+  const p1 = o.prev1(), p2 = o.prev2(), nt = o.nextTitle();
+  if (p1) p1.textContent = prev1 !== undefined && prev1 !== null ? o.shortTitle(prev1, baseLen - 1) : '';
+  if (p2) p2.textContent = prev2 !== undefined && prev2 !== null ? o.shortTitle(prev2, baseLen - 2) : '';
+  prevWrap.hidden = !(prev1 !== undefined && prev1 !== null || prev2 !== undefined && prev2 !== null);
+  let nextId = o.nextId();
+  if (nextId === o.current()) nextId = null;
+  if (nt) nt.textContent = nextId !== undefined && nextId !== null ? o.shortTitle(nextId, baseLen - 1) : '';
+  nextWrap.hidden = nextId === undefined || nextId === null;
+}
+function createSavedScrollGuard(o){
+  let until = 0, timer = null;
+  ['touchstart','touchmove','wheel'].forEach(ev => window.addEventListener(ev, e=>{
+    if (!o.isPlaying()) return;
+    /* 로터리 안에서 터치 중일 때는 5초 대기를 풀어 스크롤이 이어지게 합니다 */
+    const layer = o.getLayer ? o.getLayer() : null;
+    if (layer && !layer.hidden){
+      const t = (e.touches && e.touches[0]) || e;
+      const r = layer.getBoundingClientRect();
+      const inside = (e.target && layer.contains(e.target)) ||
+        (typeof t.clientX === 'number' && Math.hypot(t.clientX - (r.left + r.width / 2), t.clientY - (r.top + r.height / 2)) <= r.width / 2);
+      if (inside){ until = 0; return; }
+    }
+    until = Date.now() + 5000;
+    if (o.onResume){
+      clearTimeout(timer);
+      timer = setTimeout(()=>{
+        timer = null;
+        if (o.isPlaying() && Date.now() >= until) o.onResume();
+      }, 5000);
+    }
+  }, { passive:true }));
+  return {
+    reset(){ until = 0; },
+    canScroll(){ return Date.now() >= until; },
+    get until(){ return until; }
+  };
+}
+function highlightSavedChunk(o){
+  $$(o.clearSelector).forEach(el => el.classList.remove('active'));
+  const el = o.element;
+  if (!el) return;
+  if (o.idx > 0) el.classList.add('active');
+  if (o.canScroll()){
+    try { el.scrollIntoView({ behavior:'smooth', block:'center' }); } catch(e){}
+  }
+}
+function savedTtsCancelSpeech(){
+  if (typeof hasSpeech !== 'undefined' && hasSpeech){ try { window.speechSynthesis.cancel(); } catch(e){} }
+}
+function savedTtsAudioStart(beforeWake, afterWake){
+  /* 배경음·라디오 볼륨·Wake Lock 호출 순서는 여기서 한 번만 정합니다 */
+  if (typeof stopRadioForTts === 'function') stopRadioForTts();
+  if (typeof startTtsBg === 'function') startTtsBg();
+  if (beforeWake) beforeWake();
+  if (typeof acquireTtsWakeLock === 'function') acquireTtsWakeLock();
+  if (afterWake) afterWake();
+}
+function savedTtsAudioStop(){
+  if (typeof stopTtsBg === 'function') stopTtsBg();
+  if (typeof restoreExistingRadioForTts === 'function') restoreExistingRadioForTts();
+  if (typeof releaseTtsWakeLock === 'function') releaseTtsWakeLock();
+}
+function speakSavedChunk(o){
+  if (!o.isActive()) return;
+  let idx = o.getIndex();
+  while (idx < o.chunks().length && !o.chunks()[idx]) idx++;
+  o.setIndex(idx);
+  if (idx >= o.chunks().length){ o.onFinish(); return; }
+  o.highlight(idx);
+  const token = o.begin ? o.begin() : null;
+  const u = new SpeechSynthesisUtterance(o.chunks()[idx]);
+  u.lang = 'ko-KR'; u.rate = 0.94; u.pitch = 1;
+  u.onend = ()=>{ if (o.isActive() && o.isCurrent(token)){ o.setIndex(o.getIndex() + 1); speakSavedChunk(o); } };
+  u.onerror = ()=>{ if (o.isActive() && o.isCurrent(token)) o.onError(); };
+  try { window.speechSynthesis.speak(u); } catch(e){ o.onCatch(); }
+}
+function savedPickerSentenceChunks(first, body, opts){
+  const raw = [];
+  if (first) raw.push(first);
+  String(body || '').split(/\n+/).forEach(line => {
+    const t = line.trim(); if (!t) return;
+    (t.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [t]).forEach(x => { const v = x.trim(); if (v) raw.push(v); });
+  });
+  return savedPickerTtsChunks(raw, opts);
 }
 /* 저장글 말풍선 안내: 따로 만들지 않고 아래 createSavedPicker 세트 안에서만 만듭니다.
    로터리를 추가하면 말풍선도 자동으로 함께 붙고, 하루 한 번 기록(lsKey)만 각자 따로 둡니다. */
@@ -3548,71 +3697,44 @@ function updateNikayaSavedUi(){
   const saveBtn = $('#nikayaSaveBtn'); if (saveBtn) saveBtn.setAttribute('aria-pressed', String(isSaved));
   if (txt) txt.textContent = '저장';
   if (cnt){ cnt.hidden = !n; cnt.textContent = n + '편'; }
-  const contChk = $('#nikayaSavedContChk'), contWrap = $('#nikayaSavedContWrap');
-  if (contChk){ contChk.checked = !!nikayaState.savedCont; contChk.disabled = !n; }
-  if (contWrap) contWrap.classList.toggle('is-disabled', !n);
+  if (typeof nkPicker !== 'undefined' && nkPicker) nkPicker.syncCont();
   const base = n >= 2 ? '저장된 ' + n + '편 이어듣기' : '저장된 글 듣기';
-  /* 쉬는 글과 같은 바닥 로터리 표기: 위는 이전·이이전, 아래는 다음 편 */
-  const prevWrap = $('#nkRotaryPrev'), nextWrap = $('#nkRotaryNext');
-  if (prevWrap && nextWrap){
-    if (!n){ prevWrap.hidden = true; nextWrap.hidden = true; }
-    else {
-      let hist = nikayaState.savedHistorySeqs.filter(seq => !nikayaState.savedSeqs.includes(seq));
-      if (!hist.length) hist = [...nikayaState.savedDoneSeqs].filter(seq => seq !== nikayaState.seq && nikayaState.savedSeqs.includes(seq));
-      const prev1 = hist[hist.length - 1], prev2 = hist[hist.length - 2];
-      const p1 = $('#nkRotaryPrev1'), p2 = $('#nkRotaryPrev2');
-      if (p1) p1.textContent = prev1 ? shortNikayaTitle(prev1, base.length - 1) : '';
-      if (p2) p2.textContent = prev2 ? shortNikayaTitle(prev2, base.length - 2) : '';
-      prevWrap.hidden = !(prev1 || prev2);
+  /* 바닥 로터리 표기(위 이전·이이전, 아래 다음)는 공통 세트가 그립니다 */
+  updateSavedRotaryTitles({
+    prevWrap:()=>$('#nkRotaryPrev'), nextWrap:()=>$('#nkRotaryNext'),
+    prev1:()=>$('#nkRotaryPrev1'), prev2:()=>$('#nkRotaryPrev2'), nextTitle:()=>$('#nkRotaryNextTitle'),
+    saved:()=>nikayaState.savedSeqs, history:()=>nikayaState.savedHistorySeqs,
+    done:()=>nikayaState.savedDoneSeqs, current:()=>nikayaState.seq,
+    shortTitle:shortNikayaTitle, baseLabel:()=>base,
+    nextId:()=>{
       const curIdx = nikayaState.savedSeqs.indexOf(nikayaState.seq);
-      let nextSeq = curIdx >= 0 ? (nikayaState.savedSeqs[curIdx + 1] || null) : (nikayaState.savedSeqs[0] || null);
-      if (nextSeq === nikayaState.seq) nextSeq = null;
-      const nt = $('#nkRotaryNextTitle');
-      if (nt) nt.textContent = nextSeq ? shortNikayaTitle(nextSeq, base.length - 1) : '';
-      nextWrap.hidden = !nextSeq;
+      return curIdx >= 0 ? (nikayaState.savedSeqs[curIdx + 1] || null) : (nikayaState.savedSeqs[0] || null);
     }
-  }
+  });
   if (typeof syncNikayaPicker === 'function') syncNikayaPicker();
   if (typeof nkPicker !== 'undefined' && nkPicker){ if (n) nkPicker.maybeShowNudge(); else nkPicker.dismissNudge(); }
 }
-['touchstart','touchmove','wheel'].forEach(ev => window.addEventListener(ev, e=>{
-  if (!nikayaState.ttsOn) return;
-  /* 로터리 안에서 터치 중일 때는 쉬는 글처럼 5초 대기를 풀어 스크롤이 이어지게 합니다 */
-  const layer = (typeof nkPicker !== 'undefined' && nkPicker) ? nkPicker.layer : null;
-  if (layer && !layer.hidden) {
-    const t = (e.touches && e.touches[0]) || e;
-    const r = layer.getBoundingClientRect();
-    const inside = (e.target && layer.contains(e.target)) ||
-      (typeof t.clientX === 'number' && Math.hypot(t.clientX - (r.left + r.width / 2), t.clientY - (r.top + r.height / 2)) <= r.width / 2);
-    if (inside) { nkUserScrollUntil = 0; return; }
-  }
-  nkUserScrollUntil = Date.now() + 5000;
-  clearTimeout(nkUserScrollTimer);
-  nkUserScrollTimer = setTimeout(()=>{
-    nkUserScrollTimer = null;
-    if (!nikayaState.ttsOn || Date.now() < nkUserScrollUntil) return;
+nkScrollGuard = createSavedScrollGuard({
+  isPlaying:()=>nikayaState.ttsOn,
+  getLayer:()=>(typeof nkPicker !== 'undefined' && nkPicker) ? nkPicker.layer : null,
+  onResume:()=>{
     const el = $('#nikayaBody .nk-sent.active');
-    if (el) { try { el.scrollIntoView({ behavior:'smooth', block:'center' }); } catch(err){} }
-  }, 5000);
-}, { passive: true }));
-function highlightNikayaChunk(idx){
-  $$('#nikayaBody .nk-sent.active').forEach(el => el.classList.remove('active'));
-  if (idx <= 0) return;
-  const el = $('#nikayaBody .nk-sent[data-chunk="' + idx + '"]');
-  if (!el) return;
-  el.classList.add('active');
-  if (Date.now() >= nkUserScrollUntil) {
-    try { el.scrollIntoView({ behavior:'smooth', block:'center' }); } catch(e){}
+    if (el){ try { el.scrollIntoView({ behavior:'smooth', block:'center' }); } catch(err){} }
   }
+});
+function highlightNikayaChunk(idx){
+  highlightSavedChunk({
+    clearSelector:'#nikayaBody .nk-sent.active', idx,
+    element: idx > 0 ? $('#nikayaBody .nk-sent[data-chunk="' + idx + '"]') : null,
+    canScroll:()=>nkScrollGuard.canScroll()
+  });
 }
 function pauseNikayaTts(){
   if (!nikayaState.ttsOn && !nikayaState.ttsPaused) { updateNikayaTtsBtn(); return; }
   nikayaState.ttsOn = false; nikayaState.ttsPaused = true; nikayaState.ttsGen++;
   saveNikayaPos();
-  if (hasSpeech) { try { window.speechSynthesis.cancel(); } catch(e){} }
-  if (typeof stopTtsBg === 'function') stopTtsBg();
-  if (typeof restoreExistingRadioForTts === 'function') restoreExistingRadioForTts();
-  if (typeof releaseTtsWakeLock === 'function') releaseTtsWakeLock();
+  savedTtsCancelSpeech();
+  savedTtsAudioStop();
   updateNikayaTtsBtn();
 }
 function stopNikayaTts(){
@@ -3623,38 +3745,29 @@ function stopNikayaTts(){
   nikayaState.savedCont = false; nikayaState.savedMode = false;
   nikayaState.ttsGen++;
   saveNikayaPos();
-  if (wasActive && hasSpeech) { try { window.speechSynthesis.cancel(); } catch(e){} }
-  if (wasActive){
-    if (typeof stopTtsBg === 'function') stopTtsBg();
-    if (typeof restoreExistingRadioForTts === 'function') restoreExistingRadioForTts();
-    if (typeof releaseTtsWakeLock === 'function') releaseTtsWakeLock();
-  }
+  if (wasActive){ savedTtsCancelSpeech(); savedTtsAudioStop(); }
   highlightNikayaChunk(-1);
   updateNikayaTtsBtn();
 }
 function cleanNikayaTtsText(t){ return savedPickerCleanTtsText(t);}
 function nikayaChunksOf(item){
-  const raw = [item.group + ', ' + item.title + (item.parts > 1? ' ' + item.part + '편': '') + (item.sub? ', ' + item.sub: '')];
-  String(item.body || '').split(/\n+/).forEach(line => {
-      const t = line.trim(); if (!t) return;
-      (t.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [t]).forEach(x => { const v = x.trim(); if (v) raw.push(v);});
-    });
-  /* 쉬는 글과 같은 읽기 함수: 시작 지점만 '범망경'으로 넘깁니다 */
-  return savedPickerTtsChunks(raw, { startMarker:'범망경', skipDuplicateHanja:true});
+  /* 쉬는 글과 같은 문장 나누기·읽기 함수: 시작 지점만 '범망경'으로 넘깁니다 */
+  return savedPickerSentenceChunks(
+    item.group + ', ' + item.title + (item.parts > 1 ? ' ' + item.part + '편' : '') + (item.sub ? ', ' + item.sub : ''),
+    item.body, { startMarker:'범망경', skipDuplicateHanja:true });
 }
 async function finishNikayaTts(){
   const doneSeq = nikayaState.seq;
   nikayaState.ttsOn = false; nikayaState.ttsPaused = false; nikayaState.ttsIdx = 0;
   saveNikayaPos(doneSeq, 0);
   highlightNikayaChunk(-1);
-  if (typeof stopTtsBg === 'function') stopTtsBg();
-  if (typeof restoreExistingRadioForTts === 'function') restoreExistingRadioForTts();
-  if (typeof releaseTtsWakeLock === 'function') releaseTtsWakeLock();
+  savedTtsAudioStop();
   if (nikayaState.savedMode){
-    nikayaState.savedSeqs = nikayaState.savedSeqs.filter(x => x !== doneSeq);
-    nikayaState.savedDoneSeqs.add(doneSeq);
-    nikayaState.savedHistorySeqs = nikayaState.savedHistorySeqs.filter(x => x !== doneSeq);
-    nikayaState.savedHistorySeqs.push(doneSeq);
+    savedPickerRemoveSaved({
+      saved:()=>nikayaState.savedSeqs, setSaved:v=>{ nikayaState.savedSeqs = v; },
+      history:()=>nikayaState.savedHistorySeqs, setHistory:v=>{ nikayaState.savedHistorySeqs = v; },
+      done:()=>nikayaState.savedDoneSeqs
+    }, doneSeq, true);
     persistNikayaSaved();
     if (nikayaState.savedCont && nikayaState.savedSeqs.length){
       await renderNikayaSeq(nikayaState.savedSeqs[0]);
@@ -3675,15 +3788,16 @@ async function finishNikayaTts(){
   updateNikayaTtsBtn();
 }
 function speakNikayaChunk(myGen){
-  if (!nikayaState.ttsOn || myGen !== nikayaState.ttsGen) return;
-  while (nikayaState.ttsIdx < nikayaState.ttsChunks.length && !nikayaState.ttsChunks[nikayaState.ttsIdx]) nikayaState.ttsIdx++;
-  if (nikayaState.ttsIdx >= nikayaState.ttsChunks.length){ finishNikayaTts(); return; }
-  highlightNikayaChunk(nikayaState.ttsIdx);
-  const u = new SpeechSynthesisUtterance(nikayaState.ttsChunks[nikayaState.ttsIdx]);
-  u.lang = 'ko-KR'; u.rate = 0.94; u.pitch = 1;
-  u.onend = ()=>{ if (nikayaState.ttsOn && myGen === nikayaState.ttsGen){ nikayaState.ttsIdx++; speakNikayaChunk(myGen); } };
-  u.onerror = ()=>{ if (nikayaState.ttsOn && myGen === nikayaState.ttsGen) pauseNikayaTts(); };
-  try { window.speechSynthesis.speak(u); } catch(e){ pauseNikayaTts(); }
+  speakSavedChunk({
+    chunks:()=>nikayaState.ttsChunks,
+    getIndex:()=>nikayaState.ttsIdx, setIndex:v=>{ nikayaState.ttsIdx = v; },
+    isActive:()=>nikayaState.ttsOn && myGen === nikayaState.ttsGen,
+    begin:()=>myGen, isCurrent:t=>t === nikayaState.ttsGen,
+    highlight:highlightNikayaChunk,
+    onFinish:()=>finishNikayaTts(),
+    onError:()=>pauseNikayaTts(),
+    onCatch:()=>pauseNikayaTts()
+  });
 }
 function playNikayaTts(){
   if (!hasSpeech) { toast('이 기기에서는 음성 듣기를 지원하지 않습니다.'); return; }
@@ -3691,33 +3805,22 @@ function playNikayaTts(){
   if (!cur) return;
   if (typeof pauseTts === 'function') { try { if (ttsPlaying) pauseTts(); } catch(e){} }
   nikayaState.ttsGen++;
-  if (hasSpeech) { try { window.speechSynthesis.cancel(); } catch(e){} }
+  savedTtsCancelSpeech();
   nikayaState.ttsChunks = nikayaChunksOf(cur);
   nikayaState.ttsIdx = (nikayaState.ttsPaused && nikayaState.ttsIdx < nikayaState.ttsChunks.length) ? nikayaState.ttsIdx : 0;
   nikayaState.ttsOn = true; nikayaState.ttsPaused = false;
-  /* 쉬는 글과 같은 배경음 규칙: '계속'이면 기존 라디오 볼륨만 15%로 낮추고
-     일시정지·종료 때 원래 볼륨으로 돌리며, 명상·자연은 글 끝나면 꺼지고,
-     '끄기'는 라디오를 멈춥니다 */
-  if (typeof stopRadioForTts === 'function') stopRadioForTts();
-  if (typeof startTtsBg === 'function') startTtsBg();
-  if (typeof acquireTtsWakeLock === 'function') acquireTtsWakeLock();
-  updateNikayaTtsBtn();
+  /* 배경음·라디오 볼륨·Wake Lock 순서는 공통 세트가 정합니다 */
+  savedTtsAudioStart(null, ()=>updateNikayaTtsBtn());
   const myGen = nikayaState.ttsGen;
   setTimeout(()=>speakNikayaChunk(myGen), 80);
 }
 async function startNikayaSaved(seq, opts){
   if (!nikayaState.savedSeqs.length) return;
-  const idx = Math.max(0, nikayaState.savedSeqs.indexOf(seq || nikayaState.savedSeqs[0]));
-  if (idx > 0){
-    nikayaState.savedSeqs = [...nikayaState.savedSeqs.slice(idx), ...nikayaState.savedSeqs.slice(0, idx)];
-    persistNikayaSaved();
-  }
+  nikayaState.savedSeqs = savedPickerRotateTo(nikayaState.savedSeqs, seq || nikayaState.savedSeqs[0]);
   nikayaState.savedMode = true;
-  /* 오른쪽 슬라이딩(single)은 처음부터 재생하되 이어듣기 체크를 그대로 둡니다.
-     체크되어 있으면 끝나고 다음 편으로 이어지고, 해제되어 있으면 그 편만 재생됩니다 */
-  if (opts && opts.single){ const c = $('#nikayaSavedContChk'); if (c) nikayaState.savedCont = c.checked; }
-  else nikayaState.savedCont = true;
+  nikayaState.savedCont = savedPickerResolveStartCont(opts && opts.single, nikayaSavedContChk && nikayaSavedContChk.checked);
   persistNikayaSaved();
+  if (typeof nkPicker !== 'undefined' && nkPicker) nkPicker.syncCont();
   if (opts && opts.single){ saveNikayaPos(nikayaState.savedSeqs[0], 0); nikayaState.ttsIdx = 0; }
   await renderNikayaSeq(nikayaState.savedSeqs[0]);
   window.scrollTo({top:0,behavior:'smooth'});
@@ -3739,35 +3842,27 @@ if (nikayaTtsResetBtn) nikayaTtsResetBtn.addEventListener('change', ()=>{
 });
 const nikayaContWrap = $('#nikayaContWrap');
 const nikayaSavedContChk = $('#nikayaSavedContChk');
-if (nikayaSavedContChk) nikayaSavedContChk.addEventListener('change', ()=>{
-  nikayaState.savedCont = nikayaSavedContChk.checked;
-  persistNikayaSaved();
-});
 function toggleNikayaSaveCurrent(){
   const seq = nikayaState.seq;
-  if (nikayaState.savedSeqs.includes(seq)){
-    nikayaState.savedSeqs = nikayaState.savedSeqs.filter(x => x !== seq);
-    if (!nikayaState.savedSeqs.length) nikayaState.savedCont = false;
-    if (!nikayaState.savedHistorySeqs.includes(seq)) nikayaState.pickerOrderSeqs = nikayaState.pickerOrderSeqs.filter(x => x !== seq);
-    toast('저장을 해제했습니다');
-  } else {
-    nikayaState.savedDoneSeqs.delete(seq);
-    nikayaState.savedHistorySeqs = nikayaState.savedHistorySeqs.filter(x => x !== seq);
-    nikayaState.savedSeqs.push(seq);
-    nikayaState.pickerOrderSeqs = nikayaState.pickerOrderSeqs.filter(x => x !== seq);
-    nikayaState.savedCont = true;
-    toast('저장했습니다. 동그라미를 길게 누르면 골라 들을 수 있어요');
-  }
+  const added = savedPickerToggleSaved({
+    saved:()=>nikayaState.savedSeqs, setSaved:v=>{ nikayaState.savedSeqs = v; },
+    history:()=>nikayaState.savedHistorySeqs, setHistory:v=>{ nikayaState.savedHistorySeqs = v; },
+    done:()=>nikayaState.savedDoneSeqs,
+    order:()=>nikayaState.pickerOrderSeqs, setOrder:v=>{ nikayaState.pickerOrderSeqs = v; },
+    clearContWhenEmpty:true, contOnAdd:true, setCont:v=>{ nikayaState.savedCont = v; }
+  }, seq);
+  toast(added ? '저장했습니다. 동그라미를 길게 누르면 골라 들을 수 있어요' : '저장을 해제했습니다');
   persistNikayaSaved(); updateNikayaTtsBtn();
 }
 if (nikayaContWrap) nikayaContWrap.addEventListener('click', e=>{
   /* 이어듣기 체크는 저장 토글과 따로 작동합니다(길게 누른 뒤 클릭은 막음) */
+  const suppressed = typeof nkPicker !== 'undefined' && nkPicker && Date.now() < nkPicker.suppressUntil;
   if (e.target.closest && e.target.closest('#nikayaSavedContWrap')){
-    if (Date.now() < nkContLongPressSuppressUntil) e.preventDefault();
+    if (suppressed) e.preventDefault();
     return;
   }
   e.preventDefault();
-  if (Date.now() < nkContLongPressSuppressUntil) return;
+  if (suppressed) return;
   /* 위·아래 이전/다음 편 제목을 누르면 저장 토글이 아니라 로터리를 엽니다 */
   if (e.target.closest && e.target.closest('.tts-rotary')){
     if (nikayaState.savedSeqs.length || nikayaState.savedHistorySeqs.length) showNikayaPicker(e.clientX, e.clientY);
@@ -3775,29 +3870,7 @@ if (nikayaContWrap) nikayaContWrap.addEventListener('click', e=>{
   }
   toggleNikayaSaveCurrent();
 });
-/* 저장글 표기를 길게 누르면(350ms) 원형 로터리가 뜹니다 */
-if (nikayaContWrap){
-  let lpTimer = null, lpX = 0, lpY = 0;
-  const lpCancel = ()=>{ if (lpTimer){ clearTimeout(lpTimer); lpTimer = null; } };
-  nikayaContWrap.addEventListener('pointerdown', e=>{
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-    lpX = e.clientX; lpY = e.clientY; lpCancel();
-    lpTimer = setTimeout(()=>{
-      lpTimer = null;
-      nkContLongPressSuppressUntil = Date.now() + 700;
-      if (nikayaState.savedSeqs.length || nikayaState.savedHistorySeqs.length) showNikayaPicker(lpX, lpY, true);
-      else toast('저장한 경전이 없습니다');
-      try { if (navigator.vibrate) navigator.vibrate(15); } catch(err){}
-    }, 350);
-  });
-  nikayaContWrap.addEventListener('pointermove', e=>{
-    if (lpTimer && Math.hypot(e.clientX - lpX, e.clientY - lpY) > 10) lpCancel();
-  });
-  ['pointerup','pointercancel','pointerleave'].forEach(ev => nikayaContWrap.addEventListener(ev, lpCancel));
-  nikayaContWrap.addEventListener('contextmenu', e=>{
-    if (Date.now() < nkContLongPressSuppressUntil || lpTimer) e.preventDefault();
-  });
-}
+/* 길게 눌러 로터리 열기는 아래 createSavedPicker 세트가 함께 붙입니다 */
 
 /* ---------- 니까야 저장글 원형 로터리 (쉬는 글 로터리 그대로, 니까야용 분리) ---------- */
 
@@ -3959,6 +4032,56 @@ function createSavedPicker(opts){
     placement: nudgeOpts.placement
   }) : null;
   let layer = null, idx = 0, centerId = null, shownAt = 0;
+  let longPressSuppressUntil = 0;
+  /* 이어듣기 체크도 세트 안에서 함께 붙입니다. 체크 요소·켜짐 상태만
+     옵션으로 넘기면 켜고 끄기·저장 없을 때 비활성·마지막 저장 해제 시
+     끄기·오른쪽 슬라이딩 체크 존중이 모든 로터리에 똑같이 적용됩니다. */
+  function syncCont(){
+    const c = opts.contControl; if (!c) return;
+    const chk = c.checkbox && c.checkbox(), wrap = c.wrap && c.wrap();
+    const has = !!opts.saved().length;
+    if (chk){
+      if (has || c.syncWhenEmpty) chk.checked = !!c.get();
+      if (c.disableWhenEmpty) chk.disabled = !has;
+    }
+    if (wrap && c.disableWhenEmpty) wrap.classList.toggle('is-disabled', !has);
+  }
+  (function bindCont(){
+    const c = opts.contControl; if (!c) return;
+    const chk = c.checkbox && c.checkbox(); if (!chk) return;
+    chk.addEventListener('change', ()=>{
+      if (opts.saved().length){ c.set(chk.checked); opts.persist(); }
+      if (c.onChange) c.onChange();
+    });
+  })();
+  /* 길게 누르기(350ms)로 열기·이동 취소·뒤따라오는 클릭 막기·우클릭 메뉴
+     막기도 세트 안에서 함께 붙입니다. 열 수 있는지와 빈 경우 안내만 옵션입니다. */
+  (function bindLongPress(){
+    const el = opts.anchor && opts.anchor(), lp = opts.longPress;
+    if (!el || !lp) return;
+    let timer = null, x = 0, y = 0;
+    const cancel = ()=>{ if (timer){ clearTimeout(timer); timer = null; } };
+    el.addEventListener('pointerdown', e=>{
+      if (lp.canOpen && !lp.canOpen() && !lp.onEmpty) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      x = e.clientX; y = e.clientY; cancel();
+      timer = setTimeout(()=>{
+        timer = null;
+        longPressSuppressUntil = Date.now() + 700;
+        if (!lp.canOpen || lp.canOpen()) show(x, y, lp.fromLongPress);
+        else if (lp.onEmpty) lp.onEmpty();
+        savedPickerVibrate(15);
+      }, 350);
+    });
+    el.addEventListener('pointermove', e=>{
+      if (timer && Math.hypot(e.clientX - x, e.clientY - y) > 10) cancel();
+    });
+    ['pointerup','pointercancel','pointerleave'].forEach(ev => el.addEventListener(ev, cancel));
+    el.addEventListener('contextmenu', e=>{
+      const guard = lp.contextMenuWhen ? lp.contextMenuWhen() : true;
+      if (guard && (Date.now() < longPressSuppressUntil || timer)) e.preventDefault();
+    });
+  })();
   let follow = true, pointerDown = false, openingHold = false, ignoreClickUntil = 0;
   let closeTimer = null, closeArmed = false, closeAt = 0, lastCurrentId = null;
   let syncPending = false, syncTimer = null;
@@ -3984,6 +4107,7 @@ function createSavedPicker(opts){
     if (layer){ layer.hidden = true; layer.style.pointerEvents = '';}
   }
   function sync(){
+    syncCont();
     if (!layer || layer.hidden) return;
     pruneDelete();
     if (closeArmed &&!closeAt &&!pointerDown &&!openingHold
@@ -4079,6 +4203,10 @@ function createSavedPicker(opts){
       return;
     }
     opts.deleteItems(ids);
+    if (!opts.saved().length && opts.contControl && opts.contControl.clearWhenEmpty){
+      opts.contControl.set(false); opts.persist();
+    }
+    syncCont();
     deleteIds.clear();
     if (!opts.items().length){ hide(); return;}
     follow = false;
@@ -4527,15 +4655,16 @@ function createSavedPicker(opts){
     if (!openingHold) scheduleClose();
     if (opts.afterShow) opts.afterShow(api);
   }
-  const api = { show, hide, sync, render, choose, toggleCenter,
+  const api = { show, hide, sync, render, choose, toggleCenter, syncCont,
+    get suppressUntil(){ return longPressSuppressUntil; },
     maybeShowNudge: ()=>{ if (nudge) nudge.maybeShow(); },
     dismissNudge: ()=>{ if (nudge) nudge.dismiss(); },
     nudge,
     get layer(){ return layer;}};
+  syncCont();
   if (nudge) nudge.maybeShow();
   return api;
 }
-let nkContLongPressSuppressUntil = 0;
 /* 니까야 로터리: 공통 함수에 니까야 데이터·재생만 옵션으로 넘깁니다.
 배경 그림 없음, 읽기 시작은 '범망경', 저장 키는 니까야용으로 분리. */
 var nkPicker = createSavedPicker({
@@ -4556,9 +4685,18 @@ var nkPicker = createSavedPicker({
     },
     canShow: ()=>!!(nikayaState.savedSeqs.length || nikayaState.savedHistorySeqs.length),
     items: ()=>{
-      const universe = [...nikayaState.savedHistorySeqs.filter(seq =>!nikayaState.savedSeqs.includes(seq)),...nikayaState.savedSeqs];
-      nikayaState.pickerOrderSeqs = savedPickerOrder(universe, nikayaState.pickerOrderSeqs);
+      nikayaState.pickerOrderSeqs = savedPickerItems(nikayaState.savedSeqs, nikayaState.savedHistorySeqs, nikayaState.pickerOrderSeqs);
       return [...nikayaState.pickerOrderSeqs];
+    },
+    contControl: {
+      checkbox:()=>$('#nikayaSavedContChk'), wrap:()=>$('#nikayaSavedContWrap'),
+      get:()=>nikayaState.savedCont, set:v=>{ nikayaState.savedCont = v; },
+      disableWhenEmpty:true, syncWhenEmpty:true, clearWhenEmpty:true
+    },
+    longPress: {
+      canOpen:()=>!!(nikayaState.savedSeqs.length || nikayaState.savedHistorySeqs.length),
+      onEmpty:()=>toast('저장한 경전이 없습니다'),
+      fromLongPress:true
     },
     saved: ()=>nikayaState.savedSeqs,
     setSaved: v => { nikayaState.savedSeqs = v;},
@@ -4580,12 +4718,12 @@ var nkPicker = createSavedPicker({
       playNikayaTts();
     },
     deleteItems: seqs => {
-      seqs.forEach(seq => {
-          nikayaState.savedSeqs = nikayaState.savedSeqs.filter(x => x!== seq);
-          nikayaState.savedHistorySeqs = nikayaState.savedHistorySeqs.filter(x => x!== seq);
-          nikayaState.pickerOrderSeqs = nikayaState.pickerOrderSeqs.filter(x => x!== seq);
-          nikayaState.savedDoneSeqs.delete(seq);
-        });
+      seqs.forEach(seq => savedPickerForgetSaved({
+        saved:()=>nikayaState.savedSeqs, setSaved:v=>{ nikayaState.savedSeqs = v; },
+        history:()=>nikayaState.savedHistorySeqs, setHistory:v=>{ nikayaState.savedHistorySeqs = v; },
+        order:()=>nikayaState.pickerOrderSeqs, setOrder:v=>{ nikayaState.pickerOrderSeqs = v; },
+        done:()=>nikayaState.savedDoneSeqs
+      }, seq));
       if (!nikayaState.savedSeqs.length &&!nikayaState.ttsOn &&!nikayaState.ttsPaused) nikayaState.savedMode = false;
       persistNikayaSaved();
       toast(seqs.length === 1? '해당 경전을 저장에서 지웠어요': '선택한 ' + seqs.length + '편을 저장에서 지웠어요');
@@ -5264,24 +5402,16 @@ let ttsSavedHistoryIds = []; /* 로터리 표시용: 듣기가 지나간 저장�
 let ttsSavedPickerOrderIds = []; /* 로터리 한 줄 순서: 들은 글과 남은 글을 섞어도 위아래 순차가 흔들리지 않게 따로 유지합니다(메모리만) */
 let ttsSavedCont = false;
 let arcEntrySavedOrder = null; /* 새로 들어온 시점의 저장 순서: 지난 글 앞에 이 순서대로 보여줍니다(세션 중 저장/해제해도 순서는 그대로) */
-try {
-  const savedState = JSON.parse(localStorage.getItem(TTS_SAVED_LS) || 'null');
-  if (savedState && Array.isArray(savedState.ids)) ttsSavedIds = [...new Set(savedState.ids.filter(id => typeof id === 'string' && id))];
-  /* 이어듣기 체크는 새로고침·재실행 시 해제 상태로 시작합니다(저장글만 유지) */
-  ttsSavedCont = false;
-} catch(e){}
-function persistTtsSaved(){
-  try {
-    localStorage.setItem(TTS_SAVED_LS, JSON.stringify({ ids: ttsSavedIds }));
-  } catch(e){}
-}
+/* 이어듣기 체크는 새로고침·재실행 시 해제 상태로 시작합니다(저장글만 유지) */
+ttsSavedIds = loadSavedIds(TTS_SAVED_LS, id => typeof id === 'string' && id);
+ttsSavedCont = false;
+function persistTtsSaved(){ persistSavedIds(TTS_SAVED_LS, ttsSavedIds); }
 function reconcileTtsSavedPickerOrder(){
   /* 로터리 목록은 단순히 '들은 글 전체 + 남은 글'로 다시 만들면 안 됩니다.
      들은 글 중 앞의 글을 다시 고르면 뒤에 들었던 글이 그 위로 튀어
      위아래 순차가 틀어집니다. 이미 잡힌 한 줄 순서는 그대로 두고,
      새로 들어온 글만 뒤에 붙이고 빠진 글만 덜어냅니다. */
-  const universe = [...ttsSavedHistoryIds.filter(id => !ttsSavedIds.includes(id)), ...ttsSavedIds];
-  ttsSavedPickerOrderIds = savedPickerOrder(universe, ttsSavedPickerOrderIds);
+  ttsSavedPickerOrderIds = savedPickerItems(ttsSavedIds, ttsSavedHistoryIds, ttsSavedPickerOrderIds);
   return [...ttsSavedPickerOrderIds];
 }
 let ttsSavedMode = false;
@@ -5295,7 +5425,8 @@ function uncheckTtsSavedContForOther(id){
   const chk = $('#ttsContChk');
   const changed = ttsSavedCont || !!(chk && chk.checked);
   ttsSavedCont = false;
-  if (chk) chk.checked = false;
+  if (typeof ttsSavedPicker !== 'undefined' && ttsSavedPicker) ttsSavedPicker.syncCont();
+  else if (chk) chk.checked = false;
   if (changed) persistTtsSaved();
 }
 let arcLongPressSuppressUntil = 0;
@@ -5309,10 +5440,12 @@ function syncTtsSavedMark(id){
   });
 }
 function removeTtsSaved(id, markDone){
-  const i = ttsSavedIds.indexOf(id);
+  const i = savedPickerRemoveSaved({
+    saved:()=>ttsSavedIds, setSaved:v=>{ ttsSavedIds = v; },
+    history:()=>ttsSavedHistoryIds, setHistory:v=>{ ttsSavedHistoryIds = v; },
+    done:()=>ttsSavedDoneIds
+  }, id, markDone);
   if (i < 0) return false;
-  ttsSavedIds.splice(i, 1);
-  if (markDone) { ttsSavedDoneIds.add(id); ttsSavedHistoryIds = ttsSavedHistoryIds.filter(x => x !== id); ttsSavedHistoryIds.push(id); }
   if (ttsSavedMode && i < ttsSavedIdx) ttsSavedIdx--;
   else if (ttsSavedMode && i === ttsSavedIdx) ttsSavedCurrentRemoved = true;
   syncTtsSavedMark(id);
@@ -5334,17 +5467,15 @@ function markTtsDone(id){
   syncTtsSavedMark(id);
 }
 function toggleTtsSaved(id){
-  if (ttsSavedIds.includes(id)) {
-    removeTtsSaved(id);
-    toast('글 듣기 저장을 취소했어요');
-    return false;
-  }
-  ttsSavedDoneIds.delete(id);
-  ttsSavedHistoryIds = ttsSavedHistoryIds.filter(x => x !== id);
-  ttsSavedIds.push(id);
-  /* 다시 저장한 글은 저장 순차의 맨 뒤이므로 로터리 순서에서도 맨 뒤로 보냅니다 */
-  ttsSavedPickerOrderIds = ttsSavedPickerOrderIds.filter(x => x !== id);
-  reconcileTtsSavedPickerOrder();
+  const added = savedPickerToggleSaved({
+    saved:()=>ttsSavedIds, setSaved:v=>{ ttsSavedIds = v; },
+    history:()=>ttsSavedHistoryIds, setHistory:v=>{ ttsSavedHistoryIds = v; },
+    done:()=>ttsSavedDoneIds,
+    order:()=>ttsSavedPickerOrderIds, setOrder:v=>{ ttsSavedPickerOrderIds = v; },
+    remove:removeTtsSaved,
+    onAdd:()=>reconcileTtsSavedPickerOrder()
+  }, id);
+  if (!added){ toast('글 듣기 저장을 취소했어요'); return false; }
   persistTtsSaved();
   syncTtsSavedMark(id);
   if (typeof updateTtsContLabel === 'function') updateTtsContLabel();
@@ -5707,7 +5838,8 @@ const TTS_BG_SRCS = {
 };
 const TTS_BG_LABELS = { off: '라디오 끄기', meditation: '라디오 명상 (글 끝나면 꺼짐)', nature: '라디오 자연 (글 끝나면 꺼짐)', keep: '기존 라디오 계속 듣기' };
 const TTS_BG_SHORT = { off: '끄기', meditation: '명상', nature: '자연', keep: '계속' };
-let ttsPlaying = false, ttsPaused = false, ttsQueue = [], ttsIdx = 0, ttsGen = 0, ttsWakeLock = null, ttsNextTimer = null, ttsHeardIds = new Set(), ttsLineEls = [], ttsUserScrollUntil = 0, ttsBgMode = 'off';
+let ttsPlaying = false, ttsPaused = false, ttsQueue = [], ttsIdx = 0, ttsGen = 0, ttsWakeLock = null, ttsNextTimer = null, ttsHeardIds = new Set(), ttsLineEls = [], ttsBgMode = 'off';
+let ttsScrollGuard = null; /* 공통 스크롤 5초 대기(아래에서 만듭니다) */
 let ttsRadioDucked = false, ttsRadioOrigVol = 1, ttsRadioFadeTimer = null;
 function duckExistingRadioForTts(){
   /* 복원 페이드 도중 다시 덕킹하면(처음부터 다시 듣기 등) 현재 낮아진 볼륨을
@@ -5752,20 +5884,10 @@ function stopRadioForTts(){
     else toast('글 듣기를 위해 라디오를 멈추었습니다', 4000);
   }
 }
-['touchstart','touchmove','wheel'].forEach(ev => window.addEventListener(ev, e=>{
-  if (!ttsPlaying) return;
-  /* 원형 로터리 안에서 터치 중일 때는 5초 대기를 풀어 듣기 라인 스크롤이 그대로 이어지게 합니다.
-     롱프레스로 연 경우 터치 대상이 표기에 묶여 있을 수 있어 좌표로도 원 안인지 봅니다. */
-  const layer = (typeof ttsSavedPicker !== 'undefined' && ttsSavedPicker) ? ttsSavedPicker.layer : null;
-  if (layer && !layer.hidden) {
-    const t = (e.touches && e.touches[0]) || e;
-    const r = layer.getBoundingClientRect();
-    const inside = (e.target && layer.contains(e.target)) ||
-      (typeof t.clientX === 'number' && Math.hypot(t.clientX - (r.left + r.width / 2), t.clientY - (r.top + r.height / 2)) <= r.width / 2);
-    if (inside) { ttsUserScrollUntil = 0; return; }
-  }
-  ttsUserScrollUntil = Date.now() + 5000;
-}, { passive: true }));
+ttsScrollGuard = createSavedScrollGuard({
+  isPlaying:()=>ttsPlaying,
+  getLayer:()=>(typeof ttsSavedPicker !== 'undefined' && ttsSavedPicker) ? ttsSavedPicker.layer : null
+});
 function renderHeroBodyTts(post){
   const box = $('#heroBody');
   if (!box) return;
@@ -5797,15 +5919,12 @@ function renderHeroBodyTts(post){
   box.appendChild(shareBtn);
 }
 function highlightTtsChunk(idx){
-  $$('#heroBody .tts-line.active').forEach(el => el.classList.remove('active'));
-  const el = ttsLineEls[idx];
-  if (!el) return;
-  if (idx > 0) el.classList.add('active');
-  if (state.tab === 'today' && Date.now() >= ttsUserScrollUntil) {
-    try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch(e){}
-  }
+  highlightSavedChunk({
+    clearSelector:'#heroBody .tts-line.active', idx,
+    element:ttsLineEls[idx],
+    canScroll:()=>state.tab === 'today' && ttsScrollGuard.canScroll()
+  });
 }
-let ttsContLongPressSuppressUntil = 0;
 const ttsBar = $('#ttsBar'), ttsPlayBtn = $('#ttsPlayBtn'), ttsCfgBtn = $('#ttsCfgBtn'), ttsPop = $('#ttsPop'), ttsResetBtn = $('#ttsResetBtn'), ttsContChk = $('#ttsContChk'), ttsContWrap = $('#ttsContWrap'), ttsContTxt = $('#ttsContTxt'), ttsRotaryPrev = $('#ttsRotaryPrev'), ttsRotaryPrev1 = $('#ttsRotaryPrev1'), ttsRotaryPrev2 = $('#ttsRotaryPrev2'), ttsRotaryNext = $('#ttsRotaryNext'), ttsRotaryNextTitle = $('#ttsRotaryNextTitle'), ttsSavedBtn = $('#ttsSavedBtn'), ttsBgAudio = $('#ttsBgAudio');
 const nikayaTtsCfgBtn = $('#nikayaTtsCfgBtn'), nikayaTtsPop = $('#nikayaTtsPop');
 function startTtsBg(){
@@ -5836,32 +5955,24 @@ function syncTtsBgUi(){
 }
 function postDayKey(p){ return String((p && p.date) || '').slice(0, 10); }
 function shortTtsTitle(id, maxLen){
-  const p = posts.find(x => x.id === id);
-  const t = String((p && p.title) || '').trim();
-  const max = Math.max(4, maxLen || 16);
-  return t.length > max ? t.slice(0, max - 1) + '…' : t;
+  const post = posts.find(x => x.id === id);
+  return savedPickerShortTitle(post && post.title, maxLen);
 }
 function updateTtsRotary(){
-  if (!ttsRotaryPrev || !ttsRotaryNext) return;
-  if (!ttsSavedIds.length) { ttsRotaryPrev.hidden = true; ttsRotaryNext.hidden = true; return; }
-  let hist = ttsSavedHistoryIds.filter(id => !ttsSavedIds.includes(id));
-  /* 들은 글을 다시 골라 앞에 넣어도 이미 들은 기록은 지우지 않습니다.
-     앞선 기록이 비면 들은 기록에서 가져와 바닥 표기 위 제목이 남게 합니다 */
-  if (!hist.length) hist = [...ttsSavedDoneIds].filter(id => id !== currentPostId && ttsSavedIds.includes(id));
-  const prev1 = hist[hist.length - 1], prev2 = hist[hist.length - 2];
-  /* 기준 표기('저장된 3편 이어듣기')보다 이전·다음은 한 글자, 이이전은 두 글자 짧게 */
-  const baseLen = (ttsSavedIds.length >= 2 ? `저장된 ${ttsSavedIds.length}편 이어듣기` : '저장된 글 듣기').length;
-  if (ttsRotaryPrev1) ttsRotaryPrev1.textContent = prev1 ? shortTtsTitle(prev1, baseLen - 1) : '';
-  if (ttsRotaryPrev2) ttsRotaryPrev2.textContent = prev2 ? shortTtsTitle(prev2, baseLen - 2) : '';
-  ttsRotaryPrev.hidden = !(prev1 || prev2);
-  let nextId = null;
-  const curIdx = ttsSavedIds.indexOf(currentPostId);
-  if (curIdx >= 0) nextId = ttsSavedIds[curIdx + 1] || null;
-  else if (ttsSavedMode && ttsSavedCurrentRemoved) nextId = ttsSavedIds[ttsSavedIdx] || ttsSavedIds[0] || null;
-  else nextId = ttsSavedIds[0] || null;
-  if (nextId === currentPostId) nextId = null;
-  if (ttsRotaryNextTitle) ttsRotaryNextTitle.textContent = nextId ? shortTtsTitle(nextId, baseLen - 1) : '';
-  ttsRotaryNext.hidden = !nextId;
+  updateSavedRotaryTitles({
+    prevWrap:()=>ttsRotaryPrev, nextWrap:()=>ttsRotaryNext,
+    prev1:()=>ttsRotaryPrev1, prev2:()=>ttsRotaryPrev2, nextTitle:()=>ttsRotaryNextTitle,
+    saved:()=>ttsSavedIds, history:()=>ttsSavedHistoryIds,
+    done:()=>ttsSavedDoneIds, current:()=>currentPostId,
+    shortTitle:shortTtsTitle,
+    baseLabel:()=>ttsSavedIds.length >= 2 ? `저장된 ${ttsSavedIds.length}편 이어듣기` : '저장된 글 듣기',
+    nextId:()=>{
+      const curIdx = ttsSavedIds.indexOf(currentPostId);
+      if (curIdx >= 0) return ttsSavedIds[curIdx + 1] || null;
+      if (ttsSavedMode && ttsSavedCurrentRemoved) return ttsSavedIds[ttsSavedIdx] || ttsSavedIds[0] || null;
+      return ttsSavedIds[0] || null;
+    }
+  });
 }
 function updateTtsContLabel(post){
   if (typeof syncTtsSavedPicker === 'function') syncTtsSavedPicker();
@@ -5897,47 +6008,20 @@ if (ttsBar && hasSpeech) {
   ttsContChk.checked = false;
   try { const m = localStorage.getItem(TTS_BG_LS); if (m && TTS_BG_LABELS[m]) ttsBgMode = m; } catch(e){}
   syncTtsBgUi();
-  if (ttsSavedIds.length) ttsContChk.checked = ttsSavedCont;
-  ttsContChk.addEventListener('change', ()=>{
-    if (ttsSavedIds.length) {
-      ttsSavedCont = ttsContChk.checked;
-      persistTtsSaved();
-    }
-    updateTtsContLabel();
-  });
+  /* 이어듣기 체크 연결은 아래 createSavedPicker 세트가 함께 붙입니다 */
   /* 저장글이 남아 있는데 저장글 재생 중이 아니면, 체크 영역을 누르는 것만으로
      체크와 함께 첫 저장 글 재생을 시작합니다(다른 글 듣기 중이면 전환). */
   if (ttsContWrap) ttsContWrap.addEventListener('click', (e)=>{
-    if (Date.now() < ttsContLongPressSuppressUntil) { e.preventDefault(); return; }
+    if (typeof ttsSavedPicker !== 'undefined' && ttsSavedPicker && Date.now() < ttsSavedPicker.suppressUntil) { e.preventDefault(); return; }
     if (!ttsSavedIds.length) return;
     if (ttsSavedMode && (ttsPlaying || ttsPaused)) return;
     e.preventDefault();
-    ttsContChk.checked = true;
     ttsSavedCont = true;
     persistTtsSaved();
+    if (typeof ttsSavedPicker !== 'undefined' && ttsSavedPicker) ttsSavedPicker.syncCont();
     startSavedTts();
   });
-  /* 저장글 표기를 길게 누르면(지난 글과 같은 350ms) 로터리 선택 레이어가 뜹니다 */
-  if (ttsContWrap) {
-    let lpTimer = null, lpX = 0, lpY = 0;
-    const lpCancel = ()=>{ if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; } };
-    ttsContWrap.addEventListener('pointerdown', e=>{
-      if (!ttsSavedIds.length && !ttsSavedHistoryIds.length) return;
-      if (e.pointerType === 'mouse' && e.button !== 0) return;
-      lpX = e.clientX; lpY = e.clientY; lpCancel();
-      lpTimer = setTimeout(()=>{
-        lpTimer = null;
-        ttsContLongPressSuppressUntil = Date.now() + 700;
-        showTtsSavedPicker(lpX, lpY);
-        try { if (navigator.vibrate) navigator.vibrate(15); } catch(err){}
-      }, 350);
-    });
-    ttsContWrap.addEventListener('pointermove', e=>{
-      if (lpTimer && Math.hypot(e.clientX - lpX, e.clientY - lpY) > 10) lpCancel();
-    });
-    ['pointerup','pointercancel','pointerleave'].forEach(ev => ttsContWrap.addEventListener(ev, lpCancel));
-    ttsContWrap.addEventListener('contextmenu', e=>{ if ((ttsSavedIds.length || ttsSavedHistoryIds.length) && (Date.now() < ttsContLongPressSuppressUntil || lpTimer)) e.preventDefault(); });
-  }
+  /* 길게 눌러 로터리 열기는 아래 createSavedPicker 세트가 함께 붙입니다 */
   /* 쉬는 글·니까야 배경음 선택: 같은 상태를 공유하고, 어느 쪽에서 골라도
      지금 듣는 글(쉬는 글·니까야)에 바로 같은 규칙으로 적용합니다 */
   const ttsBgPairs = [[ttsCfgBtn, ttsPop], [nikayaTtsCfgBtn, nikayaTtsPop]].filter(([b, pop]) => b && pop);
@@ -5984,15 +6068,9 @@ document.addEventListener('visibilitychange', ()=>{
   if (document.visibilityState === 'visible' && ttsPlaying) acquireTtsWakeLock();
 });
 function splitTtsChunks(post){
-  const raw = [];
-  if (post.title) raw.push(post.title + '.');
-  String(post.body || '').replace(/\n+/g, '\n').split('\n').forEach(line => {
-      const t = line.trim(); if (!t) return;
-      const parts = t.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [t];
-      parts.forEach(x => { const v = x.trim(); if (v) raw.push(v);});
-    });
-  /* 니까야와 같은 읽기 함수: 시작 지점은 제목, 중복 한문 건너뛰기는 같습니다 */
-  return savedPickerTtsChunks(raw, { startMarker:null, skipDuplicateHanja:true});
+  /* 니까야와 같은 문장 나누기·읽기 함수: 시작 지점은 제목입니다 */
+  return savedPickerSentenceChunks(post.title ? post.title + '.' : '', post.body,
+    { startMarker:null, skipDuplicateHanja:true });
 }
 function updateTtsBtn(){
   if (!ttsPlayBtn) return;
@@ -6005,10 +6083,8 @@ function pauseTts(){
   ttsGen++;
   clearTimeout(ttsNextTimer); ttsNextTimer = null;
   ttsPlaying = false; ttsPaused = true;
-  if (hasSpeech) { try { window.speechSynthesis.cancel(); } catch(e){} }
-  stopTtsBg();
-  restoreExistingRadioForTts();
-  releaseTtsWakeLock();
+  savedTtsCancelSpeech();
+  savedTtsAudioStop();
   updateTtsBtn();
 }
 function stopTts(){
@@ -6016,10 +6092,8 @@ function stopTts(){
   clearTimeout(ttsNextTimer); ttsNextTimer = null;
   ttsPlaying = false; ttsPaused = false; ttsQueue = []; ttsIdx = 0; ttsHeardIds.clear(); ttsSavedMode = false;
   $$('#heroBody .tts-line.active').forEach(el => el.classList.remove('active'));
-  if (hasSpeech) { try { window.speechSynthesis.cancel(); } catch(e){} }
-  stopTtsBg();
-  restoreExistingRadioForTts();
-  releaseTtsWakeLock();
+  savedTtsCancelSpeech();
+  savedTtsAudioStop();
   updateTtsBtn();
 }
 function nextTtsPost(){
@@ -6042,10 +6116,7 @@ function scrollToQuickAfterTts(){
     }, 160);
   }
 }
-function speakNextChunk(){
-  if (!ttsPlaying) return;
-  while (ttsIdx < ttsQueue.length && !ttsQueue[ttsIdx]) ttsIdx++;
-  if (ttsIdx >= ttsQueue.length) {
+function finishTtsQueue(){
     const hadSaved = ttsSavedIds.length > 0;
     if (currentPostId) { ttsHeardIds.add(currentPostId); markTtsDone(currentPostId); }
     if (!day(TODAY).read) markRead();
@@ -6096,15 +6167,18 @@ function speakNextChunk(){
     }
     stopTts();
     scrollToQuickAfterTts();
-    return;
-  }
-  highlightTtsChunk(ttsIdx);
-  const myGen = ++ttsGen;
-  const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
-  u.lang = 'ko-KR'; u.rate = 0.94; u.pitch = 1;
-  u.onend = ()=>{ if (!ttsPlaying || myGen !== ttsGen) return; ttsIdx++; speakNextChunk(); };
-  u.onerror = ()=>{ if (!ttsPlaying || myGen !== ttsGen) return; pauseTts(); };
-  try { window.speechSynthesis.speak(u); } catch(e){ stopTts(); }
+}
+function speakNextChunk(){
+  speakSavedChunk({
+    chunks:()=>ttsQueue,
+    getIndex:()=>ttsIdx, setIndex:v=>{ ttsIdx = v; },
+    isActive:()=>ttsPlaying,
+    begin:()=>++ttsGen, isCurrent:t=>t === ttsGen,
+    highlight:highlightTtsChunk,
+    onFinish:finishTtsQueue,
+    onError:()=>pauseTts(),
+    onCatch:()=>stopTts()
+  });
 }
 function startTtsForCurrent(){
   uncheckTtsSavedContForOther(currentPostId);
@@ -6112,7 +6186,7 @@ function startTtsForCurrent(){
   if (!cur) { stopTts(); return; }
   ttsQueue = splitTtsChunks(cur); ttsIdx = 0;
   if (!ttsQueue.length) { stopTts(); return; }
-  if (hasSpeech) { try { window.speechSynthesis.cancel(); } catch(e){} }
+  savedTtsCancelSpeech();
   /* cancel 직후 바로 speak하면 일부 브라우저가 다음 글을 버려, 잠깐 쉬고 시작합니다 */
   clearTimeout(ttsNextTimer);
   ttsNextTimer = setTimeout(()=>{ if (ttsPlaying) speakNextChunk(); }, 80);
@@ -6136,6 +6210,15 @@ var ttsSavedPicker = createSavedPicker({
     },
     canShow: ()=>!!(ttsSavedIds.length || ttsSavedHistoryIds.length),
     items: ()=>reconcileTtsSavedPickerOrder(),
+    contControl: {
+      checkbox:()=>ttsContChk,
+      get:()=>ttsSavedCont, set:v=>{ ttsSavedCont = v; },
+      onChange:()=>updateTtsContLabel()
+    },
+    longPress: {
+      canOpen:()=>hasSpeech && !!(ttsSavedIds.length || ttsSavedHistoryIds.length),
+      contextMenuWhen:()=>hasSpeech && !!(ttsSavedIds.length || ttsSavedHistoryIds.length)
+    },
     saved: ()=>ttsSavedIds,
     setSaved: v => { ttsSavedIds = v;},
     done: ()=>ttsSavedDoneIds,
@@ -6155,24 +6238,26 @@ var ttsSavedPicker = createSavedPicker({
     rightSlideOpts: { preserveDeleteQueue:true, single:true},
     openingHoldDefault: true,
     escapeWhenHidden: true,
-    onShow: ()=>{
-      ttsUserScrollUntil = 0; /* 로터리 안에서는 듣기 스크롤 5초 대기 없이 그대로 이어집니다 */
-    },
+    onShow: ()=>{ ttsScrollGuard.reset(); },
     canResume: ()=>ttsPaused && ttsQueue.length && ttsIdx < ttsQueue.length,
     onPause: pauseTts,
     onResume: ()=>{
-      stopRadioForTts(); startTtsBg();
-      ttsPlaying = true; ttsPaused = false;
-      updateTtsBtn(); acquireTtsWakeLock(); speakNextChunk();
+      savedTtsAudioStart(
+        ()=>{ ttsPlaying = true; ttsPaused = false; updateTtsBtn(); },
+        ()=>speakNextChunk());
     },
     deleteItems: ids => {
       /* 뒤쪽 글부터 지워야 재생 위치(ttsSavedIdx)가 어긋나지 않습니다 */
       ids.sort((a, b) => ttsSavedIds.indexOf(b) - ttsSavedIds.indexOf(a));
       let removed = 0;
       ids.forEach(id=>{
-          ttsSavedHistoryIds = ttsSavedHistoryIds.filter(x => x!== id);
-          ttsSavedPickerOrderIds = ttsSavedPickerOrderIds.filter(x => x!== id);
-          ttsSavedDoneIds.delete(id);
+          savedPickerForgetSaved({
+            saved:()=>ttsSavedIds, setSaved:v=>{ ttsSavedIds = v; },
+            history:()=>ttsSavedHistoryIds, setHistory:v=>{ ttsSavedHistoryIds = v; },
+            order:()=>ttsSavedPickerOrderIds, setOrder:v=>{ ttsSavedPickerOrderIds = v; },
+            done:()=>ttsSavedDoneIds, keepSaved:true
+          }, id);
+          /* 저장 목록 제거와 재생 위치 맞춤은 removeTtsSaved가 맡습니다 */
           if (removeTtsSaved(id)) removed++;
           syncTtsSavedMark(id);
         });
@@ -6194,7 +6279,7 @@ function startSavedTts(startIdx, opts){
        앞쪽에 있던 아직 안 들은 글은 뒤로 가서, 고른 글 다음 순서대로 이어집니다.
        로터리 표시도 들은 글은 위에 두고 남은 글만 새 순차로 맞춥니다 */
     const pickerOrderBefore = reconcileTtsSavedPickerOrder();
-    ttsSavedIds = [...ttsSavedIds.slice(idx), ...ttsSavedIds.slice(0, idx)];
+    ttsSavedIds = savedPickerRotateTo(ttsSavedIds, ttsSavedIds[idx]);
     ttsSavedPickerOrderIds = [
       ...pickerOrderBefore.filter(x => !ttsSavedIds.includes(x)),
       ...ttsSavedIds
@@ -6203,30 +6288,26 @@ function startSavedTts(startIdx, opts){
     persistTtsSaved();
   }
   stopTts();
-  /* 오른쪽 슬라이딩(single)은 처음부터 재생하되 이어듣기 체크를 그대로 둡니다.
-     체크되어 있으면 끝나고 다음 글로 이어지고, 해제되어 있으면 그 글만 재생됩니다 */
-  if (opts && opts.single){ if (ttsContChk) ttsSavedCont = ttsContChk.checked; }
-  else ttsSavedCont = true;
+  ttsSavedCont = savedPickerResolveStartCont(opts && opts.single, ttsContChk && ttsContChk.checked);
   persistTtsSaved();
-  if (ttsContChk) ttsContChk.checked = ttsSavedCont;
+  if (typeof ttsSavedPicker !== 'undefined' && ttsSavedPicker) ttsSavedPicker.syncCont();
   ttsSavedMode = true; ttsSavedIdx = idx; ttsSavedCurrentRemoved = false;
-  ttsUserScrollUntil = 0;
-  stopRadioForTts();
-  startTtsBg();
-  renderHero(first, { keepTts: true });
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-  ttsPlaying = true; ttsPaused = false;
-  updateTtsBtn();
-  acquireTtsWakeLock();
+  ttsScrollGuard.reset();
+  savedTtsAudioStart(()=>{
+    renderHero(first, { keepTts: true });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    ttsPlaying = true; ttsPaused = false;
+    updateTtsBtn();
+  });
   ttsNextTimer = setTimeout(()=>{ if (ttsPlaying) startTtsForCurrent(); }, 380);
 }
 if (ttsSavedBtn) {
   ttsSavedBtn.addEventListener('click', ()=>{
     if (ttsSavedMode && ttsPlaying) { pauseTts(); return; }
     if (ttsSavedMode && ttsPaused && ttsQueue.length && ttsIdx < ttsQueue.length) {
-      stopRadioForTts(); startTtsBg();
-      ttsPlaying = true; ttsPaused = false;
-      updateTtsBtn(); acquireTtsWakeLock(); speakNextChunk();
+      savedTtsAudioStart(
+        ()=>{ ttsPlaying = true; ttsPaused = false; updateTtsBtn(); },
+        ()=>speakNextChunk());
       return;
     }
     startSavedTts();
@@ -6237,21 +6318,13 @@ if (ttsPlayBtn) {
     if (!hasSpeech) { toast('이 기기에서는 글 듣기를 지원하지 않아요'); return; }
     if (ttsPlaying) { pauseTts(); return; }
     if (typeof pauseNikayaTts === 'function') pauseNikayaTts();
-    ttsUserScrollUntil = 0;
-    stopRadioForTts();
-    startTtsBg();
-    if (ttsPaused && ttsQueue.length && ttsIdx <= ttsQueue.length) {
-      uncheckTtsSavedContForOther(currentPostId);
+    ttsScrollGuard.reset();
+    const resume = ttsPaused && ttsQueue.length && ttsIdx <= ttsQueue.length;
+    savedTtsAudioStart(()=>{
+      if (resume) uncheckTtsSavedContForOther(currentPostId);
       ttsPlaying = true; ttsPaused = false;
       updateTtsBtn();
-      acquireTtsWakeLock();
-      speakNextChunk();
-      return;
-    }
-    ttsPlaying = true; ttsPaused = false;
-    updateTtsBtn();
-    acquireTtsWakeLock();
-    startTtsForCurrent();
+    }, ()=>{ if (resume) speakNextChunk(); else startTtsForCurrent(); });
   });
 }
 if (ttsResetBtn) {
@@ -6262,8 +6335,7 @@ if (ttsResetBtn) {
     const keepSavedMode = ttsSavedMode, keepSavedIdx = ttsSavedIdx;
     stopTts();
     ttsSavedMode = keepSavedMode; ttsSavedIdx = keepSavedIdx;
-    stopRadioForTts(); startTtsBg();
-    ttsPlaying = true; updateTtsBtn(); acquireTtsWakeLock();
+    savedTtsAudioStart(()=>{ ttsPlaying = true; updateTtsBtn(); });
     ttsNextTimer = setTimeout(()=>{ if (ttsPlaying) startTtsForCurrent(); }, 120);
   });
 }
