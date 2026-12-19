@@ -3057,7 +3057,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-0745a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-0755a</p>
   </footer>
 </div>
 
@@ -4835,18 +4835,37 @@ async function renderNikayaSeq(seq){
   if (!item) return;
   const sel = $('#nikayaSelect');
   if (sel) {
+    const fmtNkOpt = (i, f)=>{
+      if (!f) return i + '편';
+      const subClean = String(f.sub || '').replace(/^제\d+장\s*[·.]\s*/, '').split(/\s*[—–-]\s*/)[0].trim();
+      const partTxt = f.parts > 1 ? '(' + f.part + '/' + f.parts + ')' : '';
+      return i + '편' + partTxt + (subClean ? ' · ' + subClean : ' · ' + f.title);
+    };
     if (sel.options.length !== cat.lastSeq) {
       sel.innerHTML = '';
+      let curGrp = null, curKey = '';
       for (let i=1; i<=cat.lastSeq; i++) {
+        const found = nikayaState.items.find(x => x.seq === i) || (nikayaState.order || []).find(x => x.seq === i);
         const opt = document.createElement('option');
         opt.value = String(i);
-        const found = nikayaState.items.find(x => x.seq === i) || (nikayaState.order || []).find(x => x.seq === i);
-        opt.textContent = found ? (i + '편 · ' + found.title + (found.parts>1?' ('+found.part+'/'+found.parts+')':'')) : (i + '편 불러오기');
-        sel.appendChild(opt);
+        opt.textContent = fmtNkOpt(i, found);
+        const gKey = found ? (found.id + '|' + found.title) : '';
+        if (found && gKey) {
+          if (gKey !== curKey) {
+            curKey = gKey;
+            curGrp = document.createElement('optgroup');
+            curGrp.label = found.title;
+            sel.appendChild(curGrp);
+          }
+          curGrp.appendChild(opt);
+        } else {
+          curKey = ''; curGrp = null;
+          sel.appendChild(opt);
+        }
       }
     } else {
-      const opt = sel.options[seq-1];
-      if (opt) opt.textContent = seq + '편 · ' + item.title + (item.parts>1?' ('+item.part+'/'+item.parts+')':'');
+      const opt = sel.querySelector('option[value="' + seq + '"]');
+      if (opt) opt.textContent = fmtNkOpt(seq, item);
     }
     sel.value = String(seq);
   }
