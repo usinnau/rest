@@ -345,7 +345,7 @@
     position:absolute;z-index:30;width:max-content;max-width:min(270px,calc(100vw - 48px));padding:10px 14px;border-radius:12px;
     background:#364D3B;color:#fff;box-shadow:0 12px 26px -10px rgba(20,30,22,.55);
     border:1px solid rgba(255,255,255,.16);
-    font-size:12px;line-height:1.45;cursor:pointer;opacity:1;transition:opacity .6s ease;white-space:normal
+    font-size:12px;line-height:1.45;pointer-events:none;opacity:1;transition:opacity .6s ease;white-space:normal
   }
   .tts-saved-nudge.fade{opacity:0;pointer-events:none}
   .tts-saved-nudge b{display:block;font-weight:600;margin-bottom:2px}
@@ -3053,7 +3053,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-2155b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-2159b</p>
   </footer>
 </div>
 
@@ -3657,7 +3657,6 @@ function createSavedNudge(opts){
     const b = document.createElement('b'); b.textContent = '누르고 있으면 골라 들을 수 있어요';
     const sp = document.createElement('span'); sp.textContent = '길게 누르면 원형 로터리에서 원하는 글부터 들을 수 있어요';
     el.append(b, sp);
-    el.addEventListener('click', dismiss);
     container.appendChild(el);
     const bw = el.offsetWidth || 230;
     const bh = el.offsetHeight || 52;
