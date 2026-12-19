@@ -3039,7 +3039,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-2029b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-2032b</p>
   </footer>
 </div>
 
@@ -3794,7 +3794,7 @@ function savedPickerShowConfirm(layer, parent, count){
 건너뛴 문구는 빈칸으로 두어 하이라이트 번호가 화면과 그대로 맞습니다. */
 function savedPickerCleanTtsText(t){
   let v = String(t || '');
-  v = v.replace(/\([^)]*\)|\[[^\]]*\]|]*】/g, m =>
+  v = v.replace(/\([^)]*\)|\[[^\]]*\]|【[^】]*】/g, m =>
     (/[\u3400-\u9fff]/.test(m) &&!/[가-힣]/.test(m))? '': m);
   v = v.replace(/([가-힣]+)\s+[\u3400-\u9fff]+([가-힣]{0,3})(?=[\s,.:;!?]|$)/g, '$1$2');
   if (/[\u3400-\u9fff]/.test(v) &&!/[가-힣]/.test(v)) return '';
