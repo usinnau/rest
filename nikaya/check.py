@@ -27,6 +27,15 @@ for fp in files:
         assert len(item["body"].strip()) >= 100, f"body too short at seq {expected_seq}"
         assert len(re.findall(r"\[B:[^\]]+\]", item["body"])) == len(re.findall(r"\[/B\]", item["body"])), f"unmatched [B] tag at seq {expected_seq}"
         assert item["body"].count("[P]") == item["body"].count("[/P]"), f"unmatched [P] tag at seq {expected_seq}"
+        assert len(re.findall(r"\[Q:[^\]]+\]", item["body"])) == len(re.findall(r"\[/Q\]", item["body"])), f"unmatched [Q] tag at seq {expected_seq}"
+        paras = [p.strip() for p in item["body"].split("\n") if p.strip()]
+        for idx_p, p_txt in enumerate(paras):
+            for tag_open, tag_close in ((r"\[Q:[^\]]+\]", "[/Q]"), (r"\[B:[^\]]+\]", "[/B]"), (r"\[P\]", "[/P]")):
+                has_o = bool(re.search(tag_open, p_txt))
+                has_c = (tag_close in p_txt)
+                assert has_o == has_c, f"multiline or broken {tag_close} tag at seq {expected_seq}: {p_txt[:30]}"
+            if re.search(r"\[B:[^\]]+\]", p_txt):
+                assert idx_p + 1 < len(paras) and paras[idx_p + 1].startswith("[P]") and paras[idx_p + 1].endswith("[/P]"), f"[B] must be followed by [P] at seq {expected_seq}"
         expected_seq += 1
         last_id = item["id"]
     chunks.append({"file": fn, "from": arr[0]["seq"], "to": arr[-1]["seq"], "count": len(arr)})
