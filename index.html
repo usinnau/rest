@@ -1149,7 +1149,7 @@
   .bow-zoom-wrap{position:relative;width:100%;height:100%;transform-origin:50% 50%;transition:transform .78s cubic-bezier(.22,.8,.36,1);will-change:transform}
   .bow-real-stage img,.bow-real-stage video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center 32%;transition:opacity .42s ease}
   .bow-real-stage video.is-off{opacity:0;pointer-events:none}
-  .bow-real-stage video.is-hapjang{filter:brightness(.88) contrast(1.04)}
+  .bow-real-stage video.is-hapjang{filter:brightness(.81) saturate(1.06)}
   .bow-real-stage [hidden]{display:none}
   .bow-progress-row{position:absolute;left:12px;right:12px;bottom:10px;z-index:3;display:flex;align-items:center;gap:8px}
   .bow-progress-row .bow-progress{position:static;flex:1 1 auto;width:auto;margin:0}
@@ -2952,7 +2952,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1805a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1815a</p>
   </footer>
 </div>
 
@@ -3630,9 +3630,9 @@ function bowRealPreloadNext(){
   sb.hidden=false;
   sb.classList.add('is-off');
   sb.pause();
+  sb.classList.toggle('is-hapjang',nextStep.mode==='hapjang');
   if(sb.dataset.mode!==nextStep.mode){
     sb.dataset.mode=nextStep.mode;
-    sb.classList.toggle('is-hapjang',nextStep.mode==='hapjang');
     sb.preload='auto';
     sb.src=nextSrc;
     sb.addEventListener('loadedmetadata',()=>{ try{ sb.currentTime=t0; }catch(e){} },{once:true});
@@ -3682,8 +3682,9 @@ function setBowRealMode(mode, autoPlay=true, keepCourse=false, startFrac=0){
   if(v1){
     v1.preload='metadata';
     const t0=(BOW_REAL[mode].dur||8)*startFrac;
+    v1.classList.toggle('is-hapjang',mode==='hapjang');
     if(v1.dataset.mode!==mode){
-      v1.dataset.mode=mode; v1.classList.toggle('is-hapjang',mode==='hapjang'); v1.src=BOW_REAL[mode].src;
+      v1.dataset.mode=mode; v1.src=BOW_REAL[mode].src;
       if(startFrac>0) v1.addEventListener('loadedmetadata',()=>{ try{ v1.currentTime=t0; }catch(e){} },{once:true});
     }
     else { try{ v1.currentTime=t0; }catch(e){} }
