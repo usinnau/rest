@@ -3057,7 +3057,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-0712b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-0719b</p>
   </footer>
 </div>
 
@@ -3447,8 +3447,15 @@ function updateNikayaTtsBtn(){
   updateNikayaSavedUi();
 }
 function nikayaTitleOf(seq){
+  /* 로터리 표시 제목: '범망경 - 소제목'처럼 경전 이름 뒤에 소제목을 붙입니다.
+     제목 끝 괄호(한문·빨리어)는 빼고, 소제목이 없으면 기존 제목만 씁니다. */
   const item = nikayaState.items.find(x => x.seq === seq);
-  return item ? String(item.title || '').trim() : (seq + '편');
+  if (!item) return seq + '편';
+  const title = String(item.title || '').trim();
+  const sub = String(item.sub || '').trim();
+  if (!sub) return title;
+  const base = title.replace(/\s*[（(][^）)]*[）)]\s*$/, '').trim() || title;
+  return base + ' - ' + sub;
 }
 function shortNikayaTitle(seq, maxLen){ return savedPickerShortTitle(nikayaTitleOf(seq), maxLen); }
 /* ===== 저장글·로터리 공통 세트 핵심 =====
@@ -3875,7 +3882,9 @@ function toggleNikayaSaveCurrent(){
     history:()=>nikayaState.savedHistorySeqs, setHistory:v=>{ nikayaState.savedHistorySeqs = v; },
     done:()=>nikayaState.savedDoneSeqs,
     order:()=>nikayaState.pickerOrderSeqs, setOrder:v=>{ nikayaState.pickerOrderSeqs = v; },
-    clearContWhenEmpty:true, contOnAdd:true, setCont:v=>{ nikayaState.savedCont = v; }
+    /* 저장·해제가 이어듣기 체크를 바꾸지 않습니다(체크돼 있으면 유지, 아니면 해제 유지).
+       저장글이 0개가 될 때의 기존 비활성·해제 처리만 그대로 둡니다. */
+    clearContWhenEmpty:true, setCont:v=>{ nikayaState.savedCont = v; }
   }, seq);
   toast(added ? '저장했습니다. 동그라미를 길게 누르면 골라 들을 수 있어요' : '저장을 해제했습니다');
   persistNikayaSaved(); updateNikayaTtsBtn();
