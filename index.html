@@ -1137,21 +1137,19 @@
   .nikaya-btn{padding:8px 11px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
   .nikaya-btn:disabled{opacity:.4;cursor:default}
   .nikaya-sel{min-width:0;width:100%;padding:8px 8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:12.5px}
-  .nikaya-tts-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
-  .nikaya-radio-row{display:flex;justify-content:flex-end;margin:-2px 0 10px}
-  .nikaya-tts-btn{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:999px;border:1px solid var(--sage);background:var(--sage-soft);color:var(--sage);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
-  .nikaya-tts-btn[aria-pressed="true"]{background:var(--sage);color:#fff}
+  .nikaya-tts-row{position:relative;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+  .nikaya-tts-pop{left:0;width:min(272px,100%);min-width:0;box-sizing:border-box}
   .nikaya-body{touch-action:pan-y}
-  .nikaya-tts-btn svg,.nikaya-btn svg{width:15px;height:15px;flex:none}
+  .nikaya-btn svg{width:15px;height:15px;flex:none}
   .nikaya-save-btn[aria-pressed="true"]{background:#f3d98b;color:#5c4a12;border-color:#d9b84f}
   .nikaya-tts-row{justify-content:flex-start}
   .nikaya-tts-row>*{flex:none}
-  .nikaya-saved-wrap{margin-left:auto;min-width:0;font-weight:600;-webkit-touch-callout:none}
+  .nikaya-saved-wrap{margin-left:auto;min-width:0;flex:0 1 auto;font-weight:600;-webkit-touch-callout:none}
   .nikaya-saved-wrap #nikayaContTxt{overflow:hidden;text-overflow:ellipsis}
   .nikaya-picker .ring-progress{stroke:url(#nkRingGrad)}
   @media (max-width:380px){
     .nikaya-tts-row{gap:5px}
-    .nikaya-tts-btn{padding:6px 8px;font-size:11.5px}
+    .nikaya-tts-row .tts-btn{padding:5px 7px;font-size:11px}
     .nikaya-tts-row .nikaya-btn{padding:7px 8px;font-size:11.5px}
     .nikaya-saved-wrap{font-size:11px;gap:4px}
     .nikaya-saved-wrap input{width:13px;height:13px}
@@ -2939,24 +2937,20 @@
         <h2>📖 초기경전 니까야</h2>
         <span class="nikaya-badge" id="nikayaBadge">불러오는 중…</span>
       </div>
-      <div class="nikaya-radio-row">
-        <div class="radio-mini" role="group" aria-label="니까야 라디오">
-          <button class="rm-play" id="nikayaRadioPlay" type="button" data-state="idle" aria-pressed="false" aria-label="라디오 재생" title="라디오 켜기 / 끄기">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path class="i-play" d="M8.6 5.2v13.6L19.2 12z" fill="currentColor"/>
-              <g class="i-pause" fill="currentColor"><rect x="7.3" y="5.1" width="3.4" height="13.8" rx="1.3"/><rect x="13.3" y="5.1" width="3.4" height="13.8" rx="1.3"/></g>
-              <circle class="i-load" cx="12" cy="12" r="2.4" fill="currentColor"/>
-            </svg>
-          </button>
-          <span class="rm-sel-wrap">
-            <select class="rm-sel" id="nikayaRadioSelect" aria-label="라디오 채널 고르기"><option value="">라디오</option></select>
-            <svg class="rm-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.4 4.3 6 7.9l3.6-3.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </span>
-          <span class="sr" id="nikayaRadioState" aria-live="polite"></span>
-        </div>
-      </div>
       <div class="nikaya-tts-row">
-        <button type="button" class="nikaya-tts-btn" id="nikayaTtsBtn" aria-pressed="false"></button>
+        <button class="tts-btn" id="nikayaTtsBtn" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19z" fill="currentColor" stroke="none"/><path d="M15 9.5a4 4 0 0 1 0 5"/><path d="M17.5 7a7.5 7.5 0 0 1 0 10"/></svg><span>글 듣기</span></button>
+        <button class="tts-btn" id="nikayaTtsCfgBtn" type="button" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg><span>라디오 끄기 ▾</span></button>
+        <div class="tts-pop nikaya-tts-pop" id="nikayaTtsPop" hidden>
+          <div class="tts-pop-opts" role="group" aria-label="글 듣기 배경 라디오">
+            <button class="tts-opt" type="button" data-tts-bg="off" aria-pressed="true">라디오 끄기</button>
+            <button class="tts-opt" type="button" data-tts-bg="meditation" aria-pressed="false">라디오 명상 (글 끝나면 꺼짐)</button>
+            <button class="tts-opt" type="button" data-tts-bg="nature" aria-pressed="false">라디오 자연 (글 끝나면 꺼짐)</button>
+            <button class="tts-opt" type="button" data-tts-bg="keep" aria-pressed="false">기존 라디오 계속 듣기</button>
+          </div>
+          <div class="tts-pop-foot">
+            <label class="tts-restart"><input type="checkbox" id="nikayaTtsResetBtn"><span>처음부터 다시 듣기</span></label>
+          </div>
+        </div>
         <button type="button" class="nikaya-btn nikaya-save-btn" id="nikayaSaveBtn" aria-pressed="false"></button>
         <label class="tts-cont nikaya-saved-wrap" id="nikayaContWrap"><input type="checkbox" id="nikayaContChk"><span id="nikayaContTxt">저장글</span><span class="tts-rotary tts-rotary-prev" id="nkRotaryPrev" hidden aria-hidden="true"><span class="tts-rotary-item prev2" id="nkRotaryPrev2"></span><span class="tts-rotary-item prev1" id="nkRotaryPrev1"></span></span><span class="tts-rotary tts-rotary-next" id="nkRotaryNext" hidden aria-hidden="true"><span class="tts-rotary-item next" id="nkRotaryNextTitle"></span></span></label>
       </div>
@@ -3038,7 +3032,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1830b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1834b</p>
   </footer>
 </div>
 
@@ -3420,12 +3414,13 @@ const NK_ICON = {
 };
 function updateNikayaTtsBtn(){
   const btn = $('#nikayaTtsBtn'); if (!btn) return;
+  btn.classList.toggle('playing', nikayaState.ttsOn);
   btn.setAttribute('aria-pressed', String(nikayaState.ttsOn));
   const pos = nikayaPos();
   const resumable = nikayaState.ttsPaused || (pos && pos.seq === nikayaState.seq);
   btn.innerHTML = nikayaState.ttsOn ? NK_ICON.pause + '<span>잠깐 멈춤</span>'
     : resumable ? NK_ICON.resume + '<span>이어 듣기</span>'
-    : NK_ICON.play + '<span>경전 듣기</span>';
+    : NK_ICON.play + '<span>글 듣기</span>';
   const saveBtn = $('#nikayaSaveBtn');
   if (saveBtn){
     const on = nikayaState.savedSeqs.includes(nikayaState.seq);
@@ -3576,17 +3571,11 @@ function playNikayaTts(){
   const pos = nikayaPos();
   nikayaState.ttsIdx = (pos && pos.seq === nikayaState.seq && pos.idx < nikayaState.ttsChunks.length) ? pos.idx : 0;
   nikayaState.ttsOn = true; nikayaState.ttsPaused = false;
-  /* 라디오를 듣고 있으면 쉬는 글처럼 볼륨만 15%로 낮추고,
-     일시정지·종료 때 기존 복원 함수로 원래 볼륨으로 돌아갑니다 */
-  let radioPlaying = false;
-  try { radioPlaying = typeof radioPlayBtn !== 'undefined' && radioPlayBtn && radioPlayBtn.dataset.state === 'playing'; } catch(e){}
-  if (radioPlaying && typeof duckExistingRadioForTts === 'function'){
-    if (typeof stopTtsBg === 'function') stopTtsBg();
-    duckExistingRadioForTts();
-  } else {
-    if (typeof stopRadioForTts === 'function') stopRadioForTts();
-    if (typeof startTtsBg === 'function') startTtsBg();
-  }
+  /* 쉬는 글과 같은 배경음 규칙: '계속'이면 기존 라디오 볼륨만 15%로 낮추고
+     일시정지·종료 때 원래 볼륨으로 돌리며, 명상·자연은 글 끝나면 꺼지고,
+     '끄기'는 라디오를 멈춥니다 */
+  if (typeof stopRadioForTts === 'function') stopRadioForTts();
+  if (typeof startTtsBg === 'function') startTtsBg();
   if (typeof acquireTtsWakeLock === 'function') acquireTtsWakeLock();
   updateNikayaTtsBtn();
   const myGen = nikayaState.ttsGen;
@@ -3607,6 +3596,18 @@ async function startNikayaSaved(seq){
 }
 const nikayaTtsBtn = $('#nikayaTtsBtn');
 if (nikayaTtsBtn) nikayaTtsBtn.addEventListener('click', ()=>{ if (nikayaState.ttsOn) pauseNikayaTts(); else playNikayaTts(); });
+const nikayaTtsResetBtn = $('#nikayaTtsResetBtn');
+if (nikayaTtsResetBtn) nikayaTtsResetBtn.addEventListener('change', ()=>{
+  if (!nikayaTtsResetBtn.checked) return;
+  nikayaTtsResetBtn.checked = false;
+  const pop = $('#nikayaTtsPop'), cfg = $('#nikayaTtsCfgBtn');
+  if (pop) pop.hidden = true;
+  if (cfg) cfg.setAttribute('aria-expanded', 'false');
+  saveNikayaPos(nikayaState.seq, 0);
+  nikayaState.ttsIdx = 0; nikayaState.ttsPaused = false;
+  highlightNikayaChunk(-1);
+  playNikayaTts();
+});
 const nikayaSaveBtn = $('#nikayaSaveBtn');
 if (nikayaSaveBtn) nikayaSaveBtn.addEventListener('click', ()=>{
   const seq = nikayaState.seq;
@@ -5524,6 +5525,7 @@ function pruneTtsSavedPickerDeleteIds(){
   return ttsSavedPickerDeleteIds;
 }
 const ttsBar = $('#ttsBar'), ttsPlayBtn = $('#ttsPlayBtn'), ttsCfgBtn = $('#ttsCfgBtn'), ttsPop = $('#ttsPop'), ttsResetBtn = $('#ttsResetBtn'), ttsContChk = $('#ttsContChk'), ttsContWrap = $('#ttsContWrap'), ttsContTxt = $('#ttsContTxt'), ttsRotaryPrev = $('#ttsRotaryPrev'), ttsRotaryPrev1 = $('#ttsRotaryPrev1'), ttsRotaryPrev2 = $('#ttsRotaryPrev2'), ttsRotaryNext = $('#ttsRotaryNext'), ttsRotaryNextTitle = $('#ttsRotaryNextTitle'), ttsSavedBtn = $('#ttsSavedBtn'), ttsBgAudio = $('#ttsBgAudio');
+const nikayaTtsCfgBtn = $('#nikayaTtsCfgBtn'), nikayaTtsPop = $('#nikayaTtsPop');
 function startTtsBg(){
   if (!ttsBgAudio) return;
   const src = TTS_BG_SRCS[ttsBgMode];
@@ -5544,8 +5546,11 @@ function stopTtsBg(){
   try { ttsBgAudio.pause(); ttsBgAudio.removeAttribute('src'); ttsBgAudio.load(); } catch(e){}
 }
 function syncTtsBgUi(){
-  if (ttsCfgBtn) ttsCfgBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg><span>' + (TTS_BG_SHORT[ttsBgMode] || '끄기') + ' ▾</span>';
-  $$('#ttsPop [data-tts-bg]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ttsBg === ttsBgMode)));
+  /* 쉬는 글·니까야 배경음 선택은 같은 상태를 공유해 양쪽 표기를 함께 맞춥니다 */
+  [ttsCfgBtn, nikayaTtsCfgBtn].forEach(btn => {
+    if (btn) btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg><span>' + (TTS_BG_SHORT[ttsBgMode] || '끄기') + ' ▾</span>';
+  });
+  $$('#ttsPop [data-tts-bg], #nikayaTtsPop [data-tts-bg]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ttsBg === ttsBgMode)));
 }
 function postDayKey(p){ return String((p && p.date) || '').slice(0, 10); }
 function shortTtsTitle(id, maxLen){
@@ -5735,32 +5740,35 @@ if (ttsBar && hasSpeech) {
     ['pointerup','pointercancel','pointerleave'].forEach(ev => ttsContWrap.addEventListener(ev, lpCancel));
     ttsContWrap.addEventListener('contextmenu', e=>{ if ((ttsSavedIds.length || ttsSavedHistoryIds.length) && (Date.now() < ttsContLongPressSuppressUntil || lpTimer)) e.preventDefault(); });
   }
-  if (ttsCfgBtn && ttsPop) {
-    ttsCfgBtn.addEventListener('click', (e)=>{
+  /* 쉬는 글·니까야 배경음 선택: 같은 상태를 공유하고, 어느 쪽에서 골라도
+     지금 듣는 글(쉬는 글·니까야)에 바로 같은 규칙으로 적용합니다 */
+  const ttsBgPairs = [[ttsCfgBtn, ttsPop], [nikayaTtsCfgBtn, nikayaTtsPop]].filter(([b, pop]) => b && pop);
+  const closeTtsBgPops = ()=>ttsBgPairs.forEach(([b, pop])=>{ pop.hidden = true; b.setAttribute('aria-expanded', 'false'); });
+  ttsBgPairs.forEach(([cfgBtn, pop])=>{
+    cfgBtn.addEventListener('click', (e)=>{
       e.stopPropagation();
-      const open = !ttsPop.hidden;
-      if (!open) ttsPop.style.left = Math.max(0, ttsCfgBtn.offsetLeft) + 'px';
-      ttsPop.hidden = open;
-      ttsCfgBtn.setAttribute('aria-expanded', String(!open));
+      const open = !pop.hidden;
+      closeTtsBgPops();
+      if (!open && pop === ttsPop) pop.style.left = Math.max(0, cfgBtn.offsetLeft) + 'px';
+      pop.hidden = open;
+      cfgBtn.setAttribute('aria-expanded', String(!open));
     });
-    ttsPop.addEventListener('click', e => e.stopPropagation());
-    document.addEventListener('click', ()=>{
-      if (!ttsPop.hidden) { ttsPop.hidden = true; ttsCfgBtn.setAttribute('aria-expanded', 'false'); }
+    pop.addEventListener('click', e => e.stopPropagation());
+  });
+  if (ttsBgPairs.length) document.addEventListener('click', closeTtsBgPops);
+  $$('#ttsPop [data-tts-bg], #nikayaTtsPop [data-tts-bg]').forEach(btn => {
+    btn.addEventListener('click', ()=>{
+      ttsBgMode = btn.dataset.ttsBg;
+      try { localStorage.setItem(TTS_BG_LS, ttsBgMode); } catch(e){}
+      syncTtsBgUi();
+      if (ttsPlaying || (typeof nikayaState !== 'undefined' && nikayaState.ttsOn)) {
+        if (ttsBgMode === 'keep') { stopTtsBg(); duckExistingRadioForTts(); }
+        else if (ttsBgMode === 'off') { restoreExistingRadioForTts(); stopTtsBg(); stopRadioForTts(); }
+        else { restoreExistingRadioForTts(); stopRadioForTts(); startTtsBg(); }
+      }
+      closeTtsBgPops();
     });
-    $$('#ttsPop [data-tts-bg]').forEach(btn => {
-      btn.addEventListener('click', ()=>{
-        ttsBgMode = btn.dataset.ttsBg;
-        try { localStorage.setItem(TTS_BG_LS, ttsBgMode); } catch(e){}
-        syncTtsBgUi();
-        if (ttsPlaying) {
-          if (ttsBgMode === 'keep') { stopTtsBg(); duckExistingRadioForTts(); }
-          else if (ttsBgMode === 'off') { restoreExistingRadioForTts(); stopTtsBg(); stopRadioForTts(); }
-          else { restoreExistingRadioForTts(); stopRadioForTts(); startTtsBg(); }
-        }
-        ttsPop.hidden = true; ttsCfgBtn.setAttribute('aria-expanded', 'false');
-      });
-    });
-  }
+  });
 }
 async function acquireTtsWakeLock(){
   try {
@@ -11288,11 +11296,8 @@ const RADIO_FAIL_MSG = '지금은 방송 연결이 고르지 않습니다. 잠�
 const radioAudio = $('#radioAudio');
 const radioPlayBtn = $('#radioPlay');
 const radioSelect = $('#radioSelect');
-const nikayaRadioPlayBtn = $('#nikayaRadioPlay');
-const nikayaRadioSelect = $('#nikayaRadioSelect');
-/* 쉬는 글·니까야 라디오는 같은 라디오를 공유해 채널·재생 상태를 함께 맞춥니다 */
-const radioPlayBtns = [radioPlayBtn, nikayaRadioPlayBtn].filter(Boolean);
-const radioSelects = [radioSelect, nikayaRadioSelect].filter(Boolean);
+const radioPlayBtns = [radioPlayBtn].filter(Boolean);
+const radioSelects = [radioSelect].filter(Boolean);
 let radioCur = null;      // 지금 연결한 채널 (연결 중 포함)
 let radioHls = null;      // hls.js 인스턴스
 let radioHlsLoad = null;  // hls.js 를 한 번만 받아 두는 약속
@@ -11330,7 +11335,7 @@ function radioState(st, ch){
   });
   radioSelects.forEach(sel => sel.classList.toggle('playing', playing));
   const label = ch ? `${ch.name} ${playing ? '재생 중' : (loading ? '연결 중' : '정지')}` : (loading ? '라디오 연결 중' : '라디오 꺼짐');
-  ['#radioState', '#nikayaRadioState'].forEach(id => { const el = $(id); if (el) el.textContent = label; });
+  const stateEl = $('#radioState'); if (stateEl) stateEl.textContent = label;
 }
 function radioLoadHls(){
   if (window.Hls) return Promise.resolve(window.Hls);
