@@ -2946,7 +2946,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1550a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1600a</p>
   </footer>
 </div>
 
@@ -3495,7 +3495,10 @@ function bowRealSyncBtns(){
   }
   if(st) st.classList.toggle('is-paused',!bowRealPlaying && !bowRealHolding);
   if(loop) loop.setAttribute('aria-pressed',String(bowRealLoop));
-  if(rate){ const r=bowRealGuideMode===1 && bowRealRateIdx===0?(bowRealMode==='keunjeol'?0.48:0.42):BOW_REAL_RATES[bowRealRateIdx]; rate.textContent=(r===1?'1배속':r+'배속'); rate.setAttribute('aria-pressed',String(r!==1)); }
+  if(rate){
+    if(bowRealGuideMode===1){ rate.textContent='스마트배속'; rate.setAttribute('aria-pressed','true'); rate.classList.add('is-detail'); }
+    else{ const r=BOW_REAL_RATES[bowRealRateIdx]; rate.textContent=(r===1?'1배속':r+'배속'); rate.setAttribute('aria-pressed',String(r!==1)); rate.classList.remove('is-detail'); }
+  }
   if(toggle){
     toggle.innerHTML=bowRealPlaying
       ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg>'
@@ -3534,7 +3537,7 @@ function bowRealFrame(){
       bowRealStopIdx=nextIdx;
       bowRealHolding=true; bowRealPlaying=false; bowRealRaf=0;
       const v=bowRealVid();
-      const targetR=bowRealRateIdx===0?(bowRealMode==='keunjeol'?0.48:0.42):BOW_REAL_RATES[bowRealRateIdx];
+      const targetR=(bowRealMode==='keunjeol'?0.48:0.42);
       const stEl=$('#bowRealStage'); if(stEl) stEl.classList.add('is-holding');
       bowRealSyncBtns();
       bowRealRender(frac,stp);
@@ -3557,7 +3560,7 @@ function bowRealPlay(silent){
   bowRealEnded=false; bowRealPlaying=true;
   const v=bowRealVid();
   if(v){
-    const r=bowRealGuideMode===1 && bowRealRateIdx===0?(bowRealMode==='keunjeol'?0.48:0.42):BOW_REAL_RATES[bowRealRateIdx];
+    const r=bowRealGuideMode===1?(bowRealMode==='keunjeol'?0.48:0.42):BOW_REAL_RATES[bowRealRateIdx];
     if(silent){
       v.playbackRate=0.25;
       const pr=v.play(); if(pr && pr.catch) pr.catch(()=>{});
@@ -3710,7 +3713,7 @@ if(bowRealPinBtn) bowRealPinBtn.addEventListener('click',()=>{
   if(bowRealGuideMode===1){
     const dur=bowRealDuration(), f=dur?bowRealElapsed()/dur:0;
     const stops=bowRealCourse?(BOW_REAL_COURSE_STOPS[bowRealCourseIdx]||[]):(BOW_REAL_STOPS[bowRealMode]||[]); let si=-1; stops.forEach((p,idx)=>{ if(f>=p[0]) si=idx; }); bowRealStopIdx=si;
-    if(bowRealPlaying){ const v=bowRealVid(); if(v) v.playbackRate=(bowRealRateIdx===0?(bowRealMode==='keunjeol'?0.48:0.42):BOW_REAL_RATES[bowRealRateIdx]); }
+    if(bowRealPlaying){ const v=bowRealVid(); if(v) v.playbackRate=((bowRealMode==='keunjeol'?0.48:0.42)); }
   }else if(bowRealPlaying){
     const v=bowRealVid(); if(v) v.playbackRate=BOW_REAL_RATES[bowRealRateIdx];
   }
@@ -3719,6 +3722,7 @@ if(bowRealPinBtn) bowRealPinBtn.addEventListener('click',()=>{
   bowRealRender(dur?bowRealElapsed()/dur:0);
 });
 if(bowRealRateBtn) bowRealRateBtn.addEventListener('click',()=>{
+  if(bowRealGuideMode===1) return;
   bowRealRateIdx=(bowRealRateIdx+1)%BOW_REAL_RATES.length;
   const v=bowRealVid();
   if(v) v.playbackRate=BOW_REAL_RATES[bowRealRateIdx];
