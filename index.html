@@ -1148,6 +1148,14 @@
   .bow-real-stage:focus,.bow-real-stage:focus-visible{outline:none}
   .bow-real-stage img,.bow-real-stage video{display:block;width:100%;height:100%;object-fit:cover;object-position:center 32%}
   .bow-real-stage [hidden]{display:none}
+  .bow-progress-row{position:absolute;left:12px;right:12px;bottom:10px;z-index:3;display:flex;align-items:center;gap:8px}
+  .bow-progress-row .bow-progress{position:static;flex:1 1 auto;width:auto;margin:0}
+  .bow-full-btn{flex:0 0 auto;width:28px;height:28px;padding:0;border:1px solid rgba(255,255,255,.45);border-radius:8px;background:rgba(28,32,29,.42);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .bow-full-btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+  .bow-card.is-full{position:fixed;inset:0;z-index:9999;margin:0;border-radius:0;border:0;background:var(--bg);padding:12px 12px calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;overflow:hidden}
+  .bow-card.is-full .bow-modes{margin-top:0}
+  .bow-card.is-full .bow-real-stage{flex:1 1 auto;min-height:0;width:auto;height:100%;max-width:100%;max-height:100%;aspect-ratio:3/4;margin:0 auto}
+  .bow-card.is-full .bow-desc{margin:0;min-height:0;max-height:20vh;overflow-y:auto}
   @keyframes bowTogglePop{0%{transform:scale(.68);opacity:0}55%{transform:scale(1.13);opacity:1}100%{transform:scale(1);opacity:1}}
   .bow-real-stage .bow-toggle{opacity:0;transform:scale(1.16);pointer-events:none;transition:opacity .32s ease,transform .32s ease;background:rgba(255,255,255,.32);border-color:rgba(255,255,255,.58);color:rgba(255,255,255,.95);box-shadow:0 2px 12px rgba(0,0,0,.18)}
   .bow-real-stage.is-paused .bow-toggle,.bow-real-stage.is-flash .bow-toggle{opacity:1;transform:scale(1);pointer-events:auto;animation:bowTogglePop .38s cubic-bezier(.34,1.56,.64,1) both}
@@ -2859,7 +2867,12 @@
         <video id="bowRealVideo" muted playsinline preload="none" hidden aria-label="수행자가 절하는 실사 영상"></video>
         <div class="bow-pin" id="bowRealPin" hidden><i class="bow-pin-dot"></i><span class="bow-pin-line"></span><em class="bow-pin-tag" id="bowRealPinTag"></em></div>
         <button class="bow-toggle" id="bowRealToggleBtn" type="button" aria-label="일시정지"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg></button>
-        <input class="bow-progress" id="bowRealProgress" type="range" min="0" max="1000" step="1" value="0" aria-label="실사 절 동작 진행 위치">
+        <div class="bow-progress-row">
+          <input class="bow-progress" id="bowRealProgress" type="range" min="0" max="1000" step="1" value="0" aria-label="실사 절 동작 진행 위치">
+          <button class="bow-full-btn" id="bowRealFullBtn" type="button" aria-pressed="false" aria-label="크게 보기">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+          </button>
+        </div>
       </div>
       <p class="bow-desc" id="bowRealDesc" aria-live="polite"></p>
     </div>
@@ -2926,7 +2939,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1300a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1310a</p>
   </footer>
 </div>
 
@@ -3496,12 +3509,12 @@ function setBowRealMode(mode, autoPlay=true){
 }
 function startBowReal(){ setBowRealMode(bowRealMode, false); }
 $$('[data-bow-real-mode]').forEach(b=>b.addEventListener('click',()=>setBowRealMode(b.dataset.bowRealMode)));
-const bowRealPinBtn=$('#bowRealPinBtn'), bowRealRateBtn=$('#bowRealRateBtn'), bowRealLoopBtn=$('#bowRealLoopBtn'), bowRealToggleBtn=$('#bowRealToggleBtn'), bowRealStage=$('#bowRealStage'), bowRealProgress=$('#bowRealProgress'), bowRealVideo=$('#bowRealVideo');
+const bowRealFullBtn=$('#bowRealFullBtn'), bowRealPinBtn=$('#bowRealPinBtn'), bowRealRateBtn=$('#bowRealRateBtn'), bowRealLoopBtn=$('#bowRealLoopBtn'), bowRealToggleBtn=$('#bowRealToggleBtn'), bowRealStage=$('#bowRealStage'), bowRealProgress=$('#bowRealProgress'), bowRealVideo=$('#bowRealVideo');
 if(bowRealToggleBtn) bowRealToggleBtn.addEventListener('click',e=>{ e.stopPropagation(); if(bowRealPlaying) bowRealPause(); else bowRealPlay(); });
 let bowRealDrag={on:false,moved:false,x:0,y:0,frac:0,suppressUntil:0};
 if(bowRealStage){
   bowRealStage.addEventListener('pointerdown',e=>{
-    if(e.target.closest('#bowRealProgress,#bowRealToggleBtn')) return;
+    if(e.target.closest('#bowRealProgress,#bowRealToggleBtn,#bowRealFullBtn')) return;
     if(e.pointerType==='mouse' && e.button!==0) return;
     const dur=bowRealDuration();
     bowRealDrag={on:true,moved:false,x:e.clientX,y:e.clientY,frac:dur?bowRealElapsed()/dur:0,suppressUntil:bowRealDrag.suppressUntil};
@@ -3529,7 +3542,7 @@ if(bowRealStage){
   bowRealStage.addEventListener('pointerup',endBowDrag);
   bowRealStage.addEventListener('pointercancel',endBowDrag);
   bowRealStage.addEventListener('click',e=>{
-    if(e.target.closest('#bowRealProgress,#bowRealToggleBtn')) return;
+    if(e.target.closest('#bowRealProgress,#bowRealToggleBtn,#bowRealFullBtn')) return;
     if(Date.now()<bowRealDrag.suppressUntil) return;
     if(bowRealHolding){ bowRealPlay(true); return; }
     if(bowRealPlaying) bowRealPause(); else bowRealPlay();
@@ -3554,6 +3567,16 @@ if(bowRealRateBtn) bowRealRateBtn.addEventListener('click',()=>{
   const v=$('#bowRealVideo');
   if(v) v.playbackRate=BOW_REAL_RATES[bowRealRateIdx];
   bowRealSyncBtns();
+});
+if(bowRealFullBtn) bowRealFullBtn.addEventListener('click',e=>{
+  e.stopPropagation();
+  const card=$('#panel-bow-real .bow-card'); if(!card) return;
+  const full=card.classList.toggle('is-full');
+  bowRealFullBtn.setAttribute('aria-pressed',String(full));
+  bowRealFullBtn.setAttribute('aria-label',full?'작게 보기':'크게 보기');
+  bowRealFullBtn.innerHTML=full
+    ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M10 14l-7 7"/></svg>'
+    : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
 });
 if(bowRealLoopBtn) bowRealLoopBtn.addEventListener('click',()=>{
   bowRealLoop=!bowRealLoop; bowRealSyncBtns();
