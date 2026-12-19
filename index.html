@@ -3053,7 +3053,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-2159b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-2203b</p>
   </footer>
 </div>
 
@@ -5506,6 +5506,11 @@ let arcSavedTargetId = null;
 let arcSavedLayerScrollY = 0;
 function hideArcSavedLayer(){
   if (arcSavedLayer) arcSavedLayer.hidden = true;
+  /* 레이어가 닫히면 지난 제스처의 click 대기 상태도 함께 버립니다.
+     이 상태가 다음 레이어까지 남아 있으면 메뉴를 눌러도 그 click이
+     소비되어 잠시 먹통이 됩니다. 바깥 누름으로 닫는 경우는 아래
+     핸들러가 닫은 뒤에 대기 상태를 다시 세우므로 그대로 유지됩니다. */
+  arcAwaitingGestureClick = false;
 }
 /* 제스처 뒤 click 소비와 레이어 바깥 누름 닫기는 레이어가 처음 만들어지기
    전(첫 슬라이딩)에도 동작해야 하므로 여기서 한 번만 등록합니다. */
@@ -5526,6 +5531,8 @@ document.addEventListener('pointerdown', e=>{
 }, true);
 document.addEventListener('click', e=>{
   if (e.detail === 0) return; /* 키보드 Enter/Space는 그대로 */
+  /* 레이어 메뉴를 누른 click은 어떤 대기 상태에서도 소비하지 않습니다 */
+  if (arcSavedLayer && arcSavedLayer.contains(e.target)){ arcAwaitingGestureClick = false; return; }
   if (!arcAwaitingGestureClick) return;
   arcAwaitingGestureClick = false;
   e.preventDefault(); e.stopPropagation();
@@ -5545,6 +5552,11 @@ function clearTtsSaved(){
 }
 function showArcSavedLayer(x, y, id){
   if (!ttsSavedIds.length) return;
+  /* 레이어를 연 제스처의 click 대기는 새 레이어로 넘기지 않습니다.
+     그 click이 카드에 닿아도 레이어가 떠 있는 동안은 원글이 열리지
+     않으므로(카드 click 핸들러의 가드), 대기를 남길 필요가 없습니다.
+     남겨 두면 곧바로 누른 메뉴 click이 소비되어 먹통이 됩니다. */
+  arcAwaitingGestureClick = false;
   arcSavedTargetId = id;
   if (!arcSavedLayer) {
     arcSavedLayer = document.createElement('div');
