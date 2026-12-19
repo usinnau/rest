@@ -2831,8 +2831,8 @@
     <div class="card bow-card">
       <div class="bow-head"><h2>절하는 법</h2><div class="bow-controls"><button class="bow-pause" id="bowLoopBtn" type="button" aria-pressed="false">연속재생</button></div></div>
       <div class="bow-modes" role="group" aria-label="절 자세 고르기">
-        <button type="button" data-bow-mode="chasu" aria-pressed="false">차수</button>
-        <button type="button" data-bow-mode="hapjang" aria-pressed="true">합장</button>
+        <button type="button" data-bow-mode="chasu" aria-pressed="true">차수</button>
+        <button type="button" data-bow-mode="hapjang" aria-pressed="false">합장</button>
         <button type="button" data-bow-mode="banbae" aria-pressed="false">반배</button>
         <button type="button" data-bow-mode="keunjeol" aria-pressed="false">큰절</button>
       </div>
@@ -2924,7 +2924,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-0947b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-0950b</p>
   </footer>
 </div>
 
@@ -3265,20 +3265,22 @@ $$('nav.tabs .seg [role=tab]').forEach(b => b.addEventListener('click', ()=> sho
 
 /* ---------- 절하는 법 : 인라인 SVG 관절 보간 ---------- */
 const BOW_POSES = {
-  stand:[150,148,0,4,-11,5,0,0,0,0],
-  chasu:[150,148,0,9,14,-52,0,0,75,0],
-  hapjang:[150,148,0,5,7,-143,0,0,0,0],
-  banbae:[150,148,38,11,7,-143,0,0,0,0],
-  deepBanbae:[150,148,50,15,7,-143,0,0,0,0],
-  kneelHapjang:[142,202,18,9,7,-143,-34,130,0,0],
-  kneel:[142,202,48,14,-66,4,-34,130,0,0],
-  prostrate:[130,212,94,16,-48,-134,-42,138,0,-1],
-  forehead:[130,214,98,22,-48,-140,-42,138,0,-1],
-  jeopjokFlip:[130,214,98,22,-48,-140,-42,138,6,1],
-  jeopjok:[130,214,98,22,-48,-178,-42,138,38,1],
-  goduMid:[130,214,86,18,-86,-95,-42,138,10,0],
-  goduHapjang:[130,214,94,12,-53,-140,-42,138,25,0],
-  rise:[142,197,26,10,7,-143,-29,114,0,0]
+  stand:[150,148,0,4,-11,5,0,0,0,0,1],
+  chasu:[150,148,0,9,14,-52,0,0,75,0,1],
+  hapjang:[150,148,0,5,7,-143,0,0,-8,0,.92],
+  banbae:[150,148,38,11,7,-143,0,0,2,0,.96],
+  deepBanbae:[150,148,50,15,7,-143,0,0,4,0,.96],
+  kneelHapjang:[142,202,18,9,7,-143,-34,130,10,0,.9],
+  lowerHands:[136,210,62,14,-28,-92,-40,136,18,-.55,.5],
+  kneel:[142,202,48,14,-66,4,-34,130,8,-.35,.55],
+  prostrate:[130,212,94,16,-48,-134,-42,138,-4,-1,1],
+  forehead:[130,214,98,22,-48,-140,-42,138,0,-1,1],
+  jeopjokTurn:[130,214,98,22,-48,-140,-42,138,-14,0,.18],
+  jeopjokFlip:[130,214,98,22,-48,-140,-42,138,8,1,1],
+  jeopjok:[130,214,98,22,-48,-178,-42,138,38,1,1],
+  goduMid:[130,214,90,16,-62,-124,-42,138,15,-.35,.45],
+  goduHapjang:[130,214,94,12,-53,-140,-42,138,25,0,.9],
+  rise:[142,197,26,10,7,-143,-29,114,-4,0,.9]
 };
 const BOW_SEQ = {
   chasu:{dur:32000,keys:[
@@ -3310,12 +3312,15 @@ const BOW_SEQ = {
     [.07,'banbae','<b>큰절</b> — 먼저 합장한 채 허리를 30~45도 굽혀<br>반배로 정중히 인사합니다.'],
     [.14,'kneelHapjang','<b>큰절</b> — 합장한 상태 그대로 천천히 무릎을 꿇습니다.'],
     [.21,'kneelHapjang','<b>큰절</b> — 오른발을 밑에, 왼발을 위에 포개어<br>엉덩이로 깔고 앉습니다.'],
+    [.25,'lowerHands','<b>오체투지</b> — 합장한 손을 천천히 풀어 돌리며<br>손등이 하늘을 향하게 바닥으로 내립니다.'],
     [.28,'prostrate','<b>오체투지</b> — 오른손과 왼손을 동시에 나란히<br>바닥에 짚으며 몸을 낮춥니다.'],
     [.36,'forehead','<b>오체투지</b> — 이마를 땅에 대고<br>몸을 납작 엎드립니다.'],
-    [.42,'jeopjokFlip','<b>접족례</b> — 바닥에서 두 손바닥을<br>하늘을 보게 뒤집습니다.'],
+    [.40,'jeopjokTurn','<b>접족례</b> — 바닥에 댄 손을 손목에서 천천히 돌려<br>손날이 먼저 보이게 합니다.'],
+    [.43,'jeopjokFlip','<b>접족례</b> — 두 손바닥이 하늘을 보도록<br>끝까지 뒤집습니다.'],
     [.48,'jeopjok','<b>접족례</b> — 손바닥 수평을 유지하고 손끝은 머리 끝을 넘지 않게<br>귀 근처까지 천천히 올립니다. 부처님 두 발을 받들 듯 공경합니다.'],
     [.54,'jeopjok','<b>접족례</b> — 손바닥을 귀 근처에 둔 채<br>잠시 머뭅니다.'],
     [.58,'jeopjokFlip','<b>접족례</b> — 손바닥 수평을 유지한 채<br>천천히 바닥으로 내려옵니다.'],
+    [.60,'jeopjokTurn','<b>접족례</b> — 바닥 가까이에서 손목을 천천히 돌려<br>손날을 거쳐 손등이 하늘을 향하게 합니다.'],
     [.62,'forehead','<b>큰절</b> — 두 손을 다시 엎어 바닥을 짚고<br>이마를 땅에 댑니다.'],
     [.65,'goduMid','<b>고두례(유원반배)</b> — 마지막 절을 마치고 일어서기 전,<br>팔꿈치는 땅에 댄 채 허리 쪽으로 조금 옮깁니다.'],
     [.68,'goduHapjang','<b>고두례(유원반배)</b> — 팔꿈치는 땅에 댄 채 고개를 살짝 들어<br>코와 바닥 사이에 합장합니다.'],
@@ -3328,7 +3333,7 @@ const BOW_SEQ = {
     [.97,'hapjang','<b>큰절</b> — 천천히 허리를 펴고 합장으로 돌아옵니다.'],
     [1,'hapjang','']]}
 };
-let bowMode='hapjang', bowPlaying=false, bowLoop=false, bowEnded=false, bowRaf=0, bowStart=0, bowBase=0;
+let bowMode='chasu', bowPlaying=false, bowLoop=false, bowEnded=false, bowRaf=0, bowStart=0, bowBase=0;
 let bowWakeLock=null, bowWakeLockPending=false;
 async function acquireBowWakeLock(){
   if(!bowPlaying || bowWakeLock || bowWakeLockPending || !('wakeLock' in navigator)) return;
@@ -3369,12 +3374,13 @@ function bowApply(p){
   const by=3*Math.sin(br)-70*Math.cos(br)+9*Math.min(1,Math.max(0,(p[2]-50)/35));
   $('#bowArmBack').setAttribute('transform',`translate(${bx} ${by}) rotate(${p[2]+p[4]})`);
   $('#bowForeBack').setAttribute('transform',`translate(1 40) rotate(${p[5]})`);
-  const handBack=$('#bowHandBack'); if(handBack) handBack.setAttribute('transform',`rotate(${p[8]} 2 40)`);
+  const handTurn=Math.max(.12,Math.min(1,p[10]===undefined?1:p[10]));
+  const handBack=$('#bowHandBack'); if(handBack) handBack.setAttribute('transform',`rotate(${p[8]} 2 40) translate(2 40) scale(${handTurn} 1) translate(-2 -40)`);
   $('#bowLegFront').setAttribute('transform',`translate(9 0) rotate(${p[6]})`);
   $('#bowLegBack').setAttribute('transform',`translate(-9 0) rotate(${p[6]})`);
   $('#bowShinFront').setAttribute('transform',`translate(0 55) rotate(${p[7]})`);
   $('#bowShinBack').setAttribute('transform',`translate(0 55) rotate(${p[7]})`);
-  $('#bowHand').setAttribute('transform',`rotate(${p[8]} 1 41)`);
+  $('#bowHand').setAttribute('transform',`rotate(${p[8]} 1 41) translate(1 41) scale(${handTurn} 1) translate(-1 -41)`);
   const palm=p[9]||0;
   $$('.bow-hand-back').forEach(el=>el.setAttribute('opacity',String(Math.max(0,-palm))));
   $$('.bow-hand-palm').forEach(el=>el.setAttribute('opacity',String(Math.max(0,palm))));
