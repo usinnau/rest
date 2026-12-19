@@ -98,5 +98,65 @@
     "title": "암밧타경 (Ambaṭṭhasutta)",
     "sub": "제2장 · 세상에 으뜸가는 참된 지혜",
     "segRange": "2.1~2.22"
+  },
+  {
+    "seq": 11,
+    "id": "dn4",
+    "part": 1,
+    "parts": 2,
+    "group": "디가 니까야",
+    "title": "소나단다경 (Soṇadaṇḍasutta)",
+    "sub": "제1장 · 참된 바라문이란 누구인가",
+    "segRange": "1~12"
+  },
+  {
+    "seq": 12,
+    "id": "dn4",
+    "part": 2,
+    "parts": 2,
+    "group": "디가 니까야",
+    "title": "소나단다경 (Soṇadaṇḍasutta)",
+    "sub": "제2장 · 계행과 지혜가 서로를 씻어 주다",
+    "segRange": "13~25"
+  },
+  {
+    "seq": 13,
+    "id": "dn5",
+    "part": 1,
+    "parts": 2,
+    "group": "디가 니까야",
+    "title": "쿠타단타경 (Kūṭadantasutta)",
+    "sub": "제1장 · 피 흘리는 제사를 멈춘 옛 왕의 이야기",
+    "segRange": "1~18"
+  },
+  {
+    "seq": 14,
+    "id": "dn5",
+    "part": 2,
+    "parts": 2,
+    "group": "디가 니까야",
+    "title": "쿠타단타경 (Kūṭadantasutta)",
+    "sub": "제2장 · 보시와 삼귀의, 오계의 진정한 제사",
+    "segRange": "19~30"
+  },
+  {
+    "seq": 15,
+    "id": "dn6",
+    "part": 1,
+    "parts": 1,
+    "group": "디가 니까야",
+    "title": "마할리경 (Mahālisutta)",
+    "sub": "제1장 · 천안과 천이를 넘어 해탈로 가는 길",
+    "segRange": "1~19"
+  },
+  {
+    "seq": 16,
+    "id": "dn7",
+    "part": 1,
+    "parts": 1,
+    "group": "디가 니까야",
+    "title": "잘리야경 (Jāliyasutta)",
+    "sub": "제1장 · 몸과 생명은 같은가 다른가",
+    "segRange": "1~5"
   }
 ]
