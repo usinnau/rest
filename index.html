@@ -2946,7 +2946,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1600a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1605a</p>
   </footer>
 </div>
 
@@ -3496,7 +3496,7 @@ function bowRealSyncBtns(){
   if(st) st.classList.toggle('is-paused',!bowRealPlaying && !bowRealHolding);
   if(loop) loop.setAttribute('aria-pressed',String(bowRealLoop));
   if(rate){
-    if(bowRealGuideMode===1){ rate.textContent='스마트배속'; rate.setAttribute('aria-pressed','true'); rate.classList.add('is-detail'); }
+    if(bowRealGuideMode===1){ rate.textContent='자동배속'; rate.setAttribute('aria-pressed','true'); rate.classList.add('is-detail'); }
     else{ const r=BOW_REAL_RATES[bowRealRateIdx]; rate.textContent=(r===1?'1배속':r+'배속'); rate.setAttribute('aria-pressed',String(r!==1)); rate.classList.remove('is-detail'); }
   }
   if(toggle){
