@@ -3057,7 +3057,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-0850a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-0859b</p>
   </footer>
 </div>
 
@@ -3779,15 +3779,35 @@ function nikayaChunksOf(item){
      니까야 마커는 읽기 목록에서 뺍니다: [Q:...] 질문 배지 태그와 [P]빨리어[/P]는
      제외하되 질문 본문은 읽고, [B:ID]...[/B]는 태그만 벗겨 부처님 말씀을 읽습니다.
      [Q:...][B:ID]말씀[/B][/Q] 중첩도 배지만 빼고 말씀 본문만 읽습니다.
+     빨리어 원문은 어떤 경로에서도 읽지 않습니다: [P] 문단뿐 아니라 제목·소제목·
+     본문 괄호 안 빨리어(예: 암밧타경 (Ambaṭṭhasutta))와 마커 없이 섞인
+     빨리어만 있는 문단도 뺍니다. 한문 괄호 중복 건너뛰기는 그대로입니다.
      마커 자리를 줄바꿈으로 바꿔 화면 문단·문장 번호와 하이라이트가 어긋나지 않게 합니다. */
-  const body = String(item.body || '')
+  const stripPaliParen = t => String(t || '').replace(/\s*[（(][^）)]*[）)]/g, m =>
+    (/[A-Za-zĀāĪīŪūṆṇṬṭḌḍḶḷṀṃṄṅÑñ]/.test(m) && !/[가-힣]/.test(m)) ? '' : m);
+  const blankSentences = t => {
+    const n = (String(t).match(/[^.!?]+[.!?]+|[^.!?]+$/g) || []).filter(x => x.trim()).length;
+    return Array(Math.max(1, n)).fill('….').join(' ');
+  };
+  const body = stripPaliParen(String(item.body || '')
+    .replace(/\[P\][\s\S]*?\[\/P\]/g, '\n')
     .replace(/\[Q:[^\]]*\]/g, '\n')
     .replace(/\[\/Q\]/g, '\n')
-    .replace(/\[P\][\s\S]*?\[\/P\]/g, '\n')
     .replace(/\[B:[^\]]*\]/g, '\n')
-    .replace(/\[\/B\]/g, '\n');
+    .replace(/\[\/B\]/g, '\n'))
+    .split('\n').map(line => {
+      /* 닫히지 않은 [P]가 남아도 그 뒤 빨리어는 읽지 않습니다 */
+      const pAt = line.indexOf('[P]');
+      if (pAt >= 0) line = line.slice(0, pAt) + ' ' + blankSentences(line.slice(pAt + 3).replace(/\[\/P\]/g, ''));
+      line = line.replace(/\[\/P\]/g, '');
+      /* 마커 없는 옛 본문에 섞인 빨리어만 있는 문단도 읽지 않되,
+         빈칸 문장 수만큼 자리를 남겨 화면 번호와 맞춥니다 */
+      if (!/[가-힣]/.test(line) && (line.match(/[A-Za-zĀāĪīŪūṆṇṬṭḌḍḶḷṀṃṄṅÑñ]/g) || []).length >= 3)
+        return blankSentences(line);
+      return line;
+    }).join('\n');
   return savedPickerSentenceChunks(
-    item.group + ', ' + item.title + (item.parts > 1 ? ' ' + item.part + '편' : '') + (item.sub ? ', ' + item.sub : ''),
+    item.group + ', ' + stripPaliParen(item.title) + (item.parts > 1 ? ' ' + item.part + '편' : '') + (item.sub ? ', ' + stripPaliParen(item.sub) : ''),
     body, { startMarker:'범망경', skipDuplicateHanja:true });
 }
 async function finishNikayaTts(){
