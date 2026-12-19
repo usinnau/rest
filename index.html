@@ -3053,7 +3053,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-2137b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-2142b</p>
   </footer>
 </div>
 
@@ -5501,6 +5501,7 @@ let arcSavedPlayBtn = null;
 let arcSavedTargetId = null;
 let arcSavedLayerShownAt = 0;
 let arcSavedLayerScrollY = 0;
+let arcSavedLayerSuppressClickUntil = 0;
 function hideArcSavedLayer(){
   if (arcSavedLayer) arcSavedLayer.hidden = true;
 }
@@ -5550,6 +5551,8 @@ function showArcSavedLayer(x, y, id){
         if (downId === null || e.pointerId !== downId) return; /* 레이어를 연 손가락의 해제는 받지 않음 */
         downId = null;
         suppressClickUntil = Date.now() + 700;
+        arcSavedLayerSuppressClickUntil = suppressClickUntil;
+        e.stopPropagation();
         fn();
       });
       btn.addEventListener('click', ()=>{
@@ -5566,8 +5569,26 @@ function showArcSavedLayer(x, y, id){
     bindArcSavedBtn(playBtn, ()=>{ hideArcSavedLayer(); if (typeof startSavedTts === 'function') startSavedTts(); });
     arcSavedLayer.append(delAllBtn, delOneBtn, playBtn);
     document.body.appendChild(arcSavedLayer);
+    /* 레이어 안 터치는 바닥 원글로 전파하지 않습니다 */
+    ['pointerdown','pointerup','click'].forEach(ev =>
+      arcSavedLayer.addEventListener(ev, e=>{ e.stopPropagation(); }));
     document.addEventListener('pointerdown', e=>{
-      if (!arcSavedLayer.hidden && !arcSavedLayer.contains(e.target)) hideArcSavedLayer();
+      if (!arcSavedLayer.hidden && !arcSavedLayer.contains(e.target)){
+        /* 바깥 첫 누름은 닫기만 하고, 뒤따르는 click이 원글을 열지 않게 막습니다 */
+        arcSavedLayerSuppressClickUntil = Date.now() + 700;
+        hideArcSavedLayer();
+        e.stopPropagation();
+      }
+    }, true);
+    document.addEventListener('click', e=>{
+      if (e.detail === 0) return; /* 키보드 Enter/Space는 그대로 */
+      if (arcSavedLayer && !arcSavedLayer.hidden && !arcSavedLayer.contains(e.target)){
+        e.preventDefault(); e.stopPropagation(); return;
+      }
+      if (Date.now() < arcSavedLayerSuppressClickUntil && !(arcSavedLayer && arcSavedLayer.contains(e.target))){
+        arcSavedLayerSuppressClickUntil = 0;
+        e.preventDefault(); e.stopPropagation();
+      }
     }, true);
     document.addEventListener('keydown', e=>{ if (e.key === 'Escape') hideArcSavedLayer(); });
     window.addEventListener('scroll', ()=>{
@@ -5776,6 +5797,8 @@ function renderArchive(){
     b.append(im, wrap, go);
     b.addEventListener('click', ()=>{
       if (Date.now() < arcLongPressSuppressUntil) return;
+      if (arcSavedLayer && !arcSavedLayer.hidden) return;
+      if (Date.now() < arcSavedLayerSuppressClickUntil) return;
       b.classList.add('arc-toss');
       window.scrollTo({ top: 0, behavior: 'smooth' });
       setTimeout(()=>{
