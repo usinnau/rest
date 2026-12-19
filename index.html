@@ -1138,6 +1138,7 @@
   .nikaya-btn:disabled{opacity:.4;cursor:default}
   .nikaya-sel{min-width:0;width:100%;padding:8px 8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:12.5px}
   .nikaya-tts-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+  .nikaya-radio-row{display:flex;justify-content:flex-end;margin:-2px 0 10px}
   .nikaya-tts-btn{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:999px;border:1px solid var(--sage);background:var(--sage-soft);color:var(--sage);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
   .nikaya-tts-btn[aria-pressed="true"]{background:var(--sage);color:#fff}
   .nikaya-body{touch-action:pan-y}
@@ -2938,6 +2939,22 @@
         <h2>📖 초기경전 니까야</h2>
         <span class="nikaya-badge" id="nikayaBadge">불러오는 중…</span>
       </div>
+      <div class="nikaya-radio-row">
+        <div class="radio-mini" role="group" aria-label="니까야 라디오">
+          <button class="rm-play" id="nikayaRadioPlay" type="button" data-state="idle" aria-pressed="false" aria-label="라디오 재생" title="라디오 켜기 / 끄기">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path class="i-play" d="M8.6 5.2v13.6L19.2 12z" fill="currentColor"/>
+              <g class="i-pause" fill="currentColor"><rect x="7.3" y="5.1" width="3.4" height="13.8" rx="1.3"/><rect x="13.3" y="5.1" width="3.4" height="13.8" rx="1.3"/></g>
+              <circle class="i-load" cx="12" cy="12" r="2.4" fill="currentColor"/>
+            </svg>
+          </button>
+          <span class="rm-sel-wrap">
+            <select class="rm-sel" id="nikayaRadioSelect" aria-label="라디오 채널 고르기"><option value="">라디오</option></select>
+            <svg class="rm-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.4 4.3 6 7.9l3.6-3.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <span class="sr" id="nikayaRadioState" aria-live="polite"></span>
+        </div>
+      </div>
       <div class="nikaya-tts-row">
         <button type="button" class="nikaya-tts-btn" id="nikayaTtsBtn" aria-pressed="false"></button>
         <button type="button" class="nikaya-btn nikaya-save-btn" id="nikayaSaveBtn" aria-pressed="false"></button>
@@ -3021,7 +3038,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1826b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1830b</p>
   </footer>
 </div>
 
@@ -3559,8 +3576,17 @@ function playNikayaTts(){
   const pos = nikayaPos();
   nikayaState.ttsIdx = (pos && pos.seq === nikayaState.seq && pos.idx < nikayaState.ttsChunks.length) ? pos.idx : 0;
   nikayaState.ttsOn = true; nikayaState.ttsPaused = false;
-  if (typeof stopRadioForTts === 'function') stopRadioForTts();
-  if (typeof startTtsBg === 'function') startTtsBg();
+  /* 라디오를 듣고 있으면 쉬는 글처럼 볼륨만 15%로 낮추고,
+     일시정지·종료 때 기존 복원 함수로 원래 볼륨으로 돌아갑니다 */
+  let radioPlaying = false;
+  try { radioPlaying = typeof radioPlayBtn !== 'undefined' && radioPlayBtn && radioPlayBtn.dataset.state === 'playing'; } catch(e){}
+  if (radioPlaying && typeof duckExistingRadioForTts === 'function'){
+    if (typeof stopTtsBg === 'function') stopTtsBg();
+    duckExistingRadioForTts();
+  } else {
+    if (typeof stopRadioForTts === 'function') stopRadioForTts();
+    if (typeof startTtsBg === 'function') startTtsBg();
+  }
   if (typeof acquireTtsWakeLock === 'function') acquireTtsWakeLock();
   updateNikayaTtsBtn();
   const myGen = nikayaState.ttsGen;
@@ -11262,6 +11288,11 @@ const RADIO_FAIL_MSG = '지금은 방송 연결이 고르지 않습니다. 잠�
 const radioAudio = $('#radioAudio');
 const radioPlayBtn = $('#radioPlay');
 const radioSelect = $('#radioSelect');
+const nikayaRadioPlayBtn = $('#nikayaRadioPlay');
+const nikayaRadioSelect = $('#nikayaRadioSelect');
+/* 쉬는 글·니까야 라디오는 같은 라디오를 공유해 채널·재생 상태를 함께 맞춥니다 */
+const radioPlayBtns = [radioPlayBtn, nikayaRadioPlayBtn].filter(Boolean);
+const radioSelects = [radioSelect, nikayaRadioSelect].filter(Boolean);
 let radioCur = null;      // 지금 연결한 채널 (연결 중 포함)
 let radioHls = null;      // hls.js 인스턴스
 let radioHlsLoad = null;  // hls.js 를 한 번만 받아 두는 약속
@@ -11271,7 +11302,7 @@ let radioWatch = null;    // 너무 오래 '연결 중'에 머물면 안내하�
 function radioByName(name){ return RADIO_CHANNELS.find(c => c.name === name) || null; }
 function radioRandom(){ return RADIO_CHANNELS[Math.floor(Math.random() * RADIO_CHANNELS.length)]; }
 function radioPaintSelect(name){
-  if (radioSelect && radioSelect.value !== name) radioSelect.value = name;
+  radioSelects.forEach(sel => { if (!sel.dataset.pickActive && sel.value !== name) sel.value = name; });
 }
 /* 이어 듣기 표시 : 재생 중일 때만 sessionStorage 에 채널 이름을 남깁니다.
    탭·브라우저를 닫으면 비워지므로 다음에 열면 조용히 ‘라디오’ · 정지 상태입니다. */
@@ -11289,15 +11320,17 @@ function radioIsReload(){
   } catch(e){ return false; }
 }
 function radioState(st, ch){
-  radioPlayBtn.dataset.state = st;
   const playing = st === 'playing', loading = st === 'loading';
   if (playing) clearTimeout(radioWatch);
-  radioPlayBtn.setAttribute('aria-pressed', String(playing));
-  radioPlayBtn.setAttribute('aria-label', playing ? '라디오 정지' : (loading ? '라디오 연결 중 (누르면 멈춤)' : '라디오 재생'));
-  radioPlayBtn.title = playing ? '라디오 끄기' : '라디오 켜기';
-  if (radioSelect) radioSelect.classList.toggle('playing', playing);
-  const stEl = $('#radioState');
-  if (stEl) stEl.textContent = ch ? `${ch.name} ${playing ? '재생 중' : (loading ? '연결 중' : '정지')}` : (loading ? '라디오 연결 중' : '라디오 꺼짐');
+  radioPlayBtns.forEach(btn => {
+    btn.dataset.state = st;
+    btn.setAttribute('aria-pressed', String(playing));
+    btn.setAttribute('aria-label', playing ? '라디오 정지' : (loading ? '라디오 연결 중 (누르면 멈춤)' : '라디오 재생'));
+    btn.title = playing ? '라디오 끄기' : '라디오 켜기';
+  });
+  radioSelects.forEach(sel => sel.classList.toggle('playing', playing));
+  const label = ch ? `${ch.name} ${playing ? '재생 중' : (loading ? '연결 중' : '정지')}` : (loading ? '라디오 연결 중' : '라디오 꺼짐');
+  ['#radioState', '#nikayaRadioState'].forEach(id => { const el = $(id); if (el) el.textContent = label; });
 }
 function radioLoadHls(){
   if (window.Hls) return Promise.resolve(window.Hls);
@@ -11400,22 +11433,24 @@ function radioChoose(name){
   radioStart(ch);
 }
 function radioBuild(){
-  if (!radioSelect) return;
-  radioSelect.textContent = '';
-  const none = document.createElement('option');
-  none.value = ''; none.textContent = '라디오';
-  radioSelect.appendChild(none);
-  RADIO_CHANNELS.forEach(ch => {
-    const o = document.createElement('option');
-    o.value = ch.name; o.textContent = ch.name;
-    radioSelect.appendChild(o);
-  });
-  const pick = document.createElement('option');
-  pick.value = '__pick__'; pick.textContent = ''; pick.hidden = true; pick.disabled = true;
-  radioSelect.appendChild(pick);
+  if (!radioSelects.length) return;
   let saved = '';
   try { saved = localStorage.getItem(RADIO_LS) || ''; } catch(e){}
-  radioSelect.value = radioByName(saved) ? saved : '';
+  radioSelects.forEach(sel => {
+    sel.textContent = '';
+    const none = document.createElement('option');
+    none.value = ''; none.textContent = '라디오';
+    sel.appendChild(none);
+    RADIO_CHANNELS.forEach(ch => {
+      const o = document.createElement('option');
+      o.value = ch.name; o.textContent = ch.name;
+      sel.appendChild(o);
+    });
+    const pick = document.createElement('option');
+    pick.value = '__pick__'; pick.textContent = ''; pick.hidden = true; pick.disabled = true;
+    sel.appendChild(pick);
+    sel.value = radioByName(saved) ? saved : '';
+  });
   radioState('idle', null);
 }
 /* 새로고침으로 이 페이지를 다시 열었고, 닫기 전에 듣고 있었다면 마지막 채널로 조용히 이어 듭니다.
@@ -11432,60 +11467,67 @@ function radioResumeOnReload(){
    표식 이름은 기존 채널명 그대로 두어 닫힌 셀렉트(바닥)에는 저장된 채널명이 표기되고,
    목록을 열면 선택 표시는 없이 원래 채널을 다시 눌러 재생할 수 있습니다.
    열기만 하고 취소하면 표식이 그대로 남아 있어 원래 채널로 되돌리고 재생하지 않습니다. */
-let radioPickPrev = null;
-let radioPickTimer = null;
-function radioPickOption(value){
-  if (!radioSelect) return null;
-  return Array.from(radioSelect.options).find(o => o.value === value) || null;
+const radioPickTimers = new WeakMap();
+function radioPickOption(sel, value){
+  return Array.from(sel.options).find(o => o.value === value) || null;
 }
-function radioPickCleanup(){
-  if (radioPickPrev === null) return;
-  const pickOpt = radioPickOption('__pick__');
+function radioPickCleanup(sel){
+  if (!sel.dataset.pickActive) return;
+  const pickOpt = radioPickOption(sel, '__pick__');
   if (pickOpt) pickOpt.textContent = '';
-  radioPickPrev = null;
+  delete sel.dataset.pickActive;
+  delete sel.dataset.pickPrev;
 }
-function radioPickRestore(){
-  if (radioPickPrev === null || !radioSelect) return;
-  const prev = radioPickPrev;
-  radioPickCleanup();
-  if (radioSelect.value === '__pick__') radioSelect.value = prev;
+function radioPickRestore(sel){
+  if (!sel.dataset.pickActive) return;
+  const prev = sel.dataset.pickPrev || '';
+  radioPickCleanup(sel);
+  if (sel.value === '__pick__') sel.value = prev;
+  radioPaintSelect(prev);
 }
-function radioPickBegin(){
-  clearTimeout(radioPickTimer);
-  if (!radioSelect || !radioSelect.value || radioSelect.value === '__pick__') return;
-  radioPickPrev = radioSelect.value;
-  const pickOpt = radioPickOption('__pick__');
-  if (pickOpt) pickOpt.textContent = radioPickPrev;
-  radioSelect.value = '__pick__';
+function radioPickBegin(sel){
+  clearTimeout(radioPickTimers.get(sel));
+  if (!sel.value || sel.value === '__pick__') return;
+  sel.dataset.pickPrev = sel.value;
+  sel.dataset.pickActive = '1';
+  const pickOpt = radioPickOption(sel, '__pick__');
+  if (pickOpt) pickOpt.textContent = sel.dataset.pickPrev;
+  sel.value = '__pick__';
 }
-if (radioSelect){
-  radioSelect.addEventListener('pointerdown', radioPickBegin);
-  radioSelect.addEventListener('keydown', e => {
-    if (e.key === 'Escape'){ setTimeout(radioPickRestore, 0); return; }
-    if (e.key === 'Enter' || e.key === ' ') radioPickBegin();
+radioSelects.forEach(sel => {
+  sel.addEventListener('pointerdown', () => radioPickBegin(sel));
+  sel.addEventListener('keydown', e => {
+    if (e.key === 'Escape'){ setTimeout(() => radioPickRestore(sel), 0); return; }
+    if (e.key === 'Enter' || e.key === ' ') radioPickBegin(sel);
   });
-  radioSelect.addEventListener('change', () => {
-    const prev = radioPickPrev;
-    const value = radioSelect.value === '__pick__' ? prev : radioSelect.value;
-    radioPickCleanup();
+  sel.addEventListener('change', () => {
+    const prev = sel.dataset.pickActive ? (sel.dataset.pickPrev || '') : null;
+    const value = sel.value === '__pick__' ? prev : sel.value;
+    radioPickCleanup(sel);
     if (value) radioChoose(value);
-    else if (prev !== null || radioSelect.value === '') radioChoose('');
+    else if (prev !== null || sel.value === '') radioChoose('');
   });
-  radioSelect.addEventListener('blur', () => { clearTimeout(radioPickTimer); radioPickTimer = setTimeout(radioPickRestore, 120); });
-}
+  sel.addEventListener('blur', () => {
+    clearTimeout(radioPickTimers.get(sel));
+    radioPickTimers.set(sel, setTimeout(() => radioPickRestore(sel), 120));
+  });
+});
 radioAudio.addEventListener('error', () => { if (radioCur && radioPlayBtn.dataset.state !== 'idle') radioFail(); });
 radioAudio.addEventListener('playing', () => {
   if (!radioCur) return;
   radioMarkPlaying(true, radioCur.name);
   radioState('playing', radioCur);
+  /* 니까야 글 듣기 중에 라디오를 켜면 볼륨을 낮춰 목소리를 가리지 않게 합니다 */
+  if (typeof nikayaState !== 'undefined' && nikayaState.ttsOn && typeof duckExistingRadioForTts === 'function') duckExistingRadioForTts();
 });
-if (radioPlayBtn) radioPlayBtn.addEventListener('click', () => {
+radioPlayBtns.forEach((btn, i) => btn.addEventListener('click', () => {
   if (radioCur){ radioStop({ keep: true }); return; }            // 켜져 있으면 끄되 고른 채널은 유지
-  const picked = radioByName(radioSelect ? radioSelect.value : '');
+  const sel = radioSelects[i] || radioSelect;
+  const picked = radioByName(sel ? sel.value : '');
   const ch = picked || radioRandom();
   radioSaveChannel(ch.name);
   radioStart(ch);                                              // ‘라디오’면 다섯 채널 중 하나를 골라 재생
-});
+}));
 radioBuild();
 radioResumeOnReload();
 
