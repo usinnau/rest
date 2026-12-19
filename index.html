@@ -397,7 +397,6 @@
   .tts-saved-delete-yes{border:0;background:#d96c00;color:#fff}
   .tts-cont[hidden]{display:none}
   .tts-cont input{width:14px;height:14px;accent-color:var(--sage);cursor:pointer;flex-shrink:0}
-  #ttsContWrap{padding:7px 3px;margin-top:-7px;margin-bottom:-7px}
   #ttsContChk{width:16px;height:16px}
   .tts-saved{border:1px solid rgba(200,155,75,.55);background:rgba(246,223,120,.22);border-radius:999px;padding:5px 10px;font-family:var(--sans);font-weight:600;color:var(--ink)}
   .tts-saved:hover{border-color:var(--gold);background:rgba(246,223,120,.38)}
@@ -3054,7 +3053,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-2131b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-2137b</p>
   </footer>
 </div>
 
@@ -5532,25 +5531,42 @@ function showArcSavedLayer(x, y, id){
     delAllBtn.type = 'button'; delAllBtn.className = 'del';
     delAllBtn.innerHTML = arcIcon('<path d="M8 4h9a2 2 0 0 1 2 2v13l-4.5-3L10 19V6"/><path d="M5 7v13l3-2"/>') + '<span>전체 저장 해제</span>';
     delAllBtn.setAttribute('role', 'menuitem');
-    delAllBtn.addEventListener('click', clearTtsSaved);
     const delOneBtn = document.createElement('button');
     delOneBtn.type = 'button'; delOneBtn.className = 'del';
     delOneBtn.innerHTML = arcIcon('<path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/><path d="M9.5 9.5h5"/>') + '<span>이 글 저장 해제</span>';
     delOneBtn.setAttribute('role', 'menuitem');
-    delOneBtn.addEventListener('click', ()=>{
-      hideArcSavedLayer();
-      if (arcSavedTargetId && removeTtsSaved(arcSavedTargetId)) toast('해당 글을 저장에서 지웠어요');
-      arcSavedTargetId = null;
-    });
     const playBtn = document.createElement('button');
     arcSavedPlayBtn = playBtn;
     playBtn.type = 'button';
     playBtn.setAttribute('role', 'menuitem');
-    playBtn.addEventListener('click', ()=>{ hideArcSavedLayer(); if (typeof startSavedTts === 'function') startSavedTts(); });
+    /* 슬라이딩 직후에는 브라우저가 뒤따르는 click을 버리는 경우가 있어,
+       손을 떼는 순간(pointerup) 바로 반응하고 뒤의 click은 한 번만 막습니다.
+       키보드 Enter/Space는 click으로 들어오므로 그대로 받습니다. */
+    const bindArcSavedBtn = (btn, fn)=>{
+      let suppressClickUntil = 0, downId = null;
+      btn.addEventListener('pointerdown', e=>{ downId = e.pointerId; });
+      btn.addEventListener('pointerup', e=>{
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        if (downId === null || e.pointerId !== downId) return; /* 레이어를 연 손가락의 해제는 받지 않음 */
+        downId = null;
+        suppressClickUntil = Date.now() + 700;
+        fn();
+      });
+      btn.addEventListener('click', ()=>{
+        if (Date.now() < suppressClickUntil) { suppressClickUntil = 0; return; }
+        fn();
+      });
+    };
+    bindArcSavedBtn(delAllBtn, clearTtsSaved);
+    bindArcSavedBtn(delOneBtn, ()=>{
+      hideArcSavedLayer();
+      if (arcSavedTargetId && removeTtsSaved(arcSavedTargetId)) toast('해당 글을 저장에서 지웠어요');
+      arcSavedTargetId = null;
+    });
+    bindArcSavedBtn(playBtn, ()=>{ hideArcSavedLayer(); if (typeof startSavedTts === 'function') startSavedTts(); });
     arcSavedLayer.append(delAllBtn, delOneBtn, playBtn);
     document.body.appendChild(arcSavedLayer);
     document.addEventListener('pointerdown', e=>{
-      if (Date.now() - arcSavedLayerShownAt < 700) return;
       if (!arcSavedLayer.hidden && !arcSavedLayer.contains(e.target)) hideArcSavedLayer();
     }, true);
     document.addEventListener('keydown', e=>{ if (e.key === 'Escape') hideArcSavedLayer(); });
@@ -6028,6 +6044,7 @@ if (ttsBar && hasSpeech) {
   /* 저장글이 남아 있는데 저장글 재생 중이 아니면, 체크 영역을 누르는 것만으로
      체크와 함께 첫 저장 글 재생을 시작합니다(다른 글 듣기 중이면 전환). */
   if (ttsContWrap) ttsContWrap.addEventListener('click', (e)=>{
+    if (e.target === ttsContChk) return; /* 체크박스는 체크만, 글 표기를 누르면 재생 */
     if (typeof ttsSavedPicker !== 'undefined' && ttsSavedPicker && Date.now() < ttsSavedPicker.suppressUntil) { e.preventDefault(); return; }
     if (!ttsSavedIds.length) return;
     if (ttsSavedMode && (ttsPlaying || ttsPaused)) return;
