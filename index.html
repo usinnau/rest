@@ -1131,7 +1131,7 @@
   .bow-modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 10px}
   .bow-modes button{min-width:0;overflow:hidden;min-height:42px;padding:7px 1px;line-height:1.3;border:1px solid var(--line);border-radius:13px;background:var(--card-2);color:var(--ink-soft);font:inherit;font-size:clamp(12px,3.6vw,13.5px);white-space:nowrap;font-weight:600;cursor:pointer}
   .bow-modes button[aria-pressed="true"]{background:var(--sage);border-color:var(--sage);color:#fff}
-  .bow-stage{position:relative;height:min(50dvh,330px);min-height:250px;border-radius:18px;background:linear-gradient(180deg,var(--sage-soft),var(--card-2));overflow:hidden}
+  .bow-stage{position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent;height:min(50dvh,330px);min-height:250px;border-radius:18px;background:linear-gradient(180deg,var(--sage-soft),var(--card-2));overflow:hidden}
   .bow-progress{--p:0%;position:absolute;left:9%;right:9%;bottom:7px;width:82%;height:26px;margin:0;-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer;touch-action:none}
   .bow-progress::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:linear-gradient(90deg,var(--sage) var(--p),rgba(76,107,83,.22) var(--p))}
   .bow-progress::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:20px;height:20px;margin-top:-7px;border:2px solid #fff;border-radius:50%;background:var(--sage);box-shadow:0 1px 5px rgba(0,0,0,.25)}
@@ -1139,6 +1139,7 @@
   .bow-progress::-moz-range-progress{height:6px;border-radius:999px;background:var(--sage)}
   .bow-progress::-moz-range-thumb{width:16px;height:16px;border:2px solid #fff;border-radius:50%;background:var(--sage);box-shadow:0 1px 5px rgba(0,0,0,.25)}
   .bow-stage svg{display:block;width:100%;height:100%}
+  .bow-stage:focus,.bow-stage:focus-visible{outline:none}
   .bow-desc{min-height:66px;margin:10px 2px 0;font-size:15px;line-height:1.55;color:var(--ink-soft);text-align:center}
   .bow-desc b{color:var(--ink)}
   .foot-guide-row{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin:14px auto 4px;max-width:540px}
@@ -2829,7 +2830,7 @@
         <button type="button" data-bow-mode="banbae" aria-pressed="false">반배 (저두)</button>
         <button type="button" data-bow-mode="keunjeol" aria-pressed="false">큰절 (오체투지)</button>
       </div>
-      <div class="bow-stage" aria-label="절하는 자세 시연">
+      <div class="bow-stage" id="bowStage" role="button" tabindex="0" aria-label="절하는 자세 시연, 누르면 일시정지 또는 재생">
         <svg viewBox="0 0 320 290" role="img" aria-label="수행자가 절하는 모습">
           <circle cx="205" cy="105" r="78" fill="rgba(200,155,75,.14)"/>
           <ellipse cx="165" cy="264" rx="118" ry="13" fill="rgba(76,107,83,.16)"/>
@@ -2837,7 +2838,7 @@
           <g id="bowRoot" transform="translate(150 148)">
             <g id="bowLegBack" opacity=".5"><path d="M-11-4C-13 16-12 38-9 57h17c2-20 2-42-1-61Z" fill="#66756A"/><circle cx="-1" cy="55" r="8" fill="#66756A"/><g id="bowShinBack" transform="translate(0 55)"><path d="M-8-2C-9 18-8 38-6 54h15c1-18 0-38-3-56Z" fill="#59665C"/><path d="M-7 52h24c8 1 12 4 11 8H-7c-3-2-3-6 0-8Z" fill="#3E3830"/><path d="M20 55h7M21 58h7" stroke="#3E3830" stroke-width="2" stroke-linecap="round"/></g></g>
             <g id="bowLegFront"><path d="M-12-5C-14 16-13 39-10 58h19c2-21 2-43-1-63Z" fill="#7C8B7E"/><path d="M-10 8C-4 20 2 34 6 52" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="3" stroke-linecap="round"/><circle cx="0" cy="56" r="8.5" fill="#7C8B7E"/><g id="bowShinFront" transform="translate(0 55)"><path d="M-9-2C-10 18-9 38-7 54h17c1-18 0-38-3-56Z" fill="#6B7A6E"/><path d="M-8 52h26c8 1 12 4 11 8H-8c-3-2-3-6 0-8Z" fill="#463F35"/><path d="M22 55h7M23 58h7" stroke="#463F35" stroke-width="2" stroke-linecap="round"/></g></g>
-            <g id="bowArmBack" opacity=".5"><path d="M-8-2C-10 14-9 30-6 44h17c2-16 1-32-3-46Z" fill="#59665C"/><circle cx="2" cy="42" r="7" fill="#59665C"/><g id="bowForeBack" transform="translate(1 40)"><path d="M-7-2C-8 12-7 26-4 37h14c1-13 0-27-3-39Z" fill="#66756A"/><path d="M-4 34h14l-1 6H-3Z" fill="#E8DFCE"/><path d="M-2 40c-2 6-1 12 2 16 2 3 6 2 7-1 1-5 0-11-2-15Z" fill="#D9A982"/></g></g>
+            <g id="bowArmBack" opacity=".5"><path d="M-8-2C-10 14-9 30-6 44h17c2-16 1-32-3-46Z" fill="#59665C"/><circle cx="2" cy="42" r="7" fill="#59665C"/><g id="bowForeBack" transform="translate(1 40)"><path d="M-7-2C-8 12-7 26-4 37h14c1-13 0-27-3-39Z" fill="#66756A"/><path d="M-4 34h14l-1 6H-3Z" fill="#E8DFCE"/><g id="bowHandBack"><path d="M-2 40c-2 6-1 12 2 16 2 3 6 2 7-1 1-5 0-11-2-15Z" fill="#D9A982"/></g></g></g>
             <g id="bowTorso">
               <path d="M-24 10C-27-24-22-62-11-82c7-5 24-5 31 1 8 18 10 56 6 91-16 5-36 5-52 0Z" fill="#8A9A8C"/>
               <path d="M-11-82 5-54 20-81l-6-4-9 16-10-15Z" fill="#E8DFCE"/>
@@ -2916,7 +2917,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-0909b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-0912b</p>
   </footer>
 </div>
 
@@ -3267,7 +3268,7 @@ const BOW_POSES = {
   forehead:[130,214,98,22,-146,-48,-42,138,0],
   jeopjokFlip:[130,214,98,22,-146,-48,-42,138,6],
   jeopjok:[130,214,98,22,-146,-126,-42,138,84],
-  goduHapjang:[132,209,58,8,7,-143,-42,138,0],
+  goduHapjang:[130,214,92,0,-125,-138,-42,138,-9],
   rise:[142,197,26,10,7,-143,-29,114,0]
 };
 const BOW_SEQ = {
@@ -3344,9 +3345,11 @@ function bowApply(p){
   $('#bowHead').setAttribute('transform',`translate(4 -82) rotate(${p[3]})`);
   $('#bowArmFront').setAttribute('transform',`translate(11 -70) rotate(${p[4]})`);
   $('#bowForeFront').setAttribute('transform',`translate(1 41) rotate(${p[5]})`);
-  const br=p[2]*Math.PI/180, bx=3*Math.cos(br)+70*Math.sin(br), by=3*Math.sin(br)-70*Math.cos(br);
+  const br=p[2]*Math.PI/180, bx=3*Math.cos(br)+70*Math.sin(br);
+  const by=3*Math.sin(br)-70*Math.cos(br)+9*Math.min(1,Math.max(0,(p[2]-50)/35));
   $('#bowArmBack').setAttribute('transform',`translate(${bx} ${by}) rotate(${p[2]+p[4]})`);
   $('#bowForeBack').setAttribute('transform',`translate(1 40) rotate(${p[5]})`);
+  const handBack=$('#bowHandBack'); if(handBack) handBack.setAttribute('transform',`rotate(${p[8]} 2 40)`);
   $('#bowLegFront').setAttribute('transform',`translate(9 0) rotate(${p[6]})`);
   $('#bowLegBack').setAttribute('transform',`translate(-9 0) rotate(${p[6]})`);
   $('#bowShinFront').setAttribute('transform',`translate(0 55) rotate(${p[7]})`);
@@ -3396,19 +3399,33 @@ function startBowDemo(mode){
 function stopBowDemo(){ bowPlaying=false; releaseBowWakeLock(); if(bowRaf) cancelAnimationFrame(bowRaf); bowRaf=0; bowSyncBtns(); }
 $$('[data-bow-mode]').forEach(b=>b.addEventListener('click',()=>startBowDemo(b.dataset.bowMode)));
 const bowPlayBtn=$('#bowPlayBtn'), bowPauseBtn=$('#bowPauseBtn'), bowLoopBtn=$('#bowLoopBtn');
-if(bowPlayBtn) bowPlayBtn.addEventListener('click',()=>{
+function bowPlay(){
   if(bowPlaying) return;
   if(bowEnded || bowBase>=BOW_SEQ[bowMode].dur){ startBowDemo(); return; }
   bowPlaying=true; bowStart=0; bowSyncBtns(); acquireBowWakeLock();
   if(!bowRaf) bowRaf=requestAnimationFrame(bowFrame);
-});
-if(bowPauseBtn) bowPauseBtn.addEventListener('click',()=>{
+}
+function bowPause(){
   if(!bowPlaying) return;
   if(bowStart) bowBase+=performance.now()-bowStart;
   bowPlaying=false; bowStart=0; releaseBowWakeLock();
   if(bowRaf) cancelAnimationFrame(bowRaf); bowRaf=0;
   bowSyncBtns();
-});
+}
+if(bowPlayBtn) bowPlayBtn.addEventListener('click',bowPlay);
+if(bowPauseBtn) bowPauseBtn.addEventListener('click',bowPause);
+const bowStage=$('#bowStage');
+if(bowStage){
+  bowStage.addEventListener('click',e=>{
+    if(e.target.closest('#bowProgress')) return;
+    if(bowPlaying) bowPause(); else bowPlay();
+  });
+  bowStage.addEventListener('keydown',e=>{
+    if(e.key!=='Enter' && e.key!==' ') return;
+    e.preventDefault();
+    if(bowPlaying) bowPause(); else bowPlay();
+  });
+}
 if(bowLoopBtn) bowLoopBtn.addEventListener('click',()=>{
   bowLoop=!bowLoop; bowSyncBtns();
   if(bowLoop && bowEnded) startBowDemo();
