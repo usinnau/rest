@@ -2946,7 +2946,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1520a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1530a</p>
   </footer>
 </div>
 
@@ -3340,15 +3340,14 @@ const BOW_REAL_DESC = {
   keunjeol:[[0,'<b>큰절</b> — 손바닥 틈 없이 합장하고 바르게 서서 마음을 모읍니다.'],[.12,'<b>큰절</b> — 합장한 채 허리를 30~45도 굽혀 정중히 반배합니다.'],[.27,'<b>큰절</b> — 두 무릎을 꿇고 오른발을 밑에, 왼발을 위에 포개어 엉덩이로 깔고 앉습니다.'],[.37,'<b>오체투지</b> — 양손과 두 팔꿈치, 두 무릎, 이마를 바닥에 대고 몸을 낮춥니다.'],[.48,'<b>접족례</b> — 손목을 돌려 두 손바닥이 하늘을 향하게 귀밑 높이까지 올려 부처님 발을 받들 듯 공경합니다.'],[.61,'<b>고두례(유원반배)</b> — 여러 절을 올릴 때 마지막 절에서 고개를 살짝 들어 코와 바닥 사이에 합장해 머뭅니다.'],[.77,'<b>큰절</b> — 다시 손바닥과 이마를 바닥에 댄 뒤 일어날 준비를 합니다.'],[.86,'<b>큰절</b> — 손으로 바닥을 밀며 발끝과 무릎을 세워 허리를 곧게 펴고 일어납니다.'],[.93,'<b>큰절</b> — 합장 반배로 정중히 마무리합니다.']]
 };
 const BOW_REAL_RATES=[1,0.7,0.5]; const BOW_REAL_COURSE=[
-  {mode:'chasu',from:0,to:0.72,dir:1},
-  {mode:'chasu',from:0.72,to:0.08,dir:-1},
-  {mode:'hapjang',from:0.04,to:0.72,dir:1},
-  {mode:'keunjeol',from:0.02,to:0.99,dir:1},
-  {mode:'banbae',from:0.04,to:0.94,dir:1},
-  {mode:'hapjang',from:0.70,to:0.08,dir:-1},
-  {mode:'chasu',from:0.08,to:0.92,dir:1}
+  {mode:'chasu',from:0,to:0.72},
+  {mode:'hapjang',from:0.18,to:0.74},
+  {mode:'keunjeol',from:0.02,to:0.99},
+  {mode:'banbae',from:0.04,to:0.94},
+  {mode:'hapjang',from:0.68,to:0.99},
+  {mode:'chasu',from:0.08,to:0.96}
 ];
-let bowRealActiveVid=0, bowRealRevTick=0;
+let bowRealActiveVid=0;
 function bowRealVid(){ return bowRealActiveVid===0 ? $('#bowRealVideo') : $('#bowRealVideo2'); }
 function bowRealStandbyVid(){ return bowRealActiveVid===0 ? $('#bowRealVideo2') : $('#bowRealVideo'); } let bowRealMode='chasu', bowRealPlaying=false, bowRealLoop=false, bowRealEnded=false, bowRealRateIdx=0, bowRealGuideMode=0, bowRealStopIdx=-1, bowRealHolding=false, bowRealHoldTimer=0, bowRealCourse=false, bowRealCourseIdx=0;
 let bowRealRaf=0, bowRealBase=0, bowRealStart=0, bowRealPendingFrac=null;
@@ -3504,23 +3503,8 @@ function bowRealFinish(){
 function bowRealFrame(){
   const panel=$('#panel-bow-real');
   if(!panel || panel.hidden || !bowRealPlaying){ bowRealRaf=0; return; }
-  const step=bowRealCourse?BOW_REAL_COURSE[bowRealCourseIdx]:null;
-  const dur=bowRealDuration();
-  if(step && step.dir===-1){
-    const v=bowRealVid(), now=performance.now();
-    const dt=bowRealRevTick?Math.min(0.08,(now-bowRealRevTick)/1000):0.016;
-    bowRealRevTick=now;
-    const r=BOW_REAL_RATES[bowRealRateIdx];
-    const nextT=Math.max(0,(v?v.currentTime:0)-dt*r);
-    if(v && !v.seeking){ try{ v.currentTime=nextT; }catch(e){} }
-    const frac=dur?nextT/dur:0;
-    if(frac<=step.to || nextT<=0.02){ bowRealRaf=0; bowRealRevTick=0; bowRealFinish(); return; }
-    bowRealRender(frac);
-    bowRealRaf=requestAnimationFrame(bowRealFrame);
-    return;
-  }
-  const elapsed=bowRealElapsed(), frac=dur?elapsed/dur:0;
-  const courseEnd=step?(step.to??1):1;
+  const dur=bowRealDuration(), elapsed=bowRealElapsed(), frac=dur?elapsed/dur:0;
+  const courseEnd=bowRealCourse?(BOW_REAL_COURSE[bowRealCourseIdx]?.to??1):1;
   if(elapsed>=dur || (bowRealCourse && frac>=courseEnd)){ bowRealRaf=0; bowRealFinish(); return; }
   if(!bowRealCourse && bowRealGuideMode===1 && !bowRealHolding){
     const stops=BOW_REAL_STOPS[bowRealMode]||[];
@@ -3551,20 +3535,16 @@ function bowRealPlay(silent){
   if(bowRealPlaying) return;
   if(bowRealEnded){ bowRealSeek(0); bowRealStopIdx=-1; }
   bowRealEnded=false; bowRealPlaying=true;
-  const v=bowRealVid(), step=bowRealCourse?BOW_REAL_COURSE[bowRealCourseIdx]:null;
+  const v=bowRealVid();
   if(v){
-    if(step && step.dir===-1){
-      v.pause(); bowRealRevTick=performance.now();
+    const r=bowRealGuideMode===1 && bowRealRateIdx===0?(bowRealMode==='keunjeol'?0.48:0.42):BOW_REAL_RATES[bowRealRateIdx];
+    if(silent){
+      v.playbackRate=0.25;
+      const pr=v.play(); if(pr && pr.catch) pr.catch(()=>{});
+      bowRealRampRate(0.22,r,420);
     }else{
-      const r=bowRealGuideMode===1 && bowRealRateIdx===0?(bowRealMode==='keunjeol'?0.48:0.42):BOW_REAL_RATES[bowRealRateIdx];
-      if(silent){
-        v.playbackRate=0.25;
-        const pr=v.play(); if(pr && pr.catch) pr.catch(()=>{});
-        bowRealRampRate(0.22,r,420);
-      }else{
-        v.playbackRate=r;
-        const pr=v.play(); if(pr && pr.catch) pr.catch(()=>{});
-      }
+      v.playbackRate=r;
+      const pr=v.play(); if(pr && pr.catch) pr.catch(()=>{});
     }
   }
   bowRealSyncBtns(); if(!silent) bowRealFlashToggle(); acquireBowRealWakeLock();
@@ -3620,8 +3600,8 @@ function bowRealSwapNext(step){
     const t0=(BOW_REAL[step.mode].dur||8)*step.from;
     try{ if(Math.abs((nxt.currentTime||0)-t0)>0.35) nxt.currentTime=t0; }catch(e){}
     nxt.hidden=false;
-    if(step.dir===-1){ nxt.pause(); bowRealRevTick=performance.now(); }
-    else{ nxt.playbackRate=r; const p=nxt.play(); if(p&&p.catch) p.catch(()=>{}); }
+    nxt.playbackRate=r;
+    const p=nxt.play(); if(p&&p.catch) p.catch(()=>{});
     bowRealActiveVid=1-bowRealActiveVid;
     nxt.classList.remove('is-off');
     if(cur){
