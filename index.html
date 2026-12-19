@@ -1153,7 +1153,9 @@
   .bow-real-stage:focus,.bow-real-stage:focus-visible{outline:none}
   .bow-real-stage img,.bow-real-stage video{display:block;width:100%;height:100%;object-fit:cover;object-position:center 32%}
   .bow-real-stage [hidden]{display:none}
-  .bow-real-stage .bow-progress{bottom:2px}
+  #panel-bow-real .bow-modes{grid-template-columns:repeat(4,1fr)}
+  #panel-bow-real .bow-modes button{font-size:13px}
+  .bow-real-stage .bow-progress{bottom:2px;touch-action:none}
   .bow-real-stage .bow-progress::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--sage) var(--p),rgba(255,255,255,.55) var(--p))}
   .bow-real-stage .bow-progress::-moz-range-track{background:rgba(255,255,255,.55)}
   .bow-real-icon-btn{order:2;flex:0 0 auto;width:36px;height:36px;padding:0;border-radius:50%;border:1px solid var(--line-soft);background:var(--card);color:var(--sage);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:.18s ease}
@@ -2957,7 +2959,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1034b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1100a</p>
   </footer>
 </div>
 
@@ -3513,10 +3515,10 @@ const BOW_REAL = {
   keunjeol:{src:'images/bow-keunjeol.mp4',dur:21}
 };
 const BOW_REAL_DESC = {
-  chasu:[[0,'<b>차수</b> — 자연스러운 차렷자세에서 발뒤꿈치를 가지런히 모으고 바르게 섭니다.'],[.25,'<b>차수</b> — 왼손 손등을 오른손으로 가볍게 잡고, 오른손 검지와 중지 사이에 왼손 손가락과 손등 관절이 오게 합니다.'],[.55,'<b>차수</b> — 엄지는 자연스럽게 교차해 명치 부근에 가볍게 둡니다. 허리와 가슴을 펴고 턱을 당기며 시선은 콧등에 둡니다.'],[.82,'<b>차수</b> — 앉아 있을 때는 무릎 위에 단정히 두고, 이 자세로 고요히 숨을 쉬며 머뭅니다.']],
+  chasu:[[0,'<b>차수</b> — 자연스러운 차렷자세에서 발뒤꿈치를 가지런히 모으고 바르게 섭니다.'],[.25,'<b>차수</b> — 왼손 손등 위를 오른손으로 가볍게 감싸 쥐고, 엄지를 자연스럽게 교차합니다.'],[.55,'<b>차수</b> — 모은 손은 아랫배(단전)에 가볍게 둡니다. 허리와 가슴을 펴고 턱을 당기며 시선은 콧등에 둡니다.'],[.82,'<b>차수</b> — 앉아 있을 때는 무릎 위에 단정히 두고, 이 자세로 고요히 숨을 쉬며 머뭅니다.']],
   hapjang:[[0,'<b>합장</b> — 자연스러운 차렷자세에서 발을 모으고 바르게 섭니다. 고개는 반듯하고 공손하게 둡니다.'],[.25,'<b>합장</b> — 두 손바닥을 틈 없이 모으고 손가락이 어그러지지 않게 나란히 붙입니다.'],[.55,'<b>합장</b> — 손목은 가슴 가운데에서 손가락 두 마디쯤 떨어지게, 손끝은 코끝을 향하게 세우고 팔꿈치는 들지 않습니다.'],[.82,'<b>합장</b> — 두 팔은 겨드랑이에서 약간 떨어지게 두고 숨을 고요히 쉬며 머뭅니다.']],
   banbae:[[0,'<b>반배(합장저두)</b> — 손바닥을 틈 없이 모으고 손끝은 코끝을 향하게 합장합니다.'],[.35,'<b>반배(합장저두)</b> — 합장한 상체 모양을 그대로 유지하며 허리를 30~45도 굽혀 정중히 인사합니다.'],[.65,'<b>반배(합장저두)</b> — 숙인 자세로 잠시 머물며 숨을 고요히 쉽니다.'],[.85,'<b>반배(합장저두)</b> — 천천히 허리를 펴고 합장으로 돌아옵니다. 큰절 전후에도 이렇게 반배합니다.']],
-  keunjeol:[[0,'<b>큰절</b> — 손바닥 틈 없이 합장하고 바르게 선 뒤, 합장한 채 허리를 30~45도 굽혀 반배합니다.'],[.12,'<b>큰절</b> — 합장한 상태 그대로 무릎을 꿇고, 오른발을 밑에 왼발을 위에 포개어 엉덩이로 깔고 앉습니다.'],[.24,'<b>오체투지</b> — 합장한 손을 풀어 돌리며 손등이 하늘을 향하게 내리고, 오른손과 왼손을 동시에 나란히 바닥에 짚습니다.'],[.36,'<b>오체투지</b> — 이마를 땅에 대고 몸을 납작 엎드립니다. 두 팔꿈치·두 무릎·이마가 바닥에 닿습니다.'],[.46,'<b>접족례</b> — 바닥에 댄 손을 손목에서 천천히 돌려 손날을 거쳐 두 손바닥이 하늘을 보도록 뒤집습니다.'],[.56,'<b>접족례</b> — 손바닥 수평을 유지하고 손끝은 머리 끝을 넘지 않게 귀 근처까지 올려, 부처님 두 발을 받들 듯 공경하며 머뭅니다.'],[.66,'<b>접족례</b> — 손바닥 수평을 유지한 채 천천히 내리고, 손목을 돌려 손날을 거쳐 손등이 하늘을 향하게 바닥을 짚으며 이마를 땅에 댑니다.'],[.76,'<b>고두례(유원반배)</b> — 팔꿈치는 땅에 댄 채 허리 쪽으로 조금 옮기고, 고개를 살짝 들어 코와 바닥 사이에 합장해 머뭅니다.'],[.86,'<b>고두례(유원반배)</b> — 팔꿈치를 땅에 댄 채 천천히 손을 내리고 다시 두 손과 이마를 땅에 댑니다.'],[.93,'<b>큰절</b> — 손을 엎어 바닥을 짚고 발끝을 세워 합장하며 일어나, 반배를 깊이 숙인 뒤 합장으로 마무리합니다.']]
+  keunjeol:[[0,'<b>큰절</b> — 손바닥 틈 없이 합장하고 바르게 선 뒤, 합장한 채 허리를 30~45도 굽혀 반배합니다.'],[.12,'<b>큰절</b> — 합장한 상태 그대로 무릎을 꿇고, 오른발을 밑에 왼발을 위에 포개어 엉덩이로 깔고 앉습니다.'],[.24,'<b>오체투지</b> — 합장한 손을 풀어 돌리며 손등이 하늘을 향하게 내리고, 오른손과 왼손을 동시에 나란히 바닥에 짚습니다.'],[.36,'<b>오체투지</b> — 이마를 땅에 대고 몸을 납작 엎드립니다. 두 팔꿈치·두 무릎·이마가 바닥에 닿습니다.'],[.46,'<b>접족례</b> — 바닥에 댄 손을 손목에서 천천히 돌려 손날을 거쳐 두 손바닥이 하늘을 보도록 뒤집습니다.'],[.56,'<b>접족례</b> — 손바닥 수평을 유지하고 손끝은 머리 끝을 넘지 않게 귀 근처까지 올려, 부처님 두 발을 받들 듯 공경하며 머뭅니다.'],[.66,'<b>접족례</b> — 손바닥 수평을 유지한 채 천천히 내리고, 손목을 돌려 손날을 거쳐 손등이 하늘을 향하게 바닥을 짚으며 이마를 땅에 댑니다.'],[.76,'<b>고두례(유원반배)</b> — 삼배·108배 등 여러 절을 할 때 마지막 절에서 팔꿈치는 땅에 댄 채 고개를 살짝 들어 코와 바닥 사이에 합장해 머뭅니다.'],[.86,'<b>고두례(유원반배)</b> — 팔꿈치를 땅에 댄 채 천천히 손을 내리고 다시 두 손과 이마를 땅에 댑니다.'],[.93,'<b>큰절</b> — 손을 엎어 바닥을 짚고 발끝을 세워 합장하며 일어나, 반배를 깊이 숙인 뒤 합장으로 마무리합니다.']]
 };
 let bowRealMode='chasu', bowRealPlaying=false, bowRealLoop=false, bowRealEnded=false;
 let bowRealRaf=0, bowRealBase=0, bowRealStart=0, bowRealPendingFrac=null;
