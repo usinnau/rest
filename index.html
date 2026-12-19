@@ -354,6 +354,7 @@
     content:"";position:absolute;left:var(--ax,50%);bottom:-5px;width:10px;height:10px;
     background:#364D3B;transform:translateX(-50%) rotate(45deg)
   }
+  .tts-saved-nudge.below::after{bottom:auto;top:-5px}
   .tts-cont{-webkit-touch-callout:none}
   .tts-saved-picker{position:fixed;z-index:85;width:min(268px,calc(100vw - 24px),calc(100vh - 24px));width:min(268px,calc(100vw - 24px),calc(100dvh - 24px));height:min(268px,calc(100vw - 24px),calc(100vh - 24px));height:min(268px,calc(100vw - 24px),calc(100dvh - 24px));aspect-ratio:1;border-radius:50%;padding:26px 18px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 42%,var(--card) 58%,var(--card-2) 100%);border:1px solid var(--line);box-shadow:0 20px 46px -18px rgba(36,33,29,.5),inset 0 0 0 6px var(--card),inset 0 0 0 7px var(--line);text-align:center;touch-action:none;user-select:none;-webkit-user-select:none;outline:none;overflow:hidden}
   .tts-saved-picker[hidden]{display:none}
@@ -3048,7 +3049,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-2052b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-2056b</p>
   </footer>
 </div>
 
@@ -3449,6 +3450,104 @@ function shortNikayaTitle(seq, maxLen){
   const t = nikayaTitleOf(seq), max = Math.max(4, maxLen || 16);
   return t.length > max ? t.slice(0, max - 1) + '…' : t;
 }
+/* 저장글 말풍선 안내 공통 함수: 쉬는 글·니까야가 같은 문구·로직을 쓰고,
+   하루 한 번 기록(lsKey)만 각자 따로 둡니다. 앞으로 또 생겨도 이 함수를 씁니다. */
+function createSavedNudge(opts){
+  let timer = null, obs = null, scrollFn = null;
+  function stopWatch(){
+    if (obs){ obs.disconnect(); obs = null; }
+    if (scrollFn){
+      window.removeEventListener('scroll', scrollFn);
+      window.removeEventListener('resize', scrollFn);
+      scrollFn = null;
+    }
+  }
+  function dismiss(){
+    if (timer){ clearTimeout(timer); timer = null; }
+    stopWatch();
+    const el = document.getElementById(opts.id);
+    if (el) el.remove();
+  }
+  /* 달력 말풍선처럼, 표기가 화면 안에 온전히 들어온 뒤에야 안내합니다.
+     화면 밖에 있을 때 미리 띄워 하루 한 번의 안내를 소모하지 않습니다. */
+  function inView(){
+    const target = opts.target();
+    if (!target || target.hidden) return false;
+    const r = target.getBoundingClientRect();
+    return r.width > 0 && r.height > 0 &&
+      r.top >= 4 && r.bottom <= window.innerHeight - 12 &&
+      r.left >= 0 && r.right <= window.innerWidth;
+  }
+  function seenToday(){
+    try { return localStorage.getItem(opts.lsKey) === TODAY; } catch(e){ return false; }
+  }
+  function showNow(){
+    const container = opts.container(), target = opts.target();
+    if (!opts.hasSaved() || !container || !target || target.hidden || document.getElementById(opts.id)) return;
+    if (!inView()){ maybeShow(); return; }
+    if (seenToday()) return;
+    const barRect = container.getBoundingClientRect();
+    const wrapRect = target.getBoundingClientRect();
+    if (!barRect.width || !wrapRect.width) return;
+    const el = document.createElement('div');
+    el.id = opts.id;
+    el.className = 'tts-saved-nudge' + (opts.placement === 'below' ? ' below' : '');
+    el.setAttribute('role', 'status');
+    const b = document.createElement('b'); b.textContent = '누르고 있으면 골라 들을 수 있어요';
+    const sp = document.createElement('span'); sp.textContent = '길게 누르면 원형 로터리에서 원하는 글부터 들을 수 있어요';
+    el.append(b, sp);
+    el.addEventListener('click', dismiss);
+    container.appendChild(el);
+    const bw = el.offsetWidth || 230;
+    const bh = el.offsetHeight || 52;
+    const cx = wrapRect.left - barRect.left + wrapRect.width / 2;
+    const left = Math.max(0, Math.min(Math.max(0, barRect.width - bw), cx - bw / 2));
+    el.style.left = `${left}px`;
+    el.style.top = opts.placement === 'below'
+      ? `${wrapRect.bottom - barRect.top + 10}px`
+      : `${wrapRect.top - barRect.top - bh - 10}px`;
+    el.style.setProperty('--ax', `${Math.max(16, Math.min(bw - 16, cx - left))}px`);
+    try { localStorage.setItem(opts.lsKey, TODAY); } catch(e){}
+    timer = setTimeout(()=>{
+      el.classList.add('fade');
+      setTimeout(()=> el.remove(), 650);
+    }, 10000);
+  }
+  function maybeShow(){
+    const target = opts.target();
+    if (!opts.hasSaved() || !target || target.hidden || document.getElementById(opts.id)) return;
+    if (seenToday()) return;
+    if (obs || scrollFn) return;
+    if ('IntersectionObserver' in window){
+      obs = new IntersectionObserver(entries => {
+        if (entries.some(e => e.isIntersecting && e.intersectionRatio >= 1) && inView()){
+          stopWatch();
+          showNow();
+        }
+      }, { threshold: 1, rootMargin: '-4px 0px -12px 0px' });
+      obs.observe(target);
+    } else {
+      /* 관찰자를 못 쓰는 브라우저에서도 바로 띄우지 않고, 스크롤해 표기가 보일 때 띄웁니다. */
+      scrollFn = () => {
+        if (!inView()) return;
+        stopWatch();
+        showNow();
+      };
+      window.addEventListener('scroll', scrollFn, { passive: true });
+      window.addEventListener('resize', scrollFn);
+      scrollFn();
+    }
+  }
+  return { maybeShow, dismiss };
+}
+const nikayaSavedNudge = createSavedNudge({
+  id: 'nikayaSavedNudge',
+  lsKey: 'shimteo.nikaya.savedNudge',
+  hasSaved: () => !!(nikayaState.savedSeqs && nikayaState.savedSeqs.length),
+  container: () => document.querySelector('.nikaya-tts-row'),
+  target: () => $('#nikayaContWrap'),
+  placement: 'below'
+});
 function updateNikayaSavedUi(){
   const n = nikayaState.savedSeqs.length;
   const wrap = $('#nikayaContWrap'), txt = $('#nikayaContTxt'), cnt = $('#nikayaSavedCount');
@@ -3482,6 +3581,7 @@ function updateNikayaSavedUi(){
     }
   }
   if (typeof syncNikayaPicker === 'function') syncNikayaPicker();
+  if (n) nikayaSavedNudge.maybeShow(); else nikayaSavedNudge.dismiss();
 }
 ['touchstart','touchmove','wheel'].forEach(ev => window.addEventListener(ev, e=>{
   if (!nikayaState.ttsOn) return;
@@ -5748,86 +5848,15 @@ function updateTtsRotary(){
   if (ttsRotaryNextTitle) ttsRotaryNextTitle.textContent = nextId ? shortTtsTitle(nextId, baseLen - 1) : '';
   ttsRotaryNext.hidden = !nextId;
 }
-const TTS_SAVED_NUDGE_LS = 'shimteo.tts.savedNudge';
-let ttsSavedNudgeTimer = null;
-let ttsSavedNudgeObs = null;
-let ttsSavedNudgeScroll = null;
-function stopTtsSavedNudgeWatch(){
-  if (ttsSavedNudgeObs){ ttsSavedNudgeObs.disconnect(); ttsSavedNudgeObs = null; }
-  if (ttsSavedNudgeScroll){
-    window.removeEventListener('scroll', ttsSavedNudgeScroll);
-    window.removeEventListener('resize', ttsSavedNudgeScroll);
-    ttsSavedNudgeScroll = null;
-  }
-}
-function dismissTtsSavedNudge(){
-  if (ttsSavedNudgeTimer){ clearTimeout(ttsSavedNudgeTimer); ttsSavedNudgeTimer = null; }
-  stopTtsSavedNudgeWatch();
-  const el = $('#ttsSavedNudge');
-  if (el) el.remove();
-}
-/* 달력 말풍선처럼, 표기가 화면 안에 온전히 들어온 뒤에야 안내합니다.
-   화면 밖에 있을 때 미리 띄워 하루 한 번의 안내를 소모하지 않습니다. */
-function ttsSavedNudgeInView(){
-  if (!ttsContWrap || ttsContWrap.hidden) return false;
-  const r = ttsContWrap.getBoundingClientRect();
-  return r.width > 0 && r.height > 0 &&
-    r.top >= 4 && r.bottom <= window.innerHeight - 12 &&
-    r.left >= 0 && r.right <= window.innerWidth;
-}
-function showTtsSavedNudgeNow(){
-  if (!ttsSavedIds.length || !ttsBar || !ttsContWrap || ttsContWrap.hidden || $('#ttsSavedNudge')) return;
-  if (!ttsSavedNudgeInView()){ maybeShowTtsSavedNudge(); return; }
-  try { if (localStorage.getItem(TTS_SAVED_NUDGE_LS) === TODAY) return; } catch(e){}
-  const barRect = ttsBar.getBoundingClientRect();
-  const wrapRect = ttsContWrap.getBoundingClientRect();
-  if (!barRect.width || !wrapRect.width) return;
-  const el = document.createElement('div');
-  el.id = 'ttsSavedNudge';
-  el.className = 'tts-saved-nudge';
-  el.setAttribute('role', 'status');
-  const b = document.createElement('b'); b.textContent = '누르고 있으면 골라 들을 수 있어요';
-  const sp = document.createElement('span'); sp.textContent = '길게 누르면 원형 로터리에서 원하는 글부터 들을 수 있어요';
-  el.append(b, sp);
-  el.addEventListener('click', dismissTtsSavedNudge);
-  ttsBar.appendChild(el);
-  const bw = el.offsetWidth || 230;
-  const bh = el.offsetHeight || 52;
-  const cx = wrapRect.left - barRect.left + wrapRect.width / 2;
-  const left = Math.max(0, Math.min(Math.max(0, barRect.width - bw), cx - bw / 2));
-  el.style.left = `${left}px`;
-  el.style.top = `${wrapRect.top - barRect.top - bh - 10}px`;
-  el.style.setProperty('--ax', `${Math.max(16, Math.min(bw - 16, cx - left))}px`);
-  try { localStorage.setItem(TTS_SAVED_NUDGE_LS, TODAY); } catch(e){}
-  ttsSavedNudgeTimer = setTimeout(()=>{
-    el.classList.add('fade');
-    setTimeout(()=> el.remove(), 650);
-  }, 10000);
-}
-function maybeShowTtsSavedNudge(){
-  if (!ttsSavedIds.length || !ttsContWrap || ttsContWrap.hidden || $('#ttsSavedNudge')) return;
-  try { if (localStorage.getItem(TTS_SAVED_NUDGE_LS) === TODAY) return; } catch(e){}
-  if (ttsSavedNudgeObs || ttsSavedNudgeScroll) return;
-  if ('IntersectionObserver' in window){
-    ttsSavedNudgeObs = new IntersectionObserver(entries => {
-      if (entries.some(e => e.isIntersecting && e.intersectionRatio >= 1) && ttsSavedNudgeInView()){
-        stopTtsSavedNudgeWatch();
-        showTtsSavedNudgeNow();
-      }
-    }, { threshold: 1, rootMargin: '-4px 0px -12px 0px' });
-    ttsSavedNudgeObs.observe(ttsContWrap);
-  } else {
-    /* 관찰자를 못 쓰는 브라우저에서도 바로 띄우지 않고, 스크롤해 표기가 보일 때 띄웁니다. */
-    ttsSavedNudgeScroll = () => {
-      if (!ttsSavedNudgeInView()) return;
-      stopTtsSavedNudgeWatch();
-      showTtsSavedNudgeNow();
-    };
-    window.addEventListener('scroll', ttsSavedNudgeScroll, { passive: true });
-    window.addEventListener('resize', ttsSavedNudgeScroll);
-    ttsSavedNudgeScroll();
-  }
-}
+const ttsSavedNudge = createSavedNudge({
+  id: 'ttsSavedNudge',
+  lsKey: 'shimteo.tts.savedNudge',
+  hasSaved: () => ttsSavedIds.length > 0,
+  container: () => ttsBar,
+  target: () => ttsContWrap
+});
+function maybeShowTtsSavedNudge(){ ttsSavedNudge.maybeShow(); }
+function dismissTtsSavedNudge(){ ttsSavedNudge.dismiss(); }
 function updateTtsContLabel(post){
   if (typeof syncTtsSavedPicker === 'function') syncTtsSavedPicker();
   if (!ttsContWrap || !ttsContTxt) return;
