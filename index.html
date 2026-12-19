@@ -3057,7 +3057,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-0705b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-0712b</p>
   </footer>
 </div>
 
@@ -3768,11 +3768,13 @@ function stopNikayaTts(){
 function cleanNikayaTtsText(t){ return savedPickerCleanTtsText(t);}
 function nikayaChunksOf(item){
   /* 쉬는 글과 같은 문장 나누기·읽기 함수: 시작 지점만 '범망경'으로 넘깁니다.
-     니까야 마커는 읽기 목록에서 뺍니다: [Q:...] 질문 배지와 [P]빨리어[/P]는
-     아예 제외하고, [B:ID]...[/B]는 태그만 벗겨 부처님 말씀만 읽습니다.
+     니까야 마커는 읽기 목록에서 뺍니다: [Q:...] 질문 배지 태그와 [P]빨리어[/P]는
+     제외하되 질문 본문은 읽고, [B:ID]...[/B]는 태그만 벗겨 부처님 말씀을 읽습니다.
+     [Q:...][B:ID]말씀[/B][/Q] 중첩도 배지만 빼고 말씀 본문만 읽습니다.
      마커 자리를 줄바꿈으로 바꿔 화면 문단·문장 번호와 하이라이트가 어긋나지 않게 합니다. */
   const body = String(item.body || '')
     .replace(/\[Q:[^\]]*\]/g, '\n')
+    .replace(/\[\/Q\]/g, '\n')
     .replace(/\[P\][\s\S]*?\[\/P\]/g, '\n')
     .replace(/\[B:[^\]]*\]/g, '\n')
     .replace(/\[\/B\]/g, '\n');
@@ -4827,13 +4829,14 @@ async function renderNikayaSeq(seq){
   const bodyEl = $('#nikayaBody');
   bodyEl.innerHTML = '';
   let chunkNo = 0;
-  /* 니까야 마커: [Q:질문자|주제]는 작은 배지, [B:ID]말씀[/B]은 금빛 선 문단,
-     [P]빨리어[/P]는 작고 연한 이탤릭으로 그립니다. Q·P는 읽지 않으므로
-     문장 번호(chunk)를 매기지 않아 TTS 하이라이트 순서와 맞습니다.
+  /* 니까야 마커: [Q:질문자|주제]질문 본문[/Q]는 작은 배지 + 일반 문단,
+     [B:ID]말씀[/B]은 금빛 선 문단, [P]빨리어[/P]는 작고 연한 이탤릭으로 그립니다.
+     배지와 P는 읽지 않으므로 문장 번호(chunk)를 매기지 않고, 질문 본문은
+     번호를 매겨 TTS 하이라이트 순서와 맞습니다. [/Q] 없는 옛 형식도 그대로 됩니다.
      마커가 문단 중간에 섞여도 구간별로 나눠 순서대로 그립니다. */
   const addNikayaPara = (text, cls, seg)=>{
     /* 짝이 맞지 않는 마커 태그가 남아도 화면에 그대로 보이지 않게 벗깁니다 */
-    if (cls !== 'nk-pali') text = String(text || '').replace(/\[\/?[BP](?::[^\]]*)?\]/g, '');
+    if (cls !== 'nk-pali') text = String(text || '').replace(/\[\/?[QBP](?::[^\]]*)?\]/g, '');
     String(text || '').split(/\n+/).map(t=>t.trim()).filter(Boolean).forEach(p=>{
       const pe = document.createElement('p');
       pe.className = 'nk-p' + (cls ? ' ' + cls : '');
@@ -4849,25 +4852,35 @@ async function renderNikayaSeq(seq){
       bodyEl.appendChild(pe);
     });
   };
-  const markerRe = /\[Q:([^\]|]*)(?:\|([^\]]*))?\]|\[B:([^\]]+)\]([\s\S]*?)\[\/B\]|\[P\]([\s\S]*?)\[\/P\]/g;
-  let lastAt = 0, mk;
-  const rawBody = String(item.body || '');
-  while ((mk = markerRe.exec(rawBody)) !== null){
-    if (mk.index > lastAt) addNikayaPara(rawBody.slice(lastAt, mk.index));
-    if (mk[1] !== undefined || mk[2] !== undefined){
-      const who = (mk[1] || '').trim(), topic = (mk[2] || '').trim();
-      const qe = document.createElement('p');
-      qe.className = 'nk-q'; qe.dataset.q = who + '|' + topic;
-      qe.textContent = [who, topic].filter(Boolean).join(' · ');
-      if (qe.textContent) bodyEl.appendChild(qe);
-    } else if (mk[3] !== undefined){
-      addNikayaPara(mk[4], 'nk-buddha', mk[3].trim());
-    } else {
-      addNikayaPara(mk[5], 'nk-pali');
+  /* 질문 본문은 한 문단(줄바꿈 없음)이라 같은 줄의 [/Q]까지만 감쌉니다.
+     [Q:...][B:ID]말씀[/B][/Q]처럼 Q 안에 B가 중첩된 경우도 본문을 같은
+     파서로 다시 그려 배지 + 부처님 말씀 문단(data-seg 유지)이 되고,
+     [/Q]는 남지 않습니다. [/Q]가 없는 옛 형식은 배지만 그립니다. */
+  const renderNikayaMarked = (raw)=>{
+    const markerRe = /\[Q:([^\]|]*)(?:\|([^\]]*))?\](?:([^\n]*?)\[\/Q\])?|\[B:([^\]]+)\]([\s\S]*?)\[\/B\]|\[P\]([\s\S]*?)\[\/P\]/g;
+    let lastAt = 0, mk;
+    while ((mk = markerRe.exec(raw)) !== null){
+      if (mk.index > lastAt) addNikayaPara(raw.slice(lastAt, mk.index));
+      if (mk[1] !== undefined || mk[2] !== undefined){
+        const who = (mk[1] || '').trim(), topic = (mk[2] || '').trim();
+        const qe = document.createElement('p');
+        qe.className = 'nk-q'; qe.dataset.q = who + '|' + topic;
+        qe.textContent = [who, topic].filter(Boolean).join(' · ');
+        if (qe.textContent) bodyEl.appendChild(qe);
+        if (mk[3] && mk[3].trim()){
+          if (/\[(?:Q:|B:|P\])/.test(mk[3])) renderNikayaMarked(mk[3]);
+          else addNikayaPara(mk[3]);
+        }
+      } else if (mk[4] !== undefined){
+        addNikayaPara(mk[5], 'nk-buddha', mk[4].trim());
+      } else {
+        addNikayaPara(mk[6], 'nk-pali');
+      }
+      lastAt = markerRe.lastIndex;
     }
-    lastAt = markerRe.lastIndex;
-  }
-  if (lastAt < rawBody.length) addNikayaPara(rawBody.slice(lastAt));
+    if (lastAt < raw.length) addNikayaPara(raw.slice(lastAt));
+  };
+  renderNikayaMarked(String(item.body || ''));
   nikayaState.renderedSeq = seq;
   nikayaState.ttsPaused = false;
   if (!nikayaState.ttsOn) nikayaState.ttsIdx = 0;
