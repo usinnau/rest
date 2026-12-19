@@ -1165,7 +1165,8 @@
   .bow-real-stage .bow-toggle{opacity:0;transform:scale(1.16);pointer-events:none;transition:opacity .32s ease,transform .32s ease;background:rgba(255,255,255,.32);border-color:rgba(255,255,255,.58);color:rgba(255,255,255,.95);box-shadow:0 2px 12px rgba(0,0,0,.18)}
   .bow-real-stage.is-paused .bow-toggle,.bow-real-stage.is-flash .bow-toggle{opacity:1;transform:scale(1);pointer-events:auto;animation:bowTogglePop .38s cubic-bezier(.34,1.56,.64,1) both}
   @keyframes bowPinPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.7)}60%{box-shadow:0 0 0 8px rgba(255,255,255,0)}}
-  .bow-pin{position:absolute;z-index:2;display:flex;align-items:center;pointer-events:none;transform:translate(-5px,-50%);transition:left .16s linear,top .16s linear,opacity .28s ease}
+  .bow-pin{position:absolute;z-index:2;display:flex;align-items:center;pointer-events:none;transform:translate(-5px,-50%);transition:opacity .2s ease}
+  .bow-pin.is-fading{opacity:0}
   .bow-pin[hidden]{display:none}
   .bow-pin.is-left{flex-direction:row-reverse;transform:translate(calc(-100% + 5px),-50%)}
   .bow-pin.is-up{flex-direction:column-reverse;align-items:flex-start;transform:translate(-5px,calc(-100% + 5px))}
@@ -2952,7 +2953,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1825a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1835a</p>
   </footer>
 </div>
 
@@ -3448,6 +3449,7 @@ function bowRealRender(frac, detailStop){
     if(bowRealGuideMode===2 || bowRealEnded || (!bowRealPlaying && !bowRealHolding && frac<=0.001)){ pin.hidden=true; }
     else if(activePin){
       pin.hidden=false;
+      pin.classList.remove('is-fading');
       pin.style.left=activePin[1]+'%';
       pin.style.top=activePin[2]+'%';
       pin.classList.toggle('is-left',activePin[1]>52);
@@ -3456,19 +3458,20 @@ function bowRealRender(frac, detailStop){
     }else{
       let i=0; while(i<pins.length-1 && frac>=pins[i+1][0]) i++;
       const a=pins[i], b=pins[Math.min(i+1,pins.length-1)];
-      let x=a[1], y=a[2];
+      let fading=false;
       if(i<pins.length-1 && b[0]>a[0]){
         const u=Math.min(1,Math.max(0,(frac-a[0])/(b[0]-a[0])));
-        const move=u>0.72?(u-0.72)/0.28:0;
-        x=a[1]+(b[1]-a[1])*move;
-        y=a[2]+(b[2]-a[2])*move;
+        if(u>0.84) fading=true;
       }
       pin.hidden=false;
-      pin.style.left=x.toFixed(1)+'%';
-      pin.style.top=y.toFixed(1)+'%';
-      pin.classList.toggle('is-left',x>52);
-      pin.classList.toggle('is-up',y>72);
-      if(pinTag.textContent!==a[3]) pinTag.textContent=a[3];
+      pin.classList.toggle('is-fading',fading);
+      if(!fading){
+        pin.style.left=a[1]+'%';
+        pin.style.top=a[2]+'%';
+        pin.classList.toggle('is-left',a[1]>52);
+        pin.classList.toggle('is-up',a[2]>72);
+        if(pinTag.textContent!==a[3]) pinTag.textContent=a[3];
+      }
     }
     const zm=$('#bowRealZoom');
     if(zm){
