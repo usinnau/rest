@@ -1155,8 +1155,9 @@
   .bow-card.is-full{position:fixed;inset:0;z-index:9999;margin:0;border-radius:0;border:0;background-color:#f4efe6;background-image:radial-gradient(circle at 50% 45%,rgba(255,252,245,.55),rgba(232,223,207,.88)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64' fill='none' stroke='%239a8b72' stroke-width='.6' stroke-opacity='.18'%3E%3Cpath d='M0 32h64M32 0v64M0 0l64 64M64 0L0 64'/%3E%3Ccircle cx='32' cy='32' r='14'/%3E%3Ccircle cx='32' cy='32' r='26'/%3E%3C/svg%3E");background-size:auto,64px 64px;padding:12px 12px calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;overflow:hidden}
   [data-theme="dark"] .bow-card.is-full{background-color:#181a17;background-image:radial-gradient(circle at 50% 45%,rgba(36,40,35,.6),rgba(18,20,18,.94)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64' fill='none' stroke='%23b8aa90' stroke-width='.6' stroke-opacity='.13'%3E%3Cpath d='M0 32h64M32 0v64M0 0l64 64M64 0L0 64'/%3E%3Ccircle cx='32' cy='32' r='14'/%3E%3Ccircle cx='32' cy='32' r='26'/%3E%3C/svg%3E")}
   .bow-card.is-full .bow-modes{margin-top:0}
-  .bow-card.is-full .bow-real-stage{flex:1 1 auto;min-height:0;width:auto;height:100%;max-width:100%;max-height:100%;aspect-ratio:3/4;margin:0 auto}
-  .bow-card.is-full .bow-desc{margin:0;min-height:0;max-height:20vh;overflow-y:auto}
+  .bow-card.is-full .bow-head,.bow-card.is-full .bow-modes{flex:0 0 auto}
+  .bow-card.is-full .bow-real-stage{flex:1 1 0;min-height:0;width:min(100%,calc((100dvh - 215px) * .75));max-width:100%;max-height:100%;height:auto;aspect-ratio:3/4;margin:auto}
+  .bow-card.is-full .bow-desc{flex:0 0 auto;margin:0;min-height:54px;max-height:none;font-size:clamp(13.5px,3.8vw,15.5px);line-height:1.52;padding:2px 2px 0;word-break:keep-all}
   @keyframes bowTogglePop{0%{transform:scale(.68);opacity:0}55%{transform:scale(1.13);opacity:1}100%{transform:scale(1);opacity:1}}
   .bow-real-stage .bow-toggle{opacity:0;transform:scale(1.16);pointer-events:none;transition:opacity .32s ease,transform .32s ease;background:rgba(255,255,255,.32);border-color:rgba(255,255,255,.58);color:rgba(255,255,255,.95);box-shadow:0 2px 12px rgba(0,0,0,.18)}
   .bow-real-stage.is-paused .bow-toggle,.bow-real-stage.is-flash .bow-toggle{opacity:1;transform:scale(1);pointer-events:auto;animation:bowTogglePop .38s cubic-bezier(.34,1.56,.64,1) both}
@@ -2940,7 +2941,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1330a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1340a</p>
   </footer>
 </div>
 
@@ -3461,16 +3462,16 @@ function bowRealFrame(){
       bowRealStopIdx=nextIdx;
       bowRealHolding=true; bowRealPlaying=false; bowRealRaf=0;
       const v=$('#bowRealVideo');
-      const targetR=bowRealRateIdx===0?0.75:BOW_REAL_RATES[bowRealRateIdx];
+      const targetR=bowRealRateIdx===0?0.6:BOW_REAL_RATES[bowRealRateIdx];
       const stEl=$('#bowRealStage'); if(stEl) stEl.classList.add('is-holding');
       bowRealSyncBtns();
       bowRealRender(frac,stp);
-      bowRealRampRate(targetR,0.2,240,()=>{ if(bowRealHolding && v && !v.paused) v.pause(); });
+      bowRealRampRate(targetR,0.18,320,()=>{ if(bowRealHolding && v && !v.paused) v.pause(); });
       bowRealHoldTimer=setTimeout(()=>{
         if(!bowRealHolding) return;
         bowRealClearHold();
         bowRealPlay(true);
-      },2600);
+      },3600);
       return;
     }
   }
@@ -3484,11 +3485,11 @@ function bowRealPlay(silent){
   bowRealEnded=false; bowRealPlaying=true;
   const v=$('#bowRealVideo');
   if(v){
-    const r=bowRealGuideMode===1 && bowRealRateIdx===0 ? 0.75 : BOW_REAL_RATES[bowRealRateIdx];
+    const r=bowRealGuideMode===1 && bowRealRateIdx===0 ? 0.6 : BOW_REAL_RATES[bowRealRateIdx];
     if(silent){
       v.playbackRate=0.25;
       const pr=v.play(); if(pr && pr.catch) pr.catch(()=>{});
-      bowRealRampRate(0.25,r,320);
+      bowRealRampRate(0.22,r,420);
     }else{
       v.playbackRate=r;
       const pr=v.play(); if(pr && pr.catch) pr.catch(()=>{});
@@ -3579,7 +3580,7 @@ if(bowRealPinBtn) bowRealPinBtn.addEventListener('click',()=>{
   if(bowRealGuideMode===1){
     const dur=bowRealDuration(), f=dur?bowRealElapsed()/dur:0;
     const stops=BOW_REAL_STOPS[bowRealMode]||[]; let si=-1; stops.forEach((p,idx)=>{ if(f>=p[0]) si=idx; }); bowRealStopIdx=si;
-    if(bowRealPlaying){ const v=$('#bowRealVideo'); if(v) v.playbackRate=(bowRealRateIdx===0?0.75:BOW_REAL_RATES[bowRealRateIdx]); }
+    if(bowRealPlaying){ const v=$('#bowRealVideo'); if(v) v.playbackRate=(bowRealRateIdx===0?0.6:BOW_REAL_RATES[bowRealRateIdx]); }
   }else if(bowRealPlaying){
     const v=$('#bowRealVideo'); if(v) v.playbackRate=BOW_REAL_RATES[bowRealRateIdx];
   }
