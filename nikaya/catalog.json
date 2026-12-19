@@ -7,13 +7,15 @@
       "file": "0001-0005.json",
       "from": 1,
       "to": 5,
-      "count": 5
+      "count": 5,
+      "rev": 2
     },
     {
       "file": "0006-0010.json",
       "from": 6,
       "to": 10,
-      "count": 5
+      "count": 5,
+      "rev": 2
     },
     {
       "file": "0011-0015.json",

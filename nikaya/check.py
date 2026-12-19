@@ -46,5 +46,5 @@ last_seq = expected_seq - 1
 with open(os.path.join(base, "catalog.json"), "r", encoding="utf-8") as f:
     cat = json.load(f)
 assert cat.get("lastSeq") == last_seq, f"catalog lastSeq mismatch: {cat.get('lastSeq')} != {last_seq}"
-assert cat.get("chunks") == chunks, "catalog chunks mismatch"
+assert [{k: c[k] for k in ("file", "from", "to", "count")} for c in cat.get("chunks", [])] == chunks, "catalog chunks mismatch"
 print(f"CHECK_PASS: {last_seq} items across {len(chunks)} chunk(s), lastId={last_id}")

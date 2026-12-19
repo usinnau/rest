@@ -3057,7 +3057,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-0735a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-0745a</p>
   </footer>
 </div>
 
@@ -4777,6 +4777,22 @@ function showNikayaPicker(cx, cy, fromLongPress){ nkPicker.show(cx, cy, fromLong
 function syncNikayaPicker(){ if (typeof nkPicker!== 'undefined' && nkPicker) nkPicker.sync();}
 
 
+async function ensureNikayaOrder(cat){
+  if (nikayaState.order && nikayaState.order.some(x => x.seq === cat.lastSeq)) return;
+  try {
+    const cached = JSON.parse(localStorage.getItem('shimteo.nikaya.order.v1') || 'null');
+    if (Array.isArray(cached) && cached.some(x => x.seq === cat.lastSeq)) { nikayaState.order = cached; return; }
+  } catch(e){}
+  try {
+    const res = await fetch('nikaya/order.json?v=' + cat.lastSeq);
+    if (!res.ok) return;
+    const arr = await res.json();
+    if (Array.isArray(arr)) {
+      nikayaState.order = arr;
+      try { localStorage.setItem('shimteo.nikaya.order.v1', JSON.stringify(arr)); } catch(e){}
+    }
+  } catch(e){}
+}
 async function loadNikayaCatalog(){
   if (nikayaState.catalog) {
     /* 같은 편으로 돌아온 경우 다시 그리면 읽던 위치가 지워지므로 그대로 둡니다 */
@@ -4789,6 +4805,7 @@ async function loadNikayaCatalog(){
     const cat = await res.json();
     nikayaState.catalog = cat;
     if (!nikayaState.seq || nikayaState.seq < 1 || nikayaState.seq > cat.lastSeq) nikayaState.seq = 1;
+    await ensureNikayaOrder(cat);
     await renderNikayaSeq(nikayaState.seq);
   } catch(e) {
     const b = $('#nikayaBody');
@@ -4799,7 +4816,7 @@ async function ensureNikayaChunkFor(seq){
   const cat = nikayaState.catalog; if (!cat) return;
   const ch = (cat.chunks || []).find(c => seq >= c.from && seq <= c.to);
   if (!ch || nikayaState.chunks[ch.file]) return;
-  const res = await fetch('nikaya/' + ch.file + '?t=' + Date.now());
+  const res = await fetch('nikaya/' + ch.file + '?v=' + ch.count + '-' + (ch.rev || 1));
   if (!res.ok) return;
   const arr = await res.json();
   nikayaState.chunks[ch.file] = arr;
@@ -4823,7 +4840,7 @@ async function renderNikayaSeq(seq){
       for (let i=1; i<=cat.lastSeq; i++) {
         const opt = document.createElement('option');
         opt.value = String(i);
-        const found = nikayaState.items.find(x => x.seq === i);
+        const found = nikayaState.items.find(x => x.seq === i) || (nikayaState.order || []).find(x => x.seq === i);
         opt.textContent = found ? (i + '편 · ' + found.title + (found.parts>1?' ('+found.part+'/'+found.parts+')':'')) : (i + '편 불러오기');
         sel.appendChild(opt);
       }
