@@ -1124,9 +1124,9 @@
   .foot-menu3 span{width:100%;max-width:100%;text-align:center;font-size:clamp(7.5px,2.4vw,9px);letter-spacing:-.06em;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink-faint)}
   .bow-card{box-sizing:border-box;width:100%;max-width:100%;min-width:0;padding:14px 14px 12px;overflow:hidden}
   .bow-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
-  .bow-head h2{margin:0;font-family:var(--serif);font-size:clamp(17px,4.8vw,22px);letter-spacing:.02em;white-space:nowrap}
-  .bow-controls{flex:0 0 auto;display:flex;gap:4px}
-  .bow-pause{flex:0 0 auto;padding:5px 8px;border:1px solid var(--line);border-radius:999px;background:var(--card-2);color:var(--ink-soft);font:inherit;font-size:11.5px;white-space:nowrap;cursor:pointer}
+  .bow-head h2{margin:0;font-family:var(--serif);font-size:clamp(15px,4.2vw,21px);letter-spacing:.01em;white-space:nowrap}
+  .bow-controls{flex:0 0 auto;display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end}
+  .bow-pause{flex:0 0 auto;padding:4px 7px;border:1px solid var(--line);border-radius:999px;background:var(--card-2);color:var(--ink-soft);font:inherit;font-size:11px;white-space:nowrap;cursor:pointer}
   .bow-pause[aria-pressed="true"]{background:var(--sage);border-color:var(--sage);color:#fff}
   .bow-modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%;margin:12px 0 10px}
   .bow-modes button{box-sizing:border-box;width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;min-height:42px;padding:7px 1px;line-height:1.3;border:1px solid var(--line);border-radius:13px;background:var(--card-2);color:var(--ink-soft);font:inherit;font-size:clamp(11px,3.3vw,13px);white-space:nowrap;font-weight:600;cursor:pointer}
@@ -2859,7 +2859,7 @@
   <!-- ======================= PANEL: 절하는 법 ======================= -->
   <section id="panel-bow-real" role="tabpanel" hidden>
     <div class="card bow-card">
-      <div class="bow-head"><h2>절하는 법</h2><div class="bow-controls"><button class="bow-pause" id="bowRealPinBtn" type="button" aria-pressed="true" aria-label="영상 위 자세 안내 켜기/끄기">자세안내</button><button class="bow-pause" id="bowRealRateBtn" type="button" aria-pressed="false" aria-label="재생 속도 조절">1배속</button><button class="bow-pause" id="bowRealLoopBtn" type="button" aria-pressed="false">연속재생</button></div></div>
+      <div class="bow-head"><h2>절하는 법</h2><div class="bow-controls"><button class="bow-pause" id="bowRealPinBtn" type="button" aria-pressed="true" aria-label="영상 위 자세 안내 켜기/끄기">자세안내</button><button class="bow-pause" id="bowRealRateBtn" type="button" aria-pressed="false" aria-label="재생 속도 조절">1배속</button><button class="bow-pause" id="bowRealLoopBtn" type="button" aria-pressed="false">연속재생</button><button class="bow-pause" id="bowRealCourseBtn" type="button" aria-pressed="false" aria-label="차수부터 큰절·차수까지 전체 예절 이어보기">전체예절</button></div></div>
       <div class="bow-modes" role="group" aria-label="실사 절 자세 고르기">
         <button type="button" data-bow-real-mode="chasu" aria-pressed="true">차수</button>
         <button type="button" data-bow-real-mode="hapjang" aria-pressed="false">합장</button>
@@ -2944,7 +2944,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1400a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1410a</p>
   </footer>
 </div>
 
@@ -3337,7 +3337,7 @@ const BOW_REAL_DESC = {
   banbae:[[0,'<b>반배(합장저두)</b> — 손바닥을 틈 없이 모으고 손끝은 코끝을 향하게 합장합니다.'],[.34,'<b>반배(합장저두)</b> — 합장한 상체 모양을 그대로 유지하며 허리를 30~45도 굽혀 정중히 인사합니다.'],[.62,'<b>반배(합장저두)</b> — 숙인 자세로 잠시 머물며 숨을 고요히 쉽니다.'],[.86,'<b>반배(합장저두)</b> — 천천히 허리를 펴고 합장으로 돌아옵니다. 큰절 전후에도 이렇게 반배합니다.']],
   keunjeol:[[0,'<b>큰절</b> — 손바닥 틈 없이 합장하고 바르게 서서 마음을 모읍니다.'],[.12,'<b>큰절</b> — 합장한 채 허리를 30~45도 굽혀 정중히 반배합니다.'],[.27,'<b>큰절</b> — 두 무릎을 꿇고 오른발을 밑에, 왼발을 위에 포개어 엉덩이로 깔고 앉습니다.'],[.37,'<b>오체투지</b> — 양손과 두 팔꿈치, 두 무릎, 이마를 바닥에 대고 몸을 낮춥니다.'],[.48,'<b>접족례</b> — 손목을 돌려 두 손바닥이 하늘을 향하게 귀밑 높이까지 올려 부처님 발을 받들 듯 공경합니다.'],[.61,'<b>고두례(유원반배)</b> — 여러 절을 올릴 때 마지막 절에서 고개를 살짝 들어 코와 바닥 사이에 합장해 머뭅니다.'],[.77,'<b>큰절</b> — 다시 손바닥과 이마를 바닥에 댄 뒤 일어날 준비를 합니다.'],[.86,'<b>큰절</b> — 손으로 바닥을 밀며 발끝과 무릎을 세워 허리를 곧게 펴고 일어납니다.'],[.93,'<b>큰절</b> — 합장 반배로 정중히 마무리합니다.']]
 };
-const BOW_REAL_RATES=[1,0.7,0.5]; let bowRealMode='chasu', bowRealPlaying=false, bowRealLoop=false, bowRealEnded=false, bowRealRateIdx=0, bowRealGuideMode=0, bowRealStopIdx=-1, bowRealHolding=false, bowRealHoldTimer=0;
+const BOW_REAL_RATES=[1,0.7,0.5]; const BOW_REAL_COURSE=['chasu','hapjang','banbae','keunjeol','banbae','chasu']; let bowRealMode='chasu', bowRealPlaying=false, bowRealLoop=false, bowRealEnded=false, bowRealRateIdx=0, bowRealGuideMode=0, bowRealStopIdx=-1, bowRealHolding=false, bowRealHoldTimer=0, bowRealCourse=false, bowRealCourseIdx=0;
 let bowRealRaf=0, bowRealBase=0, bowRealStart=0, bowRealPendingFrac=null;
 let bowRealWakeLock=null, bowRealWakeLockPending=false;
 async function acquireBowRealWakeLock(){
@@ -3453,7 +3453,8 @@ function bowRealFlashToggle(){
   bowRealFlashTimer=setTimeout(()=>st.classList.remove('is-flash'),650);
 }
 function bowRealSyncBtns(){
-  const st=$('#bowRealStage'), pinBtn=$('#bowRealPinBtn'), loop=$('#bowRealLoopBtn'), rate=$('#bowRealRateBtn'), toggle=$('#bowRealToggleBtn');
+  const st=$('#bowRealStage'), pinBtn=$('#bowRealPinBtn'), loop=$('#bowRealLoopBtn'), courseBtn=$('#bowRealCourseBtn'), rate=$('#bowRealRateBtn'), toggle=$('#bowRealToggleBtn');
+  if(courseBtn){ courseBtn.setAttribute('aria-pressed',String(bowRealCourse)); courseBtn.textContent=bowRealCourse?('전체 '+(bowRealCourseIdx+1)+'/'+BOW_REAL_COURSE.length):'전체예절'; }
   if(pinBtn){
     const labels=['자세안내','정밀자세','안내끄기'];
     pinBtn.textContent=labels[bowRealGuideMode];
@@ -3471,6 +3472,21 @@ function bowRealSyncBtns(){
   }
 }
 function bowRealFinish(){
+  if(bowRealCourse){
+    if(bowRealCourseIdx < BOW_REAL_COURSE.length - 1){
+      bowRealCourseIdx++;
+      bowRealPlaying=false;
+      setBowRealMode(BOW_REAL_COURSE[bowRealCourseIdx], true, true);
+      return;
+    }
+    if(bowRealLoop){
+      bowRealCourseIdx=0;
+      bowRealPlaying=false;
+      setBowRealMode(BOW_REAL_COURSE[0], true, true);
+      return;
+    }
+    bowRealCourse=false; bowRealCourseIdx=0;
+  }
   if(bowRealLoop){ bowRealRender(1); bowRealPlaying=false; bowRealSeek(0); bowRealPlay(); return; }
   bowRealPlaying=false; bowRealEnded=true; bowRealStart=0;
   bowRealRender(1);
@@ -3545,7 +3561,8 @@ function bowRealSeek(frac){
   }
   bowRealRender(frac);
 }
-function setBowRealMode(mode, autoPlay=true){
+function setBowRealMode(mode, autoPlay=true, keepCourse=false){
+  if(!keepCourse){ bowRealCourse=false; bowRealCourseIdx=0; }
   if(!BOW_REAL[mode]) mode='chasu';
   bowRealPause();
   bowRealMode=mode; bowRealEnded=false; bowRealStopIdx=-1; bowRealBase=0; bowRealStart=0; bowRealPendingFrac=null;
@@ -3563,7 +3580,7 @@ function setBowRealMode(mode, autoPlay=true){
 }
 function startBowReal(){ setBowRealMode(bowRealMode, false); }
 $$('[data-bow-real-mode]').forEach(b=>b.addEventListener('click',()=>setBowRealMode(b.dataset.bowRealMode)));
-const bowRealFullBtn=$('#bowRealFullBtn'), bowRealPinBtn=$('#bowRealPinBtn'), bowRealRateBtn=$('#bowRealRateBtn'), bowRealLoopBtn=$('#bowRealLoopBtn'), bowRealToggleBtn=$('#bowRealToggleBtn'), bowRealStage=$('#bowRealStage'), bowRealProgress=$('#bowRealProgress'), bowRealVideo=$('#bowRealVideo');
+const bowRealCourseBtn=$('#bowRealCourseBtn'), bowRealFullBtn=$('#bowRealFullBtn'), bowRealPinBtn=$('#bowRealPinBtn'), bowRealRateBtn=$('#bowRealRateBtn'), bowRealLoopBtn=$('#bowRealLoopBtn'), bowRealToggleBtn=$('#bowRealToggleBtn'), bowRealStage=$('#bowRealStage'), bowRealProgress=$('#bowRealProgress'), bowRealVideo=$('#bowRealVideo');
 if(bowRealToggleBtn) bowRealToggleBtn.addEventListener('click',e=>{ e.stopPropagation(); if(bowRealPlaying) bowRealPause(); else bowRealPlay(); });
 let bowRealDrag={on:false,moved:false,x:0,y:0,frac:0,suppressUntil:0};
 if(bowRealStage){
@@ -3631,6 +3648,14 @@ if(bowRealFullBtn) bowRealFullBtn.addEventListener('click',e=>{
   bowRealFullBtn.innerHTML=full
     ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M10 14l-7 7"/></svg>'
     : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
+});
+if(bowRealCourseBtn) bowRealCourseBtn.addEventListener('click',()=>{
+  if(bowRealCourse){
+    bowRealCourse=false; bowRealCourseIdx=0; bowRealPause(); bowRealSyncBtns();
+    return;
+  }
+  bowRealCourse=true; bowRealCourseIdx=0;
+  setBowRealMode(BOW_REAL_COURSE[0], true, true);
 });
 if(bowRealLoopBtn) bowRealLoopBtn.addEventListener('click',()=>{
   bowRealLoop=!bowRealLoop; bowRealSyncBtns();
