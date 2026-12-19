@@ -2936,11 +2936,10 @@
       <div class="nikaya-tts-row">
         <button type="button" class="nikaya-tts-btn" id="nikayaTtsBtn" aria-pressed="false"></button>
         <button type="button" class="nikaya-btn nikaya-save-btn" id="nikayaSaveBtn" aria-pressed="false"></button>
-        <button type="button" class="nikaya-btn" id="nikayaBackBtn">오늘 글로</button>
+        <button type="button" class="nikaya-btn" id="nikayaSavedListBtn" aria-expanded="false">저장글</button>
       </div>
       <div class="nikaya-saved-row" id="nikayaSavedRow" hidden>
-        <label id="nikayaContWrap"><input type="checkbox" id="nikayaContChk"><span id="nikayaContTxt">저장된 글 듣기</span></label>
-        <button type="button" class="nikaya-btn" id="nikayaSavedListBtn" aria-expanded="false">저장 목록</button>
+        <label id="nikayaContWrap"><input type="checkbox" id="nikayaContChk"><span id="nikayaContTxt">이어듣기</span></label>
       </div>
       <div class="nikaya-saved-panel" id="nikayaSavedPanel" hidden></div>
       <p class="nikaya-meta" id="nikayaMeta"></p>
@@ -3021,7 +3020,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1815b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1820b</p>
   </footer>
 </div>
 
@@ -3369,8 +3368,6 @@ if(openBowTabBtn) openBowTabBtn.addEventListener('click',()=>{ showTab('bow'); w
 const nikayaState = { catalog: null, chunks: {}, items: [], seq: Number(localStorage.getItem('shimteo.nikaya.seq') || 1), ttsOn: false, ttsGen: 0 };
 const openNikayaTabBtn = $('#openNikayaTabBtn');
 if (openNikayaTabBtn) openNikayaTabBtn.addEventListener('click', ()=>{ showTab('nikaya'); window.scrollTo({top:0,behavior:'smooth'}); });
-const nikayaBackBtn = $('#nikayaBackBtn');
-if (nikayaBackBtn) nikayaBackBtn.addEventListener('click', ()=>{ showTab('today'); window.scrollTo({top:0,behavior:'smooth'}); });
 
 /* 쉬는 글 TTS와 같은 방식: 문장 하이라이트·멈춤 후 이어 듣기·저장글 이어듣기.
    저장 목록과 듣던 위치는 니까야용으로 따로 기기에만 둡니다. */
@@ -3422,7 +3419,9 @@ function updateNikayaSavedUi(){
   row.hidden = !n;
   const chk = $('#nikayaContChk'), txt = $('#nikayaContTxt');
   if (chk) chk.checked = nikayaState.savedCont;
-  if (txt) txt.textContent = n >= 2 ? '저장된 ' + n + '편 이어듣기' : '저장된 글 듣기';
+  if (txt) txt.textContent = '이어듣기';
+  const listBtn = $('#nikayaSavedListBtn');
+  if (listBtn) listBtn.textContent = n >= 2 ? '저장된 ' + n + '편 이어듣기' : (n === 1 ? '저장된 글 듣기' : '저장글');
   const panel = $('#nikayaSavedPanel');
   if (panel && !panel.hidden) renderNikayaSavedList();
 }
@@ -3568,6 +3567,7 @@ if (nikayaContWrap) nikayaContWrap.addEventListener('click', e=>{
 const nikayaSavedListBtn = $('#nikayaSavedListBtn');
 if (nikayaSavedListBtn) nikayaSavedListBtn.addEventListener('click', ()=>{
   const panel = $('#nikayaSavedPanel'); if (!panel) return;
+  if (!nikayaState.savedSeqs.length){ toast('저장한 경전이 없습니다'); return; }
   panel.hidden = !panel.hidden;
   nikayaSavedListBtn.setAttribute('aria-expanded', String(!panel.hidden));
   if (!panel.hidden) renderNikayaSavedList();
@@ -3670,13 +3670,13 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
     if (Math.abs(dx) < 58 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
     const cat = nikayaState.catalog; if (!cat) return;
     if (dx < 0){
-      if (nikayaState.seq > 1){
-        stopNikayaTts(); renderNikayaSeq(nikayaState.seq - 1); window.scrollTo({top:0,behavior:'smooth'});
-      } else { toast('처음 글입니다'); }
-    } else if (dx > 0){
       if (nikayaState.seq < cat.lastSeq){
         stopNikayaTts(); renderNikayaSeq(nikayaState.seq + 1); window.scrollTo({top:0,behavior:'smooth'});
       } else { toast('다음편은 준비중입니다'); }
+    } else if (dx > 0){
+      if (nikayaState.seq > 1){
+        stopNikayaTts(); renderNikayaSeq(nikayaState.seq - 1); window.scrollTo({top:0,behavior:'smooth'});
+      } else { toast('처음 글입니다'); }
     }
   }, { passive: true });
 })();
