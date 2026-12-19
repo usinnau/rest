@@ -3057,7 +3057,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-0755a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-0850a</p>
   </footer>
 </div>
 
@@ -4835,37 +4835,42 @@ async function renderNikayaSeq(seq){
   if (!item) return;
   const sel = $('#nikayaSelect');
   if (sel) {
-    const fmtNkOpt = (i, f)=>{
-      if (!f) return i + '편';
+    const fmtNkOpt = (i, f, idx)=>{
+      if (!f) return i + '.';
       const subClean = String(f.sub || '').replace(/^제\d+장\s*[·.]\s*/, '').split(/\s*[—–-]\s*/)[0].trim();
-      const partTxt = f.parts > 1 ? '(' + f.part + '/' + f.parts + ')' : '';
-      return i + '편' + partTxt + (subClean ? ' · ' + subClean : ' · ' + f.title);
+      const num = idx || f.part || 1;
+      return num + '. ' + (subClean || f.title);
     };
     if (sel.options.length !== cat.lastSeq) {
       sel.innerHTML = '';
-      let curGrp = null, curKey = '';
+      let curGrp = null, curKey = '', curTitle = '', curCnt = 0;
       for (let i=1; i<=cat.lastSeq; i++) {
         const found = nikayaState.items.find(x => x.seq === i) || (nikayaState.order || []).find(x => x.seq === i);
         const opt = document.createElement('option');
         opt.value = String(i);
-        opt.textContent = fmtNkOpt(i, found);
         const gKey = found ? (found.id + '|' + found.title) : '';
         if (found && gKey) {
           if (gKey !== curKey) {
-            curKey = gKey;
+            if (curGrp) curGrp.label = curTitle + ' ' + curCnt + '편';
+            curKey = gKey; curTitle = found.title; curCnt = 0;
             curGrp = document.createElement('optgroup');
-            curGrp.label = found.title;
             sel.appendChild(curGrp);
           }
+          curCnt++;
+          opt.dataset.idx = String(curCnt);
+          opt.textContent = fmtNkOpt(i, found, curCnt);
           curGrp.appendChild(opt);
         } else {
-          curKey = ''; curGrp = null;
+          if (curGrp) curGrp.label = curTitle + ' ' + curCnt + '편';
+          curKey = ''; curGrp = null; curTitle = ''; curCnt = 0;
+          opt.textContent = fmtNkOpt(i, found, 1);
           sel.appendChild(opt);
         }
       }
+      if (curGrp) curGrp.label = curTitle + ' ' + curCnt + '편';
     } else {
       const opt = sel.querySelector('option[value="' + seq + '"]');
-      if (opt) opt.textContent = fmtNkOpt(seq, item);
+      if (opt) opt.textContent = fmtNkOpt(seq, item, Number(opt.dataset.idx || 0));
     }
     sel.value = String(seq);
   }
