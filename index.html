@@ -1151,6 +1151,13 @@
   @keyframes bowTogglePop{0%{transform:scale(.68);opacity:0}55%{transform:scale(1.13);opacity:1}100%{transform:scale(1);opacity:1}}
   .bow-real-stage .bow-toggle{opacity:0;transform:scale(1.16);pointer-events:none;transition:opacity .32s ease,transform .32s ease;background:rgba(255,255,255,.32);border-color:rgba(255,255,255,.58);color:rgba(255,255,255,.95);box-shadow:0 2px 12px rgba(0,0,0,.18)}
   .bow-real-stage.is-paused .bow-toggle,.bow-real-stage.is-flash .bow-toggle{opacity:1;transform:scale(1);pointer-events:auto;animation:bowTogglePop .38s cubic-bezier(.34,1.56,.64,1) both}
+  @keyframes bowPinPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.7)}60%{box-shadow:0 0 0 8px rgba(255,255,255,0)}}
+  .bow-pin{position:absolute;z-index:2;display:flex;align-items:center;pointer-events:none;transform:translate(-5px,-50%);transition:left .42s ease,top .42s ease,opacity .35s ease}
+  .bow-pin[hidden]{display:none}
+  .bow-pin.is-left{flex-direction:row-reverse;transform:translate(calc(-100% + 5px),-50%)}
+  .bow-pin-dot{width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid var(--sage);flex:0 0 auto;animation:bowPinPulse 1.8s ease-out infinite}
+  .bow-pin-line{width:14px;height:1.5px;background:rgba(255,255,255,.85);flex:0 0 auto}
+  .bow-pin-tag{font-style:normal;font-size:11.5px;font-weight:600;line-height:1.25;color:#fff;background:rgba(28,32,29,.72);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);padding:4px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.28);white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.2)}
   #panel-bow-real .bow-modes{grid-template-columns:repeat(4,1fr)}
   #panel-bow-real .bow-modes button{font-size:13px}
   .bow-real-stage .bow-progress{bottom:2px;touch-action:none}
@@ -2848,6 +2855,7 @@
       </div>
       <div class="bow-real-stage" id="bowRealStage">
         <video id="bowRealVideo" muted playsinline preload="none" hidden aria-label="수행자가 절하는 실사 영상"></video>
+        <div class="bow-pin" id="bowRealPin" hidden><i class="bow-pin-dot"></i><span class="bow-pin-line"></span><em class="bow-pin-tag" id="bowRealPinTag"></em></div>
         <button class="bow-toggle" id="bowRealToggleBtn" type="button" aria-label="일시정지"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg></button>
         <input class="bow-progress" id="bowRealProgress" type="range" min="0" max="1000" step="1" value="0" aria-label="실사 절 동작 진행 위치">
       </div>
@@ -2916,7 +2924,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1220a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1230a</p>
   </footer>
 </div>
 
@@ -3268,6 +3276,12 @@ const BOW_REAL = {
   banbae:{src:'images/bow-banbae.mp4',dur:6},
   keunjeol:{src:'images/bow-keunjeol.mp4',dur:21}
 };
+const BOW_REAL_PINS = {
+  chasu:[[0,50,90,'발뒤꿈치 모으기'],[.25,61,38,'왼손 위 오른손 · 아랫배(단전)'],[.82,52,14,'턱 당기고 시선 콧등']],
+  hapjang:[[0,50,90,'두 발 가지런히 모으기'],[.25,62,26,'손바닥 틈 없이 모으기'],[.55,63,22,'손끝은 코끝 높이'],[.82,60,36,'겨드랑이 살짝 떼기']],
+  banbae:[[0,62,26,'가슴 앞 합장'],[.35,67,42,'허리 30~45° 숙이기'],[.85,62,26,'천천히 허리 펴기']],
+  keunjeol:[[0,62,28,'합장 후 반배'],[.12,24,82,'오른발 밑 · 왼발 위 포개기'],[.24,75,81,'이마 · 팔꿈치 · 무릎 닿기'],[.46,77,78,'접족례 · 손바닥 위로(귀밑)'],[.76,74,76,'고두례 · 마지막 절에 합장'],[.93,62,32,'합장 후 반배 마무리']]
+};
 const BOW_REAL_DESC = {
   chasu:[[0,'<b>차수</b> — 자연스러운 차렷자세에서 발뒤꿈치를 가지런히 모으고 바르게 섭니다.'],[.25,'<b>차수</b> — 왼손 손등 위를 오른손으로 가볍게 감싸 쥐고, 엄지를 자연스럽게 교차합니다.'],[.55,'<b>차수</b> — 모은 손은 아랫배(단전)에 가볍게 둡니다. 허리와 가슴을 펴고 턱을 당기며 시선은 콧등에 둡니다.'],[.82,'<b>차수</b> — 앉아 있을 때는 무릎 위에 단정히 두고, 이 자세로 고요히 숨을 쉬며 머뭅니다.']],
   hapjang:[[0,'<b>합장</b> — 자연스러운 차렷자세에서 발을 모으고 바르게 섭니다. 고개는 반듯하고 공손하게 둡니다.'],[.25,'<b>합장</b> — 두 손바닥을 틈 없이 모으고 손가락이 어그러지지 않게 나란히 붙입니다.'],[.55,'<b>합장</b> — 손목은 가슴 가운데에서 손가락 두 마디쯤 떨어지게, 손끝은 코끝을 향하게 세우고 팔꿈치는 들지 않습니다.'],[.82,'<b>합장</b> — 두 팔은 겨드랑이에서 약간 떨어지게 두고 숨을 고요히 쉬며 머뭅니다.']],
@@ -3315,6 +3329,16 @@ function bowRealRender(frac){
   if(desc && text && desc.innerHTML!==text) desc.innerHTML=text;
   const bar=$('#bowRealProgress');
   if(bar){ bar.value=Math.round(frac*1000); bar.style.setProperty('--p',(frac*100)+'%'); }
+  const pin=$('#bowRealPin'), pinTag=$('#bowRealPinTag'), pins=BOW_REAL_PINS[bowMode];
+  if(pin && pinTag && pins && pins.length){
+    let p=pins[0];
+    pins.forEach(item=>{ if(frac>=item[0]) p=item; });
+    pin.hidden=false;
+    pin.style.left=p[1]+'%';
+    pin.style.top=p[2]+'%';
+    pin.classList.toggle('is-left',p[1]>52);
+    if(pinTag.textContent!==p[3]) pinTag.textContent=p[3];
+  }
 }
 let bowRealFlashTimer=0;
 function bowRealFlashToggle(){
