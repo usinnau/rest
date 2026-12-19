@@ -508,6 +508,7 @@
   .arc-item.saved,.arc-item.saved:hover{background:linear-gradient(rgba(227,181,5,.28),rgba(227,181,5,.28)),var(--card)}
   .arc-saved-layer{position:fixed;z-index:90;pointer-events:auto;touch-action:manipulation;min-width:188px;padding:6px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:0 18px 44px -18px rgba(36,33,29,.45);display:grid;gap:2px}
   .arc-saved-layer[hidden]{display:none}
+  .arc-saved-shield{position:fixed;z-index:91;background:transparent;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   .arc-saved-layer button{position:relative;display:flex;align-items:center;gap:9px;width:100%;padding:11px 13px;border-radius:11px;font-size:14px;color:var(--ink);text-align:left;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   .arc-saved-layer button::before{content:"";position:absolute;inset:-1px -6px}
   .arc-saved-layer button>*{pointer-events:none}
@@ -3053,7 +3054,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-2142b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-2145b</p>
   </footer>
 </div>
 
@@ -5502,6 +5503,31 @@ let arcSavedTargetId = null;
 let arcSavedLayerShownAt = 0;
 let arcSavedLayerScrollY = 0;
 let arcSavedLayerSuppressClickUntil = 0;
+let arcSavedLayerSuppressX = -9999, arcSavedLayerSuppressY = -9999;
+let arcSavedShield = null, arcSavedShieldTimer = null;
+/* 레이어가 닫힌 자리에 잠깐 투명 방패를 남겨, 뒤따르는 click/touchend가
+   바닥 원글로 새지 않게 합니다. 방패는 레이어 자리만 덮으므로 다른 곳의
+   정상적인 다음 누름은 막지 않습니다. */
+function armArcSavedShield(){
+  if (!arcSavedLayer || arcSavedLayer.hidden) return;
+  const r = arcSavedLayer.getBoundingClientRect();
+  if (!arcSavedShield){
+    arcSavedShield = document.createElement('div');
+    arcSavedShield.className = 'arc-saved-shield';
+    arcSavedShield.setAttribute('aria-hidden', 'true');
+    ['pointerdown','pointerup','touchstart','touchend','click'].forEach(ev =>
+      arcSavedShield.addEventListener(ev, e=>{ e.preventDefault(); e.stopPropagation(); }));
+    document.body.appendChild(arcSavedShield);
+  }
+  const pad = 28;
+  arcSavedShield.style.left = Math.max(0, r.left - pad) + 'px';
+  arcSavedShield.style.top = Math.max(0, r.top - pad) + 'px';
+  arcSavedShield.style.width = (r.width + pad * 2) + 'px';
+  arcSavedShield.style.height = (r.height + pad * 2) + 'px';
+  arcSavedShield.hidden = false;
+  clearTimeout(arcSavedShieldTimer);
+  arcSavedShieldTimer = setTimeout(()=>{ arcSavedShieldTimer = null; if (arcSavedShield) arcSavedShield.hidden = true; }, 500);
+}
 function hideArcSavedLayer(){
   if (arcSavedLayer) arcSavedLayer.hidden = true;
 }
@@ -5552,7 +5578,9 @@ function showArcSavedLayer(x, y, id){
         downId = null;
         suppressClickUntil = Date.now() + 700;
         arcSavedLayerSuppressClickUntil = suppressClickUntil;
-        e.stopPropagation();
+        arcSavedLayerSuppressX = e.clientX; arcSavedLayerSuppressY = e.clientY;
+        armArcSavedShield();
+        e.stopPropagation(); e.preventDefault();
         fn();
       });
       btn.addEventListener('click', ()=>{
@@ -5576,6 +5604,8 @@ function showArcSavedLayer(x, y, id){
       if (!arcSavedLayer.hidden && !arcSavedLayer.contains(e.target)){
         /* 바깥 첫 누름은 닫기만 하고, 뒤따르는 click이 원글을 열지 않게 막습니다 */
         arcSavedLayerSuppressClickUntil = Date.now() + 700;
+        arcSavedLayerSuppressX = e.clientX; arcSavedLayerSuppressY = e.clientY;
+        armArcSavedShield();
         hideArcSavedLayer();
         e.stopPropagation();
       }
@@ -5585,8 +5615,17 @@ function showArcSavedLayer(x, y, id){
       if (arcSavedLayer && !arcSavedLayer.hidden && !arcSavedLayer.contains(e.target)){
         e.preventDefault(); e.stopPropagation(); return;
       }
-      if (Date.now() < arcSavedLayerSuppressClickUntil && !(arcSavedLayer && arcSavedLayer.contains(e.target))){
-        arcSavedLayerSuppressClickUntil = 0;
+      if (Date.now() < arcSavedLayerSuppressClickUntil && !(arcSavedLayer && arcSavedLayer.contains(e.target))
+          && Math.hypot(e.clientX - arcSavedLayerSuppressX, e.clientY - arcSavedLayerSuppressY) < 90){
+        /* 한 번 삼키고 풀지 않습니다. 뒤따르는 이벤트가 또 와도 같은 자리면 막고,
+           다른 곳의 정상적인 다음 누름은 그대로 받습니다 */
+        e.preventDefault(); e.stopPropagation();
+      }
+    }, true);
+    document.addEventListener('touchend', e=>{
+      if (Date.now() >= arcSavedLayerSuppressClickUntil) return;
+      const t = e.changedTouches && e.changedTouches[0];
+      if (t && Math.hypot(t.clientX - arcSavedLayerSuppressX, t.clientY - arcSavedLayerSuppressY) < 90){
         e.preventDefault(); e.stopPropagation();
       }
     }, true);
