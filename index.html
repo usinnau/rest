@@ -3039,7 +3039,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1900b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1903b</p>
   </footer>
 </div>
 
@@ -3388,9 +3388,11 @@ const nikayaState = { catalog: null, chunks: {}, items: [], seq: Number(localSto
 const openNikayaTabBtn = $('#openNikayaTabBtn');
 if (openNikayaTabBtn) openNikayaTabBtn.addEventListener('click', ()=>{ showTab('nikaya'); window.scrollTo({top:0,behavior:'smooth'}); });
 
-/* 쉬는 글 TTS와 같은 방식: 문장 하이라이트·멈춤 후 이어 듣기·저장글 이어듣기.
-   저장 목록과 듣던 위치는 니까야용으로 따로 기기에만 둡니다. */
-const NIKAYA_SAVED_LS = 'shimteo.nikaya.saved', NIKAYA_POS_LS = 'shimteo.nikaya.pos';
+/* 쉬는 글 TTS와 같은 방식: 문장 하이라이트·저장글 이어듣기.
+   저장 목록만 니까야용으로 기기에 두고, 듣던 위치는 저장하지 않습니다.
+   새로고침·재실행·재입장하면 이어듣기 없이 처음 상태로 시작합니다. */
+const NIKAYA_SAVED_LS = 'shimteo.nikaya.saved';
+try { localStorage.removeItem('shimteo.nikaya.pos'); } catch(e){}
 nikayaState.savedSeqs = []; nikayaState.savedCont = false; nikayaState.savedMode = false;
 nikayaState.ttsPaused = false; nikayaState.ttsChunks = []; nikayaState.ttsIdx = 0;
 /* 쉬는 글 로터리와 같은 표시 기록(메모리만): 들은 편은 저장에서 빠져도
@@ -3404,14 +3406,9 @@ try {
 function persistNikayaSaved(){
   try { localStorage.setItem(NIKAYA_SAVED_LS, JSON.stringify({ ids: nikayaState.savedSeqs })); } catch(e){}
 }
-function nikayaPos(){
-  try { const p = JSON.parse(localStorage.getItem(NIKAYA_POS_LS) || 'null'); return (p && p.seq && p.idx > 0) ? p : null; } catch(e){ return null; }
-}
-function saveNikayaPos(seq, idx){
-  try {
-    if (idx > 0) localStorage.setItem(NIKAYA_POS_LS, JSON.stringify({ seq, idx }));
-    else localStorage.removeItem(NIKAYA_POS_LS);
-  } catch(e){}
+function nikayaPos(){ return null; }
+function saveNikayaPos(){
+  try { localStorage.removeItem('shimteo.nikaya.pos'); } catch(e){}
 }
 const NK_ICON = {
   play:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19z" fill="currentColor" stroke="none"/><path d="M15 9.5a4 4 0 0 1 0 5"/><path d="M17.5 7a7.5 7.5 0 0 1 0 10"/></svg>',
@@ -3423,8 +3420,7 @@ function updateNikayaTtsBtn(){
   const btn = $('#nikayaTtsBtn'); if (!btn) return;
   btn.classList.toggle('playing', nikayaState.ttsOn);
   btn.setAttribute('aria-pressed', String(nikayaState.ttsOn));
-  const pos = nikayaPos();
-  const resumable = nikayaState.ttsPaused || (pos && pos.seq === nikayaState.seq);
+  const resumable = nikayaState.ttsPaused;
   btn.innerHTML = nikayaState.ttsOn ? NK_ICON.pause + '<span>잠깐 멈춤</span>'
     : resumable ? NK_ICON.resume + '<span>이어 듣기</span>'
     : NK_ICON.play + '<span>글 듣기</span>';
@@ -3479,14 +3475,30 @@ function highlightNikayaChunk(idx){
 function pauseNikayaTts(){
   if (!nikayaState.ttsOn && !nikayaState.ttsPaused) { updateNikayaTtsBtn(); return; }
   nikayaState.ttsOn = false; nikayaState.ttsPaused = true; nikayaState.ttsGen++;
-  saveNikayaPos(nikayaState.seq, nikayaState.ttsIdx);
+  saveNikayaPos();
   if (hasSpeech) { try { window.speechSynthesis.cancel(); } catch(e){} }
   if (typeof stopTtsBg === 'function') stopTtsBg();
   if (typeof restoreExistingRadioForTts === 'function') restoreExistingRadioForTts();
   if (typeof releaseTtsWakeLock === 'function') releaseTtsWakeLock();
   updateNikayaTtsBtn();
 }
-function stopNikayaTts(){ pauseNikayaTts(); }
+function stopNikayaTts(){
+  /* 탭을 떠나거나 다른 편으로 옮기면 재생만 멈추고 이어듣기는 남기지 않습니다.
+     돌아와도 읽던 위치로 이동·복원하지 않고 처음 상태로 시작합니다(저장글은 유지). */
+  const wasActive = nikayaState.ttsOn || nikayaState.ttsPaused;
+  nikayaState.ttsOn = false; nikayaState.ttsPaused = false; nikayaState.ttsIdx = 0;
+  nikayaState.savedCont = false; nikayaState.savedMode = false;
+  nikayaState.ttsGen++;
+  saveNikayaPos();
+  if (wasActive && hasSpeech) { try { window.speechSynthesis.cancel(); } catch(e){} }
+  if (wasActive){
+    if (typeof stopTtsBg === 'function') stopTtsBg();
+    if (typeof restoreExistingRadioForTts === 'function') restoreExistingRadioForTts();
+    if (typeof releaseTtsWakeLock === 'function') releaseTtsWakeLock();
+  }
+  highlightNikayaChunk(-1);
+  updateNikayaTtsBtn();
+}
 function cleanNikayaTtsText(t){
   let v = String(t || '');
   /* 화면 표시는 그대로 두고 읽기만 건너뜁니다.
@@ -3555,7 +3567,6 @@ function speakNikayaChunk(myGen){
   if (!nikayaState.ttsOn || myGen !== nikayaState.ttsGen) return;
   while (nikayaState.ttsIdx < nikayaState.ttsChunks.length && !nikayaState.ttsChunks[nikayaState.ttsIdx]) nikayaState.ttsIdx++;
   if (nikayaState.ttsIdx >= nikayaState.ttsChunks.length){ finishNikayaTts(); return; }
-  saveNikayaPos(nikayaState.seq, nikayaState.ttsIdx);
   highlightNikayaChunk(nikayaState.ttsIdx);
   const u = new SpeechSynthesisUtterance(nikayaState.ttsChunks[nikayaState.ttsIdx]);
   u.lang = 'ko-KR'; u.rate = 0.94; u.pitch = 1;
@@ -3571,8 +3582,7 @@ function playNikayaTts(){
   nikayaState.ttsGen++;
   if (hasSpeech) { try { window.speechSynthesis.cancel(); } catch(e){} }
   nikayaState.ttsChunks = nikayaChunksOf(cur);
-  const pos = nikayaPos();
-  nikayaState.ttsIdx = (pos && pos.seq === nikayaState.seq && pos.idx < nikayaState.ttsChunks.length) ? pos.idx : 0;
+  nikayaState.ttsIdx = (nikayaState.ttsPaused && nikayaState.ttsIdx < nikayaState.ttsChunks.length) ? nikayaState.ttsIdx : 0;
   nikayaState.ttsOn = true; nikayaState.ttsPaused = false;
   /* 쉬는 글과 같은 배경음 규칙: '계속'이면 기존 라디오 볼륨만 15%로 낮추고
      일시정지·종료 때 원래 볼륨으로 돌리며, 명상·자연은 글 끝나면 꺼지고,
@@ -3801,7 +3811,7 @@ function toggleNikayaPickerCenter(skipVibrate){
     renderNikayaPicker();
     return;
   }
-  if (seq === nikayaState.seq && (nikayaState.ttsPaused || nikayaPos())){
+  if (seq === nikayaState.seq && nikayaState.ttsPaused){
     if (nikayaState.savedSeqs.includes(seq)) nikayaState.savedMode = true;
     playNikayaTts();
     nkPickerFollow = true;
@@ -4389,9 +4399,8 @@ async function renderNikayaSeq(seq){
     bodyEl.appendChild(pe);
   });
   nikayaState.ttsPaused = false;
+  if (!nikayaState.ttsOn) nikayaState.ttsIdx = 0;
   updateNikayaTtsBtn();
-  const pos = nikayaPos();
-  if (pos && pos.seq === seq) highlightNikayaChunk(pos.idx);
   $('#nikayaInfo').textContent = (item.by === 'gilbeot' ? '길벗' : '도반') + ' 정리 · ' + item.date;
   $('#nikayaPrevBtn').disabled = (seq <= 1);
   $('#nikayaNextBtn').disabled = (seq >= cat.lastSeq);
