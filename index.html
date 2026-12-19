@@ -2913,7 +2913,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1150a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1155a</p>
   </footer>
 </div>
 
@@ -3375,8 +3375,8 @@ function setBowRealMode(mode, autoPlay=true){
     v.hidden=false;
     v.preload='metadata';
     if(v.dataset.mode!==mode){ v.dataset.mode=mode; v.src=BOW_REAL[mode].src; }
-    v.playbackRate=BOW_REAL_RATES[bowRealRateIdx];
     else { try{ v.currentTime=0; }catch(e){} }
+    v.playbackRate=BOW_REAL_RATES[bowRealRateIdx];
   }
   bowRealRender(0);
   if(autoPlay) bowRealPlay();
