@@ -1147,9 +1147,8 @@
   .bow-real-stage{position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:pan-y;user-select:none;width:min(88vw,320px);aspect-ratio:3/4;max-height:56dvh;margin:0 auto;border-radius:18px;overflow:hidden;background:var(--card-2)}
   .bow-real-stage:focus,.bow-real-stage:focus-visible{outline:none}
   .bow-zoom-wrap{position:relative;width:100%;height:100%;transform-origin:50% 50%;transition:transform .78s cubic-bezier(.22,.8,.36,1);will-change:transform}
-  .bow-real-stage img,.bow-real-stage video{display:block;width:100%;height:100%;object-fit:cover;object-position:center 32%}
-  .bow-real-stage video.is-pre{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .22s ease}
-  .bow-real-stage video.is-pre.is-show{opacity:1}
+  .bow-real-stage img,.bow-real-stage video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center 32%;transition:opacity .28s ease}
+  .bow-real-stage video.is-off{opacity:0;pointer-events:none}
   .bow-real-stage [hidden]{display:none}
   .bow-progress-row{position:absolute;left:12px;right:12px;bottom:10px;z-index:3;display:flex;align-items:center;gap:8px}
   .bow-progress-row .bow-progress{position:static;flex:1 1 auto;width:auto;margin:0}
@@ -2871,7 +2870,7 @@
       <div class="bow-real-stage" id="bowRealStage">
         <div class="bow-zoom-wrap" id="bowRealZoom">
           <video id="bowRealVideo" muted playsinline preload="none" hidden aria-label="수행자가 절하는 실사 영상"></video>
-          <video id="bowRealVideo2" class="is-pre" muted playsinline preload="none" hidden aria-hidden="true"></video>
+          <video id="bowRealVideo2" class="is-off" muted playsinline preload="none" hidden aria-hidden="true"></video>
           <div class="bow-pin" id="bowRealPin" hidden><i class="bow-pin-dot"></i><span class="bow-pin-line"></span><em class="bow-pin-tag" id="bowRealPinTag"></em></div>
         </div>
         <button class="bow-toggle" id="bowRealToggleBtn" type="button" aria-label="일시정지"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg></button>
@@ -2947,7 +2946,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1420a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261219-1430a</p>
   </footer>
 </div>
 
@@ -3341,13 +3340,16 @@ const BOW_REAL_DESC = {
   keunjeol:[[0,'<b>큰절</b> — 손바닥 틈 없이 합장하고 바르게 서서 마음을 모읍니다.'],[.12,'<b>큰절</b> — 합장한 채 허리를 30~45도 굽혀 정중히 반배합니다.'],[.27,'<b>큰절</b> — 두 무릎을 꿇고 오른발을 밑에, 왼발을 위에 포개어 엉덩이로 깔고 앉습니다.'],[.37,'<b>오체투지</b> — 양손과 두 팔꿈치, 두 무릎, 이마를 바닥에 대고 몸을 낮춥니다.'],[.48,'<b>접족례</b> — 손목을 돌려 두 손바닥이 하늘을 향하게 귀밑 높이까지 올려 부처님 발을 받들 듯 공경합니다.'],[.61,'<b>고두례(유원반배)</b> — 여러 절을 올릴 때 마지막 절에서 고개를 살짝 들어 코와 바닥 사이에 합장해 머뭅니다.'],[.77,'<b>큰절</b> — 다시 손바닥과 이마를 바닥에 댄 뒤 일어날 준비를 합니다.'],[.86,'<b>큰절</b> — 손으로 바닥을 밀며 발끝과 무릎을 세워 허리를 곧게 펴고 일어납니다.'],[.93,'<b>큰절</b> — 합장 반배로 정중히 마무리합니다.']]
 };
 const BOW_REAL_RATES=[1,0.7,0.5]; const BOW_REAL_COURSE=[
-  {mode:'chasu',from:0,to:0.76},
-  {mode:'hapjang',from:0.24,to:0.74},
-  {mode:'banbae',from:0.12,to:0.90},
-  {mode:'keunjeol',from:0.10,to:0.92},
-  {mode:'banbae',from:0.12,to:0.88},
-  {mode:'chasu',from:0.22,to:0.98}
-]; let bowRealMode='chasu', bowRealPlaying=false, bowRealLoop=false, bowRealEnded=false, bowRealRateIdx=0, bowRealGuideMode=0, bowRealStopIdx=-1, bowRealHolding=false, bowRealHoldTimer=0, bowRealCourse=false, bowRealCourseIdx=0;
+  {mode:'chasu',from:0,to:0.70},
+  {mode:'hapjang',from:0.20,to:0.72},
+  {mode:'banbae',from:0.08,to:0.92},
+  {mode:'keunjeol',from:0.06,to:0.94},
+  {mode:'banbae',from:0.08,to:0.92},
+  {mode:'chasu',from:0.20,to:0.98}
+];
+let bowRealActiveVid=0;
+function bowRealVid(){ return bowRealActiveVid===0 ? $('#bowRealVideo') : $('#bowRealVideo2'); }
+function bowRealStandbyVid(){ return bowRealActiveVid===0 ? $('#bowRealVideo2') : $('#bowRealVideo'); } let bowRealMode='chasu', bowRealPlaying=false, bowRealLoop=false, bowRealEnded=false, bowRealRateIdx=0, bowRealGuideMode=0, bowRealStopIdx=-1, bowRealHolding=false, bowRealHoldTimer=0, bowRealCourse=false, bowRealCourseIdx=0;
 let bowRealRaf=0, bowRealBase=0, bowRealStart=0, bowRealPendingFrac=null;
 let bowRealWakeLock=null, bowRealWakeLockPending=false;
 async function acquireBowRealWakeLock(){
@@ -3371,12 +3373,12 @@ document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='visible' && bowRealPlaying && panel && !panel.hidden) acquireBowRealWakeLock();
 });
 function bowRealDuration(){
-  const v=$('#bowRealVideo');
+  const v=bowRealVid();
   if(v && v.duration && isFinite(v.duration)) return v.duration;
   return BOW_REAL[bowRealMode].dur;
 }
 function bowRealElapsed(){
-  const v=$('#bowRealVideo');
+  const v=bowRealVid();
   return v ? v.currentTime : 0;
 }
 function bowRealRender(frac, detailStop){
@@ -3399,7 +3401,7 @@ function bowRealRender(frac, detailStop){
         if(desc && activePin[4] && desc.innerHTML!==activePin[4]) desc.innerHTML=activePin[4];
       }
     }
-    if(bowRealGuideMode===2 || bowRealEnded || (!bowRealPlaying && !bowRealHolding && frac<=0.001)){ pin.hidden=true; }
+    if(bowRealCourse || bowRealGuideMode===2 || bowRealEnded || (!bowRealPlaying && !bowRealHolding && frac<=0.001)){ pin.hidden=true; }
     else if(activePin){
       pin.hidden=false;
       pin.style.left=activePin[1]+'%';
@@ -3424,7 +3426,7 @@ function bowRealRender(frac, detailStop){
     }
     const zm=$('#bowRealZoom');
     if(zm){
-      const z=(bowRealGuideMode===1 && !bowRealEnded && (bowRealPlaying || bowRealHolding) && activePin && activePin[5])?activePin[5]:1;
+      const z=(!bowRealCourse && bowRealGuideMode===1 && !bowRealEnded && (bowRealPlaying || bowRealHolding) && activePin && activePin[5])?activePin[5]:1;
       if(z>1){
         zm.style.transformOrigin=activePin[1]+'% '+activePin[2]+'%';
         zm.style.transform='scale('+z+')';
@@ -3437,7 +3439,7 @@ function bowRealRender(frac, detailStop){
 let bowRealRampTimer=0;
 function bowRealRampRate(from, to, ms, done){
   clearInterval(bowRealRampTimer); bowRealRampTimer=0;
-  const v=$('#bowRealVideo');
+  const v=bowRealVid();
   if(!v){ if(done) done(); return; }
   const steps=5, stepMs=Math.max(20,Math.round(ms/steps));
   let k=0;
@@ -3495,7 +3497,7 @@ function bowRealFinish(){
   if(bowRealLoop){ bowRealRender(1); bowRealPlaying=false; bowRealSeek(0); bowRealPlay(); return; }
   bowRealPlaying=false; bowRealEnded=true; bowRealStart=0;
   bowRealRender(1);
-  const v=$('#bowRealVideo'); if(v && !v.paused) v.pause();
+  const v=bowRealVid(); if(v && !v.paused) v.pause();
   releaseBowRealWakeLock(); bowRealSyncBtns();
 }
 function bowRealFrame(){
@@ -3504,14 +3506,14 @@ function bowRealFrame(){
   const dur=bowRealDuration(), elapsed=bowRealElapsed(), frac=dur?elapsed/dur:0;
   const courseEnd=bowRealCourse?(BOW_REAL_COURSE[bowRealCourseIdx]?.to??1):1;
   if(elapsed>=dur || (bowRealCourse && frac>=courseEnd)){ bowRealRaf=0; bowRealFinish(); return; }
-  if(bowRealGuideMode===1 && !bowRealHolding){
+  if(!bowRealCourse && bowRealGuideMode===1 && !bowRealHolding){
     const stops=BOW_REAL_STOPS[bowRealMode]||[];
     const nextIdx=bowRealStopIdx+1;
     if(nextIdx<stops.length && frac>=stops[nextIdx][0]){
       const stp=stops[nextIdx];
       bowRealStopIdx=nextIdx;
       bowRealHolding=true; bowRealPlaying=false; bowRealRaf=0;
-      const v=$('#bowRealVideo');
+      const v=bowRealVid();
       const targetR=bowRealRateIdx===0?(bowRealMode==='keunjeol'?0.48:0.42):BOW_REAL_RATES[bowRealRateIdx];
       const stEl=$('#bowRealStage'); if(stEl) stEl.classList.add('is-holding');
       bowRealSyncBtns();
@@ -3533,7 +3535,7 @@ function bowRealPlay(silent){
   if(bowRealPlaying) return;
   if(bowRealEnded){ bowRealSeek(0); bowRealStopIdx=-1; }
   bowRealEnded=false; bowRealPlaying=true;
-  const v=$('#bowRealVideo');
+  const v=bowRealVid();
   if(v){
     const r=bowRealGuideMode===1 && bowRealRateIdx===0?(bowRealMode==='keunjeol'?0.48:0.42):BOW_REAL_RATES[bowRealRateIdx];
     if(silent){
@@ -3551,7 +3553,7 @@ function bowRealPlay(silent){
 function bowRealPause(){
   bowRealClearHold();
   bowRealPlaying=false; bowRealStart=0;
-  const v=$('#bowRealVideo'); if(v && !v.paused) v.pause();
+  const v=bowRealVid(); if(v && !v.paused) v.pause();
   if(bowRealRaf) cancelAnimationFrame(bowRealRaf); bowRealRaf=0;
   releaseBowRealWakeLock(); bowRealSyncBtns();
 }
@@ -3560,7 +3562,7 @@ function bowRealSeek(frac){
   frac=Math.min(1,Math.max(0,frac));
   bowRealClearHold(); bowRealEnded=false; bowRealPendingFrac=null;
   const stops=BOW_REAL_STOPS[bowRealMode]||[]; let si=-1; stops.forEach((p,idx)=>{ if(frac>=p[0]-0.01) si=idx; }); bowRealStopIdx=si;
-  const v=$('#bowRealVideo');
+  const v=bowRealVid();
   if(v){
     if(v.duration && isFinite(v.duration)) v.currentTime=frac*v.duration;
     else bowRealPendingFrac=frac;
@@ -3568,70 +3570,74 @@ function bowRealSeek(frac){
   bowRealRender(frac);
 }
 function bowRealPreloadNext(){
-  const v2=$('#bowRealVideo2');
-  if(!v2) return;
-  if(!bowRealCourse){ v2.hidden=true; v2.classList.remove('is-show'); return; }
+  const sb=bowRealStandbyVid();
+  if(!sb) return;
+  if(!bowRealCourse){ sb.hidden=true; sb.classList.add('is-off'); sb.pause(); return; }
   const nextIdx=bowRealCourseIdx < BOW_REAL_COURSE.length - 1 ? bowRealCourseIdx + 1 : (bowRealLoop ? 0 : -1);
-  if(nextIdx<0){ v2.hidden=true; return; }
+  if(nextIdx<0){ sb.hidden=true; sb.classList.add('is-off'); return; }
   const nextStep=BOW_REAL_COURSE[nextIdx];
   const nextSrc=BOW_REAL[nextStep.mode].src;
-  v2.hidden=false;
-  if(v2.dataset.mode!==nextStep.mode){
-    v2.dataset.mode=nextStep.mode;
-    v2.preload='auto';
-    v2.src=nextSrc;
-    v2.onloadedmetadata=()=>{ try{ v2.currentTime=(BOW_REAL[nextStep.mode].dur||8)*nextStep.from; }catch(e){} };
+  const t0=(BOW_REAL[nextStep.mode].dur||8)*nextStep.from;
+  sb.hidden=false;
+  sb.classList.add('is-off');
+  sb.pause();
+  if(sb.dataset.mode!==nextStep.mode){
+    sb.dataset.mode=nextStep.mode;
+    sb.preload='auto';
+    sb.src=nextSrc;
+    sb.addEventListener('loadedmetadata',()=>{ try{ sb.currentTime=t0; }catch(e){} },{once:true});
   }else{
-    try{ v2.currentTime=(BOW_REAL[nextStep.mode].dur||8)*nextStep.from; }catch(e){}
+    try{ sb.currentTime=t0; }catch(e){}
   }
 }
 function bowRealSwapNext(step){
-  const v1=$('#bowRealVideo'), v2=$('#bowRealVideo2');
+  const cur=bowRealVid(), nxt=bowRealStandbyVid();
   bowRealClearHold();
   bowRealMode=step.mode; bowRealEnded=false; bowRealStopIdx=-1; bowRealPendingFrac=null;
   $$('[data-bow-real-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.bowRealMode===step.mode)));
-  const r=bowRealGuideMode===1 && bowRealRateIdx===0 ? (bowRealMode==='keunjeol'?0.48:0.42) : BOW_REAL_RATES[bowRealRateIdx];
-  if(v2 && v2.dataset.mode===step.mode && v2.readyState>=2){
-    try{ v2.currentTime=(BOW_REAL[step.mode].dur||8)*step.from; }catch(e){}
-    v2.playbackRate=r;
-    v2.classList.add('is-show');
-    const pr2=v2.play(); if(pr2 && pr2.catch) pr2.catch(()=>{});
-    setTimeout(()=>{
-      if(v1){
-        v1.dataset.mode=step.mode;
-        v1.src=BOW_REAL[step.mode].src;
-        const tNow=v2.currentTime||((BOW_REAL[step.mode].dur||8)*step.from);
-        const onRdy=()=>{ try{ v1.currentTime=v2.currentTime||tNow; }catch(e){} v1.playbackRate=r; const p1=v1.play(); if(p1&&p1.catch) p1.catch(()=>{}); v2.classList.remove('is-show'); v2.pause(); bowRealPreloadNext(); };
-        if(v1.readyState>=2) onRdy();
-        else v1.addEventListener('canplay',onRdy,{once:true});
-      }
-    },180);
+  const r=BOW_REAL_RATES[bowRealRateIdx];
+  if(nxt && nxt.dataset.mode===step.mode){
+    const t0=(BOW_REAL[step.mode].dur||8)*step.from;
+    try{ if(Math.abs((nxt.currentTime||0)-t0)>0.35) nxt.currentTime=t0; }catch(e){}
+    nxt.hidden=false;
+    nxt.playbackRate=r;
+    const p=nxt.play(); if(p&&p.catch) p.catch(()=>{});
+    bowRealActiveVid=1-bowRealActiveVid;
+    nxt.classList.remove('is-off');
+    if(cur){
+      cur.classList.add('is-off');
+      setTimeout(()=>{ if(cur!==bowRealVid()){ cur.pause(); bowRealPreloadNext(); } },300);
+    }else{
+      bowRealPreloadNext();
+    }
+    bowRealPlaying=true;
+    bowRealRender(step.from);
+    bowRealSyncBtns();
+    if(!bowRealRaf) bowRealRaf=requestAnimationFrame(bowRealFrame);
   }else{
     bowRealPlaying=false;
     setBowRealMode(step.mode, true, true, step.from);
-    return;
   }
-  bowRealRender(step.from);
-  bowRealSyncBtns();
-  if(!bowRealRaf) bowRealRaf=requestAnimationFrame(bowRealFrame);
 }
 function setBowRealMode(mode, autoPlay=true, keepCourse=false, startFrac=0){
   if(!keepCourse){ bowRealCourse=false; bowRealCourseIdx=0; }
   if(!BOW_REAL[mode]) mode='chasu';
   bowRealPause();
+  bowRealActiveVid=0;
+  const v1=$('#bowRealVideo'), v2=$('#bowRealVideo2');
+  if(v1){ v1.hidden=false; v1.classList.remove('is-off'); }
+  if(v2){ v2.hidden=true; v2.classList.add('is-off'); v2.pause(); }
   bowRealMode=mode; bowRealEnded=false; bowRealStopIdx=-1; bowRealBase=0; bowRealStart=0; bowRealPendingFrac=null;
   $$('[data-bow-real-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.bowRealMode===mode)));
-  const v=$('#bowRealVideo');
-  if(v){
-    v.hidden=false;
-    v.preload='metadata';
+  if(v1){
+    v1.preload='metadata';
     const t0=(BOW_REAL[mode].dur||8)*startFrac;
-    if(v.dataset.mode!==mode){
-      v.dataset.mode=mode; v.src=BOW_REAL[mode].src;
-      if(startFrac>0) v.addEventListener('loadedmetadata',()=>{ try{ v.currentTime=t0; }catch(e){} },{once:true});
+    if(v1.dataset.mode!==mode){
+      v1.dataset.mode=mode; v1.src=BOW_REAL[mode].src;
+      if(startFrac>0) v1.addEventListener('loadedmetadata',()=>{ try{ v1.currentTime=t0; }catch(e){} },{once:true});
     }
-    else { try{ v.currentTime=t0; }catch(e){} }
-    v.playbackRate=BOW_REAL_RATES[bowRealRateIdx];
+    else { try{ v1.currentTime=t0; }catch(e){} }
+    v1.playbackRate=BOW_REAL_RATES[bowRealRateIdx];
   }
   bowRealRender(startFrac);
   bowRealPreloadNext();
@@ -3639,7 +3645,7 @@ function setBowRealMode(mode, autoPlay=true, keepCourse=false, startFrac=0){
 }
 function startBowReal(){ setBowRealMode(bowRealMode, false); }
 $$('[data-bow-real-mode]').forEach(b=>b.addEventListener('click',()=>setBowRealMode(b.dataset.bowRealMode)));
-const bowRealCourseBtn=$('#bowRealCourseBtn'), bowRealFullBtn=$('#bowRealFullBtn'), bowRealPinBtn=$('#bowRealPinBtn'), bowRealRateBtn=$('#bowRealRateBtn'), bowRealLoopBtn=$('#bowRealLoopBtn'), bowRealToggleBtn=$('#bowRealToggleBtn'), bowRealStage=$('#bowRealStage'), bowRealProgress=$('#bowRealProgress'), bowRealVideo=$('#bowRealVideo');
+const bowRealCourseBtn=$('#bowRealCourseBtn'), bowRealFullBtn=$('#bowRealFullBtn'), bowRealPinBtn=$('#bowRealPinBtn'), bowRealRateBtn=$('#bowRealRateBtn'), bowRealLoopBtn=$('#bowRealLoopBtn'), bowRealToggleBtn=$('#bowRealToggleBtn'), bowRealStage=$('#bowRealStage'), bowRealProgress=$('#bowRealProgress'), bowRealVideo=bowRealVid();
 if(bowRealToggleBtn) bowRealToggleBtn.addEventListener('click',e=>{ e.stopPropagation(); if(bowRealPlaying) bowRealPause(); else bowRealPlay(); });
 let bowRealDrag={on:false,moved:false,x:0,y:0,frac:0,suppressUntil:0};
 if(bowRealStage){
@@ -3684,9 +3690,9 @@ if(bowRealPinBtn) bowRealPinBtn.addEventListener('click',()=>{
   if(bowRealGuideMode===1){
     const dur=bowRealDuration(), f=dur?bowRealElapsed()/dur:0;
     const stops=BOW_REAL_STOPS[bowRealMode]||[]; let si=-1; stops.forEach((p,idx)=>{ if(f>=p[0]) si=idx; }); bowRealStopIdx=si;
-    if(bowRealPlaying){ const v=$('#bowRealVideo'); if(v) v.playbackRate=(bowRealRateIdx===0?(bowRealMode==='keunjeol'?0.48:0.42):BOW_REAL_RATES[bowRealRateIdx]); }
+    if(bowRealPlaying){ const v=bowRealVid(); if(v) v.playbackRate=(bowRealRateIdx===0?(bowRealMode==='keunjeol'?0.48:0.42):BOW_REAL_RATES[bowRealRateIdx]); }
   }else if(bowRealPlaying){
-    const v=$('#bowRealVideo'); if(v) v.playbackRate=BOW_REAL_RATES[bowRealRateIdx];
+    const v=bowRealVid(); if(v) v.playbackRate=BOW_REAL_RATES[bowRealRateIdx];
   }
   bowRealSyncBtns();
   const dur=bowRealDuration();
@@ -3694,7 +3700,7 @@ if(bowRealPinBtn) bowRealPinBtn.addEventListener('click',()=>{
 });
 if(bowRealRateBtn) bowRealRateBtn.addEventListener('click',()=>{
   bowRealRateIdx=(bowRealRateIdx+1)%BOW_REAL_RATES.length;
-  const v=$('#bowRealVideo');
+  const v=bowRealVid();
   if(v) v.playbackRate=BOW_REAL_RATES[bowRealRateIdx];
   bowRealSyncBtns();
 });
@@ -3724,7 +3730,7 @@ if(bowRealProgress) bowRealProgress.addEventListener('input',()=>{
   bowRealSeek(Number(bowRealProgress.value)/1000);
   bowRealSyncBtns();
 });
-if(bowRealVideo){
+[bowRealV1,bowRealV2].forEach(bowRealVideo=>{ if(bowRealVideo){
   bowRealVideo.addEventListener('loadedmetadata',()=>{
     if(bowRealPendingFrac!==null && bowRealVideo.duration){
       bowRealVideo.currentTime=bowRealPendingFrac*bowRealVideo.duration;
