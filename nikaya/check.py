@@ -9,9 +9,9 @@ def fail(msg):
 
 
 def norm_pali(s):
+    # 공백·따옴표 표기만 정규화하고, 글자·생략 표기는 그대로 비교한다.
     s = (s or "").strip()
-    for ch in ("“", "”", "‘", "’"):
-        s = s.replace(ch, "")
+    s = s.replace("“", '"').replace("”", '"').replace("‘", "'").replace("’", "'")
     return re.sub(r"\s+", " ", s).strip()
 
 
@@ -289,9 +289,10 @@ for fp in files:
                 if not pm:
                     fail(f"seq {item['seq']}: malformed [P] paragraph for {sid}")
                 p_norm = norm_pali(pm.group(1))
-                # 덩어리 박스: 앞머리 원문 생략 표기(…pe…)는 허용하고,
-                # 나머지는 [B] 세그먼트부터 이어지는 연속 세그먼트 팔리어 합본과 일치해야 한다.
-                p_norm = re.sub(r"^(?:…|\.\.\.)\s*pe\s*(?:…|\.\.\.)\s*", "", p_norm)
+                # [P]는 [B] 세그먼트부터 이어지는 연속 세그먼트 팔리어 합본과
+                # 공백·따옴표 정규화 후 정확히 일치해야 한다(앞머리 …pe…도 원문 세그먼트에 있어야 함).
+                if len(bm.group(2)) > len(pm.group(1)) * 1.5:
+                    fail(f"seq {item['seq']}: [B] translation much longer than [P] for {sid} (truncated [P]?)")
                 si = ids.index(sid)
                 if si <= prev_b_idx:
                     fail(f"seq {item['seq']}: [B] segment ids not in increasing order at {sid}")
