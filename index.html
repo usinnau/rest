@@ -1198,7 +1198,7 @@
   .sg-modal-btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
   .sg-modal-btns button{min-height:44px;padding:8px 2px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
   .sg-modal-btns button[hidden]{display:none}
-  .sg-modal-btns .sg-modal-dl{background:var(--sage);border-color:var(--sage);color:#fff}
+  .sg-modal-btns .sg-modal-dl,.sg-modal-btns .sg-modal-resume{background:var(--sage);border-color:var(--sage);color:#fff}
   .sg-note{margin:12px 0 0;font-size:12.5px;line-height:1.7;color:var(--ink-faint);text-align:center}
   .sg-done-msg{margin:10px auto 0;width:min(100%,340px);padding:12px;border-radius:13px;background:var(--gold-soft);color:var(--ink);font-family:var(--serif);font-size:15px;text-align:center;line-height:1.7}
   .nikaya-card{position:relative;overflow:hidden;padding:18px 16px 16px;background-color:#faf6ed;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' fill='none' stroke='rgba(140,115,72,0.08)' stroke-width='0.8'/%3E%3Ccircle cx='24' cy='24' r='12' fill='none' stroke='rgba(140,115,72,0.06)' stroke-width='0.7'/%3E%3C/svg%3E")}
@@ -3248,13 +3248,14 @@
           <h3 id="sgPreviewTitle">사경</h3>
           <div class="sg-modal-scroll"><img id="sgPreviewImg" alt="사경 쓴 것"></div>
           <div class="sg-modal-btns">
+            <button type="button" id="sgPreviewResume" class="sg-modal-resume">이어쓰기</button>
             <button type="button" id="sgPreviewDl" class="sg-modal-dl">내려받기</button>
             <button type="button" id="sgPreviewDel">지우기</button>
             <button type="button" id="sgPreviewClose">닫기</button>
           </div>
         </div>
       </div>
-      <p class="sg-note">연한 글자를 따라 손가락으로 천천히 덧써 보세요. 쓴 것은 이 기기에 저장돼 이어 쓸 수 있어요.<br>‘쓴 것 보기’로 크게 보고, ‘쓴 것 저장’을 누르면 아래 보관함에 남습니다. 보관한 것을 누르면 내려받거나 지울 수 있어요.</p>
+      <p class="sg-note">연한 글자를 따라 손가락으로 천천히 덧써 보세요. 쓴 것은 이 기기에 저장돼 이어 쓸 수 있어요.<br>‘쓴 것 보기’로 크게 보고, ‘쓴 것 저장’을 누르면 아래 보관함에 남습니다. 보관한 것을 누르면 이어 쓰거나 내려받거나 지울 수 있어요.</p>
     </div>
   </section>
 
@@ -3331,7 +3332,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-2309b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-2311b</p>
   </footer>
 </div>
 
@@ -4143,9 +4144,10 @@ function sgOpenPreview(item){
   const img = $('#sgPreviewImg');
   img.alt = sgTitleOf(sutra, lang) + ' 사경';
   img.src = cv.toDataURL('image/png');
+  $('#sgPreviewResume').hidden = !item;
   $('#sgPreviewDl').hidden = !item;
   $('#sgPreviewDel').hidden = !item;
-  document.querySelector('.sg-modal-btns').style.gridTemplateColumns = item ? '1fr 1fr 1fr' : '1fr';
+  document.querySelector('.sg-modal-btns').style.gridTemplateColumns = item ? '1fr 1fr 1fr 1fr' : '1fr';
   modal.hidden = false;
 }
 function sgClosePreview(){
@@ -4189,6 +4191,7 @@ function sgSaveWritten(){
     lang: sgState.lang,
     savedAt: new Date().toISOString(),
     written: entries.length,
+    pos: sgState.idx,
     strokes: JSON.parse(JSON.stringify(sgState.strokes[key] || {}))
   };
   const list = sgLoadSaved();
@@ -4204,6 +4207,54 @@ function sgSaveWritten(){
   sgRenderSaved();
   sgRender();
   alert('저장했습니다. 보관 목록에서 볼 수 있고, 새로 쓰기를 시작합니다.');
+}
+function sgResumeSaved(item){
+  if (!item) return;
+  const sutra = item.sutra === 'diamond' ? 'diamond' : 'heart';
+  const lang = item.lang === 'hanja' ? 'hanja' : 'hangul';
+  const key = sutra + ':' + lang;
+  const total = sgFlatChars(sutra, lang).length;
+  const entries = sgWrittenEntries(item.strokes);
+  if (!entries.length || !total) { alert('이어 쓸 내용이 없습니다.'); return; }
+  /* 이어 쓸 자리: 저장할 때의 위치, 옛 저장본은 마지막 쓴 글자 다음 */
+  let pos = Number.isInteger(item.pos) ? item.pos : entries[entries.length - 1][0] + 1;
+  pos = Math.max(0, Math.min(pos, total - 1));
+  /* 같은 경전·본으로 지금 쓰던 것이 있으면 잃지 않게 보관함에 넣어 둡니다 */
+  const active = sgWrittenEntries(sgState.strokes[key]);
+  let archive = null;
+  if (active.length) {
+    if (!confirm('지금 쓰던 ' + sgTitleOf(sutra, lang) + ' ' + active.length.toLocaleString('ko-KR') + '자가 있습니다.\n보관함에 넣어 두고, 저장한 것을 이어 쓸까요?')) return;
+    archive = {
+      id: Date.now(),
+      sutra: sutra,
+      lang: lang,
+      savedAt: new Date().toISOString(),
+      written: active.length,
+      pos: key === sgKey() ? sgState.idx : (sgState.pos[key] || 0),
+      strokes: JSON.parse(JSON.stringify(sgState.strokes[key] || {}))
+    };
+  }
+  /* 보관함에서 꺼내 이어 쓰므로 목록에서는 빼고, 쓰던 것은 그 자리에 보관합니다 */
+  const list = sgLoadSaved().filter(x => x.id !== item.id);
+  if (archive) list.unshift(archive);
+  if (!sgStoreSaved(list)) {
+    alert('기기 저장 공간이 부족해 이어 쓰지 못했습니다. 쓴 것은 그대로 남아 있습니다.');
+    return;
+  }
+  sgCancelAuto();
+  sgState.sutra = sutra;
+  sgState.lang = lang;
+  sgState.strokes[key] = JSON.parse(JSON.stringify(item.strokes || {}));
+  sgState.pos[key] = pos;
+  sgState.idx = pos;
+  sgState.drawing = false;
+  sgState.cur = null;
+  sgSave();
+  sgClosePreview();
+  sgRenderSaved();
+  sgRender();
+  const panel = $('#panel-sagyeong');
+  if (panel) panel.scrollIntoView({ behavior:'smooth', block:'start' });
 }
 function initSagyeong(){
   const cv = $('#sgCanvas'); if (!cv || cv.dataset.sgInit) return;
@@ -4252,6 +4303,9 @@ function initSagyeong(){
   $('#sgPreviewClose').addEventListener('click', sgClosePreview);
   $('#sgPreviewModal').addEventListener('click', e => { if (e.target === e.currentTarget) sgClosePreview(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') sgClosePreview(); });
+  $('#sgPreviewResume').addEventListener('click', () => {
+    if (sgPreviewItem) sgResumeSaved(sgPreviewItem);
+  });
   $('#sgPreviewDl').addEventListener('click', () => {
     if (sgPreviewItem) sgDownloadImage(sgPreviewItem.sutra, sgPreviewItem.lang, sgPreviewItem.strokes, sgPreviewItem.savedAt);
   });
