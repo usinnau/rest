@@ -1149,12 +1149,13 @@
   .sg-context .done{color:var(--ink-soft)}
   .sg-context .cur{color:var(--sage);font-weight:700;background:var(--gold-soft);border-radius:6px;padding:1px 3px}
   .sg-stage{position:relative;width:min(100%,340px);aspect-ratio:1/1;margin:0 auto 12px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,#fffdf6,#f7f1e2);box-shadow:inset 0 0 0 6px rgba(200,155,75,.08),var(--shadow);overflow:hidden;touch-action:none}
-  html[data-theme="dark"] .sg-stage{background:linear-gradient(180deg,#24211b,#1d1a15)}
+  html[data-theme="dark"] .sg-stage{background:linear-gradient(180deg,#2a2620,#211d17);border-color:rgba(215,195,155,.35)}
+  html[data-theme="dark"] .sg-stage::before,html[data-theme="dark"] .sg-stage::after{background:rgba(232,180,150,.4)}
   .sg-stage::before,.sg-stage::after{content:"";position:absolute;background:rgba(196,118,92,.28);pointer-events:none}
   .sg-stage::before{left:50%;top:0;width:1px;height:100%}
   .sg-stage::after{top:50%;left:0;height:1px;width:100%}
   .sg-guide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:min(62vw,230px);line-height:1;color:rgba(76,107,83,.16);pointer-events:none;user-select:none}
-  html[data-theme="dark"] .sg-guide{color:rgba(215,195,155,.18)}
+  html[data-theme="dark"] .sg-guide{color:rgba(232,214,175,.34)}
   .sg-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
   .sg-acts{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:6px;width:min(100%,340px);margin:0 auto}
   .sg-acts button{min-height:50px;padding:8px 2px;border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
@@ -3278,7 +3279,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-2241b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-2240b</p>
   </footer>
 </div>
 
@@ -3749,8 +3750,8 @@ function sgDrawCanvas(){
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, w, h);
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  ctx.strokeStyle = document.documentElement.dataset.theme === 'dark' ? 'rgba(240,234,224,.92)' : 'rgba(36,33,29,.88)';
-  ctx.lineWidth = Math.max(5, w * 0.022);
+  ctx.strokeStyle = document.documentElement.dataset.theme === 'dark' ? 'rgba(255,250,240,.97)' : 'rgba(36,33,29,.9)';
+  ctx.lineWidth = Math.max(6, w * 0.026);
   const strokes = sgStrokesFor(sgState.idx);
   const all = sgState.cur ? strokes.concat([sgState.cur]) : strokes;
   all.forEach(st => {
@@ -4027,6 +4028,10 @@ function initSagyeong(){
   cv.addEventListener('pointerup', end);
   cv.addEventListener('pointercancel', end);
   window.addEventListener('resize', () => { if (!$('#panel-sagyeong').hidden) sgDrawCanvas(); });
+  const sgRedraw = () => { if (!$('#panel-sagyeong').hidden) sgDrawCanvas(); };
+  const mq = window.matchMedia('(prefers-color-scheme: dark)');
+  if (mq.addEventListener) mq.addEventListener('change', () => { if (typeof applyTheme === 'function' && !state.theme) applyTheme(); setTimeout(sgRedraw, 0); });
+  const tb = $('#themeBtn'); if (tb) tb.addEventListener('click', () => setTimeout(sgRedraw, 0));
 }
 const openSagyeongTabBtn = $('#openSagyeongTabBtn');
 if (openSagyeongTabBtn) openSagyeongTabBtn.addEventListener('click', () => { showTab('sagyeong'); window.scrollTo({top:0,behavior:'smooth'}); });
