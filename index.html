@@ -3188,7 +3188,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-1838b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-1959b</p>
   </footer>
 </div>
 
@@ -4956,6 +4956,25 @@ function showNikayaPicker(cx, cy, fromLongPress){ nkPicker.show(cx, cy, fromLong
 function syncNikayaPicker(){ if (typeof nkPicker!== 'undefined' && nkPicker) nkPicker.sync();}
 
 
+async function ensureNikayaCollectionTotals(){
+  if (nikayaState.collectionTotals) return;
+  try {
+    const cached = JSON.parse(localStorage.getItem('shimteo.nikaya.totals.v1') || 'null');
+    if (cached && typeof cached === 'object') { nikayaState.collectionTotals = cached; return; }
+  } catch(e){}
+  try {
+    const res = await fetch('nikaya/order.json');
+    if (!res.ok) return;
+    const data = await res.json();
+    const arr = Array.isArray(data) ? data : (data.items || []);
+    const seen = {};
+    arr.forEach(x => { if (x.group && x.id) (seen[x.group] = seen[x.group] || new Set()).add(x.id); });
+    const totals = {};
+    Object.keys(seen).forEach(g => { totals[g] = seen[g].size; });
+    nikayaState.collectionTotals = totals;
+    try { localStorage.setItem('shimteo.nikaya.totals.v1', JSON.stringify(totals)); } catch(e){}
+  } catch(e){}
+}
 async function ensureNikayaOrder(cat){
   if (nikayaState.order && nikayaState.order.some(x => x.seq === cat.lastSeq && x.title)) return;
   try {
@@ -5056,9 +5075,12 @@ async function renderNikayaSeq(seq){
     sel.value = String(seq);
   }
   $('#nikayaBadge').textContent = seq + ' / ' + cat.lastSeq + '편 · ' + item.id.toUpperCase();
-  $('#nikayaMeta').textContent = item.group + (item.parts>1 ? ' · ' + item.part + '/' + item.parts + '회' : '');
+  await ensureNikayaCollectionTotals();
+  const suttaNo = (String(item.id || '').match(/\d+/) || [''])[0];
+  const collTotal = (nikayaState.collectionTotals || {})[item.group];
+  $('#nikayaMeta').textContent = item.group + (suttaNo && collTotal ? ' ' + suttaNo + '/' + collTotal + '경' : '');
   $('#nikayaTitle').textContent = item.title;
-  $('#nikayaSub').textContent = item.sub || '';
+  $('#nikayaSub').textContent = (item.sub || '') + (item.parts>1 ? ' (' + item.part + '/' + item.parts + '회)' : '');
   const bodyEl = $('#nikayaBody');
   bodyEl.innerHTML = '';
   let chunkNo = 0;
