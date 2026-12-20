@@ -1699,10 +1699,11 @@
   }
   .candle-main-svg{position:relative;z-index:1;width:140px;height:210px;overflow:visible;cursor:pointer;-webkit-tap-highlight-color:transparent}
   @keyframes sasiWisp{0%{opacity:0;transform:translateY(5px) translateX(0) scaleX(.9)}35%{opacity:.68}70%{opacity:.38;transform:translateY(-9px) translateX(2px) scaleX(1.12)}100%{opacity:0;transform:translateY(-20px) translateX(-1px) scaleX(1.25)}}
-  .sasi-maji{display:none;position:relative;border:none;background:transparent;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
-  body.is-sasi-maji .sasi-maji:not(.sasi-maji--lantern):not(.sasi-maji--read){display:flex;flex-direction:column;align-items:center}
-  body.is-sasi-maji .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"],[data-bg="sinjung"]) .sasi-maji--lantern{display:flex;flex-direction:column;align-items:center}
-  body.is-sasi-maji #lanternReadCard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"],[data-bg="sinjung"]) .sasi-maji--read{display:flex;flex-direction:column;align-items:center}
+  .sasi-maji{display:none;position:relative;border:none;background:transparent;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .9s ease,visibility .9s ease}
+  .sasi-maji:not(.sasi-maji--lantern):not(.sasi-maji--read){display:flex;flex-direction:column;align-items:center}
+  .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"],[data-bg="sinjung"]) .sasi-maji--lantern{display:flex;flex-direction:column;align-items:center}
+  #lanternReadCard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"],[data-bg="sinjung"]) .sasi-maji--read{display:flex;flex-direction:column;align-items:center}
+  body.is-sasi-maji .sasi-maji{opacity:1;visibility:visible;pointer-events:auto}
   .sasi-maji img{width:100%;height:auto;display:block;filter:drop-shadow(0 6px 12px rgba(0,0,0,.65))}
   .sasi-maji-steam{position:absolute;top:-22px;left:50%;width:42px;height:28px;margin-left:-21px;pointer-events:none;overflow:visible}
   .sasi-maji-steam path{fill:none;stroke:rgba(255,252,245,.72);stroke-width:2.2;stroke-linecap:round;filter:blur(1.2px);animation:sasiWisp 3.4s ease-in-out infinite}
@@ -3148,7 +3149,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-1225a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-1235a</p>
   </footer>
 </div>
 
@@ -13501,15 +13502,26 @@ function renderJaeTab(){
   });
 })();
 (function(){
-  const testEnd = Date.now() + 60000;
+  let sasiTm = null;
   const syncSasiMaji = () => {
-    const on = Date.now() < testEnd;
-    document.body.classList.toggle('is-sasi-maji', on);
+    try {
+      const now = new Date();
+      const h = now.getHours();
+      document.body.classList.toggle('is-sasi-maji', h === 10);
+      if (sasiTm) clearTimeout(sasiTm);
+      const next = new Date(now);
+      if (h < 10) next.setHours(10, 0, 0, 50);
+      else if (h === 10) next.setHours(11, 0, 0, 50);
+      else { next.setDate(next.getDate() + 1); next.setHours(10, 0, 0, 50); }
+      const wait = Math.max(1000, Math.min(next - now, 3600000));
+      sasiTm = setTimeout(syncSasiMaji, wait);
+    } catch(e){}
   };
   syncSasiMaji();
-  setTimeout(syncSasiMaji, 60050);
-  setInterval(syncSasiMaji, 5000);
+  setInterval(syncSasiMaji, 20000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) syncSasiMaji(); });
+  window.addEventListener('focus', syncSasiMaji);
+  window.addEventListener('pageshow', syncSasiMaji);
   document.addEventListener('click', e => {
     const btn = e.target && e.target.closest ? e.target.closest('.sasi-maji') : null;
     if (!btn) return;
