@@ -54,4 +54,35 @@ with open(os.path.join(base, "catalog.json"), "r", encoding="utf-8") as f:
     cat = json.load(f)
 assert cat.get("lastSeq") == last_seq, f"catalog lastSeq mismatch: {cat.get('lastSeq')} != {last_seq}"
 assert [{k: c[k] for k in ("file", "from", "to", "count")} for c in cat.get("chunks", [])] == chunks, "catalog chunks mismatch"
-print(f"CHECK_PASS: {last_seq} items across {len(chunks)} chunk(s), lastId={last_id}")
+
+sidx_items = []
+for fp in files:
+    with open(fp, "r", encoding="utf-8") as f:
+        for item in json.load(f):
+            body = item["body"]
+            qa_list = []
+            qm_list = list(re.finditer(r"\[Q:([^|\]]+)\|([^\]]+)\](.*?)\[/Q\]", body, re.S))
+            for qi, qm in enumerate(qm_list):
+                q_end = qm_list[qi + 1].start() if qi + 1 < len(qm_list) else len(body)
+                bm = re.search(r"\[B:[^\]]+\](.*?)\[/B\]", body[qm.end():q_end], re.S)
+                qa_list.append({
+                    "who": qm.group(1).strip(),
+                    "topic": qm.group(2).strip(),
+                    "q": re.sub(r"\s+", " ", qm.group(3)).strip()[:140],
+                    "b": re.sub(r"\s+", " ", bm.group(1)).strip()[:180] if bm else ""
+                })
+            clean_txt = re.sub(r"\[P\].*?\[/P\]", " ", body, flags=re.S)
+            clean_txt = re.sub(r"\[/?(?:Q|B)(?::[^\]]+)?\]", " ", clean_txt)
+            clean_txt = re.sub(r"\s+", " ", clean_txt).strip()
+            sidx_items.append({
+                "seq": item["seq"],
+                "id": item["id"],
+                "title": item["title"],
+                "sub": item.get("sub", ""),
+                "qa": qa_list,
+                "txt": clean_txt
+            })
+sidx_path = os.path.join(base, "search-index.json")
+with open(sidx_path, "w", encoding="utf-8") as f:
+    json.dump({"lastSeq": last_seq, "rev": cat.get("rev", 1), "items": sidx_items}, f, ensure_ascii=False, separators=(",", ":"))
+print(f"CHECK_PASS: {last_seq} items across {len(chunks)} chunk(s), lastId={last_id}, search-index={len(sidx_items)}")

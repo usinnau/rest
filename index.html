@@ -1146,6 +1146,33 @@
   .nikaya-tts-pop{left:0;width:min(272px,100%);min-width:0;box-sizing:border-box}
   .nikaya-body{touch-action:pan-y}
   .nikaya-btn svg{width:15px;height:15px;flex:none}
+  .nk-search-wrap{margin:0 0 12px}
+  .nk-search-box{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.78)}
+  html[data-theme="dark"] .nk-search-box{background:rgba(0,0,0,.28)}
+  .nk-search-box svg{width:15px;height:15px;color:var(--sage);flex:none}
+  .nk-search-inp{flex:1;min-width:0;border:none;background:transparent;color:var(--ink);font:inherit;font-size:13px;outline:none}
+  .nk-search-inp::placeholder{color:var(--ink-faint)}
+  .nk-search-clr{border:none;background:transparent;color:var(--ink-faint);padding:2px 4px;cursor:pointer;display:flex;align-items:center}
+  .nk-search-res{margin-top:8px;max-height:310px;overflow-y:auto;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:6px;display:flex;flex-direction:column;gap:6px}
+  .nk-search-empty{padding:12px 8px;text-align:center;font-size:12.5px;color:var(--ink-faint)}
+  .nk-res-item{padding:9px 10px;border-radius:10px;border:1px solid var(--line-soft);background:rgba(255,255,255,.55);display:flex;flex-direction:column;gap:5px}
+  html[data-theme="dark"] .nk-res-item{background:rgba(255,255,255,.04)}
+  .nk-res-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+  .nk-res-title{font-size:12.5px;font-weight:700;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .nk-res-go{border:1px solid var(--sage);background:var(--sage-soft);color:var(--sage);border-radius:8px;padding:3px 8px;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap;flex:none}
+  .nk-res-qa-btn{text-align:left;border:1px solid rgba(188,132,38,.35);background:rgba(247,220,142,.18);color:var(--ink);border-radius:8px;padding:6px 8px;font:inherit;font-size:12px;line-height:1.5;cursor:pointer}
+  html[data-theme="dark"] .nk-res-qa-btn{background:rgba(247,220,142,.08)}
+  .nk-res-badge{display:inline-block;font-size:11px;font-weight:700;color:#8a5a10;margin-right:4px}
+  html[data-theme="dark"] .nk-res-badge{color:#f0c46b}
+  .nk-res-ans{margin-top:4px;padding:6px 8px;border-left:2.5px solid #d89b38;background:rgba(255,255,255,.6);border-radius:0 8px 8px 0;font-size:12px;line-height:1.55;color:var(--ink-soft)}
+  html[data-theme="dark"] .nk-res-ans{background:rgba(0,0,0,.22)}
+  .nk-res-snip{font-size:12px;line-height:1.55;color:var(--ink-soft)}
+  .nk-res-snip mark,.nk-res-qa-btn mark,.nk-res-ans mark{background:rgba(247,220,142,.65);color:inherit;border-radius:3px;padding:0 2px}
+  .nk-sel-float{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:85;display:flex;align-items:center;gap:6px;padding:9px 15px;border-radius:999px;border:1px solid var(--sage);background:var(--card);color:var(--ink);box-shadow:0 8px 24px rgba(0,0,0,.18);font:inherit;font-size:13px;font-weight:700;cursor:pointer;max-width:calc(100vw - 32px);white-space:nowrap}
+  .nk-sel-float svg{width:15px;height:15px;color:var(--sage);flex:none}
+  .nk-sel-float span{overflow:hidden;text-overflow:ellipsis}
+  @keyframes nkFlash{0%{background:rgba(247,220,142,.55)}100%{background:transparent}}
+  .nk-flash{animation:nkFlash 1.8s ease-out}
   .nikaya-saved-wrap{width:84px;height:84px;flex-direction:column;gap:3px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.65),transparent 55%),var(--sage-soft);border:1.5px solid var(--sage);justify-content:center;box-sizing:border-box;font:inherit;color:inherit;padding:0;box-shadow:0 2px 8px rgba(90,110,80,.18),inset 0 0 0 3px rgba(255,255,255,.35);transition:background .2s ease,border-color .2s ease,transform .12s ease}
   .nikaya-saved-wrap:active{transform:scale(.96)}
   .nikaya-saved-wrap.is-saved{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.7),transparent 55%),#f3d98b;border-color:#d9b84f;color:#5c4a12}
@@ -2963,6 +2990,14 @@
         <h2>📖 초기경전 니까야</h2>
         <span class="nikaya-badge" id="nikayaBadge">불러오는 중…</span>
       </div>
+      <div class="nk-search-wrap" id="nikayaSearchWrap">
+        <div class="nk-search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="search" class="nk-search-inp" id="nikayaSearchInp" placeholder="질문·주제·단어 검색 (또는 본문 단어 꾹 누르기)" aria-label="니까야 검색">
+          <button type="button" class="nk-search-clr" id="nikayaSearchClr" hidden aria-label="검색 지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+        </div>
+        <div class="nk-search-res" id="nikayaSearchRes" hidden></div>
+      </div>
       <div class="nikaya-tts-row">
         <button class="tts-btn" id="nikayaTtsBtn" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19z" fill="currentColor" stroke="none"/><path d="M15 9.5a4 4 0 0 1 0 5"/><path d="M17.5 7a7.5 7.5 0 0 1 0 10"/></svg><span>글 듣기</span></button>
         <button class="tts-btn" id="nikayaTtsCfgBtn" type="button" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg><span>라디오 끄기 ▾</span></button>
@@ -3057,10 +3092,11 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-0912b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-0920a</p>
   </footer>
 </div>
 
+<button type="button" class="nk-sel-float" id="nkSelFloat" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span id="nkSelFloatTxt"></span></button>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <div class="breath-modal" id="breathModal" role="dialog" aria-modal="true" aria-label="호흡 시간 내 설정" hidden>
@@ -4980,6 +5016,137 @@ async function renderNikayaSeq(seq){
 if ($('#nikayaPrevBtn')) $('#nikayaPrevBtn').addEventListener('click', ()=>{ stopNikayaTts(); renderNikayaSeq(nikayaState.seq - 1); window.scrollTo({top:0,behavior:'smooth'}); });
 if ($('#nikayaNextBtn')) $('#nikayaNextBtn').addEventListener('click', ()=>{ stopNikayaTts(); renderNikayaSeq(nikayaState.seq + 1); window.scrollTo({top:0,behavior:'smooth'}); });
 if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopNikayaTts(); renderNikayaSeq(Number(e.target.value)); });
+(function(){
+  const inp = $('#nikayaSearchInp'), clr = $('#nikayaSearchClr'), resEl = $('#nikayaSearchRes');
+  const floatBtn = $('#nkSelFloat'), floatTxt = $('#nkSelFloatTxt'), bodyEl = $('#nikayaBody');
+  if (!inp || !resEl) return;
+  const SIDX_KEY = 'shimteo.nikaya.sidx.v1';
+  let sidxCache = null, selTimer = null, pendingWord = '';
+  const escHtml = s => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const markTxt = (s, q) => {
+    const safe = escHtml(s);
+    if (!q) return safe;
+    const eq = escHtml(q).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return safe.replace(new RegExp(eq, 'gi'), m => '<mark>' + m + '</mark>');
+  };
+  async function ensureSearchIdx(){
+    const cat = nikayaState.catalog;
+    const stamp = cat ? (cat.lastSeq + '-' + (cat.rev || 1)) : '';
+    if (sidxCache && (!stamp || sidxCache._stamp === stamp)) return sidxCache;
+    try {
+      const saved = JSON.parse(localStorage.getItem(SIDX_KEY) || 'null');
+      if (saved && stamp && saved._stamp === stamp && Array.isArray(saved.items)) {
+        sidxCache = saved; return sidxCache;
+      }
+    } catch(e){}
+    const res = await fetch('nikaya/search-index.json' + (stamp ? '?v=' + stamp : ''));
+    if (!res.ok) throw new Error('sidx fetch fail');
+    const data = await res.json();
+    data._stamp = stamp || (data.lastSeq + '-' + (data.rev || 1));
+    sidxCache = data;
+    try { localStorage.setItem(SIDX_KEY, JSON.stringify(data)); } catch(e){}
+    return sidxCache;
+  }
+  async function jumpToSeqWord(seq, word){
+    stopNikayaTts();
+    await renderNikayaSeq(seq);
+    if (!bodyEl) return;
+    const w = (word || '').trim().toLowerCase();
+    const targets = [...bodyEl.children];
+    const hit = w ? targets.find(el => (el.textContent || '').toLowerCase().includes(w)) : null;
+    if (hit) {
+      hit.scrollIntoView({ behavior:'smooth', block:'center' });
+      hit.classList.remove('nk-flash'); void hit.offsetWidth; hit.classList.add('nk-flash');
+    } else {
+      window.scrollTo({ top:0, behavior:'smooth' });
+    }
+  }
+  async function runSearch(rawQ){
+    const q = String(rawQ || '').trim();
+    if (clr) clr.hidden = !q;
+    if (!q) { resEl.hidden = true; resEl.innerHTML = ''; return; }
+    resEl.hidden = false;
+    resEl.innerHTML = '<div class="nk-search-empty">찾는 중…</div>';
+    try {
+      const idx = await ensureSearchIdx();
+      const ql = q.toLowerCase();
+      const hits = [];
+      for (const it of (idx.items || [])) {
+        const qaHits = (it.qa || []).filter(qa =>
+          (qa.who + ' ' + qa.topic + ' ' + qa.q + ' ' + qa.b).toLowerCase().includes(ql)
+        );
+        const pos = (it.txt || '').toLowerCase().indexOf(ql);
+        if (qaHits.length || pos >= 0 || (it.title + ' ' + it.sub).toLowerCase().includes(ql)) {
+          hits.push({ it, qaHits, pos });
+        }
+      }
+      if (!hits.length) {
+        resEl.innerHTML = '<div class="nk-search-empty">“' + escHtml(q) + '”에 맞는 말씀이 아직 없어요.</div>';
+        return;
+      }
+      resEl.innerHTML = '';
+      hits.slice(0, 20).forEach(({ it, qaHits, pos }) => {
+        const box = document.createElement('div');
+        box.className = 'nk-res-item';
+        const top = document.createElement('div');
+        top.className = 'nk-res-top';
+        const ttl = document.createElement('span');
+        ttl.className = 'nk-res-title';
+        ttl.textContent = it.seq + '편 · ' + it.title + (it.sub ? ' — ' + it.sub.replace(/^제\d+장\s*[·.]\s*/, '') : '');
+        const go = document.createElement('button');
+        go.type = 'button'; go.className = 'nk-res-go'; go.textContent = '원글 보기';
+        go.addEventListener('click', () => { jumpToSeqWord(it.seq, q); });
+        top.appendChild(ttl); top.appendChild(go); box.appendChild(top);
+        qaHits.slice(0, 2).forEach(qa => {
+          const qb = document.createElement('button');
+          qb.type = 'button'; qb.className = 'nk-res-qa-btn';
+          qb.innerHTML = '<span class="nk-res-badge">' + markTxt(qa.who, q) + ' · ' + markTxt(qa.topic, q) + '</span>' + markTxt(qa.q, q);
+          const ans = document.createElement('div');
+          ans.className = 'nk-res-ans'; ans.hidden = true;
+          ans.innerHTML = '<b>부처님 말씀</b> · ' + markTxt(qa.b || '원글에서 이어집니다.', q);
+          qb.addEventListener('click', () => { ans.hidden = !ans.hidden; });
+          box.appendChild(qb); box.appendChild(ans);
+        });
+        if (!qaHits.length && pos >= 0) {
+          const s0 = Math.max(0, pos - 28), s1 = Math.min(it.txt.length, pos + q.length + 52);
+          const sn = document.createElement('div');
+          sn.className = 'nk-res-snip';
+          sn.innerHTML = (s0 > 0 ? '…' : '') + markTxt(it.txt.slice(s0, s1), q) + (s1 < it.txt.length ? '…' : '');
+          box.appendChild(sn);
+        }
+        resEl.appendChild(box);
+      });
+    } catch(e) {
+      resEl.innerHTML = '<div class="nk-search-empty">색인을 불러오지 못했습니다.</div>';
+    }
+  }
+  let deb = null;
+  inp.addEventListener('input', () => { clearTimeout(deb); deb = setTimeout(() => runSearch(inp.value), 120); });
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(deb); runSearch(inp.value); } });
+  if (clr) clr.addEventListener('click', () => { inp.value = ''; runSearch(''); inp.focus(); });
+  function checkSelection(){
+    if (!floatBtn || !bodyEl || !$('#panel-nikaya') || $('#panel-nikaya').hidden) return;
+    const sel = window.getSelection ? window.getSelection() : null;
+    if (!sel || sel.isCollapsed || !sel.rangeCount) { floatBtn.hidden = true; return; }
+    const range = sel.getRangeAt(0);
+    if (!bodyEl.contains(range.commonAncestorContainer)) { floatBtn.hidden = true; return; }
+    const w = sel.toString().replace(/\s+/g, ' ').trim();
+    if (w.length < 1 || w.length > 18) { floatBtn.hidden = true; return; }
+    pendingWord = w;
+    if (floatTxt) floatTxt.textContent = '“' + w + '” 검색';
+    floatBtn.hidden = false;
+  }
+  document.addEventListener('selectionchange', () => { clearTimeout(selTimer); selTimer = setTimeout(checkSelection, 140); });
+  if (floatBtn) floatBtn.addEventListener('click', () => {
+    const w = pendingWord;
+    floatBtn.hidden = true;
+    try { window.getSelection().removeAllRanges(); } catch(e){}
+    if (!w) return;
+    inp.value = w;
+    runSearch(w);
+    $('#nikayaSearchWrap').scrollIntoView({ behavior:'smooth', block:'start' });
+  });
+})();
 (function(){
   const bodyEl = $('#nikayaBody'); if (!bodyEl) return;
   let sx = 0, sy = 0, tracking = false;
