@@ -185,6 +185,15 @@ for fp in files:
                 fail(f"seq {seq}: duplicated word in body: {dup.group(1)}")
         if "…pe…" in body_no_p or re.search(r"\bpe\b", body_no_p):
             fail(f"seq {seq}: pe notation in Korean body (use …… in body, …pe… only inside [P])")
+        # 원문에 없는 말줄임은 축약이다: 우리말 말줄임 수가 원문 구간 생략 표시(…) 수보다 많으면 차단
+        _kor_ell = body_no_p.count("……") + len(re.findall(r"(?<!…)…(?!…)", body_no_p))
+        if _kor_ell:
+            _segs = _raw_segs(item["id"])
+            _ids = [x[0] for x in _segs]
+            _a, _b = _ids.index(item["segStart"]), _ids.index(item["segEnd"])
+            _raw_ell = " ".join(x[1] for x in _segs[_a:_b + 1]).count("…")
+            if _kor_ell > _raw_ell:
+                fail(f"seq {seq}: ellipsis in Korean body ({_kor_ell}) exceeds raw abbreviation marks ({_raw_ell}); translate in full")
         assert not re.search(r"\[Q:\s*(부처님|세존|여래)", item["body"]), f"[Q] cannot have Buddha as questioner at seq {expected_seq}"
         q_pos = [m.start() for m in re.finditer(r"\[Q:[^\]]+\]", item["body"])]
         for qi, qp in enumerate(q_pos):
