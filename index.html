@@ -3332,7 +3332,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-2311b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-2318b</p>
   </footer>
 </div>
 
@@ -4046,10 +4046,34 @@ function sgStoreSaved(list){
   try { localStorage.setItem(SG_SAVED_LS, JSON.stringify(list)); return true; }
   catch(e){ return false; }
 }
+function sgPad2(n){ return String(n).padStart(2, '0'); }
 function sgDateTxt(iso){
   const d = new Date(iso);
   if (isNaN(d)) return '';
-  return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
+  return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' +
+    sgPad2(d.getHours()) + ':' + sgPad2(d.getMinutes()) + ':' + sgPad2(d.getSeconds());
+}
+function sgStampTxt(iso){
+  const d = new Date(iso || Date.now());
+  const t = isNaN(d) ? new Date() : d;
+  return t.getFullYear() + sgPad2(t.getMonth() + 1) + sgPad2(t.getDate()) + '_' +
+    sgPad2(t.getHours()) + sgPad2(t.getMinutes()) + sgPad2(t.getSeconds());
+}
+/* 쉼터 심볼(상단 연꽃 마크와 같은 모양)을 캔버스에 그립니다 */
+function sgDrawMark(ctx, x, y, size){
+  const k = size / 40;
+  ctx.save();
+  ctx.translate(x, y); ctx.scale(k, k);
+  ctx.beginPath(); ctx.arc(20, 20, 19, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(200,155,75,.65)'; ctx.lineWidth = 1.4; ctx.stroke();
+  ctx.fillStyle = 'rgba(76,107,83,.78)';
+  ctx.beginPath(); ctx.ellipse(13.2, 24.4, 4.1, 9, -40 * Math.PI / 180, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(26.8, 24.4, 4.1, 9, 40 * Math.PI / 180, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#C4765C';
+  ctx.beginPath(); ctx.ellipse(20, 21.6, 4.6, 10.4, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = 'rgba(200,155,75,.92)';
+  ctx.beginPath(); ctx.arc(20, 29.6, 2.4, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
 }
 function sgMakeImage(sutra, lang, strokesMap, savedAt){
   const entries = sgWrittenEntries(strokesMap);
@@ -4059,10 +4083,10 @@ function sgMakeImage(sutra, lang, strokesMap, savedAt){
   const cols = Math.max(5, Math.min(24, Math.ceil(Math.sqrt(n * 0.72))));
   const cell = Math.max(52, Math.min(150, Math.floor(1240 / cols)));
   const rows = Math.ceil(n / cols);
-  const pad = 56, headH = 150;
+  const pad = 56, headH = 150, footH = 96;
   const cv = document.createElement('canvas');
   cv.width = pad * 2 + cols * cell;
-  cv.height = headH + rows * cell + pad;
+  cv.height = headH + rows * cell + footH;
   const ctx = cv.getContext('2d');
   ctx.fillStyle = '#faf6ed'; ctx.fillRect(0, 0, cv.width, cv.height);
   ctx.strokeStyle = 'rgba(160,125,70,.55)'; ctx.lineWidth = 3;
@@ -4103,14 +4127,22 @@ function sgMakeImage(sutra, lang, strokesMap, savedAt){
       ctx.stroke();
     });
   });
+  /* 하단 가운데 심볼 + 마음쉼터 */
+  const footY = headH + rows * cell + 22;
+  ctx.font = '700 34px serif'; ctx.fillStyle = '#4c6b53'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  const label = '마음쉼터';
+  const labelW = ctx.measureText(label).width;
+  const markSize = 46, gap = 12;
+  const startX = (cv.width - (markSize + gap + labelW)) / 2;
+  sgDrawMark(ctx, startX, footY, markSize);
+  ctx.fillText(label, startX + markSize + gap, footY + markSize / 2 + 1);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
   return cv;
 }
 function sgDownloadImage(sutra, lang, strokesMap, savedAt){
   const cv = sgMakeImage(sutra, lang, strokesMap, savedAt);
   if (!cv) { alert('아직 쓴 글자가 없습니다.'); return; }
-  const d = new Date(savedAt || Date.now());
-  const stamp = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
-  const name = '사경-' + sgTitleOf(sutra, lang).replace(' ', '-') + '-' + stamp + '.png';
+  const name = '사경_' + sgStampTxt(savedAt) + '.png';
   const save = url => {
     const a = document.createElement('a');
     a.href = url; a.download = name;
@@ -4173,7 +4205,7 @@ function sgRenderSaved(){
     b.textContent = (item.sutra === 'heart' ? '반야심경' : '금강경') + '·' + (item.lang === 'hanja' ? '한문' : '한글');
     const span = document.createElement('span');
     const sd = new Date(item.savedAt);
-    const dateShort = isNaN(sd) ? '' : (sd.getFullYear() === new Date().getFullYear() ? '' : String(sd.getFullYear()).slice(2) + '년 ') + (sd.getMonth() + 1) + '월 ' + sd.getDate() + '일';
+    const dateShort = isNaN(sd) ? '' : (sd.getFullYear() === new Date().getFullYear() ? '' : String(sd.getFullYear()).slice(2) + '/') + (sd.getMonth() + 1) + '/' + sd.getDate() + ' ' + sgPad2(sd.getHours()) + ':' + sgPad2(sd.getMinutes());
     const written = item.written || 0;
     span.textContent = dateShort + ' · ' + (total && written >= total ? '다 썼어요' : written.toLocaleString('ko-KR') + '자');
     tile.append(img, b, span);
@@ -4185,11 +4217,12 @@ function sgSaveWritten(){
   const key = sgKey();
   const entries = sgWrittenEntries(sgState.strokes[key]);
   if (!entries.length) { alert('아직 쓴 글자가 없습니다.'); return; }
+  const now = new Date();
   const item = {
-    id: Date.now(),
+    id: now.getTime(),
     sutra: sgState.sutra,
     lang: sgState.lang,
-    savedAt: new Date().toISOString(),
+    savedAt: now.toISOString(),
     written: entries.length,
     pos: sgState.idx,
     strokes: JSON.parse(JSON.stringify(sgState.strokes[key] || {}))
@@ -4224,11 +4257,12 @@ function sgResumeSaved(item){
   let archive = null;
   if (active.length) {
     if (!confirm('지금 쓰던 ' + sgTitleOf(sutra, lang) + ' ' + active.length.toLocaleString('ko-KR') + '자가 있습니다.\n보관함에 넣어 두고, 저장한 것을 이어 쓸까요?')) return;
+    const now = new Date();
     archive = {
-      id: Date.now(),
+      id: now.getTime(),
       sutra: sutra,
       lang: lang,
-      savedAt: new Date().toISOString(),
+      savedAt: now.toISOString(),
       written: active.length,
       pos: key === sgKey() ? sgState.idx : (sgState.pos[key] || 0),
       strokes: JSON.parse(JSON.stringify(sgState.strokes[key] || {}))
