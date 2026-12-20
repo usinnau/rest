@@ -36,6 +36,10 @@ def _raw_segs(sid):
 _prev_end = {}
 _sibling = {}
 for _o in order:
+    if not (_o.get("headingEn") or "").strip():
+        fail(f"order seq {_o['seq']}: headingEn is empty (fill per SPEC empty-heading rule)")
+    if "*" in (_o.get("headingEn") or ""):
+        fail(f"order seq {_o['seq']}: asterisk in headingEn (TTS may read symbols aloud)")
     _segs = _raw_segs(_o["id"])
     _ids = [x[0] for x in _segs]
     if _o["segStart"] not in _ids or _o["segEnd"] not in _ids:
@@ -123,6 +127,8 @@ for fp in files:
                 assert p_txt.startswith("[B:"), f"missing [B] marker on Buddha speech at seq {expected_seq}: {p_txt[:30]}"
             if re.search(r"\[B:[^\]]+\]", p_txt):
                 assert idx_p + 1 < len(paras) and paras[idx_p + 1].startswith("[P]") and paras[idx_p + 1].endswith("[/P]"), f"[B] must be followed by [P] at seq {expected_seq}"
+        if "*" in item.get("title", "") or "*" in item.get("sub", "") or "*" in item["body"]:
+            fail(f"seq {seq}: asterisk in title/sub/body (TTS may read symbols aloud)")
         if re.search(r"원문의\s*반복\s*생략|생략\s*부호|반복\s*생략\s*부호", item["body"]):
             fail(f"seq {seq}: meta explanation inserted in body (keep …pe… as-is, no explanatory note)")
         body_no_p = re.sub(r"\[P\].*?\[/P\]", "", item["body"], flags=re.S)
