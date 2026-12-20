@@ -3182,7 +3182,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-1647b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-1755b</p>
   </footer>
 </div>
 
@@ -5874,7 +5874,8 @@ function bowRealPause(){
   if(bowRealRaf) cancelAnimationFrame(bowRealRaf); bowRealRaf=0;
   releaseBowRealWakeLock(); bowRealSyncBtns();
 }
-function pauseBowReal(){ bowRealPause(); }
+let bowGuideNudgeShowTimer=0;
+function pauseBowReal(){ clearTimeout(bowGuideNudgeShowTimer); hideBowGuideNudge(); bowRealPause(); }
 function bowRealSeek(frac){
   frac=Math.min(1,Math.max(0,frac));
   bowRealClearHold(); bowRealEnded=false; bowRealPendingFrac=null;
@@ -5965,6 +5966,7 @@ function setBowRealMode(mode, autoPlay=true, keepCourse=false, startFrac=0){
 
 let bowGuideNudgeTimer=0;
 function hideBowGuideNudge(){
+  clearTimeout(bowGuideNudgeShowTimer);
   const el=document.querySelector('.bow-guide-nudge');
   if(!el) return;
   el.classList.add('fade');
@@ -5999,7 +6001,7 @@ function showBowGuideNudge(){
   clearTimeout(bowGuideNudgeTimer);
   bowGuideNudgeTimer=setTimeout(hideBowGuideNudge,6000);
 }
-function startBowReal(){ setBowRealMode(bowRealMode, false); setTimeout(showBowGuideNudge,350); }
+function startBowReal(){ setBowRealMode(bowRealMode, false); clearTimeout(bowGuideNudgeShowTimer); bowGuideNudgeShowTimer=setTimeout(showBowGuideNudge,850); }
 $$('[data-bow-real-mode]').forEach(b=>b.addEventListener('click',()=>setBowRealMode(b.dataset.bowRealMode)));
 const bowRealCourseBtn=$('#bowRealCourseBtn'), bowRealFullBtn=$('#bowRealFullBtn'), bowRealPinBtn=$('#bowRealPinBtn'), bowRealRateBtn=$('#bowRealRateBtn'), bowRealLoopBtn=$('#bowRealLoopBtn'), bowRealToggleBtn=$('#bowRealToggleBtn'), bowRealStage=$('#bowRealStage'), bowRealProgress=$('#bowRealProgress'), bowRealVideo=bowRealVid();
 if(bowRealToggleBtn) bowRealToggleBtn.addEventListener('click',e=>{ e.stopPropagation(); if(bowRealPlaying) bowRealPause(); else bowRealPlay(); });
