@@ -134,6 +134,19 @@ for fp in files:
             _who, _topic = _qm.group(1).strip(), _qm.group(2).strip()
             if not _who or not _topic or len(_topic) > 20 or re.search(r"[.!?。]", _topic):
                 fail(f"seq {item['seq']}: [Q] who/topic rule broken: {_who!r}|{_topic!r}")
+        _l_marks = list(re.finditer(r"\[L:(\d+)/(\d+)\|([^\]|]+)\]", _body))
+        if _body.count("[L") != len(_l_marks):
+            fail(f"seq {item.get('seq')}: malformed [L] list marker")
+        if _l_marks:
+            _l_total = int(_l_marks[0].group(2))
+            if [int(m.group(1)) for m in _l_marks] != list(range(1, _l_total + 1)) or any(int(m.group(2)) != _l_total for m in _l_marks):
+                fail(f"seq {item.get('seq')}: [L] markers must run 1/N..N/N in order")
+            for _lm in _l_marks:
+                _summary = _lm.group(3).strip()
+                if not _summary or len(_summary) > 12 or re.search(r"[.!?。]", _summary):
+                    fail(f"seq {item.get('seq')}: [L] summary must be a short phrase: {_summary!r}")
+                if _lm.start() != 0 and _body[_lm.start() - 2:_lm.start()] != "\n\n":
+                    fail(f"seq {item.get('seq')}: [L] marker must start a paragraph")
         assert item["seq"] == expected_seq, f"seq gap/dup: expected {expected_seq}, got {item['seq']}"
         assert f_start <= item["seq"] <= f_end, f"seq {item['seq']} out of file range {fn}"
         seq = item["seq"]
@@ -269,6 +282,7 @@ for fp in files:
                     "b": re.sub(r"\s+", " ", bm.group(1)).strip()[:180] if bm else ""
                 })
             clean_txt = re.sub(r"\[P\].*?\[/P\]", " ", body, flags=re.S)
+            clean_txt = re.sub(r"\[L:\d+/\d+\|([^\]]+)\]", r" \1 ", clean_txt)
             clean_txt = re.sub(r"\[/?(?:Q|B)(?::[^\]]+)?\]", " ", clean_txt)
             clean_txt = re.sub(r"\s+", " ", clean_txt).strip()
             ss, se = item.get("segStart", ""), item.get("segEnd", "")
