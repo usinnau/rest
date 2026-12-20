@@ -1214,6 +1214,11 @@
   .nk-q:first-child{margin-top:0}
   .nk-p.nk-buddha{padding:6px 10px 6px 12px;background:var(--gold-soft);box-shadow:inset 3px 0 0 var(--gold);font-weight:600}
   .nk-p.nk-pali{margin-top:-6px;padding-left:12px;font-size:13px;line-height:1.6;color:var(--ink-soft);font-style:italic}
+  .nk-pali-txt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .nk-p.nk-pali.is-open .nk-pali-txt{display:block;-webkit-line-clamp:unset;overflow:visible}
+  .nk-pali-btn{display:inline-flex;align-items:center;gap:4px;margin-top:4px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:var(--card-2);color:var(--ink-soft);font:inherit;font-size:11px;font-style:normal;font-weight:600;cursor:pointer;line-height:1.4}
+  .nk-pali-btn[hidden]{display:none}
+  .nk-pali-btn svg{width:12px;height:12px;flex:none;color:var(--sage)}
   .bow-card{box-sizing:border-box;width:100%;max-width:100%;min-width:0;padding:14px 14px 12px;overflow:hidden}
   .bow-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
   .bow-head h2{margin:0;font-family:var(--serif);font-size:clamp(15px,4.2vw,21px);letter-spacing:.01em;white-space:nowrap}
@@ -3092,7 +3097,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-0920a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-0928a</p>
   </footer>
 </div>
 
@@ -4965,7 +4970,27 @@ async function renderNikayaSeq(seq){
       const pe = document.createElement('p');
       pe.className = 'nk-p' + (cls ? ' ' + cls : '');
       if (seg) pe.dataset.seg = seg;
-      if (cls === 'nk-pali'){ pe.textContent = p; bodyEl.appendChild(pe); return; }
+      if (cls === 'nk-pali'){
+        const txt = document.createElement('span');
+        txt.className = 'nk-pali-txt';
+        txt.textContent = p;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'nk-pali-btn';
+        btn.setAttribute('aria-expanded', 'false');
+        const svgBook = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>';
+        btn.innerHTML = svgBook + '<span>원문보기</span>';
+        btn.addEventListener('click', ()=>{
+          const open = pe.classList.toggle('is-open');
+          btn.setAttribute('aria-expanded', String(open));
+          btn.querySelector('span').textContent = open ? '원문접기' : '원문보기';
+        });
+        pe.appendChild(txt);
+        pe.appendChild(btn);
+        bodyEl.appendChild(pe);
+        requestAnimationFrame(()=>{ if (txt.scrollHeight <= txt.clientHeight + 2) btn.hidden = true; });
+        return;
+      }
       (p.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [p]).forEach((sent, si)=>{
         const v = sent.trim(); if (!v) return;
         if (si > 0) pe.appendChild(document.createTextNode(' '));
