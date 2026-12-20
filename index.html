@@ -1164,8 +1164,9 @@
   .sg-acts button{min-height:46px;padding:8px 2px;border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
   .sg-acts button:disabled{opacity:.4;cursor:default}
   .sg-acts .sg-next{background:var(--sage);border-color:var(--sage);color:#fff}
-  .sg-save-acts{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:min(100%,330px,47dvh);margin:6px auto 0}
-  .sg-save-acts button{min-height:46px;padding:8px 2px;border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+  .sg-save-acts{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:6px;width:min(100%,330px,47dvh);margin:6px auto 0}
+  .sg-save-acts button{min-height:46px;padding:8px 2px;border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+  .sg-save-acts .sg-auto[aria-pressed="true"]{background:var(--sage);border-color:var(--sage);color:#fff}
   .sg-save-acts button:disabled{opacity:.4;cursor:default}
   .sg-save-acts .sg-save-main{background:var(--gold-soft);border-color:var(--gold);color:var(--ink)}
   .sg-saved{width:min(100%,340px);margin:16px auto 0}
@@ -3207,13 +3208,14 @@
       <div class="sg-save-acts">
         <button type="button" id="sgDownloadBtn">쓴 것 내려받기</button>
         <button type="button" id="sgSaveBtn" class="sg-save-main">쓴 것 저장</button>
+        <button type="button" id="sgAutoBtn" class="sg-auto" aria-pressed="false" title="제대로 따라 쓰면 자동으로 다음 글자로 넘어갑니다">자동 넘김 끔</button>
       </div>
       <p class="sg-done-msg" id="sgDoneMsg" hidden></p>
       <div class="sg-saved" id="sgSavedWrap" hidden>
         <h3>저장한 사경</h3>
         <div id="sgSavedList"></div>
       </div>
-      <p class="sg-note">연한 글자 위에 손가락으로 천천히 덧써 보세요.<br>쓴 글자와 이어 쓸 자리는 이 기기에 저장됩니다.<br>색을 바꾸면 그 뒤에 쓰는 획부터 적용됩니다. ‘쓴 것 저장’을 누르면 보관 목록에 남고 새로 쓰기를 시작합니다.</p>
+      <p class="sg-note">연한 글자 위에 손가락으로 천천히 덧써 보세요.<br>쓴 글자와 이어 쓸 자리는 이 기기에 저장됩니다.<br>색을 바꾸면 그 뒤에 쓰는 획부터 적용됩니다. ‘자동 넘김’을 켜면 제대로 따라 쓴 글자는 다음 글자로 넘어갑니다(기본은 수동). ‘쓴 것 저장’을 누르면 보관 목록에 남고 새로 쓰기를 시작합니다.</p>
     </div>
   </section>
 
@@ -3289,7 +3291,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-2245b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-2248b</p>
   </footer>
 </div>
 
@@ -3707,7 +3709,7 @@ function sgStrokeColor(st, mode){
   const c = SG_COLORS[(st && !Array.isArray(st) && st.c) || 'ink'] || SG_COLORS.ink;
   return c[mode] || c.light;
 }
-const sgState = { sutra:'heart', lang:'hangul', chapter:0, idx:0, strokes:{}, pos:{}, drawing:false, cur:null, color:'ink' };
+const sgState = { sutra:'heart', lang:'hangul', chapter:0, idx:0, strokes:{}, pos:{}, drawing:false, cur:null, color:'ink', auto:false, autoTimer:0 };
 try {
   const _sg = JSON.parse(localStorage.getItem(SG_LS) || '{}');
   if (_sg.sutra) sgState.sutra = _sg.sutra;
@@ -3715,9 +3717,10 @@ try {
   if (_sg.pos) sgState.pos = _sg.pos;
   if (_sg.strokes) sgState.strokes = _sg.strokes;
   if (_sg.color && SG_COLORS[_sg.color]) sgState.color = _sg.color;
+  sgState.auto = _sg.auto === true; /* 기본은 수동(꺼짐) */
 } catch(e){}
 function sgSave(){
-  try { localStorage.setItem(SG_LS, JSON.stringify({ sutra:sgState.sutra, lang:sgState.lang, pos:sgState.pos, strokes:sgState.strokes, color:sgState.color })); } catch(e){}
+  try { localStorage.setItem(SG_LS, JSON.stringify({ sutra:sgState.sutra, lang:sgState.lang, pos:sgState.pos, strokes:sgState.strokes, color:sgState.color, auto:sgState.auto })); } catch(e){}
 }
 function sgChapters(sutra, lang){
   sutra = sutra || sgState.sutra; lang = lang || sgState.lang;
@@ -3789,6 +3792,111 @@ function sgDrawCanvas(){
     ctx.stroke();
   });
 }
+/* 자동 넘김 판정: 안내 글자 영역을 사용자 획이 얼마나 덮었는지와 획 길이를 함께 봅니다.
+   대충 한 획 긋거나 칸을 문지르는 것만으로는 넘어가지 않게 기준을 잡았습니다. */
+function sgGuideMask(ch){
+  const N = 48;
+  const cv = document.createElement('canvas'); cv.width = N; cv.height = N;
+  const ctx = cv.getContext('2d');
+  const guide = $('#sgGuide'), stage = $('#sgStage');
+  let px = 230;
+  if (guide && stage && stage.clientWidth) {
+    const fs = parseFloat(getComputedStyle(guide).fontSize) || 230;
+    px = fs / stage.clientWidth * N;
+  }
+  ctx.font = px + 'px serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#000';
+  ctx.fillText(ch, N / 2, N / 2 + 1);
+  const data = ctx.getImageData(0, 0, N, N).data;
+  const mask = new Uint8Array(N * N);
+  let count = 0, minX = N, maxX = -1, minY = N, maxY = -1;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    if (data[(y * N + x) * 4 + 3] > 40) {
+      mask[y * N + x] = 1; count++;
+      if (x < minX) minX = x; if (x > maxX) maxX = x;
+      if (y < minY) minY = y; if (y > maxY) maxY = y;
+    }
+  }
+  /* 손가락 굵기와 조금의 어긋남을 봐주도록 한 칸 넓힌 영역 */
+  const near = new Uint8Array(N * N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    if (!mask[y * N + x]) continue;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const nx = x + dx, ny = y + dy;
+      if (nx >= 0 && nx < N && ny >= 0 && ny < N) near[ny * N + nx] = 1;
+    }
+  }
+  return { N, mask, near, count, w: maxX - minX + 1, h: maxY - minY + 1 };
+}
+function sgWellWritten(){
+  const { chars, local } = sgCur();
+  const ch = chars[local];
+  const strokes = sgStrokesFor(sgState.idx);
+  if (!ch || !strokes.length) return false;
+  const g = sgGuideMask(ch);
+  if (!g.count) return false;
+  const N = g.N;
+  const mine = new Uint8Array(N * N);
+  let length = 0, minX = 1, maxX = 0, minY = 1, maxY = 0;
+  strokes.forEach(st => {
+    const pts = sgStrokePts(st);
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i];
+      if (p[0] < minX) minX = p[0]; if (p[0] > maxX) maxX = p[0];
+      if (p[1] < minY) minY = p[1]; if (p[1] > maxY) maxY = p[1];
+      if (i > 0) {
+        const q = pts[i - 1];
+        const d = Math.hypot(p[0] - q[0], p[1] - q[1]);
+        length += d;
+        const steps = Math.max(1, Math.ceil(d * N * 2));
+        for (let s = 0; s <= steps; s++) {
+          const x = Math.min(N - 1, Math.max(0, Math.floor((q[0] + (p[0] - q[0]) * s / steps) * N)));
+          const y = Math.min(N - 1, Math.max(0, Math.floor((q[1] + (p[1] - q[1]) * s / steps) * N)));
+          mine[y * N + x] = 1;
+        }
+      }
+    }
+  });
+  let covered = 0, mineCount = 0, inside = 0;
+  for (let i = 0; i < N * N; i++) {
+    if (mine[i]) { mineCount++; if (g.near[i]) inside++; }
+    if (g.mask[i] && mine[i]) covered++;
+    else if (g.mask[i]) {
+      /* 획 중심이 한 칸 옆을 지나가도 덮은 것으로 봅니다 */
+      const x = i % N, y = (i / N) | 0;
+      let hit = 0;
+      for (let dy = -1; dy <= 1 && !hit; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const nx = x + dx, ny = y + dy;
+        if (nx >= 0 && nx < N && ny >= 0 && ny < N && mine[ny * N + nx]) { hit = 1; break; }
+      }
+      if (hit) covered++;
+    }
+  }
+  const coverage = covered / g.count;
+  const precision = mineCount ? inside / mineCount : 0;
+  const spanOk = (maxX - minX) * N >= g.w * 0.5 && (maxY - minY) * N >= g.h * 0.45;
+  return coverage >= 0.52 && precision >= 0.45 && length >= 0.7 &&
+    (strokes.length >= 2 || length >= 0.55) && spanOk;
+}
+function sgCancelAuto(){
+  if (sgState.autoTimer) { clearTimeout(sgState.autoTimer); sgState.autoTimer = 0; }
+}
+function sgMaybeAutoNext(){
+  sgCancelAuto();
+  if (!sgState.auto || sgState.drawing) return;
+  const { total } = sgCur();
+  if (sgState.idx >= total - 1) return;
+  if (!sgWellWritten()) return;
+  const atIdx = sgState.idx, atKey = sgKey();
+  sgState.autoTimer = setTimeout(() => {
+    sgState.autoTimer = 0;
+    if (!sgState.auto || sgState.drawing) return;
+    if (sgState.idx !== atIdx || sgKey() !== atKey) return;
+    if ($('#panel-sagyeong').hidden) return;
+    sgSetIdx(sgState.idx + 1);
+  }, 700);
+}
 function sgRender(){
   const panel = $('#panel-sagyeong'); if (!panel || panel.hidden) return;
   const { chs, total, ci, chars, local } = sgCur();
@@ -3808,6 +3916,11 @@ function sgRender(){
   const dlBtn = $('#sgDownloadBtn'), saveBtn = $('#sgSaveBtn');
   if (dlBtn) dlBtn.disabled = !written;
   if (saveBtn) saveBtn.disabled = !written;
+  const autoBtn = $('#sgAutoBtn');
+  if (autoBtn) {
+    autoBtn.setAttribute('aria-pressed', sgState.auto ? 'true' : 'false');
+    autoBtn.textContent = sgState.auto ? '자동 넘김 켬' : '자동 넘김 끔';
+  }
   $('#sgProgressTxt').innerHTML = (sgState.sutra === 'diamond' ? chs[ci].name + ' · ' : '') +
     '전체 <b>' + total.toLocaleString('ko-KR') + '자</b> 중 <b>' + (sgState.idx + 1).toLocaleString('ko-KR') + '째</b> 글자' +
     (written ? ' · 쓴 글자 ' + written.toLocaleString('ko-KR') + '자' : '');
@@ -3830,11 +3943,13 @@ function sgRender(){
   sgDrawCanvas();
 }
 function sgSetIdx(idx){
+  sgCancelAuto();
   sgState.idx = idx;
   sgState.pos[sgKey()] = idx;
   sgSave(); sgRender();
 }
 function sgSwitch(sutra, lang){
+  sgCancelAuto();
   if (sutra) sgState.sutra = sutra;
   if (lang) sgState.lang = lang;
   sgState.idx = sgState.pos[sgKey()] || 0;
@@ -4017,8 +4132,15 @@ function initSagyeong(){
   $('#sgPrevBtn').addEventListener('click', () => sgSetIdx(sgState.idx - 1));
   $('#sgNextBtn').addEventListener('click', () => sgSetIdx(sgState.idx + 1));
   $('#sgClearBtn').addEventListener('click', () => {
+    sgCancelAuto();
     sgState.strokes[sgKey()] && delete sgState.strokes[sgKey()][sgState.idx];
     sgSave(); sgRender();
+  });
+  $('#sgAutoBtn').addEventListener('click', () => {
+    sgState.auto = !sgState.auto;
+    if (!sgState.auto) sgCancelAuto();
+    sgSave(); sgRender();
+    if (sgState.auto) sgMaybeAutoNext();
   });
   $('#sgDownloadBtn').addEventListener('click', () =>
     sgDownloadImage(sgState.sutra, sgState.lang, sgState.strokes[sgKey()]));
@@ -4030,6 +4152,7 @@ function initSagyeong(){
             Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))];
   };
   cv.addEventListener('pointerdown', e => {
+    sgCancelAuto();
     e.preventDefault();
     try { cv.setPointerCapture(e.pointerId); } catch(err){}
     sgState.drawing = true; sgState.cur = { c:sgState.color, p:[pt(e)] };
@@ -4052,6 +4175,7 @@ function initSagyeong(){
     }
     sgState.cur = null;
     sgRender();
+    if (e && e.type === 'pointerup') sgMaybeAutoNext();
   };
   cv.addEventListener('pointerup', end);
   cv.addEventListener('pointercancel', end);
