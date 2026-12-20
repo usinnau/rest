@@ -66,6 +66,8 @@ for fp in files:
                 assert p_txt.startswith("[B:"), f"missing [B] marker on Buddha speech at seq {expected_seq}: {p_txt[:30]}"
             if re.search(r"\[B:[^\]]+\]", p_txt):
                 assert idx_p + 1 < len(paras) and paras[idx_p + 1].startswith("[P]") and paras[idx_p + 1].endswith("[/P]"), f"[B] must be followed by [P] at seq {expected_seq}"
+        if re.search(r"원문의\s*반복\s*생략|생략\s*부호|반복\s*생략\s*부호", item["body"]):
+            fail(f"seq {seq}: meta explanation inserted in body (keep …pe… as-is, no explanatory note)")
         assert not re.search(r"\[Q:\s*(부처님|세존|여래)", item["body"]), f"[Q] cannot have Buddha as questioner at seq {expected_seq}"
         q_pos = [m.start() for m in re.finditer(r"\[Q:[^\]]+\]", item["body"])]
         for qi, qp in enumerate(q_pos):
@@ -125,6 +127,8 @@ for fp in files:
             p_paras = [p for p in paras_all if p.startswith("[P]")]
             if len(b_paras) != len(p_paras):
                 fail(f"seq {item['seq']}: [B]/[P] count mismatch ({len(b_paras)} vs {len(p_paras)})")
+            prev_b_idx = -1
+            prev_p_end = -1
             for j, p_txt in enumerate(paras_all):
                 if not p_txt.startswith("[B:"):
                     continue
@@ -146,18 +150,26 @@ for fp in files:
                 # 나머지는 [B] 세그먼트부터 이어지는 연속 세그먼트 팔리어 합본과 일치해야 한다.
                 p_norm = re.sub(r"^(?:…|\.\.\.)\s*pe\s*(?:…|\.\.\.)\s*", "", p_norm)
                 si = ids.index(sid)
+                if si <= prev_b_idx:
+                    fail(f"seq {item['seq']}: [B] segment ids not in increasing order at {sid}")
+                if si <= prev_p_end:
+                    fail(f"seq {item['seq']}: [P] segment overlap at {sid} (segment already covered by previous box)")
+                prev_b_idx = si
                 joined = ""
                 p_ok = False
+                p_end = si
                 for k in range(si, i1 + 1):
                     seg_pali = norm_pali(pali_by_id.get(ids[k], ""))
                     joined = f"{joined} {seg_pali}".strip() if seg_pali else joined
                     if joined == p_norm:
                         p_ok = True
+                        p_end = k
                         break
                     if len(joined) > len(p_norm):
                         break
                 if not p_ok:
                     fail(f"seq {item['seq']}: [P] pali mismatch for {sid}")
+                prev_p_end = p_end
             en_len = sum(len(s[2]) for s in raw_segs[i0:i1+1] if len(s) > 2 and s[2])
             if en_len >= 1200 and len(clean_txt) < en_len * 0.30:
                 fail(f"seq {item['seq']}: possible abridgement (ko={len(clean_txt)} < 30% of en={en_len})")
