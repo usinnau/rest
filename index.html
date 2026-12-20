@@ -1151,20 +1151,27 @@
   html[data-theme="dark"] .sg-context{background:rgba(0,0,0,.22)}
   .sg-context .done{color:var(--ink-soft)}
   .sg-context .cur{color:var(--sage);font-weight:700;background:var(--gold-soft);border-radius:6px;padding:1px 3px}
-  .sg-stage{position:relative;width:min(100%,330px,47dvh);aspect-ratio:1/1;margin:0 auto 8px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,#fffdf6,#f7f1e2);box-shadow:inset 0 0 0 6px rgba(200,155,75,.08),var(--shadow);overflow:hidden;touch-action:none}
+  .sg-stage-wrap{position:relative;width:min(100%,430px);margin:0 auto 8px}
+  .sg-nav{position:absolute;top:50%;z-index:3;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:48px;height:84px;padding:0;border:1px solid var(--line);border-radius:999px;background:var(--card);background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(3px);color:var(--sage);font:inherit;font-size:11px;font-weight:700;cursor:pointer;box-shadow:var(--shadow)}
+  .sg-nav svg{width:22px;height:22px}
+  .sg-nav:active{transform:translateY(-50%) scale(.96)}
+  .sg-nav:disabled{opacity:.35;cursor:default}
+  .sg-nav-prev{left:0}
+  .sg-nav-next{right:0;background:var(--sage);border-color:var(--sage);color:#fff}
+  .sg-stage{position:relative;width:min(88%,310px,45dvh);aspect-ratio:1/1;margin:0 auto;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,#fffdf6,#f7f1e2);box-shadow:inset 0 0 0 6px rgba(200,155,75,.08),var(--shadow);overflow:hidden;touch-action:none}
   html[data-theme="dark"] .sg-stage{background:linear-gradient(180deg,#2a2620,#211d17);border-color:rgba(215,195,155,.35)}
   html[data-theme="dark"] .sg-stage::before,html[data-theme="dark"] .sg-stage::after{background:rgba(232,180,150,.4)}
   .sg-stage::before,.sg-stage::after{content:"";position:absolute;background:rgba(196,118,92,.28);pointer-events:none}
   .sg-stage::before{left:50%;top:0;width:1px;height:100%}
   .sg-stage::after{top:50%;left:0;height:1px;width:100%}
-  .sg-guide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:min(62vw,230px);line-height:1;color:rgba(76,107,83,.16);pointer-events:none;user-select:none}
+  .sg-guide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:min(54vw,205px);line-height:1;color:rgba(76,107,83,.16);pointer-events:none;user-select:none}
   html[data-theme="dark"] .sg-guide{color:rgba(232,214,175,.34)}
   .sg-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
-  .sg-acts{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:6px;width:min(100%,330px,47dvh);margin:0 auto}
+  .sg-acts{display:grid;grid-template-columns:1fr;gap:6px;width:min(88%,310px,45dvh);margin:0 auto}
   .sg-acts button{min-height:46px;padding:8px 2px;border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
   .sg-acts button:disabled{opacity:.4;cursor:default}
   .sg-acts .sg-next{background:var(--sage);border-color:var(--sage);color:#fff}
-  .sg-save-acts{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:6px;width:min(100%,330px,47dvh);margin:6px auto 0}
+  .sg-save-acts{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:6px;width:min(100%,360px);margin:6px auto 0}
   .sg-save-acts button{min-height:46px;padding:8px 2px;border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
   .sg-save-acts .sg-auto[aria-pressed="true"]{background:var(--sage);border-color:var(--sage);color:#fff}
   .sg-save-acts button:disabled{opacity:.4;cursor:default}
@@ -3196,14 +3203,16 @@
       <p class="sg-progress-txt" id="sgProgressTxt" aria-live="polite"></p>
       <div class="sg-bar" aria-hidden="true"><i id="sgBarFill"></i></div>
       <p class="sg-context" id="sgContext" aria-hidden="true"></p>
-      <div class="sg-stage" id="sgStage">
-        <div class="sg-guide" id="sgGuide" aria-hidden="true"></div>
-        <canvas class="sg-canvas" id="sgCanvas" aria-label="손가락으로 글자를 따라 쓰는 칸"></canvas>
+      <div class="sg-stage-wrap">
+        <button type="button" id="sgPrevBtn" class="sg-nav sg-nav-prev" aria-label="이전 글자"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5 8 12l6.5 7"/></svg><span>이전</span></button>
+        <div class="sg-stage" id="sgStage">
+          <div class="sg-guide" id="sgGuide" aria-hidden="true"></div>
+          <canvas class="sg-canvas" id="sgCanvas" aria-label="손가락으로 글자를 따라 쓰는 칸"></canvas>
+        </div>
+        <button type="button" id="sgNextBtn" class="sg-nav sg-nav-next" aria-label="다음 글자"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5 16 12l-6.5 7"/></svg><span id="sgNextLbl">다음</span></button>
       </div>
       <div class="sg-acts">
-        <button type="button" id="sgPrevBtn">◀ 이전 글자</button>
         <button type="button" id="sgClearBtn">지우기</button>
-        <button type="button" id="sgNextBtn" class="sg-next">다음 글자 ▶</button>
       </div>
       <div class="sg-save-acts">
         <button type="button" id="sgDownloadBtn">쓴 것 내려받기</button>
@@ -3291,7 +3300,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-2248b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-2253b</p>
   </footer>
 </div>
 
@@ -3818,11 +3827,11 @@ function sgGuideMask(ch){
       if (y < minY) minY = y; if (y > maxY) maxY = y;
     }
   }
-  /* 손가락 굵기와 조금의 어긋남을 봐주도록 한 칸 넓힌 영역 */
+  /* 손가락 굵기와 조금의 어긋남을 봐주도록 두 칸 넓힌 영역 */
   const near = new Uint8Array(N * N);
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
     if (!mask[y * N + x]) continue;
-    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
       const nx = x + dx, ny = y + dy;
       if (nx >= 0 && nx < N && ny >= 0 && ny < N) near[ny * N + nx] = 1;
     }
@@ -3863,10 +3872,10 @@ function sgWellWritten(){
     if (mine[i]) { mineCount++; if (g.near[i]) inside++; }
     if (g.mask[i] && mine[i]) covered++;
     else if (g.mask[i]) {
-      /* 획 중심이 한 칸 옆을 지나가도 덮은 것으로 봅니다 */
+      /* 획 중심이 두 칸 옆을 지나가도 덮은 것으로 봅니다 */
       const x = i % N, y = (i / N) | 0;
       let hit = 0;
-      for (let dy = -1; dy <= 1 && !hit; dy++) for (let dx = -1; dx <= 1; dx++) {
+      for (let dy = -2; dy <= 2 && !hit; dy++) for (let dx = -2; dx <= 2; dx++) {
         const nx = x + dx, ny = y + dy;
         if (nx >= 0 && nx < N && ny >= 0 && ny < N && mine[ny * N + nx]) { hit = 1; break; }
       }
@@ -3875,9 +3884,14 @@ function sgWellWritten(){
   }
   const coverage = covered / g.count;
   const precision = mineCount ? inside / mineCount : 0;
-  const spanOk = (maxX - minX) * N >= g.w * 0.5 && (maxY - minY) * N >= g.h * 0.45;
-  return coverage >= 0.52 && precision >= 0.45 && length >= 0.7 &&
-    (strokes.length >= 2 || length >= 0.55) && spanOk;
+  const spanOk = (maxX - minX) * N >= g.w * 0.4 && (maxY - minY) * N >= g.h * 0.35;
+  /* 복잡한 글자(획 많은 한문·받침 있는 한글)는 기준을 낮춥니다 */
+  const density = g.count / Math.max(1, g.w * g.h);
+  const needCov = density > 0.34 ? 0.34 : density > 0.24 ? 0.4 : 0.46;
+  const main = coverage >= needCov && precision >= 0.32 && length >= 0.45;
+  /* 안내 영역 안에 정확히 쓴 경우는 커버리지가 조금 낮아도 인정합니다 */
+  const precise = coverage >= needCov - 0.08 && precision >= 0.55 && length >= 0.4;
+  return (main || precise) && spanOk;
 }
 function sgCancelAuto(){
   if (sgState.autoTimer) { clearTimeout(sgState.autoTimer); sgState.autoTimer = 0; }
@@ -3933,7 +3947,8 @@ function sgRender(){
   }).join('');
   $('#sgGuide').textContent = chars[local] || '';
   $('#sgPrevBtn').disabled = sgState.idx <= 0;
-  $('#sgNextBtn').textContent = sgState.idx >= total - 1 ? '마지막 글자' : '다음 글자 ▶';
+  $('#sgNextLbl').textContent = sgState.idx >= total - 1 ? '마지막' : '다음';
+  $('#sgNextBtn').setAttribute('aria-label', sgState.idx >= total - 1 ? '마지막 글자' : '다음 글자');
   $('#sgNextBtn').disabled = sgState.idx >= total - 1;
   const done = $('#sgDoneMsg');
   if (sgState.idx >= total - 1 && sgStrokesFor(sgState.idx).length) {
