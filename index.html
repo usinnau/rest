@@ -1696,11 +1696,15 @@
   body.is-sasi-maji .sasi-maji{display:inline-flex;flex-direction:column;align-items:center}
   .sasi-maji img{width:100%;height:auto;display:block;filter:drop-shadow(0 6px 12px rgba(0,0,0,.65))}
   .sasi-maji-steam{position:absolute;top:-10px;left:50%;width:24px;height:14px;margin-left:-12px;pointer-events:none;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.55) 0%,transparent 70%);animation:sasiSteam 3.2s ease-in-out infinite}
-  .sasi-maji--candle{position:absolute;left:calc(50% + 50px);bottom:12px;width:54px;z-index:2}
-  .sasi-maji--jae{position:absolute;left:50%;top:-26px;transform:translateX(-50%);width:50px;z-index:0;pointer-events:auto}
-  .jae-incense-img,.jae-incense-svg{position:relative;z-index:2}
-  .sasi-maji--lantern{width:46px;margin:2px auto -6px;z-index:2}
+  .sasi-maji--candle{position:absolute;left:calc(50% + 50px);bottom:10px;width:68px;z-index:2}
+  .jae-offering-bar{position:relative}
+  .jae-offering-bar>.jae-offer-btn{position:relative;z-index:2}
+  .sasi-maji--jae{position:absolute;left:50%;top:-34px;transform:translateX(-50%);width:62px;z-index:1;pointer-events:auto}
+  .sasi-maji--lantern{width:58px;margin:2px auto -6px;z-index:2}
   .lantern-yard[data-bg="starry"] .sasi-maji--lantern{display:none !important}
+  #lanternReadCard{position:relative}
+  .sasi-maji--read{position:absolute;left:50%;top:172px;transform:translateX(-50%);width:54px;z-index:2}
+  #lanternReadCard:is([data-bg="starry"],[data-bg="default"]) .sasi-maji--read{display:none !important}
   .candle-lit-flame{transform-origin:70px 66px;opacity:0;transform:scale(.4);transition:opacity .45s ease,transform .45s ease}
   .candle-stage.is-lit .candle-lit-flame{opacity:1;transform:scale(1);animation:candleFlameDance 2.8s ease-in-out infinite}
   .candle-stage.is-lit.is-nudged .candle-lit-flame{animation:candleFlameNudge 1.25s cubic-bezier(.22,1,.36,1)}
@@ -2551,6 +2555,7 @@
     <div id="lanternReadBg" hidden style="position:fixed;inset:0;z-index:1200;background:rgba(12,10,7,.74);display:none;align-items:center;justify-content:center;padding:18px">
       <div id="lanternReadCard" data-bg="default" role="dialog" aria-modal="true" style="background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;max-width:360px;width:100%;padding:20px;box-shadow:0 16px 40px rgba(0,0,0,.24);text-align:center">
         <div class="lantern-read-scene" id="lanternReadScene" aria-hidden="true"></div>
+        <button type="button" class="sasi-maji sasi-maji--read" aria-label="사시마지 공양 (오전 10~11시)"><span class="sasi-maji-steam" aria-hidden="true"></span><img src="images/sasi-maji.webp" alt="사시마지" loading="lazy" decoding="async"></button>
         <div id="lanternReadSvg" style="display:flex;justify-content:center;margin-bottom:8px"></div>
         <div id="lanternReadAuthor" style="font-size:12.5px;color:var(--ink-faint);margin-bottom:8px"></div>
         <p id="lanternReadWish" style="font-size:15px;line-height:1.7;margin:0 0 16px;white-space:pre-wrap;word-break:break-word"></p>
@@ -2756,6 +2761,7 @@
       </div>
       <div class="jae-altar-shelf" aria-hidden="true"></div>
       <div class="jae-offering-bar" id="jaeOfferingBar">
+        <button type="button" class="sasi-maji sasi-maji--jae" aria-label="사시마지 공양 (오전 10~11시)"><span class="sasi-maji-steam" aria-hidden="true"></span><img src="images/sasi-maji.webp" alt="사시마지" loading="lazy" decoding="async"></button>
         <button type="button" class="jae-offer-btn jae-ritual-btn" id="jaeMoktakBtn" title="목탁 소리 (누르면 시작 · 다시 누르면 정지)">
           <span class="jae-moktak-ring" aria-hidden="true"></span>
           <svg class="jae-moktak-mallet" viewBox="0 0 36 28" aria-hidden="true">
@@ -2792,7 +2798,6 @@
                 </g>
               </g>
             </svg>
-            <button type="button" class="sasi-maji sasi-maji--jae" aria-label="사시마지 공양 (오전 10~11시)"><span class="sasi-maji-steam" aria-hidden="true"></span><img src="images/sasi-maji.webp" alt="사시마지" loading="lazy" decoding="async"></button>
             <img class="jae-incense-img" src="images/jae-incense-burner.webp" alt="향로" loading="lazy" decoding="async">
           </div>
         </button>
@@ -3125,7 +3130,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-1045a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-1055a</p>
   </footer>
 </div>
 
