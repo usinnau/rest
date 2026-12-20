@@ -1184,6 +1184,18 @@
   .nk-sel-float[hidden]{display:none}
   .nk-swipe-hint{position:fixed;left:50%;bottom:74px;transform:translateX(-50%);z-index:86;padding:8px 15px;border-radius:999px;background:rgba(28,24,18,.88);color:#FFF5DE;font-size:12.5px;font-weight:600;box-shadow:0 8px 22px rgba(0,0,0,.22);pointer-events:none;white-space:nowrap;transition:opacity .16s ease}
   .nk-swipe-hint[hidden]{display:none}
+  @keyframes nkCoachArrows{0%,100%{transform:translateX(0);opacity:.78}50%{transform:translateX(-4px);opacity:1}}
+  @keyframes nkCoachArrowsR{0%,100%{transform:translateX(0);opacity:.78}50%{transform:translateX(4px);opacity:1}}
+  .nk-swipe-coach{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.96);z-index:92;width:162px;height:162px;border-radius:50%;border:1.5px solid rgba(216,155,56,.58);background:radial-gradient(circle at 38% 30%,rgba(255,250,238,.94),rgba(244,236,216,.92));box-shadow:0 16px 40px rgba(0,0,0,.22),inset 0 0 22px rgba(216,155,56,.14);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:16px;box-sizing:border-box;color:#2c251c;opacity:0;pointer-events:none;transition:opacity .48s ease,transform .48s ease}
+  html[data-theme="dark"] .nk-swipe-coach{background:radial-gradient(circle at 38% 30%,rgba(38,34,26,.95),rgba(24,21,16,.94));color:#FFF5DE}
+  .nk-swipe-coach.is-show{opacity:1;transform:translate(-50%,-50%) scale(1);pointer-events:auto}
+  .nk-swipe-coach[hidden]{display:none}
+  .nk-swipe-coach-ico{display:flex;align-items:center;gap:10px;color:var(--sage)}
+  .nk-swipe-coach-ico svg{width:22px;height:22px}
+  .nk-swipe-coach-ico svg:first-child{animation:nkCoachArrows 1.4s ease-in-out infinite}
+  .nk-swipe-coach-ico svg:last-child{animation:nkCoachArrowsR 1.4s ease-in-out infinite}
+  .nk-swipe-coach b{font-family:var(--serif);font-size:13.5px;line-height:1.35;font-weight:700}
+  .nk-swipe-coach span{font-size:11.5px;color:var(--ink-soft);line-height:1.35}
   .nk-sel-float svg{width:15px;height:15px;color:var(--sage);flex:none}
   .nk-sel-float span{overflow:hidden;text-overflow:ellipsis}
   @keyframes nkFlash{0%{background:rgba(247,220,142,.55)}100%{background:transparent}}
@@ -3151,12 +3163,20 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-1248a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-1258a</p>
   </footer>
 </div>
 
 <button type="button" class="nk-sel-float" id="nkSelFloat" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span id="nkSelFloatTxt"></span></button>
 <div class="nk-swipe-hint" id="nkSwipeHint" hidden aria-live="polite"></div>
+<div class="nk-swipe-coach" id="nkSwipeCoach" hidden role="status" aria-live="polite">
+  <div class="nk-swipe-coach-ico" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+  </div>
+  <b>좌·우로 밀어</b>
+  <span>이전 · 다음 편 넘기기</span>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <div class="breath-modal" id="breathModal" role="dialog" aria-modal="true" aria-label="호흡 시간 내 설정" hidden>
@@ -5451,6 +5471,34 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
     }
   }, { passive: true });
   bodyEl.addEventListener('touchcancel', resetSwipe, { passive: true });
+})();
+(function(){
+  const coach = $('#nkSwipeCoach'), panel = $('#panel-nikaya');
+  if (!coach || !panel) return;
+  const KEY = 'shimteo.nikaya.coach.day';
+  let hideTm = null, rmTm = null;
+  const hideCoach = () => {
+    clearTimeout(hideTm); clearTimeout(rmTm);
+    coach.classList.remove('is-show');
+    rmTm = setTimeout(() => { coach.hidden = true; }, 480);
+  };
+  const maybeShowCoach = () => {
+    if (panel.hidden) return;
+    try {
+      if (localStorage.getItem(KEY) === TODAY) return;
+      localStorage.setItem(KEY, TODAY);
+    } catch(e){}
+    clearTimeout(hideTm); clearTimeout(rmTm);
+    coach.hidden = false;
+    requestAnimationFrame(() => coach.classList.add('is-show'));
+    hideTm = setTimeout(hideCoach, 2800);
+  };
+  coach.addEventListener('click', hideCoach);
+  if (typeof MutationObserver !== 'undefined') {
+    new MutationObserver(() => { if (!panel.hidden) maybeShowCoach(); else hideCoach(); })
+      .observe(panel, { attributes: true, attributeFilter: ['hidden'] });
+  }
+  maybeShowCoach();
 })();
 
 /* ---------- 실사 절하는 법 (새 페이지) : 누르기 전에는 영상을 받지 않습니다 ---------- */
