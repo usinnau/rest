@@ -141,7 +141,22 @@ for fp in files:
                 pm = re.match(r"^\[P\](.*)\[/P\]$", paras_all[j + 1], re.S)
                 if not pm:
                     fail(f"seq {item['seq']}: malformed [P] paragraph for {sid}")
-                if norm_pali(pm.group(1)) != norm_pali(pali_by_id.get(sid, "")):
+                p_norm = norm_pali(pm.group(1))
+                # 덩어리 박스: 앞머리 원문 생략 표기(…pe…)는 허용하고,
+                # 나머지는 [B] 세그먼트부터 이어지는 연속 세그먼트 팔리어 합본과 일치해야 한다.
+                p_norm = re.sub(r"^(?:…|\.\.\.)\s*pe\s*(?:…|\.\.\.)\s*", "", p_norm)
+                si = ids.index(sid)
+                joined = ""
+                p_ok = False
+                for k in range(si, i1 + 1):
+                    seg_pali = norm_pali(pali_by_id.get(ids[k], ""))
+                    joined = f"{joined} {seg_pali}".strip() if seg_pali else joined
+                    if joined == p_norm:
+                        p_ok = True
+                        break
+                    if len(joined) > len(p_norm):
+                        break
+                if not p_ok:
                     fail(f"seq {item['seq']}: [P] pali mismatch for {sid}")
             en_len = sum(len(s[2]) for s in raw_segs[i0:i1+1] if len(s) > 2 and s[2])
             if en_len >= 1200 and len(clean_txt) < en_len * 0.30:
