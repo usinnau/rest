@@ -3106,7 +3106,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-1002a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-1008a</p>
   </footer>
 </div>
 
@@ -5239,7 +5239,11 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
     const sel = window.getSelection ? window.getSelection() : null;
     if (!sel || sel.isCollapsed || !sel.rangeCount) { floatBtn.hidden = true; return; }
     const range = sel.getRangeAt(0);
-    if (!bodyEl.contains(range.commonAncestorContainer)) { floatBtn.hidden = true; return; }
+    const anc = range.commonAncestorContainer;
+    const titleEl = $('#nikayaTitle'), subEl = $('#nikayaSub');
+    if (!bodyEl.contains(anc) && !(titleEl && titleEl.contains(anc)) && !(subEl && subEl.contains(anc))) {
+      floatBtn.hidden = true; return;
+    }
     const w = sel.toString().replace(/\s+/g, ' ').trim();
     if (w.length < 1 || w.length > 18) { floatBtn.hidden = true; return; }
     pendingWord = w;
