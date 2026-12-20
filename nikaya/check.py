@@ -24,6 +24,50 @@ with open(os.path.join(base, "order.json"), "r", encoding="utf-8") as f:
 if not isinstance(order, list):
     fail("order.json is not a list")
 
+# --- order 감사: 나눔 기준(.0 소제목 + x.0.1 부모 제목) 재발 방지 ---
+_raw_cache = {}
+def _raw_segs(sid):
+    if sid not in _raw_cache:
+        grp = re.match(r"^(dn|mn|sn|an)", sid).group(1)
+        with open(os.path.join(base, "raw", grp, sid + ".json"), encoding="utf-8") as rf:
+            _raw_cache[sid] = json.load(rf).get("segs", [])
+    return _raw_cache[sid]
+
+_prev_end = {}
+_sibling = {}
+for _o in order:
+    _segs = _raw_segs(_o["id"])
+    _ids = [x[0] for x in _segs]
+    if _o["segStart"] not in _ids or _o["segEnd"] not in _ids:
+        fail(f"order seq {_o['seq']}: segStart/segEnd not in raw {_o['id']}")
+    _a, _b = _ids.index(_o["segStart"]), _ids.index(_o["segEnd"])
+    # 커버리지: 경전별로 구간이 겹침·누락 없이 이어져야 한다
+    _expect = _prev_end.get(_o["id"], -1) + 1
+    if _a != _expect:
+        fail(f"order seq {_o['seq']}: coverage gap/overlap in {_o['id']} (start index {_a}, expected {_expect})")
+    _prev_end[_o["id"]] = _b
+    # 편 안에 시작점(앞 3세그먼트 제목 묶음) 외 제목 세그먼트 금지
+    for _i in range(_a + 3, _b + 1):
+        _sid, _en = _segs[_i][0], (_segs[_i][2] if len(_segs[_i]) > 2 else "") or ""
+        if re.match(r"\d+(\.\d+)*\.\s", _en) and (_sid.endswith(".0") or re.search(r"\.0\.[12]$", _sid)):
+            if _o["part"] == 1 and re.match(r"1\.\s", _en):
+                continue  # 경전 첫 편 도입부 뒤 첫 장 제목
+            if (_o["id"], _sid) in (("dn22", "dn22:3.0"), ("mn10", "mn10:6.0")):
+                continue  # 1.1 호흡과 같은 편으로 확정된 1.2 자세
+            fail(f"order seq {_o['seq']}: heading segment {_sid} ({_en}) inside part, split required")
+    _m = re.match(r"(\d+(?:\.\d+)*)\.\s", _o.get("headingEn") or "")
+    if _m:
+        _nums = tuple(map(int, _m.group(1).split(".")))
+        if len(_nums) >= 2:
+            _sibling.setdefault((_o["id"], _nums[:-1]), set()).add(_nums[-1])
+for _sid, _end in _prev_end.items():
+    if _end != len(_raw_segs(_sid)) - 1:
+        fail(f"order coverage: {_sid} does not reach last segment")
+# 형제 번호 누락 금지 (예: 2.2·2.3은 있는데 2.1이 없음)
+for (_sid, _parent), _kids in _sibling.items():
+    if sorted(_kids) != list(range(1, max(_kids) + 1)):
+        fail(f"order sibling heading missing in {_sid} parent {_parent}: {sorted(_kids)}")
+
 req_keys = {"seq", "id", "part", "parts", "group", "title", "sub", "body", "by", "date"}
 expected_seq = 1
 chunks = []
@@ -52,7 +96,20 @@ for fp in files:
         for key in ("id", "part", "parts", "segStart", "segEnd"):
             if item.get(key) != ord_item.get(key):
                 fail(f"seq {seq}: order.json mismatch {key}: item={item.get(key)!r} order={ord_item.get(key)!r}")
-        assert len(item["body"].strip()) >= 100, f"body too short at seq {expected_seq}"
+        _heads = [p for p in item["body"].split("\n\n") if re.match(r"\d+(\.\d+)*\.\s", p.strip())]
+        if len(_heads) >= 2:
+            fail(f"seq {seq}: multiple numbered heading lines in body {_heads}")
+        # 머리말(group·경전 번호·title·sub)과 겹치는 제목 줄을 본문 맨 앞에 반복 금지
+        _title_core = re.split(r"\s*\(", item.get("title", ""))[0].strip()
+        _sub_core = re.sub(r"^제\d+장\s*·\s*", "", item.get("sub", "")).strip()
+        for _p in [x.strip() for x in item["body"].split("\n\n")[:3]]:
+            _is_coll = bool(re.fullmatch(r"(디가|맛지마|상윳따|앙굿따라) 니까야 \d+", _p))
+            _is_num = bool(re.fullmatch(r"\d+(?:\.\d+)*\.\s+.{1,70}", _p)) and (not _sub_core or _sub_core in _p or not _p.endswith(("다.", "요.")))
+            _is_title = item.get("part") == 1 and len(_p) <= 60 and not _p.endswith((".", "다", "요")) and bool((_title_core and _title_core in _p) or "—" in _p)
+            if _is_coll or _is_num or _is_title:
+                fail(f"seq {seq}: heading line repeated at body start: {_p!r} (headings belong in group/title/sub only)")
+            break
+        assert len(item["body"].strip()) >= 30, f"body too short at seq {expected_seq}"  # 제목 줄 제외 후 짧은 편(예: seq11 99자) 허용, 축약은 길이 비율 검사가 담당
         assert len(re.findall(r"\[B:[^\]]+\]", item["body"])) == len(re.findall(r"\[/B\]", item["body"])), f"unmatched [B] tag at seq {expected_seq}"
         assert item["body"].count("[P]") == item["body"].count("[/P]"), f"unmatched [P] tag at seq {expected_seq}"
         assert len(re.findall(r"\[Q:[^\]]+\]", item["body"])) == len(re.findall(r"\[/Q\]", item["body"])), f"unmatched [Q] tag at seq {expected_seq}"
@@ -173,7 +230,11 @@ for fp in files:
                 if not p_ok:
                     fail(f"seq {item['seq']}: [P] pali mismatch for {sid}")
                 prev_p_end = p_end
-            en_len = sum(len(s[2]) for s in raw_segs[i0:i1+1] if len(s) > 2 and s[2])
+            def _is_heading_seg(_s):
+                _loc = _s[0].split(":", 1)[-1]
+                # 0.x = 모음·경전명, x.0 / x.0.1 / x.0.2 = 장·소제목 (머리말 정보로만 표시)
+                return bool(re.fullmatch(r"0\.\d+", _loc) or re.search(r"\.0(?:\.[12])?$", _loc))
+            en_len = sum(len(s[2]) for s in raw_segs[i0:i1+1] if len(s) > 2 and s[2] and not _is_heading_seg(s))
             if en_len >= 1200 and len(clean_txt) < en_len * 0.30:
                 fail(f"seq {item['seq']}: possible abridgement (ko={len(clean_txt)} < 30% of en={en_len})")
             sidx_items.append({
