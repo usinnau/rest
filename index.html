@@ -1173,6 +1173,8 @@
   .nk-sel-float span{overflow:hidden;text-overflow:ellipsis}
   @keyframes nkFlash{0%{background:rgba(247,220,142,.55)}100%{background:transparent}}
   .nk-flash{animation:nkFlash 1.8s ease-out}
+  @keyframes nkWordBlink{0%,100%{background:rgba(247,220,142,.28);box-shadow:0 0 0 0 rgba(216,155,56,0)}50%{background:rgba(247,210,95,.95);box-shadow:0 0 0 4px rgba(216,155,56,.32)}}
+  .nk-word-hit{border-radius:4px;padding:0 2px;color:inherit;animation:nkWordBlink .46s ease-in-out 3 forwards}
   .nikaya-saved-wrap{width:84px;height:84px;flex-direction:column;gap:3px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.65),transparent 55%),var(--sage-soft);border:1.5px solid var(--sage);justify-content:center;box-sizing:border-box;font:inherit;color:inherit;padding:0;box-shadow:0 2px 8px rgba(90,110,80,.18),inset 0 0 0 3px rgba(255,255,255,.35);transition:background .2s ease,border-color .2s ease,transform .12s ease}
   .nikaya-saved-wrap:active{transform:scale(.96)}
   .nikaya-saved-wrap.is-saved{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.7),transparent 55%),#f3d98b;border-color:#d9b84f;color:#5c4a12}
@@ -3100,7 +3102,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-0936a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-0945a</p>
   </footer>
 </div>
 
@@ -5082,12 +5084,43 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
     stopNikayaTts();
     await renderNikayaSeq(seq);
     if (!bodyEl) return;
-    const w = (word || '').trim().toLowerCase();
-    const targets = [...bodyEl.children];
-    const hit = w ? targets.find(el => (el.textContent || '').toLowerCase().includes(w)) : null;
-    if (hit) {
-      hit.scrollIntoView({ behavior:'smooth', block:'center' });
-      hit.classList.remove('nk-flash'); void hit.offsetWidth; hit.classList.add('nk-flash');
+    const rawW = String(word || '').trim();
+    if (!rawW) { window.scrollTo({ top:0, behavior:'smooth' }); return; }
+    const escRe = rawW.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const re = new RegExp(escRe, 'gi');
+    let firstMark = null;
+    const walker = document.createTreeWalker(bodyEl, NodeFilter.SHOW_TEXT, null);
+    const nodes = [];
+    let tn;
+    while ((tn = walker.nextNode())) {
+      if (tn.nodeValue && re.test(tn.nodeValue)) nodes.push(tn);
+      re.lastIndex = 0;
+    }
+    nodes.forEach(node => {
+      const txt = node.nodeValue;
+      re.lastIndex = 0;
+      const frag = document.createDocumentFragment();
+      let last = 0, m;
+      while ((m = re.exec(txt)) !== null) {
+        if (m.index > last) frag.appendChild(document.createTextNode(txt.slice(last, m.index)));
+        const mk = document.createElement('mark');
+        mk.className = 'nk-word-hit';
+        mk.textContent = m[0];
+        if (!firstMark) firstMark = mk;
+        frag.appendChild(mk);
+        last = m.index + m[0].length;
+      }
+      if (last < txt.length) frag.appendChild(document.createTextNode(txt.slice(last)));
+      node.parentNode.replaceChild(frag, node);
+    });
+    if (firstMark) {
+      const paliParent = firstMark.closest('.nk-p.nk-pali');
+      if (paliParent && !paliParent.classList.contains('is-open')) {
+        paliParent.classList.add('is-open');
+        const pb = paliParent.querySelector('.nk-pali-btn');
+        if (pb) { pb.setAttribute('aria-expanded', 'true'); const sp = pb.querySelector('span'); if (sp) sp.textContent = '원문접기'; }
+      }
+      setTimeout(() => { firstMark.scrollIntoView({ behavior:'smooth', block:'center' }); }, 60);
     } else {
       window.scrollTo({ top:0, behavior:'smooth' });
     }
@@ -5147,6 +5180,7 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
         }
         resEl.appendChild(box);
       });
+      setTimeout(() => { $('#nikayaSearchWrap').scrollIntoView({ behavior:'smooth', block:'start' }); }, 40);
     } catch(e) {
       resEl.innerHTML = '<div class="nk-search-empty">색인을 불러오지 못했습니다.</div>';
     }
