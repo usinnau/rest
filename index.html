@@ -1129,9 +1129,16 @@
   .foot-menu3 span{width:100%;max-width:100%;text-align:center;font-size:clamp(7px,2.15vw,8.5px);letter-spacing:-.06em;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink-faint)}
   .nikaya-card{position:relative;overflow:hidden;padding:18px 16px 16px;background-color:#faf6ed;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' fill='none' stroke='rgba(140,115,72,0.08)' stroke-width='0.8'/%3E%3Ccircle cx='24' cy='24' r='12' fill='none' stroke='rgba(140,115,72,0.06)' stroke-width='0.7'/%3E%3C/svg%3E")}
   html[data-theme="dark"] .nikaya-card{background-color:#1c1f1d;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' fill='none' stroke='rgba(215,195,155,0.06)' stroke-width='0.8'/%3E%3Ccircle cx='24' cy='24' r='12' fill='none' stroke='rgba(215,195,155,0.045)' stroke-width='0.7'/%3E%3C/svg%3E")}
-  .nikaya-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  .nikaya-head{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
   .nikaya-head h2{margin:0;font-family:var(--serif);font-size:clamp(16px,4.2vw,20px);color:var(--ink)}
-  .nikaya-badge{font-size:11px;padding:3px 9px;border-radius:999px;background:var(--sage-soft);color:var(--sage);font-weight:600;white-space:nowrap}
+  .nikaya-badge{font:inherit;font-size:11px;padding:4px 10px;border-radius:999px;border:1px solid rgba(90,122,95,.28);background:var(--sage-soft);color:var(--sage);font-weight:700;white-space:nowrap;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+  .nikaya-badge::after{content:'▾';font-size:10px;opacity:.8}
+  .nk-quick-pop{position:absolute;right:0;top:calc(100% + 4px);z-index:45;width:min(280px,calc(100vw - 44px));max-height:56dvh;overflow-y:auto;border-radius:14px;border:1px solid var(--line);background:var(--card);box-shadow:0 12px 30px rgba(0,0,0,.22);padding:8px}
+  .nk-quick-pop[hidden]{display:none}
+  .nk-quick-grp{padding:6px 6px 3px;font-size:11.5px;font-weight:700;color:var(--sage)}
+  .nk-quick-opt{width:100%;text-align:left;border:none;background:transparent;color:var(--ink);font:inherit;font-size:12.5px;padding:7px 9px;border-radius:8px;cursor:pointer;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .nk-quick-opt:hover{background:var(--sage-soft)}
+  .nk-quick-opt.is-cur{background:var(--sage-soft);color:var(--sage);font-weight:700}
   .nikaya-meta{margin:0 0 4px;font-size:12px;color:var(--sage);font-weight:600}
   .nikaya-title{margin:0 0 4px;font-family:var(--serif);font-size:clamp(17px,4.6vw,21px);color:var(--ink);line-height:1.4}
   .nikaya-sub{margin:0 0 14px;padding:5px 10px;border-left:3px solid var(--sage);background:var(--sage-soft);border-radius:0 8px 8px 0;font-size:13px;font-weight:600;color:var(--ink-soft)}
@@ -3035,7 +3042,8 @@
     <div class="card nikaya-card">
       <div class="nikaya-head">
         <h2>📖 초기경전 니까야</h2>
-        <span class="nikaya-badge" id="nikayaBadge">불러오는 중…</span>
+        <button type="button" class="nikaya-badge" id="nikayaBadge" aria-expanded="false" aria-controls="nikayaQuickPop">불러오는 중…</button>
+        <div class="nk-quick-pop" id="nikayaQuickPop" hidden></div>
       </div>
       <div class="nk-search-wrap" id="nikayaSearchWrap">
         <div class="nk-search-box">
@@ -3140,7 +3148,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-1202a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-1212a</p>
   </footer>
 </div>
 
@@ -5097,6 +5105,48 @@ const scrollNkTopBar = () => {
 if ($('#nikayaPrevBtn')) $('#nikayaPrevBtn').addEventListener('click', ()=>{ stopNikayaTts(); renderNikayaSeq(nikayaState.seq - 1).then(scrollNkTopBar); });
 if ($('#nikayaNextBtn')) $('#nikayaNextBtn').addEventListener('click', ()=>{ stopNikayaTts(); renderNikayaSeq(nikayaState.seq + 1).then(scrollNkTopBar); });
 if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopNikayaTts(); renderNikayaSeq(Number(e.target.value)).then(scrollNkTopBar); });
+(function(){
+  const badgeBtn = $('#nikayaBadge'), pop = $('#nikayaQuickPop'), sel = $('#nikayaSelect');
+  if (!badgeBtn || !pop || !sel) return;
+  const closePop = () => { pop.hidden = true; badgeBtn.setAttribute('aria-expanded', 'false'); };
+  const openPop = () => {
+    pop.innerHTML = '';
+    [...sel.children].forEach(node => {
+      if (node.tagName === 'OPTGROUP') {
+        const g = document.createElement('div');
+        g.className = 'nk-quick-grp';
+        g.textContent = node.label;
+        pop.appendChild(g);
+        [...node.children].forEach(opt => addOpt(opt));
+      } else if (node.tagName === 'OPTION') {
+        addOpt(node);
+      }
+    });
+    function addOpt(opt){
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'nk-quick-opt' + (Number(opt.value) === nikayaState.seq ? ' is-cur' : '');
+      b.textContent = opt.textContent;
+      b.addEventListener('click', () => {
+        closePop();
+        stopNikayaTts();
+        renderNikayaSeq(Number(opt.value)).then(scrollNkTopBar);
+      });
+      pop.appendChild(b);
+    }
+    pop.hidden = false;
+    badgeBtn.setAttribute('aria-expanded', 'true');
+    const cur = pop.querySelector('.is-cur');
+    if (cur) setTimeout(() => { try { cur.scrollIntoView({ block:'nearest' }); } catch(e){} }, 10);
+  };
+  badgeBtn.addEventListener('click', e => {
+    e.stopPropagation();
+    if (pop.hidden) openPop(); else closePop();
+  });
+  document.addEventListener('click', e => {
+    if (!pop.hidden && !pop.contains(e.target) && e.target !== badgeBtn) closePop();
+  });
+})();
 (function(){
   const inp = $('#nikayaSearchInp'), clr = $('#nikayaSearchClr'), resEl = $('#nikayaSearchRes'), chipsEl = $('#nikayaSearchChips');
   const floatBtn = $('#nkSelFloat'), floatTxt = $('#nkSelFloatTxt'), bodyEl = $('#nikayaBody');
