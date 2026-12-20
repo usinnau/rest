@@ -1691,6 +1691,16 @@
     75%{opacity:.86;transform:scale(1.02)}
   }
   .candle-main-svg{position:relative;z-index:1;width:140px;height:210px;overflow:visible;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  @keyframes sasiSteam{0%{opacity:0;transform:translateY(4px) scale(.9)}45%{opacity:.55}100%{opacity:0;transform:translateY(-14px) scale(1.18)}}
+  .sasi-maji{display:none;position:relative;border:none;background:transparent;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  body.is-sasi-maji .sasi-maji{display:inline-flex;flex-direction:column;align-items:center}
+  .sasi-maji img{width:100%;height:auto;display:block;filter:drop-shadow(0 6px 12px rgba(0,0,0,.65))}
+  .sasi-maji-steam{position:absolute;top:-10px;left:50%;width:24px;height:14px;margin-left:-12px;pointer-events:none;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.55) 0%,transparent 70%);animation:sasiSteam 3.2s ease-in-out infinite}
+  .sasi-maji--candle{position:absolute;left:calc(50% + 50px);bottom:12px;width:54px;z-index:2}
+  .sasi-maji--jae{position:absolute;left:50%;top:-26px;transform:translateX(-50%);width:50px;z-index:0;pointer-events:auto}
+  .jae-incense-img,.jae-incense-svg{position:relative;z-index:2}
+  .sasi-maji--lantern{width:46px;margin:2px auto -6px;z-index:2}
+  .lantern-yard[data-bg="starry"] .sasi-maji--lantern{display:none !important}
   .candle-lit-flame{transform-origin:70px 66px;opacity:0;transform:scale(.4);transition:opacity .45s ease,transform .45s ease}
   .candle-stage.is-lit .candle-lit-flame{opacity:1;transform:scale(1);animation:candleFlameDance 2.8s ease-in-out infinite}
   .candle-stage.is-lit.is-nudged .candle-lit-flame{animation:candleFlameNudge 1.25s cubic-bezier(.22,1,.36,1)}
@@ -2530,6 +2540,7 @@
           <div class="lantern-cnt" id="lanternCount">등불을 살펴보는 중…</div>
         </div>
       </div>
+      <button type="button" class="sasi-maji sasi-maji--lantern" aria-label="사시마지 공양 (오전 10~11시)"><span class="sasi-maji-steam" aria-hidden="true"></span><img src="images/sasi-maji.webp" alt="사시마지" loading="lazy" decoding="async"></button>
       <div id="lanternMine"></div>
       <div class="lantern-grid" id="lanternOthers"></div>
       <div id="lanternFootCta" style="text-align:center;margin-top:16px">
@@ -2654,6 +2665,7 @@
             </g>
           </g>
         </svg>
+        <button type="button" class="sasi-maji sasi-maji--candle" aria-label="사시마지 공양 (오전 10~11시)"><span class="sasi-maji-steam" aria-hidden="true"></span><img src="images/sasi-maji.webp" alt="사시마지" loading="lazy" decoding="async"></button>
       </div>
 
       <div id="candleEngravedWish" class="candle-engraved" hidden></div>
@@ -2780,6 +2792,7 @@
                 </g>
               </g>
             </svg>
+            <button type="button" class="sasi-maji sasi-maji--jae" aria-label="사시마지 공양 (오전 10~11시)"><span class="sasi-maji-steam" aria-hidden="true"></span><img src="images/sasi-maji.webp" alt="사시마지" loading="lazy" decoding="async"></button>
             <img class="jae-incense-img" src="images/jae-incense-burner.webp" alt="향로" loading="lazy" decoding="async">
           </div>
         </button>
@@ -3112,7 +3125,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-1035a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-1045a</p>
   </footer>
 </div>
 
@@ -13403,6 +13416,20 @@ function renderJaeTab(){
     if ($('#jaeWishInput')) $('#jaeWishInput').value = '';
     syncJaeFormLabels();
     toast('입력 칸을 비웠습니다');
+  });
+})();
+(function(){
+  const syncSasiMaji = () => {
+    const h = new Date().getHours();
+    document.body.classList.toggle('is-sasi-maji', h === 10);
+  };
+  syncSasiMaji();
+  setInterval(syncSasiMaji, 60000);
+  document.addEventListener('click', e => {
+    const btn = e.target && e.target.closest ? e.target.closest('.sasi-maji') : null;
+    if (!btn) return;
+    e.preventDefault(); e.stopPropagation();
+    if (typeof toast === 'function') toast('사시마지 공양 중입니다 (오전 10~11시) 🙏');
   });
 })();
 _bootRun();
