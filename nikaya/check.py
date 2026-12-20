@@ -1,3 +1,6 @@
+# ⚠️ 임의 수정·추가·삭제 금지: 이 검사(check.py)와 규칙(SPEC.md)은 도반·길벗
+# 어느 쪽도 임의로 수정·추가·삭제하지 않는다. 고치려면 연꽃님께 필히 요청해
+# 승인받은 뒤에만 한다.
 import json, glob, os, re, sys
 
 base = os.path.dirname(os.path.abspath(__file__))
