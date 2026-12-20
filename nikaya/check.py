@@ -1,9 +1,28 @@
 import json, glob, os, re, sys
 
 base = os.path.dirname(os.path.abspath(__file__))
+
+
+def fail(msg):
+    print(f"CHECK_FAIL: {msg}")
+    sys.exit(1)
+
+
+def norm_pali(s):
+    s = (s or "").strip()
+    for ch in ("“", "”", "‘", "’"):
+        s = s.replace(ch, "")
+    return re.sub(r"\s+", " ", s).strip()
+
+
 files = sorted(glob.glob(os.path.join(base, "[0-9][0-9][0-9][0-9]-[0-9][0-9][0-9][0-9].json")))
 if not files:
-    print("CHECK_FAIL: no chunk files"); sys.exit(1)
+    fail("no chunk files")
+
+with open(os.path.join(base, "order.json"), "r", encoding="utf-8") as f:
+    order = json.load(f)
+if not isinstance(order, list):
+    fail("order.json is not a list")
 
 req_keys = {"seq", "id", "part", "parts", "group", "title", "sub", "body", "by", "date"}
 expected_seq = 1
@@ -24,6 +43,15 @@ for fp in files:
         assert not missing, f"missing keys {missing} in {fn}"
         assert item["seq"] == expected_seq, f"seq gap/dup: expected {expected_seq}, got {item['seq']}"
         assert f_start <= item["seq"] <= f_end, f"seq {item['seq']} out of file range {fn}"
+        seq = item["seq"]
+        if seq < 1 or seq > len(order):
+            fail(f"seq {seq}: out of order.json range (1..{len(order)})")
+        ord_item = order[seq - 1]
+        if ord_item.get("seq") != seq:
+            fail(f"seq {seq}: order.json seq mismatch ({ord_item.get('seq')!r})")
+        for key in ("id", "part", "parts", "segStart", "segEnd"):
+            if item.get(key) != ord_item.get(key):
+                fail(f"seq {seq}: order.json mismatch {key}: item={item.get(key)!r} order={ord_item.get(key)!r}")
         assert len(item["body"].strip()) >= 100, f"body too short at seq {expected_seq}"
         assert len(re.findall(r"\[B:[^\]]+\]", item["body"])) == len(re.findall(r"\[/B\]", item["body"])), f"unmatched [B] tag at seq {expected_seq}"
         assert item["body"].count("[P]") == item["body"].count("[/P]"), f"unmatched [P] tag at seq {expected_seq}"
@@ -74,24 +102,50 @@ for fp in files:
             clean_txt = re.sub(r"\[P\].*?\[/P\]", " ", body, flags=re.S)
             clean_txt = re.sub(r"\[/?(?:Q|B)(?::[^\]]+)?\]", " ", clean_txt)
             clean_txt = re.sub(r"\s+", " ", clean_txt).strip()
-            if item["seq"] >= 12:
-                ss, se = item.get("segStart", ""), item.get("segEnd", "")
-                if not ss or not se:
-                    fail(f"seq {item['seq']}: missing segStart/segEnd (required for lossless check)")
-                grp = re.match(r"^(dn|mn|sn|an)", item["id"])
-                if grp:
-                    raw_path = os.path.join(base, "raw", grp.group(1), item["id"] + ".json")
-                    if os.path.exists(raw_path):
-                        raw_segs = json.load(open(raw_path, encoding="utf-8")).get("segs", [])
-                        ids = [s[0] for s in raw_segs]
-                        if ss not in ids or se not in ids:
-                            fail(f"seq {item['seq']}: segStart/segEnd ({ss}~{se}) not found in {item['id']}.json")
-                        i0, i1 = ids.index(ss), ids.index(se)
-                        if i1 < i0:
-                            fail(f"seq {item['seq']}: segEnd before segStart")
-                        en_len = sum(len(s[2]) for s in raw_segs[i0:i1+1] if len(s) > 2 and s[2])
-                        if en_len >= 1200 and len(clean_txt) < en_len * 0.30:
-                            fail(f"seq {item['seq']}: possible abridgement (ko={len(clean_txt)} < 30% of en={en_len})")
+            ss, se = item.get("segStart", ""), item.get("segEnd", "")
+            if not ss or not se:
+                fail(f"seq {item['seq']}: missing segStart/segEnd (required for lossless check)")
+            grp = re.match(r"^(dn|mn|sn|an)", item["id"])
+            if not grp:
+                fail(f"seq {item['seq']}: unknown nikaya id {item['id']!r}")
+            raw_path = os.path.join(base, "raw", grp.group(1), item["id"] + ".json")
+            if not os.path.exists(raw_path):
+                fail(f"seq {item['seq']}: raw file not found: {raw_path}")
+            with open(raw_path, encoding="utf-8") as rf:
+                raw_segs = json.load(rf).get("segs", [])
+            ids = [s[0] for s in raw_segs]
+            if ss not in ids or se not in ids:
+                fail(f"seq {item['seq']}: segStart/segEnd ({ss}~{se}) not found in {item['id']}.json")
+            i0, i1 = ids.index(ss), ids.index(se)
+            if i1 < i0:
+                fail(f"seq {item['seq']}: segEnd before segStart")
+            pali_by_id = {s[0]: (s[1] if len(s) > 1 else "") for s in raw_segs}
+            paras_all = [p.strip() for p in body.split("\n") if p.strip()]
+            b_paras = [p for p in paras_all if p.startswith("[B:")]
+            p_paras = [p for p in paras_all if p.startswith("[P]")]
+            if len(b_paras) != len(p_paras):
+                fail(f"seq {item['seq']}: [B]/[P] count mismatch ({len(b_paras)} vs {len(p_paras)})")
+            for j, p_txt in enumerate(paras_all):
+                if not p_txt.startswith("[B:"):
+                    continue
+                bm = re.match(r"^\[B:([^\]]+)\](.*)\[/B\]$", p_txt, re.S)
+                if not bm:
+                    fail(f"seq {item['seq']}: malformed [B] paragraph: {p_txt[:40]}")
+                sid = bm.group(1)
+                if sid not in ids:
+                    fail(f"seq {item['seq']}: [B] segment {sid} not found in {item['id']}.json")
+                if not (i0 <= ids.index(sid) <= i1):
+                    fail(f"seq {item['seq']}: [B] segment {sid} outside {ss}~{se}")
+                if j + 1 >= len(paras_all) or not paras_all[j + 1].startswith("[P]"):
+                    fail(f"seq {item['seq']}: [B:{sid}] must be followed by [P]")
+                pm = re.match(r"^\[P\](.*)\[/P\]$", paras_all[j + 1], re.S)
+                if not pm:
+                    fail(f"seq {item['seq']}: malformed [P] paragraph for {sid}")
+                if norm_pali(pm.group(1)) != norm_pali(pali_by_id.get(sid, "")):
+                    fail(f"seq {item['seq']}: [P] pali mismatch for {sid}")
+            en_len = sum(len(s[2]) for s in raw_segs[i0:i1+1] if len(s) > 2 and s[2])
+            if en_len >= 1200 and len(clean_txt) < en_len * 0.30:
+                fail(f"seq {item['seq']}: possible abridgement (ko={len(clean_txt)} < 30% of en={en_len})")
             sidx_items.append({
                 "seq": item["seq"],
                 "id": item["id"],
