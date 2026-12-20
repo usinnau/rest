@@ -138,11 +138,18 @@ for fp in files:
         if _body.count("[L") != len(_l_marks):
             fail(f"seq {item.get('seq')}: malformed [L] list marker")
         if _l_marks:
-            _l_total = int(_l_marks[0].group(2))
-            if [int(m.group(1)) for m in _l_marks] != list(range(1, _l_total + 1)) or any(int(m.group(2)) != _l_total for m in _l_marks):
-                fail(f"seq {item.get('seq')}: [L] markers must run 1/N..N/N in order")
-            if len({m.group(3).strip() for m in _l_marks}) != 1:
-                fail(f"seq {item.get('seq')}: [L] title must be the same list title for every item")
+            # 한 편에 나열이 여러 개일 수 있다: 1/N에서 새 나열이 시작된다
+            _l_groups = []
+            for _m in _l_marks:
+                if int(_m.group(1)) == 1 or not _l_groups:
+                    _l_groups.append([])
+                _l_groups[-1].append(_m)
+            for _g in _l_groups:
+                _l_total = int(_g[0].group(2))
+                if [int(m.group(1)) for m in _g] != list(range(1, _l_total + 1)) or any(int(m.group(2)) != _l_total for m in _g):
+                    fail(f"seq {item.get('seq')}: [L] markers must run 1/N..N/N in order for each list")
+                if len({m.group(3).strip() for m in _g}) != 1:
+                    fail(f"seq {item.get('seq')}: [L] title must be the same list title for every item in a list")
             for _lm in _l_marks:
                 _summary = _lm.group(3).strip()
                 if not _summary or len(_summary) > 12 or re.search(r"[.!?。]", _summary):
@@ -233,6 +240,9 @@ for fp in files:
                       if re.fullmatch(r".+ 이 " + _intro.group(1) + r" 가지 요소를 갖추었다\.", _paras_all[i].strip())]
             if _close and _close[0] - _ii - 1 != _n:
                 fail(f"seq {seq}: enumeration items merged or missing ({_close[0] - _ii - 1} item paragraphs for {_n} elements; one paragraph per item)")
+            # [L] 표시 빠뜨림 차단: 요소를 갖추었다 나열은 같은 전체 개수의 [L] 표시가 있어야 한다
+            if _n not in {int(x) for x in re.findall(r"\[L:\d+/(\d+)\|", item["body"])}:
+                fail(f"seq {seq}: [L] list markers missing for {_n}-element enumeration (add [L:1/{_n}|title]..[L:{_n}/{_n}|title])")
         # 부처님 질문 정형구(원문 따옴표 시작)가 박스 없이 평문으로 남으면 차단
         _segs = _raw_segs(item["id"]); _ids = [x[0] for x in _segs]
         _a, _b = _ids.index(item["segStart"]), _ids.index(item["segEnd"])

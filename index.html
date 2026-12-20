@@ -3349,7 +3349,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-0719b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-0723b</p>
   </footer>
 </div>
 
@@ -6200,6 +6200,40 @@ function renderNikayaTocSelect(sel, seq){
   }
   sel.value = String(seq);
 }
+/* 글자 위 표시기 공통 함수: 질문 배지([Q])와 나열 배지([L])를 모두 여기서 만든다.
+   모양·문구·눌림 동작을 고칠 때는 이 함수 한곳만 고치면 표시되는 전부에 적용된다.
+   kind: 'q'(질문, 누름 없음) | 'l'(나열, 누르면 다음 항목으로 이동) */
+function appendNikayaTopBadge(bodyEl, kind, text, data){
+  if (!text) return null;
+  if (kind === 'l'){
+    const badge = document.createElement('button');
+    badge.type = 'button';
+    badge.className = 'nk-l'; badge.textContent = text;
+    badge.dataset.nkLNum = data.num; badge.dataset.nkLTotal = data.total;
+    badge.title = '누르면 다음 항목으로 이동';
+    badge.setAttribute('aria-label', text + ' — 누르면 다음 항목으로 이동');
+    badge.addEventListener('click', ()=>{
+      const all = Array.from(bodyEl.querySelectorAll('.nk-l'));
+      const cur = Number(badge.dataset.nkLNum), tot = badge.dataset.nkLTotal;
+      const next = all.find(b => b.dataset.nkLTotal === tot && Number(b.dataset.nkLNum) === cur + 1)
+        || all.find(b => b.dataset.nkLTotal === tot && Number(b.dataset.nkLNum) === 1);
+      if (!next) return;
+      const y = next.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.38;
+      window.scrollTo({ top: Math.max(0, y), behavior:'smooth' });
+    });
+    const row = document.createElement('p');
+    row.className = 'nk-l-row';
+    row.appendChild(badge);
+    bodyEl.appendChild(row);
+    return badge;
+  }
+  const qe = document.createElement('p');
+  qe.className = 'nk-q';
+  if (data && data.q) qe.dataset.q = data.q;
+  qe.textContent = text;
+  bodyEl.appendChild(qe);
+  return qe;
+}
 async function renderNikayaSeq(seq){
   const cat = nikayaState.catalog; if (!cat || !cat.lastSeq) return;
   seq = Math.max(1, Math.min(cat.lastSeq, seq));
@@ -6258,25 +6292,7 @@ async function renderNikayaSeq(seq){
       }
       const lm = p.match(/^\[L:(\d+)\/(\d+)\|([^\]]+)\]\s*/);
       if (lm){
-        const badge = document.createElement('button');
-        badge.type = 'button';
-        badge.className = 'nk-l'; badge.textContent = lm[1] + '/' + lm[2] + ' ' + lm[3].trim();
-        badge.dataset.nkLNum = lm[1]; badge.dataset.nkLTotal = lm[2];
-        badge.title = '누르면 다음 항목으로 이동';
-        badge.setAttribute('aria-label', badge.textContent + ' — 누르면 다음 항목으로 이동');
-        badge.addEventListener('click', ()=>{
-          const all = Array.from(bodyEl.querySelectorAll('.nk-l'));
-          const cur = Number(badge.dataset.nkLNum), tot = badge.dataset.nkLTotal;
-          const next = all.find(b => b.dataset.nkLTotal === tot && Number(b.dataset.nkLNum) === cur + 1)
-            || all.find(b => b.dataset.nkLTotal === tot && Number(b.dataset.nkLNum) === 1);
-          if (!next) return;
-          const y = next.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.38;
-          window.scrollTo({ top: Math.max(0, y), behavior:'smooth' });
-        });
-        const lrow = document.createElement('p');
-        lrow.className = 'nk-l-row';
-        lrow.appendChild(badge);
-        bodyEl.appendChild(lrow);
+        appendNikayaTopBadge(bodyEl, 'l', lm[1] + '/' + lm[2] + ' ' + lm[3].trim(), { num: lm[1], total: lm[2] });
         p = p.slice(lm[0].length);
       }
       (p.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [p]).forEach((sent, si)=>{
@@ -6300,10 +6316,7 @@ async function renderNikayaSeq(seq){
       if (mk.index > lastAt) addNikayaPara(raw.slice(lastAt, mk.index));
       if (mk[1] !== undefined || mk[2] !== undefined){
         const who = (mk[1] || '').trim(), topic = (mk[2] || '').trim();
-        const qe = document.createElement('p');
-        qe.className = 'nk-q'; qe.dataset.q = who + '|' + topic;
-        qe.textContent = [who, topic].filter(Boolean).join(' · ');
-        if (qe.textContent) bodyEl.appendChild(qe);
+        appendNikayaTopBadge(bodyEl, 'q', [who, topic].filter(Boolean).join(' · '), { q: who + '|' + topic });
         if (mk[3] && mk[3].trim()){
           if (/\[(?:Q:|B:|P\])/.test(mk[3])) renderNikayaMarked(mk[3]);
           else addNikayaPara(mk[3]);
