@@ -143,8 +143,8 @@ for fp in files:
             if item.get(key) != ord_item.get(key):
                 fail(f"seq {seq}: order.json mismatch {key}: item={item.get(key)!r} order={ord_item.get(key)!r}")
         _heads = [p for p in item["body"].split("\n\n") if re.match(r"\d+(\.\d+)*\.\s", p.strip())]
-        if len(_heads) >= 2:
-            fail(f"seq {seq}: multiple numbered heading lines in body {_heads}")
+        if _heads:
+            fail(f"seq {seq}: numbered heading line in body {_heads} (headings belong in title/sub only)")
         # 머리말(group·경전 번호·title·sub)과 겹치는 제목 줄을 본문 맨 앞에 반복 금지
         _title_core = re.split(r"\s*\(", item.get("title", ""))[0].strip()
         _sub_core = re.sub(r"^제\d+장\s*·\s*", "", item.get("sub", "")).strip()
@@ -194,6 +194,20 @@ for fp in files:
             _raw_ell = " ".join(x[1] for x in _segs[_a:_b + 1]).count("…")
             if _kor_ell > _raw_ell:
                 fail(f"seq {seq}: ellipsis in Korean body ({_kor_ell}) exceeds raw abbreviation marks ({_raw_ell}); translate in full")
+        # 부처님 질문 정형구(원문 따옴표 시작)가 박스 없이 평문으로 남으면 차단
+        _segs = _raw_segs(item["id"]); _ids = [x[0] for x in _segs]
+        _a, _b = _ids.index(item["segStart"]), _ids.index(item["segEnd"])
+        _bids = set(re.findall(r"\[B:([^\]]+)\]", item["body"]))
+        for _s in _segs[_a:_b + 1]:
+            if re.match(r"^“(Taṁ kiṁ maññasi|Kiṁ pana te|Sakkā, mahārāja|Puccha, mahārāja|Tena hi, mahārāja, bhāsassū|Yassadāni tvaṁ|Api nu|kathaṁ gottosi|byākarohi dāni)", _s[1]) and _s[0] not in _bids:
+                fail(f"seq {seq}: Buddha direct question {_s[0]} missing [B]+[P] box")
+        # 문장 수 축약 차단: 영문 원문 문장 대비 우리말 문장이 크게 적으면 의심 (원문 생략 구간 제외)
+        _eng = " ".join(x[2] for x in _segs[_a:_b + 1] if len(x) > 2)
+        _raw_ell = " ".join(x[1] for x in _segs[_a:_b + 1]).count("…")
+        _es = len(re.findall(r"[.!?](?:\s|$|’|”)", _eng))
+        _ks = len(re.findall(r"[.!?](?:\s|$|”|’)", body_no_p))
+        if _es >= 10 and _raw_ell == 0 and _ks < _es * 0.8:
+            fail(f"seq {seq}: possible sentence abridgement (ko sentences {_ks} < 80% of en {_es})")
         assert not re.search(r"\[Q:\s*(부처님|세존|여래)", item["body"]), f"[Q] cannot have Buddha as questioner at seq {expected_seq}"
         q_pos = [m.start() for m in re.finditer(r"\[Q:[^\]]+\]", item["body"])]
         for qi, qp in enumerate(q_pos):
