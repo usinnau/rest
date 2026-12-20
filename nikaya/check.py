@@ -168,7 +168,13 @@ for fp in files:
         body_no_p = re.sub(r"\[P\].*?\[/P\]", "", item["body"], flags=re.S)
         dup = re.search(r"([가-힣]{2,})\s+\1\b", body_no_p)
         if dup:
-            fail(f"seq {seq}: duplicated word in body: {dup.group(1)}")
+            # 원전 자체의 반복(예: sādhu sādhu 찬탄)은 허용한다
+            _segs = _raw_segs(item["id"])
+            _ids = [x[0] for x in _segs]
+            _a, _b = _ids.index(item["segStart"]), _ids.index(item["segEnd"])
+            _pali = " ".join(x[1] for x in _segs[_a:_b + 1])
+            if not re.search(r"([A-Za-zĀāĪīŪūṀṁṂṃṄṅÑñṬṭḌḍṆṇḶḷ]{2,})\s+\1\b", _pali):
+                fail(f"seq {seq}: duplicated word in body: {dup.group(1)}")
         if "…pe…" in body_no_p or re.search(r"\bpe\b", body_no_p):
             fail(f"seq {seq}: pe notation in Korean body (use …… in body, …pe… only inside [P])")
         assert not re.search(r"\[Q:\s*(부처님|세존|여래)", item["body"]), f"[Q] cannot have Buddha as questioner at seq {expected_seq}"
