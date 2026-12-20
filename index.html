@@ -1127,6 +1127,55 @@
   .foot-menu3 svg{width:17px;height:17px;flex:none;color:var(--sage)}
   .foot-menu3 b{width:100%;max-width:100%;text-align:center;font-size:clamp(10px,2.85vw,11.5px);line-height:1.25;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .foot-menu3 span{width:100%;max-width:100%;text-align:center;font-size:clamp(7px,2.15vw,8.5px);letter-spacing:-.06em;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink-faint)}
+  /* ---------- 사경 ---------- */
+  .foot-menu3{grid-template-columns:repeat(5,minmax(0,1fr));width:min(96%,390px)}
+  .sagyeong-card{position:relative;overflow:hidden;padding:18px 16px 16px;background-color:#faf6ed;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' fill='none' stroke='rgba(140,115,72,0.08)' stroke-width='0.8'/%3E%3Ccircle cx='24' cy='24' r='12' fill='none' stroke='rgba(140,115,72,0.06)' stroke-width='0.7'/%3E%3C/svg%3E")}
+  html[data-theme="dark"] .sagyeong-card{background-color:#1c1f1d}
+  .sg-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:12px}
+  .sg-head h2{margin:0;font-family:var(--serif);font-size:clamp(16px,4.2vw,20px);color:var(--ink)}
+  .sg-head span{font-size:11.5px;color:var(--ink-faint);white-space:nowrap}
+  .sg-row{display:flex;gap:6px;margin-bottom:10px}
+  .sg-row button{flex:1;min-width:0;min-height:44px;padding:8px 2px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink-soft);font-family:var(--serif);font-size:15px;font-weight:600;cursor:pointer}
+  .sg-row button[aria-pressed="true"]{background:var(--sage);border-color:var(--sage);color:#fff}
+  .sg-lang button{font-family:var(--sans);font-size:13.5px;min-height:40px}
+  .sg-chapter{display:flex;gap:6px;align-items:center;margin-bottom:10px}
+  .sg-chapter select{flex:1;min-width:0;min-height:42px;padding:6px 8px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:14px}
+  .sg-progress-txt{margin:0 0 6px;font-size:13px;color:var(--ink-soft);text-align:center}
+  .sg-progress-txt b{color:var(--sage)}
+  .sg-bar{height:6px;border-radius:999px;background:var(--sage-soft);overflow:hidden;margin-bottom:12px}
+  .sg-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--sage),var(--gold));border-radius:999px;transition:width .3s ease}
+  .sg-context{margin:0 0 10px;padding:10px 8px;border:1px solid var(--line-soft);border-radius:12px;background:rgba(255,255,255,.5);font-family:var(--serif);font-size:17px;line-height:1.9;text-align:center;color:var(--ink-faint);word-break:break-all}
+  html[data-theme="dark"] .sg-context{background:rgba(0,0,0,.22)}
+  .sg-context .done{color:var(--ink-soft)}
+  .sg-context .cur{color:var(--sage);font-weight:700;background:var(--gold-soft);border-radius:6px;padding:1px 3px}
+  .sg-stage{position:relative;width:min(100%,340px);aspect-ratio:1/1;margin:0 auto 12px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,#fffdf6,#f7f1e2);box-shadow:inset 0 0 0 6px rgba(200,155,75,.08),var(--shadow);overflow:hidden;touch-action:none}
+  html[data-theme="dark"] .sg-stage{background:linear-gradient(180deg,#24211b,#1d1a15)}
+  .sg-stage::before,.sg-stage::after{content:"";position:absolute;background:rgba(196,118,92,.28);pointer-events:none}
+  .sg-stage::before{left:50%;top:0;width:1px;height:100%}
+  .sg-stage::after{top:50%;left:0;height:1px;width:100%}
+  .sg-guide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:min(62vw,230px);line-height:1;color:rgba(76,107,83,.16);pointer-events:none;user-select:none}
+  html[data-theme="dark"] .sg-guide{color:rgba(215,195,155,.18)}
+  .sg-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+  .sg-acts{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:6px;width:min(100%,340px);margin:0 auto}
+  .sg-acts button{min-height:50px;padding:8px 2px;border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+  .sg-acts button:disabled{opacity:.4;cursor:default}
+  .sg-acts .sg-next{background:var(--sage);border-color:var(--sage);color:#fff}
+  .sg-save-acts{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:min(100%,340px);margin:8px auto 0}
+  .sg-save-acts button{min-height:50px;padding:8px 2px;border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+  .sg-save-acts button:disabled{opacity:.4;cursor:default}
+  .sg-save-acts .sg-save-main{background:var(--gold-soft);border-color:var(--gold);color:var(--ink)}
+  .sg-saved{width:min(100%,340px);margin:16px auto 0}
+  .sg-saved h3{margin:0 0 8px;font-family:var(--serif);font-size:15px;color:var(--ink);text-align:left}
+  .sg-saved-item{border:1px solid var(--line-soft);border-radius:13px;background:rgba(255,255,255,.5);padding:10px;margin-bottom:8px;text-align:left}
+  html[data-theme="dark"] .sg-saved-item{background:rgba(0,0,0,.22)}
+  .sg-saved-item p{margin:0 0 8px;font-size:13px;line-height:1.6;color:var(--ink-soft)}
+  .sg-saved-item p b{color:var(--ink)}
+  .sg-saved-btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+  .sg-saved-btns button{min-height:40px;padding:6px 2px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+  .sg-saved-preview{margin-top:8px}
+  .sg-saved-preview img{display:block;width:100%;height:auto;border:1px solid var(--line-soft);border-radius:10px}
+  .sg-note{margin:12px 0 0;font-size:12.5px;line-height:1.7;color:var(--ink-faint);text-align:center}
+  .sg-done-msg{margin:10px auto 0;width:min(100%,340px);padding:12px;border-radius:13px;background:var(--gold-soft);color:var(--ink);font-family:var(--serif);font-size:15px;text-align:center;line-height:1.7}
   .nikaya-card{position:relative;overflow:hidden;padding:18px 16px 16px;background-color:#faf6ed;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' fill='none' stroke='rgba(140,115,72,0.08)' stroke-width='0.8'/%3E%3Ccircle cx='24' cy='24' r='12' fill='none' stroke='rgba(140,115,72,0.06)' stroke-width='0.7'/%3E%3C/svg%3E")}
   html[data-theme="dark"] .nikaya-card{background-color:#1c1f1d;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' fill='none' stroke='rgba(215,195,155,0.06)' stroke-width='0.8'/%3E%3Ccircle cx='24' cy='24' r='12' fill='none' stroke='rgba(215,195,155,0.045)' stroke-width='0.7'/%3E%3C/svg%3E")}
   .nikaya-head{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
@@ -3118,11 +3167,51 @@
     </div>
   </section>
 
+  <section id="panel-sagyeong" class="panel" hidden>
+    <div class="card sagyeong-card">
+      <div class="sg-head"><h2>🖌️ 사경</h2><span>한 글자씩 따라 쓰기</span></div>
+      <div class="sg-row" role="group" aria-label="사경 경전 고르기">
+        <button type="button" id="sgBtnHeart" aria-pressed="true">반야심경</button>
+        <button type="button" id="sgBtnDiamond" aria-pressed="false">금강경</button>
+      </div>
+      <div class="sg-row sg-lang" role="group" aria-label="한글 한문 고르기">
+        <button type="button" id="sgBtnHangul" aria-pressed="true">한글본</button>
+        <button type="button" id="sgBtnHanja" aria-pressed="false">한문본</button>
+      </div>
+      <div class="sg-chapter" id="sgChapterRow" hidden>
+        <select id="sgChapterSel" aria-label="금강경 장 고르기"></select>
+      </div>
+      <p class="sg-progress-txt" id="sgProgressTxt" aria-live="polite"></p>
+      <div class="sg-bar" aria-hidden="true"><i id="sgBarFill"></i></div>
+      <p class="sg-context" id="sgContext" aria-hidden="true"></p>
+      <div class="sg-stage" id="sgStage">
+        <div class="sg-guide" id="sgGuide" aria-hidden="true"></div>
+        <canvas class="sg-canvas" id="sgCanvas" aria-label="손가락으로 글자를 따라 쓰는 칸"></canvas>
+      </div>
+      <div class="sg-acts">
+        <button type="button" id="sgPrevBtn">◀ 이전 글자</button>
+        <button type="button" id="sgClearBtn">지우기</button>
+        <button type="button" id="sgNextBtn" class="sg-next">다음 글자 ▶</button>
+      </div>
+      <div class="sg-save-acts">
+        <button type="button" id="sgDownloadBtn">쓴 것 내려받기</button>
+        <button type="button" id="sgSaveBtn" class="sg-save-main">쓴 것 저장</button>
+      </div>
+      <p class="sg-done-msg" id="sgDoneMsg" hidden></p>
+      <div class="sg-saved" id="sgSavedWrap" hidden>
+        <h3>저장한 사경</h3>
+        <div id="sgSavedList"></div>
+      </div>
+      <p class="sg-note">연한 글자 위에 손가락으로 천천히 덧써 보세요.<br>쓴 글자와 이어 쓸 자리는 이 기기에 저장됩니다.<br>‘쓴 것 저장’을 누르면 보관 목록에 남고 새로 쓰기를 시작합니다.</p>
+    </div>
+  </section>
+
   <footer>
     <div class="foot-menu3">
       <button id="openCandleTabBtn" type="button" aria-label="소원촛불 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1.8 2 2.7 3.6 2.7 5.2a2.7 2.7 0 1 1-5.4 0C9.3 6.6 10.2 5 12 3Z"/><path d="M8 13h8v7a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1Z"/><path d="M5 21h14"/></svg><b>소원촛불</b><span>매일 초 밝히기</span></button>
       <button id="openJaeTabBtn" type="button" aria-label="영가 49재 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 21V9l5-5 5 5v12"/><path d="M4 21h16"/><path d="M12 10v6M9.5 13h5"/></svg><b>영가 49재</b><span>위패 · 영가 모시기</span></button>
       <button id="openBowTabBtn" type="button" aria-label="절하는 법 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="4.5" r="2"/><path d="M12 8l-3 4 4 2 1 7"/><path d="M9 12l-4 2M13 14l4 3M14 21l-3-4-4 4"/></svg><b>절하는 법</b><span>차수 · 합장 · 반배 · 큰절</span></button>
+      <button id="openSagyeongTabBtn" type="button" aria-label="사경 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3l4 4L9 19l-5 1 1-5Z"/><path d="M14.5 5.5l4 4"/></svg><b>사경</b><span>반야심경 · 금강경</span></button>
       <button id="openNikayaTabBtn" type="button" aria-label="초기경전 니까야 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><b>니까야</b><span>초기경전 순차 읽기</span></button>
     </div>
     <div class="fm">쉼터 · 休</div>
@@ -3189,7 +3278,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-2137b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-2235b</p>
   </footer>
 </div>
 
@@ -3517,7 +3606,7 @@ function bumpWithActive(d, field){
    ============================================================ */
 function showTab(name, opts={}){
   if (name === 'bowReal') name = 'bow';
-  const map = { today:'panel-today', breath:'panel-breath', cal:'panel-cal', lantern:'panel-lantern', candle:'panel-candle', jae:'panel-jae', bow:'panel-bow-real', nikaya:'panel-nikaya' };
+  const map = { today:'panel-today', breath:'panel-breath', cal:'panel-cal', lantern:'panel-lantern', candle:'panel-candle', jae:'panel-jae', bow:'panel-bow-real', nikaya:'panel-nikaya', sagyeong:'panel-sagyeong' };
   if (!map[name]) name = 'today';
   if (name === 'today'){ const hi = $('#heroImg'); if (hi) hi.loading = 'eager'; }
   const prevTab = state.tab;
@@ -3538,6 +3627,7 @@ function showTab(name, opts={}){
      멈추기만 합니다. 새로고침·재실행 때는 메모리 상태가 사라져 처음부터입니다. */
   if (prevTab === 'today' && name !== 'today' && typeof pauseTts === 'function') { try { if (ttsPlaying) pauseTts(); } catch(e){} }
   if (name === 'nikaya') loadNikayaCatalog();
+  if (name === 'sagyeong' && typeof initSagyeong === 'function'){ initSagyeong(); sgRender(); }
   else if (prevTab === 'nikaya' && typeof pauseNikayaTts === 'function') pauseNikayaTts();
   if (prevTab === 'jae' && name !== 'jae' && typeof fadeOutJaeRitual === 'function') fadeOutJaeRitual(5);
   if (name !== 'breath' && bRun) pauseBreath({ keepAudio: true });
@@ -3553,6 +3643,394 @@ if(openBowTabBtn) openBowTabBtn.addEventListener('click',()=>{ showTab('bow'); w
 const nikayaState = { catalog: null, chunks: {}, items: [], seq: Number(localStorage.getItem('shimteo.nikaya.seq') || 1), ttsOn: false, ttsGen: 0 };
 const openNikayaTabBtn = $('#openNikayaTabBtn');
 if (openNikayaTabBtn) openNikayaTabBtn.addEventListener('click', ()=>{ showTab('nikaya'); window.scrollTo({top:0,behavior:'smooth'}); });
+
+/* ---------- 사경 (반야심경·금강경, 한글본/한문본) ---------- */
+const SG_HEART_HANJA = '摩訶般若波羅蜜多心經觀自在菩薩行深般若波羅蜜多時照見五蘊皆空度一切苦厄舍利子色不異空空不異色色卽是空空卽是色受想行識亦復如是舍利子是諸法空相不生不滅不垢不淨不增不減是故空中無色無受想行識無眼耳鼻舌身意無色聲香味觸法無眼界乃至無意識界無無明亦無無明盡乃至無老死亦無老死盡無苦集滅道無智亦無得以無所得故菩提薩埵依般若波羅蜜多故心無罣礙無罣礙故無有恐怖遠離顚倒夢想究竟涅槃三世諸佛依般若波羅蜜多故得阿耨多羅三藐三菩提故知般若波羅蜜多是大神呪是大明呪是無上呪是無等等呪能除一切苦眞實不虛故說般若波羅蜜多呪卽說呪曰揭諦揭諦波羅揭諦波羅僧揭諦菩提薩婆訶';
+const SG_HEART_HANGUL = '마하반야바라밀다심경 관자재보살이 깊은 반야바라밀다를 행할 때 오온이 공한 것을 비추어 보고 온갖 고통에서 건너느니라 사리자여 색이 공과 다르지 않고 공이 색과 다르지 않으며 색이 곧 공이요 공이 곧 색이니 수상행식도 그러하니라 사리자여 모든 법은 공하여 나지도 멸하지도 않으며 더럽지도 깨끗하지도 않으며 늘지도 줄지도 않느니라 그러므로 공 가운데는 색이 없고 수상행식도 없으며 눈 귀 코 혀 몸 뜻도 없고 빛 소리 냄새 맛 감촉 법도 없으며 눈의 경계도 없고 의식의 경계까지도 없으며 무명도 없고 무명이 다함도 없으며 늙고 죽음도 없고 늙고 죽음이 다함까지도 없으며 괴로움과 괴로움의 원인과 괴로움의 없어짐과 괴로움을 없애는 길도 없으며 지혜도 없고 얻음도 없느니라 얻을 것이 없는 까닭에 보살은 반야바라밀다를 의지하므로 마음에 걸림이 없고 걸림이 없으므로 두려움이 없어서 뒤바뀐 헛된 생각을 아주 떠나 완전한 열반에 들어가며 과거 현재 미래의 모든 부처님도 이 반야바라밀다를 의지하므로 아뇩다라삼먁삼보리를 얻느니라 그러므로 알아라 반야바라밀다는 가장 신비한 주문이며 가장 밝은 주문이며 가장 높은 주문이며 아무것도 견줄 수 없는 주문이니 온갖 괴로움을 없애고 진실하며 허망하지 않느니라 그러므로 반야바라밀다 주문을 말하노니 주문은 곧 이러하니라 아제아제 바라아제 바라승아제 모지 사바하';
+const SG_DIAMOND_HANJA = [
+['제1 법회인유분','如是我聞一時佛在舍衛國祇樹給孤獨園與大比丘眾千二百五十人俱爾時世尊食時著衣持鉢入舍衛大城乞食於其城中次第乞已還至本處飯食訖收衣鉢洗足已敷座而坐'],
+['제2 선현기청분','時長老須菩提在大眾中即從座起偏袒右肩右膝著地合掌恭敬而白佛言希有世尊如來善護念諸菩薩善付囑諸菩薩世尊善男子善女人發阿耨多羅三藐三菩提心應云何住云何降伏其心佛言善哉善哉須菩提如汝所說如來善護念諸菩薩善付囑諸菩薩汝今諦聽當為汝說善男子善女人發阿耨多羅三藐三菩提心應如是住如是降伏其心唯然世尊願樂欲聞'],
+['제3 대승정종분','佛告須菩提諸菩薩摩訶薩應如是降伏其心所有一切眾生之類若卵生若胎生若濕生若化生若有色若無色若有想若無想若非有想非無想我皆令入無餘涅槃而滅度之如是滅度無量無數無邊眾生實無眾生得滅度者何以故須菩提若菩薩有我相人相眾生相壽者相即非菩薩'],
+['제4 묘행무주분','復次須菩提菩薩於法應無所住行於布施所謂不住色布施不住聲香味觸法布施須菩提菩薩應如是布施不住於相何以故若菩薩不住相布施其福德不可思量須菩提於意云何東方虛空可思量不不也世尊須菩提南西北方四維上下虛空可思量不不也世尊須菩提菩薩無住相布施福德亦復如是不可思量須菩提菩薩但應如所教住'],
+['제5 여리실견분','須菩提於意云何可以身相見如來不不也世尊不可以身相得見如來何以故如來所說身相即非身相佛告須菩提凡所有相皆是虛妄若見諸相非相則見如來'],
+['제6 정신희유분','須菩提白佛言世尊頗有眾生得聞如是言說章句生實信不佛告須菩提莫作是說如來滅後後五百歲有持戒修福者於此章句能生信心以此為實當知是人不於一佛二佛三四五佛而種善根已於無量千萬佛所種諸善根聞是章句乃至一念生淨信者須菩提如來悉知悉見是諸眾生得如是無量福德何以故是諸眾生無復我相人相眾生相壽者相無法相亦無非法相何以故是諸眾生若心取相則為著我人眾生壽者若取法相即著我人眾生壽者何以故若取非法相即著我人眾生壽者是故不應取法不應取非法以是義故如來常說汝等比丘知我說法如筏喻者法尚應捨何況非法'],
+['제7 무득무설분','須菩提於意云何如來得阿耨多羅三藐三菩提耶如來有所說法耶須菩提言如我解佛所說義無有定法名阿耨多羅三藐三菩提亦無有定法如來可說何以故如來所說法皆不可取不可說非法非非法所以者何一切賢聖皆以無為法而有差別'],
+['제8 의법출생분','須菩提於意云何若人滿三千大千世界七寶以用布施是人所得福德寧為多不須菩提言甚多世尊何以故是福德即非福德性是故如來說福德多若復有人於此經中受持乃至四句偈等為他人說其福勝彼何以故須菩提一切諸佛及諸佛阿耨多羅三藐三菩提法皆從此經出須菩提所謂佛法者即非佛法'],
+['제9 일상무상분','須菩提於意云何須陀洹能作是念我得須陀洹果不須菩提言不也世尊何以故須陀洹名為入流而無所入不入色聲香味觸法是名須陀洹須菩提於意云何斯陀含能作是念我得斯陀含果不須菩提言不也世尊何以故斯陀含名一往來而實無往來是名斯陀含須菩提於意云何阿那含能作是念我得阿那含果不須菩提言不也世尊何以故阿那含名為不來而實無來是故名阿那含須菩提於意云何阿羅漢能作是念我得阿羅漢道不須菩提言不也世尊何以故實無有法名阿羅漢世尊若阿羅漢作是念我得阿羅漢道即為著我人眾生壽者世尊佛說我得無諍三昧人中最為第一是第一離欲阿羅漢我不作是念我是離欲阿羅漢世尊我若作是念我得阿羅漢道世尊則不說須菩提是樂阿蘭那行者以須菩提實無所行而名須菩提是樂阿蘭那行'],
+['제10 장엄정토분','佛告須菩提於意云何如來昔在然燈佛所於法有所得不世尊如來在然燈佛所於法實無所得須菩提於意云何菩薩莊嚴佛土不不也世尊何以故莊嚴佛土者則非莊嚴是名莊嚴是故須菩提諸菩薩摩訶薩應如是生清淨心不應住色生心不應住聲香味觸法生心應無所住而生其心須菩提譬如有人身如須彌山王於意云何是身為大不須菩提言甚大世尊何以故佛說非身是名大身'],
+['제11 무위복승분','須菩提如恒河中所有沙數如是沙等恒河於意云何是諸恒河沙寧為多不須菩提言甚多世尊但諸恒河尚多無數何況其沙須菩提我今實言告汝若有善男子善女人以七寶滿爾所恒河沙數三千大千世界以用布施得福多不須菩提言甚多世尊佛告須菩提若善男子善女人於此經中乃至受持四句偈等為他人說而此福德勝前福德'],
+['제12 존중정교분','復次須菩提隨說是經乃至四句偈等當知此處一切世間天人阿修羅皆應供養如佛塔廟何況有人盡能受持讀誦須菩提當知是人成就最上第一希有之法若是經典所在之處則為有佛若尊重弟子'],
+['제13 여법수지분','爾時須菩提白佛言世尊當何名此經我等云何奉持佛告須菩提是經名為金剛般若波羅蜜以是名字汝當奉持所以者何須菩提佛說般若波羅蜜則非般若波羅蜜須菩提於意云何如來有所說法不須菩提白佛言世尊如來無所說須菩提於意云何三千大千世界所有微塵是為多不須菩提言甚多世尊須菩提諸微塵如來說非微塵是名微塵如來說世界非世界是名世界須菩提於意云何可以三十二相見如來不不也世尊不可以三十二相得見如來何以故如來說三十二相即是非相是名三十二相須菩提若有善男子善女人以恒河沙等身命布施若復有人於此經中乃至受持四句偈等為他人說其福甚多'],
+['제14 이상적멸분','爾時須菩提聞說是經深解義趣涕淚悲泣而白佛言希有世尊佛說如是甚深經典我從昔來所得慧眼未曾得聞如是之經世尊若復有人得聞是經信心清淨則生實相當知是人成就第一希有功德世尊是實相者則是非相是故如來說名實相世尊我今得聞如是經典信解受持不足為難若當來世後五百歲其有眾生得聞是經信解受持是人則為第一希有何以故此人無我相人相眾生相壽者相所以者何我相即是非相人相眾生相壽者相即是非相何以故離一切諸相則名諸佛佛告須菩提如是如是若復有人得聞是經不驚不怖不畏當知是人甚為希有何以故須菩提如來說第一波羅蜜非第一波羅蜜是名第一波羅蜜須菩提忍辱波羅蜜如來說非忍辱波羅蜜何以故須菩提如我昔為歌利王割截身體我於爾時無我相無人相無眾生相無壽者相何以故我於往昔節節支解時若有我相人相眾生相壽者相應生瞋恨須菩提又念過去於五百世作忍辱仙人於爾所世無我相無人相無眾生相無壽者相是故須菩提菩薩應離一切相發阿耨多羅三藐三菩提心不應住色生心不應住聲香味觸法生心應生無所住心若心有住則為非住是故佛說菩薩心不應住色布施須菩提菩薩為利益一切眾生應如是布施如來說一切諸相即是非相又說一切眾生則非眾生須菩提如來是真語者實語者如語者不誑語者不異語者須菩提如來所得法此法無實無虛須菩提若菩薩心住於法而行布施如人入闇則無所見若菩薩心不住法而行布施如人有目日光明照見種種色須菩提當來之世若有善男子善女人能於此經受持讀誦則為如來以佛智慧悉知是人悉見是人皆得成就無量無邊功德'],
+['제15 지경공덕분','須菩提若有善男子善女人初日分以恒河沙等身布施中日分復以恒河沙等身布施後日分亦以恒河沙等身布施如是無量百千萬億劫以身布施若復有人聞此經典信心不逆其福勝彼何況書寫受持讀誦為人解說須菩提以要言之是經有不可思議不可稱量無邊功德如來為發大乘者說為發最上乘者說若有人能受持讀誦廣為人說如來悉知是人悉見是人皆得成就不可量不可稱無有邊不可思議功德如是人等則為荷擔如來阿耨多羅三藐三菩提何以故須菩提若樂小法者著我見人見眾生見壽者見則於此經不能聽受讀誦為人解說須菩提在在處處若有此經一切世間天人阿修羅所應供養當知此處則為是塔皆應恭敬作禮圍繞以諸華香而散其處'],
+['제16 능정업장분','復次須菩提善男子善女人受持讀誦此經若為人輕賤是人先世罪業應墮惡道以今世人輕賤故先世罪業則為消滅當得阿耨多羅三藐三菩提須菩提我念過去無量阿僧祇劫於然燈佛前得值八百四千萬億那由他諸佛悉皆供養承事無空過者若復有人於後末世能受持讀誦此經所得功德於我所供養諸佛功德百分不及一千萬億分乃至算數譬喻所不能及須菩提若善男子善女人於後末世有受持讀誦此經所得功德我若具說者或有人聞心則狂亂狐疑不信須菩提當知是經義不可思議果報亦不可思議'],
+['제17 구경무아분','爾時須菩提白佛言世尊善男子善女人發阿耨多羅三藐三菩提心云何應住云何降伏其心佛告須菩提善男子善女人發阿耨多羅三藐三菩提者當生如是心我應滅度一切眾生滅度一切眾生已而無有一眾生實滅度者何以故須菩提若菩薩有我相人相眾生相壽者相則非菩薩所以者何須菩提實無有法發阿耨多羅三藐三菩提者須菩提於意云何如來於然燈佛所有法得阿耨多羅三藐三菩提不不也世尊如我解佛所說義佛於然燈佛所無有法得阿耨多羅三藐三菩提佛言如是如是須菩提實無有法如來得阿耨多羅三藐三菩提須菩提若有法如來得阿耨多羅三藐三菩提者然燈佛則不與我受記汝於來世當得作佛號釋迦牟尼以實無有法得阿耨多羅三藐三菩提是故然燈佛與我受記作是言汝於來世當得作佛號釋迦牟尼何以故如來者即諸法如義若有人言如來得阿耨多羅三藐三菩提須菩提實無有法佛得阿耨多羅三藐三菩提須菩提如來所得阿耨多羅三藐三菩提於是中無實無虛是故如來說一切法皆是佛法須菩提所言一切法者即非一切法是故名一切法須菩提譬如人身長大須菩提言世尊如來說人身長大則為非大身是名大身須菩提菩薩亦如是若作是言我當滅度無量眾生則不名菩薩何以故須菩提實無有法名為菩薩是故佛說一切法無我無人無眾生無壽者須菩提若菩薩作是言我當莊嚴佛土是不名菩薩何以故如來說莊嚴佛土者即非莊嚴是名莊嚴須菩提若菩薩通達無我法者如來說名真是菩薩'],
+['제18 일체동관분','須菩提於意云何如來有肉眼不如是世尊如來有肉眼須菩提於意云何如來有天眼不如是世尊如來有天眼須菩提於意云何如來有慧眼不如是世尊如來有慧眼須菩提於意云何如來有法眼不如是世尊如來有法眼須菩提於意云何如來有佛眼不如是世尊如來有佛眼須菩提於意云何恒河中所有沙佛說是沙不如是世尊如來說是沙須菩提於意云何如一恒河中所有沙有如是等恒河是諸恒河所有沙數佛世界如是寧為多不甚多世尊佛告須菩提爾所國土中所有眾生若干種心如來悉知何以故如來說諸心皆為非心是名為心所以者何須菩提過去心不可得現在心不可得未來心不可得'],
+['제19 법계통화분','須菩提於意云何若有人滿三千大千世界七寶以用布施是人以是因緣得福多不如是世尊此人以是因緣得福甚多須菩提若福德有實如來不說得福德多以福德無故如來說得福德多'],
+['제20 이색이상분','須菩提於意云何佛可以具足色身見不不也世尊如來不應以具足色身見何以故如來說具足色身即非具足色身是名具足色身須菩提於意云何如來可以具足諸相見不不也世尊如來不應以具足諸相見何以故如來說諸相具足即非具足是名諸相具足'],
+['제21 비설소설분','須菩提汝勿謂如來作是念我當有所說法莫作是念何以故若人言如來有所說法即為謗佛不能解我所說故須菩提說法者無法可說是名說法爾時慧命須菩提白佛言世尊頗有眾生於未來世聞說是法生信心不佛言須菩提彼非眾生非不眾生何以故須菩提眾生眾生者如來說非眾生是名眾生'],
+['제22 무법가득분','須菩提白佛言世尊佛得阿耨多羅三藐三菩提為無所得耶如是如是須菩提我於阿耨多羅三藐三菩提乃至無有少法可得是名阿耨多羅三藐三菩提'],
+['제23 정심행선분','復次須菩提是法平等無有高下是名阿耨多羅三藐三菩提以無我無人無眾生無壽者修一切善法則得阿耨多羅三藐三菩提須菩提所言善法者如來說非善法是名善法'],
+['제24 복지무비분','須菩提若三千大千世界中所有諸須彌山王如是等七寶聚有人持用布施若人以此般若波羅蜜經乃至四句偈等受持讀誦為他人說於前福德百分不及一百千萬億分乃至算數譬喻所不能及'],
+['제25 화무소화분','須菩提於意云何汝等勿謂如來作是念我當度眾生須菩提莫作是念何以故實無有眾生如來度者若有眾生如來度者如來則有我人眾生壽者須菩提如來說有我者則非有我而凡夫之人以為有我須菩提凡夫者如來說則非凡夫'],
+['제26 법신비상분','須菩提於意云何可以三十二相觀如來不須菩提言如是如是以三十二相觀如來佛言須菩提若以三十二相觀如來者轉輪聖王則是如來須菩提白佛言世尊如我解佛所說義不應以三十二相觀如來爾時世尊而說偈言若以色見我以音聲求我是人行邪道不能見如來'],
+['제27 무단무멸분','須菩提汝若作是念如來不以具足相故得阿耨多羅三藐三菩提須菩提莫作是念如來不以具足相故得阿耨多羅三藐三菩提須菩提汝若作是念發阿耨多羅三藐三菩提者說諸法斷滅相莫作是念何以故發阿耨多羅三藐三菩提心者於法不說斷滅相'],
+['제28 불수불탐분','須菩提若菩薩以滿恒河沙等世界七寶布施若復有人知一切法無我得成於忍此菩薩勝前菩薩所得功德須菩提以諸菩薩不受福德故須菩提白佛言世尊云何菩薩不受福德須菩提菩薩所作福德不應貪著是故說不受福德'],
+['제29 위의적정분','須菩提若有人言如來若來若去若坐若臥是人不解我所說義何以故如來者無所從來亦無所去故名如來'],
+['제30 일합이상분','須菩提若善男子善女人以三千大千世界碎為微塵於意云何是微塵眾寧為多不甚多世尊何以故若是微塵眾實有者佛則不說是微塵眾所以者何佛說微塵眾則非微塵眾是名微塵眾世尊如來所說三千大千世界則非世界是名世界何以故若世界實有者則是一合相如來說一合相則非一合相是名一合相須菩提一合相者則是不可說但凡夫之人貪著其事'],
+['제31 지견불생분','須菩提若人言佛說我見人見眾生見壽者見須菩提於意云何是人解我所說義不世尊是人不解如來所說義何以故世尊說我見人見眾生見壽者見即非我見人見眾生見壽者見是名我見人見眾生見壽者見須菩提發阿耨多羅三藐三菩提心者於一切法應如是知如是見如是信解不生法相須菩提所言法相者如來說即非法相是名法相'],
+['제32 응화비진분','須菩提若有人以滿無量阿僧祇世界七寶持用布施若有善男子善女人發菩薩心者持於此經乃至四句偈等受持讀誦為人演說其福勝彼云何為人演說不取於相如如不動何以故一切有為法如夢幻泡影如露亦如電應作如是觀佛說是經已長老須菩提及諸比丘比丘尼優婆塞優婆夷一切世間天人阿修羅聞佛所說皆大歡喜信受奉行']
+];
+const SG_DIAMOND_HANGUL = [["제1 법회인유분", "이와 같이 내가 들었다. 어느 때 부처님께서 사위국의 기수급고독원에 계시면서 큰 비구 대중 천이백오십 인과 함께 계셨다. 그때 세존께서 공양하실 때가 되어 가사를 입으시고 발우를 드시고 사위대성에 들어가 걸식하셨다. 그 성안에서 차례로 걸식을 마치시고 본래 계시던 곳으로 돌아오셨다. 공양을 마치시고 가사와 발우를 거두시고 발을 씻으신 뒤 자리를 펴고 앉으셨다."], ["제2 선현기청분", "그때 장로 수보리가 대중 가운데 있다가 곧 자리에서 일어나 오른쪽 어깨를 드러내고 오른쪽 무릎을 땅에 꿇고 합장하여 공경히 부처님께 여쭈었다.\n“희유하십니다, 세존이시여! 여래께서는 모든 보살을 잘 호념하시고, 모든 보살에게 잘 부촉하십니다. 세존이시여! 선남자와 선여인이 아뇩다라삼먁삼보리심을 내면 어떻게 머물러야 하며, 어떻게 그 마음을 항복시켜야 합니까?”\n부처님께서 말씀하셨다.\n“훌륭하다, 훌륭하다, 수보리야! 네가 말한 바와 같이 여래는 모든 보살을 잘 호념하고, 모든 보살에게 잘 부촉하느니라. 너는 이제 자세히 들으라. 마땅히 너를 위하여 말하리라. 선남자와 선여인이 아뇩다라삼먁삼보리심을 내면 마땅히 이와 같이 머물고, 이와 같이 그 마음을 항복시켜야 하느니라.”\n“그리하겠습니다, 세존이시여! 즐거이 듣고자 원합니다.”"], ["제3 대승정종분", "부처님께서 수보리에게 말씀하셨다.\n“모든 보살마하살은 마땅히 이와 같이 그 마음을 항복시켜야 하느니라. 있는 바 모든 중생의 무리, 곧 알로 태어나는 자거나 태로 태어나는 자거나 습기로 태어나는 자거나 화하여 태어나는 자거나, 형상이 있는 자거나 형상이 없는 자거나, 생각이 있는 자거나 생각이 없는 자거나, 생각이 있는 것도 아니고 생각이 없는 것도 아닌 자거나, 내가 모두 무여열반에 들게 하여 멸도하리라. 이와 같이 한량없고 수없고 끝없는 중생을 멸도하여도 실로 멸도를 얻는 중생은 없느니라. 어찌하여 그러한가? 수보리야! 만일 보살에게 아상·인상·중생상·수자상이 있으면 곧 보살이 아니니라.”"], ["제4 묘행무주분", "“다시 수보리야! 보살은 법에 머무는 바 없이 보시를 행하여야 하느니라. 이른바 색에 머물지 말고 보시하며, 소리·향기·맛·닿음·법에 머물지 말고 보시하여야 하느니라. 수보리야! 보살은 마땅히 이와 같이 보시하되 상에 머물지 말아야 하느니라. 어찌하여 그러한가? 만일 보살이 상에 머물지 않고 보시하면 그 복덕은 헤아려 생각할 수 없느니라.\n수보리야! 네 뜻에 어떠하냐? 동쪽 허공을 헤아려 생각할 수 있겠느냐?”\n“아닙니다, 세존이시여!”\n“수보리야! 남쪽·서쪽·북쪽과 네 간방과 위와 아래 허공을 헤아려 생각할 수 있겠느냐?”\n“아닙니다, 세존이시여!”\n“수보리야! 보살이 머무는 상 없이 보시하는 복덕도 또한 이와 같아서 헤아려 생각할 수 없느니라. 수보리야! 보살은 다만 마땅히 가르친 바와 같이 머물러야 하느니라.”"], ["제5 여리실견분", "“수보리야! 네 뜻에 어떠하냐? 몸의 상으로써 여래를 볼 수 있겠느냐?”\n“아닙니다, 세존이시여! 몸의 상으로써 여래를 볼 수 없습니다. 어찌하여 그러한가 하면, 여래께서 말씀하신 몸의 상은 곧 몸의 상이 아니기 때문입니다.”\n부처님께서 수보리에게 말씀하셨다.\n“무릇 있는 바 상은 모두 허망하니라. 만일 모든 상이 상 아님을 보면 곧 여래를 보느니라.”"], ["제6 정신희유분", "수보리가 부처님께 여쭈었다.\n“세존이시여! 혹 어떤 중생이 이와 같은 말씀과 글귀를 듣고 참된 믿음을 내겠습니까?”\n부처님께서 수보리에게 말씀하셨다.\n“그런 말을 하지 말라! 여래가 멸도한 뒤 후 오백 년에 계를 지니고 복을 닦는 자가 있어 이 글귀에 능히 믿음을 내고 이를 참되다고 여기리라. 마땅히 알라, 이 사람은 한 부처님이나 두 부처님이나 셋·넷·다섯 부처님께 선근을 심은 것이 아니라, 이미 한량없는 천만 부처님 계신 곳에서 모든 선근을 심었느니라. 이 글귀를 듣고 나아가 한 생각이라도 청정한 믿음을 내는 자는, 수보리야! 여래가 다 알고 다 보니, 이 모든 중생은 이와 같은 한량없는 복덕을 얻느니라. 어찌하여 그러한가? 이 모든 중생은 다시 아상·인상·중생상·수자상이 없고, 법상도 없으며, 비법상도 없느니라. 어찌하여 그러한가? 이 모든 중생이 만일 마음으로 상을 취하면 곧 나·남·중생·수자에 집착하게 되느니라. 만일 법상을 취하면 곧 나·남·중생·수자에 집착하게 되느니라. 어찌하여 그러한가? 만일 비법상을 취하면 곧 나·남·중생·수자에 집착하게 되느니라. 그러므로 마땅히 법을 취하지 말아야 하고, 마땅히 비법을 취하지 말아야 하느니라. 이러한 뜻으로 여래는 항상 말하느니라. ‘너희 비구들은 내가 말한 법이 뗏목의 비유와 같음을 알라. 법도 오히려 마땅히 버려야 하거늘, 하물며 비법이겠느냐.’”"], ["제7 무득무설분", "“수보리야! 네 뜻에 어떠하냐? 여래가 아뇩다라삼먁삼보리를 얻었느냐? 여래가 설한 법이 있느냐?”\n수보리가 말하였다.\n“제가 부처님께서 말씀하신 뜻을 이해하기로는, 정해진 법이 있어 아뇩다라삼먁삼보리라 이름할 것이 없고, 또한 정해진 법이 있어 여래가 가히 설할 것이 없습니다. 어찌하여 그러한가 하면, 여래께서 말씀하신 법은 모두 취할 수 없고 설할 수 없으며, 법도 아니고 비법도 아니기 때문입니다. 어찌하여 그러한가 하면, 일체 현인과 성인은 모두 무위법으로써 차별이 있기 때문입니다.”"], ["제8 의법출생분", "“수보리야! 네 뜻에 어떠하냐? 만일 어떤 사람이 삼천대천세계에 가득한 칠보로써 보시한다면, 이 사람이 얻는 복덕이 많겠느냐?”\n수보리가 말하였다.\n“매우 많습니다, 세존이시여! 어찌하여 그러한가 하면, 이 복덕은 곧 복덕의 성품이 아니므로 여래께서 복덕이 많다고 말씀하시기 때문입니다.”\n“만일 다시 어떤 사람이 이 경 가운데서 나아가 사구게 등을 수지하여 다른 사람을 위하여 설한다면, 그 복은 저보다 뛰어나느니라. 어찌하여 그러한가? 수보리야! 일체 모든 부처님과 모든 부처님의 아뇩다라삼먁삼보리법이 모두 이 경으로부터 나오느니라. 수보리야! 이른바 불법이라는 것은 곧 불법이 아니니라.”"], ["제9 일상무상분", "“수보리야! 네 뜻에 어떠하냐? 수다원이 능히 ‘내가 수다원의 과를 얻었다’는 생각을 하겠느냐?”\n수보리가 말하였다.\n“아닙니다, 세존이시여! 어찌하여 그러한가 하면, 수다원은 이름하여 흐름에 들어갔다고 하지만 들어간 바가 없어서 색·소리·향기·맛·닿음·법에 들어가지 않으니, 이를 수다원이라 이름하기 때문입니다.”\n“수보리야! 네 뜻에 어떠하냐? 사다함이 능히 ‘내가 사다함의 과를 얻었다’는 생각을 하겠느냐?”\n수보리가 말하였다.\n“아닙니다, 세존이시여! 어찌하여 그러한가 하면, 사다함은 이름하여 한 번 오고 간다고 하지만 실로 오고 감이 없으니, 이를 사다함이라 이름하기 때문입니다.”\n“수보리야! 네 뜻에 어떠하냐? 아나함이 능히 ‘내가 아나함의 과를 얻었다’는 생각을 하겠느냐?”\n수보리가 말하였다.\n“아닙니다, 세존이시여! 어찌하여 그러한가 하면, 아나함은 이름하여 오지 않는다고 하지만 실로 오지 않음이 없으니, 이를 아나함이라 이름하기 때문입니다.”\n“수보리야! 네 뜻에 어떠하냐? 아라한이 능히 ‘내가 아라한의 도를 얻었다’는 생각을 하겠느냐?”\n수보리가 말하였다.\n“아닙니다, 세존이시여! 어찌하여 그러한가 하면, 실로 법이 있어 아라한이라 이름할 것이 없기 때문입니다. 세존이시여! 만일 아라한이 ‘내가 아라한의 도를 얻었다’는 생각을 한다면 곧 나·남·중생·수자에 집착하게 됩니다. 세존이시여! 부처님께서는 제가 무쟁삼매를 얻어 사람 가운데 가장 제일이며, 이는 제일가는 욕심을 여읜 아라한이라고 말씀하셨습니다. 저는 ‘내가 욕심을 여읜 아라한이다’라는 생각을 하지 않습니다. 세존이시여! 제가 만일 ‘내가 아라한의 도를 얻었다’는 생각을 한다면, 세존께서는 수보리가 아란나행을 즐기는 자라고 말씀하시지 않았을 것입니다. 수보리는 실로 행하는 바가 없으므로 수보리가 아란나행을 즐긴다고 이름하는 것입니다.”"], ["제10 장엄정토분", "부처님께서 수보리에게 말씀하셨다.\n“네 뜻에 어떠하냐? 여래가 옛적에 연등불 계신 곳에서 법에 얻은 바가 있겠느냐?”\n“아닙니다, 세존이시여! 여래께서 연등불 계신 곳에서 법에 실로 얻은 바가 없습니다.”\n“수보리야! 네 뜻에 어떠하냐? 보살이 불토를 장엄하겠느냐?”\n“아닙니다, 세존이시여! 어찌하여 그러한가 하면, 불토를 장엄한다는 것은 곧 장엄이 아니므로 이를 장엄이라 이름하기 때문입니다.”\n“그러므로 수보리야! 모든 보살마하살은 마땅히 이와 같이 청정한 마음을 내어야 하느니라. 마땅히 색에 머물러 마음을 내지 말아야 하고, 마땅히 소리·향기·맛·닿음·법에 머물러 마음을 내지 말아야 하며, 마땅히 머무는 바 없이 그 마음을 내어야 하느니라. 수보리야! 비유컨대 어떤 사람이 있어 몸이 수미산왕과 같다면, 네 뜻에 어떠하냐? 이 몸이 크겠느냐?”\n수보리가 말하였다.\n“매우 큽니다, 세존이시여! 어찌하여 그러한가 하면, 부처님께서는 몸이 아니라고 말씀하시므로 이를 큰 몸이라 이름하기 때문입니다.”"], ["제11 무위복승분", "“수보리야! 항하 가운데 있는 모래의 수와 같이, 이와 같은 모래만큼의 항하가 있다면, 네 뜻에 어떠하냐? 이 모든 항하의 모래가 많겠느냐?”\n수보리가 말하였다.\n“매우 많습니다, 세존이시여! 다만 그 모든 항하만 하여도 오히려 많고 수없거늘, 하물며 그 모래이겠습니까!”\n“수보리야! 내가 이제 참되게 너에게 말하노라. 만일 선남자와 선여인이 있어 칠보로 저만큼의 항하 모래 수의 삼천대천세계를 가득 채워 보시한다면, 얻는 복이 많겠느냐?”\n수보리가 말하였다.\n“매우 많습니다, 세존이시여!”\n부처님께서 수보리에게 말씀하셨다.\n“만일 선남자와 선여인이 이 경 가운데서 나아가 사구게 등을 수지하여 다른 사람을 위하여 설한다면, 이 복덕은 앞의 복덕보다 뛰어나느니라.”"], ["제12 존중정교분", "“다시 수보리야! 이 경을 설하는 곳을 따라 나아가 사구게 등이라 하더라도, 마땅히 알라, 이 자리에는 일체 세간의 하늘과 사람과 아수라가 모두 마땅히 공양하여야 하니, 부처님의 탑묘와 같으니라. 하물며 어떤 사람이 모두 능히 수지하고 독송함이겠느냐! 수보리야! 마땅히 알라, 이 사람은 가장 높고 제일이며 희유한 법을 성취하였느니라. 만일 이 경전이 있는 곳이면 곧 부처님이 계신 것이며, 존중받는 제자가 있는 것과 같으니라.”"], ["제13 여법수지분", "그때 수보리가 부처님께 여쭈었다.\n“세존이시여! 이 경을 무엇이라 이름하여야 하며, 저희가 어떻게 받들어 지녀야 합니까?”\n부처님께서 수보리에게 말씀하셨다.\n“이 경은 이름하여 금강반야바라밀이라 하느니라. 이 이름으로써 너는 마땅히 받들어 지니라. 어찌하여 그러한가? 수보리야! 부처님이 반야바라밀이라 말하는 것은 곧 반야바라밀이 아니므로 이를 반야바라밀이라 이름하느니라.\n수보리야! 네 뜻에 어떠하냐? 여래가 설한 법이 있겠느냐?”\n수보리가 부처님께 여쭈었다.\n“세존이시여! 여래께서는 설하신 바가 없습니다.”\n“수보리야! 네 뜻에 어떠하냐? 삼천대천세계에 있는 모든 미진이 많겠느냐?”\n수보리가 말하였다.\n“매우 많습니다, 세존이시여!”\n“수보리야! 모든 미진은 여래가 미진이 아니라고 말하므로 이를 미진이라 이름하느니라. 여래가 세계라 말하는 것은 세계가 아니므로 이를 세계라 이름하느니라. 수보리야! 네 뜻에 어떠하냐? 삼십이상으로써 여래를 볼 수 있겠느냐?”\n“아닙니다, 세존이시여! 삼십이상으로써 여래를 볼 수 없습니다. 어찌하여 그러한가 하면, 여래께서 삼십이상이라 말씀하신 것은 곧 상이 아니므로 이를 삼십이상이라 이름하기 때문입니다.”\n“수보리야! 만일 선남자와 선여인이 있어 항하 모래만큼의 몸과 목숨으로써 보시하고, 만일 다시 어떤 사람이 이 경 가운데서 나아가 사구게 등을 수지하여 다른 사람을 위하여 설한다면, 그 복이 매우 많으니라.”"], ["제14 이상적멸분", "그때 수보리가 이 경을 설하심을 듣고 깊이 그 뜻과 취지를 이해하여 눈물을 흘리고 슬피 울며 부처님께 여쭈었다.\n“희유하십니다, 세존이시여! 부처님께서 이와 같이 매우 깊은 경전을 설하시니, 저는 옛적부터 얻은 혜안으로 일찍이 이와 같은 경을 들어 본 적이 없습니다. 세존이시여! 만일 다시 어떤 사람이 이 경을 듣고 믿음이 청정하여 곧 실상을 낸다면, 마땅히 알라, 이 사람은 제일 희유한 공덕을 성취한 것입니다. 세존이시여! 이 실상이라는 것은 곧 상이 아니므로 여래께서 이름하여 실상이라 말씀하십니다. 세존이시여! 제가 이제 이와 같은 경전을 듣고 믿고 이해하여 수지하는 것은 어렵다고 할 것이 없습니다. 만일 장래 세상 후 오백 년에 어떤 중생이 이 경을 듣고 믿고 이해하여 수지한다면, 이 사람은 곧 제일 희유한 자가 될 것입니다. 어찌하여 그러한가 하면, 이 사람은 아상·인상·중생상·수자상이 없기 때문입니다. 어찌하여 그러한가 하면, 아상은 곧 상이 아니고, 인상·중생상·수자상도 곧 상이 아니기 때문입니다. 어찌하여 그러한가 하면, 일체 모든 상을 여의면 곧 모든 부처님이라 이름하기 때문입니다.”\n부처님께서 수보리에게 말씀하셨다.\n“그러하다, 그러하다! 만일 다시 어떤 사람이 이 경을 듣고 놀라지 않고 두려워하지 않고 겁내지 않는다면, 마땅히 알라, 이 사람은 매우 희유하니라. 어찌하여 그러한가? 수보리야! 여래가 제일바라밀이라 말하는 것은 곧 제일바라밀이 아니므로 이를 제일바라밀이라 이름하느니라. 수보리야! 인욕바라밀은 여래가 인욕바라밀이 아니라고 말하므로 이를 인욕바라밀이라 이름하느니라. 어찌하여 그러한가? 수보리야! 내가 옛적에 가리왕을 위하여 몸을 베이고 잘릴 때, 나는 그때 아상·인상·중생상·수자상이 없었느니라. 어찌하여 그러한가? 내가 지난 옛적에 마디마디 몸이 잘릴 때 만일 아상·인상·중생상·수자상이 있었다면 마땅히 성냄과 원한을 내었을 것이니라. 수보리야! 또 생각하건대 과거 오백 생 동안 인욕선인이 되었을 때, 그 모든 생에 아상·인상·중생상·수자상이 없었느니라.\n그러므로 수보리야! 보살은 마땅히 일체 상을 여의고 아뇩다라삼먁삼보리심을 내어야 하느니라. 마땅히 색에 머물러 마음을 내지 말아야 하고, 마땅히 소리·향기·맛·닿음·법에 머물러 마음을 내지 말아야 하며, 마땅히 머무는 바 없는 마음을 내어야 하느니라. 만일 마음에 머무는 바가 있으면 곧 머무는 것이 아니니라. 그러므로 부처님께서는 보살의 마음은 마땅히 색에 머물러 보시하지 말아야 한다고 말씀하시느니라. 수보리야! 보살은 일체 중생을 이익되게 하기 위하여 마땅히 이와 같이 보시하여야 하느니라. 여래가 일체 모든 상이라 말하는 것은 곧 상이 아니며, 또 일체 중생이라 말하는 것은 곧 중생이 아니니라.\n수보리야! 여래는 참된 말을 하는 자이며, 실다운 말을 하는 자이며, 여여한 말을 하는 자이며, 속이지 않는 말을 하는 자이며, 다르지 않은 말을 하는 자이니라. 수보리야! 여래가 얻은 법은 이 법에 실도 없고 허도 없느니라. 수보리야! 만일 보살이 마음이 법에 머물러 보시를 행하면, 사람이 어둠에 들어가 아무것도 보지 못하는 것과 같고, 만일 보살이 마음이 법에 머물지 않고 보시를 행하면, 사람이 눈이 있어 햇빛이 밝게 비추어 갖가지 색을 보는 것과 같으니라. 수보리야! 장래 세상에 만일 선남자와 선여인이 있어 능히 이 경을 수지하고 독송한다면, 곧 여래가 부처님의 지혜로써 이 사람을 다 알고 이 사람을 다 보아 모두 한량없고 끝없는 공덕을 성취하게 되리라.”"], ["제15 지경공덕분", "“수보리야! 만일 선남자와 선여인이 있어 처음 낮 동안에 항하 모래만큼의 몸으로써 보시하고, 가운데 낮 동안에 다시 항하 모래만큼의 몸으로써 보시하고, 나중 낮 동안에도 또한 항하 모래만큼의 몸으로써 보시하여, 이와 같이 한량없는 백천만억 겁 동안 몸으로써 보시하더라도, 만일 다시 어떤 사람이 이 경전을 듣고 믿음이 거슬리지 않는다면 그 복은 저보다 뛰어나거늘, 하물며 써서 지니고 수지하고 독송하고 사람을 위하여 해설함이겠느냐.\n수보리야! 요점을 말하자면, 이 경에는 생각할 수 없고 헤아려 일컬을 수 없고 끝없는 공덕이 있느니라. 여래는 대승을 낸 자를 위하여 설하고, 가장 높은 승을 낸 자를 위하여 설하느니라. 만일 어떤 사람이 능히 수지하고 독송하며 널리 사람을 위하여 설한다면, 여래는 이 사람을 다 알고 이 사람을 다 보아 모두 헤아릴 수 없고 일컬을 수 없고 끝이 없고 생각할 수 없는 공덕을 성취하게 되느니라. 이와 같은 사람들은 곧 여래의 아뇩다라삼먁삼보리를 짊어진 자이니라. 어찌하여 그러한가? 수보리야! 만일 작은 법을 즐기는 자는 아견·인견·중생견·수자견에 집착하므로 이 경을 듣고 받아 독송하며 사람을 위하여 해설할 수 없느니라. 수보리야! 있는 곳마다 만일 이 경이 있으면 일체 세간의 하늘과 사람과 아수라가 마땅히 공양하여야 하느니라. 마땅히 알라, 이 자리는 곧 탑이니 모두 마땅히 공경하고 예배하며 둘러싸고, 모든 꽃과 향으로써 그 자리에 흩뿌려야 하느니라.”"], ["제16 능정업장분", "“다시 수보리야! 만일 선남자와 선여인이 이 경을 수지하고 독송하는데 만일 사람들에게 가볍게 여김과 천대를 받는다면, 이 사람은 전생의 죄업으로 마땅히 악도에 떨어져야 하였으나, 지금 세상에 사람들에게 가볍게 여김과 천대를 받으므로 전생의 죄업이 곧 소멸되어 마땅히 아뇩다라삼먁삼보리를 얻게 되리라.\n수보리야! 내가 생각하건대 과거 한량없는 아승기겁에 연등불 앞에서 팔백사천만억 나유타의 모든 부처님을 만나 뵙고 모두 공양하고 받들어 섬겨 헛되이 지나친 일이 없었느니라. 만일 다시 어떤 사람이 후 말세에 능히 이 경을 수지하고 독송하여 얻는 공덕은, 내가 모든 부처님께 공양한 공덕에 비하면 백분에도 하나에 미치지 못하고, 천만억분 나아가 셈과 비유로도 미칠 수 없느니라.\n수보리야! 만일 선남자와 선여인이 후 말세에 이 경을 수지하고 독송하여 얻는 공덕을 내가 만일 갖추어 말한다면, 혹 어떤 사람이 듣고 마음이 곧 미치고 어지러워져 의심하고 믿지 않으리라. 수보리야! 마땅히 알라, 이 경의 뜻은 생각할 수 없고, 그 과보 또한 생각할 수 없느니라.”"], ["제17 구경무아분", "그때 수보리가 부처님께 여쭈었다. “세존이시여, 선남자와 선여인이 아뇩다라삼먁삼보리심을 내면 어떻게 머물러야 하며, 어떻게 그 마음을 항복받아야 합니까?” 부처님께서 수보리에게 말씀하셨다. “선남자와 선여인이 아뇩다라삼먁삼보리심을 낸 이는 마땅히 이와 같은 마음을 내어야 한다. ‘나는 마땅히 일체 중생을 멸도하리라.’ 그러나 일체 중생을 멸도하고 나서는 실로 멸도된 중생이 한 명도 없다. 왜냐하면 수보리야, 만일 보살에게 아상·인상·중생상·수자상이 있으면 곧 보살이 아니기 때문이다. 무슨 까닭인가? 수보리야, 실로 아뇩다라삼먁삼보리심을 내는 법이 없기 때문이다. 수보리야, 그대의 뜻은 어떠한가? 여래가 연등불 계신 곳에서 아뇩다라삼먁삼보리를 얻은 법이 있었겠는가?” “아닙니다, 세존이시여. 제가 부처님께서 말씀하신 뜻을 이해하기로는, 부처님께서 연등불 계신 곳에서 아뇩다라삼먁삼보리를 얻으신 법이 없었습니다.” 부처님께서 말씀하셨다. “그러하다, 그러하다. 수보리야, 실로 여래가 아뇩다라삼먁삼보리를 얻은 법이 없다. 수보리야, 만일 여래가 아뇩다라삼먁삼보리를 얻은 법이 있었다면, 연등불께서는 나에게 ‘그대는 오는 세상에 마땅히 부처가 되리니, 이름이 석가모니이리라’고 수기를 주지 않으셨을 것이다. 실로 아뇩다라삼먁삼보리를 얻은 법이 없기 때문에 연등불께서 나에게 수기를 주시며 이와 같이 말씀하셨다. ‘그대는 오는 세상에 마땅히 부처가 되리니, 이름이 석가모니이리라.’ 왜냐하면 여래란 곧 모든 법이 여여한 뜻이기 때문이다. 만일 어떤 사람이 ‘여래가 아뇩다라삼먁삼보리를 얻었다’고 말한다면, 수보리야, 실로 부처님이 아뇩다라삼먁삼보리를 얻은 법이 없다. 수보리야, 여래가 얻은 아뇩다라삼먁삼보리는 그 가운데 실도 없고 허도 없다. 그러므로 여래는 일체법이 모두 불법이라고 설한다. 수보리야, 일체법이라고 말하는 것은 곧 일체법이 아니므로, 그 이름을 일체법이라고 한다. 수보리야, 비유하면 사람의 몸이 장대한 것과 같다.” 수보리가 말씀드렸다. “세존이시여, 여래께서 사람의 몸이 장대하다고 설하신 것은 곧 큰 몸이 아니므로, 그 이름을 큰 몸이라고 합니다.” “수보리야, 보살도 또한 이와 같다. 만일 ‘나는 마땅히 무량한 중생을 멸도하리라’고 말하면 곧 보살이라고 이름하지 않는다. 왜냐하면 수보리야, 실로 보살이라고 이름하는 법이 없기 때문이다. 그러므로 부처님은 일체법이 무아·무인·무중생·무수자라고 설한다. 수보리야, 만일 보살이 ‘나는 마땅히 불국토를 장엄하리라’고 말하면, 이는 보살이라고 이름하지 않는다. 왜냐하면 여래가 장엄한 불국토라고 설한 것은 곧 장엄이 아니므로, 그 이름을 장엄이라고 하기 때문이다. 수보리야, 만일 보살이 무아의 법에 통달하면 여래는 그 이름을 참으로 보살이라고 설한다.”"], ["제18 일체동관분", "“수보리야, 그대의 뜻은 어떠한가? 여래에게 육안이 있겠는가?” “그러합니다, 세존이시여. 여래에게 육안이 있습니다.” “수보리야, 그대의 뜻은 어떠한가? 여래에게 천안이 있겠는가?” “그러합니다, 세존이시여. 여래에게 천안이 있습니다.” “수보리야, 그대의 뜻은 어떠한가? 여래에게 혜안이 있겠는가?” “그러합니다, 세존이시여. 여래에게 혜안이 있습니다.” “수보리야, 그대의 뜻은 어떠한가? 여래에게 법안이 있겠는가?” “그러합니다, 세존이시여. 여래에게 법안이 있습니다.” “수보리야, 그대의 뜻은 어떠한가? 여래에게 불안이 있겠는가?” “그러합니다, 세존이시여. 여래에게 불안이 있습니다.” “수보리야, 그대의 뜻은 어떠한가? 항하 가운데 있는 모래를 부처님이 모래라고 설하겠는가?” “그러합니다, 세존이시여. 부처님께서 모래라고 설하십니다.” “수보리야, 그대의 뜻은 어떠한가? 한 항하 가운데 있는 모래만큼 많은 항하가 있고, 그 모든 항하의 모래 수만큼 많은 부처님 세계가 있다면, 이와 같음이 많겠는가?” “매우 많습니다, 세존이시여.” 부처님께서 수보리에게 말씀하셨다. “그만큼 많은 국토 가운데 있는 중생들의 갖가지 마음을 여래는 모두 안다. 왜냐하면 여래는 모든 마음이 모두 마음이 아니므로, 그 이름을 마음이라고 설하기 때문이다. 무슨 까닭인가? 수보리야, 과거의 마음은 얻을 수 없고, 현재의 마음도 얻을 수 없으며, 미래의 마음도 얻을 수 없기 때문이다.”"], ["제19 법계통화분", "“수보리야, 그대의 뜻은 어떠한가? 만일 어떤 사람이 삼천대천세계에 가득한 칠보로써 보시를 한다면, 이 사람은 이 인연으로 복을 많이 얻겠는가?” “그러합니다, 세존이시여. 이 사람은 이 인연으로 복을 매우 많이 얻습니다.” “수보리야, 만일 복덕이 실로 있다면 여래는 복덕을 많이 얻는다고 설하지 않을 것이다. 복덕이 없기 때문에 여래는 복덕을 많이 얻는다고 설한다.”"], ["제20 이색이상분", "“수보리야, 그대의 뜻은 어떠한가? 부처님을 구족한 색신으로 볼 수 있겠는가?” “아닙니다, 세존이시여. 여래를 구족한 색신으로 보아서는 안 됩니다. 왜냐하면 여래가 구족한 색신이라고 설한 것은 곧 구족한 색신이 아니므로, 그 이름을 구족한 색신이라고 하기 때문입니다.” “수보리야, 그대의 뜻은 어떠한가? 여래를 구족한 모든 상으로 볼 수 있겠는가?” “아닙니다, 세존이시여. 여래를 구족한 모든 상으로 보아서는 안 됩니다. 왜냐하면 여래가 모든 상이 구족하다고 설한 것은 곧 구족한 것이 아니므로, 그 이름을 모든 상이 구족하다고 하기 때문입니다.”"], ["제21 비설소설분", "“수보리야, 그대는 여래가 ‘나는 마땅히 설할 법이 있다’는 생각을 한다고 여기지 말라. 그런 생각을 하지 말라. 왜냐하면 만일 어떤 사람이 여래에게 설한 법이 있다고 말하면, 이는 곧 부처님을 비방하는 것이니, 내가 설한 뜻을 이해하지 못하기 때문이다. 수보리야, 법을 설하는 이는 설할 법이 없으므로, 그 이름을 설법이라고 한다.” 그때 혜명 수보리가 부처님께 여쭈었다. “세존이시여, 미래 세상에 중생들이 이 법을 설하는 것을 듣고 신심을 내겠습니까?” 부처님께서 말씀하셨다. “수보리야, 그들은 중생도 아니고 중생이 아닌 것도 아니다. 왜냐하면 수보리야, 중생이라고 하는 것은 여래가 중생이 아니라고 설하므로, 그 이름을 중생이라고 하기 때문이다.”"], ["제22 무법가득분", "수보리가 부처님께 여쭈었다. “세존이시여, 부처님께서 아뇩다라삼먁삼보리를 얻으신 것은 얻으신 바가 없는 것입니까?” 부처님께서 말씀하셨다. “그러하다, 그러하다. 수보리야, 나는 아뇩다라삼먁삼보리에 대하여 조금의 법이라도 얻을 것이 없으므로, 그 이름을 아뇩다라삼먁삼보리라고 한다.”"], ["제23 정심행선분", "“다시 수보리야, 이 법은 평등하여 높고 낮음이 없으므로, 그 이름을 아뇩다라삼먁삼보리라고 한다. 무아·무인·무중생·무수자로써 일체의 선법을 닦으면 곧 아뇩다라삼먁삼보리를 얻는다. 수보리야, 선법이라고 말하는 것은 여래가 곧 선법이 아니라고 설하므로, 그 이름을 선법이라고 한다.”"], ["제24 복지무비분", "“수보리야, 만일 삼천대천세계 가운데 있는 모든 수미산왕만큼 많은 칠보의 무더기가 있어 어떤 사람이 그것을 가지고 보시를 하더라도, 만일 어떤 사람이 이 반야바라밀경 내지 사구게 등을 수지하고 독송하여 다른 사람을 위하여 설한다면, 앞의 복덕은 백분의 일에도 미치지 못하고, 백천만억분 내지 산수와 비유로도 미칠 수 없다.”"], ["제25 화무소화분", "“수보리야, 그대의 뜻은 어떠한가? 그대들은 여래가 ‘나는 마땅히 중생을 제도하리라’는 생각을 한다고 여기지 말라. 수보리야, 그런 생각을 하지 말라. 왜냐하면 실로 여래가 제도하는 중생이 없기 때문이다. 만일 여래가 제도하는 중생이 있다면, 여래에게 곧 아상·인상·중생상·수자상이 있게 된다. 수보리야, 여래가 아가 있다고 설한 것은 곧 아가 있는 것이 아니나, 범부인 사람들은 아가 있다고 여긴다. 수보리야, 범부라고 하는 것은 여래가 곧 범부가 아니라고 설하므로, 그 이름을 범부라고 한다.”"], ["제26 법신비상분", "“수보리야, 그대의 뜻은 어떠한가? 삼십이상으로써 여래를 볼 수 있겠는가?” 수보리가 말씀드렸다. “그러합니다, 그러합니다. 삼십이상으로써 여래를 봅니다.” 부처님께서 말씀하셨다. “수보리야, 만일 삼십이상으로써 여래를 본다면 전륜성왕이 곧 여래일 것이다.” 수보리가 부처님께 여쭈었다. “세존이시여, 제가 부처님께서 말씀하신 뜻을 이해하기로는 삼십이상으로써 여래를 보아서는 안 됩니다.” 그때 세존께서 게송으로 말씀하셨다. “만일 색으로써 나를 보거나 음성으로써 나를 구하면, 이 사람은 사도를 행하는 것이니 여래를 볼 수 없느니라.”"], ["제27 무단무멸분", "“수보리야, 그대가 만일 ‘여래는 구족한 상으로써 아뇩다라삼먁삼보리를 얻지 않는다’는 생각을 한다면, 수보리야, 그런 생각을 하지 말라. 여래는 구족한 상으로써 아뇩다라삼먁삼보리를 얻지 않는다. 수보리야, 그대가 만일 ‘아뇩다라삼먁삼보리심을 낸 이는 모든 법이 단멸한다고 설한다’는 생각을 한다면, 그런 생각을 하지 말라. 왜냐하면 아뇩다라삼먁삼보리심을 낸 이는 법에 대하여 단멸의 상을 설하지 않기 때문이다.”"], ["제28 불수불탐분", "“수보리야, 만일 보살이 항하의 모래 수만큼 많은 세계에 가득한 칠보를 가지고 보시를 하더라도, 만일 또 어떤 사람이 일체법이 무아임을 알고 인을 이루어 얻는다면, 이 보살은 앞의 보살이 얻은 공덕보다 뛰어나다. 왜냐하면 수보리야, 모든 보살은 복덕을 받지 않기 때문이다.” 수보리가 부처님께 여쭈었다. “세존이시여, 어떻게 보살이 복덕을 받지 않습니까?” “수보리야, 보살이 지은 복덕은 마땅히 탐착하지 않아야 한다. 그러므로 복덕을 받지 않는다고 설한다.”"], ["제29 위의적정분", "“수보리야, 만일 어떤 사람이 ‘여래는 오기도 하고 가기도 하며 앉기도 하고 눕기도 한다’고 말한다면, 이 사람은 내가 설한 뜻을 이해하지 못하는 것이다. 왜냐하면 여래는 온 바도 없고 간 바도 없으므로, 그 이름을 여래라고 하기 때문이다.”"], ["제30 일합이상분", "“수보리야, 만일 선남자와 선여인이 삼천대천세계를 부수어 미진으로 만든다면, 그대의 뜻은 어떠한가? 이 미진의 무리가 많겠는가?” “매우 많습니다, 세존이시여. 왜냐하면 만일 이 미진의 무리가 실로 있다면 부처님께서 곧 미진의 무리라고 설하지 않으셨을 것이기 때문입니다. 무슨 까닭인가 하면, 부처님께서 미진의 무리라고 설하신 것은 곧 미진의 무리가 아니므로, 그 이름을 미진의 무리라고 합니다. 세존이시여, 여래께서 설하신 삼천대천세계는 곧 세계가 아니므로, 그 이름을 세계라고 합니다. 왜냐하면 만일 세계가 실로 있다면 곧 일합상이기 때문입니다. 여래께서 일합상이라고 설하신 것은 곧 일합상이 아니므로, 그 이름을 일합상이라고 합니다.” “수보리야, 일합상이라고 하는 것은 곧 설할 수 없는 것이나, 다만 범부인 사람들이 그 일에 탐착할 뿐이다.”"], ["제31 지견불생분", "“수보리야, 만일 어떤 사람이 ‘부처님께서 아견·인견·중생견·수자견을 설하셨다’고 말한다면, 수보리야, 그대의 뜻은 어떠한가? 이 사람이 내가 설한 뜻을 이해하겠는가?” “아닙니다, 세존이시여. 이 사람은 여래께서 설하신 뜻을 이해하지 못합니다. 왜냐하면 세존께서 아견·인견·중생견·수자견이라고 설하신 것은 곧 아견·인견·중생견·수자견이 아니므로, 그 이름을 아견·인견·중생견·수자견이라고 하기 때문입니다.” “수보리야, 아뇩다라삼먁삼보리심을 낸 이는 일체법에 대하여 마땅히 이와 같이 알고, 이와 같이 보고, 이와 같이 믿고 이해하여 법상을 내지 않아야 한다. 수보리야, 법상이라고 말하는 것은 여래가 곧 상이 아니라고 설하므로, 그 이름을 법상이라고 한다.”"], ["제32 응화비진분", "“수보리야, 만일 어떤 사람이 무량한 아승기 세계에 가득한 칠보를 가지고 보시를 하더라도, 만일 선남자와 선여인으로서 보살심을 낸 이가 이 경 내지 사구게 등을 수지하고 독송하여 사람들을 위하여 연설한다면, 그 복은 저보다 뛰어나다. 어떻게 사람들을 위하여 연설하는가? 상에 집착하지 않고 여여하여 움직이지 않는 것이다. 왜냐하면 일체의 유위법은 꿈과 같고 환상과 같고 물거품과 같고 그림자와 같으며, 이슬과 같고 또한 번개와 같으니, 마땅히 이와 같이 관하여야 하기 때문이다.” 부처님께서 이 경을 설하여 마치시자, 장로 수보리와 모든 비구·비구니·우바새·우바이와 일체 세간의 하늘과 사람과 아수라가 부처님께서 설하신 것을 듣고 모두 크게 기뻐하며 믿고 받아 봉행하였다."]];
+const SG_LS = 'shimteo.sagyeong.v1';
+const sgState = { sutra:'heart', lang:'hangul', chapter:0, idx:0, strokes:{}, pos:{}, drawing:false, cur:null };
+try {
+  const _sg = JSON.parse(localStorage.getItem(SG_LS) || '{}');
+  if (_sg.sutra) sgState.sutra = _sg.sutra;
+  if (_sg.lang) sgState.lang = _sg.lang;
+  if (_sg.pos) sgState.pos = _sg.pos;
+  if (_sg.strokes) sgState.strokes = _sg.strokes;
+} catch(e){}
+function sgSave(){
+  try { localStorage.setItem(SG_LS, JSON.stringify({ sutra:sgState.sutra, lang:sgState.lang, pos:sgState.pos, strokes:sgState.strokes })); } catch(e){}
+}
+function sgChapters(sutra, lang){
+  sutra = sutra || sgState.sutra; lang = lang || sgState.lang;
+  if (sutra === 'heart') return [{ name:'반야심경', text: lang === 'hanja' ? SG_HEART_HANJA : SG_HEART_HANGUL }];
+  const src = lang === 'hanja' ? SG_DIAMOND_HANJA : SG_DIAMOND_HANGUL;
+  return src.map(c => ({ name:c[0], text:c[1] }));
+}
+function sgTitleOf(sutra, lang){
+  return (sutra === 'heart' ? '반야심경' : '금강경') + ' ' + (lang === 'hanja' ? '한문본' : '한글본');
+}
+function sgFlatChars(sutra, lang){
+  return sgChapters(sutra, lang).reduce((acc, c) => acc.concat(sgChars(c.text)), []);
+}
+function sgWrittenEntries(strokesMap){
+  return Object.keys(strokesMap || {})
+    .map(k => [Number(k), strokesMap[k]])
+    .filter(e => e[1] && e[1].length)
+    .sort((a, b) => a[0] - b[0]);
+}
+function sgChars(text){
+  return Array.from(text).filter(ch => /[가-힣㐀-䶿一-鿿]/.test(ch));
+}
+function sgKey(){ return sgState.sutra + ':' + sgState.lang; }
+function sgAllChars(){
+  /* 금강경은 장 단위로 이어 쓰되, 전체 진행도 함께 셉니다 */
+  const chs = sgChapters();
+  let total = 0; const starts = [];
+  chs.forEach(c => { starts.push(total); total += sgChars(c.text).length; });
+  return { chs, starts, total };
+}
+function sgCur(){
+  const { chs, starts, total } = sgAllChars();
+  sgState.idx = Math.max(0, Math.min(sgState.idx, total - 1));
+  let ci = 0;
+  for (let i = 0; i < chs.length; i++) if (sgState.idx >= starts[i]) ci = i;
+  sgState.chapter = ci;
+  const chars = sgChars(chs[ci].text);
+  return { chs, starts, total, ci, chars, local: sgState.idx - starts[ci] };
+}
+function sgStrokesFor(idx){
+  const k = sgKey();
+  if (!sgState.strokes[k]) sgState.strokes[k] = {};
+  if (!sgState.strokes[k][idx]) sgState.strokes[k][idx] = [];
+  return sgState.strokes[k][idx];
+}
+function sgDrawCanvas(){
+  const cv = $('#sgCanvas'); if (!cv) return;
+  const stage = $('#sgStage');
+  const w = stage.clientWidth, h = stage.clientHeight;
+  if (!w) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.strokeStyle = document.documentElement.dataset.theme === 'dark' ? 'rgba(240,234,224,.92)' : 'rgba(36,33,29,.88)';
+  ctx.lineWidth = Math.max(5, w * 0.022);
+  const strokes = sgStrokesFor(sgState.idx);
+  const all = sgState.cur ? strokes.concat([sgState.cur]) : strokes;
+  all.forEach(st => {
+    if (!st.length) return;
+    ctx.beginPath();
+    st.forEach((p, i) => { const x = p[0] * w, y = p[1] * h; if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+    if (st.length === 1) ctx.lineTo(st[0][0] * w + 0.1, st[0][1] * h + 0.1);
+    ctx.stroke();
+  });
+}
+function sgRender(){
+  const panel = $('#panel-sagyeong'); if (!panel || panel.hidden) return;
+  const { chs, total, ci, chars, local } = sgCur();
+  $('#sgBtnHeart').setAttribute('aria-pressed', String(sgState.sutra === 'heart'));
+  $('#sgBtnDiamond').setAttribute('aria-pressed', String(sgState.sutra === 'diamond'));
+  $('#sgBtnHangul').setAttribute('aria-pressed', String(sgState.lang === 'hangul'));
+  $('#sgBtnHanja').setAttribute('aria-pressed', String(sgState.lang === 'hanja'));
+  const row = $('#sgChapterRow'), sel = $('#sgChapterSel');
+  row.hidden = sgState.sutra !== 'diamond';
+  if (sgState.sutra === 'diamond') {
+    if (sel.options.length !== chs.length) {
+      sel.innerHTML = chs.map((c, i) => '<option value="' + i + '">' + c.name + '</option>').join('');
+    }
+    sel.value = String(ci);
+  }
+  const written = Object.keys(sgState.strokes[sgKey()] || {}).filter(k => (sgState.strokes[sgKey()][k] || []).length).length;
+  const dlBtn = $('#sgDownloadBtn'), saveBtn = $('#sgSaveBtn');
+  if (dlBtn) dlBtn.disabled = !written;
+  if (saveBtn) saveBtn.disabled = !written;
+  $('#sgProgressTxt').innerHTML = (sgState.sutra === 'diamond' ? chs[ci].name + ' · ' : '') +
+    '전체 <b>' + total.toLocaleString('ko-KR') + '자</b> 중 <b>' + (sgState.idx + 1).toLocaleString('ko-KR') + '째</b> 글자' +
+    (written ? ' · 쓴 글자 ' + written.toLocaleString('ko-KR') + '자' : '');
+  $('#sgBarFill').style.width = (total ? ((sgState.idx + 1) / total * 100) : 0) + '%';
+  const from = Math.max(0, local - 14), to = Math.min(chars.length, local + 15);
+  $('#sgContext').innerHTML = chars.slice(from, to).map((ch, i) => {
+    const li = from + i;
+    if (li === local) return '<span class="cur">' + ch + '</span>';
+    return '<span class="' + (li < local ? 'done' : '') + '">' + ch + '</span>';
+  }).join('');
+  $('#sgGuide').textContent = chars[local] || '';
+  $('#sgPrevBtn').disabled = sgState.idx <= 0;
+  $('#sgNextBtn').textContent = sgState.idx >= total - 1 ? '마지막 글자' : '다음 글자 ▶';
+  $('#sgNextBtn').disabled = sgState.idx >= total - 1;
+  const done = $('#sgDoneMsg');
+  if (sgState.idx >= total - 1 && sgStrokesFor(sgState.idx).length) {
+    done.hidden = false;
+    done.textContent = '🪷 마지막 글자까지 쓰셨습니다. 마음을 가다듬고 처음부터 다시 쓰셔도 좋습니다.';
+  } else done.hidden = true;
+  sgDrawCanvas();
+}
+function sgSetIdx(idx){
+  sgState.idx = idx;
+  sgState.pos[sgKey()] = idx;
+  sgSave(); sgRender();
+}
+function sgSwitch(sutra, lang){
+  if (sutra) sgState.sutra = sutra;
+  if (lang) sgState.lang = lang;
+  sgState.idx = sgState.pos[sgKey()] || 0;
+  sgSave(); sgRender();
+}
+const SG_SAVED_LS = 'shimteo.sagyeong.saved.v1';
+function sgLoadSaved(){
+  try { const v = JSON.parse(localStorage.getItem(SG_SAVED_LS) || '[]'); return Array.isArray(v) ? v : []; }
+  catch(e){ return []; }
+}
+function sgStoreSaved(list){
+  try { localStorage.setItem(SG_SAVED_LS, JSON.stringify(list)); return true; }
+  catch(e){ return false; }
+}
+function sgDateTxt(iso){
+  const d = new Date(iso);
+  if (isNaN(d)) return '';
+  return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
+}
+function sgMakeImage(sutra, lang, strokesMap, savedAt){
+  const entries = sgWrittenEntries(strokesMap);
+  if (!entries.length) return null;
+  const chars = sgFlatChars(sutra, lang);
+  const n = entries.length;
+  const cols = Math.max(5, Math.min(24, Math.ceil(Math.sqrt(n * 0.72))));
+  const cell = Math.max(52, Math.min(150, Math.floor(1240 / cols)));
+  const rows = Math.ceil(n / cols);
+  const pad = 56, headH = 150;
+  const cv = document.createElement('canvas');
+  cv.width = pad * 2 + cols * cell;
+  cv.height = headH + rows * cell + pad;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#faf6ed'; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.strokeStyle = 'rgba(160,125,70,.55)'; ctx.lineWidth = 3;
+  ctx.strokeRect(18, 18, cv.width - 36, cv.height - 36);
+  ctx.fillStyle = '#33302a'; ctx.textAlign = 'center';
+  ctx.font = '700 46px serif';
+  ctx.fillText('사경 · ' + sgTitleOf(sutra, lang), cv.width / 2, 78);
+  ctx.font = '26px sans-serif'; ctx.fillStyle = '#7a7264';
+  ctx.fillText(sgDateTxt(savedAt || new Date().toISOString()) + ' · 쓴 글자 ' + n.toLocaleString('ko-KR') + '자 / 전체 ' + chars.length.toLocaleString('ko-KR') + '자', cv.width / 2, 122);
+  entries.forEach((e, i) => {
+    const x = pad + (i % cols) * cell, y = headH + Math.floor(i / cols) * cell;
+    ctx.strokeStyle = 'rgba(150,125,85,.28)'; ctx.lineWidth = 1;
+    ctx.strokeRect(x, y, cell, cell);
+    ctx.beginPath();
+    ctx.moveTo(x + cell / 2, y); ctx.lineTo(x + cell / 2, y + cell);
+    ctx.moveTo(x, y + cell / 2); ctx.lineTo(x + cell, y + cell / 2);
+    ctx.strokeStyle = 'rgba(196,118,92,.18)'; ctx.stroke();
+    const ch = chars[e[0]] || '';
+    if (ch) {
+      ctx.fillStyle = 'rgba(76,107,83,.14)';
+      ctx.font = Math.floor(cell * 0.78) + 'px serif';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(ch, x + cell / 2, y + cell / 2 + 2);
+      ctx.textBaseline = 'alphabetic';
+    }
+    ctx.strokeStyle = 'rgba(36,33,29,.9)';
+    ctx.lineWidth = Math.max(3, cell * 0.045);
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    e[1].forEach(st => {
+      if (!st.length) return;
+      ctx.beginPath();
+      st.forEach((p, j) => {
+        const px = x + p[0] * cell, py = y + p[1] * cell;
+        if (j === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      });
+      if (st.length === 1) ctx.lineTo(x + st[0][0] * cell + 0.1, y + st[0][1] * cell + 0.1);
+      ctx.stroke();
+    });
+  });
+  return cv;
+}
+function sgDownloadImage(sutra, lang, strokesMap, savedAt){
+  const cv = sgMakeImage(sutra, lang, strokesMap, savedAt);
+  if (!cv) { alert('아직 쓴 글자가 없습니다.'); return; }
+  const d = new Date(savedAt || Date.now());
+  const stamp = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+  const name = '사경-' + sgTitleOf(sutra, lang).replace(' ', '-') + '-' + stamp + '.png';
+  const save = url => {
+    const a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+  };
+  if (cv.toBlob) cv.toBlob(b => {
+    if (!b) { save(cv.toDataURL('image/png')); return; }
+    const url = URL.createObjectURL(b);
+    save(url);
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }, 'image/png');
+  else save(cv.toDataURL('image/png'));
+}
+function sgRenderSaved(){
+  const wrap = $('#sgSavedWrap'), listEl = $('#sgSavedList');
+  if (!wrap || !listEl) return;
+  const list = sgLoadSaved();
+  wrap.hidden = !list.length;
+  listEl.innerHTML = '';
+  list.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'sg-saved-item';
+    const total = sgFlatChars(item.sutra, item.lang).length;
+    const p = document.createElement('p');
+    p.innerHTML = '<b>' + sgTitleOf(item.sutra, item.lang) + '</b><br>' +
+      sgDateTxt(item.savedAt) + ' · 쓴 글자 ' + (item.written || 0).toLocaleString('ko-KR') +
+      '자 / 전체 ' + total.toLocaleString('ko-KR') + '자';
+    div.appendChild(p);
+    const btns = document.createElement('div');
+    btns.className = 'sg-saved-btns';
+    const prev = document.createElement('div');
+    prev.className = 'sg-saved-preview'; prev.hidden = true;
+    const viewBtn = document.createElement('button');
+    viewBtn.type = 'button'; viewBtn.textContent = '보기';
+    viewBtn.addEventListener('click', () => {
+      if (!prev.hidden) { prev.hidden = true; viewBtn.textContent = '보기'; return; }
+      if (!prev.firstChild) {
+        const cv = sgMakeImage(item.sutra, item.lang, item.strokes, item.savedAt);
+        if (cv) {
+          const img = document.createElement('img');
+          img.alt = sgTitleOf(item.sutra, item.lang) + ' 사경 저장본';
+          img.src = cv.toDataURL('image/png');
+          prev.appendChild(img);
+        }
+      }
+      prev.hidden = false; viewBtn.textContent = '접기';
+    });
+    const dlBtn = document.createElement('button');
+    dlBtn.type = 'button'; dlBtn.textContent = '내려받기';
+    dlBtn.addEventListener('click', () => sgDownloadImage(item.sutra, item.lang, item.strokes, item.savedAt));
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button'; delBtn.textContent = '삭제';
+    delBtn.addEventListener('click', () => {
+      if (!confirm('이 저장한 사경을 삭제할까요?')) return;
+      sgStoreSaved(sgLoadSaved().filter(x => x.id !== item.id));
+      sgRenderSaved();
+    });
+    btns.append(viewBtn, dlBtn, delBtn);
+    div.append(btns, prev);
+    listEl.appendChild(div);
+  });
+}
+function sgSaveWritten(){
+  const key = sgKey();
+  const entries = sgWrittenEntries(sgState.strokes[key]);
+  if (!entries.length) { alert('아직 쓴 글자가 없습니다.'); return; }
+  const item = {
+    id: Date.now(),
+    sutra: sgState.sutra,
+    lang: sgState.lang,
+    savedAt: new Date().toISOString(),
+    written: entries.length,
+    strokes: JSON.parse(JSON.stringify(sgState.strokes[key] || {}))
+  };
+  const list = sgLoadSaved();
+  list.unshift(item);
+  if (!sgStoreSaved(list)) {
+    alert('기기 저장 공간이 부족해 저장하지 못했습니다. 쓴 것은 그대로 남아 있습니다.');
+    return;
+  }
+  sgState.strokes[key] = {};
+  sgState.pos[key] = 0;
+  sgState.idx = 0;
+  sgSave();
+  sgRenderSaved();
+  sgRender();
+  alert('저장했습니다. 보관 목록에서 볼 수 있고, 새로 쓰기를 시작합니다.');
+}
+function initSagyeong(){
+  const cv = $('#sgCanvas'); if (!cv || cv.dataset.sgInit) return;
+  cv.dataset.sgInit = '1';
+  sgState.idx = sgState.pos[sgKey()] || 0;
+  $('#sgBtnHeart').addEventListener('click', () => sgSwitch('heart'));
+  $('#sgBtnDiamond').addEventListener('click', () => sgSwitch('diamond'));
+  $('#sgBtnHangul').addEventListener('click', () => sgSwitch(null, 'hangul'));
+  $('#sgBtnHanja').addEventListener('click', () => sgSwitch(null, 'hanja'));
+  $('#sgChapterSel').addEventListener('change', e => {
+    const { starts } = sgAllChars();
+    sgSetIdx(starts[Number(e.target.value)] || 0);
+  });
+  $('#sgPrevBtn').addEventListener('click', () => sgSetIdx(sgState.idx - 1));
+  $('#sgNextBtn').addEventListener('click', () => sgSetIdx(sgState.idx + 1));
+  $('#sgClearBtn').addEventListener('click', () => {
+    sgState.strokes[sgKey()] && delete sgState.strokes[sgKey()][sgState.idx];
+    sgSave(); sgRender();
+  });
+  $('#sgDownloadBtn').addEventListener('click', () =>
+    sgDownloadImage(sgState.sutra, sgState.lang, sgState.strokes[sgKey()]));
+  $('#sgSaveBtn').addEventListener('click', sgSaveWritten);
+  sgRenderSaved();
+  const pt = e => {
+    const r = cv.getBoundingClientRect();
+    return [Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)),
+            Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))];
+  };
+  cv.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    try { cv.setPointerCapture(e.pointerId); } catch(err){}
+    sgState.drawing = true; sgState.cur = [pt(e)];
+    sgDrawCanvas();
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!sgState.drawing || !sgState.cur) return;
+    e.preventDefault();
+    const p = pt(e), last = sgState.cur[sgState.cur.length - 1];
+    if (Math.hypot(p[0] - last[0], p[1] - last[1]) < 0.004) return;
+    sgState.cur.push(p);
+    sgDrawCanvas();
+  });
+  const end = e => {
+    if (!sgState.drawing) return;
+    sgState.drawing = false;
+    if (sgState.cur && sgState.cur.length) {
+      sgStrokesFor(sgState.idx).push(sgState.cur.map(p => [Math.round(p[0] * 1000) / 1000, Math.round(p[1] * 1000) / 1000]));
+      sgSave();
+    }
+    sgState.cur = null;
+    sgRender();
+  };
+  cv.addEventListener('pointerup', end);
+  cv.addEventListener('pointercancel', end);
+  window.addEventListener('resize', () => { if (!$('#panel-sagyeong').hidden) sgDrawCanvas(); });
+}
+const openSagyeongTabBtn = $('#openSagyeongTabBtn');
+if (openSagyeongTabBtn) openSagyeongTabBtn.addEventListener('click', () => { showTab('sagyeong'); window.scrollTo({top:0,behavior:'smooth'}); });
+
 
 /* 쉬는 글 TTS와 같은 방식: 문장 하이라이트·저장글 이어듣기.
    저장 목록과 이어듣기 체크는 니까야용으로 기기에 두고, 듣던 위치는 저장하지 않습니다.
