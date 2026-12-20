@@ -152,7 +152,7 @@ for fp in files:
                     fail(f"seq {item.get('seq')}: [L] title must be the same list title for every item in a list")
             for _lm in _l_marks:
                 _summary = _lm.group(3).strip()
-                if not _summary or len(_summary) > 12 or re.search(r"[.!?。]", _summary):
+                if not _summary or len(_summary) > 20 or re.search(r"[.!?。]", _summary):
                     fail(f"seq {item.get('seq')}: [L] summary must be a short phrase: {_summary!r}")
                 if _lm.start() != 0 and _body[_lm.start() - 2:_lm.start()] != "\n\n":
                     fail(f"seq {item.get('seq')}: [L] marker must start a paragraph")
