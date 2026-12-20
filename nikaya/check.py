@@ -74,6 +74,24 @@ for fp in files:
             clean_txt = re.sub(r"\[P\].*?\[/P\]", " ", body, flags=re.S)
             clean_txt = re.sub(r"\[/?(?:Q|B)(?::[^\]]+)?\]", " ", clean_txt)
             clean_txt = re.sub(r"\s+", " ", clean_txt).strip()
+            if item["seq"] >= 12:
+                ss, se = item.get("segStart", ""), item.get("segEnd", "")
+                if not ss or not se:
+                    fail(f"seq {item['seq']}: missing segStart/segEnd (required for lossless check)")
+                grp = re.match(r"^(dn|mn|sn|an)", item["id"])
+                if grp:
+                    raw_path = os.path.join(base, "raw", grp.group(1), item["id"] + ".json")
+                    if os.path.exists(raw_path):
+                        raw_segs = json.load(open(raw_path, encoding="utf-8")).get("segs", [])
+                        ids = [s[0] for s in raw_segs]
+                        if ss not in ids or se not in ids:
+                            fail(f"seq {item['seq']}: segStart/segEnd ({ss}~{se}) not found in {item['id']}.json")
+                        i0, i1 = ids.index(ss), ids.index(se)
+                        if i1 < i0:
+                            fail(f"seq {item['seq']}: segEnd before segStart")
+                        en_len = sum(len(s[2]) for s in raw_segs[i0:i1+1] if len(s) > 2 and s[2])
+                        if en_len >= 1200 and len(clean_txt) < en_len * 0.30:
+                            fail(f"seq {item['seq']}: possible abridgement (ko={len(clean_txt)} < 30% of en={en_len})")
             sidx_items.append({
                 "seq": item["seq"],
                 "id": item["id"],
