@@ -3188,7 +3188,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-1959b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-2001b</p>
   </footer>
 </div>
 
@@ -3966,7 +3966,7 @@ function nikayaChunksOf(item){
       return line;
     }).join('\n');
   return savedPickerSentenceChunks(
-    item.group + ', ' + stripPaliParen(item.title) + (item.parts > 1 ? ' ' + item.part + '편' : '') + (item.sub ? ', ' + stripPaliParen(item.sub) : ''),
+    item.group + ', ' + stripPaliParen(item.title) + (item.parts > 1 ? ', ' + item.parts + '회 중 ' + item.part + '회' : '') + (item.sub ? ', ' + stripPaliParen(item.sub) : ''),
     body, { startMarker:'범망경', skipDuplicateHanja:true });
 }
 async function finishNikayaTts(){
@@ -5079,8 +5079,8 @@ async function renderNikayaSeq(seq){
   const suttaNo = (String(item.id || '').match(/\d+/) || [''])[0];
   const collTotal = (nikayaState.collectionTotals || {})[item.group];
   $('#nikayaMeta').textContent = item.group + (suttaNo && collTotal ? ' ' + suttaNo + '/' + collTotal + '경' : '');
-  $('#nikayaTitle').textContent = item.title;
-  $('#nikayaSub').textContent = (item.sub || '') + (item.parts>1 ? ' (' + item.part + '/' + item.parts + '회)' : '');
+  $('#nikayaTitle').textContent = item.title + (item.parts>1 ? ' · ' + item.part + '/' + item.parts + '회' : '');
+  $('#nikayaSub').textContent = item.sub || '';
   const bodyEl = $('#nikayaBody');
   bodyEl.innerHTML = '';
   let chunkNo = 0;
