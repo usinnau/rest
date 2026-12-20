@@ -3344,7 +3344,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-0700b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-0702b</p>
   </footer>
 </div>
 
@@ -6382,7 +6382,12 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
     const from = nikayaState.newFrom || cat.lastSeq, to = nikayaState.newTo || cat.lastSeq;
     await ensureNikayaOrder(cat);
     const labelOf = {};
-    nikayaTocGroups().forEach(g => g.entries.forEach(e => { labelOf[e.seq] = (g.title ? g.title + ' · ' : '') + e.label; }));
+    nikayaTocGroups().forEach(g => {
+      /* 제목은 팔리어 병기를 빼고 짧게, 소제목이 먼저 보이게 합니다. */
+      let t = String(g.title || '').replace(/\s*\([^)]*\)\s*/g, '').trim();
+      if (t.length > 7) t = t.slice(0, 7) + '…';
+      g.entries.forEach(e => { labelOf[e.seq] = (t ? t + ' · ' : '') + e.label; });
+    });
     pop.innerHTML = '';
     const ge = document.createElement('div');
     ge.className = 'nk-quick-grp';
@@ -6392,7 +6397,7 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'nk-quick-opt' + (seq === nikayaState.seq ? ' is-cur' : '');
-      b.textContent = seq + '편 · ' + (labelOf[seq] || '새 편');
+      b.textContent = seq + '편 ' + (labelOf[seq] || '새 편');
       b.addEventListener('click', () => {
         closePop();
         stopNikayaTts();
