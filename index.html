@@ -1319,6 +1319,12 @@
   .bow-pin-dot{width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid var(--sage);flex:0 0 auto;animation:bowPinPulse 1.8s ease-out infinite}
   .bow-pin-line{width:14px;height:1.5px;background:rgba(255,255,255,.85);flex:0 0 auto}
   .bow-pin-tag{font-style:normal;font-size:11.5px;font-weight:600;line-height:1.25;color:#fff;background:rgba(28,32,29,.72);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);padding:4px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.28);white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+  .bow-guide-nudge{position:fixed;z-index:90;width:max-content;max-width:min(260px,calc(100vw - 32px));padding:10px 14px;border-radius:12px;background:#364D3B;color:#fff;box-shadow:0 12px 26px -10px rgba(20,30,22,.55);border:1px solid rgba(255,255,255,.16);font-size:12.5px;line-height:1.45;pointer-events:none;opacity:1;transition:opacity .6s ease}
+  .bow-guide-nudge.fade{opacity:0}
+  .bow-guide-nudge b{display:block;font-weight:600;margin-bottom:2px}
+  .bow-guide-nudge span{display:block;font-size:11.5px;opacity:.92}
+  .bow-guide-nudge::after{content:"";position:absolute;left:var(--ax,50%);bottom:-5px;width:10px;height:10px;background:#364D3B;transform:translateX(-50%) rotate(45deg)}
+  .bow-guide-nudge.below::after{bottom:auto;top:-5px}
   .bow-pause.is-detail{background:#8b6b3b;border-color:#8b6b3b;color:#fff}
   .bow-real-stage.is-holding .bow-pin-tag{position:relative;overflow:hidden;isolation:isolate;background:rgba(24,22,19,.72);border-color:rgba(255,228,175,.6)}
   @keyframes bowHoldBar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
@@ -3176,7 +3182,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-1510a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-1647b</p>
   </footer>
 </div>
 
@@ -5956,7 +5962,44 @@ function setBowRealMode(mode, autoPlay=true, keepCourse=false, startFrac=0){
   bowRealPreloadNext();
   if(autoPlay) bowRealPlay();
 }
-function startBowReal(){ setBowRealMode(bowRealMode, false); }
+
+let bowGuideNudgeTimer=0;
+function hideBowGuideNudge(){
+  const el=document.querySelector('.bow-guide-nudge');
+  if(!el) return;
+  el.classList.add('fade');
+  setTimeout(()=>el.remove(),650);
+}
+function showBowGuideNudge(){
+  const btn=$('#bowRealPinBtn'), panel=$('#panel-bow-real');
+  if(!btn || !panel || panel.hidden) return;
+  const today=keyOf(new Date());
+  try{
+    if(localStorage.getItem('shimteo.bow.guideNudge')===today) return;
+    localStorage.setItem('shimteo.bow.guideNudge',today);
+  }catch(e){}
+  document.querySelectorAll('.bow-guide-nudge').forEach(el=>el.remove());
+  const el=document.createElement('div');
+  el.className='bow-guide-nudge';
+  el.innerHTML='<b>이 버튼을 눌러 보세요</b><span>누를 때마다 정밀자세 · 안내끄기로 바뀝니다</span>';
+  document.body.appendChild(el);
+  const place=()=>{
+    const r=btn.getBoundingClientRect();
+    const w=el.offsetWidth, h=el.offsetHeight;
+    let left=Math.min(Math.max(8,r.left+r.width/2-w/2),window.innerWidth-w-8);
+    let top=r.top-h-10;
+    el.classList.toggle('below',top<8);
+    if(top<8) top=r.bottom+10;
+    el.style.left=left+'px';
+    el.style.top=top+'px';
+    el.style.setProperty('--ax',Math.min(Math.max(14,r.left+r.width/2-left),w-14)+'px');
+  };
+  place();
+  requestAnimationFrame(place);
+  clearTimeout(bowGuideNudgeTimer);
+  bowGuideNudgeTimer=setTimeout(hideBowGuideNudge,6000);
+}
+function startBowReal(){ setBowRealMode(bowRealMode, false); setTimeout(showBowGuideNudge,350); }
 $$('[data-bow-real-mode]').forEach(b=>b.addEventListener('click',()=>setBowRealMode(b.dataset.bowRealMode)));
 const bowRealCourseBtn=$('#bowRealCourseBtn'), bowRealFullBtn=$('#bowRealFullBtn'), bowRealPinBtn=$('#bowRealPinBtn'), bowRealRateBtn=$('#bowRealRateBtn'), bowRealLoopBtn=$('#bowRealLoopBtn'), bowRealToggleBtn=$('#bowRealToggleBtn'), bowRealStage=$('#bowRealStage'), bowRealProgress=$('#bowRealProgress'), bowRealVideo=bowRealVid();
 if(bowRealToggleBtn) bowRealToggleBtn.addEventListener('click',e=>{ e.stopPropagation(); if(bowRealPlaying) bowRealPause(); else bowRealPlay(); });
@@ -6011,6 +6054,7 @@ if(bowRealStage){
   });
 }
 if(bowRealPinBtn) bowRealPinBtn.addEventListener('click',()=>{
+  hideBowGuideNudge();
   bowRealGuideMode=(bowRealGuideMode+1)%3;
   bowRealClearHold();
   if(bowRealGuideMode===1){
