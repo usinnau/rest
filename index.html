@@ -3188,7 +3188,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-2131b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-2134b</p>
   </footer>
 </div>
 
@@ -5552,6 +5552,7 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
   if (!bodyEl) return;
   let sx = 0, sy = 0, tracking = false, horiz = false, lastDx = 0, pinch = false;
   const THRESH = 58;
+  const zoomed = () => !!(window.visualViewport && window.visualViewport.scale > 1.01);
   const resetSwipe = () => {
     tracking = false; horiz = false; lastDx = 0;
     bodyEl.style.transition = 'transform .22s ease';
@@ -5559,12 +5560,14 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
     if (hintEl) hintEl.hidden = true;
   };
   bodyEl.addEventListener('touchstart', e=>{
+    if (zoomed()) { resetSwipe(); return; }
     if (!e.touches || e.touches.length !== 1) { pinch = true; resetSwipe(); return; }
     sx = e.touches[0].clientX; sy = e.touches[0].clientY;
     tracking = true; horiz = false; lastDx = 0;
     bodyEl.style.transition = 'none';
   }, { passive: true });
   bodyEl.addEventListener('touchmove', e=>{
+    if (zoomed()) { resetSwipe(); return; }
     if (e.touches && e.touches.length > 1) { pinch = true; resetSwipe(); return; }
     if (pinch || !tracking || !e.touches || e.touches.length !== 1) return;
     const dx = e.touches[0].clientX - sx;
@@ -5591,6 +5594,7 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
     }
   }, { passive: true });
   bodyEl.addEventListener('touchend', e=>{
+    if (zoomed()) { resetSwipe(); return; }
     if (pinch) { if (!e.touches || e.touches.length === 0) pinch = false; resetSwipe(); return; }
     if (!tracking) return;
     const dx = (e.changedTouches && e.changedTouches[0]) ? (e.changedTouches[0].clientX - sx) : lastDx;
