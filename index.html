@@ -3188,7 +3188,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-2009b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-2037b</p>
   </footer>
 </div>
 
@@ -5089,6 +5089,46 @@ async function ensureNikayaChunkFor(seq){
   });
   nikayaState.items.sort((a,b)=>a.seq-b.seq);
 }
+/* 니까야 목차는 한곳에서만 만듭니다. 편 선택 셀렉트, 상단 배지 팝업,
+   플로팅 목차 버튼 팝업이 모두 이 그룹을 씁니다. 그룹 기준은 경전 id뿐이라
+   제목 표기가 캐시와 달라도 같은 경전이 쪼개져 중복 표시되지 않습니다. */
+function nikayaTocGroups(){
+  const cat = nikayaState.catalog; if (!cat || !cat.lastSeq) return [];
+  const bySeq = {};
+  (nikayaState.order || []).forEach(x => { if (x && x.seq) bySeq[x.seq] = x; });
+  nikayaState.items.forEach(x => { if (x && x.seq) bySeq[x.seq] = Object.assign({}, bySeq[x.seq], x); });
+  const groups = []; let cur = null;
+  for (let i = 1; i <= cat.lastSeq; i++) {
+    const f = bySeq[i];
+    if (!f || !f.id) { cur = null; groups.push({ id:'', title:'', label:'', entries:[{ seq:i, idx:1, label:i + '.' }] }); continue; }
+    if (!cur || cur.id !== f.id) { cur = { id:f.id, title:f.title || f.id, label:'', entries:[] }; groups.push(cur); }
+    const subClean = String(f.sub || '').replace(/^제\d+장\s*[·.]\s*/, '').split(/\s*[—–-]\s*/)[0].trim();
+    const idx = cur.entries.length + 1;
+    cur.entries.push({ seq:i, idx, label:idx + '. ' + (subClean || cur.title) });
+  }
+  groups.forEach(g => { g.label = g.title ? g.title + ' ' + g.entries.length + '편' : ''; });
+  return groups;
+}
+function renderNikayaTocSelect(sel, seq){
+  const groups = nikayaTocGroups();
+  const sig = JSON.stringify(groups.map(g => [g.id, g.label, g.entries.map(e => e.label)]));
+  if (sel.dataset.tocSig !== sig) {
+    sel.dataset.tocSig = sig;
+    sel.innerHTML = '';
+    groups.forEach(g => {
+      const parent = g.id ? document.createElement('optgroup') : sel;
+      if (g.id) { parent.label = g.label; sel.appendChild(parent); }
+      g.entries.forEach(e => {
+        const opt = document.createElement('option');
+        opt.value = String(e.seq);
+        opt.dataset.idx = String(e.idx);
+        opt.textContent = e.label;
+        parent.appendChild(opt);
+      });
+    });
+  }
+  sel.value = String(seq);
+}
 async function renderNikayaSeq(seq){
   const cat = nikayaState.catalog; if (!cat || !cat.lastSeq) return;
   seq = Math.max(1, Math.min(cat.lastSeq, seq));
@@ -5098,46 +5138,7 @@ async function renderNikayaSeq(seq){
   const item = nikayaState.items.find(x => x.seq === seq);
   if (!item) return;
   const sel = $('#nikayaSelect');
-  if (sel) {
-    const fmtNkOpt = (i, f, idx)=>{
-      if (!f) return i + '.';
-      const subClean = String(f.sub || '').replace(/^제\d+장\s*[·.]\s*/, '').split(/\s*[—–-]\s*/)[0].trim();
-      const num = idx || f.part || 1;
-      return num + '. ' + (subClean || f.title);
-    };
-    if (sel.options.length !== cat.lastSeq) {
-      sel.innerHTML = '';
-      let curGrp = null, curKey = '', curTitle = '', curCnt = 0;
-      for (let i=1; i<=cat.lastSeq; i++) {
-        const found = nikayaState.items.find(x => x.seq === i) || (nikayaState.order || []).find(x => x.seq === i);
-        const opt = document.createElement('option');
-        opt.value = String(i);
-        const gKey = found ? (found.id + '|' + found.title) : '';
-        if (found && gKey) {
-          if (gKey !== curKey) {
-            if (curGrp) curGrp.label = curTitle + ' ' + curCnt + '편';
-            curKey = gKey; curTitle = found.title; curCnt = 0;
-            curGrp = document.createElement('optgroup');
-            sel.appendChild(curGrp);
-          }
-          curCnt++;
-          opt.dataset.idx = String(curCnt);
-          opt.textContent = fmtNkOpt(i, found, curCnt);
-          curGrp.appendChild(opt);
-        } else {
-          if (curGrp) curGrp.label = curTitle + ' ' + curCnt + '편';
-          curKey = ''; curGrp = null; curTitle = ''; curCnt = 0;
-          opt.textContent = fmtNkOpt(i, found, 1);
-          sel.appendChild(opt);
-        }
-      }
-      if (curGrp) curGrp.label = curTitle + ' ' + curCnt + '편';
-    } else {
-      const opt = sel.querySelector('option[value="' + seq + '"]');
-      if (opt) opt.textContent = fmtNkOpt(seq, item, Number(opt.dataset.idx || 0));
-    }
-    sel.value = String(seq);
-  }
+  if (sel) renderNikayaTocSelect(sel, seq);
   $('#nikayaBadge').textContent = seq + ' / ' + cat.lastSeq + '편 · ' + item.id.toUpperCase();
   await ensureNikayaCollectionTotals();
   const suttaNo = (String(item.id || '').match(/\d+/) || [''])[0];
@@ -5258,26 +5259,24 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
   };
   const openPop = (asCenter) => {
     pop.innerHTML = '';
-    [...sel.children].forEach(node => {
-      if (node.tagName === 'OPTGROUP') {
-        const g = document.createElement('div');
-        g.className = 'nk-quick-grp';
-        g.textContent = node.label;
-        pop.appendChild(g);
-        [...node.children].forEach(opt => addOpt(opt));
-      } else if (node.tagName === 'OPTION') {
-        addOpt(node);
+    nikayaTocGroups().forEach(g => {
+      if (g.id) {
+        const ge = document.createElement('div');
+        ge.className = 'nk-quick-grp';
+        ge.textContent = g.label;
+        pop.appendChild(ge);
       }
+      g.entries.forEach(e => addOpt(e));
     });
-    function addOpt(opt){
+    function addOpt(e){
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'nk-quick-opt' + (Number(opt.value) === nikayaState.seq ? ' is-cur' : '');
-      b.textContent = opt.textContent;
+      b.className = 'nk-quick-opt' + (e.seq === nikayaState.seq ? ' is-cur' : '');
+      b.textContent = e.label;
       b.addEventListener('click', () => {
         closePop();
         stopNikayaTts();
-        renderNikayaSeq(Number(opt.value)).then(scrollNkTopBar);
+        renderNikayaSeq(e.seq).then(scrollNkTopBar);
       });
       pop.appendChild(b);
     }

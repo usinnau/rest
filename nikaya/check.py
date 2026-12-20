@@ -75,6 +75,11 @@ for (_sid, _parent), _kids in _sibling.items():
 req_keys = {"seq", "id", "part", "parts", "group", "title", "sub", "body", "segStart", "segEnd", "by", "date"}
 GROUP_BY_PREFIX = {"dn": "디가 니까야", "mn": "맛지마 니까야", "sn": "상윳따 니까야", "an": "앙굿따라 니까야"}
 _title_by_id = {}
+try:
+    with open(os.path.join(base, "glossary.json"), encoding="utf-8") as _gf:
+        _glossary_titles = json.load(_gf).get("titles", {})
+except Exception:
+    _glossary_titles = {}
 expected_seq = 1
 chunks = []
 last_id = ""
@@ -107,6 +112,9 @@ for fp in files:
         if item["id"] in _title_by_id and _title_by_id[item["id"]] != item["title"]:
             fail(f"seq {item['seq']}: title changed within {item['id']}: {item['title']!r} != {_title_by_id[item['id']]!r}")
         _title_by_id[item["id"]] = item["title"]
+        _gt = _glossary_titles.get(item["id"])
+        if _gt and _gt != item["title"]:
+            fail(f"seq {item['seq']}: title must match glossary titles[{item['id']!r}]: {item['title']!r} != {_gt!r}")
         _body = item.get("body") or ""
         if _body != _body.strip() or "\n\n\n" in _body or re.search(r" \n", _body):
             fail(f"seq {item['seq']}: body leading/trailing space or double blank line")

@@ -1,5 +1,5 @@
 {
- "_rule": "새 인명·지명·반복 표현은 여기에 등록한 뒤 사용하고, 등록된 표기는 바꾸지 않는다. 같은 팔리어 표현은 언제나 같은 우리말로 옮긴다.",
+ "_rule": "새 인명·지명·반복 표현·경전 제목은 여기에 등록한 뒤 사용하고, 등록된 표기는 바꾸지 않는다. 같은 팔리어 표현은 언제나 같은 우리말로 옮긴다. 경전 제목 병기: 한문 제목(범망경 등)은 한문으로, 음역 제목(암밧타경 등)은 팔리어 원명으로 병기한다.",
  "names": {
   "뽁카라사띠": "Pokkharasāti",
   "암밧타": "Ambaṭṭha",
@@ -55,9 +55,15 @@
   "buddho bhagavā": "깨달은 분, 세존",
   "dhammaṁ deseti ādikalyāṇaṁ majjhekalyāṇaṁ pariyosānakalyāṇaṁ": "처음도 좋고 중간도 좋고 끝도 좋은 법을 가르치며",
   "sātthaṁ sabyañjanaṁ": "뜻이 있고 표현이 훌륭한",
-  "kevalaparipuṇṇaṁ parisuddhaṁ brahmacariyaṁ pakāseti": "온전하고 완전히 청정한 청정한 수행을 드러내신다",
+  "kevalaparipuṇṇaṁ parisuddhaṁ brahmacariyaṁ pakāseti": "온전하고 완전히 청정한 수행을 드러내신다",
   "sādhu kho pana tathārūpānaṁ arahataṁ dassanaṁ hoti": "이와 같이 완전히 깨달은 분을 뵙는 것은 참으로 좋은 일이다",
   "iti vā hi, bhikkhave": "이와 같이, 비구들이여",
   "puthujjano tathāgatassa vaṇṇaṁ vadamāno": "범부가 여래를 칭찬할 때에는"
+ },
+ "titles": {
+  "dn1": "범망경 (梵網經)",
+  "dn2": "사문과경 (沙門果經)",
+  "dn3": "암밧타경 (Ambaṭṭhasutta)",
+  "dn4": "소나단다경 (Soṇadaṇḍasutta)"
  }
 }
