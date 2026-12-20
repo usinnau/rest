@@ -141,6 +141,8 @@ for fp in files:
             _l_total = int(_l_marks[0].group(2))
             if [int(m.group(1)) for m in _l_marks] != list(range(1, _l_total + 1)) or any(int(m.group(2)) != _l_total for m in _l_marks):
                 fail(f"seq {item.get('seq')}: [L] markers must run 1/N..N/N in order")
+            if len({m.group(3).strip() for m in _l_marks}) != 1:
+                fail(f"seq {item.get('seq')}: [L] title must be the same list title for every item")
             for _lm in _l_marks:
                 _summary = _lm.group(3).strip()
                 if not _summary or len(_summary) > 12 or re.search(r"[.!?。]", _summary):
