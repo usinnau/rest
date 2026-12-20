@@ -3057,7 +3057,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-0859b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-0912b</p>
   </footer>
 </div>
 
@@ -3449,7 +3449,10 @@ function updateNikayaTtsBtn(){
 function nikayaTitleOf(seq){
   /* 로터리 표시 제목: '범망경 - 소제목'처럼 경전 이름 뒤에 소제목을 붙입니다.
      제목 끝 괄호(한문·빨리어)는 빼고, 소제목이 없으면 기존 제목만 씁니다. */
-  const item = nikayaState.items.find(x => x.seq === seq);
+  /* 아직 묶음을 불러오지 않은 편은 순서표(order)의 제목·소제목으로 먼저 보여줍니다.
+     새로 들어올 때 로터리 위 이전글·아래 다음글이 '6편'처럼 번호로만 나오지 않게 하기 위함입니다. */
+  const item = nikayaState.items.find(x => x.seq === seq)
+    || (nikayaState.order || []).find(x => x.seq === seq);
   if (!item) return seq + '편';
   const title = String(item.title || '').trim();
   const sub = String(item.sub || '').trim();
@@ -3734,6 +3737,19 @@ function updateNikayaSavedUi(){
       return curIdx >= 0 ? (nikayaState.savedSeqs[curIdx + 1] || null) : (nikayaState.savedSeqs[0] || null);
     }
   });
+  /* 순서표에도 제목이 없는 저장글이 있으면 그 묶음만 미리 불러와 제목을 채웁니다.
+     한 번 시도한 편은 다시 시도하지 않아 불러오기 실패 때 반복 호출되지 않습니다. */
+  if (nikayaState.catalog && n){
+    const tried = nikayaState.savedTitleTried || (nikayaState.savedTitleTried = new Set());
+    const missing = [...nikayaState.savedSeqs, ...(nikayaState.savedHistorySeqs || [])].filter(s => !tried.has(s)
+      && !nikayaState.items.some(x => x.seq === s)
+      && !(nikayaState.order || []).some(x => x.seq === s));
+    if (missing.length){
+      missing.forEach(s => tried.add(s));
+      Promise.all(missing.map(s => ensureNikayaChunkFor(s)))
+        .then(()=>updateNikayaSavedUi()).catch(()=>{});
+    }
+  }
   if (typeof syncNikayaPicker === 'function') syncNikayaPicker();
   if (typeof nkPicker !== 'undefined' && nkPicker){ if (n) nkPicker.maybeShowNudge(); else nkPicker.dismissNudge(); }
 }
