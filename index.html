@@ -3332,7 +3332,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-2357b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-0001b</p>
   </footer>
 </div>
 
@@ -4248,7 +4248,8 @@ async function sgDownloadImage(sutra, lang, strokesMap, savedAt){
     sgSaveBlob(new Blob([await sgCanvasPngBytes(cv)], { type:'image/png' }), '사경_' + stamp + '.png');
     return;
   }
-  /* 금강경은 장별(32장) PNG를 ZIP 하나로 묶어 내려줍니다 */
+  /* 금강경은 쓴 장만 장별 PNG로 내려줍니다. 1장이면 PNG 한 장,
+     2장 이상이면 ZIP 하나로 묶습니다. 안 쓴 장은 제외합니다. */
   const chs = sgChapters(sutra, lang);
   const files = [];
   let start = 0;
@@ -4260,6 +4261,7 @@ async function sgDownloadImage(sutra, lang, strokesMap, savedAt){
       if (st.length) written.n++;
       entries.push([start + j, st]);
     }
+    if (!written.n) { start += len; continue; }
     const cv = sgMakeImage(sutra, lang, strokesMap, savedAt, {
       entries: entries,
       written: written.n,
@@ -4276,6 +4278,10 @@ async function sgDownloadImage(sutra, lang, strokesMap, savedAt){
     start += len;
   }
   if (!files.length) { alert('아직 쓴 글자가 없습니다.'); return; }
+  if (files.length === 1) {
+    sgSaveBlob(new Blob([files[0].data], { type:'image/png' }), files[0].name);
+    return;
+  }
   const when = savedAt ? new Date(savedAt) : new Date();
   sgSaveBlob(sgZipStore(files, when), '사경_' + stamp + '.zip');
 }
