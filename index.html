@@ -1186,7 +1186,7 @@
   .nk-swipe-hint[hidden]{display:none}
   @keyframes nkCoachArrows{0%,100%{transform:translateX(0);opacity:.78}50%{transform:translateX(-4px);opacity:1}}
   @keyframes nkCoachArrowsR{0%,100%{transform:translateX(0);opacity:.78}50%{transform:translateX(4px);opacity:1}}
-  .nk-swipe-coach{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.96);z-index:92;width:162px;height:162px;border-radius:50%;border:1.5px solid rgba(216,155,56,.58);background:radial-gradient(circle at 38% 30%,rgba(255,250,238,.94),rgba(244,236,216,.92));box-shadow:0 16px 40px rgba(0,0,0,.22),inset 0 0 22px rgba(216,155,56,.14);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:16px;box-sizing:border-box;color:#2c251c;opacity:0;pointer-events:none;transition:opacity .48s ease,transform .48s ease}
+  .nk-swipe-coach{position:fixed;left:50%;top:62%;transform:translate(-50%,-50%) scale(.96);z-index:92;width:162px;height:162px;border-radius:50%;border:1.5px solid rgba(216,155,56,.58);background:radial-gradient(circle at 38% 30%,rgba(255,250,238,.94),rgba(244,236,216,.92));box-shadow:0 16px 40px rgba(0,0,0,.22),inset 0 0 22px rgba(216,155,56,.14);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:16px;box-sizing:border-box;color:#2c251c;opacity:0;pointer-events:none;transition:opacity .48s ease,transform .48s ease}
   html[data-theme="dark"] .nk-swipe-coach{background:radial-gradient(circle at 38% 30%,rgba(38,34,26,.95),rgba(24,21,16,.94));color:#FFF5DE}
   .nk-swipe-coach.is-show{opacity:1;transform:translate(-50%,-50%) scale(1);pointer-events:auto}
   .nk-swipe-coach[hidden]{display:none}
@@ -3163,7 +3163,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-1305a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-1315a</p>
   </footer>
 </div>
 
@@ -5443,10 +5443,10 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
     if (hintEl) {
       const cat = nikayaState.catalog;
       if (dx <= -THRESH) {
-        hintEl.textContent = (cat && nikayaState.seq < cat.lastSeq) ? '놓으시면 다음 편으로 이동합니다 ▶' : '다음 편은 준비 중입니다';
+        hintEl.textContent = (nikayaState.seq > 1) ? '◀ 놓으시면 이전 편으로 이동합니다' : '처음 글입니다';
         hintEl.hidden = false;
       } else if (dx >= THRESH) {
-        hintEl.textContent = (nikayaState.seq > 1) ? '◀ 놓으시면 이전 편으로 이동합니다' : '처음 글입니다';
+        hintEl.textContent = (cat && nikayaState.seq < cat.lastSeq) ? '놓으시면 다음 편으로 이동합니다 ▶' : '다음 편은 준비 중입니다';
         hintEl.hidden = false;
       } else {
         hintEl.hidden = true;
@@ -5461,13 +5461,13 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
     if (!wasHoriz || Math.abs(dx) < THRESH) return;
     const cat = nikayaState.catalog; if (!cat) return;
     if (dx < 0){
-      if (nikayaState.seq < cat.lastSeq){
-        stopNikayaTts(); renderNikayaSeq(nikayaState.seq + 1).then(scrollNkTopBar);
-      } else { toast('다음편은 준비중입니다'); }
-    } else if (dx > 0){
       if (nikayaState.seq > 1){
         stopNikayaTts(); renderNikayaSeq(nikayaState.seq - 1).then(scrollNkTopBar);
       } else { toast('처음 글입니다'); }
+    } else if (dx > 0){
+      if (nikayaState.seq < cat.lastSeq){
+        stopNikayaTts(); renderNikayaSeq(nikayaState.seq + 1).then(scrollNkTopBar);
+      } else { toast('다음편은 준비중입니다'); }
     }
   }, { passive: true });
   bodyEl.addEventListener('touchcancel', resetSwipe, { passive: true });
