@@ -3332,7 +3332,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-2356b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-2357b</p>
   </footer>
 </div>
 
@@ -3941,6 +3941,14 @@ function sgWellWritten(){
   const precise = coverage >= needCov - 0.05 && precision >= 0.6 && length >= 0.5;
   return (main || precise) && spanOk && zoneOk;
 }
+/* 사경 진동: 획 시작·그리는 동안·획 끝에 짧게만 줍니다.
+   그리는 동안은 간격을 두어 과하지 않게 하고, 미지원 기기는 조용히 넘어갑니다. */
+function sgVibrate(ms, minGap){
+  const now = Date.now();
+  if (minGap && now - (sgState.lastVibe || 0) < minGap) return;
+  sgState.lastVibe = now;
+  try { if (navigator.vibrate) navigator.vibrate(ms); } catch(e){}
+}
 function sgCancelAuto(){
   sgState.autoGen = (sgState.autoGen || 0) + 1;
   if (sgState.autoTimer) { clearTimeout(sgState.autoTimer); sgState.autoTimer = 0; }
@@ -3966,6 +3974,7 @@ function sgMaybeAutoNext(){
     const modal = $('#sgPreviewModal');
     if (modal && !modal.hidden) return;
     if (!sgWellWritten()) return;
+    sgVibrate([18, 40, 18]);
     sgSetIdx(sgState.idx + 1);
   }, 1400);
 }
@@ -4476,6 +4485,7 @@ function initSagyeong(){
     e.preventDefault();
     try { cv.setPointerCapture(e.pointerId); } catch(err){}
     sgState.drawing = true; sgState.cur = { c:sgState.color, p:[pt(e)] };
+    sgVibrate(10);
     sgDrawCanvas();
   });
   cv.addEventListener('pointermove', e => {
@@ -4485,6 +4495,7 @@ function initSagyeong(){
     const p = pt(e), last = sgState.cur.p[sgState.cur.p.length - 1];
     if (Math.hypot(p[0] - last[0], p[1] - last[1]) < 0.004) return;
     sgState.cur.p.push(p);
+    sgVibrate(4, 160);
     sgDrawCanvas();
   });
   const end = e => {
@@ -4495,6 +4506,7 @@ function initSagyeong(){
       sgSave();
     }
     sgState.cur = null;
+    if (e && e.type === 'pointerup') sgVibrate(12);
     sgRender();
     if (e && e.type === 'pointerup') sgMaybeAutoNext();
   };
