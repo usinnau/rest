@@ -72,7 +72,9 @@ for (_sid, _parent), _kids in _sibling.items():
     if sorted(_kids) != list(range(1, max(_kids) + 1)):
         fail(f"order sibling heading missing in {_sid} parent {_parent}: {sorted(_kids)}")
 
-req_keys = {"seq", "id", "part", "parts", "group", "title", "sub", "body", "by", "date"}
+req_keys = {"seq", "id", "part", "parts", "group", "title", "sub", "body", "segStart", "segEnd", "by", "date"}
+GROUP_BY_PREFIX = {"dn": "디가 니까야", "mn": "맛지마 니까야", "sn": "상윳따 니까야", "an": "앙굿따라 니까야"}
+_title_by_id = {}
 expected_seq = 1
 chunks = []
 last_id = ""
@@ -89,6 +91,36 @@ for fp in files:
     for item in arr:
         missing = req_keys - set(item.keys())
         assert not missing, f"missing keys {missing} in {fn}"
+        extra = set(item.keys()) - req_keys
+        assert not extra, f"extra keys {extra} in {fn} (fixed 12-key schema)"
+        if item.get("by") not in ("doban", "gilbeot"):
+            fail(f"seq {item.get('seq')}: by must be doban or gilbeot, got {item.get('by')!r}")
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", item.get("date") or ""):
+            fail(f"seq {item.get('seq')}: date must be YYYY-MM-DD, got {item.get('date')!r}")
+        _prefix = re.match(r"^(dn|mn|sn|an)", item.get("id") or "")
+        if not _prefix or item.get("group") != GROUP_BY_PREFIX[_prefix.group(1)]:
+            fail(f"seq {item.get('seq')}: group {item.get('group')!r} does not match id {item.get('id')!r}")
+        if not (item.get("title") or "").strip() or not (item.get("sub") or "").strip():
+            fail(f"seq {item.get('seq')}: title/sub must not be empty")
+        if item["id"] in _title_by_id and _title_by_id[item["id"]] != item["title"]:
+            fail(f"seq {item['seq']}: title changed within {item['id']}: {item['title']!r} != {_title_by_id[item['id']]!r}")
+        _title_by_id[item["id"]] = item["title"]
+        _body = item.get("body") or ""
+        if _body != _body.strip() or "\n\n\n" in _body or re.search(r" \n", _body):
+            fail(f"seq {item['seq']}: body leading/trailing space or double blank line")
+        if '"' in _body or "'" in _body:
+            fail(f"seq {item['seq']}: straight quotes forbidden, use curly quotes")
+        _body_no_tags = re.sub(r"\[[^\]]+\]", "", _body)
+        if re.search(r"[#<>~^_=+|\\]", _body_no_tags):
+            fail(f"seq {item['seq']}: symbol in body (TTS may read symbols aloud)")
+        for _d in re.finditer(r"\d+", _body_no_tags):
+            _ctx = _body_no_tags[max(0, _d.start() - 2):_d.end() + 12]
+            if not re.search(r"제" + _d.group(0) + r"경이 끝났다", _body_no_tags) and not re.match(r"(?:^|\n\n)" + _d.group(0) + r"\.\s", _body_no_tags[max(0, _d.start() - 2):]):
+                fail(f"seq {item['seq']}: arabic numeral in body (use Korean numerals): {_d.group(0)}")
+        for _qm in re.finditer(r"\[Q:([^|\]]+)\|([^\]]+)\]", _body):
+            _who, _topic = _qm.group(1).strip(), _qm.group(2).strip()
+            if not _who or not _topic or len(_topic) > 20 or re.search(r"[.!?。]", _topic):
+                fail(f"seq {item['seq']}: [Q] who/topic rule broken: {_who!r}|{_topic!r}")
         assert item["seq"] == expected_seq, f"seq gap/dup: expected {expected_seq}, got {item['seq']}"
         assert f_start <= item["seq"] <= f_end, f"seq {item['seq']} out of file range {fn}"
         seq = item["seq"]
@@ -149,6 +181,9 @@ last_seq = expected_seq - 1
 with open(os.path.join(base, "catalog.json"), "r", encoding="utf-8") as f:
     cat = json.load(f)
 assert cat.get("lastSeq") == last_seq, f"catalog lastSeq mismatch: {cat.get('lastSeq')} != {last_seq}"
+assert cat.get("lastId") == last_id, f"catalog lastId mismatch: {cat.get('lastId')} != {last_id}"
+assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", cat.get("updated") or ""), "catalog updated must be YYYY-MM-DD"
+assert isinstance(cat.get("rev"), int) and cat["rev"] >= 1, "catalog rev must be positive int"
 assert [{k: c[k] for k in ("file", "from", "to", "count")} for c in cat.get("chunks", [])] == chunks, "catalog chunks mismatch"
 
 sidx_items = []
