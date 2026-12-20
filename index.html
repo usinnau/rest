@@ -1134,6 +1134,12 @@
   .nikaya-badge{font:inherit;font-size:11px;padding:4px 10px;border-radius:999px;border:1px solid rgba(90,122,95,.28);background:var(--sage-soft);color:var(--sage);font-weight:700;white-space:nowrap;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
   .nikaya-badge::after{content:'▾';font-size:10px;opacity:.8}
   .nk-quick-pop{position:absolute;right:0;top:calc(100% + 4px);z-index:45;width:min(280px,calc(100vw - 44px));max-height:56dvh;overflow-y:auto;border-radius:14px;border:1px solid var(--line);background:var(--card);box-shadow:0 12px 30px rgba(0,0,0,.22);padding:8px}
+  .nk-quick-pop.is-center{position:fixed;left:50%;right:auto;top:50%;transform:translate(-50%,-50%);z-index:96;width:min(326px,calc(100vw - 36px));max-height:70dvh;padding:12px;border-radius:18px;box-shadow:0 18px 46px rgba(0,0,0,.32)}
+  .nk-quick-pop.is-center .nk-quick-grp{font-size:13.5px;padding:8px 8px 4px}
+  .nk-quick-pop.is-center .nk-quick-opt{font-size:14.5px;padding:9px 10px 9px 26px}
+  .nk-quick-pop.is-center .nk-quick-foot{font-size:12px;padding:9px 8px 4px}
+  .nk-quick-backdrop{position:fixed;inset:0;z-index:95;background:rgba(16,14,10,.42);backdrop-filter:blur(2px)}
+  .nk-quick-backdrop[hidden]{display:none}
   .nk-quick-pop[hidden]{display:none}
   .nk-quick-grp{padding:6px 6px 3px;font-size:11.5px;font-weight:700;color:var(--sage)}
   .nk-quick-opt{width:100%;text-align:left;border:none;background:transparent;color:var(--ink);font:inherit;font-size:12.5px;padding:7px 9px 7px 24px;border-radius:8px;cursor:pointer;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -3165,11 +3171,12 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-1340a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-1350a</p>
   </footer>
 </div>
 
 <button type="button" class="nk-sel-float" id="nkSelFloat" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span id="nkSelFloatTxt"></span></button>
+<div class="nk-quick-backdrop" id="nkQuickBackdrop" hidden></div>
 <div class="nk-swipe-hint" id="nkSwipeHint" hidden aria-live="polite"></div>
 <div class="nk-swipe-coach" id="nkSwipeCoach" hidden role="status" aria-live="polite">
   <div class="nk-swipe-coach-ico" aria-hidden="true">
@@ -5132,10 +5139,16 @@ if ($('#nikayaPrevBtn')) $('#nikayaPrevBtn').addEventListener('click', ()=>{ sto
 if ($('#nikayaNextBtn')) $('#nikayaNextBtn').addEventListener('click', ()=>{ stopNikayaTts(); renderNikayaSeq(nikayaState.seq + 1).then(scrollNkTopBar); });
 if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopNikayaTts(); renderNikayaSeq(Number(e.target.value)).then(scrollNkTopBar); });
 (function(){
-  const badgeBtn = $('#nikayaBadge'), pop = $('#nikayaQuickPop'), sel = $('#nikayaSelect');
+  const badgeBtn = $('#nikayaBadge'), pop = $('#nikayaQuickPop'), sel = $('#nikayaSelect'), bd = $('#nkQuickBackdrop');
   if (!badgeBtn || !pop || !sel) return;
-  const closePop = () => { pop.hidden = true; badgeBtn.setAttribute('aria-expanded', 'false'); };
-  const openPop = () => {
+  let openedAt = 0;
+  const closePop = () => {
+    pop.hidden = true;
+    pop.classList.remove('is-center');
+    if (bd) bd.hidden = true;
+    badgeBtn.setAttribute('aria-expanded', 'false');
+  };
+  const openPop = (asCenter) => {
     pop.innerHTML = '';
     [...sel.children].forEach(node => {
       if (node.tagName === 'OPTGROUP') {
@@ -5166,17 +5179,22 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
       f.textContent = '🪷 매일 아침 새 경전이 순차로 추가됩니다';
       pop.appendChild(f);
     }
+    pop.classList.toggle('is-center', !!asCenter);
+    if (bd) bd.hidden = !asCenter;
+    openedAt = Date.now();
     pop.hidden = false;
     badgeBtn.setAttribute('aria-expanded', 'true');
     const cur = pop.querySelector('.is-cur');
     if (cur) setTimeout(() => { try { cur.scrollIntoView({ block:'nearest' }); } catch(e){} }, 10);
   };
+  window._openNikayaCenterPop = () => openPop(true);
   badgeBtn.addEventListener('click', e => {
     e.stopPropagation();
-    if (pop.hidden) openPop(); else closePop();
+    if (pop.hidden || pop.classList.contains('is-center')) openPop(false); else closePop();
   });
+  if (bd) bd.addEventListener('click', () => { if (Date.now() - openedAt > 180) closePop(); });
   document.addEventListener('click', e => {
-    if (!pop.hidden && !pop.contains(e.target) && e.target !== badgeBtn) closePop();
+    if (!pop.hidden && Date.now() - openedAt > 180 && !pop.contains(e.target) && e.target !== badgeBtn) closePop();
   });
 })();
 (function(){
@@ -5454,7 +5472,7 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
         hintEl.textContent = (cat && nikayaState.seq < cat.lastSeq) ? '놓으시면 다음 편으로 이동합니다 ▶' : '다음 편은 준비 중입니다';
         hintEl.hidden = false;
       } else if (dx >= THRESH) {
-        hintEl.textContent = (nikayaState.seq > 1) ? '◀ 놓으시면 이전 편으로 이동합니다' : '처음 글입니다';
+        hintEl.textContent = (nikayaState.seq > 1) ? '◀ 놓으시면 이전 편으로 이동합니다' : '◀ 놓으시면 목차가 열립니다';
         hintEl.hidden = false;
       } else {
         hintEl.hidden = true;
@@ -5475,6 +5493,8 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
     } else if (dx > 0){
       if (nikayaState.seq > 1){
         stopNikayaTts(); renderNikayaSeq(nikayaState.seq - 1).then(scrollNkTopBar);
+      } else if (typeof window._openNikayaCenterPop === 'function') {
+        window._openNikayaCenterPop();
       } else { toast('처음 글입니다'); }
     }
   }, { passive: true });
