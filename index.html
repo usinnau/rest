@@ -1176,6 +1176,9 @@
   .nk-flash{animation:nkFlash 1.8s ease-out}
   @keyframes nkWordBlink{0%{background:rgba(247,210,95,.32);box-shadow:0 0 0 0 rgba(216,155,56,0)}50%{background:rgba(247,210,95,.98);box-shadow:0 0 0 4px rgba(216,155,56,.38)}100%{background:rgba(247,210,95,.55);box-shadow:inset 0 -2px 0 rgba(216,155,56,.55)}}
   .nk-word-hit{border-radius:4px;padding:0 2px;color:inherit;animation:nkWordBlink .42s ease-in-out 4 forwards}
+  .nk-word-hit.is-multi{cursor:pointer}
+  .nk-word-idx{font-size:10px;font-weight:700;color:#8a5a10;background:rgba(255,255,255,.78);border:1px solid rgba(216,155,56,.45);border-radius:999px;padding:0 4px;margin-left:3px;vertical-align:super;line-height:1.3}
+  html[data-theme="dark"] .nk-word-idx{color:#f7dc8e;background:rgba(0,0,0,.45)}
   .nikaya-saved-wrap{width:84px;height:84px;flex-direction:column;gap:3px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.65),transparent 55%),var(--sage-soft);border:1.5px solid var(--sage);justify-content:center;box-sizing:border-box;font:inherit;color:inherit;padding:0;box-shadow:0 2px 8px rgba(90,110,80,.18),inset 0 0 0 3px rgba(255,255,255,.35);transition:background .2s ease,border-color .2s ease,transform .12s ease}
   .nikaya-saved-wrap:active{transform:scale(.96)}
   .nikaya-saved-wrap.is-saved{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.7),transparent 55%),#f3d98b;border-color:#d9b84f;color:#5c4a12}
@@ -3103,7 +3106,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-0952a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-0958a</p>
   </footer>
 </div>
 
@@ -5090,6 +5093,7 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
     const escRe = rawW.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const re = new RegExp(escRe, 'gi');
     let firstMark = null;
+    const allMarks = [];
     const walker = document.createTreeWalker(bodyEl, NodeFilter.SHOW_TEXT, null);
     const nodes = [];
     let tn;
@@ -5108,20 +5112,39 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
         mk.className = 'nk-word-hit';
         mk.textContent = m[0];
         if (!firstMark) firstMark = mk;
+        allMarks.push(mk);
         frag.appendChild(mk);
         last = m.index + m[0].length;
       }
       if (last < txt.length) frag.appendChild(document.createTextNode(txt.slice(last)));
       node.parentNode.replaceChild(frag, node);
     });
-    if (firstMark) {
-      const paliParent = firstMark.closest('.nk-p.nk-pali');
+    const focusMark = mk => {
+      const paliParent = mk.closest('.nk-p.nk-pali');
       if (paliParent && !paliParent.classList.contains('is-open')) {
         paliParent.classList.add('is-open');
         const pb = paliParent.querySelector('.nk-pali-btn');
         if (pb) { pb.setAttribute('aria-expanded', 'true'); const sp = pb.querySelector('span'); if (sp) sp.textContent = '원문접기'; }
       }
-      setTimeout(() => { firstMark.scrollIntoView({ behavior:'smooth', block:'center' }); }, 60);
+      mk.style.animation = 'none'; void mk.offsetWidth; mk.style.animation = '';
+      mk.scrollIntoView({ behavior:'smooth', block:'center' });
+    };
+    if (allMarks.length > 1) {
+      allMarks.forEach((mk, idx) => {
+        mk.classList.add('is-multi');
+        const sup = document.createElement('sup');
+        sup.className = 'nk-word-idx';
+        sup.textContent = (idx + 1) + '/' + allMarks.length;
+        mk.appendChild(sup);
+        mk.addEventListener('click', e => {
+          e.stopPropagation();
+          const next = allMarks[(idx + 1) % allMarks.length];
+          focusMark(next);
+        });
+      });
+    }
+    if (firstMark) {
+      setTimeout(() => { focusMark(firstMark); }, 60);
     } else {
       window.scrollTo({ top:0, behavior:'smooth' });
     }
