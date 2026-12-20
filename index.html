@@ -1172,8 +1172,9 @@
   .sg-guide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:min(54vw,205px);line-height:1;color:rgba(76,107,83,.16);pointer-events:none;user-select:none}
   html[data-theme="dark"] .sg-guide{color:rgba(232,214,175,.34)}
   .sg-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
-  .sg-acts{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:min(88%,310px,45dvh);margin:0 auto}
-  .sg-acts button{min-height:46px;padding:8px 2px;border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+  .sg-acts{display:grid;grid-template-columns:.9fr 1.25fr .9fr;gap:6px;width:min(88%,310px,45dvh);margin:0 auto}
+  .sg-acts button{min-height:46px;padding:8px 2px;border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+  .sg-acts button[aria-pressed="true"]{background:var(--sage);border-color:var(--sage);color:#fff}
   .sg-acts button:disabled{opacity:.4;cursor:default}
   .sg-acts .sg-next{background:var(--sage);border-color:var(--sage);color:#fff}
   .sg-save-acts{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:6px;width:min(100%,360px);margin:6px auto 0}
@@ -3232,6 +3233,7 @@
       <div class="sg-acts" id="sgActs">
         <button type="button" id="sgClearBtn">지우기</button>
         <button type="button" id="sgUndoBtn">한 획 지우기</button>
+        <button type="button" id="sgVibBtn" aria-pressed="false" title="켜면 붓이 스치는 듯한 진동이 옵니다">진동 끔</button>
       </div>
       <div class="sg-save-acts">
         <button type="button" id="sgViewBtn">쓴 것 보기</button>
@@ -3333,7 +3335,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-0004b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-0008b</p>
   </footer>
 </div>
 
@@ -3754,7 +3756,7 @@ function sgStrokeColor(st, mode){
   const c = SG_COLORS[(st && !Array.isArray(st) && st.c) || 'ink'] || SG_COLORS.ink;
   return c[mode] || c.light;
 }
-const sgState = { sutra:'heart', lang:'hangul', chapter:0, idx:0, strokes:{}, pos:{}, drawing:false, cur:null, color:'ink', auto:false, autoTimer:0 };
+const sgState = { sutra:'heart', lang:'hangul', chapter:0, idx:0, strokes:{}, pos:{}, drawing:false, cur:null, color:'ink', auto:false, autoTimer:0, vib:false, vibAcc:0, vibAt:0, vibPt:null, vibT:0, vibDir:null };
 try {
   const _sg = JSON.parse(localStorage.getItem(SG_LS) || '{}');
   if (_sg.sutra) sgState.sutra = _sg.sutra;
@@ -3763,9 +3765,10 @@ try {
   if (_sg.strokes) sgState.strokes = _sg.strokes;
   if (_sg.color && SG_COLORS[_sg.color]) sgState.color = _sg.color;
   sgState.auto = _sg.auto === true; /* 기본은 수동(꺼짐) */
+  sgState.vib = _sg.vib === true; /* 기본은 진동 꺼짐 */
 } catch(e){}
 function sgSave(){
-  try { localStorage.setItem(SG_LS, JSON.stringify({ sutra:sgState.sutra, lang:sgState.lang, pos:sgState.pos, strokes:sgState.strokes, color:sgState.color, auto:sgState.auto })); } catch(e){}
+  try { localStorage.setItem(SG_LS, JSON.stringify({ sutra:sgState.sutra, lang:sgState.lang, pos:sgState.pos, strokes:sgState.strokes, color:sgState.color, auto:sgState.auto, vib:sgState.vib })); } catch(e){}
 }
 function sgChapters(sutra, lang){
   sutra = sutra || sgState.sutra; lang = lang || sgState.lang;
@@ -3812,6 +3815,47 @@ function sgStrokesFor(idx){
   return sgState.strokes[k][idx];
 }
 
+/* 붓 스치는 진동: 웹 진동은 세기 조절이 안 돼, 속도에 따라 간격과 길이를 바꿔
+   종이에 붓이 스치는 결을 흉내 냅니다. 천천히 쓰면 드문드문 짧게,
+   빠르게 그으면 촘촘하고 조금 길게, 방향을 꺾으면 살짝 또렷하게 옵니다. */
+function sgVibrate(pat){
+  if (!sgState.vib) return;
+  try { if (navigator.vibrate) navigator.vibrate(pat); } catch(e){}
+}
+function sgVibStart(p){
+  sgState.vibAcc = 0; sgState.vibAt = performance.now();
+  sgState.vibPt = p; sgState.vibT = performance.now(); sgState.vibDir = null;
+  sgVibrate(4); /* 붓이 종이에 닿는 느낌 */
+}
+function sgVibMove(p){
+  if (!sgState.vib || !sgState.vibPt) return;
+  const now = performance.now();
+  const dx = p[0] - sgState.vibPt[0], dy = p[1] - sgState.vibPt[1];
+  const dist = Math.hypot(dx, dy);
+  const dt = Math.max(1, now - sgState.vibT);
+  sgState.vibPt = p; sgState.vibT = now;
+  if (!dist) return;
+  const speed = dist / dt * 1000; /* 칸 너비/초 */
+  sgState.vibAcc += dist;
+  /* 빠를수록 촘촘하게: 거리 간격과 시간 간격을 함께 줄입니다 */
+  const spacing = Math.max(0.012, Math.min(0.045, 0.05 - speed * 0.02));
+  const gap = Math.max(30, Math.min(90, 90 - speed * 35));
+  if (sgState.vibAcc < spacing || now - sgState.vibAt < gap) return;
+  sgState.vibAcc = 0; sgState.vibAt = now;
+  let dur = Math.round(3 + Math.min(1, speed / 1.5) * 6); /* 3~9ms */
+  const dir = Math.atan2(dy, dx);
+  if (sgState.vibDir !== null) {
+    let turn = Math.abs(dir - sgState.vibDir);
+    if (turn > Math.PI) turn = Math.PI * 2 - turn;
+    if (turn > 1.05) dur += 3; /* 획을 꺾을 때 살짝 또렷하게 */
+  }
+  sgState.vibDir = dir;
+  sgVibrate(dur);
+}
+function sgVibEnd(){
+  sgState.vibPt = null; sgState.vibDir = null; sgState.vibAcc = 0;
+  sgVibrate(3); /* 붓을 떼는 느낌 */
+}
 function sgDrawCanvas(){
   const cv = $('#sgCanvas'); if (!cv) return;
   const stage = $('#sgStage');
@@ -3942,14 +3986,6 @@ function sgWellWritten(){
   const precise = coverage >= needCov - 0.05 && precision >= 0.6 && length >= 0.5;
   return (main || precise) && spanOk && zoneOk;
 }
-/* 사경 진동: 획 시작·그리는 동안·획 끝에 짧게만 줍니다.
-   그리는 동안은 간격을 두어 과하지 않게 하고, 미지원 기기는 조용히 넘어갑니다. */
-function sgVibrate(ms, minGap){
-  const now = Date.now();
-  if (minGap && now - (sgState.lastVibe || 0) < minGap) return;
-  sgState.lastVibe = now;
-  try { if (navigator.vibrate) navigator.vibrate(ms); } catch(e){}
-}
 function sgCancelAuto(){
   sgState.autoGen = (sgState.autoGen || 0) + 1;
   if (sgState.autoTimer) { clearTimeout(sgState.autoTimer); sgState.autoTimer = 0; }
@@ -3975,7 +4011,7 @@ function sgMaybeAutoNext(){
     const modal = $('#sgPreviewModal');
     if (modal && !modal.hidden) return;
     if (!sgWellWritten()) return;
-    sgVibrate([18, 40, 18]);
+    sgVibrate([10, 45, 10]);
     sgSetIdx(sgState.idx + 1);
   }, 1400);
 }
@@ -4008,6 +4044,11 @@ function sgRender(){
   const clearBtn = $('#sgClearBtn'), undoBtn = $('#sgUndoBtn');
   if (clearBtn) clearBtn.disabled = !curStrokes;
   if (undoBtn) undoBtn.disabled = !curStrokes;
+  const vibBtn = $('#sgVibBtn');
+  if (vibBtn) {
+    vibBtn.setAttribute('aria-pressed', sgState.vib ? 'true' : 'false');
+    vibBtn.textContent = sgState.vib ? '진동 켬' : '진동 끔';
+  }
   const autoBtn = $('#sgAutoBtn');
   if (autoBtn) {
     autoBtn.setAttribute('aria-pressed', sgState.auto ? 'true' : 'false');
@@ -4457,6 +4498,12 @@ function initSagyeong(){
     if (arr.length) arr.pop();
     sgSave(); sgRender();
   });
+  $('#sgVibBtn').addEventListener('click', () => {
+    sgState.vib = !sgState.vib;
+    sgSave(); sgRender();
+    if (sgState.vib) sgVibrate([6, 28, 4, 22, 8]); /* 켜면 쓱 스치는 견본 진동 */
+    else { try { if (navigator.vibrate) navigator.vibrate(0); } catch(e){} }
+  });
   $('#sgAutoBtn').addEventListener('click', () => {
     sgState.auto = !sgState.auto;
     if (!sgState.auto) sgCancelAuto();
@@ -4492,7 +4539,7 @@ function initSagyeong(){
     e.preventDefault();
     try { cv.setPointerCapture(e.pointerId); } catch(err){}
     sgState.drawing = true; sgState.cur = { c:sgState.color, p:[pt(e)] };
-    sgVibrate(10);
+    sgVibStart(sgState.cur.p[0]);
     sgDrawCanvas();
   });
   cv.addEventListener('pointermove', e => {
@@ -4502,18 +4549,18 @@ function initSagyeong(){
     const p = pt(e), last = sgState.cur.p[sgState.cur.p.length - 1];
     if (Math.hypot(p[0] - last[0], p[1] - last[1]) < 0.004) return;
     sgState.cur.p.push(p);
-    sgVibrate(4, 160);
+    sgVibMove(p);
     sgDrawCanvas();
   });
   const end = e => {
     if (!sgState.drawing) return;
     sgState.drawing = false;
+    if (e && e.type === 'pointerup') sgVibEnd(); else sgState.vibPt = null;
     if (sgState.cur && sgState.cur.p.length) {
       sgStrokesFor(sgState.idx).push({ c:sgState.cur.c, p:sgState.cur.p.map(p => [Math.round(p[0] * 1000) / 1000, Math.round(p[1] * 1000) / 1000]) });
       sgSave();
     }
     sgState.cur = null;
-    if (e && e.type === 'pointerup') sgVibrate(12);
     sgRender();
     if (e && e.type === 'pointerup') sgMaybeAutoNext();
   };
