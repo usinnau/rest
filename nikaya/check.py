@@ -102,6 +102,8 @@ for fp in files:
             fail(f"seq {item.get('seq')}: group {item.get('group')!r} does not match id {item.get('id')!r}")
         if not (item.get("title") or "").strip() or not (item.get("sub") or "").strip():
             fail(f"seq {item.get('seq')}: title/sub must not be empty")
+        if re.match(r"제\d+장", item.get("sub", "")):
+            fail(f"seq {item['seq']}: sub must not start with chapter number: {item['sub']!r}")
         if item["id"] in _title_by_id and _title_by_id[item["id"]] != item["title"]:
             fail(f"seq {item['seq']}: title changed within {item['id']}: {item['title']!r} != {_title_by_id[item['id']]!r}")
         _title_by_id[item["id"]] = item["title"]
