@@ -3188,7 +3188,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-2037b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-2041b</p>
   </footer>
 </div>
 
@@ -5080,7 +5080,8 @@ async function ensureNikayaChunkFor(seq){
   const cat = nikayaState.catalog; if (!cat) return;
   const ch = (cat.chunks || []).find(c => seq >= c.from && seq <= c.to);
   if (!ch || nikayaState.chunks[ch.file]) return;
-  const res = await fetch('nikaya/' + ch.file + '?v=' + ch.count + '-' + (ch.rev || 1));
+  /* catalog rev가 바뀌면 청크 주소도 바뀌어 옛 제목 캐시를 버리고 새로 받습니다 */
+  const res = await fetch('nikaya/' + ch.file + '?v=' + cat.lastSeq + '-' + (cat.rev || 1) + '-' + ch.count + '-' + (ch.rev || 1));
   if (!res.ok) return;
   const arr = await res.json();
   nikayaState.chunks[ch.file] = arr;
