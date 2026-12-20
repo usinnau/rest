@@ -1129,26 +1129,26 @@
   .foot-menu3 span{width:100%;max-width:100%;text-align:center;font-size:clamp(7px,2.15vw,8.5px);letter-spacing:-.06em;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink-faint)}
   /* ---------- 사경 ---------- */
   .foot-menu3{grid-template-columns:repeat(5,minmax(0,1fr));width:min(96%,390px)}
-  .sagyeong-card{position:relative;overflow:hidden;padding:18px 16px 16px;background-color:#faf6ed;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' fill='none' stroke='rgba(140,115,72,0.08)' stroke-width='0.8'/%3E%3Ccircle cx='24' cy='24' r='12' fill='none' stroke='rgba(140,115,72,0.06)' stroke-width='0.7'/%3E%3C/svg%3E")}
+  .sagyeong-card{position:relative;overflow:hidden;padding:12px 14px 14px;background-color:#faf6ed;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' fill='none' stroke='rgba(140,115,72,0.08)' stroke-width='0.8'/%3E%3Ccircle cx='24' cy='24' r='12' fill='none' stroke='rgba(140,115,72,0.06)' stroke-width='0.7'/%3E%3C/svg%3E")}
   html[data-theme="dark"] .sagyeong-card{background-color:#1c1f1d}
-  .sg-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:12px}
+  .sg-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
   .sg-head h2{margin:0;font-family:var(--serif);font-size:clamp(16px,4.2vw,20px);color:var(--ink)}
   .sg-head span{font-size:11.5px;color:var(--ink-faint);white-space:nowrap}
-  .sg-row{display:flex;gap:6px;margin-bottom:10px}
+  .sg-selects{display:flex;gap:6px;margin-bottom:8px}.sg-selects select{flex:1 1 0;min-width:0;min-height:42px;padding:6px 4px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:600}.sg-selects #sgChapterSel{flex:1.6 1 0}
   .sg-row button{flex:1;min-width:0;min-height:44px;padding:8px 2px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink-soft);font-family:var(--serif);font-size:15px;font-weight:600;cursor:pointer}
   .sg-row button[aria-pressed="true"]{background:var(--sage);border-color:var(--sage);color:#fff}
   .sg-lang button{font-family:var(--sans);font-size:13.5px;min-height:40px}
   .sg-chapter{display:flex;gap:6px;align-items:center;margin-bottom:10px}
   .sg-chapter select{flex:1;min-width:0;min-height:42px;padding:6px 8px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:14px}
-  .sg-progress-txt{margin:0 0 6px;font-size:13px;color:var(--ink-soft);text-align:center}
+  .sg-progress-txt{margin:0 0 4px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink-soft);text-align:center}
   .sg-progress-txt b{color:var(--sage)}
-  .sg-bar{height:6px;border-radius:999px;background:var(--sage-soft);overflow:hidden;margin-bottom:12px}
+  .sg-bar{height:5px;border-radius:999px;background:var(--sage-soft);overflow:hidden;margin-bottom:8px}
   .sg-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--sage),var(--gold));border-radius:999px;transition:width .3s ease}
-  .sg-context{margin:0 0 10px;padding:10px 8px;border:1px solid var(--line-soft);border-radius:12px;background:rgba(255,255,255,.5);font-family:var(--serif);font-size:17px;line-height:1.9;text-align:center;color:var(--ink-faint);word-break:break-all}
+  .sg-context{margin:0 0 8px;padding:6px 8px;white-space:nowrap;overflow:hidden;border:1px solid var(--line-soft);border-radius:12px;background:rgba(255,255,255,.5);font-family:var(--serif);font-size:15.5px;line-height:1.6;text-align:center;color:var(--ink-faint);word-break:break-all}
   html[data-theme="dark"] .sg-context{background:rgba(0,0,0,.22)}
   .sg-context .done{color:var(--ink-soft)}
   .sg-context .cur{color:var(--sage);font-weight:700;background:var(--gold-soft);border-radius:6px;padding:1px 3px}
-  .sg-stage{position:relative;width:min(100%,340px);aspect-ratio:1/1;margin:0 auto 12px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,#fffdf6,#f7f1e2);box-shadow:inset 0 0 0 6px rgba(200,155,75,.08),var(--shadow);overflow:hidden;touch-action:none}
+  .sg-stage{position:relative;width:min(100%,330px,47dvh);aspect-ratio:1/1;margin:0 auto 8px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,#fffdf6,#f7f1e2);box-shadow:inset 0 0 0 6px rgba(200,155,75,.08),var(--shadow);overflow:hidden;touch-action:none}
   html[data-theme="dark"] .sg-stage{background:linear-gradient(180deg,#2a2620,#211d17);border-color:rgba(215,195,155,.35)}
   html[data-theme="dark"] .sg-stage::before,html[data-theme="dark"] .sg-stage::after{background:rgba(232,180,150,.4)}
   .sg-stage::before,.sg-stage::after{content:"";position:absolute;background:rgba(196,118,92,.28);pointer-events:none}
@@ -1157,12 +1157,12 @@
   .sg-guide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:min(62vw,230px);line-height:1;color:rgba(76,107,83,.16);pointer-events:none;user-select:none}
   html[data-theme="dark"] .sg-guide{color:rgba(232,214,175,.34)}
   .sg-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
-  .sg-acts{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:6px;width:min(100%,340px);margin:0 auto}
-  .sg-acts button{min-height:50px;padding:8px 2px;border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+  .sg-acts{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:6px;width:min(100%,330px,47dvh);margin:0 auto}
+  .sg-acts button{min-height:46px;padding:8px 2px;border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
   .sg-acts button:disabled{opacity:.4;cursor:default}
   .sg-acts .sg-next{background:var(--sage);border-color:var(--sage);color:#fff}
-  .sg-save-acts{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:min(100%,340px);margin:8px auto 0}
-  .sg-save-acts button{min-height:50px;padding:8px 2px;border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+  .sg-save-acts{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:min(100%,330px,47dvh);margin:6px auto 0}
+  .sg-save-acts button{min-height:46px;padding:8px 2px;border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
   .sg-save-acts button:disabled{opacity:.4;cursor:default}
   .sg-save-acts .sg-save-main{background:var(--gold-soft);border-color:var(--gold);color:var(--ink)}
   .sg-saved{width:min(100%,340px);margin:16px auto 0}
@@ -3171,16 +3171,16 @@
   <section id="panel-sagyeong" class="panel" hidden>
     <div class="card sagyeong-card">
       <div class="sg-head"><h2>🖌️ 사경</h2><span>한 글자씩 따라 쓰기</span></div>
-      <div class="sg-row" role="group" aria-label="사경 경전 고르기">
-        <button type="button" id="sgBtnHeart" aria-pressed="true">반야심경</button>
-        <button type="button" id="sgBtnDiamond" aria-pressed="false">금강경</button>
-      </div>
-      <div class="sg-row sg-lang" role="group" aria-label="한글 한문 고르기">
-        <button type="button" id="sgBtnHangul" aria-pressed="true">한글본</button>
-        <button type="button" id="sgBtnHanja" aria-pressed="false">한문본</button>
-      </div>
-      <div class="sg-chapter" id="sgChapterRow" hidden>
-        <select id="sgChapterSel" aria-label="금강경 장 고르기"></select>
+      <div class="sg-selects">
+        <select id="sgSutraSel" aria-label="사경 경전 고르기">
+          <option value="heart">반야심경</option>
+          <option value="diamond">금강경</option>
+        </select>
+        <select id="sgLangSel" aria-label="한글 한문 고르기">
+          <option value="hangul">한글본</option>
+          <option value="hanja">한문본</option>
+        </select>
+        <select id="sgChapterSel" aria-label="금강경 장 고르기" hidden></select>
       </div>
       <p class="sg-progress-txt" id="sgProgressTxt" aria-live="polite"></p>
       <div class="sg-bar" aria-hidden="true"><i id="sgBarFill"></i></div>
@@ -3279,7 +3279,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-2240b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-2242b</p>
   </footer>
 </div>
 
@@ -3765,12 +3765,10 @@ function sgDrawCanvas(){
 function sgRender(){
   const panel = $('#panel-sagyeong'); if (!panel || panel.hidden) return;
   const { chs, total, ci, chars, local } = sgCur();
-  $('#sgBtnHeart').setAttribute('aria-pressed', String(sgState.sutra === 'heart'));
-  $('#sgBtnDiamond').setAttribute('aria-pressed', String(sgState.sutra === 'diamond'));
-  $('#sgBtnHangul').setAttribute('aria-pressed', String(sgState.lang === 'hangul'));
-  $('#sgBtnHanja').setAttribute('aria-pressed', String(sgState.lang === 'hanja'));
-  const row = $('#sgChapterRow'), sel = $('#sgChapterSel');
-  row.hidden = sgState.sutra !== 'diamond';
+  $('#sgSutraSel').value = sgState.sutra;
+  $('#sgLangSel').value = sgState.lang;
+  const sel = $('#sgChapterSel');
+  sel.hidden = sgState.sutra !== 'diamond';
   if (sgState.sutra === 'diamond') {
     if (sel.options.length !== chs.length) {
       sel.innerHTML = chs.map((c, i) => '<option value="' + i + '">' + c.name + '</option>').join('');
@@ -3785,7 +3783,7 @@ function sgRender(){
     '전체 <b>' + total.toLocaleString('ko-KR') + '자</b> 중 <b>' + (sgState.idx + 1).toLocaleString('ko-KR') + '째</b> 글자' +
     (written ? ' · 쓴 글자 ' + written.toLocaleString('ko-KR') + '자' : '');
   $('#sgBarFill').style.width = (total ? ((sgState.idx + 1) / total * 100) : 0) + '%';
-  const from = Math.max(0, local - 14), to = Math.min(chars.length, local + 15);
+  const from = Math.max(0, local - 8), to = Math.min(chars.length, local + 9);
   $('#sgContext').innerHTML = chars.slice(from, to).map((ch, i) => {
     const li = from + i;
     if (li === local) return '<span class="cur">' + ch + '</span>';
@@ -3978,10 +3976,8 @@ function initSagyeong(){
   const cv = $('#sgCanvas'); if (!cv || cv.dataset.sgInit) return;
   cv.dataset.sgInit = '1';
   sgState.idx = sgState.pos[sgKey()] || 0;
-  $('#sgBtnHeart').addEventListener('click', () => sgSwitch('heart'));
-  $('#sgBtnDiamond').addEventListener('click', () => sgSwitch('diamond'));
-  $('#sgBtnHangul').addEventListener('click', () => sgSwitch(null, 'hangul'));
-  $('#sgBtnHanja').addEventListener('click', () => sgSwitch(null, 'hanja'));
+  $('#sgSutraSel').addEventListener('change', e => sgSwitch(e.target.value));
+  $('#sgLangSel').addEventListener('change', e => sgSwitch(null, e.target.value));
   $('#sgChapterSel').addEventListener('change', e => {
     const { starts } = sgAllChars();
     sgSetIdx(starts[Number(e.target.value)] || 0);
