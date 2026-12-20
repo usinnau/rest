@@ -1188,7 +1188,7 @@
   html[data-theme="dark"] .sg-saved-tile{background:rgba(0,0,0,.22)}
   .sg-saved-tile img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top;border:1px solid var(--line-soft);border-radius:9px;background:#faf6ed}
   .sg-saved-tile b{font-size:12px;line-height:1.35;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .sg-saved-tile span{font-size:10.5px;line-height:1.4;color:var(--ink-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sg-saved-tile span{font-size:11px;line-height:1.4;color:var(--ink-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .sg-modal{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(16,14,10,.55);backdrop-filter:blur(2px)}
   .sg-modal[hidden]{display:none}
   .sg-modal-box{display:flex;flex-direction:column;gap:10px;width:min(100%,520px);max-height:calc(100dvh - 32px);padding:14px;border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:0 18px 46px rgba(0,0,0,.35)}
@@ -3331,7 +3331,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-2302b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-2305b</p>
   </footer>
 </div>
 
@@ -4141,14 +4141,17 @@ function sgRenderSaved(){
     const tile = document.createElement('button');
     tile.type = 'button';
     tile.className = 'sg-saved-tile';
-    tile.setAttribute('aria-label', sgTitleOf(item.sutra, item.lang) + ' 저장한 사경 크게 보기');
+    tile.setAttribute('aria-label', sgTitleOf(item.sutra, item.lang) + ' ' + sgDateTxt(item.savedAt) + ' ' + (item.written || 0) + '자 쓴 사경 크게 보기');
     const img = document.createElement('img');
     img.alt = '';
     img.src = sgThumbUrl(sgMakeImage(item.sutra, item.lang, item.strokes, item.savedAt));
     const b = document.createElement('b');
-    b.textContent = sgTitleOf(item.sutra, item.lang);
+    b.textContent = (item.sutra === 'heart' ? '반야심경' : '금강경') + '·' + (item.lang === 'hanja' ? '한문' : '한글');
     const span = document.createElement('span');
-    span.textContent = sgDateTxt(item.savedAt) + ' · ' + (item.written || 0).toLocaleString('ko-KR') + '/' + total.toLocaleString('ko-KR') + '자';
+    const sd = new Date(item.savedAt);
+    const dateShort = isNaN(sd) ? '' : (sd.getFullYear() === new Date().getFullYear() ? '' : String(sd.getFullYear()).slice(2) + '년 ') + (sd.getMonth() + 1) + '월 ' + sd.getDate() + '일';
+    const written = item.written || 0;
+    span.textContent = dateShort + ' · ' + (total && written >= total ? '다 썼어요' : written.toLocaleString('ko-KR') + '자');
     tile.append(img, b, span);
     tile.addEventListener('click', () => sgOpenPreview(item));
     listEl.appendChild(tile);
