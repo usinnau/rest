@@ -3331,7 +3331,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-2305b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-2307b</p>
   </footer>
 </div>
 
@@ -3870,7 +3870,7 @@ function sgGuideMask(ch){
       if (nx >= 0 && nx < N && ny >= 0 && ny < N) near[ny * N + nx] = 1;
     }
   }
-  return { N, mask, near, count, w: maxX - minX + 1, h: maxY - minY + 1 };
+  return { N, mask, near, count, minX, minY, w: maxX - minX + 1, h: maxY - minY + 1 };
 }
 function sgWellWritten(){
   const { chars, local } = sgCur();
@@ -3902,32 +3902,45 @@ function sgWellWritten(){
     }
   });
   let covered = 0, mineCount = 0, inside = 0;
+  /* 글자를 3×3 구역으로 나눠 한쪽만 문지른 경우를 거릅니다 */
+  const zoneTotal = new Array(9).fill(0), zoneHit = new Array(9).fill(0);
   for (let i = 0; i < N * N; i++) {
     if (mine[i]) { mineCount++; if (g.near[i]) inside++; }
-    if (g.mask[i] && mine[i]) covered++;
-    else if (g.mask[i]) {
+    if (!g.mask[i]) continue;
+    const x = i % N, y = (i / N) | 0;
+    const zone = Math.min(2, ((y - g.minY) * 3 / Math.max(1, g.h)) | 0) * 3 +
+                 Math.min(2, ((x - g.minX) * 3 / Math.max(1, g.w)) | 0);
+    zoneTotal[zone]++;
+    let hit = mine[i] ? 1 : 0;
+    if (!hit) {
       /* 획 중심이 두 칸 옆을 지나가도 덮은 것으로 봅니다 */
-      const x = i % N, y = (i / N) | 0;
-      let hit = 0;
       for (let dy = -2; dy <= 2 && !hit; dy++) for (let dx = -2; dx <= 2; dx++) {
         const nx = x + dx, ny = y + dy;
         if (nx >= 0 && nx < N && ny >= 0 && ny < N && mine[ny * N + nx]) { hit = 1; break; }
       }
-      if (hit) covered++;
     }
+    if (hit) { covered++; zoneHit[zone]++; }
   }
+  let zones = 0, zonesOk = 0;
+  for (let z = 0; z < 9; z++) {
+    if (zoneTotal[z] < g.count * 0.02) continue;
+    zones++;
+    if (zoneHit[z] / zoneTotal[z] >= 0.3) zonesOk++;
+  }
+  const zoneOk = !zones || zonesOk / zones >= 0.7;
   const coverage = covered / g.count;
   const precision = mineCount ? inside / mineCount : 0;
-  const spanOk = (maxX - minX) * N >= g.w * 0.4 && (maxY - minY) * N >= g.h * 0.35;
-  /* 복잡한 글자(획 많은 한문·받침 있는 한글)는 기준을 낮춥니다 */
+  const spanOk = (maxX - minX) * N >= g.w * 0.45 && (maxY - minY) * N >= g.h * 0.4;
+  /* 복잡한 글자(획 많은 한문·받침 있는 한글)는 기준을 조금 낮춥니다 */
   const density = g.count / Math.max(1, g.w * g.h);
-  const needCov = density > 0.34 ? 0.34 : density > 0.24 ? 0.4 : 0.46;
-  const main = coverage >= needCov && precision >= 0.32 && length >= 0.45;
+  const needCov = density > 0.34 ? 0.4 : density > 0.24 ? 0.46 : 0.52;
+  const main = coverage >= needCov && precision >= 0.42 && length >= 0.55;
   /* 안내 영역 안에 정확히 쓴 경우는 커버리지가 조금 낮아도 인정합니다 */
-  const precise = coverage >= needCov - 0.08 && precision >= 0.55 && length >= 0.4;
-  return (main || precise) && spanOk;
+  const precise = coverage >= needCov - 0.05 && precision >= 0.6 && length >= 0.5;
+  return (main || precise) && spanOk && zoneOk;
 }
 function sgCancelAuto(){
+  sgState.autoGen = (sgState.autoGen || 0) + 1;
   if (sgState.autoTimer) { clearTimeout(sgState.autoTimer); sgState.autoTimer = 0; }
 }
 function sgMaybeAutoNext(){
@@ -3935,15 +3948,24 @@ function sgMaybeAutoNext(){
   if (!sgState.auto || sgState.drawing) return;
   const { total } = sgCur();
   if (sgState.idx >= total - 1) return;
-  if (!sgWellWritten()) return;
+  /* 손을 뗀 뒤 1.4초를 기다렸다가 그때 판정합니다.
+     그 사이 다시 쓰기 시작하면 pointerdown에서 취소되므로,
+     획과 획 사이 잠깐 손을 뗀 것만으로 중간에 넘어가지 않습니다. */
   const atIdx = sgState.idx, atKey = sgKey();
+  const atStrokes = sgStrokesFor(atIdx).length;
+  const gen = sgState.autoGen;
   sgState.autoTimer = setTimeout(() => {
     sgState.autoTimer = 0;
-    if (!sgState.auto || sgState.drawing) return;
+    if (gen !== sgState.autoGen) return;
+    if (!sgState.auto || sgState.drawing || sgState.cur) return;
     if (sgState.idx !== atIdx || sgKey() !== atKey) return;
+    if (sgStrokesFor(atIdx).length !== atStrokes) return;
     if ($('#panel-sagyeong').hidden) return;
+    const modal = $('#sgPreviewModal');
+    if (modal && !modal.hidden) return;
+    if (!sgWellWritten()) return;
     sgSetIdx(sgState.idx + 1);
-  }, 700);
+  }, 1400);
 }
 function sgRender(){
   const panel = $('#panel-sagyeong'); if (!panel || panel.hidden) return;
@@ -4256,6 +4278,7 @@ function initSagyeong(){
   });
   cv.addEventListener('pointermove', e => {
     if (!sgState.drawing || !sgState.cur) return;
+    if (sgState.autoTimer) sgCancelAuto();
     e.preventDefault();
     const p = pt(e), last = sgState.cur.p[sgState.cur.p.length - 1];
     if (Math.hypot(p[0] - last[0], p[1] - last[1]) < 0.004) return;
