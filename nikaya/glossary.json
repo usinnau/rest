@@ -1,5 +1,5 @@
 {
- "_rule": "새 인명·지명은 여기에 등록한 뒤 사용하고, 등록된 표기는 바꾸지 않는다.",
+ "_rule": "새 인명·지명·반복 표현은 여기에 등록한 뒤 사용하고, 등록된 표기는 바꾸지 않는다. 같은 팔리어 표현은 언제나 같은 우리말로 옮긴다.",
  "names": {
   "뽁카라사띠": "Pokkharasāti",
   "암밧타": "Ambaṭṭha",
@@ -29,5 +29,35 @@
   "코살라": "Kosala",
   "사꺄": "Sakya",
   "브라흐마": "Brahmā"
+ },
+ "phrases": {
+  "Evaṁ me sutaṁ": "이와 같이 나는 들었다",
+  "ekaṁ samayaṁ bhagavā": "한때 세존께서는",
+  "tena kho pana samayena": "그때",
+  "atha kho": "그때",
+  "bhikkhave": "비구들이여",
+  "bhante (부처님께)": "세존이시여",
+  "evaṁ, bhante": "예, 세존이시여",
+  "sādhukaṁ manasi karohi": "잘 듣고 마음에 새겨라",
+  "idamavoca bhagavā": "세존께서 이렇게 말씀하셨다",
+  "attamanā bhikkhū bhagavato bhāsitaṁ abhinandun": "비구들은 만족하여 세존의 말씀을 기뻐하였다",
+  "niṭṭhitaṁ (품·장 끝)": "끝났다",
+  "ekamantaṁ nisīdi": "한쪽에 앉았다",
+  "abhivādetvā": "절하고",
+  "padakkhiṇaṁ katvā": "오른쪽에 두고 오른쪽으로 돌아",
+  "yathābhūtaṁ pajānāti": "있는 그대로 분명히 안다",
+  "tathāgato arahaṁ sammāsambuddho": "여래, 완전히 깨달은 분, 바르게 깨달은 부처님",
+  "vijjācaraṇasampanno": "지혜와 실천을 구족하고",
+  "sugato": "선서이며",
+  "lokavidū": "세상을 아는 이이며",
+  "anuttaro purisadammasārathi": "가장 높은 인도자이며",
+  "satthā devamanussānaṁ": "신과 인간의 스승이며",
+  "buddho bhagavā": "깨달은 분, 세존",
+  "dhammaṁ deseti ādikalyāṇaṁ majjhekalyāṇaṁ pariyosānakalyāṇaṁ": "처음도 좋고 중간도 좋고 끝도 좋은 법을 가르치며",
+  "sātthaṁ sabyañjanaṁ": "뜻이 있고 표현이 훌륭한",
+  "kevalaparipuṇṇaṁ parisuddhaṁ brahmacariyaṁ pakāseti": "온전하고 완전히 청정한 청정한 수행을 드러내신다",
+  "sādhu kho pana tathārūpānaṁ arahataṁ dassanaṁ hoti": "이와 같이 완전히 깨달은 분을 뵙는 것은 참으로 좋은 일이다",
+  "iti vā hi, bhikkhave": "이와 같이, 비구들이여",
+  "puthujjano tathāgatassa vaṇṇaṁ vadamāno": "범부가 여래를 칭찬할 때에는"
  }
 }
