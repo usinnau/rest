@@ -68,6 +68,9 @@ for fp in files:
                 assert idx_p + 1 < len(paras) and paras[idx_p + 1].startswith("[P]") and paras[idx_p + 1].endswith("[/P]"), f"[B] must be followed by [P] at seq {expected_seq}"
         if re.search(r"원문의\s*반복\s*생략|생략\s*부호|반복\s*생략\s*부호", item["body"]):
             fail(f"seq {seq}: meta explanation inserted in body (keep …pe… as-is, no explanatory note)")
+        body_no_p = re.sub(r"\[P\].*?\[/P\]", "", item["body"], flags=re.S)
+        if "…pe…" in body_no_p or re.search(r"\bpe\b", body_no_p):
+            fail(f"seq {seq}: pe notation in Korean body (use …… in body, …pe… only inside [P])")
         assert not re.search(r"\[Q:\s*(부처님|세존|여래)", item["body"]), f"[Q] cannot have Buddha as questioner at seq {expected_seq}"
         q_pos = [m.start() for m in re.finditer(r"\[Q:[^\]]+\]", item["body"])]
         for qi, qp in enumerate(q_pos):
