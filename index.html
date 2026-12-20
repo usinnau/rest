@@ -1312,8 +1312,8 @@
   .bow-real-stage.is-holding .bow-pin-tag{position:relative;overflow:hidden;isolation:isolate;background:rgba(24,22,19,.72);border-color:rgba(255,228,175,.6)}
   @keyframes bowHoldBar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
   .bow-real-stage.is-holding .bow-pin-tag::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(168,120,46,.95),rgba(130,90,32,.9));transform-origin:left center;animation:bowHoldBar 3.6s linear forwards}
-  #panel-bow-real .bow-modes{grid-template-columns:repeat(4,1fr)}
-  #panel-bow-real .bow-modes button{font-size:13px}
+  #panel-bow-real .bow-modes{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+  #panel-bow-real .bow-modes button{min-height:38px;padding:6px 1px;font-size:clamp(11px,3.1vw,12.5px);border-radius:11px}
   .bow-real-stage .bow-progress{bottom:2px;touch-action:none}
   .bow-real-stage .bow-progress::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--sage) var(--p),rgba(255,255,255,.55) var(--p))}
   .bow-real-stage .bow-progress::-moz-range-track{background:rgba(255,255,255,.55)}
@@ -3029,12 +3029,13 @@
   <!-- ======================= PANEL: 절하는 법 ======================= -->
   <section id="panel-bow-real" role="tabpanel" hidden>
     <div class="card bow-card">
-      <div class="bow-head"><h2>절하는 법</h2><div class="bow-controls"><button class="bow-pause" id="bowRealPinBtn" type="button" aria-pressed="true" aria-label="영상 위 자세 안내 켜기/끄기">자세안내</button><button class="bow-pause" id="bowRealRateBtn" type="button" aria-pressed="false" aria-label="재생 속도 조절">1배속</button><button class="bow-pause" id="bowRealLoopBtn" type="button" aria-pressed="false">연속재생</button><button class="bow-pause" id="bowRealCourseBtn" type="button" aria-pressed="false" aria-label="차수부터 큰절·차수까지 전체 예절 이어보기">전체예절</button></div></div>
+      <div class="bow-head"><h2>절하는 법</h2><div class="bow-controls"><button class="bow-pause" id="bowRealPinBtn" type="button" aria-pressed="true" aria-label="영상 위 자세 안내 켜기/끄기">자세안내</button><button class="bow-pause" id="bowRealRateBtn" type="button" aria-pressed="false" aria-label="재생 속도 조절">1배속</button><button class="bow-pause" id="bowRealLoopBtn" type="button" aria-pressed="false">연속재생</button></div></div>
       <div class="bow-modes" role="group" aria-label="실사 절 자세 고르기">
         <button type="button" data-bow-real-mode="chasu" aria-pressed="true">차수</button>
         <button type="button" data-bow-real-mode="hapjang" aria-pressed="false">합장</button>
         <button type="button" data-bow-real-mode="banbae" aria-pressed="false">반배</button>
         <button type="button" data-bow-real-mode="keunjeol" aria-pressed="false">큰절</button>
+        <button id="bowRealCourseBtn" type="button" aria-pressed="false" aria-label="차수부터 큰절·차수까지 전체 예절 이어보기">전체예절</button>
       </div>
       <div class="bow-real-stage" id="bowRealStage">
         <div class="bow-zoom-wrap" id="bowRealZoom">
@@ -3164,7 +3165,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-1332a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-1340a</p>
   </footer>
 </div>
 
