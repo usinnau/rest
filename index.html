@@ -3188,7 +3188,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-2001b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-2009b</p>
   </footer>
 </div>
 
@@ -3566,9 +3566,66 @@ let nkScrollGuard = null; /* 공통 스크롤 5초 대기(아래에서 만듭니
    체크 표시로 로터리와 표기 위에 남고, 새로고침하면 사라집니다 */
 nikayaState.savedHistorySeqs = []; nikayaState.savedDoneSeqs = new Set(); nikayaState.pickerOrderSeqs = [];
 /* 이어듣기 체크는 새로고침·재실행해도 기기에 저장된 상태로 복원합니다 */
-nikayaState.savedSeqs = loadSavedIds(NIKAYA_SAVED_LS, n => Number.isInteger(n) && n > 0);
-nikayaState.savedCont = loadSavedCont(NIKAYA_SAVED_LS);
-function persistNikayaSaved(){ persistSavedIds(NIKAYA_SAVED_LS, nikayaState.savedSeqs, nikayaState.savedCont); }
+/* 저장글 안정 식별자: seq는 재정렬로 밀릴 수 있어 경전 id+segStart를 함께 저장합니다.
+   불러올 때는 식별자로 현재 seq를 다시 찾으므로 번호가 또 밀려도 깨지지 않습니다.
+   옛 형식(seq만 있음, 67편 시절)은 2026-12-20 재정렬 분리 지점(옛 seq 1·3·14·27·29·31·38)
+   기준으로 한 번 변환합니다. 분리된 편 자체를 저장했던 경우는 앞부분으로 둡니다. */
+const NK_SPLIT_OLD_SEQS = [1, 3, 14, 27, 29, 31, 38];
+nikayaState.savedKeys = {}; nikayaState.pendingSavedKeys = null;
+(function loadNikayaSaved(){
+  let sv = null;
+  try { sv = JSON.parse(localStorage.getItem(NIKAYA_SAVED_LS) || 'null'); } catch(e){}
+  const ids = (sv && Array.isArray(sv.ids)) ? [...new Set(sv.ids.filter(n => Number.isInteger(n) && n > 0))] : [];
+  nikayaState.savedCont = !!(sv && sv.cont === true);
+  if (sv && sv.rev >= 2 && Array.isArray(sv.keys)){
+    nikayaState.savedSeqs = ids;
+    nikayaState.pendingSavedKeys = sv.keys.filter(k => typeof k === 'string' && k.includes('|'));
+    ids.forEach((seq, i) => { if (sv.keys[i]) nikayaState.savedKeys[seq] = sv.keys[i]; });
+  } else {
+    nikayaState.savedSeqs = ids.map(old => old + NK_SPLIT_OLD_SEQS.filter(x => x < old).length);
+    if (ids.length) nikayaState.savedMigrated = true;
+  }
+  /* 현재 편 위치도 같은 기준으로 한 번만 변환합니다 */
+  try {
+    if (localStorage.getItem('shimteo.nikaya.seqRev') !== '2'){
+      const cur = nikayaState.seq;
+      if (cur > 1 && cur <= 67) nikayaState.seq = cur + NK_SPLIT_OLD_SEQS.filter(x => x < cur).length;
+      localStorage.setItem('shimteo.nikaya.seqRev', '2');
+    }
+  } catch(e){}
+})();
+function nikayaKeyOfSeq(seq){
+  if (nikayaState.savedKeys[seq]) return nikayaState.savedKeys[seq];
+  const item = nikayaState.items.find(x => x.seq === seq)
+    || (nikayaState.fullOrder || []).find(x => x.seq === seq);
+  if (item && item.id && item.segStart){
+    const key = item.id + '|' + item.segStart;
+    nikayaState.savedKeys[seq] = key;
+    return key;
+  }
+  return null;
+}
+function persistNikayaSaved(){
+  const keys = nikayaState.savedSeqs.map(seq => nikayaKeyOfSeq(seq));
+  try { localStorage.setItem(NIKAYA_SAVED_LS, JSON.stringify({ ids: nikayaState.savedSeqs, keys, cont: !!nikayaState.savedCont, rev: 2 })); } catch(e){}
+}
+function resolveNikayaSavedKeys(){
+  const pending = nikayaState.pendingSavedKeys;
+  if (!pending || !pending.length || !nikayaState.fullOrder) return;
+  const byKey = {};
+  nikayaState.fullOrder.forEach(x => { if (x.id && x.segStart) byKey[x.id + '|' + x.segStart] = x.seq; });
+  const resolved = [];
+  pending.forEach(key => {
+    const seq = byKey[key];
+    if (seq && !resolved.includes(seq)){ resolved.push(seq); nikayaState.savedKeys[seq] = key; }
+  });
+  /* 식별자로 못 찾은 편은 버리지 않고 기존 seq를 그대로 둡니다 */
+  nikayaState.savedSeqs.forEach(seq => { if (!resolved.includes(seq) && !nikayaState.savedKeys[seq]) resolved.push(seq); });
+  nikayaState.savedSeqs = resolved;
+  nikayaState.pendingSavedKeys = null;
+  persistNikayaSaved();
+  updateNikayaSavedUi();
+}
 function nikayaPos(){ return null; }
 function saveNikayaPos(){
   try { localStorage.removeItem('shimteo.nikaya.pos'); } catch(e){}
@@ -4960,7 +5017,10 @@ async function ensureNikayaCollectionTotals(){
   if (nikayaState.collectionTotals) return;
   try {
     const cached = JSON.parse(localStorage.getItem('shimteo.nikaya.totals.v1') || 'null');
-    if (cached && typeof cached === 'object') { nikayaState.collectionTotals = cached; return; }
+    if (cached && typeof cached === 'object') {
+      nikayaState.collectionTotals = cached;
+      if (!nikayaState.pendingSavedKeys || !nikayaState.pendingSavedKeys.length) return;
+    }
   } catch(e){}
   try {
     const res = await fetch('nikaya/order.json');
@@ -4969,6 +5029,8 @@ async function ensureNikayaCollectionTotals(){
     const arr = Array.isArray(data) ? data : (data.items || []);
     const seen = {};
     arr.forEach(x => { if (x.group && x.id) (seen[x.group] = seen[x.group] || new Set()).add(x.id); });
+    nikayaState.fullOrder = arr;
+    resolveNikayaSavedKeys();
     const totals = {};
     Object.keys(seen).forEach(g => { totals[g] = seen[g].size; });
     nikayaState.collectionTotals = totals;
@@ -5006,6 +5068,8 @@ async function loadNikayaCatalog(){
     nikayaState.catalog = cat;
     if (!nikayaState.seq || nikayaState.seq < 1 || nikayaState.seq > cat.lastSeq) nikayaState.seq = 1;
     await ensureNikayaOrder(cat);
+    await ensureNikayaCollectionTotals();
+    if (nikayaState.savedMigrated){ nikayaState.savedMigrated = false; persistNikayaSaved(); }
     await renderNikayaSeq(nikayaState.seq);
   } catch(e) {
     const b = $('#nikayaBody');
