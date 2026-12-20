@@ -194,15 +194,27 @@ for fp in files:
             _raw_ell = " ".join(x[1] for x in _segs[_a:_b + 1]).count("…")
             if _kor_ell > _raw_ell:
                 fail(f"seq {seq}: ellipsis in Korean body ({_kor_ell}) exceeds raw abbreviation marks ({_raw_ell}); translate in full")
-        # 나열 항목 합침 차단: 'N 가지 요소를 갖추었다' 도입·맺음 사이 항목 문단 수 = N
-        _NUM_KO = {"두": 2, "세": 3, "네": 4, "다섯": 5, "여섯": 6, "일곱": 7, "여덟": 8, "아홉": 9, "열": 10}
+        # 나열 항목 합침 차단 1: 평문 한 문단에 말줄임 2개 이상이면 항목 합침이다 ([B] 박스 안은 한 문단 원칙 예외)
         _paras_all = item["body"].split("\n\n")
-        _intro = re.fullmatch(r".+ (두|세|네|다섯|여섯|일곱|여덟|아홉|열) 가지 요소를 갖추었다\.", _paras_all[0].strip())
-        if _intro:
+        for _p in _paras_all:
+            _ps = _p.strip()
+            if _ps.startswith(("[B:", "[P]", "[Q:")):
+                continue
+            if _ps.count("……") >= 2:
+                fail(f"seq {seq}: enumeration items merged in one paragraph ({_ps.count('……')} ellipses in one plain paragraph; one paragraph per item)")
+        # 나열 항목 합침 차단 2: 'N 가지 요소를 갖추었다' 도입·맺음 사이 항목 문단 수 = N (도입 위치 무관, 열한 이상 포함)
+        _NUM_KO = {"두": 2, "세": 3, "네": 4, "다섯": 5, "여섯": 6, "일곱": 7, "여덟": 8, "아홉": 9, "열": 10,
+                   "열한": 11, "열두": 12, "열세": 13, "열네": 14, "열다섯": 15, "열여섯": 16, "열일곱": 17, "열여덟": 18, "열아홉": 19, "스물": 20}
+        _NUM_PAT = "|".join(sorted(_NUM_KO, key=len, reverse=True))
+        for _ii, _p in enumerate(_paras_all):
+            _intro = re.fullmatch(r".+ (" + _NUM_PAT + r") 가지 요소를 갖추었다\.", _p.strip())
+            if not _intro or " 이 " + _intro.group(1) + " 가지" in _p:
+                continue
             _n = _NUM_KO[_intro.group(1)]
-            _close = [i for i, p in enumerate(_paras_all) if re.fullmatch(r".+ 이 " + _intro.group(1) + r" 가지 요소를 갖추었다\.", p.strip())]
-            if _close and _close[0] - 1 != _n:
-                fail(f"seq {seq}: enumeration items merged or missing ({_close[0] - 1} item paragraphs for {_n} elements; one paragraph per item)")
+            _close = [i for i in range(_ii + 1, len(_paras_all))
+                      if re.fullmatch(r".+ 이 " + _intro.group(1) + r" 가지 요소를 갖추었다\.", _paras_all[i].strip())]
+            if _close and _close[0] - _ii - 1 != _n:
+                fail(f"seq {seq}: enumeration items merged or missing ({_close[0] - _ii - 1} item paragraphs for {_n} elements; one paragraph per item)")
         # 부처님 질문 정형구(원문 따옴표 시작)가 박스 없이 평문으로 남으면 차단
         _segs = _raw_segs(item["id"]); _ids = [x[0] for x in _segs]
         _a, _b = _ids.index(item["segStart"]), _ids.index(item["segEnd"])
