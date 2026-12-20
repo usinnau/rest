@@ -1205,9 +1205,14 @@
   .nikaya-card{position:relative;overflow:hidden;padding:18px 16px 16px;background-color:#faf6ed;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' fill='none' stroke='rgba(140,115,72,0.08)' stroke-width='0.8'/%3E%3Ccircle cx='24' cy='24' r='12' fill='none' stroke='rgba(140,115,72,0.06)' stroke-width='0.7'/%3E%3C/svg%3E")}
   html[data-theme="dark"] .nikaya-card{background-color:#1c1f1d;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' fill='none' stroke='rgba(215,195,155,0.06)' stroke-width='0.8'/%3E%3Ccircle cx='24' cy='24' r='12' fill='none' stroke='rgba(215,195,155,0.045)' stroke-width='0.7'/%3E%3C/svg%3E")}
   .nikaya-head{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
-  .nikaya-head h2{margin:0;font-family:var(--serif);font-size:clamp(16px,4.2vw,20px);color:var(--ink)}
+  .nikaya-head h2{margin:0;white-space:nowrap;font-family:var(--serif);font-size:clamp(16px,4.2vw,20px);color:var(--ink)}
   .nikaya-badge{font:inherit;font-size:11px;padding:4px 10px;border-radius:999px;border:1px solid rgba(90,122,95,.28);background:var(--sage-soft);color:var(--sage);font-weight:700;white-space:nowrap;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
   .nikaya-badge::after{content:'▾';font-size:10px;opacity:.8}
+  .nikaya-new{flex:none;font-size:10.5px;font-weight:800;letter-spacing:.05em;padding:3px 8px;border-radius:999px;color:#7a5210;background:linear-gradient(135deg,#f6dd9a,#eec25e);border:1px solid rgba(176,132,32,.45);box-shadow:0 1px 5px rgba(176,132,32,.28);white-space:nowrap}
+  .nikaya-new[hidden]{display:none}
+  html[data-theme="dark"] .nikaya-new{color:#2c2108;background:linear-gradient(135deg,#f2d07c,#dfae3e)}
+  @media (max-width:380px){.nikaya-head{gap:5px}.nikaya-head h2{font-size:14.5px}.nikaya-new{font-size:9.5px;padding:2px 6px}.nikaya-badge{font-size:10.5px;padding:4px 7px}}
+  @media (max-width:360px){.nikaya-head{gap:4px}.nikaya-head h2{font-size:13.5px}.nikaya-new{font-size:9px;padding:2px 5px}.nikaya-badge{font-size:10px;padding:4px 6px}}
   .nk-quick-pop{position:absolute;right:0;top:calc(100% + 4px);z-index:45;width:min(280px,calc(100vw - 44px));max-height:56dvh;overflow-y:auto;border-radius:14px;border:1px solid var(--line);background:var(--card);box-shadow:0 12px 30px rgba(0,0,0,.22);padding:8px}
   .nk-quick-pop.is-center{position:fixed;left:50%;right:auto;top:auto;bottom:max(18px,calc(env(safe-area-inset-bottom) + 14px));transform:translateX(-50%);z-index:96;width:min(340px,calc(100vw - 28px));max-height:48dvh;padding:12px;border-radius:18px;background:#fcfaf4;box-shadow:0 18px 46px rgba(0,0,0,.32)}
   html[data-theme="dark"] .nk-quick-pop.is-center{background:#22201b}
@@ -3154,6 +3159,7 @@
     <div class="card nikaya-card">
       <div class="nikaya-head">
         <h2>📖 초기경전 니까야</h2>
+        <span class="nikaya-new" id="nikayaNew" hidden></span>
         <button type="button" class="nikaya-badge" id="nikayaBadge" aria-expanded="false" aria-controls="nikayaQuickPop">불러오는 중…</button>
         <div class="nk-quick-pop" id="nikayaQuickPop" hidden></div>
       </div>
@@ -3337,7 +3343,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-0027b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-0656b</p>
   </footer>
 </div>
 
@@ -6080,6 +6086,22 @@ async function ensureNikayaOrder(cat){
     }
   } catch(e){}
 }
+function updateNikayaNew(total){
+  /* 어제(마지막 방문일) 총편수와 비교해 늘어난 만큼 NEW 표시. 같은 날 다시 와도 유지됩니다. */
+  const el = $('#nikayaNew'); if (!el || !total) return;
+  const today = new Date().toLocaleDateString('sv-SE');
+  let rec = null;
+  try { rec = JSON.parse(localStorage.getItem('shimteo.nikaya.newBase') || 'null'); } catch(e){}
+  let base;
+  if (!rec || typeof rec.total !== 'number') base = total;
+  else if (rec.date === today) base = (typeof rec.base === 'number' ? rec.base : rec.total);
+  else base = rec.total;
+  if (base > total) base = total;
+  try { localStorage.setItem('shimteo.nikaya.newBase', JSON.stringify({ date: today, base: base, total: total })); } catch(e){}
+  const diff = total - base;
+  if (diff > 0) { el.textContent = 'NEW +' + diff; el.hidden = false; }
+  else el.hidden = true;
+}
 async function loadNikayaCatalog(){
   if (nikayaState.catalog) {
     /* 같은 편으로 돌아온 경우 다시 그리면 읽던 위치가 지워지므로 그대로 둡니다 */
@@ -6091,6 +6113,7 @@ async function loadNikayaCatalog(){
     if (!res.ok) throw new Error('catalog fetch fail');
     const cat = await res.json();
     nikayaState.catalog = cat;
+    updateNikayaNew(cat.lastSeq);
     if (!nikayaState.seq || nikayaState.seq < 1 || nikayaState.seq > cat.lastSeq) nikayaState.seq = 1;
     await ensureNikayaOrder(cat);
     await ensureNikayaCollectionTotals();
