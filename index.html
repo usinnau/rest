@@ -1131,12 +1131,10 @@
   .foot-menu3{grid-template-columns:repeat(5,minmax(0,1fr));width:min(96%,390px)}
   .sagyeong-card{position:relative;overflow:hidden;padding:12px 14px 14px;background-color:#faf6ed;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' fill='none' stroke='rgba(140,115,72,0.08)' stroke-width='0.8'/%3E%3Ccircle cx='24' cy='24' r='12' fill='none' stroke='rgba(140,115,72,0.06)' stroke-width='0.7'/%3E%3C/svg%3E")}
   html[data-theme="dark"] .sagyeong-card{background-color:#1c1f1d}
-  .sg-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
-  .sg-head h2{margin:0;font-family:var(--serif);font-size:clamp(16px,4.2vw,20px);color:var(--ink)}
+  .sg-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+  .sg-head h2{margin:0;flex:none;white-space:nowrap;font-family:var(--serif);font-size:clamp(16px,4.2vw,20px);color:var(--ink)}
   .sg-head span{font-size:11.5px;color:var(--ink-faint);white-space:nowrap}
-  .sg-head-r{display:flex;align-items:center;gap:8px}
-  .sg-total{font-size:12px;color:var(--ink-faint);white-space:nowrap}
-  .sg-total b{color:var(--sage)}
+  .sg-head-r{display:flex;align-items:center;gap:8px;flex:1;min-width:0;justify-content:flex-end}
   .sg-color-wrap{position:relative;flex:none}
   .sg-color-btn{width:30px;height:30px;padding:0;border:2px solid var(--line);border-radius:50%;background:var(--c,#24211d);cursor:pointer;box-shadow:0 0 0 2px var(--card),0 0 0 3px var(--line)}
   .sg-color-pop{position:absolute;right:0;top:calc(100% + 8px);z-index:30;display:flex;gap:7px;padding:10px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);box-shadow:var(--shadow)}
@@ -1150,7 +1148,7 @@
   .sg-lang button{font-family:var(--sans);font-size:13.5px;min-height:40px}
   .sg-chapter{display:flex;gap:6px;align-items:center;margin-bottom:10px}
   .sg-chapter select{flex:1;min-width:0;min-height:42px;padding:6px 8px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:14px}
-  .sg-progress-txt{margin:0 0 4px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink-soft);text-align:center}
+  .sg-progress-txt{margin:0;min-width:0;font-size:clamp(11px,3.3vw,12.5px);line-height:1.35;color:var(--ink-soft);text-align:right;overflow-wrap:break-word}
   .sg-progress-txt b{color:var(--sage)}
   .sg-bar{height:5px;border-radius:999px;background:var(--sage-soft);overflow:hidden;margin-bottom:8px}
   .sg-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--sage),var(--gold));border-radius:999px;transition:width .3s ease}
@@ -3197,7 +3195,7 @@
   <section id="panel-sagyeong" class="panel" hidden>
     <div class="card sagyeong-card">
       <div class="sg-head"><h2>🖌️ 사경</h2><div class="sg-head-r">
-        <span class="sg-total" id="sgTotalTxt"></span>
+        <p class="sg-progress-txt" id="sgProgressTxt" aria-live="polite"></p>
         <div class="sg-color-wrap">
           <button type="button" id="sgColorBtn" class="sg-color-btn" style="--c:#24211d" aria-label="획 색상 고르기" aria-haspopup="true" aria-expanded="false" title="획 색상"></button>
           <div class="sg-color-pop" id="sgColorPop" role="group" aria-label="획 색상 고르기" hidden>
@@ -3221,7 +3219,6 @@
         </select>
         <select id="sgChapterSel" aria-label="금강경 장 고르기" hidden></select>
       </div>
-      <p class="sg-progress-txt" id="sgProgressTxt" aria-live="polite"></p>
       <div class="sg-bar" aria-hidden="true"><i id="sgBarFill"></i></div>
       <p class="sg-context" id="sgContext" aria-hidden="true"></p>
       <div class="sg-stage-wrap">
@@ -3334,7 +3331,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-2301b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-2302b</p>
   </footer>
 </div>
 
@@ -3959,8 +3956,6 @@ function sgRender(){
     colorBtn.setAttribute('aria-label', '획 색상 고르기, 지금 ' + (SG_COLOR_NAMES[sgState.color] || '먹색'));
     colorBtn.title = '획 색상 · ' + (SG_COLOR_NAMES[sgState.color] || '먹색');
   }
-  const totalEl = $('#sgTotalTxt');
-  if (totalEl) totalEl.innerHTML = '전체 <b>' + total.toLocaleString('ko-KR') + '자</b>';
   $('#sgSutraSel').value = sgState.sutra;
   $('#sgLangSel').value = sgState.lang;
   const sel = $('#sgChapterSel');
