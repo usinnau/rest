@@ -1153,6 +1153,11 @@
   .nk-search-inp{flex:1;min-width:0;border:none;background:transparent;color:var(--ink);font:inherit;font-size:13px;outline:none}
   .nk-search-inp::placeholder{color:var(--ink-faint)}
   .nk-search-clr{border:none;background:transparent;color:var(--ink-faint);padding:2px 4px;cursor:pointer;display:flex;align-items:center}
+  .nk-search-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+  .nk-search-chips[hidden]{display:none}
+  .nk-qchip{display:inline-flex;align-items:center;gap:4px;padding:3px 8px 3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card-2);color:var(--ink-soft);font-size:11.5px;line-height:1.4}
+  .nk-qchip-word{border:none;background:transparent;color:inherit;font:inherit;font-weight:600;padding:0;cursor:pointer}
+  .nk-qchip-del{border:none;background:transparent;color:var(--ink-faint);font:inherit;font-size:12px;line-height:1;padding:0 2px;cursor:pointer}
   .nk-search-res{margin-top:8px;max-height:310px;overflow-y:auto;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:6px;display:flex;flex-direction:column;gap:6px}
   .nk-search-empty{padding:12px 8px;text-align:center;font-size:12.5px;color:var(--ink-faint)}
   .nk-res-item{padding:9px 10px;border-radius:10px;border:1px solid var(--line-soft);background:rgba(255,255,255,.55);display:flex;flex-direction:column;gap:5px}
@@ -3010,6 +3015,7 @@
           <input type="search" class="nk-search-inp" id="nikayaSearchInp" autocomplete="off" placeholder="질문·주제·단어 검색 (또는 본문 단어 꾹 누르기)" aria-label="니까야 검색">
           <button type="button" class="nk-search-clr" id="nikayaSearchClr" hidden aria-label="검색 지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
         </div>
+        <div class="nk-search-chips" id="nikayaSearchChips" hidden></div>
         <div class="nk-search-res" id="nikayaSearchRes" hidden></div>
       </div>
       <div class="nikaya-tts-row">
@@ -3106,7 +3112,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-1015a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-1025a</p>
   </footer>
 </div>
 
@@ -5054,11 +5060,43 @@ if ($('#nikayaPrevBtn')) $('#nikayaPrevBtn').addEventListener('click', ()=>{ sto
 if ($('#nikayaNextBtn')) $('#nikayaNextBtn').addEventListener('click', ()=>{ stopNikayaTts(); renderNikayaSeq(nikayaState.seq + 1); window.scrollTo({top:0,behavior:'smooth'}); });
 if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopNikayaTts(); renderNikayaSeq(Number(e.target.value)); });
 (function(){
-  const inp = $('#nikayaSearchInp'), clr = $('#nikayaSearchClr'), resEl = $('#nikayaSearchRes');
+  const inp = $('#nikayaSearchInp'), clr = $('#nikayaSearchClr'), resEl = $('#nikayaSearchRes'), chipsEl = $('#nikayaSearchChips');
   const floatBtn = $('#nkSelFloat'), floatTxt = $('#nkSelFloatTxt'), bodyEl = $('#nikayaBody');
   if (!inp || !resEl) return;
-  const SIDX_KEY = 'shimteo.nikaya.sidx.v1';
+  const SIDX_KEY = 'shimteo.nikaya.sidx.v1', QHIST_KEY = 'shimteo.nikaya.qhist.v1';
   let sidxCache = null, selTimer = null, pendingWord = '';
+  const loadQHist = () => { try { const a = JSON.parse(localStorage.getItem(QHIST_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch(e){ return []; } };
+  const renderQChips = () => {
+    if (!chipsEl) return;
+    const list = loadQHist();
+    chipsEl.innerHTML = '';
+    if (!list.length) { chipsEl.hidden = true; return; }
+    chipsEl.hidden = false;
+    list.forEach(w => {
+      const chip = document.createElement('span');
+      chip.className = 'nk-qchip';
+      const wb = document.createElement('button');
+      wb.type = 'button'; wb.className = 'nk-qchip-word'; wb.textContent = w;
+      wb.addEventListener('click', () => { inp.value = w; runSearch(w, false, true); });
+      const db = document.createElement('button');
+      db.type = 'button'; db.className = 'nk-qchip-del'; db.textContent = '×';
+      db.setAttribute('aria-label', w + ' 검색 기록 삭제');
+      db.addEventListener('click', () => {
+        const next = loadQHist().filter(x => x !== w);
+        try { localStorage.setItem(QHIST_KEY, JSON.stringify(next)); } catch(e){}
+        renderQChips();
+      });
+      chip.appendChild(wb); chip.appendChild(db);
+      chipsEl.appendChild(chip);
+    });
+  };
+  const saveQHist = w => {
+    const t = String(w || '').trim();
+    if (!t) return;
+    const next = [t, ...loadQHist().filter(x => x !== t)].slice(0, 12);
+    try { localStorage.setItem(QHIST_KEY, JSON.stringify(next)); } catch(e){}
+    renderQChips();
+  };
   const escHtml = s => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const markTxt = (s, q) => {
     const safe = escHtml(s);
@@ -5149,7 +5187,7 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
       window.scrollTo({ top:0, behavior:'smooth' });
     }
   }
-  async function runSearch(rawQ, fromFloat){
+  async function runSearch(rawQ, fromFloat, saveChip){
     const q = String(rawQ || '').trim();
     if (clr) clr.hidden = !q;
     if (!q) { resEl.hidden = true; resEl.innerHTML = ''; return; }
@@ -5179,6 +5217,7 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
         resEl.innerHTML = '<div class="nk-search-empty">“' + escHtml(q) + '”에 맞는 말씀이 아직 없어요.</div>';
         return;
       }
+      if (fromFloat || saveChip) saveQHist(q);
       resEl.hidden = false;
       resEl.innerHTML = '';
       hits.slice(0, 20).forEach(({ it, qaHits, pos }) => {
@@ -5191,7 +5230,7 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
         ttl.textContent = it.seq + '편 · ' + it.title + (it.sub ? ' — ' + it.sub.replace(/^제\d+장\s*[·.]\s*/, '') : '');
         const go = document.createElement('button');
         go.type = 'button'; go.className = 'nk-res-go'; go.textContent = '원글 보기';
-        go.addEventListener('click', () => { jumpToSeqWord(it.seq, q); });
+        go.addEventListener('click', () => { saveQHist(q); jumpToSeqWord(it.seq, q); });
         top.appendChild(ttl); top.appendChild(go); box.appendChild(top);
         qaHits.slice(0, 2).forEach(qa => {
           const qb = document.createElement('button');
@@ -5227,12 +5266,13 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
     resEl.hidden = true; resEl.innerHTML = '';
     if (floatBtn) floatBtn.hidden = true;
     pendingWord = '';
+    renderQChips();
   };
   resetSearchUi();
   window.addEventListener('pageshow', resetSearchUi);
   let deb = null;
   inp.addEventListener('input', () => { if (floatBtn) floatBtn.hidden = true; clearTimeout(deb); deb = setTimeout(() => runSearch(inp.value), 120); });
-  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(deb); runSearch(inp.value); } });
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(deb); runSearch(inp.value, false, true); } });
   if (clr) clr.addEventListener('click', () => { inp.value = ''; runSearch(''); inp.focus(); });
   function checkSelection(){
     if (!floatBtn || !bodyEl || !$('#panel-nikaya') || $('#panel-nikaya').hidden) return;
