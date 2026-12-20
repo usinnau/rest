@@ -3343,7 +3343,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-0656b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-0657b</p>
   </footer>
 </div>
 
@@ -6086,14 +6086,28 @@ async function ensureNikayaOrder(cat){
     }
   } catch(e){}
 }
-function updateNikayaNew(total){
-  /* 어제(마지막 방문일) 총편수와 비교해 늘어난 만큼 NEW 표시. 같은 날 다시 와도 유지됩니다. */
+async function updateNikayaNew(total, cat){
+  /* 어제(마지막 방문일) 총편수와 비교해 늘어난 만큼 NEW 표시. 같은 날 다시 와도 유지됩니다.
+     기록이 없거나 오늘 처음 심긴 기록이면, 오늘 날짜로 올라온 편수를 세어 오늘부터 바로 표시합니다. */
   const el = $('#nikayaNew'); if (!el || !total) return;
   const today = new Date().toLocaleDateString('sv-SE');
   let rec = null;
   try { rec = JSON.parse(localStorage.getItem('shimteo.nikaya.newBase') || 'null'); } catch(e){}
   let base;
-  if (!rec || typeof rec.total !== 'number') base = total;
+  const seededToday = rec && rec.date === today && typeof rec.base === 'number' && rec.base >= total;
+  if ((!rec || typeof rec.total !== 'number' || seededToday) && cat && cat.updated === today) {
+    let added = 0;
+    try {
+      for (let seq = total; seq >= 1 && added < 30; seq--) {
+        let item = nikayaState.items.find(x => x.seq === seq);
+        if (!item) { await ensureNikayaChunkFor(seq); item = nikayaState.items.find(x => x.seq === seq); }
+        if (!item || item.date !== today) break;
+        added++;
+      }
+    } catch(e){}
+    base = total - (added > 0 ? added : Math.min(10, total));
+  }
+  else if (!rec || typeof rec.total !== 'number') base = total;
   else if (rec.date === today) base = (typeof rec.base === 'number' ? rec.base : rec.total);
   else base = rec.total;
   if (base > total) base = total;
@@ -6113,7 +6127,7 @@ async function loadNikayaCatalog(){
     if (!res.ok) throw new Error('catalog fetch fail');
     const cat = await res.json();
     nikayaState.catalog = cat;
-    updateNikayaNew(cat.lastSeq);
+    updateNikayaNew(cat.lastSeq, cat);
     if (!nikayaState.seq || nikayaState.seq < 1 || nikayaState.seq > cat.lastSeq) nikayaState.seq = 1;
     await ensureNikayaOrder(cat);
     await ensureNikayaCollectionTotals();
