@@ -3346,7 +3346,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-0711b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-0713b</p>
   </footer>
 </div>
 
@@ -6267,8 +6267,7 @@ async function renderNikayaSeq(seq){
           const next = all.find(b => b.dataset.nkLTotal === tot && Number(b.dataset.nkLNum) === cur + 1)
             || all.find(b => b.dataset.nkLTotal === tot && Number(b.dataset.nkLNum) === 1);
           if (!next) return;
-          const navH = ($('nav.tabs') ? $('nav.tabs').getBoundingClientRect().height : 62) + 12;
-          const y = next.getBoundingClientRect().top + window.scrollY - navH;
+          const y = next.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.38;
           window.scrollTo({ top: Math.max(0, y), behavior:'smooth' });
         });
         pe.appendChild(badge);
