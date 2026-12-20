@@ -3349,7 +3349,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-0723b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-0807b</p>
   </footer>
 </div>
 
@@ -6208,10 +6208,10 @@ function appendNikayaTopBadge(bodyEl, kind, text, data){
   if (kind === 'l'){
     const badge = document.createElement('button');
     badge.type = 'button';
-    badge.className = 'nk-l'; badge.textContent = text;
+    badge.className = 'nk-l'; badge.textContent = text.replace(/^(\d+\/\d+)\s+(.+)$/, '$2 $1');
     badge.dataset.nkLNum = data.num; badge.dataset.nkLTotal = data.total;
     badge.title = '누르면 다음 항목으로 이동';
-    badge.setAttribute('aria-label', text + ' — 누르면 다음 항목으로 이동');
+    badge.setAttribute('aria-label', badge.textContent + ' — 누르면 다음 항목으로 이동');
     badge.addEventListener('click', ()=>{
       const all = Array.from(bodyEl.querySelectorAll('.nk-l'));
       const cur = Number(badge.dataset.nkLNum), tot = badge.dataset.nkLTotal;
