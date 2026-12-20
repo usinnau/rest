@@ -1134,9 +1134,16 @@
   .sg-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
   .sg-head h2{margin:0;font-family:var(--serif);font-size:clamp(16px,4.2vw,20px);color:var(--ink)}
   .sg-head span{font-size:11.5px;color:var(--ink-faint);white-space:nowrap}
-  .sg-colors{display:flex;gap:5px;align-items:center}
-  .sg-colors button{width:27px;height:27px;padding:0;border:2px solid var(--line);border-radius:50%;background:var(--c);cursor:pointer}
-  .sg-colors button[aria-pressed="true"]{border-color:var(--gold);box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--gold)}
+  .sg-head-r{display:flex;align-items:center;gap:8px}
+  .sg-total{font-size:12px;color:var(--ink-faint);white-space:nowrap}
+  .sg-total b{color:var(--sage)}
+  .sg-color-wrap{position:relative;flex:none}
+  .sg-color-btn{width:30px;height:30px;padding:0;border:2px solid var(--line);border-radius:50%;background:var(--c,#24211d);cursor:pointer;box-shadow:0 0 0 2px var(--card),0 0 0 3px var(--line)}
+  .sg-color-pop{position:absolute;right:0;top:calc(100% + 8px);z-index:30;display:flex;gap:7px;padding:10px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);box-shadow:var(--shadow)}
+  .sg-color-pop[hidden]{display:none}
+  .sg-color-pop::before{content:"";position:absolute;right:14px;top:-6px;width:10px;height:10px;transform:rotate(45deg);background:var(--card);border-left:1px solid var(--line);border-top:1px solid var(--line)}
+  .sg-color-pop button{width:30px;height:30px;padding:0;border:2px solid var(--line);border-radius:50%;background:var(--c);cursor:pointer}
+  .sg-color-pop button[aria-pressed="true"]{border-color:var(--gold);box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--gold)}
   .sg-selects{display:flex;gap:6px;margin-bottom:8px}.sg-selects select{flex:1 1 0;min-width:0;min-height:42px;padding:6px 4px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:600}.sg-selects #sgChapterSel{flex:1.6 1 0}
   .sg-row button{flex:1;min-width:0;min-height:44px;padding:8px 2px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink-soft);font-family:var(--serif);font-size:15px;font-weight:600;cursor:pointer}
   .sg-row button[aria-pressed="true"]{background:var(--sage);border-color:var(--sage);color:#fff}
@@ -1150,7 +1157,7 @@
   .sg-context{margin:0 0 8px;padding:6px 8px;white-space:nowrap;overflow:hidden;border:1px solid var(--line-soft);border-radius:12px;background:rgba(255,255,255,.5);font-family:var(--serif);font-size:15.5px;line-height:1.6;text-align:center;color:var(--ink-faint);word-break:break-all}
   html[data-theme="dark"] .sg-context{background:rgba(0,0,0,.22)}
   .sg-context .done{color:var(--ink-soft)}
-  .sg-context .cur{color:var(--sage);font-weight:700;background:var(--gold-soft);border-radius:6px;padding:1px 3px}
+  .sg-context .cur{color:var(--sage);font-weight:700;font-size:1.5em;line-height:1;vertical-align:-.12em;background:var(--gold-soft);border-radius:7px;padding:1px 4px}
   .sg-stage-wrap{position:relative;width:min(100%,430px);margin:0 auto 8px}
   .sg-nav{position:absolute;top:50%;z-index:3;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:48px;height:84px;padding:0;border:1px solid var(--line);border-radius:999px;background:var(--card);background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(3px);color:var(--sage);font:inherit;font-size:11px;font-weight:700;cursor:pointer;box-shadow:var(--shadow)}
   .sg-nav svg{width:22px;height:22px}
@@ -1167,7 +1174,7 @@
   .sg-guide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:min(54vw,205px);line-height:1;color:rgba(76,107,83,.16);pointer-events:none;user-select:none}
   html[data-theme="dark"] .sg-guide{color:rgba(232,214,175,.34)}
   .sg-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
-  .sg-acts{display:grid;grid-template-columns:1fr;gap:6px;width:min(88%,310px,45dvh);margin:0 auto}
+  .sg-acts{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:min(88%,310px,45dvh);margin:0 auto}
   .sg-acts button{min-height:46px;padding:8px 2px;border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
   .sg-acts button:disabled{opacity:.4;cursor:default}
   .sg-acts .sg-next{background:var(--sage);border-color:var(--sage);color:#fff}
@@ -1176,16 +1183,24 @@
   .sg-save-acts .sg-auto[aria-pressed="true"]{background:var(--sage);border-color:var(--sage);color:#fff}
   .sg-save-acts button:disabled{opacity:.4;cursor:default}
   .sg-save-acts .sg-save-main{background:var(--gold-soft);border-color:var(--gold);color:var(--ink)}
-  .sg-saved{width:min(100%,340px);margin:16px auto 0}
+  .sg-saved{width:100%;margin:16px auto 0}
   .sg-saved h3{margin:0 0 8px;font-family:var(--serif);font-size:15px;color:var(--ink);text-align:left}
-  .sg-saved-item{border:1px solid var(--line-soft);border-radius:13px;background:rgba(255,255,255,.5);padding:10px;margin-bottom:8px;text-align:left}
-  html[data-theme="dark"] .sg-saved-item{background:rgba(0,0,0,.22)}
-  .sg-saved-item p{margin:0 0 8px;font-size:13px;line-height:1.6;color:var(--ink-soft)}
-  .sg-saved-item p b{color:var(--ink)}
-  .sg-saved-btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
-  .sg-saved-btns button{min-height:40px;padding:6px 2px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
-  .sg-saved-preview{margin-top:8px}
-  .sg-saved-preview img{display:block;width:100%;height:auto;border:1px solid var(--line-soft);border-radius:10px}
+  .sg-saved-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .sg-saved-tile{display:flex;flex-direction:column;gap:5px;padding:6px;border:1px solid var(--line-soft);border-radius:13px;background:rgba(255,255,255,.5);color:var(--ink-soft);font:inherit;text-align:left;cursor:pointer;min-width:0}
+  html[data-theme="dark"] .sg-saved-tile{background:rgba(0,0,0,.22)}
+  .sg-saved-tile img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top;border:1px solid var(--line-soft);border-radius:9px;background:#faf6ed}
+  .sg-saved-tile b{font-size:12px;line-height:1.35;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sg-saved-tile span{font-size:10.5px;line-height:1.4;color:var(--ink-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sg-modal{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(16,14,10,.55);backdrop-filter:blur(2px)}
+  .sg-modal[hidden]{display:none}
+  .sg-modal-box{display:flex;flex-direction:column;gap:10px;width:min(100%,520px);max-height:calc(100dvh - 32px);padding:14px;border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:0 18px 46px rgba(0,0,0,.35)}
+  .sg-modal-box h3{margin:0;font-family:var(--serif);font-size:16px;color:var(--ink);text-align:center}
+  .sg-modal-scroll{overflow:auto;border:1px solid var(--line-soft);border-radius:12px;background:#faf6ed}
+  .sg-modal-scroll img{display:block;width:100%;height:auto}
+  .sg-modal-btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+  .sg-modal-btns button{min-height:44px;padding:8px 2px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+  .sg-modal-btns button[hidden]{display:none}
+  .sg-modal-btns .sg-modal-dl{background:var(--sage);border-color:var(--sage);color:#fff}
   .sg-note{margin:12px 0 0;font-size:12.5px;line-height:1.7;color:var(--ink-faint);text-align:center}
   .sg-done-msg{margin:10px auto 0;width:min(100%,340px);padding:12px;border-radius:13px;background:var(--gold-soft);color:var(--ink);font-family:var(--serif);font-size:15px;text-align:center;line-height:1.7}
   .nikaya-card{position:relative;overflow:hidden;padding:18px 16px 16px;background-color:#faf6ed;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' fill='none' stroke='rgba(140,115,72,0.08)' stroke-width='0.8'/%3E%3Ccircle cx='24' cy='24' r='12' fill='none' stroke='rgba(140,115,72,0.06)' stroke-width='0.7'/%3E%3C/svg%3E")}
@@ -3181,13 +3196,19 @@
 
   <section id="panel-sagyeong" class="panel" hidden>
     <div class="card sagyeong-card">
-      <div class="sg-head"><h2>🖌️ 사경</h2><div class="sg-colors" role="group" aria-label="획 색상 고르기">
-        <button type="button" data-sg-color="ink" style="--c:#24211d" aria-label="먹색" title="먹색"></button>
-        <button type="button" data-sg-color="gold" style="--c:#c79a3b" aria-label="금색" title="금색"></button>
-        <button type="button" data-sg-color="sage" style="--c:#4e7a5c" aria-label="녹색" title="녹색"></button>
-        <button type="button" data-sg-color="blue" style="--c:#35648f" aria-label="청색" title="청색"></button>
-        <button type="button" data-sg-color="red" style="--c:#b23a2e" aria-label="주홍색" title="주홍색"></button>
-        <button type="button" data-sg-color="plum" style="--c:#7a3b69" aria-label="자색" title="자색"></button>
+      <div class="sg-head"><h2>🖌️ 사경</h2><div class="sg-head-r">
+        <span class="sg-total" id="sgTotalTxt"></span>
+        <div class="sg-color-wrap">
+          <button type="button" id="sgColorBtn" class="sg-color-btn" style="--c:#24211d" aria-label="획 색상 고르기" aria-haspopup="true" aria-expanded="false" title="획 색상"></button>
+          <div class="sg-color-pop" id="sgColorPop" role="group" aria-label="획 색상 고르기" hidden>
+            <button type="button" data-sg-color="ink" style="--c:#24211d" aria-label="먹색" title="먹색"></button>
+            <button type="button" data-sg-color="gold" style="--c:#c79a3b" aria-label="금색" title="금색"></button>
+            <button type="button" data-sg-color="sage" style="--c:#4e7a5c" aria-label="녹색" title="녹색"></button>
+            <button type="button" data-sg-color="blue" style="--c:#35648f" aria-label="청색" title="청색"></button>
+            <button type="button" data-sg-color="red" style="--c:#b23a2e" aria-label="주홍색" title="주홍색"></button>
+            <button type="button" data-sg-color="plum" style="--c:#7a3b69" aria-label="자색" title="자색"></button>
+          </div>
+        </div>
       </div></div>
       <div class="sg-selects">
         <select id="sgSutraSel" aria-label="사경 경전 고르기">
@@ -3213,18 +3234,30 @@
       </div>
       <div class="sg-acts">
         <button type="button" id="sgClearBtn">지우기</button>
+        <button type="button" id="sgUndoBtn">한 획 지우기</button>
       </div>
       <div class="sg-save-acts">
-        <button type="button" id="sgDownloadBtn">쓴 것 내려받기</button>
+        <button type="button" id="sgViewBtn">쓴 것 보기</button>
         <button type="button" id="sgSaveBtn" class="sg-save-main">쓴 것 저장</button>
         <button type="button" id="sgAutoBtn" class="sg-auto" aria-pressed="false" title="제대로 따라 쓰면 자동으로 다음 글자로 넘어갑니다">자동 넘김 끔</button>
       </div>
       <p class="sg-done-msg" id="sgDoneMsg" hidden></p>
       <div class="sg-saved" id="sgSavedWrap" hidden>
         <h3>저장한 사경</h3>
-        <div id="sgSavedList"></div>
+        <div id="sgSavedList" class="sg-saved-grid"></div>
       </div>
-      <p class="sg-note">연한 글자 위에 손가락으로 천천히 덧써 보세요.<br>쓴 글자와 이어 쓸 자리는 이 기기에 저장됩니다.<br>색을 바꾸면 그 뒤에 쓰는 획부터 적용됩니다. ‘자동 넘김’을 켜면 제대로 따라 쓴 글자는 다음 글자로 넘어갑니다(기본은 수동). ‘쓴 것 저장’을 누르면 보관 목록에 남고 새로 쓰기를 시작합니다.</p>
+      <div class="sg-modal" id="sgPreviewModal" hidden role="dialog" aria-modal="true" aria-label="사경 크게 보기">
+        <div class="sg-modal-box">
+          <h3 id="sgPreviewTitle">사경</h3>
+          <div class="sg-modal-scroll"><img id="sgPreviewImg" alt="사경 쓴 것"></div>
+          <div class="sg-modal-btns">
+            <button type="button" id="sgPreviewDl" class="sg-modal-dl">내려받기</button>
+            <button type="button" id="sgPreviewDel">지우기</button>
+            <button type="button" id="sgPreviewClose">닫기</button>
+          </div>
+        </div>
+      </div>
+      <p class="sg-note">연한 글자 위에 손가락으로 천천히 덧써 보세요.<br>쓴 글자와 이어 쓸 자리는 이 기기에 저장됩니다.<br>색을 바꾸면 그 뒤에 쓰는 획부터 적용됩니다. ‘자동 넘김’을 켜면 제대로 따라 쓴 글자는 다음 글자로 넘어갑니다(기본은 수동). ‘쓴 것 보기’로 지금까지 쓴 것을 크게 보고, ‘쓴 것 저장’을 누르면 아래 바둑판 보관 목록에 남고 새로 쓰기를 시작합니다. 보관한 것을 누르면 크게 보며 내려받거나 지울 수 있습니다.</p>
     </div>
   </section>
 
@@ -3300,7 +3333,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-2253b</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-2259b</p>
   </footer>
 </div>
 
@@ -3713,6 +3746,9 @@ const SG_COLORS = {
   red:{ light:'rgba(168,48,38,.95)', dark:'rgba(255,154,134,.98)', paper:'rgba(168,48,38,.95)' },
   plum:{ light:'rgba(112,50,96,.95)', dark:'rgba(227,166,210,.98)', paper:'rgba(112,50,96,.95)' }
 };
+const SG_COLOR_NAMES = { ink:'먹색', gold:'금색', sage:'녹색', blue:'청색', red:'주홍색', plum:'자색' };
+const SG_COLOR_HEX = { ink:'#24211d', gold:'#c79a3b', sage:'#4e7a5c', blue:'#35648f', red:'#b23a2e', plum:'#7a3b69' };
+let sgPreviewItem = null;
 function sgStrokePts(st){ return Array.isArray(st) ? st : (st && st.p) || []; }
 function sgStrokeColor(st, mode){
   const c = SG_COLORS[(st && !Array.isArray(st) && st.c) || 'ink'] || SG_COLORS.ink;
@@ -3916,6 +3952,14 @@ function sgRender(){
   const { chs, total, ci, chars, local } = sgCur();
   document.querySelectorAll('[data-sg-color]').forEach(b =>
     b.setAttribute('aria-pressed', b.dataset.sgColor === sgState.color ? 'true' : 'false'));
+  const colorBtn = $('#sgColorBtn');
+  if (colorBtn) {
+    colorBtn.style.setProperty('--c', SG_COLOR_HEX[sgState.color] || SG_COLOR_HEX.ink);
+    colorBtn.setAttribute('aria-label', '획 색상 고르기, 지금 ' + (SG_COLOR_NAMES[sgState.color] || '먹색'));
+    colorBtn.title = '획 색상 · ' + (SG_COLOR_NAMES[sgState.color] || '먹색');
+  }
+  const totalEl = $('#sgTotalTxt');
+  if (totalEl) totalEl.innerHTML = '전체 <b>' + total.toLocaleString('ko-KR') + '자</b>';
   $('#sgSutraSel').value = sgState.sutra;
   $('#sgLangSel').value = sgState.lang;
   const sel = $('#sgChapterSel');
@@ -3927,9 +3971,13 @@ function sgRender(){
     sel.value = String(ci);
   }
   const written = Object.keys(sgState.strokes[sgKey()] || {}).filter(k => (sgState.strokes[sgKey()][k] || []).length).length;
-  const dlBtn = $('#sgDownloadBtn'), saveBtn = $('#sgSaveBtn');
-  if (dlBtn) dlBtn.disabled = !written;
+  const viewBtn = $('#sgViewBtn'), saveBtn = $('#sgSaveBtn');
+  if (viewBtn) viewBtn.disabled = !written;
   if (saveBtn) saveBtn.disabled = !written;
+  const curStrokes = sgStrokesFor(sgState.idx).length;
+  const clearBtn = $('#sgClearBtn'), undoBtn = $('#sgUndoBtn');
+  if (clearBtn) clearBtn.disabled = !curStrokes;
+  if (undoBtn) undoBtn.disabled = !curStrokes;
   const autoBtn = $('#sgAutoBtn');
   if (autoBtn) {
     autoBtn.setAttribute('aria-pressed', sgState.auto ? 'true' : 'false');
@@ -3939,7 +3987,7 @@ function sgRender(){
     '전체 <b>' + total.toLocaleString('ko-KR') + '자</b> 중 <b>' + (sgState.idx + 1).toLocaleString('ko-KR') + '째</b> 글자' +
     (written ? ' · 쓴 글자 ' + written.toLocaleString('ko-KR') + '자' : '');
   $('#sgBarFill').style.width = (total ? ((sgState.idx + 1) / total * 100) : 0) + '%';
-  const from = Math.max(0, local - 8), to = Math.min(chars.length, local + 9);
+  const from = Math.max(0, local - 7), to = Math.min(chars.length, local + 8);
   $('#sgContext').innerHTML = chars.slice(from, to).map((ch, i) => {
     const li = from + i;
     if (li === local) return '<span class="cur">' + ch + '</span>';
@@ -4057,6 +4105,35 @@ function sgDownloadImage(sutra, lang, strokesMap, savedAt){
   }, 'image/png');
   else save(cv.toDataURL('image/png'));
 }
+function sgThumbUrl(cv){
+  if (!cv) return '';
+  const tw = 240, th = Math.max(1, Math.round(cv.height * tw / cv.width));
+  const t = document.createElement('canvas'); t.width = tw; t.height = th;
+  t.getContext('2d').drawImage(cv, 0, 0, tw, th);
+  return t.toDataURL('image/jpeg', 0.82);
+}
+function sgOpenPreview(item){
+  /* item이 있으면 보관본(내려받기·지우기 가능), 없으면 지금 쓴 것 보기만 */
+  const modal = $('#sgPreviewModal'); if (!modal) return;
+  const sutra = item ? item.sutra : sgState.sutra;
+  const lang = item ? item.lang : sgState.lang;
+  const strokes = item ? item.strokes : sgState.strokes[sgKey()];
+  const cv = sgMakeImage(sutra, lang, strokes, item ? item.savedAt : undefined);
+  if (!cv) { alert('아직 쓴 글자가 없습니다.'); return; }
+  sgPreviewItem = item || null;
+  $('#sgPreviewTitle').textContent = sgTitleOf(sutra, lang) + (item ? ' · ' + sgDateTxt(item.savedAt) : ' · 쓴 것');
+  const img = $('#sgPreviewImg');
+  img.alt = sgTitleOf(sutra, lang) + ' 사경';
+  img.src = cv.toDataURL('image/png');
+  $('#sgPreviewDl').hidden = !item;
+  $('#sgPreviewDel').hidden = !item;
+  document.querySelector('.sg-modal-btns').style.gridTemplateColumns = item ? '1fr 1fr 1fr' : '1fr';
+  modal.hidden = false;
+}
+function sgClosePreview(){
+  const modal = $('#sgPreviewModal'); if (modal) modal.hidden = true;
+  sgPreviewItem = null;
+}
 function sgRenderSaved(){
   const wrap = $('#sgSavedWrap'), listEl = $('#sgSavedList');
   if (!wrap || !listEl) return;
@@ -4064,46 +4141,21 @@ function sgRenderSaved(){
   wrap.hidden = !list.length;
   listEl.innerHTML = '';
   list.forEach(item => {
-    const div = document.createElement('div');
-    div.className = 'sg-saved-item';
     const total = sgFlatChars(item.sutra, item.lang).length;
-    const p = document.createElement('p');
-    p.innerHTML = '<b>' + sgTitleOf(item.sutra, item.lang) + '</b><br>' +
-      sgDateTxt(item.savedAt) + ' · 쓴 글자 ' + (item.written || 0).toLocaleString('ko-KR') +
-      '자 / 전체 ' + total.toLocaleString('ko-KR') + '자';
-    div.appendChild(p);
-    const btns = document.createElement('div');
-    btns.className = 'sg-saved-btns';
-    const prev = document.createElement('div');
-    prev.className = 'sg-saved-preview'; prev.hidden = true;
-    const viewBtn = document.createElement('button');
-    viewBtn.type = 'button'; viewBtn.textContent = '보기';
-    viewBtn.addEventListener('click', () => {
-      if (!prev.hidden) { prev.hidden = true; viewBtn.textContent = '보기'; return; }
-      if (!prev.firstChild) {
-        const cv = sgMakeImage(item.sutra, item.lang, item.strokes, item.savedAt);
-        if (cv) {
-          const img = document.createElement('img');
-          img.alt = sgTitleOf(item.sutra, item.lang) + ' 사경 저장본';
-          img.src = cv.toDataURL('image/png');
-          prev.appendChild(img);
-        }
-      }
-      prev.hidden = false; viewBtn.textContent = '접기';
-    });
-    const dlBtn = document.createElement('button');
-    dlBtn.type = 'button'; dlBtn.textContent = '내려받기';
-    dlBtn.addEventListener('click', () => sgDownloadImage(item.sutra, item.lang, item.strokes, item.savedAt));
-    const delBtn = document.createElement('button');
-    delBtn.type = 'button'; delBtn.textContent = '삭제';
-    delBtn.addEventListener('click', () => {
-      if (!confirm('이 저장한 사경을 삭제할까요?')) return;
-      sgStoreSaved(sgLoadSaved().filter(x => x.id !== item.id));
-      sgRenderSaved();
-    });
-    btns.append(viewBtn, dlBtn, delBtn);
-    div.append(btns, prev);
-    listEl.appendChild(div);
+    const tile = document.createElement('button');
+    tile.type = 'button';
+    tile.className = 'sg-saved-tile';
+    tile.setAttribute('aria-label', sgTitleOf(item.sutra, item.lang) + ' 저장한 사경 크게 보기');
+    const img = document.createElement('img');
+    img.alt = '';
+    img.src = sgThumbUrl(sgMakeImage(item.sutra, item.lang, item.strokes, item.savedAt));
+    const b = document.createElement('b');
+    b.textContent = sgTitleOf(item.sutra, item.lang);
+    const span = document.createElement('span');
+    span.textContent = sgDateTxt(item.savedAt) + ' · ' + (item.written || 0).toLocaleString('ko-KR') + '/' + total.toLocaleString('ko-KR') + '자';
+    tile.append(img, b, span);
+    tile.addEventListener('click', () => sgOpenPreview(item));
+    listEl.appendChild(tile);
   });
 }
 function sgSaveWritten(){
@@ -4136,8 +4188,20 @@ function initSagyeong(){
   const cv = $('#sgCanvas'); if (!cv || cv.dataset.sgInit) return;
   cv.dataset.sgInit = '1';
   sgState.idx = sgState.pos[sgKey()] || 0;
+  const colorPop = $('#sgColorPop'), colorBtn = $('#sgColorBtn');
+  const setColorPop = open => {
+    if (colorPop) colorPop.hidden = !open;
+    if (colorBtn) colorBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  };
+  if (colorBtn) colorBtn.addEventListener('click', e => {
+    e.stopPropagation();
+    setColorPop(colorPop && colorPop.hidden);
+  });
+  document.addEventListener('click', e => {
+    if (colorPop && !colorPop.hidden && !e.target.closest('.sg-color-wrap')) setColorPop(false);
+  });
   document.querySelectorAll('[data-sg-color]').forEach(b =>
-    b.addEventListener('click', () => { sgState.color = b.dataset.sgColor; sgSave(); sgRender(); }));
+    b.addEventListener('click', () => { sgState.color = b.dataset.sgColor; sgSave(); sgRender(); setColorPop(false); }));
   $('#sgSutraSel').addEventListener('change', e => sgSwitch(e.target.value));
   $('#sgLangSel').addEventListener('change', e => sgSwitch(null, e.target.value));
   $('#sgChapterSel').addEventListener('change', e => {
@@ -4151,14 +4215,32 @@ function initSagyeong(){
     sgState.strokes[sgKey()] && delete sgState.strokes[sgKey()][sgState.idx];
     sgSave(); sgRender();
   });
+  $('#sgUndoBtn').addEventListener('click', () => {
+    sgCancelAuto();
+    const arr = sgStrokesFor(sgState.idx);
+    if (arr.length) arr.pop();
+    sgSave(); sgRender();
+  });
   $('#sgAutoBtn').addEventListener('click', () => {
     sgState.auto = !sgState.auto;
     if (!sgState.auto) sgCancelAuto();
     sgSave(); sgRender();
     if (sgState.auto) sgMaybeAutoNext();
   });
-  $('#sgDownloadBtn').addEventListener('click', () =>
-    sgDownloadImage(sgState.sutra, sgState.lang, sgState.strokes[sgKey()]));
+  $('#sgViewBtn').addEventListener('click', () => sgOpenPreview(null));
+  $('#sgPreviewClose').addEventListener('click', sgClosePreview);
+  $('#sgPreviewModal').addEventListener('click', e => { if (e.target === e.currentTarget) sgClosePreview(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') sgClosePreview(); });
+  $('#sgPreviewDl').addEventListener('click', () => {
+    if (sgPreviewItem) sgDownloadImage(sgPreviewItem.sutra, sgPreviewItem.lang, sgPreviewItem.strokes, sgPreviewItem.savedAt);
+  });
+  $('#sgPreviewDel').addEventListener('click', () => {
+    if (!sgPreviewItem) return;
+    if (!confirm('이 저장한 사경을 지울까요?')) return;
+    sgStoreSaved(sgLoadSaved().filter(x => x.id !== sgPreviewItem.id));
+    sgClosePreview();
+    sgRenderSaved();
+  });
   $('#sgSaveBtn').addEventListener('click', sgSaveWritten);
   sgRenderSaved();
   const pt = e => {
