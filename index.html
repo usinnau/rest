@@ -1169,12 +1169,13 @@
   .nk-res-snip{font-size:12px;line-height:1.55;color:var(--ink-soft)}
   .nk-res-snip mark,.nk-res-qa-btn mark,.nk-res-ans mark{background:rgba(247,220,142,.65);color:inherit;border-radius:3px;padding:0 2px}
   .nk-sel-float{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:85;display:flex;align-items:center;gap:6px;padding:9px 15px;border-radius:999px;border:1px solid var(--sage);background:var(--card);color:var(--ink);box-shadow:0 8px 24px rgba(0,0,0,.18);font:inherit;font-size:13px;font-weight:700;cursor:pointer;max-width:calc(100vw - 32px);white-space:nowrap}
+  .nk-sel-float[hidden]{display:none}
   .nk-sel-float svg{width:15px;height:15px;color:var(--sage);flex:none}
   .nk-sel-float span{overflow:hidden;text-overflow:ellipsis}
   @keyframes nkFlash{0%{background:rgba(247,220,142,.55)}100%{background:transparent}}
   .nk-flash{animation:nkFlash 1.8s ease-out}
-  @keyframes nkWordBlink{0%,100%{background:rgba(247,220,142,.28);box-shadow:0 0 0 0 rgba(216,155,56,0)}50%{background:rgba(247,210,95,.95);box-shadow:0 0 0 4px rgba(216,155,56,.32)}}
-  .nk-word-hit{border-radius:4px;padding:0 2px;color:inherit;animation:nkWordBlink .46s ease-in-out 3 forwards}
+  @keyframes nkWordBlink{0%{background:rgba(247,210,95,.32);box-shadow:0 0 0 0 rgba(216,155,56,0)}50%{background:rgba(247,210,95,.98);box-shadow:0 0 0 4px rgba(216,155,56,.38)}100%{background:rgba(247,210,95,.55);box-shadow:inset 0 -2px 0 rgba(216,155,56,.55)}}
+  .nk-word-hit{border-radius:4px;padding:0 2px;color:inherit;animation:nkWordBlink .42s ease-in-out 4 forwards}
   .nikaya-saved-wrap{width:84px;height:84px;flex-direction:column;gap:3px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.65),transparent 55%),var(--sage-soft);border:1.5px solid var(--sage);justify-content:center;box-sizing:border-box;font:inherit;color:inherit;padding:0;box-shadow:0 2px 8px rgba(90,110,80,.18),inset 0 0 0 3px rgba(255,255,255,.35);transition:background .2s ease,border-color .2s ease,transform .12s ease}
   .nikaya-saved-wrap:active{transform:scale(.96)}
   .nikaya-saved-wrap.is-saved{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.7),transparent 55%),#f3d98b;border-color:#d9b84f;color:#5c4a12}
@@ -3102,7 +3103,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-0945a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261220-0952a</p>
   </footer>
 </div>
 
@@ -5125,12 +5126,14 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
       window.scrollTo({ top:0, behavior:'smooth' });
     }
   }
-  async function runSearch(rawQ){
+  async function runSearch(rawQ, fromFloat){
     const q = String(rawQ || '').trim();
     if (clr) clr.hidden = !q;
     if (!q) { resEl.hidden = true; resEl.innerHTML = ''; return; }
-    resEl.hidden = false;
-    resEl.innerHTML = '<div class="nk-search-empty">찾는 중…</div>';
+    if (!fromFloat) {
+      resEl.hidden = false;
+      resEl.innerHTML = '<div class="nk-search-empty">찾는 중…</div>';
+    }
     try {
       const idx = await ensureSearchIdx();
       const ql = q.toLowerCase();
@@ -5145,9 +5148,15 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
         }
       }
       if (!hits.length) {
+        if (fromFloat) {
+          resEl.hidden = true; resEl.innerHTML = '';
+          toast('“' + q + '” 검색 결과가 없습니다.');
+          return;
+        }
         resEl.innerHTML = '<div class="nk-search-empty">“' + escHtml(q) + '”에 맞는 말씀이 아직 없어요.</div>';
         return;
       }
+      resEl.hidden = false;
       resEl.innerHTML = '';
       hits.slice(0, 20).forEach(({ it, qaHits, pos }) => {
         const box = document.createElement('div');
@@ -5180,7 +5189,11 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
         }
         resEl.appendChild(box);
       });
-      setTimeout(() => { $('#nikayaSearchWrap').scrollIntoView({ behavior:'smooth', block:'start' }); }, 40);
+      if (fromFloat) {
+        inp.value = q;
+        if (clr) clr.hidden = false;
+        setTimeout(() => { window.scrollTo({ top:0, behavior:'smooth' }); }, 40);
+      }
     } catch(e) {
       resEl.innerHTML = '<div class="nk-search-empty">색인을 불러오지 못했습니다.</div>';
     }
@@ -5216,9 +5229,7 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
     floatBtn.hidden = true;
     try { window.getSelection().removeAllRanges(); } catch(e){}
     if (!w) return;
-    inp.value = w;
-    runSearch(w);
-    $('#nikayaSearchWrap').scrollIntoView({ behavior:'smooth', block:'start' });
+    runSearch(w, true);
   });
 })();
 (function(){
