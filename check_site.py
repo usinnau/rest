@@ -10,7 +10,7 @@
 검사 항목:
     1) origin/main 최신을 가져온다(fetch). 네트워크 오류 등이면 안내 후 중단(종료 코드 2).
     2) 현재 작업이 서버 최신 커밋(origin/main) 위에서 출발했는지 확인한다. 아니면 FAIL.
-    3) origin/main:index.html 대비 삭제(-) 줄이 150줄 이상이면 FAIL.
+    3) origin/main:index.html 대비 삭제(-) 줄이 30줄을 초과하면 FAIL(길벗 기준과 동일: > 30줄).
        예외: 커밋 메시지에 [allow-large-delete] 가 있거나 환경변수 ALLOW_LARGE_DELETE=1.
     4) HTML/JS 기본 검사:
        - <script type="module"> 1개 이상, 주요 태그(html/head/body/script/style) 짝 맞음
@@ -28,7 +28,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 INDEX_NAME = "index.html"
-THRESHOLD = 150          # 이 줄 수 이상 삭제되면 차단
+THRESHOLD = 30           # 이 줄 수를 '초과'하면 차단 (30줄 삭제까지 허용, 31줄부터 차단)
 ALLOW_TAG = "[allow-large-delete]"
 ALLOW_ENV = "ALLOW_LARGE_DELETE"
 
@@ -122,7 +122,7 @@ def main():
     out("      OK: origin/main 위에서 출발함")
 
     # --- 3) 대량 삭제 차단 -----------------------------------------------------
-    out(f"[3/4] {INDEX_NAME} 대량 삭제 검사 (기준: 삭제 {THRESHOLD}줄 이상) ...")
+    out(f"[3/4] {INDEX_NAME} 대량 삭제 검사 (기준: 삭제 {THRESHOLD}줄 초과 시 차단) ...")
     base_exists = git(["cat-file", "-e", f"origin/main:{INDEX_NAME}"]).returncode == 0
     base_bytes = b""
     deleted = 0
@@ -150,7 +150,7 @@ def main():
         base_text = ""
         out(f"      origin/main 에 {INDEX_NAME} 이(가) 없어 삭제 0줄로 계산합니다.")
 
-    if deleted >= THRESHOLD:
+    if deleted > THRESHOLD:
         allowed = os.environ.get(ALLOW_ENV) == "1"
         tag_hit = False
         # 커밋 메시지 예외: origin/main..대상 커밋의 모든 커밋 + 대상 커밋 자체
@@ -167,15 +167,15 @@ def main():
         tag_hit = ALLOW_TAG in msgs
         if allowed or tag_hit:
             why = f"환경변수 {ALLOW_ENV}=1" if allowed else f"커밋 메시지에 {ALLOW_TAG}"
-            out(f"      허용: 삭제 {deleted}줄 >= {THRESHOLD}줄 이지만 예외({why})가 있어 통과합니다.")
+            out(f"      허용: 삭제 {deleted}줄 > {THRESHOLD}줄 이지만 예외({why})가 있어 통과합니다.")
         else:
             fail(
-                f"{INDEX_NAME} 삭제 {deleted}줄 >= {THRESHOLD}줄 — 대량 삭제로 차단합니다. "
+                f"{INDEX_NAME} 삭제 {deleted}줄 > {THRESHOLD}줄 — 대량 삭제로 차단합니다. "
                 "옛날 파일이 덮어쓰였거나 내용이 사라졌는지 확인하세요. "
                 f"정말 필요하면 커밋 메시지에 {ALLOW_TAG} 를 넣거나 {ALLOW_ENV}=1 로 실행하세요."
             )
     else:
-        out(f"      OK: 삭제 {deleted}줄 < {THRESHOLD}줄")
+        out(f"      OK: 삭제 {deleted}줄 <= {THRESHOLD}줄")
 
     # --- 4) HTML/JS 기본 검사 --------------------------------------------------
     out("[4/4] HTML/JS 기본 검사 ...")
