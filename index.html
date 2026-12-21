@@ -4072,8 +4072,11 @@ function sgSave(){
 /* 니까야에서 고른 구절 사경: 선택 구절·경전명을 이 기기에 저장하고 사경 탭에 얹습니다 */
 const SG_NK_LS = 'shimteo.sg.nikaya.v1';
 function sgNormalizeNikayaText(raw){
-  return String(raw || '').replace(/\r\n?/g, '\n').split('\n')
-    .map(line => line.replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n');
+  /* 문장부호·특수기호(점·쉼표·따옴표·말줄임표·괄호·줄표 등)는 여러 개가 이어져도 전부 걸러 내고
+     한글·한자·라틴 글자·숫자만 남깁니다. 연속 공백은 한 칸으로 정리하고 줄바꿈은 유지합니다. */
+  return String(raw || '').replace(/\r\n?/g, '\n')
+    .replace(/[^0-9A-Za-z\u3131-\u318E\uAC00-\uD7A3\u3400-\u4DBF\u4E00-\u9FFF\s]+/g, ' ')
+    .split('\n').map(line => line.replace(/[ \t\f\v]+/g, ' ').trim()).filter(Boolean).join('\n');
 }
 function sgLoadNk(){
   try {
