@@ -587,7 +587,7 @@
   .note-foot{margin-top:12px}
   .note-opts{display:flex;flex-direction:column;align-items:flex-start;gap:9px}
   .note-opts .dharma-row{margin-top:0}
-  .note-opts .nick-row{margin-top:0;width:100%}
+  .note-opts .share-row{margin-top:0;width:100%}
   .note-btns{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:11px;flex-wrap:wrap}
   .chk{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-soft);cursor:pointer;user-select:none}
   .chk input{appearance:none;width:18px;height:18px;border-radius:5px;border:1.4px solid var(--line);background:var(--paper);display:grid;place-items:center;transition:.18s}
@@ -650,15 +650,18 @@
   .textlink{color:var(--sage);border-bottom:1px solid rgba(76,107,83,.35);padding:0 1px;font-size:12.5px;letter-spacing:.01em}
   .textlink:hover{border-bottom-color:var(--sage)}
 
-  /* 도반방 별명 */
-  .nick-row{margin-top:10px;display:flex;align-items:center;gap:9px;flex-wrap:wrap;
-    padding:10px 12px;border-radius:12px;background:var(--sage-soft);border:1px solid rgba(76,107,83,.22)}
-  .nick-row[hidden]{display:none}
-  .nick-row label{font-size:12px;color:var(--ink-soft);letter-spacing:.02em;white-space:nowrap}
-  .nick-row input{flex:1;min-width:110px;max-width:200px;padding:7px 11px;border-radius:9px;border:1px solid var(--line);
-    background:var(--card);color:var(--ink);font-family:var(--serif);font-size:14px}
-  .nick-row input:focus{outline:none;border-color:var(--sage);box-shadow:0 0 0 3px var(--sage-soft)}
-  .nick-row .hint{font-size:11.5px;color:var(--ink-faint)}
+  /* 도반방 함께 나누기 : 체크하면 '도반방 함께 나누기' 문구가 잠깐 숨고 그 자리에 '보일 이름' 한 줄이 들어섭니다 */
+  .share-row{display:flex;align-items:center;gap:8px;width:100%;min-height:32px;flex-wrap:nowrap}
+  .share-row[hidden]{display:none}
+  .share-row [hidden]{display:none}
+  .share-row .chk{flex:0 0 auto;white-space:nowrap}
+  .share-row .chk input{flex:0 0 auto}
+  .nick-inline{display:flex;align-items:center;gap:7px;flex:1 1 0;min-width:0}
+  .nick-inline[hidden]{display:none}
+  .nick-inline label{font-size:12.5px;color:var(--ink-soft);letter-spacing:.01em;white-space:nowrap;flex-shrink:0}
+  .nick-inline input{flex:1 1 0;min-width:0;width:100%;padding:5px 9px;border-radius:8px;border:1px solid var(--line);
+    background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:13px;line-height:1.5}
+  .nick-inline input:focus{outline:none;border-color:var(--sage);box-shadow:0 0 0 3px var(--sage-soft)}
   .dd-today-note{margin:0 0 10px;font-size:13px;color:var(--ink-soft);line-height:1.85}
   .dd-today-note b{font-family:var(--serif);color:var(--ink);font-weight:600}
 
@@ -901,11 +904,10 @@
   .pop .pop-acts{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px}
   .pop .pop-acts:empty{display:none}
   .pop .pop-empty{margin:2px 0 0;font-size:12.5px;color:var(--ink-faint)}
-  /* 도반방에 보일 이름 : 이름 한 줄(라벨 + 입력칸), 그 아래 안내 한 줄로 단정하게 */
-  .pop .nick-row{margin-top:0;width:100%;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:5px 8px;padding:9px 11px}
-  .pop .nick-row[hidden]{display:none}
-  .pop .nick-row input{width:100%;max-width:none;min-width:0;padding:7px 10px;font-size:13.5px}
-  .pop .nick-row .hint{grid-column:1/-1;margin:0;padding-right:0;font-size:11px;line-height:1.45;white-space:normal;overflow:visible;text-overflow:clip;letter-spacing:0}
+  /* 도반방에 보일 이름 : 함께 나누기 한 줄 안에서 체크 옆에 그대로 이어집니다 */
+  .pop .share-row{min-height:30px}
+  .pop .nick-inline{gap:6px}
+  .pop .nick-inline input{width:100%;max-width:none;min-width:0}
   .pop .msg{margin-top:7px}
   .chip{font-size:12px;padding:4px 10px;border-radius:999px;background:var(--card-2);border:1px solid var(--line-soft);color:var(--ink-faint)}
   .chip.on{background:var(--sage-soft);border-color:rgba(76,107,83,.3);color:var(--sage)}
@@ -2293,10 +2295,12 @@
     .tts-btn{padding:5px 7px;font-size:11px;gap:3px;min-height:34px}
     .tts-cont{font-size:10.5px;gap:4px}
     .tts-cont input{width:13px;height:13px}
-    .nick-row{flex-wrap:nowrap;gap:6px;padding:9px 10px}
-    .nick-row label{font-size:11px;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
-    .nick-row input{flex:1 1 0;min-width:0;padding:7px 8px;font-size:13px}
-    .nick-row .hint{font-size:10px;white-space:nowrap;letter-spacing:-.02em;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+    .share-row{gap:6px;min-height:30px}
+    .share-row .chk{font-size:12px;gap:6px}
+    .share-row .chk input{width:16px;height:16px}
+    .nick-inline{gap:5px}
+    .nick-inline label{font-size:11.5px;letter-spacing:-.01em}
+    .nick-inline input{padding:5px 7px;font-size:12.5px}
     .data-tools{padding:13px 12px 12px}
     .data-tools .dt-row{flex-wrap:nowrap;gap:6px}
     .data-tools .dt-label{font-size:11.5px;letter-spacing:0;white-space:nowrap}
@@ -2334,10 +2338,11 @@
   @media (max-width:345px){
     .tts-btn{padding:5px 6px;font-size:10.5px}
     .tts-cont{font-size:10px}
-    .nick-row{gap:5px;padding:8px 9px}
-    .nick-row label{font-size:10.5px}
-    .nick-row input{padding:7px 6px}
-    .nick-row .hint{font-size:9.5px}
+    .share-row{gap:5px}
+    .share-row .chk{font-size:11.5px;gap:5px}
+    .nick-inline{gap:4px}
+    .nick-inline label{font-size:11px}
+    .nick-inline input{padding:5px 6px;font-size:12px}
     .data-tools .dt-label{font-size:11px}
     .data-tools button{font-size:10px;padding:6px 7px}
     .lantern-bg-row select{max-width:138px}
@@ -3591,7 +3596,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-2240a</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-2305a</p>
   </footer>
 </div>
 
@@ -3651,12 +3656,13 @@
       <textarea id="noteText" rows="2" maxlength="1000" placeholder="지금 마음에 떠오르는 것을 가만히 적어 보세요. 예) 오늘은 서두르지 않아도 괜찮았다."></textarea>
       <div class="note-foot">
         <div class="note-opts">
-          <div class="nick-row" id="nickRow" hidden>
-            <label for="authorName">도반방에 보일 이름</label>
-            <input id="authorName" type="text" maxlength="20" value="익명도반" placeholder="익명도반" autocomplete="off" spellcheck="false">
-            <span class="hint">이 이름은 이 기기에 기억됩니다.</span>
+          <div class="share-row" id="shareRow">
+            <label class="chk" for="noteShare"><input type="checkbox" id="noteShare"><span id="shareLabel">도반방 함께 나누기</span></label>
+            <div class="nick-inline" id="nickRow" hidden>
+              <label for="authorName">도반방에 보일 이름</label>
+              <input id="authorName" type="text" maxlength="20" value="익명도반" placeholder="익명도반" autocomplete="off" spellcheck="false">
+            </div>
           </div>
-          <label class="chk"><input type="checkbox" id="noteShare"><span>도반방 함께 나누기</span></label>
           <div class="dharma-row" id="dharmaRow">
             <label class="chk"><input type="checkbox" id="noteDharma"><span>부처님법 답변받기</span></label>
             <select class="dharma-tone" id="dharmaTone" hidden aria-label="답변의 결">
@@ -9678,7 +9684,10 @@ function saveNickname(v){
   try { localStorage.setItem(NICK_LS, v); } catch(e){}
 }
 function syncNickRow(){
-  $('#nickRow').hidden = !$('#noteShare').checked;
+  const on = $('#noteShare').checked;
+  $('#nickRow').hidden = !on;
+  const sl = $('#shareLabel');
+  if (sl) sl.hidden = on;
 }
 $('#noteShare').addEventListener('change', ()=>{
   syncNickRow();
@@ -10072,6 +10081,7 @@ function closePop(){
   const grid = $('#calGrid');
   if (grid) grid.querySelectorAll('.cell[data-k]').forEach(c => c.classList.toggle('sel', c.dataset.k === TODAY));
   if (typeof ggSync === 'function') ggSync();
+  syncNickRow();
 }
 
 function showPop(){
@@ -10110,6 +10120,7 @@ function applyPopMode(){
   if (m === 'view') paintPopViewGg(popState.key || TODAY);
   else { const pvg = $('#popViewGg'); if (pvg) pvg.hidden = true; }
   syncPopGg();
+  if (m === 'compose') syncNickRow();
   if (!popCompose.hidden) sizeTextarea();
 }
 function openPop(key, mode, anchor, anchorSel){
