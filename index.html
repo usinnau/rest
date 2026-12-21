@@ -3581,7 +3581,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-2035a</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-2045a</p>
   </footer>
 </div>
 
@@ -4443,11 +4443,23 @@ function sgRender(){
     '전체 <b>' + total.toLocaleString('ko-KR') + '자</b> 중 <b>' + (sgState.idx + 1).toLocaleString('ko-KR') + '째</b> 글자' +
     (written ? ' · 쓴 글자 ' + written.toLocaleString('ko-KR') + '자' : '');
   $('#sgBarFill').style.width = (total ? ((sgState.idx + 1) / total * 100) : 0) + '%';
-  const from = Math.max(0, local - 7), to = Math.min(chars.length, local + 8);
-  $('#sgContext').innerHTML = chars.slice(from, to).map((ch, i) => {
-    const li = from + i;
-    if (li === local) return '<span class="cur">' + ch + '</span>';
-    return '<span class="' + (li < local ? 'done' : '') + '">' + ch + '</span>';
+  const ctxToks = [];
+  { let k = 0;
+    Array.from(String(chs[ci].text || '').replace(/[\r\n]+/g, ' ')).forEach(c => {
+      if (sgChars(c).length > 0) ctxToks.push({ ch: c, idx: k++ });
+      else if (/\s/.test(c)) ctxToks.push({ sp: true });
+    });
+  }
+  let cp = ctxToks.findIndex(t => t.idx === local); if (cp < 0) cp = 0;
+  let ca = cp, cb = cp + 1, before = 0, after = 1;
+  while (ca > 0 && before < 7) { ca--; if (!ctxToks[ca].sp) before++; }
+  while (cb < ctxToks.length && after < 8) { if (!ctxToks[cb].sp) after++; cb++; }
+  while (ca < cp && ctxToks[ca].sp) ca++;
+  while (cb > cp + 1 && ctxToks[cb - 1].sp) cb--;
+  $('#sgContext').innerHTML = ctxToks.slice(ca, cb).map(t => {
+    if (t.sp) return '<span class="sg-sp"> </span>';
+    if (t.idx === local) return '<span class="cur">' + t.ch + '</span>';
+    return '<span class="' + (t.idx < local ? 'done' : '') + '">' + t.ch + '</span>';
   }).join('');
   $('#sgGuide').textContent = chars[local] || '';
   $('#sgPrevBtn').disabled = sgState.idx <= 0;
