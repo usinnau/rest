@@ -3538,7 +3538,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-1830a</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-1858a</p>
   </footer>
 </div>
 
@@ -9303,7 +9303,7 @@ const editDate = () => editKey || TODAY;
 const notePop = $('#notePop'), notePopIn = $('#notePopIn'), notePopTip = $('#notePopTip');
 const popCompose = $('#popCompose'), popView = $('#popView'), popShared = $('#popShared'), popGg = $('#popGg');
 
-let popState = { key:null, mode:'compose', anchor:null, anchorSel:null, ggOnly:false };
+let popState = { key:null, mode:'compose', anchor:null, anchorSel:null, ggOnly:false, fromView:false };
 /* 오늘 상세 요일 자리 (수)↔(오늘) 교대 타이머 : 상세 풍선이 열려 있을 때만 돕니다 */
 let ddAltTimer = null;
 function stopDdAlt(){
@@ -9417,7 +9417,7 @@ function closePop(){
   notePop.hidden = true;
   notePopTip.hidden = true;
   editKey = null;
-  popState = { key:null, mode:'compose', anchor:null, anchorSel:null, ggOnly:false };
+  popState = { key:null, mode:'compose', anchor:null, anchorSel:null, ggOnly:false, fromView:false };
   popCompose.classList.remove('gg-only');
   { const ng = $('#noteGg'); if (ng) ng.checked = false; }
   if (popGg) popGg.hidden = true;
@@ -9467,7 +9467,7 @@ function applyPopMode(){
 }
 function openPop(key, mode, anchor, anchorSel){
   if (mode !== 'view') stopDdAlt();
-  popState = { key, mode, anchor: anchor || null, anchorSel: anchorSel || null, ggOnly:false };
+  popState = { key, mode, anchor: anchor || null, anchorSel: anchorSel || null, ggOnly:false, fromView:false };
   const ng = $('#noteGg'); if (ng) ng.checked = false;
   applyPopMode();
   showPop();
@@ -9477,7 +9477,7 @@ function openGgOnly(k, anchor, anchorSel){
   if (k > TODAY) return;
   const replied = k === TODAY && hasNote(TODAY) && dharmaReplied(day(TODAY));
   editKey = (k === TODAY && hasNote(TODAY) && !replied) ? TODAY : null;
-  popState = { key:k, mode:'compose', anchor:anchor || null, anchorSel:anchorSel || null, ggOnly: k < TODAY || replied };
+  popState = { key:k, mode:'compose', anchor:anchor || null, anchorSel:anchorSel || null, ggOnly: k < TODAY || replied, fromView:false };
   paintCompose(k);
   const ng = $('#noteGg'); if (ng) ng.checked = true;
   applyPopMode();
@@ -9728,9 +9728,11 @@ function startEdit(k, seed, anchor, anchorSel){
     d.sharedDocId = seed.id; save();
   }
   if (state.tab !== 'cal') showTab('cal', { keepScroll: true });
+  const fromView = popState.mode === 'view';
   editKey = k;
   paintCompose(k);
   openPop(k, 'compose', anchor || popAnchorEl(), anchorSel);
+  popState.fromView = fromView;
   setTimeout(()=>{
     if (notePop.hidden) return;
     noteText.focus({ preventScroll:true });
@@ -9831,9 +9833,9 @@ async function deleteNote(k){
 }
 $('#noteCancel').addEventListener('click', ()=>{
   const k = popState.key || TODAY;
-  const a = popState.anchor, sel = popState.anchorSel;
+  const a = popState.anchor, sel = popState.anchorSel, back = popState.fromView;
   editKey = null;
-  if (hasNote(k)) openView(k, a, sel); else closePop();
+  if (back && hasNote(k)) openView(k, a, sel); else closePop();
 });
 $('#notePopClose').addEventListener('click', closePop);
 $('#ggClose').addEventListener('click', closePop);
