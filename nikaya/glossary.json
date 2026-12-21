@@ -39,7 +39,13 @@
   "릿차위": "Licchavi",
   "시하": "Sīha",
   "마할리": "Mahāli",
-  "수낙카타": "Sunakkhatta"
+  "수낙카타": "Sunakkhatta",
+  "잘리야": "Jāliya",
+  "문디야": "Muṇḍiya",
+  "코삼비": "Kosambī",
+  "고시타": "Ghosita",
+  "우룬냐": "Uruññā",
+  "깐나깟탈라": "Kaṇṇakatthala"
  },
  "phrases": {
   "Evaṁ me sutaṁ": "이와 같이 나는 들었다",
@@ -83,6 +89,8 @@
   "dn3": "암밧타경 (Ambaṭṭhasutta)",
   "dn4": "소나단다경 (Soṇadaṇḍasutta)",
   "dn5": "꾸따단따경 (Kūṭadantasutta)",
-  "dn6": "마할리경 (Mahālisutta)"
+  "dn6": "마할리경 (Mahālisutta)",
+  "dn7": "잘리야경 (Jāliyasutta)",
+  "dn8": "마하시하나다경 (Mahāsīhanādasutta)"
  }
 }
