@@ -2370,6 +2370,10 @@
   .gg-sum{margin:11px 0 13px;padding:8px 10px;border-radius:10px;border:1px solid var(--line-soft);background:var(--card-2);text-align:center;font-family:var(--mono);font-size:12px;color:var(--ink-soft);letter-spacing:.01em;white-space:nowrap}
   .gg-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:start}
   .gg-cols .gg-row{min-width:0}
+  .gg-cols > .gg-row{padding:8px 7px;border-radius:10px;border:1px solid rgba(95,134,98,.20);background:rgba(95,134,98,.08)}
+  .gg-cols > .gg-row.gg-gwa{border-color:rgba(192,92,74,.20);background:rgba(192,92,74,.08)}
+  html[data-theme="dark"] .gg-cols > .gg-row{border-color:rgba(147,179,152,.20);background:rgba(147,179,152,.10)}
+  html[data-theme="dark"] .gg-cols > .gg-row.gg-gwa{border-color:rgba(218,125,108,.22);background:rgba(218,125,108,.10)}
   .gg-in{display:block;width:100%;height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:13.5px;line-height:1.4}
   .gg-in::placeholder{color:var(--ink-faint);font-family:var(--sans);font-size:12px}
   .gg-in:focus{outline:none;border-color:var(--sage);box-shadow:0 0 0 3px var(--sage-soft)}
@@ -2503,6 +2507,8 @@
     .pop-view-gg .pvg-sum{font-size:11px}
     .pop-view-gg .pvg-btn{height:26px;padding:0 9px;font-size:10.5px}
     .gg-cols{gap:6px}
+    .gg-cols > .gg-row{padding:6px 5px;border-radius:9px}
+    .gg-in{padding:0 9px}
     .gg-act-row{gap:5px;margin-top:5px}
     .gg-add-btn{height:28px;padding:0 6px;font-size:10.5px}
     .gg-ticks span{font-size:8.5px}
@@ -2517,6 +2523,8 @@
     .pray-listen{padding:5px 7px;font-size:10.5px}
     .gg-t{font-size:12.5px}
     .gg-cols{gap:5px}
+    .gg-cols > .gg-row{padding:6px 4px}
+    .gg-in{padding:0 8px}
     .gg-act-row{gap:4px}
     .gg-add-btn{padding:0 5px;font-size:10px}
     .gg-ticks span{font-size:8px}
@@ -3565,7 +3573,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-1945a</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-1955a</p>
   </footer>
 </div>
 
@@ -3647,7 +3655,7 @@
             <div class="gg-sum" id="ggSum">이달 공 +0 · 과 -0 · 합계 ±0</div>
             <div class="gg-cols">
               <div class="gg-row gg-gong">
-                <input type="text" class="gg-in" id="ggGongText" maxlength="90" placeholder="예: 화가 올라왔지만 참고 미소 지음" aria-label="공(잘한 일) 한 줄" autocomplete="off">
+                <input type="text" class="gg-in" id="ggGongText" maxlength="90" placeholder="예: 친절, 배려" aria-label="공(잘한 일) 한 줄" autocomplete="off">
                 <div class="gg-act-row">
                   <div class="gg-slide" id="ggGongSlide">
                     <div class="gg-bub-layer"><span class="gg-bubble" id="ggGongBubble" hidden>+1</span></div>
@@ -3658,7 +3666,7 @@
                 </div>
               </div>
               <div class="gg-row gg-gwa">
-                <input type="text" class="gg-in" id="ggGwaText" maxlength="90" placeholder="예: 말투가 거칠어져 상대를 서운하게 함" aria-label="과(잘못한 일) 한 줄" autocomplete="off">
+                <input type="text" class="gg-in" id="ggGwaText" maxlength="90" placeholder="예: 화냄, 조급함" aria-label="과(잘못한 일) 한 줄" autocomplete="off">
                 <div class="gg-act-row">
                   <div class="gg-slide" id="ggGwaSlide">
                     <div class="gg-bub-layer"><span class="gg-bubble" id="ggGwaBubble" hidden>-1</span></div>
