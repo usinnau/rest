@@ -2424,19 +2424,22 @@
   .pop-view-gg .pvg-gwa{color:var(--coral);font-weight:700}
   .pop-view-gg .pvg-gong.zero,.pop-view-gg .pvg-gwa.zero{color:var(--ink-faint);font-weight:400}
   .pop-view-gg .pvg-sep{color:var(--ink-faint)}
-  .pop-view-gg .pvg-btn{flex:0 0 auto;height:28px;padding:0 11px;border-radius:999px;border:1px solid var(--line-soft);background:var(--card);color:var(--sage);font-family:var(--sans);font-size:11.5px;font-weight:600;white-space:nowrap;line-height:1;letter-spacing:.01em;transition:background .16s ease,border-color .16s ease}
+  .pop-view-gg .pvg-btn{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:4px;height:28px;padding:0 11px;border-radius:999px;border:1px solid var(--line-soft);background:var(--card);color:var(--sage);font-family:var(--sans);font-size:11.5px;font-weight:600;white-space:nowrap;line-height:1;letter-spacing:.01em;transition:background .16s ease,border-color .16s ease}
+  .pop-view-gg .pvg-btn .gg-ico{width:13px;height:13px;flex:0 0 auto}
   .pop-view-gg .pvg-btn:hover{background:var(--sage-soft);border-color:rgba(76,107,83,.4)}
   html[data-theme="dark"] .pop-view-gg .pvg-btn{border-color:rgba(147,179,152,.35)}
   .pop .gg-day-h{margin:12px 0 4px}
   .pop .gg-in{height:36px}
   .pop-gg-foot{display:flex;justify-content:center;margin-top:12px}
-  /* 달력 칸 공과격 숫자 + 절기 아이콘 교대(순수 CSS 3초) */
-  .cell .cell-gg{font-family:var(--mono);font-size:10px;font-weight:700;line-height:1;letter-spacing:-.02em;white-space:nowrap}
+  /* 달력 칸 공과격 SVG 벡터 + 절기 아이콘 교대(순수 CSS 3초) */
+  .cell .cell-gg{display:inline-flex;align-items:center;justify-content:center;line-height:0;pointer-events:none}
   .cell .cell-gg.pos{color:var(--sage)}
   .cell .cell-gg.neg{color:var(--coral)}
-  .cell .cell-gg.corner{position:absolute;right:3px;bottom:2px;font-size:9px;pointer-events:none}
+  .cell .cell-gg.corner{position:absolute;right:3px;bottom:2px;width:11px;height:11px}
   .cell .cell-alt{display:inline-grid;place-items:center}
   .cell .cell-alt > *{grid-area:1/1}
+  .cell .cell-alt .cell-gg{width:11px;height:11px}
+  .gg-ico{display:block;width:100%;height:100%}
   @keyframes ggCellSwapA{0%,42%{opacity:1}50%,92%{opacity:0}100%{opacity:1}}
   @keyframes ggCellSwapB{0%,42%{opacity:0}50%,92%{opacity:1}100%{opacity:0}}
   .cell .cell-alt .ev-ico{animation:ggCellSwapA 3s ease-in-out infinite}
@@ -2469,8 +2472,6 @@
     .gg-add-btn{height:28px;padding:0 10px;font-size:11px}
     .gg-ctrls{gap:4px}
     .gg-seg-b{font-size:11.5px;padding:6px 6px}
-    .cell .cell-gg.corner{font-size:8.5px}
-    .cell .cell-alt .cell-gg{font-size:9px}
     .tl-gg{font-size:9.5px;padding:1px 5px}
   }
   @media (max-width:345px){
@@ -3526,7 +3527,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-1758a</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-1805a</p>
   </footer>
 </div>
 
@@ -3635,7 +3636,7 @@
       </div>
       <div id="popViewGg" class="pop-view-gg" hidden>
         <span class="pvg-sum" id="popViewGgSum"><span class="pvg-gong" id="popViewGgGong"></span><span class="pvg-sep"> · </span><span class="pvg-gwa" id="popViewGgGwa"></span></span>
-        <button type="button" class="pvg-btn" id="popViewGgBtn">공과격 보기</button>
+        <button type="button" class="pvg-btn" id="popViewGgBtn"><svg class="gg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M5 7h14M7 7l-3 6a3 3 0 0 0 6 0L7 7Zm10 0l-3 6a3 3 0 0 0 6 0l-3-6ZM8 21h8"/></svg><span>공과격 보기</span></button>
       </div>
       <div class="pop-acts">
         <button class="btn ghost mini" id="ddGoEdit" type="button" hidden>고쳐 쓰기</button>
@@ -10395,7 +10396,7 @@ function renderCalendar(){
       .concat(ggNet !== null ? [`공과격 ${ggDayTxt(ggNet)}`] : []).join(' · ');
     btn.setAttribute('aria-label', label);
     const n = document.createElement('span'); n.className = 'n'; n.textContent = d.getDate();
-    const ggEl = ggNet !== null ? (()=>{ const s = document.createElement('span'); s.className = 'cell-gg ' + (ggNet < 0 ? 'neg' : 'pos'); s.textContent = ggDayTxt(ggNet); return s; })() : null;
+    const ggEl = ggNet !== null ? (()=>{ const s = document.createElement('span'); s.className = 'cell-gg ' + (ggNet < 0 ? 'neg' : 'pos'); s.setAttribute('aria-hidden','true'); s.innerHTML = GG_ICO_SVG; return s; })() : null;
     const altWrap = ico => { const w = document.createElement('span'); w.className = 'cell-alt'; w.append(ico, ggEl); return w; };
     const iconOnly = !!(ev && k >= TODAY && cnt === 0);
     if (iconOnly){
@@ -15481,6 +15482,7 @@ function ggDayNet(k){
   return net;
 }
 function ggDayTxt(n){ return n >= 0 ? `+${n}` : `-${Math.abs(n)}`; }
+const GG_ICO_SVG = '<svg class="gg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M5 7h14M7 7l-3 6a3 3 0 0 0 6 0L7 7Zm10 0l-3 6a3 3 0 0 0 6 0l-3-6ZM8 21h8"/></svg>';
 function ggHasDay(k){ const a = ggData[k]; return !!(Array.isArray(a) && a.length); }
 function ggScore(sign){
   const wrap = sign === 'g' ? $('#ggGongOpts') : $('#ggGwaOpts');
