@@ -1161,7 +1161,7 @@
   .sg-context .done{color:var(--ink-soft)}
   .sg-context .cur{color:var(--sage);font-weight:700;font-size:1.5em;line-height:1;vertical-align:-.12em;background:var(--gold-soft);border-radius:7px;padding:1px 4px}
   .sg-stage-wrap{position:relative;width:min(100%,430px);margin:0 auto 8px}
-  .sg-nav{position:absolute;top:50%;z-index:3;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:40px;height:80px;padding:0;border:1px solid var(--line);border-radius:999px;background:var(--card);background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(3px);color:var(--sage);font:inherit;font-size:11px;font-weight:700;cursor:pointer;box-shadow:var(--shadow)}
+  .sg-nav{position:absolute;top:50%;z-index:3;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:40px;height:80px;padding:0;border:1px solid var(--line);border-radius:999px;background:var(--card);background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(3px);color:var(--sage);font:inherit;font-size:11px;font-weight:700;cursor:pointer;box-shadow:var(--shadow);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
   .sg-nav svg{width:19px;height:19px}
   .sg-nav:active{transform:translateY(-50%) scale(.96)}
   .sg-nav:disabled{opacity:.35;cursor:default}
@@ -3585,7 +3585,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-2110a</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-2120a</p>
   </footer>
 </div>
 
@@ -5071,8 +5071,45 @@ function initSagyeong(){
     const { starts } = sgAllChars();
     sgSetIdx(starts[Number(e.target.value)] || 0);
   });
-  $('#sgPrevBtn').addEventListener('click', () => sgSetIdx(sgState.idx - 1));
-  $('#sgNextBtn').addEventListener('click', () => sgSetIdx(sgState.idx + 1));
+  /* 사경 이전·다음: 짧게 누르면 1칸, 꾹 누르면 시동 걸듯 천천히 → 점점 빠르게 연속 이동 */
+  (() => {
+    const bindSgHold = (btn, dir) => {
+      if (!btn) return;
+      let timer = null, count = 0, holding = false;
+      const stop = () => { holding = false; if (timer) { clearTimeout(timer); timer = null; } };
+      const step = () => {
+        if (btn.disabled) return false;
+        const next = sgState.idx + dir;
+        if (next < 0 || next >= sgAllChars().total) return false;
+        sgSetIdx(next);
+        return true;
+      };
+      const tick = () => {
+        timer = null;
+        if (!holding || !step()) { stop(); return; }
+        count++;
+        timer = setTimeout(tick, count < 3 ? 210 : count < 8 ? 115 : 55);
+      };
+      btn.addEventListener('pointerdown', e => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        stop();
+        if (btn.disabled) return;
+        e.preventDefault();
+        holding = true; count = 0;
+        if (!step()) { stop(); return; }
+        timer = setTimeout(tick, 340);
+      });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => btn.addEventListener(ev, stop));
+      window.addEventListener('blur', stop);
+      btn.addEventListener('contextmenu', e => { if (holding) e.preventDefault(); });
+      btn.addEventListener('click', e => {
+        if (e.detail !== 0) return; /* 마우스·터치 click은 pointerdown에서 이미 한 칸 이동 */
+        if (!step()) stop(); /* 키보드 Enter·Space 등은 기존처럼 한 칸 */
+      });
+    };
+    bindSgHold($('#sgPrevBtn'), -1);
+    bindSgHold($('#sgNextBtn'), 1);
+  })();
   $('#sgClearBtn').addEventListener('click', () => {
     sgCancelAuto();
     sgState.strokes[sgKey()] && delete sgState.strokes[sgKey()][sgState.idx];
