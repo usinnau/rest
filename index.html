@@ -2416,6 +2416,17 @@
   .gg-seg-help .gg-help-c{width:22px;height:22px;border-radius:50%;border:1px solid var(--line);background:var(--card-2);color:var(--ink-faint);font-family:var(--mono);font-size:11px;line-height:1;display:grid;place-items:center}
   .gg-seg-help:hover .gg-help-c{color:var(--sage);border-color:var(--sage)}
   .pop .gg-sum{margin:6px 0 11px}
+  /* 글 보기 화면 아래 : 그날 공과격 요약 + 공과격 보기 버튼 */
+  .pop-view-gg{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;margin-top:10px;padding:7px 10px;border-radius:10px;border:1px solid var(--line-soft);background:var(--card-2)}
+  .pop-view-gg[hidden]{display:none}
+  .pop-view-gg .pvg-sum{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--mono);font-size:12px;color:var(--ink-soft);letter-spacing:.01em}
+  .pop-view-gg .pvg-gong{color:var(--sage);font-weight:700}
+  .pop-view-gg .pvg-gwa{color:var(--coral);font-weight:700}
+  .pop-view-gg .pvg-gong.zero,.pop-view-gg .pvg-gwa.zero{color:var(--ink-faint);font-weight:400}
+  .pop-view-gg .pvg-sep{color:var(--ink-faint)}
+  .pop-view-gg .pvg-btn{flex:0 0 auto;height:28px;padding:0 11px;border-radius:999px;border:1px solid var(--line-soft);background:var(--card);color:var(--sage);font-family:var(--sans);font-size:11.5px;font-weight:600;white-space:nowrap;line-height:1;letter-spacing:.01em;transition:background .16s ease,border-color .16s ease}
+  .pop-view-gg .pvg-btn:hover{background:var(--sage-soft);border-color:rgba(76,107,83,.4)}
+  html[data-theme="dark"] .pop-view-gg .pvg-btn{border-color:rgba(147,179,152,.35)}
   .pop .gg-day-h{margin:12px 0 4px}
   .pop .gg-in{height:36px}
   .pop-gg-foot{display:flex;justify-content:center;margin-top:12px}
@@ -2435,7 +2446,7 @@
     .cell .cell-alt .cell-gg{animation:none;opacity:0}
   }
   /* 리스트 보기 공과격 배지 */
-  .tl-gg{flex:0 0 auto;font-family:var(--mono);font-size:10.5px;font-weight:700;line-height:1.5;letter-spacing:0;padding:1px 6px;border-radius:999px;white-space:nowrap}
+  .tl-gg{flex:0 0 auto;font-family:var(--mono);font-size:10.5px;font-weight:700;line-height:1.5;letter-spacing:0;padding:1px 6px;border-radius:999px;white-space:nowrap;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
   .tl-gg.pos{color:var(--sage);background:var(--sage-soft)}
   .tl-gg.neg{color:var(--coral);background:var(--coral-soft)}
   @media (max-width:360px){
@@ -2451,6 +2462,9 @@
     .gg-t{font-size:13px}
     .gg-body{padding:2px 13px 13px}
     .gg-sum{font-size:11px;padding:7px 8px}
+    .pop-view-gg{padding:6px 8px;gap:6px}
+    .pop-view-gg .pvg-sum{font-size:11px}
+    .pop-view-gg .pvg-btn{height:26px;padding:0 9px;font-size:10.5px}
     .gg-opts button{min-width:30px;height:28px;padding:0 4px;font-size:11px}
     .gg-add-btn{height:28px;padding:0 10px;font-size:11px}
     .gg-ctrls{gap:4px}
@@ -2468,6 +2482,8 @@
     .gg-opts button{min-width:28px;font-size:10.5px}
     .gg-add-btn{padding:0 8px;font-size:10.5px}
     .gg-seg-b{font-size:11px;padding:6px 5px}
+    .pop-view-gg .pvg-sum{font-size:10.5px}
+    .pop-view-gg .pvg-btn{height:24px;padding:0 8px;font-size:10px}
     .tl-gg{font-size:9px}
   }
 </style>
@@ -3510,7 +3526,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-1752a</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-1758a</p>
   </footer>
 </div>
 
@@ -3616,6 +3632,10 @@
         <p class="da-head" id="ddDharmaHead"></p>
         <p class="da-body" id="ddDharmaBody"></p>
         <p class="da-src" id="ddDharmaSrc"></p>
+      </div>
+      <div id="popViewGg" class="pop-view-gg" hidden>
+        <span class="pvg-sum" id="popViewGgSum"><span class="pvg-gong" id="popViewGgGong"></span><span class="pvg-sep"> · </span><span class="pvg-gwa" id="popViewGgGwa"></span></span>
+        <button type="button" class="pvg-btn" id="popViewGgBtn">공과격 보기</button>
       </div>
       <div class="pop-acts">
         <button class="btn ghost mini" id="ddGoEdit" type="button" hidden>고쳐 쓰기</button>
@@ -9411,6 +9431,11 @@ function applyPopTab(){
   popCompose.hidden = onGg || popState.mode !== 'compose';
   popView.hidden = onGg || popState.mode !== 'view';
   const seg = $('#ggSeg'); if (seg) seg.hidden = popState.mode === 'shared';
+  const ggl = $('#popViewGg');
+  if (ggl){
+    if (popState.mode === 'shared' || onGg) ggl.hidden = true;
+    else if (popState.mode === 'view') paintPopViewGg(popState.key || TODAY);
+  }
   const sw = $('#ggSegWrite'), sg = $('#ggSegGonggwa');
   if (sw) sw.setAttribute('aria-pressed', String(!onGg));
   if (sg) sg.setAttribute('aria-pressed', String(onGg));
@@ -9609,6 +9634,21 @@ function paintPopView(k){
   empty.textContent = ev
     ? `${ev.icon} ${ev.name} · ${ev.desc}`
     : ((k > TODAY) ? '아직 오지 않은 날입니다.' : '이 날은 남긴 마음이 없습니다.');
+  paintPopViewGg(k);
+}
+
+/* 글 보기 화면 아래 : 그날 공과격 요약 줄 (기록이 없거나 도반방 글 풍선이면 숨김) */
+function paintPopViewGg(k){
+  const line = $('#popViewGg'); if (!line) return;
+  if (popState.mode === 'shared'){ line.hidden = true; return; }
+  const arr = Array.isArray(ggData[k]) ? ggData[k] : [];
+  if (!arr.length){ line.hidden = true; return; }
+  let gong = 0, gwa = 0;
+  arr.forEach(it => { const v = Math.abs(Number(it.v) || 0); if (it.sign === 'gwa') gwa += v; else gong += v; });
+  const ge = $('#popViewGgGong'), we = $('#popViewGgGwa');
+  if (ge){ ge.textContent = `공 +${gong}`; ge.classList.toggle('zero', !gong); }
+  if (we){ we.textContent = gwa ? `과 -${gwa}` : '과 0'; we.classList.toggle('zero', !gwa); }
+  line.hidden = false;
 }
 
 /* 오늘 마음 쓰기 풍선 */
@@ -9766,6 +9806,10 @@ $('#ggSegWrite').addEventListener('click', ()=>{
 });
 $('#ggSegGonggwa').addEventListener('click', ()=>{
   if (popState.mode === 'shared' || popState.gg) return;
+  popState.gg = true; applyPopTab(); notePopIn.scrollTop = 0; placePop();
+});
+$('#popViewGgBtn').addEventListener('click', ()=>{
+  if (popState.mode !== 'view') return;
   popState.gg = true; applyPopTab(); notePopIn.scrollTop = 0; placePop();
 });
 $('#ddGoEdit').addEventListener('click', ()=>{
@@ -10582,9 +10626,13 @@ function renderTimeline(){
     }
     row.appendChild(tlIcons(rec));
     if (ggNet !== null){
-      const gb = document.createElement('span');
+      const gb = document.createElement('button');
+      gb.type = 'button';
       gb.className = 'tl-gg ' + (ggNet < 0 ? 'neg' : 'pos');
       gb.textContent = '공과격 ' + ggDayTxt(ggNet);
+      gb.setAttribute('aria-label', `${prettyDate(k)} 공과격 ${ggDayTxt(ggNet)} · 누르면 공과격이 열립니다`);
+      gb.addEventListener('click', ev=>{ ev.stopPropagation(); if (popOpen() && popState.key === k && popState.gg) return; openGgOnly(k, gb); });
+      gb.addEventListener('keydown', ev=>{ if (ev.key === 'Enter' || ev.key === ' ') ev.stopPropagation(); });
       row.appendChild(gb);
     }
     item.appendChild(row);
