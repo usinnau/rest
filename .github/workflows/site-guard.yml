@@ -1,6 +1,7 @@
 # 마음 쉼터(shimteo-site) '올린 직후' 2차 문지기
 # main 브랜치에 push 될 때 직전 커밋(github.event.before) 대비 index.html 삭제 줄이
-# 150줄 이상이고 커밋 메시지에 [allow-large-delete] 가 없으면 워크플로우를 실패(exit 1)로 떨어뜨린다.
+# 30줄을 초과(> 30줄)하고 커밋 메시지에 [allow-large-delete] 가 없으면 워크플로우를 실패(exit 1)로 떨어뜨린다.
+# (길벗 기준과 동일: 30줄 삭제까지 허용, 31줄부터 차단)
 #
 # 참고: 현재 GitHub Pages 설정은 build_type=legacy(브랜치 main /) 이므로 이 워크플로우의 실패는
 #       라이브 배포 자체를 막지 않는 '감시·경보' 역할이다. (Pages를 workflow 기반 배포로 전환하면
@@ -26,7 +27,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout (전체 이력)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -37,7 +38,7 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
         run: |
           set -euo pipefail
-          THRESHOLD=150
+          THRESHOLD=30
           TAG="[allow-large-delete]"
 
           if [ "$EVENT_NAME" != "push" ]; then
@@ -71,13 +72,13 @@ jobs:
               ;;
           esac
 
-          if [ "$DELETED" -ge "$THRESHOLD" ]; then
+          if [ "$DELETED" -gt "$THRESHOLD" ]; then
             if git log --format=%B "$BEFORE..$AFTER" | grep -Fq "$TAG"; then
-              echo "대량 삭제 ${DELETED}줄 >= ${THRESHOLD}줄 이지만 커밋 메시지에 ${TAG} 예외가 있어 통과합니다."
+              echo "대량 삭제 ${DELETED}줄 > ${THRESHOLD}줄 이지만 커밋 메시지에 ${TAG} 예외가 있어 통과합니다."
               exit 0
             fi
-            echo "::error::index.html 삭제 ${DELETED}줄 >= ${THRESHOLD}줄 — 대량 삭제로 차단합니다. 옛날 파일 덮어쓰기 여부를 확인하세요. (예외: 커밋 메시지에 ${TAG})"
+            echo "::error::index.html 삭제 ${DELETED}줄 > ${THRESHOLD}줄 — 대량 삭제로 차단합니다. 옛날 파일 덮어쓰기 여부를 확인하세요. (예외: 커밋 메시지에 ${TAG})"
             exit 1
           fi
 
-          echo "index.html 삭제 ${DELETED}줄 < ${THRESHOLD}줄 → 통과"
+          echo "index.html 삭제 ${DELETED}줄 <= ${THRESHOLD}줄 → 통과"
