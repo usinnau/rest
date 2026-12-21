@@ -3581,7 +3581,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-2045a</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-2052a</p>
   </footer>
 </div>
 
@@ -4074,6 +4074,9 @@ function sgSave(){
 }
 /* 니까야에서 고른 구절 사경: 선택 구절·경전명을 이 기기에 저장하고 사경 탭에 얹습니다 */
 const SG_NK_LS = 'shimteo.sg.nikaya.v1';
+const SG_POST_LS = 'shimteo.sg.post.v1';
+function sgCustomSlot(sutra){ return (sutra === 'nikaya' || sutra === 'post') ? sutra : ''; }
+function sgSlotLs(slot){ return slot === 'post' ? SG_POST_LS : SG_NK_LS; }
 function sgNormalizeNikayaText(raw){
   /* 문장부호·특수기호(점·쉼표·따옴표·말줄임표·괄호·줄표 등)는 여러 개가 이어져도 전부 걸러 내고
      한글·한자·라틴 글자·숫자만 남깁니다. 연속 공백은 한 칸으로 정리하고 줄바꿈은 유지합니다. */
@@ -4081,22 +4084,25 @@ function sgNormalizeNikayaText(raw){
     .replace(/[^0-9A-Za-z\u3131-\u318E\uAC00-\uD7A3\u3400-\u4DBF\u4E00-\u9FFF\s]+/g, ' ')
     .split('\n').map(line => line.replace(/[ \t\f\v]+/g, ' ').trim()).filter(Boolean).join('\n');
 }
-function sgLoadNk(){
+function sgLoadNk(slot){
+  /* 'nikaya'(니까야 구절)와 'post'(쉬는 글)는 서로 다른 저장 칸을 씁니다 */
+  slot = slot === 'post' ? 'post' : 'nikaya';
   try {
-    const d = JSON.parse(localStorage.getItem(SG_NK_LS) || 'null');
+    const d = JSON.parse(localStorage.getItem(sgSlotLs(slot)) || 'null');
     if (!d || typeof d.text !== 'string' || !d.text.trim()) return null;
     return { text:d.text, title:String(d.title || '').trim(), sub:String(d.sub || '').trim(), src:d.src === 'post' ? 'post' : '', at:d.at || 0 };
   } catch(e){ return null; }
 }
-function sgSaveNk(d){
-  try { localStorage.setItem(SG_NK_LS, JSON.stringify(d)); return true; } catch(e){ return false; }
+function sgSaveNk(d, slot){
+  slot = slot === 'post' ? 'post' : 'nikaya';
+  try { localStorage.setItem(sgSlotLs(slot), JSON.stringify(d)); return true; } catch(e){ return false; }
 }
-function sgNkTitleOf(d){
+function sgNkTitleOf(d, slot){
   /* 니까야 사경 제목: 앞의 '니까야 · '와 경전명 안의 괄호 한문(예: (梵網經)),
      ' · 1/21회' 표시를 빼고 '경전명 - 소제목'으로 깔끔하게 표시합니다.
      쉬는 글은 '쉬는 글 · 제목' 그대로 둡니다. */
   d = d || {};
-  if (d.src === 'post') return '쉬는 글 · ' + (String(d.title || '').trim() || '선택한 구절');
+  if (slot === 'post' || d.src === 'post') return '쉬는 글 · ' + (String(d.title || '').trim() || '선택한 구절');
   const base = String(d.title || '').trim()
     .replace(/^니까야\s*·\s*/, '')
     .replace(/\s*[（(][^）)]*[）)]/g, '')
@@ -4107,56 +4113,138 @@ function sgNkTitleOf(d){
 }
 function sgSyncNkOption(){
   const sel = $('#sgSutraSel'); if (!sel) return null;
-  const d = sgLoadNk();
-  let opt = sel.querySelector('option[value="nikaya"]');
-  if (!d) { if (opt) opt.remove(); return null; }
-  const label = sgNkTitleOf(d);
-  if (!opt) { opt = document.createElement('option'); opt.value = 'nikaya'; sel.appendChild(opt); }
-  if (opt.textContent !== label) opt.textContent = label;
-  return opt;
+  /* 저장된 니까야·쉬는 글이 있으면 각각 3번·4번 칸으로 복원합니다(둘 다 있으면 1~4 모두) */
+  ['nikaya', 'post'].forEach(slot => {
+    const d = sgLoadNk(slot);
+    let opt = sel.querySelector('option[value="' + slot + '"]');
+    if (!d) { if (opt) opt.remove(); return; }
+    const label = sgNkTitleOf(d, slot);
+    if (!opt) {
+      opt = document.createElement('option'); opt.value = slot;
+      if (slot === 'post') {
+        const nkOpt = sel.querySelector('option[value="nikaya"]');
+        if (nkOpt) nkOpt.insertAdjacentElement('afterend', opt); else sel.appendChild(opt);
+      } else {
+        const postOpt = sel.querySelector('option[value="post"]');
+        if (postOpt) postOpt.insertAdjacentElement('beforebegin', opt); else sel.appendChild(opt);
+      }
+    }
+    if (opt.textContent !== label) opt.textContent = label;
+  });
+  return null;
 }
-function sgOpenFromNikaya(rawText, title, sub, src){
+function sgSlotProgress(slot){
+  /* 그 칸에 이미 쓴 획·위치를 챕니다(메모리 우선, 없으면 기기 저장분 확인) */
+  const key = slot + ':hangul';
+  let strokes = sgState.strokes[key], pos = sgState.pos[key] || 0;
+  if (!sgWrittenEntries(strokes).length) {
+    try {
+      const _s = JSON.parse(localStorage.getItem(SG_LS) || '{}');
+      const ds = _s && _s.strokes && _s.strokes[key];
+      if (sgWrittenEntries(ds).length) {
+        strokes = ds; pos = (_s.pos && _s.pos[key]) || 0;
+        sgState.strokes[key] = ds; sgState.pos[key] = pos;
+      }
+    } catch(e){}
+  }
+  return { key, strokes: strokes || {}, pos };
+}
+function sgOpenCustom(slot, rawText, title, sub){
+  slot = sgCustomSlot(slot); if (!slot) return;
   const text = sgNormalizeNikayaText(rawText);
   if (!text || !sgChars(text).length) return;
-  const prev = sgLoadNk();
-  const data = { text, title:String(title || '').trim() || '선택한 구절', sub:String(sub || '').trim(), at:Date.now() };
-  if (src === 'post') data.src = 'post';
-  const same = !!(prev && prev.text === text && prev.title === data.title && (prev.src || '') === (data.src || ''));
-  if (!sgSaveNk(data)) return;
-  sgSyncNkOption();
-  /* 새 구절을 고르면 이전 니까야 사경 진행도만 비웁니다(반야심경·금강경은 그대로) */
+  const cleanTitle = String(title || '').trim() || (slot === 'post' ? '오늘의 글' : '선택한 구절');
+  const cleanSub = slot === 'post' ? '' : String(sub || '').trim();
+  const prev = sgLoadNk(slot);
+  const same = !!(prev && prev.text === text && prev.title === cleanTitle);
+  const key = slot + ':hangul';
+  let archived = false;
   if (!same) {
-    if (sgState.strokes['nikaya:hangul']) delete sgState.strokes['nikaya:hangul'];
-    if (sgState.pos['nikaya:hangul']) delete sgState.pos['nikaya:hangul'];
+    const prog = sgSlotProgress(slot);
+    const prevEntries = sgWrittenEntries(prog.strokes);
+    if (prev && prevEntries.length) {
+      /* 같은 칸에 다른 글이 들어오면 쓰던 것은 보관함에 1건 자동 저장합니다 */
+      const now = new Date();
+      const item = {
+        id: now.getTime(),
+        sutra: slot,
+        lang: 'hangul',
+        savedAt: now.toISOString(),
+        written: prevEntries.length,
+        pos: prog.pos,
+        strokes: JSON.parse(JSON.stringify(prog.strokes)),
+        nk: JSON.parse(JSON.stringify(prev))
+      };
+      const list = sgLoadSaved();
+      while (list.some(x => x.id === item.id)) item.id++;
+      list.unshift(item);
+      if (!sgStoreSaved(list)) {
+        alert('기기 저장 공간이 부족해 쓰던 글을 보관함에 담지 못했습니다. 쓰던 글은 그대로 남아 있습니다.');
+        return;
+      }
+      archived = true;
+    }
+  }
+  const data = { text, title: cleanTitle, sub: cleanSub, at: Date.now() };
+  if (!sgSaveNk(data, slot)) return;
+  sgSyncNkOption();
+  if (!same) {
+    /* 새 글이므로 이 칸의 진행도만 비웁니다(다른 칸은 그대로) */
+    delete sgState.strokes[key];
+    delete sgState.pos[key];
   }
   sgCancelAuto();
-  sgState.sutra = 'nikaya'; sgState.lang = 'hangul';
-  sgState.idx = sgState.pos[sgKey()] || 0;
+  sgState.sutra = slot; sgState.lang = 'hangul';
+  sgState.idx = sgState.pos[key] || 0;
   sgState.drawing = false; sgState.cur = null;
   sgSave();
   showTab('sagyeong');
   sgRender();
+  if (archived) { sgRenderSaved(); toast('쓰던 글을 보관함에 담아 두고 새 글을 열었어요'); }
   window.scrollTo({ top:0, behavior:'smooth' });
 }
-function sgOpenFromPost(rawText, title){
-  /* 쉬는 글을 사경 탭으로: 니까야 구절과 같은 자리(shimteo.sg.nikaya.v1)에 '쉬는 글' 구분으로 얹습니다 */
-  const t = String(title || '').trim() || '오늘의 글';
-  sgOpenFromNikaya(rawText, t, '', 'post');
+function sgOpenFromNikaya(rawText, title, sub){
+  sgOpenCustom('nikaya', rawText, title, sub);
 }
+function sgOpenFromPost(rawText, title){
+  /* 쉬는 글은 니까야와 다른 칸(shimteo.sg.post.v1)에 담습니다 */
+  sgOpenCustom('post', rawText, String(title || '').trim() || '오늘의 글', '');
+}
+function sgMigrateLegacyPost(){
+  /* 예전에는 쉬는 글도 니까야 칸(shimteo.sg.nikaya.v1)에 담았는데, 이제 post 칸으로 옮깁니다 */
+  try {
+    const raw = JSON.parse(localStorage.getItem(SG_NK_LS) || 'null');
+    if (!raw || raw.src !== 'post' || typeof raw.text !== 'string' || !raw.text.trim()) return;
+    if (!localStorage.getItem(SG_POST_LS)) {
+      localStorage.setItem(SG_POST_LS, JSON.stringify({ text:raw.text, title:String(raw.title || '').trim(), sub:'', at:raw.at || Date.now() }));
+      const kOld = 'nikaya:hangul', kNew = 'post:hangul';
+      if (!sgWrittenEntries(sgState.strokes[kNew]).length && sgWrittenEntries(sgState.strokes[kOld]).length) {
+        sgState.strokes[kNew] = sgState.strokes[kOld];
+        sgState.pos[kNew] = sgState.pos[kOld] || 0;
+        delete sgState.strokes[kOld];
+        delete sgState.pos[kOld];
+      }
+      if (sgState.sutra === 'nikaya') sgState.sutra = 'post';
+      sgSave();
+    }
+    localStorage.removeItem(SG_NK_LS);
+  } catch(e){}
+}
+sgMigrateLegacyPost();
 function sgChapters(sutra, lang, nk){
   sutra = sutra || sgState.sutra; lang = lang || sgState.lang;
   if (sutra === 'heart') return [{ name:'반야심경', text: lang === 'hanja' ? SG_HEART_HANJA : SG_HEART_HANGUL }];
-  if (sutra === 'nikaya') {
-    const d = nk || sgLoadNk();
-    return [{ name:sgNkTitleOf(d), text:(d && d.text) || '' }];
+  if (sutra === 'nikaya' || sutra === 'post') {
+    const d = nk || sgLoadNk(sutra);
+    return [{ name:sgNkTitleOf(d, sutra), text:(d && d.text) || '' }];
   }
   const src = lang === 'hanja' ? SG_DIAMOND_HANJA : SG_DIAMOND_HANGUL;
   return src.map(c => ({ name:c[0], text:c[1] }));
 }
 function sgTitleOf(sutra, lang, nk){
-  if (sutra === 'nikaya') {
-    const d = nk || sgLoadNk();
-    return sgNkTitleOf(d);
+  if (sutra === 'nikaya' || sutra === 'post') {
+    const d = nk || sgLoadNk(sutra);
+    return sgNkTitleOf(d, sutra);
   }
   return (sutra === 'heart' ? '반야심경' : '금강경') + ' ' + (lang === 'hanja' ? '한문본' : '한글본');
 }
@@ -4408,11 +4496,11 @@ function sgRender(){
     colorBtn.title = '획 색상 · ' + (SG_COLOR_NAMES[sgState.color] || '먹색');
   }
   sgSyncNkOption();
-  if (sgState.sutra === 'nikaya' && !sgLoadNk()) { sgState.sutra = 'heart'; sgState.lang = 'hangul'; }
-  if (sgState.sutra === 'nikaya') sgState.lang = 'hangul';
+  if (sgCustomSlot(sgState.sutra) && !sgLoadNk(sgState.sutra)) { sgState.sutra = 'heart'; sgState.lang = 'hangul'; }
+  if (sgCustomSlot(sgState.sutra)) sgState.lang = 'hangul';
   $('#sgSutraSel').value = sgState.sutra;
   const langSel = $('#sgLangSel');
-  if (langSel) { langSel.value = sgState.lang; langSel.hidden = sgState.sutra === 'nikaya'; }
+  if (langSel) { langSel.value = sgState.lang; langSel.hidden = !!sgCustomSlot(sgState.sutra); }
   const sel = $('#sgChapterSel');
   sel.hidden = sgState.sutra !== 'diamond';
   if (sgState.sutra === 'diamond') {
@@ -4439,7 +4527,7 @@ function sgRender(){
     autoBtn.setAttribute('aria-pressed', sgState.auto ? 'true' : 'false');
     autoBtn.textContent = sgState.auto ? '자동 넘김 켬' : '자동 넘김 끔';
   }
-  $('#sgProgressTxt').innerHTML = ((sgState.sutra === 'diamond' || sgState.sutra === 'nikaya') ? chs[ci].name + ' · ' : '') +
+  $('#sgProgressTxt').innerHTML = ((sgState.sutra === 'diamond' || sgCustomSlot(sgState.sutra)) ? chs[ci].name + ' · ' : '') +
     '전체 <b>' + total.toLocaleString('ko-KR') + '자</b> 중 <b>' + (sgState.idx + 1).toLocaleString('ko-KR') + '째</b> 글자' +
     (written ? ' · 쓴 글자 ' + written.toLocaleString('ko-KR') + '자' : '');
   $('#sgBarFill').style.width = (total ? ((sgState.idx + 1) / total * 100) : 0) + '%';
@@ -4482,8 +4570,8 @@ function sgSetIdx(idx){
 function sgSwitch(sutra, lang){
   sgCancelAuto();
   if (sutra) sgState.sutra = sutra;
-  if (sgState.sutra === 'nikaya') {
-    if (!sgLoadNk()) sgState.sutra = 'heart';
+  if (sgCustomSlot(sgState.sutra)) {
+    if (!sgLoadNk(sgState.sutra)) sgState.sutra = 'heart';
     else sgState.lang = 'hangul';
   } else if (lang) sgState.lang = lang;
   sgState.idx = sgState.pos[sgKey()] || 0;
@@ -4740,7 +4828,7 @@ async function sgDownloadImage(sutra, lang, strokesMap, savedAt, nk){
   if (!sgWrittenEntries(strokesMap).length) { alert('아직 쓴 글자가 없습니다.'); return; }
   const stamp = sgStampTxt(savedAt);
   if (sutra !== 'diamond') {
-    /* 반야심경·니까야는 지금처럼 PNG 한 장 */
+    /* 반야심경·니까야·쉬는 글은 지금처럼 PNG 한 장 */
     const cv = sgMakeImage(sutra, lang, strokesMap, savedAt, { nk });
     if (!cv) { alert('아직 쓴 글자가 없습니다.'); return; }
     sgSaveBlob(new Blob([await sgCanvasPngBytes(cv)], { type:'image/png' }), '사경_' + stamp + '.png');
@@ -4798,7 +4886,7 @@ function sgOpenPreview(item){
   const sutra = item ? item.sutra : sgState.sutra;
   const lang = item ? item.lang : sgState.lang;
   const strokes = item ? item.strokes : sgState.strokes[sgKey()];
-  const nk = sutra === 'nikaya' ? (item && item.nk ? item.nk : sgLoadNk()) : null;
+  const nk = sgCustomSlot(sutra) ? (item && item.nk ? item.nk : sgLoadNk(sutra)) : null;
   const cv = sgMakeImage(sutra, lang, strokes, item ? item.savedAt : undefined, { nk });
   if (!cv) { alert('아직 쓴 글자가 없습니다.'); return; }
   sgPreviewItem = item || null;
@@ -4832,8 +4920,8 @@ function sgRenderSaved(){
     img.alt = '';
     img.src = sgThumbUrl(sgMakeImage(item.sutra, item.lang, item.strokes, item.savedAt, { nk: item.nk }));
     const b = document.createElement('b');
-    b.textContent = (item.sutra === 'nikaya' && item.nk && item.nk.src === 'post')
-      ? '쉬는 글'
+    b.textContent = (item.sutra === 'post' || (item.sutra === 'nikaya' && item.nk && item.nk.src === 'post'))
+      ? '쉬는 글·한글'
       : (item.sutra === 'heart' ? '반야심경' : item.sutra === 'nikaya' ? '니까야' : '금강경') + '·' + (item.lang === 'hanja' ? '한문' : '한글');
     const span = document.createElement('span');
     const sd = new Date(item.savedAt);
@@ -4859,7 +4947,7 @@ function sgSaveWritten(){
     pos: sgState.idx,
     strokes: JSON.parse(JSON.stringify(sgState.strokes[key] || {}))
   };
-  if (sgState.sutra === 'nikaya') { const nk = sgLoadNk(); if (nk) item.nk = JSON.parse(JSON.stringify(nk)); }
+  if (sgCustomSlot(sgState.sutra)) { const nk = sgLoadNk(sgState.sutra); if (nk) item.nk = JSON.parse(JSON.stringify(nk)); }
   const list = sgLoadSaved();
   list.unshift(item);
   if (!sgStoreSaved(list)) {
@@ -4876,13 +4964,14 @@ function sgSaveWritten(){
 }
 function sgResumeSaved(item){
   if (!item) return;
-  const sutra = item.sutra === 'diamond' ? 'diamond' : item.sutra === 'nikaya' ? 'nikaya' : 'heart';
-  const lang = sutra === 'nikaya' ? 'hangul' : (item.lang === 'hanja' ? 'hanja' : 'hangul');
+  const legacyPost = item.sutra === 'nikaya' && item.nk && item.nk.src === 'post';
+  const sutra = item.sutra === 'diamond' ? 'diamond' : item.sutra === 'post' ? 'post' : item.sutra === 'nikaya' ? (legacyPost ? 'post' : 'nikaya') : 'heart';
+  const lang = sgCustomSlot(sutra) ? 'hangul' : (item.lang === 'hanja' ? 'hanja' : 'hangul');
   const key = sutra + ':' + lang;
   const total = sgFlatChars(sutra, lang, item.nk).length;
   const entries = sgWrittenEntries(item.strokes);
   if (!entries.length || !total) { alert('이어 쓸 내용이 없습니다.'); return; }
-  const prevNk = sutra === 'nikaya' ? sgLoadNk() : null;
+  const prevNk = sgCustomSlot(sutra) ? sgLoadNk(sutra) : null;
   /* 이어 쓸 자리: 저장할 때의 위치, 옛 저장본은 마지막 쓴 글자 다음 */
   let pos = Number.isInteger(item.pos) ? item.pos : entries[entries.length - 1][0] + 1;
   pos = Math.max(0, Math.min(pos, total - 1));
@@ -4901,7 +4990,7 @@ function sgResumeSaved(item){
       pos: key === sgKey() ? sgState.idx : (sgState.pos[key] || 0),
       strokes: JSON.parse(JSON.stringify(sgState.strokes[key] || {}))
     };
-    if (sutra === 'nikaya') archive.nk = prevNk || item.nk || null;
+    if (sgCustomSlot(sutra)) archive.nk = JSON.parse(JSON.stringify(prevNk || item.nk || null));
   }
   /* 보관함에서 꺼내 이어 쓰므로 목록에서는 빼고, 쓰던 것은 그 자리에 보관합니다 */
   const list = sgLoadSaved().filter(x => x.id !== item.id);
@@ -4911,8 +5000,8 @@ function sgResumeSaved(item){
     return;
   }
   sgCancelAuto();
-  if (sutra === 'nikaya') {
-    if (item.nk && item.nk.text) sgSaveNk(item.nk);
+  if (sgCustomSlot(sutra)) {
+    if (item.nk && item.nk.text) sgSaveNk(item.nk, sutra);
     sgSyncNkOption();
   }
   sgState.sutra = sutra;
@@ -4933,8 +5022,8 @@ function initSagyeong(){
   const cv = $('#sgCanvas'); if (!cv || cv.dataset.sgInit) return;
   cv.dataset.sgInit = '1';
   sgSyncNkOption();
-  if (sgState.sutra === 'nikaya' && !sgLoadNk()) { sgState.sutra = 'heart'; sgState.lang = 'hangul'; }
-  if (sgState.sutra === 'nikaya') sgState.lang = 'hangul';
+  if (sgCustomSlot(sgState.sutra) && !sgLoadNk(sgState.sutra)) { sgState.sutra = 'heart'; sgState.lang = 'hangul'; }
+  if (sgCustomSlot(sgState.sutra)) sgState.lang = 'hangul';
   sgState.idx = sgState.pos[sgKey()] || 0;
   const colorPop = $('#sgColorPop'), colorBtn = $('#sgColorBtn');
   const setColorPop = open => {
