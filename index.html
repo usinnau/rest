@@ -583,7 +583,7 @@
   .note-foot{margin-top:12px}
   .note-opts{display:flex;flex-direction:column;align-items:flex-start;gap:9px}
   .note-opts .dharma-row{margin-top:0}
-  .note-opts .nick-row{margin-top:0;width:100%}
+  .note-opts .nick-row{margin-top:1px;width:100%}
   .note-btns{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:11px;flex-wrap:wrap}
   .chk{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-soft);cursor:pointer;user-select:none}
   .chk input{appearance:none;width:18px;height:18px;border-radius:5px;border:1.4px solid var(--line);background:var(--paper);display:grid;place-items:center;transition:.18s}
@@ -897,11 +897,7 @@
   .pop .pop-acts{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px}
   .pop .pop-acts:empty{display:none}
   .pop .pop-empty{margin:2px 0 0;font-size:12.5px;color:var(--ink-faint)}
-  /* 도반방에 보일 이름 : 이름 한 줄(라벨 + 입력칸), 그 아래 안내 한 줄로 단정하게 */
-  .pop .nick-row{margin-top:0;width:100%;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:5px 8px;padding:9px 11px}
-  .pop .nick-row[hidden]{display:none}
-  .pop .nick-row input{width:100%;max-width:none;min-width:0;padding:7px 10px;font-size:13.5px}
-  .pop .nick-row .hint{grid-column:1/-1;margin:0;padding-right:0;font-size:11px;line-height:1.45;white-space:normal;overflow:visible;text-overflow:clip;letter-spacing:0}
+  .pop .nick-row{margin-top:9px}
   .pop .msg{margin-top:7px}
   .chip{font-size:12px;padding:4px 10px;border-radius:999px;background:var(--card-2);border:1px solid var(--line-soft);color:var(--ink-faint)}
   .chip.on{background:var(--sage-soft);border-color:rgba(76,107,83,.3);color:var(--sage)}
@@ -3353,7 +3349,7 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-2235a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-2235b</p>
   </footer>
 </div>
 
@@ -3412,11 +3408,6 @@
       <textarea id="noteText" rows="2" maxlength="1000" placeholder="지금 마음에 떠오르는 것을 가만히 적어 보세요. 예) 오늘은 서두르지 않아도 괜찮았다."></textarea>
       <div class="note-foot">
         <div class="note-opts">
-          <div class="nick-row" id="nickRow" hidden>
-            <label for="authorName">도반방에 보일 이름</label>
-            <input id="authorName" type="text" maxlength="20" value="익명도반" placeholder="익명도반" autocomplete="off" spellcheck="false">
-            <span class="hint">이 이름은 이 기기에 기억됩니다.</span>
-          </div>
           <label class="chk"><input type="checkbox" id="noteShare"><span>도반방 함께 나누기</span></label>
           <div class="dharma-row" id="dharmaRow">
             <label class="chk"><input type="checkbox" id="noteDharma"><span>부처님법 답변받기</span></label>
@@ -3424,6 +3415,11 @@
               <option value="buddha">부처님 말씀</option>
               <option value="polite">부드러운 존댓말</option>
             </select>
+          </div>
+          <div class="nick-row" id="nickRow" hidden>
+            <label for="authorName">도반방에 보일 이름</label>
+            <input id="authorName" type="text" maxlength="20" value="익명도반" placeholder="익명도반" autocomplete="off" spellcheck="false">
+            <span class="hint">이 이름은 이 기기에 기억됩니다.</span>
           </div>
           <p class="hint" id="offlineComposeHint" hidden style="color:var(--coral)">📡 인터넷이 연결되어 있지 않아 내 달력에만 저장됩니다.</p>
         </div>
@@ -6799,7 +6795,9 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
     rmTm = setTimeout(() => { coach.hidden = true; }, 480);
   };
   const bodyEl = $('#nikayaBody');
-  /* 안내는 들어오자마자 띄우지 않고, 본문 중간쯤에 닿으면 그때 보여줍니다. */
+  /* 안내는 들어오자마자 띄우지 않습니다. 짧은 편이라도 마찬가지이며,
+     사용자가 직접 스크롤해 중간 본문에 닿을 때만 보여줍니다. */
+  let entryScrollY = window.scrollY || 0, userScrolledDown = false;
   const atBodyMiddle = () => {
     if (!bodyEl) return false;
     const r = bodyEl.getBoundingClientRect();
@@ -6808,7 +6806,7 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
   };
   const maybeShowCoach = () => {
     syncFloatToc();
-    if (panel.hidden || !atBodyMiddle()) return;
+    if (panel.hidden || !userScrolledDown || !atBodyMiddle()) return;
     try {
       if (localStorage.getItem(KEY) === TODAY) return;
       localStorage.setItem(KEY, TODAY);
@@ -6819,13 +6817,26 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
     hideTm = setTimeout(hideCoach, 5000);
   };
   coach.addEventListener('click', hideCoach);
-  window.addEventListener('scroll', maybeShowCoach, { passive: true });
-  window.addEventListener('resize', maybeShowCoach);
+  window.addEventListener('scroll', () => {
+    if (panel.hidden) return;
+    /* 진입 시점보다 실제로 아래로 내렸을 때만 사용자 스크롤로 봅니다.
+       (진입·편 이동 때의 자동 스크롤로는 뜨지 않습니다.) */
+    const y = window.scrollY || 0;
+    if (!userScrolledDown && y < entryScrollY) entryScrollY = y;
+    if (y > entryScrollY + 80) userScrolledDown = true;
+    maybeShowCoach();
+  }, { passive: true });
+  window.addEventListener('resize', syncFloatToc);
   if (typeof MutationObserver !== 'undefined') {
-    new MutationObserver(() => { syncFloatToc(); if (!panel.hidden) maybeShowCoach(); else hideCoach(); })
-      .observe(panel, { attributes: true, attributeFilter: ['hidden'] });
+    new MutationObserver(() => {
+      syncFloatToc();
+      if (!panel.hidden) { entryScrollY = window.scrollY || 0; userScrolledDown = false; }
+      else hideCoach();
+    }).observe(panel, { attributes: true, attributeFilter: ['hidden'] });
+    /* 편이 바뀌어 본문이 새로 그려지면 다시 직접 내려야 뜹니다. */
+    if (bodyEl) new MutationObserver(() => { entryScrollY = window.scrollY || 0; userScrolledDown = false; })
+      .observe(bodyEl, { childList: true });
   }
-  maybeShowCoach();
 })();
 
 /* ---------- 실사 절하는 법 (새 페이지) : 누르기 전에는 영상을 받지 않습니다 ---------- */
