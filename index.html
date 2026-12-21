@@ -2404,17 +2404,19 @@
   .gg-x{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;color:var(--ink-faint);font-size:14px;line-height:1;display:grid;place-items:center}
   .gg-x:hover{background:var(--card-2);color:var(--ink)}
   .gg-dlg-acts{display:flex;justify-content:center;margin-top:14px}
-  /* 공과격 — 글쓰기 창 상단 세그먼트 스위치 */
-  .gg-seg{display:flex;align-items:center;gap:2px;margin:0 26px 10px 0}
-  .gg-seg[hidden]{display:none}
-  .gg-seg-pill{flex:1;min-width:0;display:flex;gap:3px;padding:3px;border-radius:999px;border:1px solid var(--line-soft);background:var(--card-2)}
-  .gg-seg-b{flex:1;min-width:0;padding:6px 8px;border-radius:999px;background:transparent;font-family:var(--sans);font-size:12px;font-weight:600;color:var(--ink-faint);letter-spacing:.01em;white-space:nowrap;line-height:1.25;transition:.18s ease}
-  .gg-seg-b[aria-pressed="true"]{background:linear-gradient(180deg,var(--sage),#3F5A45);color:#fff;box-shadow:0 4px 12px -7px rgba(76,107,83,.9)}
-  html[data-theme="dark"] .gg-seg-b[aria-pressed="true"]{background:linear-gradient(180deg,#7FA287,#5E7F66);color:#10130F}
-  .gg-seg-b:hover:not([aria-pressed="true"]){color:var(--ink);background:var(--card)}
-  .gg-seg-help{flex:0 0 auto;width:36px;height:36px;padding:0;border:0;background:transparent;display:grid;place-items:center;touch-action:manipulation}
-  .gg-seg-help .gg-help-c{width:22px;height:22px;border-radius:50%;border:1px solid var(--line);background:var(--card-2);color:var(--ink-faint);font-family:var(--mono);font-size:11px;line-height:1;display:grid;place-items:center}
-  .gg-seg-help:hover .gg-help-c{color:var(--sage);border-color:var(--sage)}
+  /* 공과격 체크박스 한 줄 · 글쓰기 폼에 통합 */
+  #ggRow{display:flex;align-items:center;gap:4px;width:100%}
+  #ggRow[hidden]{display:none}
+  #popCompose.gg-only > h3,
+  #popCompose.gg-only > .hint,
+  #popCompose.gg-only > .daily-hint,
+  #popCompose.gg-only > .edit-hint,
+  #popCompose.gg-only > .sr,
+  #popCompose.gg-only > textarea,
+  #popCompose.gg-only .note-opts > :not(#ggRow):not(#popGg),
+  #popCompose.gg-only .note-btns{display:none}
+  #popCompose.gg-only .note-foot{margin-top:0}
+  #popCompose .note-opts > #popGg{width:100%;margin-top:2px}
   .pop .gg-sum{margin:6px 0 11px}
   /* 글 보기 화면 아래 : 그날 공과격 요약 + 공과격 보기 버튼 */
   .pop-view-gg{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;margin-top:10px;padding:7px 10px;border-radius:10px;border:1px solid var(--line-soft);background:var(--card-2)}
@@ -2423,6 +2425,7 @@
   .pop-view-gg .pvg-gong{color:var(--sage);font-weight:700}
   .pop-view-gg .pvg-gwa{color:var(--coral);font-weight:700}
   .pop-view-gg .pvg-gong.zero,.pop-view-gg .pvg-gwa.zero{color:var(--ink-faint);font-weight:400}
+  .pop-view-gg .pvg-none{color:var(--ink-faint);font-weight:400}
   .pop-view-gg .pvg-sep{color:var(--ink-faint)}
   .pop-view-gg .pvg-btn{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:4px;height:28px;padding:0 11px;border-radius:999px;border:1px solid var(--line-soft);background:var(--card);color:var(--sage);font-family:var(--sans);font-size:11.5px;font-weight:600;white-space:nowrap;line-height:1;letter-spacing:.01em;transition:background .16s ease,border-color .16s ease}
   .pop-view-gg .pvg-btn .gg-ico{width:13px;height:13px;flex:0 0 auto}
@@ -2472,7 +2475,6 @@
     .gg-opts button{min-width:30px;height:28px;padding:0 4px;font-size:11px}
     .gg-add-btn{height:28px;padding:0 10px;font-size:11px}
     .gg-ctrls{gap:4px}
-    .gg-seg-b{font-size:11.5px;padding:6px 6px}
     .tl-gg{font-size:9.5px;padding:1px 5px}
     .cell .cell-gg{font-size:8.5px}
     .cell .cell-gg .gg-ico{width:8.5px;height:8.5px}
@@ -2485,7 +2487,6 @@
     .gg-opts{gap:3px}
     .gg-opts button{min-width:28px;font-size:10.5px}
     .gg-add-btn{padding:0 8px;font-size:10.5px}
-    .gg-seg-b{font-size:11px;padding:6px 5px}
     .pop-view-gg .pvg-sum{font-size:10.5px}
     .pop-view-gg .pvg-btn{height:24px;padding:0 8px;font-size:10px}
     .tl-gg{font-size:9px}
@@ -3530,7 +3531,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-1812a</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-1820a</p>
   </footer>
 </div>
 
@@ -3580,13 +3581,6 @@
   <i class="pop-tip" id="notePopTip" aria-hidden="true"><span class="tip-line"></span><span class="tip-fill"></span></i>
   <button class="pop-x" id="notePopClose" type="button" aria-label="닫기" title="닫기">✕</button>
   <div class="pop-in" id="notePopIn">
-    <div class="gg-seg" id="ggSeg" hidden>
-      <div class="gg-seg-pill" role="group" aria-label="글쓰기 창 갈래">
-        <button type="button" class="gg-seg-b" id="ggSegWrite" aria-pressed="true">마음 글쓰기</button>
-        <button type="button" class="gg-seg-b" id="ggSegGonggwa" aria-pressed="false">공과격</button>
-      </div>
-      <button type="button" class="gg-seg-help" id="ggSegHelp" aria-label="공과격이란? 안내"><span class="gg-help-c">?</span></button>
-    </div>
     <div id="popCompose">
       <h3><span id="popComposeHead">마음 남기기</span> <span class="h3-note" id="popOnce">(하루에 한 번)</span></h3>
       <p class="hint" id="popComposeHint">한 줄이어도 좋고, 길게 적어도 좋습니다. 정해진 형식은 없습니다.</p>
@@ -3604,12 +3598,47 @@
               <option value="polite">부드러운 존댓말</option>
             </select>
           </div>
+          <div class="gg-row" id="ggRow">
+            <label class="chk"><input type="checkbox" id="noteGg"><span>공과격</span></label>
+            <button type="button" class="gg-help gg-inline-help" id="ggInlineHelp" aria-label="공과격 안내">?</button>
+          </div>
           <div class="nick-row" id="nickRow" hidden>
             <label for="authorName">도반방에 보일 이름</label>
             <input id="authorName" type="text" maxlength="20" value="익명도반" placeholder="익명도반" autocomplete="off" spellcheck="false">
             <span class="hint">이 이름은 이 기기에 기억됩니다.</span>
           </div>
           <p class="hint" id="offlineComposeHint" hidden style="color:var(--coral)">📡 인터넷이 연결되어 있지 않아 내 달력에만 저장됩니다.</p>
+          <div id="popGg" hidden>
+            <h3 id="popGgHead">공과격 · 하루 돌아보기</h3>
+            <div class="gg-sum" id="ggSum">이달 공 +0 · 과 -0 · 합계 ±0</div>
+            <div class="gg-row gg-gong">
+              <input type="text" class="gg-in" id="ggGongText" maxlength="90" placeholder="예: 화가 올라왔지만 참고 미소 지음" aria-label="공(잘한 일) 한 줄" autocomplete="off">
+              <div class="gg-ctrls">
+                <div class="gg-opts" id="ggGongOpts" role="group" aria-label="공 점수">
+                  <button type="button" data-v="1" aria-pressed="true">+1</button>
+                  <button type="button" data-v="3" aria-pressed="false">+3</button>
+                  <button type="button" data-v="5" aria-pressed="false">+5</button>
+                  <button type="button" data-v="10" aria-pressed="false">+10</button>
+                </div>
+                <button type="button" class="gg-add-btn gong" id="ggGongAdd">공 기록</button>
+              </div>
+            </div>
+            <div class="gg-row gg-gwa">
+              <input type="text" class="gg-in" id="ggGwaText" maxlength="90" placeholder="예: 말투가 거칠어져 상대를 서운하게 함" aria-label="과(잘못한 일) 한 줄" autocomplete="off">
+              <div class="gg-ctrls">
+                <div class="gg-opts" id="ggGwaOpts" role="group" aria-label="과 점수">
+                  <button type="button" data-v="1" aria-pressed="true">-1</button>
+                  <button type="button" data-v="3" aria-pressed="false">-3</button>
+                  <button type="button" data-v="5" aria-pressed="false">-5</button>
+                  <button type="button" data-v="10" aria-pressed="false">-10</button>
+                </div>
+                <button type="button" class="gg-add-btn gwa" id="ggGwaAdd">과 기록</button>
+              </div>
+            </div>
+            <div class="gg-day-h"><b id="ggDayLabel"></b><span>기록</span></div>
+            <ul class="gg-list" id="ggList"></ul>
+            <div class="pop-gg-foot"><button type="button" class="btn ghost mini" id="ggClose">닫기</button></div>
+          </div>
         </div>
         <div class="note-btns">
           <span class="counter"><span id="noteLen">0</span>/1000</span>
@@ -3639,7 +3668,7 @@
       </div>
       <div id="popViewGg" class="pop-view-gg" hidden>
         <span class="pvg-sum" id="popViewGgSum"><span class="pvg-gong" id="popViewGgGong"></span><span class="pvg-sep"> · </span><span class="pvg-gwa" id="popViewGgGwa"></span></span>
-        <button type="button" class="pvg-btn" id="popViewGgBtn"><svg class="gg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M5 7h14M7 7l-3 6a3 3 0 0 0 6 0L7 7Zm10 0l-3 6a3 3 0 0 0 6 0l-3-6ZM8 21h8"/></svg><span>공과격 보기</span></button>
+        <button type="button" class="pvg-btn" id="popViewGgBtn"><svg class="gg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M5 7h14M7 7l-3 6a3 3 0 0 0 6 0L7 7Zm10 0l-3 6a3 3 0 0 0 6 0l-3-6ZM8 21h8"/></svg><span id="popViewGgBtnTxt">공과격 보기</span></button>
       </div>
       <div class="pop-acts">
         <button class="btn ghost mini" id="ddGoEdit" type="button" hidden>고쳐 쓰기</button>
@@ -3647,37 +3676,6 @@
         <button class="btn ghost mini" id="ddShareToggle" type="button" hidden></button>
         <button class="btn ghost mini del" id="ddDelete" type="button" hidden>지우기</button>
       </div>
-    </div>
-    <div id="popGg" hidden>
-      <h3 id="popGgHead">공과격 · 하루 돌아보기</h3>
-      <div class="gg-sum" id="ggSum">이달 공 +0 · 과 -0 · 합계 ±0</div>
-      <div class="gg-row gg-gong">
-        <input type="text" class="gg-in" id="ggGongText" maxlength="90" placeholder="예: 화가 올라왔지만 참고 미소 지음" aria-label="공(잘한 일) 한 줄" autocomplete="off">
-        <div class="gg-ctrls">
-          <div class="gg-opts" id="ggGongOpts" role="group" aria-label="공 점수">
-            <button type="button" data-v="1" aria-pressed="true">+1</button>
-            <button type="button" data-v="3" aria-pressed="false">+3</button>
-            <button type="button" data-v="5" aria-pressed="false">+5</button>
-            <button type="button" data-v="10" aria-pressed="false">+10</button>
-          </div>
-          <button type="button" class="gg-add-btn gong" id="ggGongAdd">공 기록</button>
-        </div>
-      </div>
-      <div class="gg-row gg-gwa">
-        <input type="text" class="gg-in" id="ggGwaText" maxlength="90" placeholder="예: 말투가 거칠어져 상대를 서운하게 함" aria-label="과(잘못한 일) 한 줄" autocomplete="off">
-        <div class="gg-ctrls">
-          <div class="gg-opts" id="ggGwaOpts" role="group" aria-label="과 점수">
-            <button type="button" data-v="1" aria-pressed="true">-1</button>
-            <button type="button" data-v="3" aria-pressed="false">-3</button>
-            <button type="button" data-v="5" aria-pressed="false">-5</button>
-            <button type="button" data-v="10" aria-pressed="false">-10</button>
-          </div>
-          <button type="button" class="gg-add-btn gwa" id="ggGwaAdd">과 기록</button>
-        </div>
-      </div>
-      <div class="gg-day-h"><b id="ggDayLabel"></b><span>기록</span></div>
-      <ul class="gg-list" id="ggList"></ul>
-      <div class="pop-gg-foot"><button type="button" class="btn ghost mini" id="ggClose">닫기</button></div>
     </div>
     <div class="msg" id="noteMsg" aria-live="polite"></div>
   </div>
@@ -9298,7 +9296,7 @@ const editDate = () => editKey || TODAY;
 const notePop = $('#notePop'), notePopIn = $('#notePopIn'), notePopTip = $('#notePopTip');
 const popCompose = $('#popCompose'), popView = $('#popView'), popShared = $('#popShared'), popGg = $('#popGg');
 
-let popState = { key:null, mode:'compose', anchor:null, anchorSel:null };
+let popState = { key:null, mode:'compose', anchor:null, anchorSel:null, ggOnly:false };
 /* 오늘 상세 요일 자리 (수)↔(오늘) 교대 타이머 : 상세 풍선이 열려 있을 때만 돕니다 */
 let ddAltTimer = null;
 function stopDdAlt(){
@@ -9412,44 +9410,17 @@ function closePop(){
   notePop.hidden = true;
   notePopTip.hidden = true;
   editKey = null;
-  popState = { key:null, mode:'compose', anchor:null, anchorSel:null };
+  popState = { key:null, mode:'compose', anchor:null, anchorSel:null, ggOnly:false };
+  popCompose.classList.remove('gg-only');
+  { const ng = $('#noteGg'); if (ng) ng.checked = false; }
+  if (popGg) popGg.hidden = true;
   selDay = TODAY;
   const grid = $('#calGrid');
   if (grid) grid.querySelectorAll('.cell[data-k]').forEach(c => c.classList.toggle('sel', c.dataset.k === TODAY));
   if (typeof ggSync === 'function') ggSync();
 }
 
-function writeModeFor(k){ return (k === TODAY && !hasNote(k)) ? 'compose' : 'view'; }
-function openGgOnly(k, anchor, anchorSel){
-  k = k || TODAY;
-  const wm = writeModeFor(k);
-  if (wm === 'compose'){ editKey = null; paintCompose(k); }
-  else paintPopView(k);
-  openPop(k, wm, anchor, anchorSel, true);
-}
-function applyPopTab(){
-  const onGg = !!popState.gg && popState.mode !== 'shared';
-  const pg = $('#popGg');
-  if (pg) pg.hidden = !onGg;
-  popShared.hidden = popState.mode !== 'shared';
-  popCompose.hidden = onGg || popState.mode !== 'compose';
-  popView.hidden = onGg || popState.mode !== 'view';
-  const seg = $('#ggSeg'); if (seg) seg.hidden = popState.mode === 'shared';
-  const ggl = $('#popViewGg');
-  if (ggl){
-    if (popState.mode === 'shared' || onGg) ggl.hidden = true;
-    else if (popState.mode === 'view') paintPopViewGg(popState.key || TODAY);
-  }
-  const sw = $('#ggSegWrite'), sg = $('#ggSegGonggwa');
-  if (sw) sw.setAttribute('aria-pressed', String(!onGg));
-  if (sg) sg.setAttribute('aria-pressed', String(onGg));
-  if (!popCompose.hidden) sizeTextarea();
-  if (typeof ggSync === 'function') ggSync();
-}
-function openPop(key, mode, anchor, anchorSel, ggTab){
-  if (mode !== 'view') stopDdAlt();
-  popState = { key, mode, anchor: anchor || null, anchorSel: anchorSel || null, gg: !!ggTab && mode !== 'shared' };
-  applyPopTab();
+function showPop(){
   notePop.hidden = false;
   notePop.classList.remove('in');
   notePopTip.hidden = true;
@@ -9467,6 +9438,43 @@ function openPop(key, mode, anchor, anchorSel, ggTab){
   if (document.fonts && document.fonts.ready){
     document.fonts.ready.then(()=>{ if (!notePop.hidden){ sizeTextarea(); placePop(); } });
   }
+}
+function syncPopGg(){
+  const k = popState.key || TODAY;
+  const ok = popState.mode !== 'shared' && k <= TODAY;
+  const row = $('#ggRow'); if (row) row.hidden = !ok;
+  const ng = $('#noteGg'); if (ng) ng.disabled = !ok;
+  if (popGg) popGg.hidden = !(ok && ng && ng.checked);
+  if (typeof ggSync === 'function') ggSync();
+}
+function applyPopMode(){
+  const m = popState.mode;
+  popShared.hidden = m !== 'shared';
+  popCompose.hidden = m !== 'compose';
+  popView.hidden = m !== 'view';
+  popCompose.classList.toggle('gg-only', m === 'compose' && !!popState.ggOnly);
+  if (m === 'view') paintPopViewGg(popState.key || TODAY);
+  else { const pvg = $('#popViewGg'); if (pvg) pvg.hidden = true; }
+  syncPopGg();
+  if (!popCompose.hidden) sizeTextarea();
+}
+function openPop(key, mode, anchor, anchorSel){
+  if (mode !== 'view') stopDdAlt();
+  popState = { key, mode, anchor: anchor || null, anchorSel: anchorSel || null, ggOnly:false };
+  const ng = $('#noteGg'); if (ng) ng.checked = false;
+  applyPopMode();
+  showPop();
+}
+function openGgOnly(k, anchor, anchorSel){
+  k = k || TODAY;
+  if (k > TODAY) return;
+  const replied = k === TODAY && hasNote(TODAY) && dharmaReplied(day(TODAY));
+  editKey = (k === TODAY && hasNote(TODAY) && !replied) ? TODAY : null;
+  popState = { key:k, mode:'compose', anchor:anchor || null, anchorSel:anchorSel || null, ggOnly: k < TODAY || replied };
+  paintCompose(k);
+  const ng = $('#noteGg'); if (ng) ng.checked = true;
+  applyPopMode();
+  showPop();
 }
 
 /* ---------- 풍선 안의 모습 ---------- */
@@ -9641,17 +9649,33 @@ function paintPopView(k){
   paintPopViewGg(k);
 }
 
-/* 글 보기 화면 아래 : 그날 공과격 요약 줄 (기록이 없거나 도반방 글 풍선이면 숨김) */
+/* 글 보기 화면 아래 : 그날 공과격 요약 줄
+   - 오늘 : 기록이 있을 때만 표시
+   - 과거 : 기록이 없어도 '공과격 기록 없음'과 기록 버튼을 보여 준다
+   - 미래·도반방 풍선 : 숨김 */
 function paintPopViewGg(k){
   const line = $('#popViewGg'); if (!line) return;
-  if (popState.mode === 'shared'){ line.hidden = true; return; }
-  const arr = Array.isArray(ggData[k]) ? ggData[k] : [];
-  if (!arr.length){ line.hidden = true; return; }
+  const kk = k || popState.key || TODAY;
+  if (kk > TODAY){ line.hidden = true; return; }
+  const arr = Array.isArray(ggData[kk]) ? ggData[kk] : [];
+  const ge = $('#popViewGgGong'), we = $('#popViewGgGwa');
+  const sep = line.querySelector('.pvg-sep');
+  const bt = $('#popViewGgBtnTxt');
+  if (!arr.length){
+    if (kk === TODAY){ line.hidden = true; return; }
+    if (ge){ ge.textContent = '공과격 기록 없음'; ge.classList.add('pvg-none'); }
+    if (we) we.hidden = true;
+    if (sep) sep.hidden = true;
+    if (bt) bt.textContent = '공과격 기록';
+    line.hidden = false;
+    return;
+  }
   let gong = 0, gwa = 0;
   arr.forEach(it => { const v = Math.abs(Number(it.v) || 0); if (it.sign === 'gwa') gwa += v; else gong += v; });
-  const ge = $('#popViewGgGong'), we = $('#popViewGgGwa');
-  if (ge){ ge.textContent = `공 +${gong}`; ge.classList.toggle('zero', !gong); }
-  if (we){ we.textContent = gwa ? `과 -${gwa}` : '과 0'; we.classList.toggle('zero', !gwa); }
+  if (ge){ ge.textContent = `공 +${gong}`; ge.classList.remove('pvg-none'); ge.classList.toggle('zero', !gong); }
+  if (we){ we.hidden = false; we.textContent = gwa ? `과 -${gwa}` : '과 0'; we.classList.toggle('zero', !gwa); }
+  if (sep) sep.hidden = false;
+  if (bt) bt.textContent = '공과격 보기';
   line.hidden = false;
 }
 
@@ -9713,19 +9737,24 @@ function startEdit(k, seed, anchor, anchorSel){
 /* 저장한 뒤 같은 풍선을 ‘오늘 쓴 마음’ 모습으로 바꿉니다 */
 function showTodaySaved(){
   if (notePop.hidden) return;
-  popState.mode = 'view';
+  popState.mode = 'view'; popState.ggOnly = false;
   paintPopView(TODAY);
-  if (!popState.gg){ popCompose.hidden = true; popView.hidden = false; }
+  popCompose.hidden = true; popView.hidden = false; popShared.hidden = true;
+  popCompose.classList.remove('gg-only');
+  { const ng = $('#noteGg'); if (ng) ng.checked = false; }
+  if (popGg) popGg.hidden = true;
   placePop();
 }
 function refreshPopView(){
   if (notePop.hidden || popState.mode !== 'view') return;
-  if (popState.gg){ ggSync(); placePop(); return; }
   const k = popState.key || TODAY;
   if (hasNote(k)) paintPopView(k);
   else if (k === TODAY){
-    editKey = null; paintCompose(TODAY); popState.mode = 'compose';
-    popCompose.hidden = false; popView.hidden = true;
+    editKey = null; paintCompose(TODAY); popState.mode = 'compose'; popState.ggOnly = false;
+    popCompose.hidden = false; popView.hidden = true; popShared.hidden = true;
+    popCompose.classList.remove('gg-only');
+    { const ng = $('#noteGg'); if (ng) ng.checked = false; }
+    if (popGg) popGg.hidden = true;
   }
   placePop();
 }
@@ -9804,17 +9833,20 @@ $('#noteCancel').addEventListener('click', ()=>{
 });
 $('#notePopClose').addEventListener('click', closePop);
 $('#ggClose').addEventListener('click', closePop);
-$('#ggSegWrite').addEventListener('click', ()=>{
-  if (popState.mode === 'shared' || !popState.gg) return;
-  popState.gg = false; applyPopTab(); notePopIn.scrollTop = 0; placePop();
-});
-$('#ggSegGonggwa').addEventListener('click', ()=>{
-  if (popState.mode === 'shared' || popState.gg) return;
-  popState.gg = true; applyPopTab(); notePopIn.scrollTop = 0; placePop();
+$('#noteGg').addEventListener('change', ()=>{
+  const ng = $('#noteGg');
+  const k = popState.key || TODAY;
+  const ok = popState.mode !== 'shared' && k <= TODAY;
+  if (ng.checked && !ok) ng.checked = false;
+  if (popGg) popGg.hidden = !(ok && ng.checked);
+  if (typeof ggSync === 'function') ggSync();
+  notePopIn.scrollTop = 0; placePop();
 });
 $('#popViewGgBtn').addEventListener('click', ()=>{
   if (popState.mode !== 'view') return;
-  popState.gg = true; applyPopTab(); notePopIn.scrollTop = 0; placePop();
+  const k = popState.key || TODAY;
+  if (k > TODAY) return;
+  openGgOnly(k, popState.anchor, popState.anchorSel);
 });
 $('#ddGoEdit').addEventListener('click', ()=>{
   const k = popState.key || TODAY;
@@ -10635,7 +10667,7 @@ function renderTimeline(){
       gb.className = 'tl-gg ' + (ggNet < 0 ? 'neg' : 'pos');
       gb.textContent = '공과격 ' + ggDayTxt(ggNet);
       gb.setAttribute('aria-label', `${prettyDate(k)} 공과격 ${ggDayTxt(ggNet)} · 누르면 공과격이 열립니다`);
-      gb.addEventListener('click', ev=>{ ev.stopPropagation(); if (popOpen() && popState.key === k && popState.gg) return; openGgOnly(k, gb); });
+      gb.addEventListener('click', ev=>{ ev.stopPropagation(); if (popOpen() && popState.key === k && popState.mode === 'compose' && $('#noteGg').checked) return; openGgOnly(k, gb); });
       gb.addEventListener('keydown', ev=>{ if (ev.key === 'Enter' || ev.key === ' ') ev.stopPropagation(); });
       row.appendChild(gb);
     }
@@ -10726,7 +10758,7 @@ function renderTimeline(){
       item.setAttribute('role','button');
       item.setAttribute('tabindex','0');
       item.setAttribute('aria-label', `${prettyDate(k)} 공과격 ${ggDayTxt(ggNet)} · 누르면 공과격이 열립니다`);
-      item.addEventListener('click', ev=>{ ev.stopPropagation(); if (popOpen() && popState.key === k && popState.gg) return; openGgOnly(k, item); });
+      item.addEventListener('click', ev=>{ ev.stopPropagation(); if (popOpen() && popState.key === k && popState.mode === 'compose' && $('#noteGg').checked) return; openGgOnly(k, item); });
       item.addEventListener('keydown', ev=>{ if (ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); openGgOnly(k, item); } });
     }
     box.appendChild(item);
@@ -15498,8 +15530,6 @@ function ggSync(){
   const sumEl = $('#ggSum');
   if (sumEl) sumEl.textContent = `이달 공 +${gong} · 과 -${gwa} · 합계 ${totTxt}`;
   const k = ggDate();
-  const sg = $('#ggSegGonggwa');
-  if (sg){ const n = ggHasDay(k) ? ggData[k].length : 0; sg.textContent = n ? `공과격 ${n}` : '공과격'; }
   const lbl = $('#ggDayLabel'); if (lbl) lbl.textContent = `${prettyDate(k)} (${WD[parseKey(k).getDay()]})`;
   const list = $('#ggList'); if (!list) return;
   list.textContent = '';
@@ -15563,7 +15593,7 @@ function ggDelete(k, id){
   if (modal){
     const openHelp = ()=>{ modal.hidden = false; const x = $('#ggHelpClose'); if (x) x.focus({ preventScroll:true }); };
     const closeHelp = ()=>{ modal.hidden = true; };
-    const hb = $('#ggSegHelp');
+    const hb = $('#ggInlineHelp');
     if (hb) hb.addEventListener('click', e => { e.stopPropagation(); openHelp(); });
     if ($('#ggHelpClose')) $('#ggHelpClose').addEventListener('click', closeHelp);
     if ($('#ggHelpOk')) $('#ggHelpOk').addEventListener('click', closeHelp);
