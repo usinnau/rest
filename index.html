@@ -3510,7 +3510,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-1745a</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-1752a</p>
   </footer>
 </div>
 
@@ -9696,7 +9696,6 @@ function pickDay(k, anchor){
   const grid = $('#calGrid');
   if (grid) grid.querySelectorAll('.cell[data-k]').forEach(c => c.classList.toggle('sel', c.dataset.k === k));
   if (typeof ggSync === 'function') ggSync();
-  if (!hasNote(k) && typeof ggHasDay === 'function' && ggHasDay(k)){ openGgOnly(k, anchor); return; }
   if (k === TODAY){
     if (hasNote(TODAY)) openView(TODAY, anchor); else openWrite(TODAY, anchor);
     return;
