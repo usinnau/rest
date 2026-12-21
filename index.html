@@ -2372,18 +2372,40 @@
   .gg-in{display:block;width:100%;height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:13.5px;line-height:1.4}
   .gg-in::placeholder{color:var(--ink-faint);font-family:var(--sans);font-size:12px}
   .gg-in:focus{outline:none;border-color:var(--sage);box-shadow:0 0 0 3px var(--sage-soft)}
-  .gg-ctrls{display:flex;align-items:center;gap:6px;margin-top:7px;flex-wrap:nowrap}
-  .gg-opts{display:flex;gap:4px;flex:0 0 auto}
-  .gg-opts button{min-width:34px;height:30px;padding:0 6px;border-radius:9px;border:1px solid var(--line-soft);background:var(--card-2);color:var(--ink-soft);font-family:var(--mono);font-size:12px;line-height:1;white-space:nowrap}
-  .gg-opts button[aria-pressed="true"]{font-weight:700}
-  .gg-gong .gg-opts button[aria-pressed="true"]{background:var(--sage);border-color:var(--sage);color:#fff}
-  .gg-gwa .gg-opts button[aria-pressed="true"]{background:var(--coral);border-color:var(--coral);color:#fff}
-  html[data-theme="dark"] .gg-gong .gg-opts button[aria-pressed="true"],
-  html[data-theme="dark"] .gg-gwa .gg-opts button[aria-pressed="true"]{color:#10130F}
-  .gg-add-btn{margin-left:auto;height:30px;padding:0 12px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;line-height:1;border:1px solid transparent}
+  .gg-gwa .gg-in:focus{border-color:var(--coral);box-shadow:0 0 0 3px var(--coral-soft)}
+  .gg-inrow{display:flex;align-items:center;gap:6px}
+  .gg-inrow .gg-in{flex:1;min-width:0}
+  .gg-add-btn{flex:0 0 auto;height:34px;padding:0 13px;border-radius:999px;font-size:12.5px;font-weight:600;white-space:nowrap;line-height:1;border:1px solid transparent;transition:filter .15s ease}
   .gg-add-btn.gong{background:linear-gradient(180deg,var(--sage),#405B47);color:#fff}
   .gg-gwa .gg-add-btn{background:var(--coral-soft);border-color:rgba(196,118,92,.45);color:var(--coral)}
   html[data-theme="dark"] .gg-add-btn.gong{background:linear-gradient(180deg,#7FA287,#5E7F66);color:#10130F}
+  .gg-add-btn:active{transform:translateY(1px)}
+  /* 얇은 5단계 스냅 슬라이더 (0·1·3·5·10) + 말풍선 */
+  .gg-slide{position:relative;height:34px;margin-top:3px}
+  .gg-bub-layer{position:absolute;left:7.5px;right:7.5px;bottom:19px;height:0;pointer-events:none;z-index:2}
+  .gg-bubble{position:absolute;bottom:0;left:0;transform:translateX(-50%);display:inline-flex;align-items:center;justify-content:center;padding:1.5px 7px;border-radius:999px;font-family:var(--mono);font-size:10.5px;font-weight:700;line-height:1.3;letter-spacing:.01em;white-space:nowrap;color:#fff;box-shadow:0 2px 6px -2px rgba(36,33,29,.4);pointer-events:none;transition:left .07s linear}
+  .gg-bubble[hidden]{display:none}
+  .gg-bubble::after{content:"";position:absolute;left:50%;top:100%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;transform:rotate(45deg);border-radius:1px}
+  .gg-gong .gg-bubble,.gg-gong .gg-bubble::after{background:var(--sage)}
+  .gg-gwa .gg-bubble,.gg-gwa .gg-bubble::after{background:var(--coral)}
+  html[data-theme="dark"] .gg-gong .gg-bubble,html[data-theme="dark"] .gg-gwa .gg-bubble{color:#10130F}
+  .gg-range{position:absolute;left:0;right:0;bottom:0;width:100%;height:22px;margin:0;padding:0;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer}
+  .gg-range:focus{outline:none}
+  .gg-range:focus-visible{outline:2px solid var(--sage);outline-offset:2px;border-radius:999px}
+  .gg-range::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:var(--line)}
+  .gg-range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:15px;height:15px;margin-top:-4.5px;border-radius:50%;border:2px solid var(--card);background:var(--sage);box-shadow:0 1px 4px rgba(36,33,29,.3)}
+  .gg-range.gwa::-webkit-slider-thumb{background:var(--coral)}
+  .gg-range::-moz-range-track{height:6px;border-radius:999px;background:var(--line)}
+  .gg-range::-moz-range-progress{height:6px;border-radius:999px;background:transparent}
+  .gg-range::-moz-range-thumb{width:15px;height:15px;border-radius:50%;border:2px solid var(--card);background:var(--sage);box-shadow:0 1px 4px rgba(36,33,29,.3)}
+  .gg-range.gwa::-moz-range-thumb{background:var(--coral)}
+  .gg-ticks{position:absolute;left:7.5px;right:7.5px;bottom:6px;height:10px;pointer-events:none}
+  .gg-ticks span{position:absolute;top:0;transform:translateX(-50%);font-family:var(--mono);font-size:9px;line-height:10px;color:var(--ink-faint);letter-spacing:0}
+  .gg-ticks span:nth-child(1){left:0}
+  .gg-ticks span:nth-child(2){left:25%}
+  .gg-ticks span:nth-child(3){left:50%}
+  .gg-ticks span:nth-child(4){left:75%}
+  .gg-ticks span:nth-child(5){left:100%}
   .gg-day-h{display:flex;align-items:baseline;gap:5px;margin:14px 0 4px;font-size:12px;color:var(--ink-faint)}
   .gg-day-h b{font-family:var(--serif);font-size:13.5px;font-weight:600;color:var(--ink-soft)}
   .gg-list{list-style:none;margin:0;padding:0}
@@ -2478,9 +2500,9 @@
     .pop-view-gg{padding:6px 8px;gap:6px}
     .pop-view-gg .pvg-sum{font-size:11px}
     .pop-view-gg .pvg-btn{height:26px;padding:0 9px;font-size:10.5px}
-    .gg-opts button{min-width:30px;height:28px;padding:0 4px;font-size:11px}
-    .gg-add-btn{height:28px;padding:0 10px;font-size:11px}
-    .gg-ctrls{gap:4px}
+    .gg-inrow{gap:5px}
+    .gg-add-btn{height:32px;padding:0 11px;font-size:11.5px}
+    .gg-ticks span{font-size:8.5px}
     .tl-gg{font-size:9.5px;padding:1px 5px}
     .tl-gg .gg-ico{width:9px;height:9px}
     .cell .cell-gg{font-size:8.5px}
@@ -2491,9 +2513,8 @@
     .pray-tabs{gap:2px;padding:2px}
     .pray-listen{padding:5px 7px;font-size:10.5px}
     .gg-t{font-size:12.5px}
-    .gg-opts{gap:3px}
-    .gg-opts button{min-width:28px;font-size:10.5px}
-    .gg-add-btn{padding:0 8px;font-size:10.5px}
+    .gg-inrow{gap:4px}
+    .gg-add-btn{padding:0 9px;font-size:11px}
     .pop-view-gg .pvg-sum{font-size:10.5px}
     .pop-view-gg .pvg-btn{height:24px;padding:0 8px;font-size:10px}
     .tl-gg{font-size:9px;padding:1px 4px;gap:2px}
@@ -3539,7 +3560,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-1922a</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-1932a</p>
   </footer>
 </div>
 
@@ -3620,27 +3641,25 @@
             <h3 id="popGgHead">공과격 · 하루 돌아보기</h3>
             <div class="gg-sum" id="ggSum">이달 공 +0 · 과 -0 · 합계 ±0</div>
             <div class="gg-row gg-gong">
-              <input type="text" class="gg-in" id="ggGongText" maxlength="90" placeholder="예: 화가 올라왔지만 참고 미소 지음" aria-label="공(잘한 일) 한 줄" autocomplete="off">
-              <div class="gg-ctrls">
-                <div class="gg-opts" id="ggGongOpts" role="group" aria-label="공 점수">
-                  <button type="button" data-v="1" aria-pressed="true">+1</button>
-                  <button type="button" data-v="3" aria-pressed="false">+3</button>
-                  <button type="button" data-v="5" aria-pressed="false">+5</button>
-                  <button type="button" data-v="10" aria-pressed="false">+10</button>
-                </div>
+              <div class="gg-inrow">
+                <input type="text" class="gg-in" id="ggGongText" maxlength="90" placeholder="예: 화가 올라왔지만 참고 미소 지음" aria-label="공(잘한 일) 한 줄" autocomplete="off">
                 <button type="button" class="gg-add-btn gong" id="ggGongAdd">공 기록</button>
+              </div>
+              <div class="gg-slide" id="ggGongSlide">
+                <div class="gg-bub-layer"><span class="gg-bubble" id="ggGongBubble" hidden>+1</span></div>
+                <div class="gg-ticks" aria-hidden="true"><span>0</span><span>1</span><span>3</span><span>5</span><span>10</span></div>
+                <input type="range" class="gg-range" id="ggGongRange" min="0" max="4" step="1" value="0" aria-label="공 점수 (0·1·3·5·10)">
               </div>
             </div>
             <div class="gg-row gg-gwa">
-              <input type="text" class="gg-in" id="ggGwaText" maxlength="90" placeholder="예: 말투가 거칠어져 상대를 서운하게 함" aria-label="과(잘못한 일) 한 줄" autocomplete="off">
-              <div class="gg-ctrls">
-                <div class="gg-opts" id="ggGwaOpts" role="group" aria-label="과 점수">
-                  <button type="button" data-v="1" aria-pressed="true">-1</button>
-                  <button type="button" data-v="3" aria-pressed="false">-3</button>
-                  <button type="button" data-v="5" aria-pressed="false">-5</button>
-                  <button type="button" data-v="10" aria-pressed="false">-10</button>
-                </div>
+              <div class="gg-inrow">
+                <input type="text" class="gg-in" id="ggGwaText" maxlength="90" placeholder="예: 말투가 거칠어져 상대를 서운하게 함" aria-label="과(잘못한 일) 한 줄" autocomplete="off">
                 <button type="button" class="gg-add-btn gwa" id="ggGwaAdd">과 기록</button>
+              </div>
+              <div class="gg-slide" id="ggGwaSlide">
+                <div class="gg-bub-layer"><span class="gg-bubble" id="ggGwaBubble" hidden>-1</span></div>
+                <div class="gg-ticks" aria-hidden="true"><span>0</span><span>1</span><span>3</span><span>5</span><span>10</span></div>
+                <input type="range" class="gg-range gwa" id="ggGwaRange" min="0" max="4" step="1" value="0" aria-label="과 점수 (0·1·3·5·10)">
               </div>
             </div>
             <div class="gg-day-h"><b id="ggDayLabel"></b><span>기록</span></div>
@@ -15533,10 +15552,31 @@ function ggDayNet(k){
 function ggDayTxt(n){ return n >= 0 ? `+${n}` : `-${Math.abs(n)}`; }
 const GG_ICO_SVG = '<svg class="gg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M5 7h14M7 7l-3 6a3 3 0 0 0 6 0L7 7Zm10 0l-3 6a3 3 0 0 0 6 0l-3-6ZM8 21h8"/></svg>';
 function ggHasDay(k){ const a = ggData[k]; return !!(Array.isArray(a) && a.length); }
+const GG_STEPS = [0, 1, 3, 5, 10];
+function ggRangeEls(sign){
+  const gwa = sign === 'gwa';
+  return { range: $(gwa ? '#ggGwaRange' : '#ggGongRange'), bubble: $(gwa ? '#ggGwaBubble' : '#ggGongBubble') };
+}
+function ggPaintRange(sign, idx){
+  const { range, bubble } = ggRangeEls(sign);
+  if (!range) return;
+  idx = Math.max(0, Math.min(4, Math.round(Number(idx) || 0)));
+  range.value = String(idx);
+  const pts = GG_STEPS[idx];
+  if (bubble){
+    if (!pts){ bubble.hidden = true; }
+    else {
+      bubble.hidden = false;
+      bubble.style.left = (idx * 25) + '%';
+      bubble.textContent = (sign === 'gwa' ? '-' : '+') + pts;
+    }
+  }
+  range.setAttribute('aria-valuetext', pts ? `${sign === 'gwa' ? '과 -' : '공 +'}${pts}점` : '점수 선택 안 함');
+}
 function ggScore(sign){
-  const wrap = sign === 'g' ? $('#ggGongOpts') : $('#ggGwaOpts');
-  const on = wrap && wrap.querySelector('button[aria-pressed="true"]');
-  return Math.abs(Number(on ? on.dataset.v : 1)) || 1;
+  const { range } = ggRangeEls(sign);
+  const idx = range ? Math.max(0, Math.min(4, Math.round(Number(range.value) || 0))) : 0;
+  return GG_STEPS[idx] || 0;
 }
 function ggSync(){
   const { gong, gwa, total } = ggMonTotals();
@@ -15565,14 +15605,15 @@ function ggSync(){
 function ggAdd(sign){
   const inp = sign === 'g' ? $('#ggGongText') : $('#ggGwaText');
   if (!inp) return;
-  const text = inp.value.trim();
-  if (!text){ toast('한 줄 내용을 적어 주세요'); inp.focus(); return; }
-  const k = ggDate();
   const v = ggScore(sign);
+  if (!v){ toast('점수를 먼저 골라 주세요 (1·3·5·10)'); return; }
+  const text = inp.value.trim() || (sign === 'gwa' ? '살필 마음' : '선한 마음');
+  const k = ggDate();
   if (!Array.isArray(ggData[k])) ggData[k] = [];
   ggData[k].push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2,7), sign: sign === 'gwa' ? 'gwa' : 'g', v, text, at: Date.now() });
   ggSave();
   inp.value = '';
+  ggPaintRange(sign, 0);
   ggSyncViews();
   toast(sign === 'gwa' ? `과 -${v}를 기록했습니다` : `공 +${v}를 기록했습니다`);
 }
@@ -15590,12 +15631,19 @@ function ggDelete(k, id){
   toast('기록을 지웠습니다');
 }
 (function(){
-  ['#ggGongOpts', '#ggGwaOpts'].forEach(id => {
-    const wrap = $(id); if (!wrap) return;
-    wrap.addEventListener('click', e => {
-      const b = e.target.closest('button[data-v]'); if (!b) return;
-      wrap.querySelectorAll('button[data-v]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  [['g', '#ggGongRange'], ['gwa', '#ggGwaRange']].forEach(([sign, id]) => {
+    const r = $(id); if (!r) return;
+    const onMove = ()=> ggPaintRange(sign, r.value);
+    r.addEventListener('input', onMove);
+    r.addEventListener('change', onMove);
+    const sl = r.closest('.gg-slide');
+    if (sl) sl.addEventListener('click', e => {
+      if (e.detail === 0) return;
+      const rc = r.getBoundingClientRect(); if (!rc.width) return;
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rc.left - 7.5) / Math.max(1, rc.width - 15)));
+      ggPaintRange(sign, Math.round(ratio * 4));
     });
+    ggPaintRange(sign, 0);
   });
   if ($('#ggGongAdd')) $('#ggGongAdd').addEventListener('click', ()=> ggAdd('g'));
   if ($('#ggGwaAdd')) $('#ggGwaAdd').addEventListener('click', ()=> ggAdd('gwa'));
