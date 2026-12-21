@@ -3581,7 +3581,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-2025a</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-2035a</p>
   </footer>
 </div>
 
@@ -4517,14 +4517,15 @@ function sgDrawMark(ctx, x, y, size){
 }
 /* 사경 표시용 배치: 쓸 때는 글자만 순서대로(기존 sgChars 그대로) 쓰되,
    '쓴 것 보기'·저장 이미지에서는 원문의 띄어쓰기·줄바꿈을 반영해 가로 10칸으로 배치합니다.
-   entries에 있는 글자 칸만 그리고, 공백은 테두리 없는 빈칸(space), 줄바꿈은 새 행으로 둡니다. */
+   entries에 있는 글자 칸을 채우고, 공백·줄 끝 남은 자리도 빈칸(space)으로 채워
+   매 행이 정확히 cols(10)칸이 되게 합니다. 줄바꿈은 새 행으로 둡니다. */
 function sgBuildDisplayRows(sutra, lang, nk, entries, cols){
   cols = cols || 10;
   const rows = [];
   let row = [];
   const flush = () => {
     while (row.length && row[row.length - 1].t === 'space') row.pop();
-    if (row.length) rows.push(row);
+    if (row.length) { while (row.length < cols) row.push({ t:'space' }); rows.push(row); }
     row = [];
   };
   const pushSpace = () => {
@@ -4593,10 +4594,10 @@ function sgMakeImage(sutra, lang, strokesMap, savedAt, opt){
   ctx.fillText(subTxt, cv.width / 2, 122);
   rowsData.forEach((rowData, r) => {
     rowData.forEach((slot, c) => {
-      if (slot.t !== 'char') return; /* 공백 칸은 테두리 없이 비움 */
       const x = pad + c * cell, y = headH + r * cell;
       ctx.strokeStyle = 'rgba(150,125,85,.28)'; ctx.lineWidth = 1;
       ctx.strokeRect(x, y, cell, cell);
+      if (slot.t !== 'char') return; /* 공백 칸은 사각 테두리만: 십자선·가이드 글자·획 없음 */
       ctx.beginPath();
       ctx.moveTo(x + cell / 2, y); ctx.lineTo(x + cell / 2, y + cell);
       ctx.moveTo(x, y + cell / 2); ctx.lineTo(x + cell, y + cell / 2);
@@ -4772,9 +4773,11 @@ async function sgDownloadImage(sutra, lang, strokesMap, savedAt, nk){
 }
 function sgThumbUrl(cv){
   if (!cv) return '';
-  const tw = 240, th = Math.max(1, Math.round(cv.height * tw / cv.width));
+  const tw = 480, th = Math.max(1, Math.round(cv.height * tw / cv.width));
   const t = document.createElement('canvas'); t.width = tw; t.height = th;
-  t.getContext('2d').drawImage(cv, 0, 0, tw, th);
+  const tctx = t.getContext('2d');
+  tctx.imageSmoothingEnabled = true; tctx.imageSmoothingQuality = 'high';
+  tctx.drawImage(cv, 0, 0, tw, th);
   return t.toDataURL('image/jpeg', 0.82);
 }
 function sgOpenPreview(item){
@@ -4817,7 +4820,9 @@ function sgRenderSaved(){
     img.alt = '';
     img.src = sgThumbUrl(sgMakeImage(item.sutra, item.lang, item.strokes, item.savedAt, { nk: item.nk }));
     const b = document.createElement('b');
-    b.textContent = (item.sutra === 'heart' ? '반야심경' : item.sutra === 'nikaya' ? '니까야' : '금강경') + '·' + (item.lang === 'hanja' ? '한문' : '한글');
+    b.textContent = (item.sutra === 'nikaya' && item.nk && item.nk.src === 'post')
+      ? '쉬는 글'
+      : (item.sutra === 'heart' ? '반야심경' : item.sutra === 'nikaya' ? '니까야' : '금강경') + '·' + (item.lang === 'hanja' ? '한문' : '한글');
     const span = document.createElement('span');
     const sd = new Date(item.savedAt);
     const dateShort = isNaN(sd) ? '' : (sd.getFullYear() === new Date().getFullYear() ? '' : String(sd.getFullYear()).slice(2) + '/') + (sd.getMonth() + 1) + '/' + sd.getDate() + ' ' + sgPad2(sd.getHours()) + ':' + sgPad2(sd.getMinutes());
