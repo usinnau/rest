@@ -2432,13 +2432,14 @@
   .pop .gg-in{height:36px}
   .pop-gg-foot{display:flex;justify-content:center;margin-top:12px}
   /* 달력 칸 공과격 SVG 벡터 + 절기 아이콘 교대(순수 CSS 3초) */
-  .cell .cell-gg{display:inline-flex;align-items:center;justify-content:center;line-height:0;pointer-events:none}
+  .cell .cell-gg{display:inline-flex;align-items:center;justify-content:center;gap:1.5px;font-family:var(--mono);font-size:9px;font-weight:700;line-height:1;letter-spacing:-.03em;white-space:nowrap;pointer-events:none}
+  .cell .cell-gg .gg-ico{width:9.5px;height:9.5px;flex:0 0 auto}
   .cell .cell-gg.pos{color:var(--sage)}
   .cell .cell-gg.neg{color:var(--coral)}
-  .cell .cell-gg.corner{position:absolute;right:3px;bottom:2px;width:11px;height:11px}
+  .cell .cell-gg.corner{position:absolute;right:3px;bottom:2px;width:auto;height:auto}
   .cell .cell-alt{display:inline-grid;place-items:center}
   .cell .cell-alt > *{grid-area:1/1}
-  .cell .cell-alt .cell-gg{width:11px;height:11px}
+  .cell .cell-alt .cell-gg{width:auto;height:auto}
   .gg-ico{display:block;width:100%;height:100%}
   @keyframes ggCellSwapA{0%,42%{opacity:1}50%,92%{opacity:0}100%{opacity:1}}
   @keyframes ggCellSwapB{0%,42%{opacity:0}50%,92%{opacity:1}100%{opacity:0}}
@@ -2473,6 +2474,8 @@
     .gg-ctrls{gap:4px}
     .gg-seg-b{font-size:11.5px;padding:6px 6px}
     .tl-gg{font-size:9.5px;padding:1px 5px}
+    .cell .cell-gg{font-size:8.5px}
+    .cell .cell-gg .gg-ico{width:8.5px;height:8.5px}
   }
   @media (max-width:345px){
     .pray-tabs button{padding:5px 7px;font-size:10.5px}
@@ -3527,7 +3530,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-1805a</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-1812a</p>
   </footer>
 </div>
 
@@ -10396,7 +10399,7 @@ function renderCalendar(){
       .concat(ggNet !== null ? [`공과격 ${ggDayTxt(ggNet)}`] : []).join(' · ');
     btn.setAttribute('aria-label', label);
     const n = document.createElement('span'); n.className = 'n'; n.textContent = d.getDate();
-    const ggEl = ggNet !== null ? (()=>{ const s = document.createElement('span'); s.className = 'cell-gg ' + (ggNet < 0 ? 'neg' : 'pos'); s.setAttribute('aria-hidden','true'); s.innerHTML = GG_ICO_SVG; return s; })() : null;
+    const ggEl = ggNet !== null ? (()=>{ const s = document.createElement('span'); s.className = 'cell-gg ' + (ggNet < 0 ? 'neg' : 'pos'); s.setAttribute('aria-hidden','true'); s.innerHTML = GG_ICO_SVG + '<span>' + ggDayTxt(ggNet) + '</span>'; return s; })() : null;
     const altWrap = ico => { const w = document.createElement('span'); w.className = 'cell-alt'; w.append(ico, ggEl); return w; };
     const iconOnly = !!(ev && k >= TODAY && cnt === 0);
     if (iconOnly){
