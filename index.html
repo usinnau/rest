@@ -3596,7 +3596,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-2307b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-2312b</p>
   </footer>
 </div>
 
@@ -7660,17 +7660,17 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
   };
   const bodyEl = $('#nikayaBody');
   /* 안내는 들어오자마자 띄우지 않습니다. 짧은 편이라도 마찬가지이며,
-     사용자가 직접 스크롤해 본문 1/3 지점에 닿을 때만 보여줍니다. */
+     사용자가 직접 스크롤해 본문 10% 지점에 닿을 때만 보여줍니다. */
   let entryScrollY = window.scrollY || 0, userScrolledDown = false;
-  const atBodyThird = () => {
+  const atBodyTenth = () => {
     if (!bodyEl) return false;
     const r = bodyEl.getBoundingClientRect();
     if (!r.height) return false;
-    return (r.top + r.height / 3) <= window.innerHeight * 0.55;
+    return (r.top + r.height * 0.1) <= window.innerHeight * 0.55;
   };
   const maybeShowCoach = () => {
     syncFloatToc();
-    if (panel.hidden || !userScrolledDown || !atBodyThird()) return;
+    if (panel.hidden || !userScrolledDown || !atBodyTenth()) return;
     try {
       if (localStorage.getItem(KEY) === TODAY) return;
       localStorage.setItem(KEY, TODAY);
