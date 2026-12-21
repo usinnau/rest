@@ -1197,6 +1197,8 @@
   .sg-saved{width:100%;margin:16px auto 0}
   .sg-saved h3{margin:0 0 8px;font-family:var(--serif);font-size:15px;color:var(--ink);text-align:left}
   .sg-saved-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .sg-saved-more{display:block;width:min(100%,240px);min-height:42px;margin:10px auto 0;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+  .sg-saved-more[hidden]{display:none}
   .sg-saved-tile{display:flex;flex-direction:column;gap:5px;padding:6px;border:1px solid var(--line-soft);border-radius:13px;background:rgba(255,255,255,.5);color:var(--ink-soft);font:inherit;text-align:left;cursor:pointer;min-width:0}
   html[data-theme="dark"] .sg-saved-tile{background:rgba(0,0,0,.22)}
   .sg-saved-tile img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top;border:1px solid var(--line-soft);border-radius:9px;background:#faf6ed}
@@ -3504,6 +3506,7 @@
       <div class="sg-saved" id="sgSavedWrap" hidden>
         <h3>저장한 사경</h3>
         <div id="sgSavedList" class="sg-saved-grid"></div>
+        <button type="button" id="sgSavedMoreBtn" class="sg-saved-more" hidden>더 보기</button>
         <p class="sg-note" style="margin-top:8px">금강경은 쓴 장만 내려갑니다(2장 이상 압축 파일).</p>
       </div>
       <div class="sg-modal" id="sgPreviewModal" hidden role="dialog" aria-modal="true" aria-label="사경 크게 보기">
@@ -3596,7 +3599,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-2312b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-2323b</p>
   </footer>
 </div>
 
@@ -4723,12 +4726,15 @@ function sgReloadFromStorage(){
   if (cv && cv.dataset.sgInit) { sgRenderSaved(); sgRender(); }
 }
 const SG_SAVED_LS = 'shimteo.sagyeong.saved.v1';
+const SG_SAVED_MAX = 108; /* 보관 최대 108개 */
+const SG_SAVED_PAGE = 9; /* 보관 목록은 9개씩 더보기 */
+let sgSavedShown = SG_SAVED_PAGE;
 function sgLoadSaved(){
-  try { const v = JSON.parse(localStorage.getItem(SG_SAVED_LS) || '[]'); return Array.isArray(v) ? v : []; }
+  try { const v = JSON.parse(localStorage.getItem(SG_SAVED_LS) || '[]'); return Array.isArray(v) ? v.slice(0, SG_SAVED_MAX) : []; }
   catch(e){ return []; }
 }
 function sgStoreSaved(list){
-  try { localStorage.setItem(SG_SAVED_LS, JSON.stringify(list)); return true; }
+  try { localStorage.setItem(SG_SAVED_LS, JSON.stringify((Array.isArray(list) ? list : []).slice(0, SG_SAVED_MAX))); return true; }
   catch(e){ return false; }
 }
 function sgPad2(n){ return String(n).padStart(2, '0'); }
@@ -5055,7 +5061,8 @@ function sgRenderSaved(){
   const list = sgLoadSaved();
   wrap.hidden = !list.length;
   listEl.innerHTML = '';
-  list.forEach(item => {
+  const shown = Math.min(Math.max(SG_SAVED_PAGE, sgSavedShown), list.length);
+  list.slice(0, shown).forEach(item => {
     const total = sgFlatChars(item.sutra, item.lang, item.nk).length;
     const tile = document.createElement('button');
     tile.type = 'button';
@@ -5078,6 +5085,11 @@ function sgRenderSaved(){
     tile.addEventListener('click', () => sgOpenPreview(item));
     listEl.appendChild(tile);
   });
+  const moreBtn = $('#sgSavedMoreBtn');
+  if (moreBtn) {
+    moreBtn.hidden = shown >= list.length;
+    moreBtn.textContent = '더 보기 (' + (list.length - shown) + '개 더)';
+  }
   requestAnimationFrame(sgSavedMarquee);
 }
 function sgSavedMarquee(){
@@ -5311,6 +5323,8 @@ function initSagyeong(){
     sgRenderSaved();
   });
   $('#sgSaveBtn').addEventListener('click', sgSaveWritten);
+  const sgMoreBtn = $('#sgSavedMoreBtn');
+  if (sgMoreBtn) sgMoreBtn.addEventListener('click', () => { sgSavedShown += SG_SAVED_PAGE; sgRenderSaved(); });
   sgRenderSaved();
   const pt = e => {
     const r = cv.getBoundingClientRect();
@@ -12705,7 +12719,7 @@ function sagyeongBackupData(){
   let nikaya = null, post = null;
   try { nikaya = sgCleanNkData(JSON.parse(localStorage.getItem(SG_NK_LS) || 'null'), 'nikaya'); } catch(e){}
   try { post = sgCleanNkData(JSON.parse(localStorage.getItem(SG_POST_LS) || 'null'), 'post'); } catch(e){}
-  return { main, saved: saved.slice(0, 500), nikaya, post };
+  return { main, saved: saved.slice(0, SG_SAVED_MAX), nikaya, post };
 }
 function parseSagyeongBackup(raw){
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
@@ -12725,7 +12739,7 @@ function parseSagyeongBackup(raw){
     };
   }
   const saved = Array.isArray(raw.saved)
-    ? raw.saved.slice(0, 500).map(sgCleanSavedItem).filter(Boolean)
+    ? raw.saved.slice(0, SG_SAVED_MAX).map(sgCleanSavedItem).filter(Boolean)
     : [];
   const nikaya = sgCleanNkData(raw.nikaya, 'nikaya');
   const post = sgCleanNkData(raw.post, 'post');
