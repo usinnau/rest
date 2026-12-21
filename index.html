@@ -658,7 +658,7 @@
   .share-row .chk input{flex:0 0 auto}
   .nick-inline{display:flex;align-items:center;gap:7px;flex:1 1 0;min-width:0}
   .nick-inline[hidden]{display:none}
-  .nick-inline label{font-size:12.5px;color:var(--ink-soft);letter-spacing:.01em;white-space:nowrap;flex-shrink:0}
+  .nick-inline label{font-size:12.5px;color:var(--ink-soft);letter-spacing:.01em;white-space:nowrap;flex-shrink:0;cursor:pointer}
   .nick-inline input{flex:1 1 0;min-width:0;width:100%;padding:5px 9px;border-radius:8px;border:1px solid var(--line);
     background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:13px;line-height:1.5}
   .nick-inline input:focus{outline:none;border-color:var(--sage);box-shadow:0 0 0 3px var(--sage-soft)}
@@ -3610,7 +3610,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-2336b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-2340a</p>
   </footer>
 </div>
 
@@ -3673,8 +3673,8 @@
           <div class="share-row" id="shareRow">
             <label class="chk" for="noteShare"><input type="checkbox" id="noteShare"><span id="shareLabel">도반방 함께 나누기</span></label>
             <div class="nick-inline" id="nickRow" hidden>
-              <label for="authorName">도반방에 보일 이름</label>
-              <input id="authorName" type="text" maxlength="20" value="익명도반" placeholder="익명도반" autocomplete="off" spellcheck="false">
+              <label for="noteShare">도반방에 보일 이름</label>
+              <input id="authorName" type="text" maxlength="20" value="익명도반" placeholder="익명도반" aria-label="도반방에 보일 이름" autocomplete="off" spellcheck="false">
             </div>
           </div>
           <div class="dharma-row" id="dharmaRow">
