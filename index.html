@@ -419,9 +419,6 @@
   .story-share{display:inline-flex;align-items:center;gap:5px;margin-left:10px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card-2);color:var(--ink-soft);font-family:var(--sans);font-size:12.5px;font-weight:600;line-height:1.4;white-space:nowrap;vertical-align:middle;cursor:pointer;transition:.18s ease}
   .story-share:hover{border-color:var(--sage);color:var(--sage);background:var(--sage-soft)}
   .story-share svg{width:14px;height:14px;flex:0 0 auto}
-  .story-share-row{display:inline-flex;align-items:center;gap:6px;margin-left:10px;vertical-align:middle;white-space:nowrap}
-  .story-share-row .story-share{margin-left:0}
-  @media (max-width:360px){.story-share-row{gap:5px;margin-left:8px}.story-share-row .story-share{padding:4px 8px;font-size:12px}}
   .read-row{margin-top:24px;display:flex;justify-content:center}
   .btn{
     display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;border-radius:999px;
@@ -537,7 +534,6 @@
   .breath-dur-menu button:hover,.breath-dur-menu button[aria-current="true"]{background:var(--sage-soft);color:var(--sage);font-weight:600}
   .breath-modal{position:fixed;inset:0;z-index:75;display:grid;place-items:center;padding:18px;background:rgba(20,17,12,.38);backdrop-filter:blur(3px)}
   .breath-modal[hidden]{display:none}
-  #ggHelpModal{z-index:9999}
   .breath-dlg{width:100%;max-width:340px;padding:20px 20px 18px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);text-align:center}
   .breath-dlg h4{margin:0 0 4px;font-family:var(--serif);font-size:15.5px;color:var(--ink)}
   .breath-dlg-val{font-family:var(--mono);font-size:32px;font-weight:700;color:var(--sage);margin:10px 0 12px}
@@ -636,9 +632,9 @@
     font-size:11.5px;letter-spacing:.02em;cursor:pointer;transition:.18s ease}
   .note-item .del-mini:hover{border-color:var(--coral);color:var(--coral);background:var(--coral-soft)}
   .note-item .del-mini:disabled{opacity:.55;cursor:default}
-  .pager{display:flex;justify-content:center;align-items:center;gap:5px;margin:16px 0 6px;flex-wrap:wrap}
+  .pager{display:flex;justify-content:center;align-items:center;gap:6px;margin:16px 0 6px;flex-wrap:wrap}
   .pager[hidden]{display:none}
-  .pager button{min-width:30px;height:32px;padding:0 7px;border-radius:10px;border:1px solid var(--line-soft);background:var(--card);
+  .pager button{min-width:32px;height:32px;padding:0 9px;border-radius:10px;border:1px solid var(--line-soft);background:var(--card);
     color:var(--ink-soft);font-family:var(--mono);font-size:12.5px;transition:.18s ease}
   .pager button:hover{background:var(--card-2);color:var(--ink);transform:translateY(-1px)}
   .pager button[aria-current="page"]{background:linear-gradient(180deg,var(--sage),#3F5A45);border-color:transparent;color:#fff;cursor:default}
@@ -1157,13 +1153,11 @@
   .sg-bar{height:5px;border-radius:999px;background:var(--sage-soft);overflow:hidden;margin-bottom:8px}
   .sg-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--sage),var(--gold));border-radius:999px;transition:width .3s ease}
   .sg-context{margin:0 0 8px;padding:6px 8px;white-space:nowrap;overflow:hidden;border:1px solid var(--line-soft);border-radius:12px;background:rgba(255,255,255,.5);font-family:var(--serif);font-size:15.5px;line-height:1.6;text-align:center;color:var(--ink-faint);word-break:break-all}
-  .sg-context span{cursor:pointer;padding:2px 1px;border-radius:4px;-webkit-tap-highlight-color:transparent}
-  .sg-context .sg-sp{cursor:default;padding:0}
   html[data-theme="dark"] .sg-context{background:rgba(0,0,0,.22)}
   .sg-context .done{color:var(--ink-soft)}
   .sg-context .cur{color:var(--sage);font-weight:700;font-size:1.5em;line-height:1;vertical-align:-.12em;background:var(--gold-soft);border-radius:7px;padding:1px 4px}
   .sg-stage-wrap{position:relative;width:min(100%,430px);margin:0 auto 8px}
-  .sg-nav{position:absolute;top:50%;z-index:3;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:40px;height:80px;padding:0;border:1px solid var(--line);border-radius:999px;background:var(--card);background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(3px);color:var(--sage);font:inherit;font-size:11px;font-weight:700;cursor:pointer;box-shadow:var(--shadow);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+  .sg-nav{position:absolute;top:50%;z-index:3;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:40px;height:80px;padding:0;border:1px solid var(--line);border-radius:999px;background:var(--card);background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(3px);color:var(--sage);font:inherit;font-size:11px;font-weight:700;cursor:pointer;box-shadow:var(--shadow)}
   .sg-nav svg{width:19px;height:19px}
   .sg-nav:active{transform:translateY(-50%) scale(.96)}
   .sg-nav:disabled{opacity:.35;cursor:default}
@@ -1194,12 +1188,8 @@
   .sg-saved-tile{display:flex;flex-direction:column;gap:5px;padding:6px;border:1px solid var(--line-soft);border-radius:13px;background:rgba(255,255,255,.5);color:var(--ink-soft);font:inherit;text-align:left;cursor:pointer;min-width:0}
   html[data-theme="dark"] .sg-saved-tile{background:rgba(0,0,0,.22)}
   .sg-saved-tile img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top;border:1px solid var(--line-soft);border-radius:9px;background:#faf6ed}
-  .sg-saved-tile b{display:block;width:100%;font-size:12px;line-height:1.35;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .sg-saved-tile b .sg-marq{display:flex;width:max-content;white-space:nowrap;text-overflow:clip;animation:sgSavedTitleFlow linear infinite;will-change:transform}
-  .sg-saved-tile b .sg-marq>span{padding-right:2.2em}
-  @keyframes sgSavedTitleFlow{0%,12%{transform:translateX(0)}88%,100%{transform:translateX(-50%)}}
-  @media (prefers-reduced-motion:reduce){.sg-saved-tile b .sg-marq{animation:none}}
-  .sg-saved-tile>span{font-size:11px;line-height:1.4;color:var(--ink-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sg-saved-tile b{font-size:12px;line-height:1.35;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sg-saved-tile span{font-size:11px;line-height:1.4;color:var(--ink-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .sg-modal{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(16,14,10,.55);backdrop-filter:blur(2px)}
   .sg-modal[hidden]{display:none}
   .sg-modal-box{display:flex;flex-direction:column;gap:10px;width:min(100%,520px);max-height:calc(100dvh - 32px);padding:14px;border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:0 18px 46px rgba(0,0,0,.35)}
@@ -1303,11 +1293,6 @@
   .nk-swipe-coach span{font-size:11.5px;color:var(--ink-soft);line-height:1.35}
   .nk-sel-float svg{width:15px;height:15px;color:var(--sage);flex:none}
   .nk-sel-float span{overflow:hidden;text-overflow:ellipsis}
-  .nk-sg-float{position:fixed;left:0;top:0;right:auto;bottom:auto;transform:none;z-index:86;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1px solid var(--sage);background:var(--card);color:var(--ink);box-shadow:0 8px 24px rgba(0,0,0,.18);font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;max-width:calc(100vw - 16px)}
-  .nk-sg-float[hidden]{display:none}
-  .nk-sg-float svg{width:15px;height:15px;color:var(--sage);flex:none}
-  .nk-sg-float:active{transform:scale(.96)}
-  html[data-theme="dark"] .nk-sg-float{background:#232720;border-color:#86a88d;color:#f5f1e6;box-shadow:0 8px 24px rgba(0,0,0,.5)}
   @keyframes nkFlash{0%{background:rgba(247,220,142,.55)}100%{background:transparent}}
   .nk-flash{animation:nkFlash 1.8s ease-out}
   @keyframes nkWordBlink{0%{background:rgba(247,210,95,.32);box-shadow:0 0 0 0 rgba(216,155,56,0)}50%{background:rgba(247,210,95,.98);box-shadow:0 0 0 4px rgba(216,155,56,.38)}100%{background:rgba(247,210,95,.55);box-shadow:inset 0 -2px 0 rgba(216,155,56,.55)}}
@@ -2344,209 +2329,6 @@
     .dharma-row .chk{font-size:11.5px}
     .dharma-tone{max-width:120px}
   }
-
-  /* ---------- 호흡 탭 : 오늘의 발원 (달라이라마 매일 기도문) ---------- */
-  .pray-card{border-radius:var(--radius);border:1px solid var(--line-soft);background:var(--card);box-shadow:var(--shadow);overflow:hidden}
-  .pray-head{display:flex;align-items:center;gap:9px;width:100%;padding:13px 15px;text-align:left;color:var(--ink);font-family:var(--serif);font-size:14.5px;font-weight:600;letter-spacing:.01em;line-height:1.35;white-space:nowrap}
-  .pray-head .pray-ico{width:20px;height:20px;flex:0 0 auto;color:var(--gold)}
-  .pray-head .pray-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
-  .pray-head .pray-sub{font-family:var(--sans);font-weight:400;font-size:11.5px;color:var(--ink-faint);letter-spacing:0}
-  .pray-head .chev{width:16px;height:16px;flex:0 0 auto;color:var(--ink-faint);transition:transform .22s ease}
-  .pray-card.open .pray-head .chev{transform:rotate(180deg)}
-  .pray-body{padding:0 15px 16px;border-top:1px solid var(--line-soft)}
-  .pray-body[hidden]{display:none}
-  .pray-bar{display:flex;align-items:center;gap:6px;margin:11px 0}
-  .pray-tabs{display:inline-flex;gap:3px;padding:3px;border-radius:999px;background:var(--card-2);border:1px solid var(--line-soft);min-width:0;flex:0 1 auto}
-  .pray-tabs button{padding:6px 11px;border-radius:999px;font-size:12px;color:var(--ink-soft);white-space:nowrap;line-height:1.3;letter-spacing:.01em}
-  .pray-tabs button[aria-selected="true"]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:var(--shadow)}
-  .pray-listen{margin-left:auto;display:inline-flex;align-items:center;gap:4px;padding:6px 11px;border-radius:999px;border:1px solid var(--line-soft);background:var(--card-2);color:var(--ink-soft);font-size:12px;white-space:nowrap;flex:0 0 auto;line-height:1.3}
-  .pray-listen svg{width:14px;height:14px;flex:0 0 auto}
-  .pray-listen.playing{color:var(--sage);border-color:rgba(76,107,83,.42);background:var(--sage-soft);font-weight:600}
-  html[data-theme="dark"] .pray-listen.playing{color:var(--sage)}
-  .pray-text{font-family:var(--serif);font-size:14.5px;line-height:1.95;color:var(--ink);letter-spacing:.005em}
-  .pray-text .pray-lead{margin:0 0 8px;font-family:var(--sans);font-size:12px;color:var(--ink-faint);letter-spacing:.01em}
-  .pray-text ol{margin:0;padding-left:1.4em;display:grid;gap:8px}
-  .pray-text ol li{padding-left:2px}
-  .pray-text ol li::marker{font-family:var(--mono);font-size:12.5px;color:var(--gold)}
-  .pray-text p{margin:0 0 10px}
-  .pray-text p:last-child{margin-bottom:0}
-
-  /* ---------- 달력 탭 : 공과격(功過格 · 하루 돌아보기) ---------- */
-  .gg-bar{position:relative;display:flex;align-items:center;gap:7px;padding:13px 15px}
-  .gg-hit{position:absolute;inset:0;width:100%;height:100%;border-radius:var(--radius)}
-  .gg-t{position:relative;pointer-events:none;font-family:var(--serif);font-weight:600;font-size:14.5px;letter-spacing:.01em;color:var(--ink);white-space:nowrap}
-  .gg-help{position:relative;z-index:1;flex:0 0 auto;width:22px;height:22px;border-radius:50%;border:1px solid var(--line);background:var(--card-2);color:var(--ink-faint);font-family:var(--mono);font-size:11px;line-height:1;display:grid;place-items:center;padding:0;touch-action:manipulation}
-  .gg-help::after{content:"";position:absolute;inset:-7px;border-radius:50%}
-  .gg-help:hover{color:var(--sage);border-color:var(--sage)}
-  .gg-bar .chev{position:relative;pointer-events:none;margin-left:auto;width:16px;height:16px;flex:0 0 auto;color:var(--ink-faint);transition:transform .22s ease}
-  .gg-body{padding:2px 15px 15px;border-top:1px solid var(--line-soft)}
-  .gg-body[hidden]{display:none}
-  .gg-sum{margin:11px 0 13px;padding:8px 10px;border-radius:10px;border:1px solid var(--line-soft);background:var(--card-2);text-align:center;font-family:var(--mono);font-size:12px;color:var(--ink-soft);letter-spacing:.01em;white-space:nowrap}
-  .gg-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:start}
-  .gg-cols .gg-row{min-width:0}
-  .gg-cols > .gg-row{padding:8px 7px;border-radius:10px;border:1px solid rgba(95,134,98,.20);background:rgba(95,134,98,.08)}
-  .gg-cols > .gg-row.gg-gwa{border-color:rgba(192,92,74,.20);background:rgba(192,92,74,.08)}
-  html[data-theme="dark"] .gg-cols > .gg-row{border-color:rgba(147,179,152,.20);background:rgba(147,179,152,.10)}
-  html[data-theme="dark"] .gg-cols > .gg-row.gg-gwa{border-color:rgba(218,125,108,.22);background:rgba(218,125,108,.10)}
-  .gg-in{display:block;width:100%;height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:13.5px;line-height:1.4}
-  .gg-in::placeholder{color:var(--ink-faint);font-family:var(--sans);font-size:12px}
-  .gg-in:focus{outline:none;border-color:var(--sage);box-shadow:0 0 0 3px var(--sage-soft)}
-  .gg-gwa .gg-in:focus{border-color:var(--coral);box-shadow:0 0 0 3px var(--coral-soft)}
-  .gg-act-row{display:flex;align-items:center;gap:6px;width:100%;margin-top:6px}
-  .gg-add-btn{flex:0 0 auto;height:30px;padding:0 8px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap;line-height:1;border:1px solid transparent;transition:filter .15s ease}
-  .gg-add-btn.gong{background:linear-gradient(180deg,var(--sage),#405B47);color:#fff}
-  .gg-gwa .gg-add-btn{background:var(--coral-soft);border-color:rgba(196,118,92,.45);color:var(--coral)}
-  html[data-theme="dark"] .gg-add-btn.gong{background:linear-gradient(180deg,#7FA287,#5E7F66);color:#10130F}
-  .gg-add-btn:active{transform:translateY(1px)}
-  /* 얇은 5단계 스냅 슬라이더 (0·1·3·5·10) + 말풍선 */
-  .gg-slide{position:relative;flex:1;min-width:0;height:34px;margin-top:0}
-  .gg-bub-layer{position:absolute;left:7.5px;right:7.5px;bottom:19px;height:0;pointer-events:none;z-index:2}
-  .gg-bubble{position:absolute;bottom:0;left:0;transform:translateX(-50%);display:inline-flex;align-items:center;justify-content:center;padding:1.5px 7px;border-radius:999px;font-family:var(--mono);font-size:10.5px;font-weight:700;line-height:1.3;letter-spacing:.01em;white-space:nowrap;color:#fff;box-shadow:0 2px 6px -2px rgba(36,33,29,.4);pointer-events:none;transition:left .07s linear}
-  .gg-bubble[hidden]{display:none}
-  .gg-bubble::after{content:"";position:absolute;left:50%;top:100%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;transform:rotate(45deg);border-radius:1px}
-  .gg-bubble[data-edge="start"]::after{left:7.5px}
-  .gg-bubble[data-edge="end"]::after{left:calc(100% - 7.5px)}
-  .gg-gong .gg-bubble,.gg-gong .gg-bubble::after{background:var(--sage)}
-  .gg-gwa .gg-bubble,.gg-gwa .gg-bubble::after{background:var(--coral)}
-  html[data-theme="dark"] .gg-gong .gg-bubble,html[data-theme="dark"] .gg-gwa .gg-bubble{color:#10130F}
-  .gg-range{position:absolute;left:0;right:0;bottom:0;width:100%;height:22px;margin:0;padding:0;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer}
-  .gg-range:focus{outline:none}
-  .gg-range:focus-visible{outline:2px solid var(--sage);outline-offset:2px;border-radius:999px}
-  .gg-range::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:var(--line)}
-  .gg-range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:15px;height:15px;margin-top:-4.5px;border-radius:50%;border:2px solid var(--card);background:var(--sage);box-shadow:0 1px 4px rgba(36,33,29,.3)}
-  .gg-range.gwa::-webkit-slider-thumb{background:var(--coral)}
-  .gg-range::-moz-range-track{height:6px;border-radius:999px;background:var(--line)}
-  .gg-range::-moz-range-progress{height:6px;border-radius:999px;background:transparent}
-  .gg-range::-moz-range-thumb{width:15px;height:15px;border-radius:50%;border:2px solid var(--card);background:var(--sage);box-shadow:0 1px 4px rgba(36,33,29,.3)}
-  .gg-range.gwa::-moz-range-thumb{background:var(--coral)}
-  .gg-ticks{position:absolute;left:7.5px;right:7.5px;bottom:6px;height:10px;pointer-events:none}
-  .gg-ticks span{position:absolute;top:0;transform:translateX(-50%);font-family:var(--mono);font-size:9px;line-height:10px;color:var(--ink-faint);letter-spacing:0}
-  .gg-ticks span:nth-child(1){left:0}
-  .gg-ticks span:nth-child(2){left:25%}
-  .gg-ticks span:nth-child(3){left:50%}
-  .gg-ticks span:nth-child(4){left:75%}
-  .gg-ticks span:nth-child(5){left:100%}
-  .gg-day-h{display:flex;align-items:baseline;gap:5px;margin:14px 0 4px;font-size:12px;color:var(--ink-faint)}
-  .gg-day-h b{font-family:var(--serif);font-size:13.5px;font-weight:600;color:var(--ink-soft)}
-  .gg-list{list-style:none;margin:0;padding:0}
-  .gg-empty{margin:2px 0 0;font-size:12px;color:var(--ink-faint);padding:6px 0}
-  .gg-item{display:flex;align-items:flex-start;gap:7px;padding:7px 0;border-bottom:1px dashed var(--line-soft);font-size:13.5px;line-height:1.6}
-  .gg-item:last-child{border-bottom:0}
-  .gg-badge{flex:0 0 auto;margin-top:2px;padding:1px 7px;border-radius:999px;font-family:var(--mono);font-size:11.5px;font-weight:700;line-height:1.5}
-  .gg-badge.gong{color:var(--sage);background:var(--sage-soft)}
-  .gg-badge.gwa{color:var(--coral);background:var(--coral-soft)}
-  .gg-txt{flex:1;min-width:0;color:var(--ink);word-break:break-word;font-family:var(--serif)}
-  .gg-del{flex:0 0 auto;width:24px;height:24px;border-radius:50%;color:var(--ink-faint);font-size:15px;line-height:1;display:grid;place-items:center;padding:0}
-  .gg-del:hover{color:var(--coral);background:var(--coral-soft)}
-  .gg-dlg{position:relative;width:100%;max-width:380px;max-height:84vh;overflow:auto;padding:20px 20px 16px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);text-align:left}
-  .gg-dlg h3{margin:0 28px 12px 0;font-family:var(--serif);font-size:15.5px;font-weight:600;color:var(--ink);letter-spacing:.01em;line-height:1.4}
-  .gg-dlg-body p{margin:0 0 12px;font-size:13px;line-height:1.85;color:var(--ink-soft);word-break:keep-all}
-  .gg-dlg-body p:last-child{margin-bottom:0}
-  .gg-dlg-body b{color:var(--ink);font-weight:600}
-  .gg-x{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;color:var(--ink-faint);font-size:14px;line-height:1;display:grid;place-items:center}
-  .gg-x:hover{background:var(--card-2);color:var(--ink)}
-  .gg-dlg-acts{display:flex;justify-content:center;margin-top:14px}
-  /* 공과격 체크박스 한 줄 · 글쓰기 폼에 통합 */
-  #ggRow{display:flex;align-items:center;gap:4px;width:100%}
-  #ggRow[hidden]{display:none}
-  #popCompose.gg-only > h3,
-  #popCompose.gg-only > .hint,
-  #popCompose.gg-only > .daily-hint,
-  #popCompose.gg-only > .edit-hint,
-  #popCompose.gg-only > .sr,
-  #popCompose.gg-only > textarea,
-  #popCompose.gg-only .note-opts > :not(#ggRow):not(#popGg),
-  #popCompose.gg-only .note-btns{display:none}
-  #popCompose.gg-only .note-foot{margin-top:0}
-  #popCompose .note-opts > #popGg{width:100%;margin-top:2px}
-  .pop .gg-sum{margin:6px 0 11px}
-  /* 글 보기 화면 아래 : 그날 공과격 요약 + 공과격 보기 버튼 */
-  .pop-view-gg{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;margin-top:10px;padding:7px 10px;border-radius:10px;border:1px solid var(--line-soft);background:var(--card-2)}
-  .pop-view-gg[hidden]{display:none}
-  .pop-view-gg.only-btn{justify-content:flex-end}
-  .pop-view-gg .pvg-sum[hidden]{display:none}
-  .pop-view-gg .pvg-sum{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--mono);font-size:12px;color:var(--ink-soft);letter-spacing:.01em}
-  .pop-view-gg .pvg-gong{color:var(--sage);font-weight:700}
-  .pop-view-gg .pvg-gwa{color:var(--coral);font-weight:700}
-  .pop-view-gg .pvg-gong.zero,.pop-view-gg .pvg-gwa.zero{color:var(--ink-faint);font-weight:400}
-  .pop-view-gg .pvg-none{color:var(--ink-faint);font-weight:400}
-  .pop-view-gg .pvg-sep{color:var(--ink-faint)}
-  .pop-view-gg .pvg-btn{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:4px;height:28px;padding:0 11px;border-radius:999px;border:1px solid var(--line-soft);background:var(--card);color:var(--sage);font-family:var(--sans);font-size:11.5px;font-weight:600;white-space:nowrap;line-height:1;letter-spacing:.01em;transition:background .16s ease,border-color .16s ease}
-  .pop-view-gg .pvg-btn .gg-ico{width:13px;height:13px;flex:0 0 auto}
-  .pop-view-gg .pvg-btn:hover{background:var(--sage-soft);border-color:rgba(76,107,83,.4)}
-  html[data-theme="dark"] .pop-view-gg .pvg-btn{border-color:rgba(147,179,152,.35)}
-  .pop .gg-day-h{margin:12px 0 4px}
-  .pop .gg-in{height:36px}
-  .pop-gg-foot{display:flex;justify-content:center;margin-top:12px}
-  #popCompose:not(.gg-only) .pop-gg-foot{display:none}
-  /* 달력 칸 공과격 SVG 벡터 + 절기 아이콘 교대(순수 CSS 3초) */
-  .cell .cell-gg{display:inline-flex;align-items:center;justify-content:center;gap:1.5px;font-family:var(--mono);font-size:9px;font-weight:700;line-height:1;letter-spacing:-.03em;white-space:nowrap;pointer-events:none}
-  .cell .cell-gg .gg-ico{width:9.5px;height:9.5px;flex:0 0 auto}
-  .cell .cell-gg.pos{color:var(--sage)}
-  .cell .cell-gg.neg{color:var(--coral)}
-  .cell .cell-gg.corner{position:absolute;right:3px;bottom:2px;width:auto;height:auto}
-  .cell .cell-alt{display:inline-grid;place-items:center}
-  .cell .cell-alt > *{grid-area:1/1}
-  .cell .cell-alt .cell-gg{width:auto;height:auto}
-  .gg-ico{display:block;width:100%;height:100%}
-  @keyframes ggCellSwapA{0%,42%{opacity:1}50%,92%{opacity:0}100%{opacity:1}}
-  @keyframes ggCellSwapB{0%,42%{opacity:0}50%,92%{opacity:1}100%{opacity:0}}
-  .cell .cell-alt .ev-ico{animation:ggCellSwapA 3s ease-in-out infinite}
-  .cell .cell-alt .cell-gg{animation:ggCellSwapB 3s ease-in-out infinite}
-  @media (prefers-reduced-motion:reduce){
-    .cell .cell-alt .ev-ico{animation:none}
-    .cell .cell-alt .cell-gg{animation:none;opacity:0}
-  }
-  /* 리스트 보기 공과격 배지 */
-  .tl-gg{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;font-family:var(--mono);font-size:10.5px;font-weight:700;line-height:1.5;letter-spacing:0;padding:1px 6px;border-radius:999px;white-space:nowrap;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
-  .tl-gg .gg-ico{width:10.5px;height:10.5px;flex:0 0 auto}
-  .tl-gg.pos{color:var(--sage);background:var(--sage-soft)}
-  .tl-gg.neg{color:var(--coral);background:var(--coral-soft)}
-  .tl-gg.empty{color:var(--ink-faint);background:var(--card-2);border:1px solid var(--line-soft);font-weight:600}
-  html[data-theme="dark"] .tl-gg.empty{border-color:rgba(240,234,224,.14)}
-  @media (max-width:360px){
-    .pray-head{padding:12px 13px;gap:7px;font-size:13px}
-    .pray-head .pray-ico{width:18px;height:18px}
-    .pray-head .pray-sub{font-size:10px}
-    .pray-body{padding:0 13px 14px}
-    .pray-bar{gap:4px}
-    .pray-tabs button{padding:5px 8px;font-size:11px}
-    .pray-listen{padding:5px 9px;font-size:11px;gap:3px}
-    .pray-text{font-size:13.5px;line-height:1.9}
-    .gg-bar{padding:12px 13px}
-    .gg-t{font-size:13px}
-    .gg-body{padding:2px 13px 13px}
-    .gg-sum{font-size:11px;padding:7px 8px}
-    .pop-view-gg{padding:6px 8px;gap:6px}
-    .pop-view-gg .pvg-sum{font-size:11px}
-    .pop-view-gg .pvg-btn{height:26px;padding:0 9px;font-size:10.5px}
-    .gg-cols{gap:6px}
-    .gg-cols > .gg-row{padding:6px 5px;border-radius:9px}
-    .gg-in{padding:0 9px}
-    .gg-act-row{gap:5px;margin-top:5px}
-    .gg-add-btn{height:28px;padding:0 6px;font-size:10.5px}
-    .gg-ticks span{font-size:8.5px}
-    .tl-gg{font-size:9.5px;padding:1px 5px}
-    .tl-gg .gg-ico{width:9px;height:9px}
-    .cell .cell-gg{font-size:8.5px}
-    .cell .cell-gg .gg-ico{width:8.5px;height:8.5px}
-  }
-  @media (max-width:345px){
-    .pray-tabs button{padding:5px 7px;font-size:10.5px}
-    .pray-tabs{gap:2px;padding:2px}
-    .pray-listen{padding:5px 7px;font-size:10.5px}
-    .gg-t{font-size:12.5px}
-    .gg-cols{gap:5px}
-    .gg-cols > .gg-row{padding:6px 4px}
-    .gg-in{padding:0 8px}
-    .gg-act-row{gap:4px}
-    .gg-add-btn{padding:0 5px;font-size:10px}
-    .gg-ticks span{font-size:8px}
-    .pop-view-gg .pvg-sum{font-size:10.5px}
-    .pop-view-gg .pvg-btn{height:24px;padding:0 8px;font-size:10px}
-    .tl-gg{font-size:9px;padding:1px 4px;gap:2px}
-    .tl-gg .gg-ico{width:8.5px;height:8.5px}
-  }
 </style>
 </head>
 <body>
@@ -2715,25 +2497,6 @@
         </div>
       </div>
 
-      <!-- 오늘의 발원 : 달라이라마 매일 기도문 2편 -->
-      <div class="pray-card" id="prayCard">
-        <button type="button" class="pray-head" id="prayToggle" aria-expanded="false" aria-controls="prayBody">
-          <svg class="pray-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5c-4.1 0-7.5-2.3-8.6-5.6 2.6.1 5 1.1 6.8 2.9"/><path d="M12 20.5c4.1 0 7.5-2.3 8.6-5.6-2.6.1-5 1.1-6.8 2.9"/><path d="M12 20.5c-2.1-1.8-3.4-4.2-3.4-6.9 0-1.9.8-3.8 2.1-5.5.5 1.2.9 2.1 1.3 3.1.4-1 .8-1.9 1.3-3.1 1.3 1.7 2.1 3.6 2.1 5.5 0 2.7-1.3 5.1-3.4 6.9z"/></svg>
-          <span class="pray-t">오늘의 발원 <span class="pray-sub">· 달라이라마 매일 기도문 2편</span></span>
-          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-        </button>
-        <div class="pray-body" id="prayBody" hidden>
-          <div class="pray-bar">
-            <div class="pray-tabs" role="tablist" aria-label="기도문 고르기">
-              <button type="button" role="tab" data-pray="lojong" aria-selected="true">수심팔훈 (여덟 게송)</button>
-              <button type="button" role="tab" data-pray="bodhi" aria-selected="false">보리심 발원문</button>
-            </div>
-            <button type="button" class="pray-listen" id="prayListen" aria-pressed="false" aria-label="기도문 듣기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4z"/><path d="M15.5 9a4.2 4.2 0 010 6"/><path d="M18 6.5a7.5 7.5 0 010 11"/></svg><span id="prayListenTxt">듣기</span></button>
-          </div>
-          <div class="pray-text" id="prayText" role="tabpanel"></div>
-        </div>
-      </div>
-
       <p class="breath-aside">숨을 고른 뒤 마음에 남은 한 줄은 <button type="button" class="textlink" id="goWrite">‘달력’ 탭</button>에서 적어 두실 수 있습니다.</p>
     </div>
   </section>
@@ -2804,7 +2567,7 @@
             <button type="button" id="restoreBtn">내 기록 복원</button>
           </span>
         </div>
-        <p class="dt-note" id="dataNote">달력·마음 글·공과격 기록은 이 기기 브라우저에만 저장됩니다. 파일로 백업해 두면 폰을 바꾸거나 지워도 되살릴 수 있고, ‘도반방 함께 나누기’를 고른 글만 도반방에 올라갑니다.</p>
+        <p class="dt-note" id="dataNote">마음 기록은 이 기기 브라우저에만 저장됩니다. 파일로 저장해 두면 폰을 바꾸거나 기록을 지워도 되살릴 수 있어요. ‘도반방 함께 나누기’를 고른 글만 정한 이름으로 도반방에 올라갑니다.</p>
         <div class="dt-panel" id="restorePanel" hidden>
           <p class="dt-file" id="restoreFileName"></p>
           <p class="dt-sum" id="restoreSum"></p>
@@ -3551,8 +3314,8 @@
           <h4>1. 메뉴 안내</h4>
           <ul>
             <li><b>쉼터</b>: 아침·점심·저녁 짧은 글을 읽는 곳입니다. 지난 글은 목록형·바둑판형으로 볼 수 있고, 길게 눌러 저장하면 모아 이어 들을 수 있어요. 저장한 글 표기를 길게 누르면 둥근 고르개가 떠서 원하는 글부터 골라 들을 수 있습니다. <button type="button" class="guide-demo-btn" data-guide-demo="shelter" aria-label="저장한 글과 둥근 고르개 화면 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6" fill="currentColor" stroke="none"/><path d="m5 17 4.5-4 3 2.5L16 12l3 3"/></svg>화면 보기</button></li>
-            <li><b>호흡</b>: 1분·3분 호흡과 매일 기도문 2편(오늘의 발원)이 있습니다. 1분·3분은 화면이 꺼지지 않고, ‘내 설정’은 ‘화면 꺼짐’ 체크를 끄면 화면이 유지됩니다. <button type="button" class="guide-demo-btn" data-guide-demo="breath" aria-label="호흡 화면 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6" fill="currentColor" stroke="none"/><path d="m5 17 4.5-4 3 2.5L16 12l3 3"/></svg>화면 보기</button></li>
-            <li><b>달력</b>: 매일의 수행으로 연꽃을 피우고, 마음을 적어 도반들과 나누며, 공과격(하루 돌아보기)으로 하루의 공과 과를 기록하는 곳입니다. <button type="button" class="guide-demo-btn" data-guide-demo="calendar" aria-label="달력 화면 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6" fill="currentColor" stroke="none"/><path d="m5 17 4.5-4 3 2.5L16 12l3 3"/></svg>화면 보기</button></li>
+            <li><b>호흡</b>: 1분·3분 호흡은 화면이 꺼지지 않게 유지됩니다. 호흡 시간 ‘내 설정’에서는 아몰레드 화면 보호를 위해 ‘화면 꺼짐’이 기본으로 켜져 있어 화면이 꺼질 수 있고, 원하시면 체크를 꺼서 화면이 꺼지지 않게 할 수 있습니다. <button type="button" class="guide-demo-btn" data-guide-demo="breath" aria-label="호흡 화면 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6" fill="currentColor" stroke="none"/><path d="m5 17 4.5-4 3 2.5L16 12l3 3"/></svg>화면 보기</button></li>
+            <li><b>달력</b>: 매일의 수행으로 연꽃을 피우고, 마음을 적거나 도반들과 나누는 곳입니다. <button type="button" class="guide-demo-btn" data-guide-demo="calendar" aria-label="달력 화면 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6" fill="currentColor" stroke="none"/><path d="m5 17 4.5-4 3 2.5L16 12l3 3"/></svg>화면 보기</button></li>
             <li><b>연등</b>: 소원 연등을 밝히는 곳입니다. 불보살님·신중탱화·밤하늘 배경을 고를 수 있으며, 고른 배경은 내 마당과 내 연등 팝업에 함께 유지됩니다. 시작된 연등은 날짜를 바꿀 수 없고, 예약 연등만 다시 정할 수 있습니다. <button type="button" class="guide-demo-btn" data-guide-demo="lantern" aria-label="연등 마당 화면 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6" fill="currentColor" stroke="none"/><path d="m5 17 4.5-4 3 2.5L16 12l3 3"/></svg>화면 보기</button></li>
           </ul>
         </div>
@@ -3586,13 +3349,11 @@
         <div class="guide-demo-acts"><button id="guideDemoGo" class="guide-demo-go" type="button">가서보기</button><button id="guideDemoClose" class="guide-demo-close" type="button">확인</button></div>
       </div>
     </div>
-    <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-2150a</p>
+    <p id="siteVer" style="margin:14px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-2230b</p>
   </footer>
 </div>
 
 <button type="button" class="nk-sel-float" id="nkSelFloat" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span id="nkSelFloatTxt"></span></button>
-<button type="button" class="nk-sg-float" id="nkSgFloat" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3l4 4L9 19l-5 1 1-5Z"/><path d="M14.5 5.5l4 4"/></svg><span>사경하기</span></button>
 <div class="nk-quick-backdrop" id="nkQuickBackdrop" hidden></div>
 <button type="button" class="nk-float-toc" id="nkFloatTocBtn" hidden aria-label="니까야 목차 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>목차</span></button>
 <div class="nk-swipe-hint" id="nkSwipeHint" hidden aria-live="polite"></div>
@@ -3655,47 +3416,12 @@
               <option value="polite">부드러운 존댓말</option>
             </select>
           </div>
-          <div class="gg-row" id="ggRow">
-            <label class="chk"><input type="checkbox" id="noteGg"><span>공과격</span></label>
-            <button type="button" class="gg-help gg-inline-help" id="ggInlineHelp" aria-label="공과격 안내">?</button>
-          </div>
           <div class="nick-row" id="nickRow" hidden>
             <label for="authorName">도반방에 보일 이름</label>
             <input id="authorName" type="text" maxlength="20" value="익명도반" placeholder="익명도반" autocomplete="off" spellcheck="false">
             <span class="hint">이 이름은 이 기기에 기억됩니다.</span>
           </div>
           <p class="hint" id="offlineComposeHint" hidden style="color:var(--coral)">📡 인터넷이 연결되어 있지 않아 내 달력에만 저장됩니다.</p>
-          <div id="popGg" hidden>
-            <h3 id="popGgHead">공과격 · 하루 돌아보기</h3>
-            <div class="gg-sum" id="ggSum">이달 공 +0 · 과 -0 · 합계 ±0</div>
-            <div class="gg-cols">
-              <div class="gg-row gg-gong">
-                <input type="text" class="gg-in" id="ggGongText" maxlength="90" placeholder="예: 친절, 배려" aria-label="공(잘한 일) 한 줄" autocomplete="off">
-                <div class="gg-act-row">
-                  <div class="gg-slide" id="ggGongSlide">
-                    <div class="gg-bub-layer"><span class="gg-bubble" id="ggGongBubble" hidden>+1</span></div>
-                    <div class="gg-ticks" aria-hidden="true"><span>0</span><span>1</span><span>3</span><span>5</span><span>10</span></div>
-                    <input type="range" class="gg-range" id="ggGongRange" min="0" max="4" step="1" value="0" aria-label="공 점수 (0·1·3·5·10)">
-                  </div>
-                  <button type="button" class="gg-add-btn gong" id="ggGongAdd">공 기록</button>
-                </div>
-              </div>
-              <div class="gg-row gg-gwa">
-                <input type="text" class="gg-in" id="ggGwaText" maxlength="90" placeholder="예: 화냄, 조급함" aria-label="과(잘못한 일) 한 줄" autocomplete="off">
-                <div class="gg-act-row">
-                  <div class="gg-slide" id="ggGwaSlide">
-                    <div class="gg-bub-layer"><span class="gg-bubble" id="ggGwaBubble" hidden>-1</span></div>
-                    <div class="gg-ticks" aria-hidden="true"><span>0</span><span>1</span><span>3</span><span>5</span><span>10</span></div>
-                    <input type="range" class="gg-range gwa" id="ggGwaRange" min="0" max="4" step="1" value="0" aria-label="과 점수 (0·1·3·5·10)">
-                  </div>
-                  <button type="button" class="gg-add-btn gwa" id="ggGwaAdd">과 기록</button>
-                </div>
-              </div>
-            </div>
-            <div class="gg-day-h"><b id="ggDayLabel"></b><span>기록</span></div>
-            <ul class="gg-list" id="ggList"></ul>
-            <div class="pop-gg-foot"><button type="button" class="btn ghost mini" id="ggClose">닫기</button></div>
-          </div>
         </div>
         <div class="note-btns">
           <span class="counter"><span id="noteLen">0</span>/1000</span>
@@ -3723,10 +3449,6 @@
         <p class="da-body" id="ddDharmaBody"></p>
         <p class="da-src" id="ddDharmaSrc"></p>
       </div>
-      <div id="popViewGg" class="pop-view-gg" hidden>
-        <span class="pvg-sum" id="popViewGgSum"><span class="pvg-gong" id="popViewGgGong"></span><span class="pvg-sep"> · </span><span class="pvg-gwa" id="popViewGgGwa"></span></span>
-        <button type="button" class="pvg-btn" id="popViewGgBtn"><svg class="gg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M5 7h14M7 7l-3 6a3 3 0 0 0 6 0L7 7Zm10 0l-3 6a3 3 0 0 0 6 0l-3-6ZM8 21h8"/></svg><span>공과격</span></button>
-      </div>
       <div class="pop-acts">
         <button class="btn ghost mini" id="ddGoEdit" type="button" hidden>고쳐 쓰기</button>
         <span class="dharma-locked" id="ddLocked" hidden>답장이 도착한 글은 수정할 수 없습니다</span>
@@ -3735,19 +3457,6 @@
       </div>
     </div>
     <div class="msg" id="noteMsg" aria-live="polite"></div>
-  </div>
-</div>
-
-<!-- 공과격 안내 팝업 : 최상위 쌓임 맥락(body 바로 아래)에서 노트 풍선 위에 뜨도록 -->
-<div class="breath-modal" id="ggHelpModal" role="dialog" aria-modal="true" aria-labelledby="ggHelpTitle" hidden>
-  <div class="gg-dlg">
-    <button type="button" class="gg-x" id="ggHelpClose" aria-label="닫기">✕</button>
-    <h3 id="ggHelpTitle">공과격(功過格) · 하루 돌아보기</h3>
-    <div class="gg-dlg-body">
-      <p><b>공과격이란?</b><br>명나라 원료범 선생이 운곡 선사에게 배워 평생 실천한 수행법(『요범사훈』)으로, 매일 잠들기 전 그날 지은 잘한 일(功)과 잘못한 일(過)을 정직하게 적고 달마다 결산하는 '마음 가계부'입니다.</p>
-      <p><b>점수의 뜻과 쓰는 법</b><br>일의 무게에 따라 1·3·5·10점으로 나누어 기록합니다. 점수는 나를 미워하거나 자책하려는 것이 아니라, 올라오는 마음의 습(業)을 또렷이 비춰 보는 거울이자 선한 마음을 쌓아 가는 기쁨을 확인하는 기준입니다. (기록은 내 기기에만 남고 도반방에는 공유되지 않습니다.)</p>
-    </div>
-    <div class="gg-dlg-acts"><button type="button" class="btn ghost unified" id="ggHelpOk">닫기</button></div>
   </div>
 </div>
 
@@ -3988,15 +3697,12 @@ function showTab(name, opts={}){
   /* 같은 세션에서 탭만 옮기면 읽던 위치를 남겨 돌아와 이어 들을 수 있게
      멈추기만 합니다. 새로고침·재실행 때는 메모리 상태가 사라져 처음부터입니다. */
   if (prevTab === 'today' && name !== 'today' && typeof pauseTts === 'function') { try { if (ttsPlaying) pauseTts(); } catch(e){} }
-  if (name !== 'nikaya'){ const nf = $('#nkSelFloat'), ns = $('#nkSgFloat'); if (nf) nf.hidden = true; if (ns) ns.hidden = true; }
   if (name === 'nikaya') loadNikayaCatalog();
-  if (name === 'sagyeong' && typeof initSagyeong === 'function'){ initSagyeong(); if (typeof sgMeasureStage === 'function') sgMeasureStage(); sgRender(); requestAnimationFrame(sgSavedMarquee); }
+  if (name === 'sagyeong' && typeof initSagyeong === 'function'){ initSagyeong(); sgRender(); }
   else if (prevTab === 'nikaya' && typeof pauseNikayaTts === 'function') pauseNikayaTts();
   if (prevTab === 'jae' && name !== 'jae' && typeof fadeOutJaeRitual === 'function') fadeOutJaeRitual(5);
   if (name !== 'breath' && bRun) pauseBreath({ keepAudio: true });
   if (name === 'breath') renderBreathStats();
-  if (name !== 'breath' && typeof prayStopListen === 'function') prayStopListen();
-  if (name !== 'cal'){ const gm = document.getElementById('ggHelpModal'); if (gm && !gm.hidden) gm.hidden = true; }
   if (!opts.keepScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 $$('nav.tabs .seg [role=tab]').forEach(b => b.addEventListener('click', ()=> showTab(b.dataset.tab)));
@@ -4065,8 +3771,6 @@ function sgStrokeColor(st, mode){
   return c[mode] || c.light;
 }
 const sgState = { sutra:'heart', lang:'hangul', chapter:0, idx:0, strokes:{}, pos:{}, drawing:false, cur:null, color:'ink', auto:false, autoTimer:0, vib:false, vibAcc:0, vibAt:0, vibPt:null, vibT:0, vibDir:null };
-let sgCtxToksCache = null;
-let sgStrokesDirty = true, sgStrokesJson = '', sgPosSaveTimer = 0, sgQuotaWarnAt = 0;
 try {
   const _sg = JSON.parse(localStorage.getItem(SG_LS) || '{}');
   if (_sg.sutra) sgState.sutra = _sg.sutra;
@@ -4077,236 +3781,20 @@ try {
   sgState.auto = _sg.auto === true; /* 기본은 수동(꺼짐) */
   sgState.vib = _sg.vib === true; /* 기본은 진동 꺼짐 */
 } catch(e){}
-function sgQuotaWarn(){
-  const now = Date.now();
-  if (now - sgQuotaWarnAt < 15000) return;
-  sgQuotaWarnAt = now;
-  try { if (typeof toast === 'function') toast('기기 저장 공간이 부족해 이번 사경 기록을 다 저장하지 못했어요. 보관함의 오래된 사경을 정리해 주세요.'); } catch(e){}
-}
-function sgSaveNow(){
-  try {
-    if (sgStrokesDirty || !sgStrokesJson){
-      /* 빈 획 칸은 빼고 담아 저장 용량을 아끼고, 획이 바뀔 때만 다시 문자열로 만듭니다 */
-      const clean = {};
-      Object.keys(sgState.strokes).forEach(k => {
-        const m = sgState.strokes[k]; if (!m || typeof m !== 'object') return;
-        const c = {};
-        Object.keys(m).forEach(idx => { if (m[idx] && m[idx].length) c[idx] = m[idx]; });
-        if (Object.keys(c).length) clean[k] = c;
-      });
-      sgStrokesJson = JSON.stringify(clean);
-      sgStrokesDirty = false;
-    }
-    localStorage.setItem(SG_LS, '{"sutra":' + JSON.stringify(sgState.sutra) + ',"lang":' + JSON.stringify(sgState.lang) + ',"pos":' + JSON.stringify(sgState.pos) + ',"strokes":' + sgStrokesJson + ',"color":' + JSON.stringify(sgState.color) + ',"auto":' + (sgState.auto ? 'true' : 'false') + ',"vib":' + (sgState.vib ? 'true' : 'false') + '}');
-  } catch(e){ sgQuotaWarn(); }
-}
 function sgSave(){
-  if (sgPosSaveTimer){ clearTimeout(sgPosSaveTimer); sgPosSaveTimer = 0; }
-  sgSaveNow();
+  try { localStorage.setItem(SG_LS, JSON.stringify({ sutra:sgState.sutra, lang:sgState.lang, pos:sgState.pos, strokes:sgState.strokes, color:sgState.color, auto:sgState.auto, vib:sgState.vib })); } catch(e){}
 }
-/* 글자 이동만 있을 때는 잠깐 모아 저장합니다(연속 이동 때 큰 문자열을 매번 쓰지 않도록) */
-function sgSavePosSoon(){
-  if (sgPosSaveTimer) return;
-  sgPosSaveTimer = setTimeout(() => { sgPosSaveTimer = 0; sgSaveNow(); }, 160);
-}
-/* 니까야에서 고른 구절 사경: 선택 구절·경전명을 이 기기에 저장하고 사경 탭에 얹습니다 */
-const SG_NK_LS = 'shimteo.sg.nikaya.v1';
-const SG_POST_LS = 'shimteo.sg.post.v1';
-function sgCustomSlot(sutra){ return (sutra === 'nikaya' || sutra === 'post') ? sutra : ''; }
-function sgSlotLs(slot){ return slot === 'post' ? SG_POST_LS : SG_NK_LS; }
-function sgNormalizeNikayaText(raw){
-  /* 문장부호·특수기호(점·쉼표·따옴표·말줄임표·괄호·줄표 등)는 여러 개가 이어져도 전부 걸러 내고
-     한글·한자·라틴 글자·숫자만 남깁니다. 연속 공백은 한 칸으로 정리하고 줄바꿈은 유지합니다. */
-  return String(raw || '').replace(/\r\n?/g, '\n')
-    .replace(/[^0-9A-Za-z\u3131-\u318E\uAC00-\uD7A3\u3400-\u4DBF\u4E00-\u9FFF\s]+/g, ' ')
-    .split('\n').map(line => line.replace(/[ \t\f\v]+/g, ' ').trim()).filter(Boolean).join('\n');
-}
-const sgNkMemCache = { nikaya:{ raw:null, d:null }, post:{ raw:null, d:null } };
-function sgLoadNk(slot){
-  /* 'nikaya'(니까야 구절)와 'post'(쉬는 글)는 서로 다른 저장 칸을 씁니다 */
-  slot = slot === 'post' ? 'post' : 'nikaya';
-  let raw = null;
-  try { raw = localStorage.getItem(sgSlotLs(slot)); } catch(e){ return null; }
-  const c = sgNkMemCache[slot];
-  if (c && c.raw === raw) return c.d;
-  let d = null;
-  try {
-    const p = JSON.parse(raw || 'null');
-    if (p && typeof p.text === 'string' && p.text.trim()) {
-      d = { text:p.text, title:String(p.title || '').trim(), sub:String(p.sub || '').trim(), src:p.src === 'post' ? 'post' : '', at:p.at || 0 };
-    }
-  } catch(e){}
-  sgNkMemCache[slot] = { raw, d };
-  return d;
-}
-function sgSaveNk(d, slot){
-  slot = slot === 'post' ? 'post' : 'nikaya';
-  try { localStorage.setItem(sgSlotLs(slot), JSON.stringify(d)); return true; } catch(e){ return false; }
-}
-function sgNkTitleOf(d, slot){
-  /* 니까야 사경 제목: 앞의 '니까야 · '와 경전명 안의 괄호 한문(예: (梵網經)),
-     ' · 1/21회' 표시를 빼고 '경전명-소제목'으로 깔끔하게 표시합니다.
-     쉬는 글은 '쉬는글-제목'으로 표시합니다. */
-  d = d || {};
-  if (slot === 'post' || d.src === 'post') return '쉬는글-' + (String(d.title || '').trim() || '선택한 구절');
-  const base = String(d.title || '').trim()
-    .replace(/^니까야\s*·\s*/, '')
-    .replace(/\s*[（(][^）)]*[）)]/g, '')
-    .replace(/\s*·\s*\d+\s*\/\s*\d+\s*회\s*$/, '')
-    .trim() || '선택한 구절';
-  const sub = String(d.sub || '').trim();
-  return sub ? base + '-' + sub : base;
-}
-function sgSyncNkOption(){
-  const sel = $('#sgSutraSel'); if (!sel) return null;
-  /* 저장된 니까야·쉬는 글이 있으면 각각 3번·4번 칸으로 복원합니다(둘 다 있으면 1~4 모두) */
-  ['nikaya', 'post'].forEach(slot => {
-    const d = sgLoadNk(slot);
-    let opt = sel.querySelector('option[value="' + slot + '"]');
-    if (!d) { if (opt) opt.remove(); return; }
-    const label = sgNkTitleOf(d, slot);
-    if (!opt) {
-      opt = document.createElement('option'); opt.value = slot;
-      if (slot === 'post') {
-        const nkOpt = sel.querySelector('option[value="nikaya"]');
-        if (nkOpt) nkOpt.insertAdjacentElement('afterend', opt); else sel.appendChild(opt);
-      } else {
-        const postOpt = sel.querySelector('option[value="post"]');
-        if (postOpt) postOpt.insertAdjacentElement('beforebegin', opt); else sel.appendChild(opt);
-      }
-    }
-    if (opt.textContent !== label) opt.textContent = label;
-  });
-  return null;
-}
-function sgSlotProgress(slot){
-  /* 그 칸에 이미 쓴 획·위치를 챕니다(메모리 우선, 없으면 기기 저장분 확인) */
-  const key = slot + ':hangul';
-  let strokes = sgState.strokes[key], pos = sgState.pos[key] || 0;
-  if (!sgWrittenEntries(strokes).length) {
-    try {
-      const _s = JSON.parse(localStorage.getItem(SG_LS) || '{}');
-      const ds = _s && _s.strokes && _s.strokes[key];
-      if (sgWrittenEntries(ds).length) {
-        strokes = ds; pos = (_s.pos && _s.pos[key]) || 0;
-        sgState.strokes[key] = ds; sgState.pos[key] = pos; sgStrokesDirty = true;
-      }
-    } catch(e){}
-  }
-  return { key, strokes: strokes || {}, pos };
-}
-function sgOpenCustom(slot, rawText, title, sub){
-  slot = sgCustomSlot(slot); if (!slot) return;
-  const text = sgNormalizeNikayaText(rawText);
-  if (!text || !sgChars(text).length) return;
-  const cleanTitle = String(title || '').trim() || (slot === 'post' ? '오늘의 글' : '선택한 구절');
-  const cleanSub = slot === 'post' ? '' : String(sub || '').trim();
-  const prev = sgLoadNk(slot);
-  const same = !!(prev && prev.text === text && prev.title === cleanTitle && (prev.sub || '') === cleanSub);
-  const key = slot + ':hangul';
-  let archived = false;
-  if (!same) {
-    const prog = sgSlotProgress(slot);
-    const prevEntries = sgWrittenEntries(prog.strokes);
-    if (prev && prevEntries.length) {
-      /* 같은 칸에 다른 글이 들어오면 쓰던 것은 보관함에 1건 자동 저장합니다 */
-      const now = new Date();
-      const strokesCopy = JSON.parse(JSON.stringify(prog.strokes));
-      const nkCopy = JSON.parse(JSON.stringify(prev));
-      const item = {
-        id: now.getTime(),
-        sutra: slot,
-        lang: 'hangul',
-        savedAt: now.toISOString(),
-        written: prevEntries.length,
-        pos: prog.pos,
-        strokes: strokesCopy,
-        nk: nkCopy
-      };
-      const list = sgLoadSaved();
-      const itemSig = JSON.stringify(strokesCopy);
-      const dup = list.some(x => x && x.sutra === slot && x.lang === 'hangul' && JSON.stringify(x.strokes || {}) === itemSig && x.nk && (x.nk.text || '') === nkCopy.text && (x.nk.title || '') === nkCopy.title);
-      if (!dup) {
-        while (list.some(x => x.id === item.id)) item.id++;
-        list.unshift(item);
-        if (!sgStoreSaved(list)) {
-          alert('기기 저장 공간이 부족해 쓰던 글을 보관함에 담지 못했습니다. 쓰던 글은 그대로 남아 있습니다.');
-          return;
-        }
-      }
-      archived = true;
-    }
-  }
-  const data = { text, title: cleanTitle, sub: cleanSub, at: Date.now() };
-  if (!sgSaveNk(data, slot)) {
-    alert('기기 저장 공간이 부족해 새 글을 열지 못했습니다. 보관함의 오래된 사경을 정리해 주세요.');
-    return;
-  }
-  sgSyncNkOption();
-  if (!same) {
-    /* 새 글이므로 이 칸의 진행도만 비웁니다(다른 칸은 그대로) */
-    delete sgState.strokes[key];
-    delete sgState.pos[key];
-    sgStrokesDirty = true;
-  }
-  sgCancelAuto();
-  sgState.sutra = slot; sgState.lang = 'hangul';
-  sgState.idx = sgState.pos[key] || 0;
-  sgState.drawing = false; sgState.cur = null;
-  sgSave();
-  showTab('sagyeong');
-  sgRender();
-  if (archived) { sgRenderSaved(); toast('쓰던 글을 보관함에 담아 두고 새 글을 열었어요'); }
-  window.scrollTo({ top:0, behavior:'smooth' });
-}
-function sgOpenFromNikaya(rawText, title, sub){
-  sgOpenCustom('nikaya', rawText, title, sub);
-}
-function sgOpenFromPost(rawText, title){
-  /* 쉬는 글은 니까야와 다른 칸(shimteo.sg.post.v1)에 담습니다 */
-  sgOpenCustom('post', rawText, String(title || '').trim() || '오늘의 글', '');
-}
-function sgMigrateLegacyPost(){
-  /* 예전에는 쉬는 글도 니까야 칸(shimteo.sg.nikaya.v1)에 담았는데, 이제 post 칸으로 옮깁니다 */
-  try {
-    const raw = JSON.parse(localStorage.getItem(SG_NK_LS) || 'null');
-    if (!raw || raw.src !== 'post' || typeof raw.text !== 'string' || !raw.text.trim()) return;
-    if (!localStorage.getItem(SG_POST_LS)) {
-      localStorage.setItem(SG_POST_LS, JSON.stringify({ text:raw.text, title:String(raw.title || '').trim(), sub:'', at:raw.at || Date.now() }));
-      const kOld = 'nikaya:hangul', kNew = 'post:hangul';
-      if (!sgWrittenEntries(sgState.strokes[kNew]).length && sgWrittenEntries(sgState.strokes[kOld]).length) {
-        sgState.strokes[kNew] = sgState.strokes[kOld];
-        sgState.pos[kNew] = sgState.pos[kOld] || 0;
-        delete sgState.strokes[kOld];
-        delete sgState.pos[kOld];
-      }
-      if (sgState.sutra === 'nikaya') sgState.sutra = 'post';
-      sgStrokesDirty = true;
-      sgSave();
-    }
-    localStorage.removeItem(SG_NK_LS);
-  } catch(e){}
-}
-sgMigrateLegacyPost();
-function sgChapters(sutra, lang, nk){
+function sgChapters(sutra, lang){
   sutra = sutra || sgState.sutra; lang = lang || sgState.lang;
   if (sutra === 'heart') return [{ name:'반야심경', text: lang === 'hanja' ? SG_HEART_HANJA : SG_HEART_HANGUL }];
-  if (sutra === 'nikaya' || sutra === 'post') {
-    const d = nk || sgLoadNk(sutra);
-    return [{ name:sgNkTitleOf(d, sutra), text:(d && d.text) || '' }];
-  }
   const src = lang === 'hanja' ? SG_DIAMOND_HANJA : SG_DIAMOND_HANGUL;
   return src.map(c => ({ name:c[0], text:c[1] }));
 }
-function sgTitleOf(sutra, lang, nk){
-  if (sutra === 'nikaya' || sutra === 'post') {
-    const d = nk || sgLoadNk(sutra);
-    return sgNkTitleOf(d, sutra);
-  }
+function sgTitleOf(sutra, lang){
   return (sutra === 'heart' ? '반야심경' : '금강경') + ' ' + (lang === 'hanja' ? '한문본' : '한글본');
 }
-function sgFlatChars(sutra, lang, nk){
-  return sgChapters(sutra, lang, nk).reduce((acc, c) => acc.concat(sgChars(c.text)), []);
+function sgFlatChars(sutra, lang){
+  return sgChapters(sutra, lang).reduce((acc, c) => acc.concat(sgChars(c.text)), []);
 }
 function sgWrittenEntries(strokesMap){
   return Object.keys(strokesMap || {})
@@ -4318,38 +3806,20 @@ function sgChars(text){
   return Array.from(text).filter(ch => /[가-힣㐀-䶿一-鿿]/.test(ch));
 }
 function sgKey(){ return sgState.sutra + ':' + sgState.lang; }
-function sgTxtHash(s){
-  let h = 5381;
-  for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
-  return (h >>> 0).toString(36);
-}
-function sgEscHtml(s){
-  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
-}
-/* 금강경은 장 단위로 이어 쓰되, 전체 진행도 함께 셉니다. 장별 글자 수·배열은 한 번만 세어 둡니다 */
 function sgAllChars(){
-  const sutra = sgState.sutra, lang = sgState.lang;
-  let key = sutra + ':' + lang;
-  if (sgCustomSlot(sutra)) {
-    const d = sgLoadNk(sutra);
-    const tx = (d && d.text) || '';
-    key += ':' + tx.length + ':' + sgTxtHash(tx);
-  }
-  if (sgAllChars._k === key && sgAllChars._v) return sgAllChars._v;
-  const chs = sgChapters(sutra, lang);
-  let total = 0; const starts = [], charArrs = [];
-  chs.forEach(c => { starts.push(total); const arr = sgChars((c && c.text) || ''); charArrs.push(arr); total += arr.length; });
-  const v = { chs, starts, total, charArrs };
-  sgAllChars._k = key; sgAllChars._v = v;
-  return v;
+  /* 금강경은 장 단위로 이어 쓰되, 전체 진행도 함께 셉니다 */
+  const chs = sgChapters();
+  let total = 0; const starts = [];
+  chs.forEach(c => { starts.push(total); total += sgChars(c.text).length; });
+  return { chs, starts, total };
 }
 function sgCur(){
-  const { chs, starts, total, charArrs } = sgAllChars();
-  sgState.idx = Math.max(0, Math.min(sgState.idx, Math.max(0, total - 1)));
+  const { chs, starts, total } = sgAllChars();
+  sgState.idx = Math.max(0, Math.min(sgState.idx, total - 1));
   let ci = 0;
   for (let i = 0; i < chs.length; i++) if (sgState.idx >= starts[i]) ci = i;
   sgState.chapter = ci;
-  const chars = charArrs[ci] || [];
+  const chars = sgChars(chs[ci].text);
   return { chs, starts, total, ci, chars, local: sgState.idx - starts[ci] };
 }
 function sgStrokesFor(idx){
@@ -4400,22 +3870,13 @@ function sgVibEnd(){
   sgState.vibPt = null; sgState.vibDir = null; sgState.vibAcc = 0;
   sgVibrate(3); /* 붓을 떼는 느낌 */
 }
-let sgStageW = 0, sgStageH = 0;
-function sgMeasureStage(){
-  const stage = $('#sgStage'); if (!stage) return;
-  const w = stage.clientWidth, h = stage.clientHeight;
-  if (w && h) { sgStageW = w; sgStageH = h; }
-}
 function sgDrawCanvas(){
   const cv = $('#sgCanvas'); if (!cv) return;
-  /* 크기는 사경 탭을 열 때·화면 회전 때만 재고, 손가락으로 그을 때는 다시 읽지 않아
-     화면 전체 재배치(리플로우)를 부르지 않습니다 */
-  if (!sgStageW || !sgStageH) sgMeasureStage();
-  const w = sgStageW, h = sgStageH;
-  if (!w || !h) return;
+  const stage = $('#sgStage');
+  const w = stage.clientWidth, h = stage.clientHeight;
+  if (!w) return;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const cw = Math.round(w * dpr), chh = Math.round(h * dpr);
-  if (cv.width !== cw || cv.height !== chh) { cv.width = cw; cv.height = chh; }
+  if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
   const ctx = cv.getContext('2d');
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, w, h);
@@ -4570,7 +4031,7 @@ function sgMaybeAutoNext(){
 }
 function sgRender(){
   const panel = $('#panel-sagyeong'); if (!panel || panel.hidden) return;
-  const { chs, starts, total, ci, chars, local } = sgCur();
+  const { chs, total, ci, chars, local } = sgCur();
   document.querySelectorAll('[data-sg-color]').forEach(b =>
     b.setAttribute('aria-pressed', b.dataset.sgColor === sgState.color ? 'true' : 'false'));
   const colorBtn = $('#sgColorBtn');
@@ -4579,12 +4040,8 @@ function sgRender(){
     colorBtn.setAttribute('aria-label', '획 색상 고르기, 지금 ' + (SG_COLOR_NAMES[sgState.color] || '먹색'));
     colorBtn.title = '획 색상 · ' + (SG_COLOR_NAMES[sgState.color] || '먹색');
   }
-  sgSyncNkOption();
-  if (sgCustomSlot(sgState.sutra) && !sgLoadNk(sgState.sutra)) { sgState.sutra = 'heart'; sgState.lang = 'hangul'; }
-  if (sgCustomSlot(sgState.sutra)) sgState.lang = 'hangul';
   $('#sgSutraSel').value = sgState.sutra;
-  const langSel = $('#sgLangSel');
-  if (langSel) { langSel.value = sgState.lang; langSel.hidden = !!sgCustomSlot(sgState.sutra); }
+  $('#sgLangSel').value = sgState.lang;
   const sel = $('#sgChapterSel');
   sel.hidden = sgState.sutra !== 'diamond';
   if (sgState.sutra === 'diamond') {
@@ -4611,61 +4068,23 @@ function sgRender(){
     autoBtn.setAttribute('aria-pressed', sgState.auto ? 'true' : 'false');
     autoBtn.textContent = sgState.auto ? '자동 넘김 켬' : '자동 넘김 끔';
   }
-  const isEmpty = total <= 0;
-  $('#sgProgressTxt').innerHTML = isEmpty ? '따라 쓸 글자가 없습니다' :
-    ((sgState.sutra === 'diamond' || sgCustomSlot(sgState.sutra)) ? sgEscHtml(chs[ci].name) + ' · ' : '') +
+  $('#sgProgressTxt').innerHTML = (sgState.sutra === 'diamond' ? chs[ci].name + ' · ' : '') +
     '전체 <b>' + total.toLocaleString('ko-KR') + '자</b> 중 <b>' + (sgState.idx + 1).toLocaleString('ko-KR') + '째</b> 글자' +
     (written ? ' · 쓴 글자 ' + written.toLocaleString('ko-KR') + '자' : '');
   $('#sgBarFill').style.width = (total ? ((sgState.idx + 1) / total * 100) : 0) + '%';
-  /* 상단 문구는 사경 탭이 보일 때만, 현재 글자 앞뒤 7글자씩(띄어쓰기 포함 최대 15글자 남짓)만
-     가볍게 그립니다. 장 전체를 span으로 만들거나 가로 스크롤·재배치를 하지 않습니다. */
-  const sgPanel = $('#panel-sagyeong');
-  if (sgPanel && !sgPanel.hidden) {
-    const ctxBox = $('#sgContext');
-    if (ctxBox) {
-      const ctxText = String((chs[ci] && chs[ci].text) || '');
-      const ctxKey = sgState.sutra + ':' + sgState.lang + ':' + ci + ':' + ctxText.length + ':' + sgTxtHash(ctxText);
-      let ctxToks;
-      if (sgCtxToksCache && sgCtxToksCache.key === ctxKey) ctxToks = sgCtxToksCache.toks;
-      else {
-        ctxToks = [];
-        let k = 0;
-        Array.from(ctxText.replace(/[\r\n]+/g, ' ')).forEach(c => {
-          if (sgChars(c).length > 0) ctxToks.push({ ch: c, idx: k++ });
-          else if (/\s/.test(c)) ctxToks.push({ sp: true });
-        });
-        sgCtxToksCache = { key: ctxKey, toks: ctxToks };
-      }
-      const base = starts[ci] || 0;
-      let cp = -1;
-      for (let i = 0; i < ctxToks.length; i++) if (!ctxToks[i].sp && ctxToks[i].idx === local) { cp = i; break; }
-      if (cp < 0) {
-        if (ctxBox.innerHTML) ctxBox.innerHTML = '';
-      } else {
-        let ca = cp, cb = cp + 1, before = 0, after = 1;
-        while (ca > 0 && before < 7) { ca--; if (!ctxToks[ca].sp) before++; }
-        while (cb < ctxToks.length && after < 8) { if (!ctxToks[cb].sp) after++; cb++; }
-        while (ca < cp && ctxToks[ca].sp) ca++;
-        while (cb > cp + 1 && ctxToks[cb - 1].sp) cb--;
-        let html = '';
-        for (let i = ca; i < cb; i++) {
-          const t = ctxToks[i];
-          if (t.sp) { html += '<span class="sg-sp"> </span>'; continue; }
-          const g = base + t.idx;
-          if (t.idx === local) html += '<span class="cur" data-idx="' + g + '">' + t.ch + '</span>';
-          else html += '<span class="' + (t.idx < local ? 'done' : '') + '" data-idx="' + g + '">' + t.ch + '</span>';
-        }
-        ctxBox.innerHTML = html;
-      }
-    }
-  }
-  $('#sgGuide').textContent = isEmpty ? '' : (chars[local] || '');
-  $('#sgPrevBtn').disabled = isEmpty || sgState.idx <= 0;
-  $('#sgNextLbl').textContent = isEmpty ? '다음' : (sgState.idx >= total - 1 ? '마지막' : '다음');
-  $('#sgNextBtn').setAttribute('aria-label', isEmpty ? '다음 글자' : (sgState.idx >= total - 1 ? '마지막 글자' : '다음 글자'));
-  $('#sgNextBtn').disabled = isEmpty || sgState.idx >= total - 1;
+  const from = Math.max(0, local - 7), to = Math.min(chars.length, local + 8);
+  $('#sgContext').innerHTML = chars.slice(from, to).map((ch, i) => {
+    const li = from + i;
+    if (li === local) return '<span class="cur">' + ch + '</span>';
+    return '<span class="' + (li < local ? 'done' : '') + '">' + ch + '</span>';
+  }).join('');
+  $('#sgGuide').textContent = chars[local] || '';
+  $('#sgPrevBtn').disabled = sgState.idx <= 0;
+  $('#sgNextLbl').textContent = sgState.idx >= total - 1 ? '마지막' : '다음';
+  $('#sgNextBtn').setAttribute('aria-label', sgState.idx >= total - 1 ? '마지막 글자' : '다음 글자');
+  $('#sgNextBtn').disabled = sgState.idx >= total - 1;
   const done = $('#sgDoneMsg');
-  if (!isEmpty && sgState.idx >= total - 1 && sgStrokesFor(sgState.idx).length) {
+  if (sgState.idx >= total - 1 && sgStrokesFor(sgState.idx).length) {
     done.hidden = false;
     done.textContent = '🪷 마지막 글자까지 쓰셨습니다. 마음을 가다듬고 처음부터 다시 쓰셔도 좋습니다.';
   } else done.hidden = true;
@@ -4673,44 +4092,16 @@ function sgRender(){
 }
 function sgSetIdx(idx){
   sgCancelAuto();
-  const { total } = sgAllChars();
-  idx = Math.max(0, Math.min(Math.floor(Number(idx) || 0), Math.max(0, total - 1)));
   sgState.idx = idx;
   sgState.pos[sgKey()] = idx;
-  sgSavePosSoon(); sgRender();
+  sgSave(); sgRender();
 }
 function sgSwitch(sutra, lang){
   sgCancelAuto();
   if (sutra) sgState.sutra = sutra;
-  if (sgCustomSlot(sgState.sutra)) {
-    if (!sgLoadNk(sgState.sutra)) sgState.sutra = 'heart';
-    else sgState.lang = 'hangul';
-  } else if (lang) sgState.lang = lang;
+  if (lang) sgState.lang = lang;
   sgState.idx = sgState.pos[sgKey()] || 0;
   sgSave(); sgRender();
-}
-/* 백업 복원 뒤 메모리의 사경 상태를 저장소에서 다시 불러옵니다 */
-function sgReloadFromStorage(){
-  try {
-    const _sg = JSON.parse(localStorage.getItem(SG_LS) || '{}');
-    sgState.sutra = (typeof _sg.sutra === 'string') ? _sg.sutra : 'heart';
-    sgState.lang = (_sg.lang === 'hanja') ? 'hanja' : 'hangul';
-    sgState.pos = (_sg.pos && typeof _sg.pos === 'object' && !Array.isArray(_sg.pos)) ? _sg.pos : {};
-    sgState.strokes = (_sg.strokes && typeof _sg.strokes === 'object' && !Array.isArray(_sg.strokes)) ? _sg.strokes : {};
-    sgState.color = (_sg.color && SG_COLORS[_sg.color]) ? _sg.color : 'ink';
-    sgState.auto = _sg.auto === true;
-    sgState.vib = _sg.vib === true;
-  } catch(e){}
-  sgStrokesDirty = true;
-  sgCancelAuto();
-  sgState.drawing = false; sgState.cur = null;
-  sgSyncNkOption();
-  if (['heart', 'diamond', 'nikaya', 'post'].indexOf(sgState.sutra) < 0) sgState.sutra = 'heart';
-  if (sgCustomSlot(sgState.sutra) && !sgLoadNk(sgState.sutra)) { sgState.sutra = 'heart'; sgState.lang = 'hangul'; }
-  if (sgCustomSlot(sgState.sutra)) sgState.lang = 'hangul';
-  sgState.idx = sgState.pos[sgKey()] || 0;
-  const cv = $('#sgCanvas');
-  if (cv && cv.dataset.sgInit) { sgRenderSaved(); sgRender(); }
 }
 const SG_SAVED_LS = 'shimteo.sagyeong.saved.v1';
 function sgLoadSaved(){
@@ -4750,65 +4141,18 @@ function sgDrawMark(ctx, x, y, size){
   ctx.beginPath(); ctx.arc(20, 29.6, 2.4, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
 }
-/* 사경 표시용 배치: 쓸 때는 글자만 순서대로(기존 sgChars 그대로) 쓰되,
-   '쓴 것 보기'·저장 이미지에서는 원문의 띄어쓰기·줄바꿈을 반영해 가로 10칸으로 배치합니다.
-   entries에 있는 글자 칸을 채우고, 공백·줄 끝 남은 자리도 빈칸(space)으로 채워
-   매 행이 정확히 cols(10)칸이 되게 합니다. 줄바꿈은 새 행으로 둡니다. */
-function sgBuildDisplayRows(sutra, lang, nk, entries, cols){
-  cols = cols || 10;
-  const rows = [];
-  let row = [];
-  const flush = () => {
-    while (row.length && row[row.length - 1].t === 'space') row.pop();
-    if (row.length) { while (row.length < cols) row.push({ t:'space' }); rows.push(row); }
-    row = [];
-  };
-  const pushSpace = () => {
-    if (!row.length) return;                       /* 줄 맨 앞 공백은 건너뜀 */
-    if (row[row.length - 1].t === 'space') return; /* 연속 공백은 1칸 */
-    if (row.length >= cols) return;                /* 줄 끝 공백은 건너뜀 */
-    row.push({ t:'space' });
-  };
-  const entryMap = new Map();
-  (entries || []).forEach(e => { if (e) entryMap.set(Number(e[0]), e[1] || []); });
-  const chs = sgChapters(sutra, lang, nk);
-  let base = 0;
-  chs.forEach((c, ci) => {
-    let local = 0, had = false;
-    const text = String((c && c.text) || '').replace(/\r\n?/g, '\n');
-    Array.from(text).forEach(ch => {
-      if (ch === '\n') { flush(); return; }
-      if (/\s/.test(ch)) { pushSpace(); return; }
-      if (!/[가-힣㐀-䶿一-鿿]/.test(ch)) return; /* sgChars와 같은 대상 글자만 */
-      const idx = base + local;
-      local++;
-      if (!entryMap.has(idx)) return;
-      if (row.length >= cols) flush();
-      row.push({ t:'char', idx, ch, st:entryMap.get(idx) });
-      had = true;
-    });
-    base += local;
-    if (had && ci < chs.length - 1) flush(); /* 장이 바뀌면 새 줄로 */
-  });
-  flush();
-  return rows;
-}
 function sgMakeImage(sutra, lang, strokesMap, savedAt, opt){
   opt = opt || {};
   const entries = opt.entries || sgWrittenEntries(strokesMap);
   if (!entries.length) return null;
-  const chars = sgFlatChars(sutra, lang, opt.nk);
+  const chars = sgFlatChars(sutra, lang);
   const n = entries.length;
   const writtenN = opt.written != null ? opt.written : n;
   const totalN = opt.total != null ? opt.total : chars.length;
-  const cols = 10;
-  const rowsData = sgBuildDisplayRows(sutra, lang, opt.nk, entries, cols);
-  const rows = Math.max(1, rowsData.length);
+  const cols = Math.max(5, Math.min(24, Math.ceil(Math.sqrt(n * 0.72))));
+  const cell = Math.max(52, Math.min(150, Math.floor(1240 / cols)));
+  const rows = Math.ceil(n / cols);
   const pad = 56, headH = 150, footH = 96;
-  /* 가로 10칸: 폭은 칸 124px(약 1240px)까지 또렷하게, 장이 길면 모바일
-     캔버스 높이·면적 한도를 넘지 않도록 칸 크기를 줄여 맞춥니다. */
-  let cell = Math.max(24, Math.min(124, Math.floor((12000 - headH - footH) / rows)));
-  while (cell > 24 && (pad * 2 + cols * cell) * (headH + rows * cell + footH) > 14000000) cell--;
   const cv = document.createElement('canvas');
   cv.width = pad * 2 + cols * cell;
   cv.height = headH + rows * cell + footH;
@@ -4817,48 +4161,39 @@ function sgMakeImage(sutra, lang, strokesMap, savedAt, opt){
   ctx.strokeStyle = 'rgba(160,125,70,.55)'; ctx.lineWidth = 3;
   ctx.strokeRect(18, 18, cv.width - 36, cv.height - 36);
   ctx.fillStyle = '#33302a'; ctx.textAlign = 'center';
-  const titleTxt = opt.title || ('사경 · ' + sgTitleOf(sutra, lang, opt.nk));
-  let titlePx = 46;
-  ctx.font = '700 ' + titlePx + 'px serif';
-  while (titlePx > 20 && ctx.measureText(titleTxt).width > cv.width - 64) { titlePx -= 2; ctx.font = '700 ' + titlePx + 'px serif'; }
-  ctx.fillText(titleTxt, cv.width / 2, 78);
-  const subTxt = sgDateTxt(savedAt || new Date().toISOString()) + ' · 쓴 글자 ' + writtenN.toLocaleString('ko-KR') + '자 / ' + (opt.totalLabel || '전체') + ' ' + totalN.toLocaleString('ko-KR') + '자';
-  let subPx = 26;
-  ctx.font = subPx + 'px sans-serif'; ctx.fillStyle = '#7a7264';
-  while (subPx > 14 && ctx.measureText(subTxt).width > cv.width - 64) { subPx -= 1; ctx.font = subPx + 'px sans-serif'; }
-  ctx.fillText(subTxt, cv.width / 2, 122);
-  rowsData.forEach((rowData, r) => {
-    rowData.forEach((slot, c) => {
-      const x = pad + c * cell, y = headH + r * cell;
-      ctx.strokeStyle = 'rgba(150,125,85,.28)'; ctx.lineWidth = 1;
-      ctx.strokeRect(x, y, cell, cell);
-      if (slot.t !== 'char') return; /* 공백 칸은 사각 테두리만: 십자선·가이드 글자·획 없음 */
+  ctx.font = '700 46px serif';
+  ctx.fillText(opt.title || ('사경 · ' + sgTitleOf(sutra, lang)), cv.width / 2, 78);
+  ctx.font = '26px sans-serif'; ctx.fillStyle = '#7a7264';
+  ctx.fillText(sgDateTxt(savedAt || new Date().toISOString()) + ' · 쓴 글자 ' + writtenN.toLocaleString('ko-KR') + '자 / ' + (opt.totalLabel || '전체') + ' ' + totalN.toLocaleString('ko-KR') + '자', cv.width / 2, 122);
+  entries.forEach((e, i) => {
+    const x = pad + (i % cols) * cell, y = headH + Math.floor(i / cols) * cell;
+    ctx.strokeStyle = 'rgba(150,125,85,.28)'; ctx.lineWidth = 1;
+    ctx.strokeRect(x, y, cell, cell);
+    ctx.beginPath();
+    ctx.moveTo(x + cell / 2, y); ctx.lineTo(x + cell / 2, y + cell);
+    ctx.moveTo(x, y + cell / 2); ctx.lineTo(x + cell, y + cell / 2);
+    ctx.strokeStyle = 'rgba(196,118,92,.18)'; ctx.stroke();
+    const ch = chars[e[0]] || '';
+    if (ch) {
+      ctx.fillStyle = 'rgba(76,107,83,.14)';
+      ctx.font = Math.floor(cell * 0.78) + 'px serif';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(ch, x + cell / 2, y + cell / 2 + 2);
+      ctx.textBaseline = 'alphabetic';
+    }
+    ctx.lineWidth = Math.max(3, cell * 0.045);
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    e[1].forEach(st => {
+      const pts = sgStrokePts(st);
+      if (!pts.length) return;
+      ctx.strokeStyle = sgStrokeColor(st, 'paper');
       ctx.beginPath();
-      ctx.moveTo(x + cell / 2, y); ctx.lineTo(x + cell / 2, y + cell);
-      ctx.moveTo(x, y + cell / 2); ctx.lineTo(x + cell, y + cell / 2);
-      ctx.strokeStyle = 'rgba(196,118,92,.18)'; ctx.stroke();
-      const ch = slot.ch || chars[slot.idx] || '';
-      if (ch) {
-        ctx.fillStyle = 'rgba(76,107,83,.14)';
-        ctx.font = Math.floor(cell * 0.78) + 'px serif';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(ch, x + cell / 2, y + cell / 2 + 2);
-        ctx.textBaseline = 'alphabetic';
-      }
-      ctx.lineWidth = Math.max(3, cell * 0.045);
-      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-      (slot.st || []).forEach(st => {
-        const pts = sgStrokePts(st);
-        if (!pts.length) return;
-        ctx.strokeStyle = sgStrokeColor(st, 'paper');
-        ctx.beginPath();
-        pts.forEach((p, j) => {
-          const px = x + p[0] * cell, py = y + p[1] * cell;
-          if (j === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-        });
-        if (pts.length === 1) ctx.lineTo(x + pts[0][0] * cell + 0.1, y + pts[0][1] * cell + 0.1);
-        ctx.stroke();
+      pts.forEach((p, j) => {
+        const px = x + p[0] * cell, py = y + p[1] * cell;
+        if (j === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
       });
+      if (pts.length === 1) ctx.lineTo(x + pts[0][0] * cell + 0.1, y + pts[0][1] * cell + 0.1);
+      ctx.stroke();
     });
   });
   /* 하단 가운데 심볼 + 마음쉼터 */
@@ -4959,12 +4294,12 @@ function sgSaveBlob(blob, name){
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
-async function sgDownloadImage(sutra, lang, strokesMap, savedAt, nk){
+async function sgDownloadImage(sutra, lang, strokesMap, savedAt){
   if (!sgWrittenEntries(strokesMap).length) { alert('아직 쓴 글자가 없습니다.'); return; }
   const stamp = sgStampTxt(savedAt);
   if (sutra !== 'diamond') {
-    /* 반야심경·니까야·쉬는 글은 지금처럼 PNG 한 장 */
-    const cv = sgMakeImage(sutra, lang, strokesMap, savedAt, { nk });
+    /* 반야심경은 지금처럼 PNG 한 장 */
+    const cv = sgMakeImage(sutra, lang, strokesMap, savedAt);
     if (!cv) { alert('아직 쓴 글자가 없습니다.'); return; }
     sgSaveBlob(new Blob([await sgCanvasPngBytes(cv)], { type:'image/png' }), '사경_' + stamp + '.png');
     return;
@@ -5008,11 +4343,9 @@ async function sgDownloadImage(sutra, lang, strokesMap, savedAt, nk){
 }
 function sgThumbUrl(cv){
   if (!cv) return '';
-  const tw = 480, th = Math.max(1, Math.round(cv.height * tw / cv.width));
+  const tw = 240, th = Math.max(1, Math.round(cv.height * tw / cv.width));
   const t = document.createElement('canvas'); t.width = tw; t.height = th;
-  const tctx = t.getContext('2d');
-  tctx.imageSmoothingEnabled = true; tctx.imageSmoothingQuality = 'high';
-  tctx.drawImage(cv, 0, 0, tw, th);
+  t.getContext('2d').drawImage(cv, 0, 0, tw, th);
   return t.toDataURL('image/jpeg', 0.82);
 }
 function sgOpenPreview(item){
@@ -5021,13 +4354,12 @@ function sgOpenPreview(item){
   const sutra = item ? item.sutra : sgState.sutra;
   const lang = item ? item.lang : sgState.lang;
   const strokes = item ? item.strokes : sgState.strokes[sgKey()];
-  const nk = sgCustomSlot(sutra) ? (item && item.nk ? item.nk : sgLoadNk(sutra)) : null;
-  const cv = sgMakeImage(sutra, lang, strokes, item ? item.savedAt : undefined, { nk });
+  const cv = sgMakeImage(sutra, lang, strokes, item ? item.savedAt : undefined);
   if (!cv) { alert('아직 쓴 글자가 없습니다.'); return; }
   sgPreviewItem = item || null;
-  $('#sgPreviewTitle').textContent = sgTitleOf(sutra, lang, nk) + (item ? ' · ' + sgDateTxt(item.savedAt) : ' · 쓴 것');
+  $('#sgPreviewTitle').textContent = sgTitleOf(sutra, lang) + (item ? ' · ' + sgDateTxt(item.savedAt) : ' · 쓴 것');
   const img = $('#sgPreviewImg');
-  img.alt = sgTitleOf(sutra, lang, nk) + ' 사경';
+  img.alt = sgTitleOf(sutra, lang) + ' 사경';
   img.src = cv.toDataURL('image/png');
   $('#sgPreviewResume').hidden = !item;
   $('#sgPreviewDl').hidden = !item;
@@ -5046,19 +4378,16 @@ function sgRenderSaved(){
   wrap.hidden = !list.length;
   listEl.innerHTML = '';
   list.forEach(item => {
-    const total = sgFlatChars(item.sutra, item.lang, item.nk).length;
+    const total = sgFlatChars(item.sutra, item.lang).length;
     const tile = document.createElement('button');
     tile.type = 'button';
     tile.className = 'sg-saved-tile';
-    tile.setAttribute('aria-label', sgTitleOf(item.sutra, item.lang, item.nk) + ' ' + sgDateTxt(item.savedAt) + ' ' + (item.written || 0) + '자 쓴 사경 크게 보기');
+    tile.setAttribute('aria-label', sgTitleOf(item.sutra, item.lang) + ' ' + sgDateTxt(item.savedAt) + ' ' + (item.written || 0) + '자 쓴 사경 크게 보기');
     const img = document.createElement('img');
     img.alt = '';
-    img.src = sgThumbUrl(sgMakeImage(item.sutra, item.lang, item.strokes, item.savedAt, { nk: item.nk }));
+    img.src = sgThumbUrl(sgMakeImage(item.sutra, item.lang, item.strokes, item.savedAt));
     const b = document.createElement('b');
-    const isPost = item.sutra === 'post' || (item.sutra === 'nikaya' && item.nk && item.nk.src === 'post');
-    if (isPost) b.textContent = sgNkTitleOf(item.nk, 'post');
-    else if (item.sutra === 'nikaya') b.textContent = item.nk ? sgNkTitleOf(item.nk, 'nikaya') : '니까야';
-    else b.textContent = (item.sutra === 'heart' ? '반야심경' : '금강경') + '·' + (item.lang === 'hanja' ? '한문' : '한글');
+    b.textContent = (item.sutra === 'heart' ? '반야심경' : '금강경') + '·' + (item.lang === 'hanja' ? '한문' : '한글');
     const span = document.createElement('span');
     const sd = new Date(item.savedAt);
     const dateShort = isNaN(sd) ? '' : (sd.getFullYear() === new Date().getFullYear() ? '' : String(sd.getFullYear()).slice(2) + '/') + (sd.getMonth() + 1) + '/' + sd.getDate() + ' ' + sgPad2(sd.getHours()) + ':' + sgPad2(sd.getMinutes());
@@ -5068,33 +4397,11 @@ function sgRenderSaved(){
     tile.addEventListener('click', () => sgOpenPreview(item));
     listEl.appendChild(tile);
   });
-  requestAnimationFrame(sgSavedMarquee);
-}
-function sgSavedMarquee(){
-  const listEl = $('#sgSavedList'); if (!listEl) return;
-  listEl.querySelectorAll('.sg-saved-tile b').forEach(b => {
-    if (b.dataset.marqDone) return;
-    if (!b.clientWidth) return; /* 보관함이 숨겨진 동안엔 재지 않고, 탭을 열 때 다시 잽니다 */
-    b.dataset.marqDone = '1';
-    if (b.scrollWidth <= b.clientWidth + 1) return;
-    const full = b.textContent;
-    b.textContent = '';
-    const track = document.createElement('span');
-    track.className = 'sg-marq';
-    track.style.animationDuration = Math.max(7, full.length * 0.5) + 's';
-    [0, 1].forEach(() => {
-      const part = document.createElement('span');
-      part.textContent = full;
-      track.appendChild(part);
-    });
-    b.appendChild(track);
-  });
 }
 function sgSaveWritten(){
   const key = sgKey();
   const entries = sgWrittenEntries(sgState.strokes[key]);
   if (!entries.length) { alert('아직 쓴 글자가 없습니다.'); return; }
-  sgCancelAuto();
   const now = new Date();
   const item = {
     id: now.getTime(),
@@ -5105,7 +4412,6 @@ function sgSaveWritten(){
     pos: sgState.idx,
     strokes: JSON.parse(JSON.stringify(sgState.strokes[key] || {}))
   };
-  if (sgCustomSlot(sgState.sutra)) { const nk = sgLoadNk(sgState.sutra); if (nk) item.nk = JSON.parse(JSON.stringify(nk)); }
   const list = sgLoadSaved();
   list.unshift(item);
   if (!sgStoreSaved(list)) {
@@ -5114,7 +4420,6 @@ function sgSaveWritten(){
   }
   sgState.strokes[key] = {};
   sgState.pos[key] = 0;
-  sgStrokesDirty = true;
   sgState.idx = 0;
   sgSave();
   sgRenderSaved();
@@ -5123,14 +4428,12 @@ function sgSaveWritten(){
 }
 function sgResumeSaved(item){
   if (!item) return;
-  const legacyPost = item.sutra === 'nikaya' && item.nk && item.nk.src === 'post';
-  const sutra = item.sutra === 'diamond' ? 'diamond' : item.sutra === 'post' ? 'post' : item.sutra === 'nikaya' ? (legacyPost ? 'post' : 'nikaya') : 'heart';
-  const lang = sgCustomSlot(sutra) ? 'hangul' : (item.lang === 'hanja' ? 'hanja' : 'hangul');
+  const sutra = item.sutra === 'diamond' ? 'diamond' : 'heart';
+  const lang = item.lang === 'hanja' ? 'hanja' : 'hangul';
   const key = sutra + ':' + lang;
-  const total = sgFlatChars(sutra, lang, item.nk).length;
+  const total = sgFlatChars(sutra, lang).length;
   const entries = sgWrittenEntries(item.strokes);
   if (!entries.length || !total) { alert('이어 쓸 내용이 없습니다.'); return; }
-  const prevNk = sgCustomSlot(sutra) ? sgLoadNk(sutra) : null;
   /* 이어 쓸 자리: 저장할 때의 위치, 옛 저장본은 마지막 쓴 글자 다음 */
   let pos = Number.isInteger(item.pos) ? item.pos : entries[entries.length - 1][0] + 1;
   pos = Math.max(0, Math.min(pos, total - 1));
@@ -5138,7 +4441,7 @@ function sgResumeSaved(item){
   const active = sgWrittenEntries(sgState.strokes[key]);
   let archive = null;
   if (active.length) {
-    if (!confirm('지금 쓰던 ' + sgTitleOf(sutra, lang, item.nk) + ' ' + active.length.toLocaleString('ko-KR') + '자가 있습니다.\n보관함에 넣어 두고, 저장한 것을 이어 쓸까요?')) return;
+    if (!confirm('지금 쓰던 ' + sgTitleOf(sutra, lang) + ' ' + active.length.toLocaleString('ko-KR') + '자가 있습니다.\n보관함에 넣어 두고, 저장한 것을 이어 쓸까요?')) return;
     const now = new Date();
     archive = {
       id: now.getTime(),
@@ -5149,7 +4452,6 @@ function sgResumeSaved(item){
       pos: key === sgKey() ? sgState.idx : (sgState.pos[key] || 0),
       strokes: JSON.parse(JSON.stringify(sgState.strokes[key] || {}))
     };
-    if (sgCustomSlot(sutra)) archive.nk = JSON.parse(JSON.stringify(prevNk || item.nk || null));
   }
   /* 보관함에서 꺼내 이어 쓰므로 목록에서는 빼고, 쓰던 것은 그 자리에 보관합니다 */
   const list = sgLoadSaved().filter(x => x.id !== item.id);
@@ -5159,19 +4461,10 @@ function sgResumeSaved(item){
     return;
   }
   sgCancelAuto();
-  if (sgCustomSlot(sutra)) {
-    if (item.nk && item.nk.text && !sgSaveNk(item.nk, sutra)) {
-      const back = sgLoadSaved(); back.unshift(item); sgStoreSaved(back);
-      alert('기기 저장 공간이 부족해 이어 쓰지 못했습니다. 쓴 것은 그대로 남아 있습니다.');
-      return;
-    }
-    sgSyncNkOption();
-  }
   sgState.sutra = sutra;
   sgState.lang = lang;
   sgState.strokes[key] = JSON.parse(JSON.stringify(item.strokes || {}));
   sgState.pos[key] = pos;
-  sgStrokesDirty = true;
   sgState.idx = pos;
   sgState.drawing = false;
   sgState.cur = null;
@@ -5185,9 +4478,6 @@ function sgResumeSaved(item){
 function initSagyeong(){
   const cv = $('#sgCanvas'); if (!cv || cv.dataset.sgInit) return;
   cv.dataset.sgInit = '1';
-  sgSyncNkOption();
-  if (sgCustomSlot(sgState.sutra) && !sgLoadNk(sgState.sutra)) { sgState.sutra = 'heart'; sgState.lang = 'hangul'; }
-  if (sgCustomSlot(sgState.sutra)) sgState.lang = 'hangul';
   sgState.idx = sgState.pos[sgKey()] || 0;
   const colorPop = $('#sgColorPop'), colorBtn = $('#sgColorBtn');
   const setColorPop = open => {
@@ -5209,66 +4499,17 @@ function initSagyeong(){
     const { starts } = sgAllChars();
     sgSetIdx(starts[Number(e.target.value)] || 0);
   });
-  /* 사경 상단 문구: 글자를 톡 누르면 그 글자로 이동 */
-  (() => {
-    const box = $('#sgContext'); if (!box) return;
-    box.addEventListener('click', e => {
-      const sp = e.target.closest('[data-idx]');
-      if (!sp || !box.contains(sp)) return;
-      const targetIdx = Number(sp.dataset.idx);
-      if (!Number.isFinite(targetIdx) || targetIdx === sgState.idx) return;
-      sgSetIdx(targetIdx);
-    });
-  })();
-  /* 사경 이전·다음: 짧게 누르면 1칸, 꾹 누르면 시동 걸듯 천천히 → 점점 빠르게 연속 이동 */
-  (() => {
-    const bindSgHold = (btn, dir) => {
-      if (!btn) return;
-      let timer = null, count = 0, holding = false;
-      const stop = () => { holding = false; if (timer) { clearTimeout(timer); timer = null; } };
-      const step = () => {
-        if (btn.disabled) return false;
-        const next = sgState.idx + dir;
-        if (next < 0 || next >= sgAllChars().total) return false;
-        sgSetIdx(next);
-        return true;
-      };
-      const tick = () => {
-        timer = null;
-        if (!holding || !step()) { stop(); return; }
-        count++;
-        timer = setTimeout(tick, count < 3 ? 210 : count < 8 ? 115 : 55);
-      };
-      btn.addEventListener('pointerdown', e => {
-        if (e.pointerType === 'mouse' && e.button !== 0) return;
-        stop();
-        if (btn.disabled) return;
-        e.preventDefault();
-        holding = true; count = 0;
-        if (!step()) { stop(); return; }
-        timer = setTimeout(tick, 340);
-      });
-      ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => btn.addEventListener(ev, stop));
-      window.addEventListener('blur', stop);
-      btn.addEventListener('contextmenu', e => { if (holding) e.preventDefault(); });
-      btn.addEventListener('click', e => {
-        if (e.detail !== 0) return; /* 마우스·터치 click은 pointerdown에서 이미 한 칸 이동 */
-        if (!step()) stop(); /* 키보드 Enter·Space 등은 기존처럼 한 칸 */
-      });
-    };
-    bindSgHold($('#sgPrevBtn'), -1);
-    bindSgHold($('#sgNextBtn'), 1);
-  })();
+  $('#sgPrevBtn').addEventListener('click', () => sgSetIdx(sgState.idx - 1));
+  $('#sgNextBtn').addEventListener('click', () => sgSetIdx(sgState.idx + 1));
   $('#sgClearBtn').addEventListener('click', () => {
     sgCancelAuto();
-    if (sgState.strokes[sgKey()]) delete sgState.strokes[sgKey()][sgState.idx];
-    sgStrokesDirty = true;
+    sgState.strokes[sgKey()] && delete sgState.strokes[sgKey()][sgState.idx];
     sgSave(); sgRender();
   });
   $('#sgUndoBtn').addEventListener('click', () => {
     sgCancelAuto();
     const arr = sgStrokesFor(sgState.idx);
-    if (arr.length) { arr.pop(); sgStrokesDirty = true; }
+    if (arr.length) arr.pop();
     sgSave(); sgRender();
   });
   $('#sgVibBtn').addEventListener('click', () => {
@@ -5291,7 +4532,7 @@ function initSagyeong(){
     if (sgPreviewItem) sgResumeSaved(sgPreviewItem);
   });
   $('#sgPreviewDl').addEventListener('click', () => {
-    if (sgPreviewItem) sgDownloadImage(sgPreviewItem.sutra, sgPreviewItem.lang, sgPreviewItem.strokes, sgPreviewItem.savedAt, sgPreviewItem.nk);
+    if (sgPreviewItem) sgDownloadImage(sgPreviewItem.sutra, sgPreviewItem.lang, sgPreviewItem.strokes, sgPreviewItem.savedAt);
   });
   $('#sgPreviewDel').addEventListener('click', () => {
     if (!sgPreviewItem) return;
@@ -5331,7 +4572,6 @@ function initSagyeong(){
     if (e && e.type === 'pointerup') sgVibEnd(); else sgState.vibPt = null;
     if (sgState.cur && sgState.cur.p.length) {
       sgStrokesFor(sgState.idx).push({ c:sgState.cur.c, p:sgState.cur.p.map(p => [Math.round(p[0] * 1000) / 1000, Math.round(p[1] * 1000) / 1000]) });
-      sgStrokesDirty = true;
       sgSave();
     }
     sgState.cur = null;
@@ -5340,16 +4580,7 @@ function initSagyeong(){
   };
   cv.addEventListener('pointerup', end);
   cv.addEventListener('pointercancel', end);
-  window.addEventListener('resize', () => { if (!$('#panel-sagyeong').hidden) { sgMeasureStage(); sgDrawCanvas(); } });
-  const sgStageEl = $('#sgStage');
-  if (sgStageEl && typeof ResizeObserver === 'function') {
-    try {
-      new ResizeObserver(() => {
-        const w = sgStageEl.clientWidth, h = sgStageEl.clientHeight;
-        if (w && h) { sgStageW = w; sgStageH = h; if (!$('#panel-sagyeong').hidden) sgDrawCanvas(); }
-      }).observe(sgStageEl);
-    } catch(e){}
-  }
+  window.addEventListener('resize', () => { if (!$('#panel-sagyeong').hidden) sgDrawCanvas(); });
   const sgRedraw = () => { if (!$('#panel-sagyeong').hidden) sgDrawCanvas(); };
   const mq = window.matchMedia('(prefers-color-scheme: dark)');
   if (mq.addEventListener) mq.addEventListener('change', () => { if (typeof applyTheme === 'function' && !state.theme) applyTheme(); setTimeout(sgRedraw, 0); });
@@ -7233,30 +6464,9 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
 (function(){
   const inp = $('#nikayaSearchInp'), clr = $('#nikayaSearchClr'), resEl = $('#nikayaSearchRes'), chipsEl = $('#nikayaSearchChips');
   const floatBtn = $('#nkSelFloat'), floatTxt = $('#nkSelFloatTxt'), bodyEl = $('#nikayaBody');
-  const sgFloatBtn = $('#nkSgFloat');
   if (!inp || !resEl) return;
   const SIDX_KEY = 'shimteo.nikaya.sidx.v1', QHIST_KEY = 'shimteo.nikaya.qhist.v1';
-  let sidxCache = null, selTimer = null, pendingWord = '', pendingPassage = null, sgHoverDown = false;
-  const hideSgFloat = () => { if (sgFloatBtn) sgFloatBtn.hidden = true; };
-  const grabPassage = () => {
-    if (!bodyEl) return;
-    try {
-      const sel = window.getSelection && window.getSelection();
-      if (!sel || !sel.rangeCount || sel.isCollapsed) return;
-      const range = sel.getRangeAt(0);
-      if (!bodyEl.contains(range.commonAncestorContainer) && !range.intersectsNode(bodyEl)) return;
-      const raw = sel.toString();
-      const w = raw.replace(/\s+/g, ' ').trim();
-      const text = sgNormalizeNikayaText(raw);
-      if (!text || !(/\s/.test(w) || w.length > 10)) return;
-      const titleEl = $('#nikayaTitle'), subEl = $('#nikayaSub');
-      pendingPassage = Object.assign({}, pendingPassage || {}, {
-        text,
-        title: ((titleEl && titleEl.textContent) || '').trim(),
-        sub: ((subEl && subEl.textContent) || '').trim()
-      });
-    } catch(e){}
-  };
+  let sidxCache = null, selTimer = null, pendingWord = '';
   const loadQHist = () => { try { const a = JSON.parse(localStorage.getItem(QHIST_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch(e){ return []; } };
   const renderQChips = () => {
     if (!chipsEl) return;
@@ -7457,8 +6667,7 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
     if (clr) clr.hidden = true;
     resEl.hidden = true; resEl.innerHTML = '';
     if (floatBtn) floatBtn.hidden = true;
-    hideSgFloat();
-    pendingWord = ''; pendingPassage = null;
+    pendingWord = '';
     renderQChips();
   };
   resetSearchUi();
@@ -7468,61 +6677,16 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
   inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(deb); runSearch(inp.value, false, true); } });
   if (clr) clr.addEventListener('click', () => { inp.value = ''; runSearch(''); inp.focus(); });
   function checkSelection(){
-    if (!floatBtn || !bodyEl || !$('#panel-nikaya') || $('#panel-nikaya').hidden) {
-      if (floatBtn) floatBtn.hidden = true;
-      hideSgFloat(); pendingWord = ''; pendingPassage = null;
-      return;
-    }
+    if (!floatBtn || !bodyEl || !$('#panel-nikaya') || $('#panel-nikaya').hidden) return;
     const sel = window.getSelection ? window.getSelection() : null;
-    if (!sel || sel.isCollapsed || !sel.rangeCount) {
-      if (sgHoverDown) return; /* 사경하기 버튼을 누르는 동안은 잠시 유지 */
-      floatBtn.hidden = true; hideSgFloat();
-      pendingWord = ''; pendingPassage = null;
-      return;
-    }
+    if (!sel || sel.isCollapsed || !sel.rangeCount) { floatBtn.hidden = true; return; }
     const range = sel.getRangeAt(0);
     const anc = range.commonAncestorContainer;
     const titleEl = $('#nikayaTitle'), subEl = $('#nikayaSub');
     if (!bodyEl.contains(anc) && !(titleEl && titleEl.contains(anc)) && !(subEl && subEl.contains(anc))) {
-      floatBtn.hidden = true; hideSgFloat();
-      pendingWord = ''; pendingPassage = null;
-      return;
+      floatBtn.hidden = true; return;
     }
-    const raw = sel.toString();
-    const w = raw.replace(/\s+/g, ' ').trim();
-    let inBody = bodyEl.contains(anc);
-    if (!inBody) { try { inBody = range.intersectsNode(bodyEl); } catch(e){} }
-    const passageText = sgNormalizeNikayaText(raw);
-    /* 2어절 이상(공백 포함) 또는 10자 초과 구절 → 선택 영역 바로 아래 "사경하기" 버튼만 */
-    if (inBody && passageText && (/\s/.test(w) || w.length > 10)) {
-      floatBtn.hidden = true; pendingWord = '';
-      let last = null;
-      try { const rects = range.getClientRects(); if (rects && rects.length) last = rects[rects.length - 1]; } catch(e){}
-      const b = range.getBoundingClientRect();
-      pendingPassage = {
-        text: passageText,
-        title: ((titleEl && titleEl.textContent) || '').trim(),
-        sub: ((subEl && subEl.textContent) || '').trim(),
-        left: b.left, top: b.top, right: b.right, bottom: b.bottom,
-        lastLeft: last ? last.left : null, lastRight: last ? last.right : null, lastBottom: last ? last.bottom : null
-      };
-      if (sgFloatBtn) {
-        sgFloatBtn.hidden = false;
-        const bw = sgFloatBtn.offsetWidth || 108, bh = sgFloatBtn.offsetHeight || 36;
-        const vw = window.innerWidth || 360, vh = window.innerHeight || 600;
-        const cx = pendingPassage.lastLeft != null ? (pendingPassage.lastLeft + pendingPassage.lastRight) / 2 : (b.left + b.right) / 2;
-        const under = pendingPassage.lastBottom != null ? pendingPassage.lastBottom : b.bottom;
-        let left = cx - bw / 2;
-        left = Math.max(8, Math.min(vw - bw - 8, left));
-        let top = under + 8;
-        if (top + bh > vh - 8) top = b.top - bh - 8;
-        if (top < 8) top = Math.max(8, Math.min(vh - bh - 8, under + 8));
-        sgFloatBtn.style.left = Math.round(left) + 'px';
-        sgFloatBtn.style.top = Math.round(top) + 'px';
-      }
-      return;
-    }
-    pendingPassage = null; hideSgFloat();
+    const w = sel.toString().replace(/\s+/g, ' ').trim();
     if (w.length < 1 || w.length > 18) { floatBtn.hidden = true; return; }
     pendingWord = w;
     if (floatTxt) floatTxt.textContent = '“' + w + '” 검색';
@@ -7536,24 +6700,6 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
     if (!w) return;
     runSearch(w, true);
   });
-  if (sgFloatBtn) {
-    /* 손을 대는 순간 펼쳐진 선택이 풀리기 전에 구절을 붙들어 둡니다 */
-    ['pointerdown','touchstart','mousedown'].forEach(ev => sgFloatBtn.addEventListener(ev, () => {
-      sgHoverDown = true;
-      grabPassage();
-      setTimeout(() => { sgHoverDown = false; }, 600);
-    }, { passive:true }));
-    sgFloatBtn.addEventListener('click', e => {
-      e.preventDefault(); e.stopPropagation();
-      const p = pendingPassage;
-      sgFloatBtn.hidden = true; pendingPassage = null;
-      try { window.getSelection().removeAllRanges(); } catch(err){}
-      if (!p || !p.text) return;
-      if (typeof sgOpenFromNikaya === 'function') sgOpenFromNikaya(p.text, p.title, p.sub);
-    });
-    window.addEventListener('scroll', () => { hideSgFloat(); }, true);
-    window.addEventListener('resize', () => { hideSgFloat(); });
-  }
 })();
 (function(){
   const bodyEl = $('#nikayaBody'), hintEl = $('#nkSwipeHint');
@@ -7648,9 +6794,17 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
     coach.classList.remove('is-show');
     rmTm = setTimeout(() => { coach.hidden = true; }, 480);
   };
+  const bodyEl = $('#nikayaBody');
+  /* 안내는 들어오자마자 띄우지 않고, 본문 중간쯤에 닿으면 그때 보여줍니다. */
+  const atBodyMiddle = () => {
+    if (!bodyEl) return false;
+    const r = bodyEl.getBoundingClientRect();
+    if (!r.height) return false;
+    return (r.top + r.height / 2) <= window.innerHeight * 0.55;
+  };
   const maybeShowCoach = () => {
     syncFloatToc();
-    if (panel.hidden) return;
+    if (panel.hidden || !atBodyMiddle()) return;
     try {
       if (localStorage.getItem(KEY) === TODAY) return;
       localStorage.setItem(KEY, TODAY);
@@ -7661,6 +6815,8 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
     hideTm = setTimeout(hideCoach, 5000);
   };
   coach.addEventListener('click', hideCoach);
+  window.addEventListener('scroll', maybeShowCoach, { passive: true });
+  window.addEventListener('resize', maybeShowCoach);
   if (typeof MutationObserver !== 'undefined') {
     new MutationObserver(() => { syncFloatToc(); if (!panel.hidden) maybeShowCoach(); else hideCoach(); })
       .observe(panel, { attributes: true, attributeFilter: ['hidden'] });
@@ -8841,18 +7997,11 @@ function renderHeroBodyTts(post){
     });
   });
   while (box.lastChild && box.lastChild.nodeType === 3 && !box.lastChild.textContent.trim()) box.removeChild(box.lastChild);
-  const shareRow = document.createElement('span');
-  shareRow.className = 'story-share-row';
   const shareBtn = document.createElement('button');
   shareBtn.className = 'story-share'; shareBtn.id = 'heroShareBtn'; shareBtn.type = 'button';
   shareBtn.setAttribute('aria-label', '이 글 공유');
   shareBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="M8.3 10.8 15.2 6.7M8.3 13.2l6.9 4.1"/></svg><span>공유</span>';
-  const sgBtn = document.createElement('button');
-  sgBtn.className = 'story-share'; sgBtn.id = 'heroSgBtn'; sgBtn.type = 'button';
-  sgBtn.setAttribute('aria-label', '이 글 사경하기');
-  sgBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/><path d="M14.5 5.5l3 3"/></svg><span>사경하기</span>';
-  shareRow.append(shareBtn, sgBtn);
-  box.appendChild(shareRow);
+  box.appendChild(shareBtn);
 }
 function highlightTtsChunk(idx){
   highlightSavedChunk({
@@ -9919,9 +9068,9 @@ const editDate = () => editKey || TODAY;
    풍선 팝업 (Popover) — 누른 달력 칸·리스트 단추 자리에 붙어 뜹니다
    ============================================================ */
 const notePop = $('#notePop'), notePopIn = $('#notePopIn'), notePopTip = $('#notePopTip');
-const popCompose = $('#popCompose'), popView = $('#popView'), popShared = $('#popShared'), popGg = $('#popGg');
+const popCompose = $('#popCompose'), popView = $('#popView'), popShared = $('#popShared');
 
-let popState = { key:null, mode:'compose', anchor:null, anchorSel:null, ggOnly:false, fromView:false };
+let popState = { key:null, mode:'compose', anchor:null, anchorSel:null };
 /* 오늘 상세 요일 자리 (수)↔(오늘) 교대 타이머 : 상세 풍선이 열려 있을 때만 돕니다 */
 let ddAltTimer = null;
 function stopDdAlt(){
@@ -10035,17 +9184,18 @@ function closePop(){
   notePop.hidden = true;
   notePopTip.hidden = true;
   editKey = null;
-  popState = { key:null, mode:'compose', anchor:null, anchorSel:null, ggOnly:false, fromView:false };
-  popCompose.classList.remove('gg-only');
-  { const ng = $('#noteGg'); if (ng) ng.checked = false; }
-  if (popGg) popGg.hidden = true;
+  popState = { key:null, mode:'compose', anchor:null, anchorSel:null };
   selDay = TODAY;
   const grid = $('#calGrid');
   if (grid) grid.querySelectorAll('.cell[data-k]').forEach(c => c.classList.toggle('sel', c.dataset.k === TODAY));
-  if (typeof ggSync === 'function') ggSync();
 }
 
-function showPop(){
+function openPop(key, mode, anchor, anchorSel){
+  if (mode !== 'view') stopDdAlt();
+  popState = { key, mode, anchor: anchor || null, anchorSel: anchorSel || null };
+  popCompose.hidden = mode !== 'compose';
+  popView.hidden = mode !== 'view';
+  popShared.hidden = mode !== 'shared';
   notePop.hidden = false;
   notePop.classList.remove('in');
   notePopTip.hidden = true;
@@ -10063,44 +9213,6 @@ function showPop(){
   if (document.fonts && document.fonts.ready){
     document.fonts.ready.then(()=>{ if (!notePop.hidden){ sizeTextarea(); placePop(); } });
   }
-}
-function syncPopGg(){
-  const k = popState.key || TODAY;
-  const ok = popState.mode !== 'shared' && k <= TODAY;
-  const row = $('#ggRow'); if (row) row.hidden = !ok;
-  const ng = $('#noteGg'); if (ng) ng.disabled = !ok;
-  if (popGg) popGg.hidden = !(ok && ng && ng.checked);
-  if (typeof ggSync === 'function') ggSync();
-}
-function applyPopMode(){
-  const m = popState.mode;
-  popShared.hidden = m !== 'shared';
-  popCompose.hidden = m !== 'compose';
-  popView.hidden = m !== 'view';
-  popCompose.classList.toggle('gg-only', m === 'compose' && !!popState.ggOnly);
-  if (m === 'view') paintPopViewGg(popState.key || TODAY);
-  else { const pvg = $('#popViewGg'); if (pvg) pvg.hidden = true; }
-  syncPopGg();
-  if (!popCompose.hidden) sizeTextarea();
-}
-function openPop(key, mode, anchor, anchorSel){
-  if (mode !== 'view') stopDdAlt();
-  popState = { key, mode, anchor: anchor || null, anchorSel: anchorSel || null, ggOnly:false, fromView:false };
-  const ng = $('#noteGg');
-  if (ng) ng.checked = !!(mode === 'compose' && key <= TODAY && typeof ggHasDay === 'function' && ggHasDay(key));
-  applyPopMode();
-  showPop();
-}
-function openGgOnly(k, anchor, anchorSel){
-  k = k || TODAY;
-  if (k > TODAY) return;
-  const replied = k === TODAY && hasNote(TODAY) && dharmaReplied(day(TODAY));
-  editKey = (k === TODAY && hasNote(TODAY) && !replied) ? TODAY : null;
-  popState = { key:k, mode:'compose', anchor:anchor || null, anchorSel:anchorSel || null, ggOnly: k < TODAY || replied, fromView:false };
-  paintCompose(k);
-  const ng = $('#noteGg'); if (ng) ng.checked = true;
-  applyPopMode();
-  showPop();
 }
 
 /* ---------- 풍선 안의 모습 ---------- */
@@ -10272,34 +9384,6 @@ function paintPopView(k){
   empty.textContent = ev
     ? `${ev.icon} ${ev.name} · ${ev.desc}`
     : ((k > TODAY) ? '아직 오지 않은 날입니다.' : '이 날은 남긴 마음이 없습니다.');
-  paintPopViewGg(k);
-}
-
-/* 글 보기 화면 아래 : 그날 공과격 요약 줄
-   - 오늘·과거 : 기록이 있으면 요약 + 버튼, 없으면 버튼만 오른쪽에 보여 준다
-   - 미래·도반방 풍선 : 숨김 */
-function paintPopViewGg(k){
-  const line = $('#popViewGg'); if (!line) return;
-  const kk = k || popState.key || TODAY;
-  if (kk > TODAY){ line.hidden = true; return; }
-  const arr = Array.isArray(ggData[kk]) ? ggData[kk] : [];
-  const ge = $('#popViewGgGong'), we = $('#popViewGgGwa');
-  const sep = line.querySelector('.pvg-sep');
-  const sum = line.querySelector('.pvg-sum');
-  if (!arr.length){
-    if (sum) sum.hidden = true;
-    line.classList.add('only-btn');
-    line.hidden = false;
-    return;
-  }
-  if (sum) sum.hidden = false;
-  line.classList.remove('only-btn');
-  let gong = 0, gwa = 0;
-  arr.forEach(it => { const v = Math.abs(Number(it.v) || 0); if (it.sign === 'gwa') gwa += v; else gong += v; });
-  if (ge){ ge.textContent = `공 +${gong}`; ge.classList.remove('pvg-none'); ge.classList.toggle('zero', !gong); }
-  if (we){ we.hidden = false; we.textContent = gwa ? `과 -${gwa}` : '과 0'; we.classList.toggle('zero', !gwa); }
-  if (sep) sep.hidden = false;
-  line.hidden = false;
 }
 
 /* 오늘 마음 쓰기 풍선 */
@@ -10347,11 +9431,9 @@ function startEdit(k, seed, anchor, anchorSel){
     d.sharedDocId = seed.id; save();
   }
   if (state.tab !== 'cal') showTab('cal', { keepScroll: true });
-  const fromView = popState.mode === 'view';
   editKey = k;
   paintCompose(k);
   openPop(k, 'compose', anchor || popAnchorEl(), anchorSel);
-  popState.fromView = fromView;
   setTimeout(()=>{
     if (notePop.hidden) return;
     noteText.focus({ preventScroll:true });
@@ -10362,12 +9444,9 @@ function startEdit(k, seed, anchor, anchorSel){
 /* 저장한 뒤 같은 풍선을 ‘오늘 쓴 마음’ 모습으로 바꿉니다 */
 function showTodaySaved(){
   if (notePop.hidden) return;
-  popState.mode = 'view'; popState.ggOnly = false;
+  popState.mode = 'view';
   paintPopView(TODAY);
-  popCompose.hidden = true; popView.hidden = false; popShared.hidden = true;
-  popCompose.classList.remove('gg-only');
-  { const ng = $('#noteGg'); if (ng) ng.checked = false; }
-  if (popGg) popGg.hidden = true;
+  popCompose.hidden = true; popView.hidden = false;
   placePop();
 }
 function refreshPopView(){
@@ -10375,11 +9454,8 @@ function refreshPopView(){
   const k = popState.key || TODAY;
   if (hasNote(k)) paintPopView(k);
   else if (k === TODAY){
-    editKey = null; paintCompose(TODAY); popState.mode = 'compose'; popState.ggOnly = false;
-    popCompose.hidden = false; popView.hidden = true; popShared.hidden = true;
-    popCompose.classList.remove('gg-only');
-    { const ng = $('#noteGg'); if (ng) ng.checked = false; }
-    if (popGg) popGg.hidden = true;
+    editKey = null; paintCompose(TODAY); popState.mode = 'compose';
+    popCompose.hidden = false; popView.hidden = true;
   }
   placePop();
 }
@@ -10393,7 +9469,6 @@ function pickDay(k, anchor){
   selDay = k;
   const grid = $('#calGrid');
   if (grid) grid.querySelectorAll('.cell[data-k]').forEach(c => c.classList.toggle('sel', c.dataset.k === k));
-  if (typeof ggSync === 'function') ggSync();
   if (k === TODAY){
     if (hasNote(TODAY)) openView(TODAY, anchor); else openWrite(TODAY, anchor);
     return;
@@ -10452,27 +9527,11 @@ async function deleteNote(k){
 }
 $('#noteCancel').addEventListener('click', ()=>{
   const k = popState.key || TODAY;
-  const a = popState.anchor, sel = popState.anchorSel, back = popState.fromView;
+  const a = popState.anchor, sel = popState.anchorSel;
   editKey = null;
-  if (back && hasNote(k)) openView(k, a, sel); else closePop();
+  if (hasNote(k)) openView(k, a, sel); else closePop();
 });
 $('#notePopClose').addEventListener('click', closePop);
-$('#ggClose').addEventListener('click', closePop);
-$('#noteGg').addEventListener('change', ()=>{
-  const ng = $('#noteGg');
-  const k = popState.key || TODAY;
-  const ok = popState.mode !== 'shared' && k <= TODAY;
-  if (ng.checked && !ok) ng.checked = false;
-  if (popGg) popGg.hidden = !(ok && ng.checked);
-  if (typeof ggSync === 'function') ggSync();
-  notePopIn.scrollTop = 0; placePop();
-});
-$('#popViewGgBtn').addEventListener('click', ()=>{
-  if (popState.mode !== 'view') return;
-  const k = popState.key || TODAY;
-  if (k > TODAY) return;
-  openGgOnly(k, popState.anchor, popState.anchorSel);
-});
 $('#ddGoEdit').addEventListener('click', ()=>{
   const k = popState.key || TODAY;
   startEdit(k, null, popState.anchor, popState.anchorSel);
@@ -10491,17 +9550,12 @@ document.addEventListener('pointerdown', e=>{
   if (notePop.hidden) return;
   const path = e.composedPath ? e.composedPath() : [];
   if (path.includes(notePop) || (e.target.closest && e.target.closest('#notePop'))) return;
-  if (e.target.closest && e.target.closest('#ggHelpModal')) return;
   const anchor = popAnchorEl();
   if (anchor && path.includes(anchor)) return;
   closePop();
 }, true);
 document.addEventListener('keydown', e=>{
-  if (e.key === 'Escape' && !notePop.hidden){
-    const gm = document.getElementById('ggHelpModal');
-    if (gm && !gm.hidden) return;
-    closePop();
-  }
+  if (e.key === 'Escape' && !notePop.hidden) closePop();
 });
 
 /* 화면을 굴리거나 크기가 바뀌어도 꼬리가 누른 칸을 계속 따라갑니다 */
@@ -11038,7 +10092,6 @@ function renderCalendar(){
     const ev = calEventFor(k);
     const dmState = dharmaMarkState(rec);
     const hasCandle = !!candleDays[k];
-    const ggNet = (typeof ggDayNet === 'function') ? ggDayNet(k) : null;
     const btn = document.createElement('button');
     btn.type = 'button'; btn.className = 'cell'; btn.dataset.k = k;
     btn.setAttribute('role','gridcell');
@@ -11052,16 +10105,13 @@ function renderCalendar(){
     const label = [`${prettyDateFull(k)}`, cnt ? `세 가지 중 ${cnt}가지` : '기록 없음']
       .concat(ev ? [ev.name] : [])
       .concat(hasCandle ? ['촛불 밝힘'] : [])
-      .concat(dmState ? [dharmaMarkLabel(dmState)] : [])
-      .concat(ggNet !== null ? [`공과격 ${ggDayTxt(ggNet)}`] : []).join(' · ');
+      .concat(dmState ? [dharmaMarkLabel(dmState)] : []).join(' · ');
     btn.setAttribute('aria-label', label);
     const n = document.createElement('span'); n.className = 'n'; n.textContent = d.getDate();
-    const ggEl = ggNet !== null ? (()=>{ const s = document.createElement('span'); s.className = 'cell-gg ' + (ggNet < 0 ? 'neg' : 'pos'); s.setAttribute('aria-hidden','true'); s.innerHTML = GG_ICO_SVG + '<span>' + ggDayTxt(ggNet) + '</span>'; return s; })() : null;
-    const altWrap = ico => { const w = document.createElement('span'); w.className = 'cell-alt'; w.append(ico, ggEl); return w; };
     const iconOnly = !!(ev && k >= TODAY && cnt === 0);
     if (iconOnly){
       const ico = document.createElement('span'); ico.className = 'ev-ico'; ico.textContent = ev.icon;
-      btn.append(n, ggEl ? altWrap(ico) : ico);
+      btn.append(n, ico);
     } else {
       const dots = document.createElement('span'); dots.className = 'dots';
       // b·m은 몇 번째 수행인지 표시만 하고, 색은 완료 여부 하나로 통일합니다.
@@ -11073,9 +10123,7 @@ function renderCalendar(){
       if (ev){
         btn.classList.add('has-ev-sub');
         const ico = document.createElement('span'); ico.className = 'ev-ico sub'; ico.textContent = ev.icon;
-        btn.appendChild(ggEl ? altWrap(ico) : ico);
-      } else if (ggEl){
-        ggEl.classList.add('corner'); btn.appendChild(ggEl);
+        btn.appendChild(ico);
       }
     }
     // 합장 아이콘 : 칸 모서리에 작게 겹쳐 두어 칸 높이와 점 세 개를 건드리지 않습니다
@@ -11090,7 +10138,6 @@ function renderCalendar(){
   for (let i=0; i<tail; i++){ const c = document.createElement('div'); c.className='cell other'; c.setAttribute('aria-hidden','true'); grid.appendChild(c); }
   renderSummary();
   if (popOpen()) placePop();
-  if (typeof ggSync === 'function') ggSync();
 }
 
 const CAL_NUDGE_LS = 'shimteo.cal.nudge';
@@ -11182,15 +10229,12 @@ function buildPager(el, total, page, go){
   if (pages <= 1){ el.hidden = true; return; }
   el.hidden = false;
   const nums = [];
-  if (pages <= 8){ for (let i=1; i<=pages; i++) nums.push(i); }
+  if (pages <= 7){ for (let i=1; i<=pages; i++) nums.push(i); }
   else {
-    let start = Math.max(2, page - 2);
-    let end = Math.min(pages - 1, start + 4);
-    start = Math.max(2, end - 4);
     nums.push(1);
-    if (start > 2) nums.push('…');
-    for (let i=start; i<=end; i++) nums.push(i);
-    if (end < pages - 1) nums.push('…');
+    if (page > 3) nums.push('…');
+    for (let i=Math.max(2, page-1); i<=Math.min(pages-1, page+1); i++) nums.push(i);
+    if (page < pages-2) nums.push('…');
     nums.push(pages);
   }
   nums.forEach(n=>{
@@ -11243,9 +10287,7 @@ function tlSummary(rec){
 function renderTimeline(){
   const box = $('#timeline'); if (!box) return;
   box.textContent = '';
-  const keySet = new Set(Object.keys(state.days).filter(k => k.startsWith(state.month) && dayHas(k)));
-  Object.keys(ggData).forEach(k => { if (k.startsWith(state.month) && Array.isArray(ggData[k]) && ggData[k].length) keySet.add(k); });
-  const keys = Array.from(keySet).sort().reverse();
+  const keys = Object.keys(state.days).filter(k => k.startsWith(state.month) && dayHas(k)).sort().reverse();
   // 이번 달을 보고 있을 때는 오늘 칸을 늘 맨 위에 둔다 (오늘 마음을 남기는 자리)
   if (state.month === TODAY.slice(0,7) && !keys.includes(TODAY)) keys.unshift(TODAY);
   if (!keys.length){
@@ -11262,7 +10304,6 @@ function renderTimeline(){
     const cnt = dayCount(k);
     const isToday = k === TODAY;
     const note = (rec.note || '').trim();
-    const ggNet = ggDayNet(k);
     const item = document.createElement('div');
     item.className = 'tl-item' + (isToday ? ' is-today' : (note ? ' past' : '')) + (cnt === 3 ? ' done3' : '');
     item.dataset.k = k;
@@ -11278,7 +10319,7 @@ function renderTimeline(){
     } else {
       const sum = document.createElement('span');
       sum.className = 'tl-sum' + (note ? '' : ' quiet');
-      sum.textContent = note ? note.replace(/\s*\n+\s*/g, ' ') : (dayHas(k) ? tlSummary(rec) : '공과격 기록');
+      sum.textContent = note ? note.replace(/\s*\n+\s*/g, ' ') : tlSummary(rec);
       // 글 앞에 부처님법 답변 상태(합장)를 작게
       if (note){ const dm = dharmaMark(rec); if (dm) row.appendChild(dm); }
       row.appendChild(sum);
@@ -11286,22 +10327,6 @@ function renderTimeline(){
       if (note) row.appendChild(noteVisTag(rec));
     }
     row.appendChild(tlIcons(rec));
-    if (k <= TODAY){
-      const gb = document.createElement('button');
-      gb.type = 'button';
-      if (ggNet !== null){
-        gb.className = 'tl-gg ' + (ggNet < 0 ? 'neg' : 'pos');
-        gb.innerHTML = GG_ICO_SVG + `<span>공과격 ${ggDayTxt(ggNet)}</span>`;
-        gb.setAttribute('aria-label', `${prettyDate(k)} 공과격 ${ggDayTxt(ggNet)} · 누르면 공과격이 열립니다`);
-      } else {
-        gb.className = 'tl-gg empty';
-        gb.innerHTML = GG_ICO_SVG + '<span>공과격</span>';
-        gb.setAttribute('aria-label', `${prettyDate(k)} 공과격 · 누르면 공과격이 열립니다`);
-      }
-      gb.addEventListener('click', ev=>{ ev.stopPropagation(); if (popOpen() && popState.key === k && popState.mode === 'compose' && $('#noteGg').checked) return; openGgOnly(k, gb); });
-      gb.addEventListener('keydown', ev=>{ if (ev.key === 'Enter' || ev.key === ' ') ev.stopPropagation(); });
-      row.appendChild(gb);
-    }
     item.appendChild(row);
 
     if (isToday){
@@ -11383,14 +10408,6 @@ function renderTimeline(){
       item.addEventListener('keydown', ev=>{
         if (ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); toggle(); }
       });
-    } else if (ggNet !== null){
-      /* 공과격 기록만 있는 날 : 누르면 그날 공과격 탭으로 엽니다 */
-      item.style.cursor = 'pointer';
-      item.setAttribute('role','button');
-      item.setAttribute('tabindex','0');
-      item.setAttribute('aria-label', `${prettyDate(k)} 공과격 ${ggDayTxt(ggNet)} · 누르면 공과격이 열립니다`);
-      item.addEventListener('click', ev=>{ ev.stopPropagation(); if (popOpen() && popState.key === k && popState.mode === 'compose' && $('#noteGg').checked) return; openGgOnly(k, item); });
-      item.addEventListener('keydown', ev=>{ if (ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); openGgOnly(k, item); } });
     }
     box.appendChild(item);
   });
@@ -12528,7 +11545,7 @@ async function likeNote(id, btn){
    브라우저를 정리하면 함께 사라집니다. 그래서 파일 하나로 내려받고 되살립니다.
    ============================================================ */
 const BACKUP_APP = '마음쉼터';
-const BACKUP_VERSION = 4;   // 2 : 공유 흔적을 담지 않음 · 3 : 받은 부처님법 답장을 기록으로 담음 · 4 : 사경 기록을 담음
+const BACKUP_VERSION = 3;   // 2 : 공유 흔적을 담지 않음 · 3 : 받은 부처님법 답장을 기록으로 담음
 const DAY_KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
 let pendingRestore = null;    // 고른 파일을 읽어 둔 것 (아직 어떻게 할지 안 정함)
 let overwriteArmed = false;   // 덮어쓰기는 한 번 더 눌러 확인합니다
@@ -12556,238 +11573,7 @@ function cleanDayRecord(rec){
   return o;
 }
 
-/* ---- 사경 기록 백업 도우미 : 아는 값만 정리해 담아 손상된 파일이 화면·용량을 망치지 않게 ---- */
-function sgCleanStrokeMap(raw){
-  const out = {};
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
-  Object.keys(raw).slice(0, 6000).forEach(k => {
-    if (!/^\d+$/.test(k) || Number(k) > 200000) return;
-    const arr = raw[k];
-    if (!Array.isArray(arr)) return;
-    const strokes = [];
-    arr.slice(0, 400).forEach(st => {
-      if (!st) return;
-      const col = (!Array.isArray(st) && typeof st.c === 'string' && SG_COLORS[st.c]) ? st.c : 'ink';
-      const pts = sgStrokePts(st);
-      if (!Array.isArray(pts) || !pts.length) return;
-      const p = [];
-      pts.slice(0, 5000).forEach(q => {
-        if (!Array.isArray(q)) return;
-        const x = Number(q[0]), y = Number(q[1]);
-        if (!Number.isFinite(x) || !Number.isFinite(y)) return;
-        p.push([Math.round(Math.max(0, Math.min(1, x)) * 1000) / 1000,
-                Math.round(Math.max(0, Math.min(1, y)) * 1000) / 1000]);
-      });
-      if (p.length) strokes.push({ c:col, p });
-    });
-    if (strokes.length) out[String(Number(k))] = strokes;
-  });
-  return out;
-}
-function sgCleanAllStrokes(raw){
-  const out = {};
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
-  Object.keys(raw).slice(0, 40).forEach(k => {
-    if (!/^(heart|diamond|nikaya|post):(hangul|hanja)$/.test(k)) return;
-    const m = sgCleanStrokeMap(raw[k]);
-    if (Object.keys(m).length) out[k] = m;
-  });
-  return out;
-}
-function sgCleanPosMap(raw){
-  const out = {};
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
-  Object.keys(raw).slice(0, 40).forEach(k => {
-    if (!/^(heart|diamond|nikaya|post):(hangul|hanja)$/.test(k)) return;
-    const v = Number(raw[k]);
-    if (Number.isFinite(v) && v >= 0) out[k] = Math.min(Math.floor(v), 200000);
-  });
-  return out;
-}
-function sgCleanNkData(raw, slot){
-  if (!raw || typeof raw !== 'object' || typeof raw.text !== 'string' || !raw.text.trim()) return null;
-  const isPost = slot === 'post';
-  return {
-    text: raw.text.slice(0, 300000),
-    title: String(raw.title || '').trim().slice(0, 200) || (isPost ? '오늘의 글' : '선택한 구절'),
-    sub: isPost ? '' : String(raw.sub || '').trim().slice(0, 160),
-    src: (isPost || raw.src === 'post') ? 'post' : '',
-    at: Number.isFinite(Number(raw.at)) ? Number(raw.at) : 0
-  };
-}
-function sgCleanSavedItem(raw){
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
-  const sutra = (raw.sutra === 'heart' || raw.sutra === 'diamond' || raw.sutra === 'nikaya' || raw.sutra === 'post') ? raw.sutra : '';
-  if (!sutra) return null;
-  const custom = sgCustomSlot(sutra);
-  const lang = custom ? 'hangul' : (raw.lang === 'hanja' ? 'hanja' : 'hangul');
-  const strokes = sgCleanStrokeMap(raw.strokes);
-  const entries = sgWrittenEntries(strokes);
-  if (!entries.length) return null;
-  let nk = null;
-  if (custom) {
-    nk = sgCleanNkData(raw.nk, sutra);
-    if (!nk) return null;
-  }
-  const savedD = new Date(raw.savedAt);
-  const validD = !isNaN(savedD);
-  const savedAt = validD ? savedD.toISOString() : new Date().toISOString();
-  const rawId = Number(raw.id);
-  const written = Number.isFinite(Number(raw.written)) && Number(raw.written) > 0 ? Math.floor(Number(raw.written)) : entries.length;
-  const pos = Number.isFinite(Number(raw.pos)) ? Math.max(0, Math.floor(Number(raw.pos))) : 0;
-  const item = {
-    id: (Number.isFinite(rawId) && rawId > 0) ? rawId : (validD ? savedD.getTime() : Date.now()),
-    sutra, lang, savedAt, written, pos, strokes
-  };
-  if (nk) item.nk = nk;
-  return item;
-}
-function sagyeongBackupData(){
-  let main = null;
-  try {
-    const raw = JSON.parse(localStorage.getItem(SG_LS) || 'null');
-    if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
-      const sutra = (raw.sutra === 'heart' || raw.sutra === 'diamond' || raw.sutra === 'nikaya' || raw.sutra === 'post') ? raw.sutra : 'heart';
-      const custom = sgCustomSlot(sutra);
-      main = {
-        sutra,
-        lang: custom ? 'hangul' : (raw.lang === 'hanja' ? 'hanja' : 'hangul'),
-        pos: sgCleanPosMap(raw.pos),
-        strokes: sgCleanAllStrokes(raw.strokes),
-        color: SG_COLORS[raw.color] ? raw.color : 'ink',
-        auto: raw.auto === true,
-        vib: raw.vib === true
-      };
-    }
-  } catch(e){ main = null; }
-  const saved = [];
-  sgLoadSaved().forEach(it => { const c = sgCleanSavedItem(it); if (c) saved.push(c); });
-  let nikaya = null, post = null;
-  try { nikaya = sgCleanNkData(JSON.parse(localStorage.getItem(SG_NK_LS) || 'null'), 'nikaya'); } catch(e){}
-  try { post = sgCleanNkData(JSON.parse(localStorage.getItem(SG_POST_LS) || 'null'), 'post'); } catch(e){}
-  return { main, saved: saved.slice(0, 500), nikaya, post };
-}
-function parseSagyeongBackup(raw){
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
-  let main = null;
-  if (raw.main && typeof raw.main === 'object' && !Array.isArray(raw.main)) {
-    const m = raw.main;
-    const sutra = (m.sutra === 'heart' || m.sutra === 'diamond' || m.sutra === 'nikaya' || m.sutra === 'post') ? m.sutra : 'heart';
-    const custom = sgCustomSlot(sutra);
-    main = {
-      sutra,
-      lang: custom ? 'hangul' : (m.lang === 'hanja' ? 'hanja' : 'hangul'),
-      pos: sgCleanPosMap(m.pos),
-      strokes: sgCleanAllStrokes(m.strokes),
-      color: SG_COLORS[m.color] ? m.color : 'ink',
-      auto: m.auto === true,
-      vib: m.vib === true
-    };
-  }
-  const saved = Array.isArray(raw.saved)
-    ? raw.saved.slice(0, 500).map(sgCleanSavedItem).filter(Boolean)
-    : [];
-  const nikaya = sgCleanNkData(raw.nikaya, 'nikaya');
-  const post = sgCleanNkData(raw.post, 'post');
-  if (!main && !saved.length && !nikaya && !post) return null;
-  return { main, saved, nikaya, post };
-}
-function applySagyeongRestore(sg, mode){
-  const res = { touched:false, restored:0, err:false };
-  if (!sg) return res;
-  res.touched = true;
-  try {
-    if (mode === 'overwrite') {
-      try {
-        if (sg.main) { localStorage.setItem(SG_LS, JSON.stringify(sg.main)); res.restored++; }
-        else localStorage.removeItem(SG_LS);
-      } catch(e){ res.err = true; }
-      try {
-        localStorage.setItem(SG_SAVED_LS, JSON.stringify(sg.saved || []));
-        res.restored += (sg.saved || []).length;
-      } catch(e){ res.err = true; }
-      try {
-        if (sg.nikaya) { if (sgSaveNk(sg.nikaya, 'nikaya')) res.restored++; else res.err = true; }
-        else localStorage.removeItem(SG_NK_LS);
-      } catch(e){ res.err = true; }
-      try {
-        if (sg.post) { if (sgSaveNk(sg.post, 'post')) res.restored++; else res.err = true; }
-        else localStorage.removeItem(SG_POST_LS);
-      } catch(e){ res.err = true; }
-    } else {
-      /* 합치기: 이 기기 기록을 먼저 두고 파일에만 있는 사경을 더합니다 */
-      const localSaved = sgLoadSaved();
-      const sigOf = it => [it && it.sutra, it && it.lang, it && it.savedAt, (it && it.written) || 0, JSON.stringify((it && it.strokes) || {})].join('|');
-      const seenIds = {}, seenSig = {};
-      let maxId = 0;
-      localSaved.forEach(it => {
-        if (!it) return;
-        const id = Number(it.id);
-        if (Number.isFinite(id) && id > maxId) maxId = id;
-        if (it.id != null) seenIds[String(it.id)] = true;
-        seenSig[sigOf(it)] = true;
-      });
-      const merged = localSaved.slice();
-      let addedSaved = 0;
-      (sg.saved || []).forEach(it0 => {
-        const it = JSON.parse(JSON.stringify(it0));
-        const sig = sigOf(it);
-        if ((it.id != null && seenIds[String(it.id)]) || seenSig[sig]) return;
-        if (!(Number(it.id) > 0) || seenIds[String(it.id)]) it.id = ++maxId;
-        seenIds[String(it.id)] = true;
-        seenSig[sig] = true;
-        merged.push(it);
-        addedSaved++;
-      });
-      if (addedSaved) {
-        if (sgStoreSaved(merged)) res.restored += addedSaved;
-        else res.err = true;
-      }
-      if (sg.nikaya && !sgLoadNk('nikaya')) {
-        if (sgSaveNk(sg.nikaya, 'nikaya')) res.restored++;
-        else res.err = true;
-      }
-      if (sg.post && !sgLoadNk('post')) {
-        if (sgSaveNk(sg.post, 'post')) res.restored++;
-        else res.err = true;
-      }
-      if (sg.main) {
-        let cur = null;
-        try { cur = JSON.parse(localStorage.getItem(SG_LS) || 'null'); } catch(e){}
-        if (!cur || typeof cur !== 'object' || Array.isArray(cur)) {
-          try { localStorage.setItem(SG_LS, JSON.stringify(sg.main)); res.restored++; }
-          catch(e){ res.err = true; }
-        } else {
-          let changed = false;
-          if (!cur.strokes || typeof cur.strokes !== 'object' || Array.isArray(cur.strokes)) cur.strokes = {};
-          if (!cur.pos || typeof cur.pos !== 'object' || Array.isArray(cur.pos)) cur.pos = {};
-          Object.keys(sg.main.strokes || {}).forEach(k => {
-            const addMap = sg.main.strokes[k];
-            if (!addMap || typeof addMap !== 'object') return;
-            if (!cur.strokes[k] || typeof cur.strokes[k] !== 'object') cur.strokes[k] = {};
-            Object.keys(addMap).forEach(idx => {
-              if (!cur.strokes[k][idx] || !cur.strokes[k][idx].length) {
-                cur.strokes[k][idx] = addMap[idx];
-                changed = true;
-                res.restored++;
-              }
-            });
-          });
-          Object.keys(sg.main.pos || {}).forEach(k => {
-            if (cur.pos[k] == null) { cur.pos[k] = sg.main.pos[k]; changed = true; }
-          });
-          if (changed) {
-            try { localStorage.setItem(SG_LS, JSON.stringify(cur)); } catch(e){ res.err = true; }
-          }
-        }
-      }
-    }
-  } catch(e){ res.err = true; }
-  if (res.touched) { try { if (typeof sgReloadFromStorage === 'function') sgReloadFromStorage(); } catch(e){} }
-  return res;
-}
-
-/* 백업 파일 내용 : 이 기기의 마음 기록 · 별명 · 공감 목록 · 사경 기록 */
+/* 백업 파일 내용 : 이 기기의 마음 기록 · 별명 · 공감 목록 */
 function backupData(){
   const days = {};
   Object.keys(state.days).forEach(k=>{
@@ -12802,15 +11588,7 @@ function backupData(){
     exportedAt: new Date().toISOString(),
     nickname: storedNick(),
     liked: likedIds(),
-    state: { days, month: state.month, theme: state.theme, seenShared: state.seenShared || 0 },
-    gonggwa: (function(){
-      try {
-        const raw = localStorage.getItem('shimteo.gonggwa.v1');
-        if (raw){ const g = JSON.parse(raw); if (g && typeof g === 'object' && !Array.isArray(g)) return g; }
-      } catch(e){}
-      try { return (ggData && typeof ggData === 'object' && !Array.isArray(ggData)) ? ggData : {}; } catch(e){ return {}; }
-    })(),
-    sagyeong: sagyeongBackupData()
+    state: { days, month: state.month, theme: state.theme, seenShared: state.seenShared || 0 }
   };
 }
 
@@ -12863,39 +11641,21 @@ function parseBackup(text){
   const liked = Array.isArray(data.liked) ? data.liked.filter(x => typeof x === 'string' && x).slice(0, 3000) : [];
   const nickname = (typeof data.nickname === 'string') ? data.nickname.trim().slice(0, 20) : '';
   const exportedAt = (typeof data.exportedAt === 'string') ? data.exportedAt : '';
-  const gonggwa = (data.gonggwa && typeof data.gonggwa === 'object' && !Array.isArray(data.gonggwa)) ? data.gonggwa : null;
-  const sagyeong = parseSagyeongBackup(data.sagyeong);
-  return { days, liked, nickname, exportedAt, gonggwa, sagyeong };
+  return { days, liked, nickname, exportedAt };
 }
 
 function showRestorePanel(info, fileName){
   pendingRestore = info;
   overwriteArmed = false;
   const keys = Object.keys(info.days).sort();
-  const ggKeys = (info.gonggwa && typeof info.gonggwa === 'object') ? Object.keys(info.gonggwa).filter(k => Array.isArray(info.gonggwa[k]) && info.gonggwa[k].length) : [];
-  const sgInfo = info.sagyeong || null;
-  const sgSaved = sgInfo && Array.isArray(sgInfo.saved) ? sgInfo.saved.length : 0;
-  const sgHas = !!(sgInfo && (sgInfo.main || sgSaved || sgInfo.nikaya || sgInfo.post));
-  const has = keys.length > 0 || ggKeys.length > 0 || sgHas;
+  const has = keys.length > 0;
   $('#restoreFileName').textContent = fileName || '고른 파일';
-  const sumParts = [];
-  if (keys.length) {
-    sumParts.push(`기록 ${keys.length}일 · ${prettyDate(keys[0])} ~ ${prettyDate(keys[keys.length-1])}`
+  $('#restoreSum').textContent = has
+    ? `기록 ${keys.length}일 · ${prettyDate(keys[0])} ~ ${prettyDate(keys[keys.length-1])}`
       + (info.nickname ? ` · 도반방 이름 ‘${info.nickname}’` : '')
-      + (ggKeys.length ? ` · 공과격 ${ggKeys.length}일` : ''));
-  } else if (ggKeys.length) {
-    sumParts.push(`공과격 기록 ${ggKeys.length}일`);
-  }
-  if (sgHas) {
-    const sgBits = [];
-    if (sgSaved) sgBits.push(`보관함 ${sgSaved}건`);
-    if (sgInfo.main) sgBits.push('쓰던 사경');
-    if (sgInfo.nikaya || sgInfo.post) sgBits.push('선택 구절');
-    sumParts.push('사경 ' + (sgBits.join(' · ') || '기록'));
-  }
-  $('#restoreSum').textContent = sumParts.length ? sumParts.join(' · ') : '이 파일에는 되살릴 마음 기록이 없습니다';
+    : '이 파일에는 되살릴 마음 기록이 없습니다';
   $('#restoreQ').textContent = has ? '이 기기의 기록과 어떻게 할까요?' : '다른 파일을 골라 주세요';
-  $('#restoreWarn').textContent = '합치기는 이 기기에 없는 기록만 더하고, 덮어쓰기는 이 기기의 마음 기록을 파일의 기록으로 바꿉니다. 복원한 글은 모두 ‘나만 보는 글(🔒)’로 돌아오고, 이미 받은 부처님법 답장은 기록으로 함께 되살아납니다. 사경은 합치기에서 이 기기에 없는 것만 더하고, 덮어쓰기에서 파일의 사경 기록으로 바꿉니다.';
+  $('#restoreWarn').textContent = '합치기는 이 기기에 없는 기록만 더하고, 덮어쓰기는 이 기기의 마음 기록을 파일의 기록으로 바꿉니다. 복원한 글은 모두 ‘나만 보는 글(🔒)’로 돌아오고, 이미 받은 부처님법 답장은 기록으로 함께 되살아납니다.';
   $('#restoreOverwrite').textContent = '덮어쓰기';
   $('#restoreMerge').disabled = !has;
   $('#restoreOverwrite').disabled = !has;
@@ -12961,76 +11721,13 @@ function applyRestore(mode){
   if (inc.liked.length){
     setLikedIds(Array.from(new Set(likedIds().concat(inc.liked))));
   }
-  // 공과격 기록은 백업에 담겨 있을 때만 되살립니다 (옛 백업이면 이 기기 기록을 그대로 보존)
-  if (inc.gonggwa){
-    try {
-      if (mode === 'overwrite'){
-        // 덮어쓰기 : 파일의 공과격 기록으로 통째로 바꿉니다
-        localStorage.setItem('shimteo.gonggwa.v1', JSON.stringify(inc.gonggwa));
-        ggData = Object.assign({}, inc.gonggwa);
-      } else {
-        // 합치기 : 이 기기 기록을 먼저 두고, 파일의 기록 중 겹치지 않는 것만 날짜별로 더합니다
-        const ggSig = it => [it.sign || it.kind || '', it.v != null ? it.v : (it.score != null ? it.score : ''), it.text || ''].join('|');
-        let curGg = ggData;
-        if (!curGg || typeof curGg !== 'object' || Array.isArray(curGg) || !Object.keys(curGg).length){
-          try {
-            const rawGG = localStorage.getItem('shimteo.gonggwa.v1');
-            const pGG = rawGG ? JSON.parse(rawGG) : null;
-            if (pGG && typeof pGG === 'object' && !Array.isArray(pGG)) curGg = pGG;
-          } catch(e){}
-        }
-        const merged = {};
-        Object.keys(curGg || {}).forEach(k => {
-          if (Array.isArray(curGg[k]) && curGg[k].length) merged[k] = curGg[k].slice();
-        });
-        Object.keys(inc.gonggwa).forEach(k => {
-          const add = inc.gonggwa[k];
-          if (!Array.isArray(add) || !add.length) return;
-          const arr = Array.isArray(merged[k]) ? merged[k] : [];
-          const seenId = {}, seenSig = {};
-          arr.forEach(it => {
-            if (!it || typeof it !== 'object') return;
-            if (it.id) seenId[String(it.id)] = true;
-            seenSig[ggSig(it)] = true;
-          });
-          add.forEach(it => {
-            if (!it || typeof it !== 'object') return;
-            const id = it.id ? String(it.id) : '';
-            const sig = ggSig(it);
-            if ((id && seenId[id]) || seenSig[sig]) return;
-            if (id) seenId[id] = true;
-            seenSig[sig] = true;
-            arr.push(it);
-          });
-          if (arr.length) merged[k] = arr;
-        });
-        ggData = merged;
-        localStorage.setItem('shimteo.gonggwa.v1', JSON.stringify(ggData));
-      }
-      if (typeof ggSync === 'function') ggSync();
-    } catch(e){}
-  }
 
-  const sgRes = applySagyeongRestore(inc.sagyeong, mode);
-  const sgNote = (sgRes && sgRes.restored) ? (mode === 'overwrite' ? ' · 사경 기록도 파일의 것으로 바꿨습니다' : ' · 사경 기록도 되살렸습니다') : (sgRes && sgRes.err ? ' · 사경은 저장 공간 부족으로 일부 담지 못했습니다' : '');
   refreshAfterRestore();
   hideRestorePanel();
   const after = Object.keys(state.days).filter(k => dayHas(k)).length;
-  const ggAfter = Object.keys(ggData || {}).filter(k => Array.isArray(ggData[k]) && ggData[k].length).length;
-  if (after === 0 && ggAfter === 0){
-    if (sgRes && sgRes.restored){
-      toast((mode === 'overwrite' ? '사경 기록을 파일의 것으로 바꿨습니다' : '사경 기록을 되살렸습니다') + (sgRes.err ? ' (일부는 저장 공간 부족으로 못 담았습니다)' : ''));
-      return;
-    }
-    if (sgRes && sgRes.err){ toast('사경 기록은 저장 공간이 부족해 담지 못했습니다'); return; }
-    toast('되살린 기록이 없습니다'); return;
-  }
-  if (after === 0 && ggAfter > 0){
-    toast((mode === 'overwrite' ? `공과격 기록 ${ggAfter}일을 파일의 기록으로 바꿨습니다` : `공과격 기록 ${ggAfter}일을 되살렸습니다`) + sgNote);
-    return;
-  }
-  if (mode === 'overwrite') toast(`파일의 기록 ${after}일로 바꿨습니다` + sgNote);
-  else toast((before ? `파일의 기록을 더해 ${after}일이 되었습니다` : `기록 ${after}일을 되살렸습니다`) + sgNote);
+  if (!after){ toast('되살린 기록이 없습니다'); return; }
+  if (mode === 'overwrite') toast(`파일의 기록 ${after}일로 바꿨습니다`);
+  else toast(before ? `파일의 기록을 더해 ${after}일이 되었습니다` : `기록 ${after}일을 되살렸습니다`);
 }
 
 $('#backupBtn').addEventListener('click', downloadBackup);
@@ -13052,8 +11749,7 @@ $('#restoreOverwrite').addEventListener('click', ()=>{
     const cur = Object.keys(state.days).filter(k => dayHas(k)).length;
     const inc = Object.keys(pendingRestore.days).length;
     overwriteArmed = true;
-    const sgWarn = pendingRestore.sagyeong ? ' 이 기기의 사경 기록도 파일의 사경 기록으로 바뀝니다.' : '';
-    $('#restoreWarn').textContent = `이 기기의 마음 기록 ${cur}일이 지워지고 파일의 기록 ${inc}일로 바뀝니다.${sgWarn} 되돌릴 수 없어요.`;
+    $('#restoreWarn').textContent = `이 기기의 마음 기록 ${cur}일이 지워지고 파일의 기록 ${inc}일로 바뀝니다. 되돌릴 수 없어요.`;
     $('#restoreOverwrite').textContent = '정말 덮어쓰기';
     return;
   }
@@ -13062,8 +11758,8 @@ $('#restoreOverwrite').addEventListener('click', ()=>{
 $('#restoreFileInput').addEventListener('change', async ev=>{
   const f = ev.target.files && ev.target.files[0];
   if (!f) return;
-  if (f.size > 12 * 1024 * 1024){
-    toast('백업 파일이 너무 큽니다 (12MB 이하만 됩니다)');
+  if (f.size > 5 * 1024 * 1024){
+    toast('백업 파일이 너무 큽니다 (5MB 이하만 됩니다)');
     try { ev.target.value = ''; } catch(e){}
     return;
   }
@@ -13183,12 +11879,6 @@ if (qrBoxEl){
   qrBoxEl.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); saveFooterQr(); } });
 }
 document.addEventListener('click', async e => {
-  const sgBtn = e.target && e.target.closest ? e.target.closest('#heroSgBtn') : null;
-  if (sgBtn){
-    const sgPost = posts.find(x => x.id === currentPostId);
-    if (sgPost) sgOpenFromPost(sgPost.body, sgPost.title);
-    return;
-  }
   const btn = e.target && e.target.closest ? e.target.closest('#heroShareBtn') : null;
   if (!btn) return;
   const post = posts.find(x => x.id === currentPostId);
@@ -14177,8 +12867,8 @@ if (appHelpClose && appHelpBg){
 /* 마음 쉼터 안내 화면 예시 : 실제 그림 파일 없이 CSS·SVG로 가볍게 보여줍니다 */
 const GUIDE_DEMOS = {
   shelter:{tab:'today',target:'#archive',title:'저장한 글 골라 듣기',note:'지난 글을 길게 눌러 저장한 뒤, 저장한 글 표기를 길게 누르면 둥근 고르개가 뜹니다. 돌려서 원하는 글을 가운데에 두고 누르세요.',scene:`<div class="guide-phone"><div class="guide-faint">창틀 너머로 시선…</div><div class="guide-saved"><i>✓</i>저장된 3편 이어듣기</div><div class="guide-faint">다음 글 · 길 위에서 쉬는 법</div><div class="guide-rotary"><span class="gr-side">✓ 창틀 너머로 시선</span><span class="gr-main">▶ 한낮의 마루에 내려놓은 것</span><span class="gr-side">길 위에서 쉬는 법</span></div><div class="guide-faint">돌려 고르고 가운데를 누르세요</div></div>`},
-  breath:{tab:'breath',target:'.breath-card',title:'호흡 화면',note:'1분·3분 호흡과 매일 기도문 2편(오늘의 발원)이 있습니다. 큰 원을 누르면 시작하고, ‘내 설정’에서는 화면이 꺼질지 정할 수 있어요.',scene:`<div class="guide-phone"><div class="gp-kicker">호흡</div><div class="guide-orb">들숨</div><div class="guide-chiprow"><span class="guide-chip on">1분</span><span class="guide-chip">3분</span><span class="guide-chip">내 설정</span></div><div class="guide-notebox">☑ 화면 꺼짐<br><span class="guide-faint">화면이 꺼지지 않길 원하시면 체크를 꺼 주세요.</span></div></div>`},
-  calendar:{tab:'cal',target:'#calCard',title:'달력과 마음 적기',note:'날짜를 눌러 그날의 마음을 적고, 공과격(하루 돌아보기)으로 하루를 돌아봅니다. 원하면 도반방에 나누거나 부처님법 답변을 받을 수 있어요.',scene:`<div class="guide-phone"><div class="gp-title">12월</div><div class="guide-cal"><span>14</span><span>15</span><span class="bloom">🪷</span><span class="today">17</span><span>18</span><span>19</span><span>20</span></div><div class="guide-notebox">오늘 마음은 조금 가벼워졌습니다.<div class="guide-chiprow" style="justify-content:flex-start"><span class="guide-chip">도반방 함께 나누기</span><span class="guide-chip on">부처님법 답변받기</span></div></div></div>`},
+  breath:{tab:'breath',target:'.breath-card',title:'호흡 화면',note:'1분이나 3분을 고르고 큰 원을 누르면 시작합니다. 내 설정에서는 화면이 꺼질지 직접 정할 수 있어요.',scene:`<div class="guide-phone"><div class="gp-kicker">호흡</div><div class="guide-orb">들숨</div><div class="guide-chiprow"><span class="guide-chip on">1분</span><span class="guide-chip">3분</span><span class="guide-chip">내 설정</span></div><div class="guide-notebox">☑ 화면 꺼짐<br><span class="guide-faint">화면이 꺼지지 않길 원하시면 체크를 꺼 주세요.</span></div></div>`},
+  calendar:{tab:'cal',target:'#calCard',title:'달력과 마음 적기',note:'날짜를 눌러 그날의 마음을 적습니다. 원하면 도반방에 나누거나 부처님법 답변을 받을 수 있어요.',scene:`<div class="guide-phone"><div class="gp-title">12월</div><div class="guide-cal"><span>14</span><span>15</span><span class="bloom">🪷</span><span class="today">17</span><span>18</span><span>19</span><span>20</span></div><div class="guide-notebox">오늘 마음은 조금 가벼워졌습니다.<div class="guide-chiprow" style="justify-content:flex-start"><span class="guide-chip">도반방 함께 나누기</span><span class="guide-chip on">부처님법 답변받기</span></div></div></div>`},
   lantern:{tab:'lantern',target:'#lanternYard',title:'연등 마당',note:'이름과 소원을 적고 연등을 밝힙니다. 불보살님·신중탱화·밤하늘 배경도 고를 수 있어요.',scene:`<div class="guide-yard"><div class="gp-kicker" style="color:#d8e2d5">오늘의 연등 마당</div><div class="guide-lanterns"><span class="guide-lantern">평안</span><span class="guide-lantern">소원</span><span class="guide-lantern">건강</span></div><div class="guide-chiprow"><span class="guide-chip on">관세음보살님</span><span class="guide-chip">신중탱화</span><span class="guide-chip">밤하늘</span></div></div>`},
   candle:{tab:'candle',target:'#panel-candle',title:'소원촛불',note:'소원을 담아 초를 밝히고, 매일 마음을 모아 기도합니다.',scene:`<div class="guide-yard"><div class="gp-kicker" style="color:#d8e2d5">소원촛불</div><div class="guide-bigicon">🕯️</div><div class="guide-chiprow"><span class="guide-chip on">초 밝히기</span><span class="guide-chip">소원 적기</span></div></div>`},
   jae:{tab:'jae',target:'#panel-jae',title:'영가 49재',note:'위패에 영가를 모시고, 49재 동안 극락왕생을 발원합니다.',scene:`<div class="guide-phone"><div class="gp-kicker">영가 49재</div><div class="guide-bigicon">🪷</div><div class="guide-notebox">위패 · 영가 모시기<div class="guide-chiprow" style="justify-content:flex-start"><span class="guide-chip on">발원하기</span><span class="guide-chip">재 날짜</span></div></div></div>`},
@@ -16281,254 +14971,6 @@ function renderJaeTab(){
     if (typeof toast === 'function') toast('사시마지 공양 중입니다 (오전 10~11시) 🙏');
   });
 })();
-
-/* ============================================================
-   호흡 탭 : 오늘의 발원 — 달라이라마 매일 기도문 2편
-   ============================================================ */
-const PRAY_TEXTS = {
-  lojong: {
-    title: '수심팔훈(마음 수련을 위한 여덟 게송)',
-    verses: [
-      '모든 생명 가진 존재들을 소원을 들어주는 보석보다도 더 뛰어난 존재로 여겨, 최상의 목적을 이루려는 결심을 지니고 나로 하여금 언제나 중생을 사랑하게 하소서.',
-      '다른 사람들과 함께 있을 때 언제나 나 자신을 가장 낮은 사람으로 생각하고, 내 가슴속 깊이 그들에게 애정과 존경을 보내게 하소서.',
-      '나 자신과 다른 사람을 위험으로 몰아넣는 번뇌가 마음속에 들어오는 순간, 정신을 바짝 차려 한순간도 지체하지 않고 맞서 물리치게 하소서.',
-      '악한 성품에 휩쓸려 거칠고 어두운 행동으로 고통받는 이들을 보면, 마치 귀한 보석을 발견한 것처럼 그들을 아끼고 사랑하게 하소서.',
-      '다른 이들이 질투로 나를 비난하고 터무니없이 욕을 퍼부어도, 기쁜 마음으로 패배를 받아들이고 상대에게 승리를 내어 주게 하소서.',
-      '큰 기대를 품고 내가 은혜를 베푼 사람이 나를 심하게 상처 입힐지라도, 그를 거룩한 선지식(영혼의 스승)으로 여기게 하소서.',
-      '직접적으로나 간접적으로, 내 어머니와 같은 모든 중생에게 행복과 이익을 바치게 하시고, 그들의 괴로움과 상처는 남몰래 내가 대신 받게 하소서.',
-      '이 모든 마음이 세속의 여덟 가지 이해관계에 물들지 않게 하시고, 모든 것이 환상임을 깨달아 집착에서 벗어나 해탈을 얻게 하소서.'
-    ]
-  },
-  bodhi: {
-    title: '보리심 발원문 (깨달음을 구하는 마음 일으키기)',
-    paras: [
-      '모든 중생이 자유로워지기를 바라며, 온전한 깨달음을 이룰 때까지 부처님과 부처님께서 주신 가르침, 그리고 승가에 항상 귀의하겠습니다.',
-      '지혜와 자비에 감화하여 오늘 저는 부처님 앞에서 모든 중생의 이익을 위해 원만한 보리심을 일으키겠습니다.',
-      '허공이 존재하는 한, 중생들이 존재하는 한, 저 또한 여기에 머물러 세상에 존재하는 모든 고통을 소멸하겠습니다.'
-    ]
-  }
-};
-let prayTab = 'lojong';
-let praySpeaking = false;
-function prayPaint(){
-  const box = $('#prayText'); if (!box) return;
-  const t = PRAY_TEXTS[prayTab] || PRAY_TEXTS.lojong;
-  box.textContent = '';
-  const lead = document.createElement('p'); lead.className = 'pray-lead'; lead.textContent = t.title; box.appendChild(lead);
-  if (t.verses){
-    const ol = document.createElement('ol');
-    t.verses.forEach(v => { const li = document.createElement('li'); li.textContent = v; ol.appendChild(li); });
-    box.appendChild(ol);
-  } else {
-    t.paras.forEach(v => { const p = document.createElement('p'); p.textContent = v; box.appendChild(p); });
-  }
-  $$('#prayBody .pray-tabs [role="tab"]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.pray === prayTab)));
-}
-function prayStopListen(){
-  const b = $('#prayListen'); if (!b) return;
-  const was = praySpeaking;
-  praySpeaking = false;
-  if (was){ try { window.speechSynthesis.cancel(); } catch(e){} }
-  b.classList.remove('playing'); b.setAttribute('aria-pressed','false');
-  const tx = $('#prayListenTxt'); if (tx) tx.textContent = '듣기';
-}
-function prayToggleListen(){
-  const has = (typeof hasSpeech !== 'undefined') ? hasSpeech : (('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window));
-  if (!has){ toast('이 브라우저에서는 듣기를 지원하지 않습니다'); return; }
-  const b = $('#prayListen'); if (!b) return;
-  if (praySpeaking){ prayStopListen(); return; }
-  const t = PRAY_TEXTS[prayTab] || PRAY_TEXTS.lojong;
-  const body = t.verses ? t.verses.join(' ') : t.paras.join(' ');
-  try {
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(t.title + '. ' + body);
-    u.lang = 'ko-KR'; u.rate = 0.92; u.pitch = 1;
-    const done = ()=>{ praySpeaking = false; b.classList.remove('playing'); b.setAttribute('aria-pressed','false'); const tx = $('#prayListenTxt'); if (tx) tx.textContent = '듣기'; };
-    u.onend = done; u.onerror = done;
-    praySpeaking = true;
-    b.classList.add('playing'); b.setAttribute('aria-pressed','true');
-    const tx = $('#prayListenTxt'); if (tx) tx.textContent = '중지';
-    window.speechSynthesis.speak(u);
-  } catch(e){
-    praySpeaking = false; b.classList.remove('playing'); b.setAttribute('aria-pressed','false');
-    const tx = $('#prayListenTxt'); if (tx) tx.textContent = '듣기';
-    toast('듣기를 시작하지 못했습니다');
-  }
-}
-(function(){
-  const card = $('#prayCard'); if (!card) return;
-  const body = $('#prayBody'), toggle = $('#prayToggle');
-  prayPaint();
-  toggle.addEventListener('click', ()=>{
-    const open = body.hidden;
-    body.hidden = !open;
-    card.classList.toggle('open', open);
-    toggle.setAttribute('aria-expanded', String(open));
-    if (!open) prayStopListen();
-  });
-  $$('#prayBody .pray-tabs [role="tab"]').forEach(b => b.addEventListener('click', ()=>{
-    if (prayTab === b.dataset.pray) return;
-    prayTab = b.dataset.pray;
-    if (praySpeaking) prayStopListen();
-    prayPaint();
-  }));
-  $('#prayListen').addEventListener('click', prayToggleListen);
-})();
-
-/* ============================================================
-   달력 탭 : 공과격(功過格 · 하루 돌아보기) — 이 기기 전용
-   localStorage 'shimteo.gonggwa.v1' · 서버/Firestore 호출 없음
-   ============================================================ */
-const GG_LS = 'shimteo.gonggwa.v1';
-let ggData = {};
-try {
-  const raw = localStorage.getItem(GG_LS);
-  if (raw) ggData = JSON.parse(raw) || {};
-} catch(e){ ggData = {}; }
-if (!ggData || typeof ggData !== 'object' || Array.isArray(ggData)) ggData = {};
-function ggSave(){ try { localStorage.setItem(GG_LS, JSON.stringify(ggData)); } catch(e){} }
-function ggDate(){
-  if (popState && popState.key) return popState.key;
-  if (selDay && selDay.startsWith(state.month)) return selDay;
-  if (TODAY.startsWith(state.month)) return TODAY;
-  return state.month + '-01';
-}
-function ggMonTotals(){
-  let gong = 0, gwa = 0;
-  Object.keys(ggData).forEach(k => {
-    if (!k.startsWith(state.month)) return;
-    const arr = Array.isArray(ggData[k]) ? ggData[k] : [];
-    arr.forEach(it => { const v = Math.abs(Number(it.v) || 0); if (it.sign === 'gwa') gwa += v; else gong += v; });
-  });
-  return { gong, gwa, total: gong - gwa };
-}
-function ggTotTxt(n){ return n > 0 ? `+${n}` : n < 0 ? `-${Math.abs(n)}` : '±0'; }
-function ggDayNet(k){
-  const arr = Array.isArray(ggData[k]) ? ggData[k] : [];
-  if (!arr.length) return null;
-  let net = 0;
-  arr.forEach(it => { const v = Math.abs(Number(it.v) || 0); net += (it.sign === 'gwa' ? -v : v); });
-  return net;
-}
-function ggDayTxt(n){ return n >= 0 ? `+${n}` : `-${Math.abs(n)}`; }
-const GG_ICO_SVG = '<svg class="gg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M5 7h14M7 7l-3 6a3 3 0 0 0 6 0L7 7Zm10 0l-3 6a3 3 0 0 0 6 0l-3-6ZM8 21h8"/></svg>';
-function ggHasDay(k){ const a = ggData[k]; return !!(Array.isArray(a) && a.length); }
-const GG_STEPS = [0, 1, 3, 5, 10];
-function ggRangeEls(sign){
-  const gwa = sign === 'gwa';
-  return { range: $(gwa ? '#ggGwaRange' : '#ggGongRange'), bubble: $(gwa ? '#ggGwaBubble' : '#ggGongBubble') };
-}
-function ggPaintRange(sign, idx){
-  const { range, bubble } = ggRangeEls(sign);
-  if (!range) return;
-  idx = Math.max(0, Math.min(4, Math.round(Number(idx) || 0)));
-  range.value = String(idx);
-  const pts = GG_STEPS[idx];
-  if (bubble){
-    if (!pts){ bubble.hidden = true; }
-    else {
-      bubble.hidden = false;
-      if (idx <= 0){ bubble.style.left = '-7.5px'; bubble.style.transform = 'none'; bubble.dataset.edge = 'start'; }
-      else if (idx >= 4){ bubble.style.left = 'calc(100% + 7.5px)'; bubble.style.transform = 'translateX(-100%)'; bubble.dataset.edge = 'end'; }
-      else { bubble.style.left = (idx * 25) + '%'; bubble.style.transform = 'translateX(-50%)'; delete bubble.dataset.edge; }
-      bubble.textContent = (sign === 'gwa' ? '-' : '+') + pts;
-    }
-  }
-  range.setAttribute('aria-valuetext', pts ? `${sign === 'gwa' ? '과 -' : '공 +'}${pts}점` : '점수 선택 안 함');
-}
-function ggScore(sign){
-  const { range } = ggRangeEls(sign);
-  const idx = range ? Math.max(0, Math.min(4, Math.round(Number(range.value) || 0))) : 0;
-  return GG_STEPS[idx] || 0;
-}
-function ggSync(){
-  const { gong, gwa, total } = ggMonTotals();
-  const totTxt = ggTotTxt(total);
-  const sumEl = $('#ggSum');
-  if (sumEl) sumEl.textContent = `이달 공 +${gong} · 과 -${gwa} · 합계 ${totTxt}`;
-  const k = ggDate();
-  const lbl = $('#ggDayLabel'); if (lbl) lbl.textContent = `${prettyDate(k)} (${WD[parseKey(k).getDay()]})`;
-  const list = $('#ggList'); if (!list) return;
-  list.textContent = '';
-  const items = Array.isArray(ggData[k]) ? ggData[k] : [];
-  if (!items.length){
-    const li = document.createElement('li'); li.className = 'gg-empty'; li.textContent = '이 날의 기록이 아직 없습니다.'; list.appendChild(li);
-    return;
-  }
-  items.forEach(it => {
-    const li = document.createElement('li'); li.className = 'gg-item';
-    const b = document.createElement('span'); b.className = 'gg-badge ' + (it.sign === 'gwa' ? 'gwa' : 'gong');
-    b.textContent = (it.sign === 'gwa' ? '-' : '+') + Math.abs(Number(it.v) || 1);
-    const tx = document.createElement('span'); tx.className = 'gg-txt'; tx.textContent = it.text || '';
-    const x = document.createElement('button'); x.type = 'button'; x.className = 'gg-del'; x.setAttribute('aria-label','이 기록 지우기'); x.textContent = '×';
-    x.addEventListener('click', ()=> ggDelete(k, it.id));
-    li.append(b, tx, x); list.appendChild(li);
-  });
-}
-function ggAdd(sign){
-  const inp = sign === 'g' ? $('#ggGongText') : $('#ggGwaText');
-  if (!inp) return;
-  const text = inp.value.trim();
-  if (!text){ toast('내용을 적어 주세요'); inp.focus(); return; }
-  const v = ggScore(sign);
-  if (!v){ toast('점수를 먼저 골라 주세요 (1·3·5·10)'); return; }
-  const k = ggDate();
-  if (!Array.isArray(ggData[k])) ggData[k] = [];
-  ggData[k].push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2,7), sign: sign === 'gwa' ? 'gwa' : 'g', v, text, at: Date.now() });
-  ggSave();
-  inp.value = '';
-  ggPaintRange(sign, 0);
-  ggSyncViews();
-  toast(sign === 'gwa' ? `과 -${v}를 기록했습니다` : `공 +${v}를 기록했습니다`);
-}
-function ggSyncViews(){
-  if (typeof renderCalendar === 'function') renderCalendar();
-  if (state.view === 'list' && typeof renderTimeline === 'function') renderTimeline();
-  ggSync();
-  if (!notePop.hidden) placePop();
-}
-function ggDelete(k, id){
-  if (!Array.isArray(ggData[k])) return;
-  ggData[k] = ggData[k].filter(it => it.id !== id);
-  if (!ggData[k].length) delete ggData[k];
-  ggSave(); ggSyncViews();
-  toast('기록을 지웠습니다');
-}
-(function(){
-  [['g', '#ggGongRange'], ['gwa', '#ggGwaRange']].forEach(([sign, id]) => {
-    const r = $(id); if (!r) return;
-    const onMove = ()=> ggPaintRange(sign, r.value);
-    r.addEventListener('input', onMove);
-    r.addEventListener('change', onMove);
-    const sl = r.closest('.gg-slide');
-    if (sl) sl.addEventListener('click', e => {
-      if (e.detail === 0) return;
-      const rc = r.getBoundingClientRect(); if (!rc.width) return;
-      const ratio = Math.max(0, Math.min(1, (e.clientX - rc.left - 7.5) / Math.max(1, rc.width - 15)));
-      ggPaintRange(sign, Math.round(ratio * 4));
-    });
-    ggPaintRange(sign, 0);
-  });
-  if ($('#ggGongAdd')) $('#ggGongAdd').addEventListener('click', ()=> ggAdd('g'));
-  if ($('#ggGwaAdd')) $('#ggGwaAdd').addEventListener('click', ()=> ggAdd('gwa'));
-  [['#ggGongText','g'],['#ggGwaText','gwa']].forEach(([id, sign]) => {
-    const i = $(id); if (!i) return;
-    i.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); ggAdd(sign); } });
-  });
-  const modal = $('#ggHelpModal');
-  if (modal){
-    const openHelp = ()=>{ modal.hidden = false; const x = $('#ggHelpClose'); if (x) x.focus({ preventScroll:true }); };
-    const closeHelp = ()=>{ modal.hidden = true; };
-    const hb = $('#ggInlineHelp');
-    if (hb) hb.addEventListener('click', e => { e.stopPropagation(); openHelp(); });
-    if ($('#ggHelpClose')) $('#ggHelpClose').addEventListener('click', closeHelp);
-    if ($('#ggHelpOk')) $('#ggHelpOk').addEventListener('click', closeHelp);
-    modal.addEventListener('click', e => { if (e.target === modal) closeHelp(); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.hidden) closeHelp(); });
-  }
-  ggSync();
-})();
-
 _bootRun();
 </script>
 </body>
