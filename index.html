@@ -2361,7 +2361,8 @@
   .gg-bar{position:relative;display:flex;align-items:center;gap:7px;padding:13px 15px}
   .gg-hit{position:absolute;inset:0;width:100%;height:100%;border-radius:var(--radius)}
   .gg-t{position:relative;pointer-events:none;font-family:var(--serif);font-weight:600;font-size:14.5px;letter-spacing:.01em;color:var(--ink);white-space:nowrap}
-  .gg-help{position:relative;flex:0 0 auto;width:20px;height:20px;border-radius:50%;border:1px solid var(--line);background:var(--card-2);color:var(--ink-faint);font-family:var(--mono);font-size:11px;line-height:1;display:grid;place-items:center;padding:0}
+  .gg-help{position:relative;z-index:1;flex:0 0 auto;width:22px;height:22px;border-radius:50%;border:1px solid var(--line);background:var(--card-2);color:var(--ink-faint);font-family:var(--mono);font-size:11px;line-height:1;display:grid;place-items:center;padding:0;touch-action:manipulation}
+  .gg-help::after{content:"";position:absolute;inset:-7px;border-radius:50%}
   .gg-help:hover{color:var(--sage);border-color:var(--sage)}
   .gg-bar .chev{position:relative;pointer-events:none;margin-left:auto;width:16px;height:16px;flex:0 0 auto;color:var(--ink-faint);transition:transform .22s ease}
   .gg-card.open .gg-bar .chev{transform:rotate(180deg)}
@@ -3522,7 +3523,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-1715a</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-1725a</p>
   </footer>
 </div>
 
