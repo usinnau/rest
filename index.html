@@ -1212,10 +1212,16 @@
   .sg-modal[hidden]{display:none}
   .sg-modal-box{display:flex;flex-direction:column;gap:10px;width:min(100%,520px);max-height:calc(100dvh - 32px);padding:14px;border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:0 18px 46px rgba(0,0,0,.35)}
   .sg-modal-box h3{margin:0;font-family:var(--serif);font-size:16px;color:var(--ink);text-align:center}
-  .sg-modal-scroll{overflow-y:auto;overflow-x:hidden;border:1px solid var(--line-soft);border-radius:12px;background:#faf6ed;touch-action:pan-y pinch-zoom}
-  .sg-modal-scroll img{display:block;width:100%;height:auto}
+  .sg-modal-stage{position:relative;display:flex;min-height:0}
+  .sg-modal-scroll{flex:1;min-width:0;overflow-y:auto;overflow-x:hidden;border:1px solid var(--line-soft);border-radius:12px;background:#faf6ed;touch-action:pan-y pinch-zoom}
+  .sg-modal-scroll img{display:block;width:100%;height:auto;-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+  .sg-swipe-hint{position:absolute;top:50%;z-index:2;width:0;height:0;opacity:0;pointer-events:none;filter:drop-shadow(0 1px 3px rgba(0,0,0,.35))}
+  .sg-swipe-hint.left{left:12px;border-top:11px solid transparent;border-bottom:11px solid transparent;border-right:15px solid rgba(90,122,95,.88)}
+  .sg-swipe-hint.right{right:12px;border-top:11px solid transparent;border-bottom:11px solid transparent;border-left:15px solid rgba(90,122,95,.88)}
+  .sg-swipe-hint.show{animation:sgSwipeHintBlink 2.4s ease-in-out 1}
+  @keyframes sgSwipeHintBlink{0%,100%{opacity:0}10%{opacity:.92}20%{opacity:.14}32%{opacity:.92}44%{opacity:.14}56%{opacity:.92}68%{opacity:.14}80%{opacity:.92}}
   .sg-modal-btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
-  .sg-modal-btns button{min-height:44px;padding:8px 2px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+  .sg-modal-btns button{min-height:44px;padding:8px 2px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;touch-action:manipulation}
   .sg-modal-btns button[hidden]{display:none}
   .sg-modal-btns .sg-modal-dl,.sg-modal-btns .sg-modal-resume{background:var(--sage);border-color:var(--sage);color:#fff}
   .sg-note{margin:12px 0 0;font-size:12.5px;line-height:1.7;color:var(--ink-faint);text-align:center}
@@ -3512,7 +3518,7 @@
       <div class="sg-modal" id="sgPreviewModal" hidden role="dialog" aria-modal="true" aria-label="사경 크게 보기">
         <div class="sg-modal-box">
           <h3 id="sgPreviewTitle">사경</h3>
-          <div class="sg-modal-scroll"><img id="sgPreviewImg" alt="사경 쓴 것"></div>
+          <div class="sg-modal-stage"><div class="sg-modal-scroll"><img id="sgPreviewImg" alt="사경 쓴 것"></div><span class="sg-swipe-hint left" aria-hidden="true"></span><span class="sg-swipe-hint right" aria-hidden="true"></span></div>
           <div class="sg-modal-btns">
             <button type="button" id="sgPreviewResume" class="sg-modal-resume">이어쓰기</button>
             <button type="button" id="sgPreviewDl" class="sg-modal-dl">내려받기</button>
@@ -3599,7 +3605,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-2326b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-2333b</p>
   </footer>
 </div>
 
@@ -4072,6 +4078,7 @@ const SG_COLORS = {
 const SG_COLOR_NAMES = { ink:'먹색', gold:'금색', sage:'녹색', blue:'청색', red:'주홍색', plum:'자색' };
 const SG_COLOR_HEX = { ink:'#24211d', gold:'#c79a3b', sage:'#4e7a5c', blue:'#35648f', red:'#b23a2e', plum:'#7a3b69' };
 let sgPreviewItem = null;
+let sgPreviewReq = 0, sgPreviewUrl = '';
 function sgStrokePts(st){ return Array.isArray(st) ? st : (st && st.p) || []; }
 function sgStrokeColor(st, mode){
   const c = SG_COLORS[(st && !Array.isArray(st) && st.c) || 'ink'] || SG_COLORS.ink;
@@ -5031,7 +5038,7 @@ function sgThumbUrl(cv){
   tctx.drawImage(cv, 0, 0, tw, th);
   return t.toDataURL('image/jpeg', 0.82);
 }
-function sgOpenPreview(item){
+function sgOpenPreview(item, knownList){
   /* item이 있으면 보관본(내려받기·지우기 가능), 없으면 지금 쓴 것 보기만 */
   const modal = $('#sgPreviewModal'); if (!modal) return;
   const sutra = item ? item.sutra : sgState.sutra;
@@ -5041,24 +5048,50 @@ function sgOpenPreview(item){
   const cv = sgMakeImage(sutra, lang, strokes, item ? item.savedAt : undefined, { nk });
   if (!cv) { alert('아직 쓴 글자가 없습니다.'); return; }
   sgPreviewItem = item || null;
-  const savedList = item ? sgLoadSaved() : [];
+  const savedList = item ? (knownList || sgLoadSaved()) : [];
   const savedIdx = item ? savedList.findIndex(x => x.id === item.id) : -1;
   $('#sgPreviewTitle').textContent = sgTitleOf(sutra, lang, nk) + (item ? ' · ' + sgDateTxt(item.savedAt) + (savedIdx >= 0 ? ' · ' + (savedIdx + 1) + '/' + savedList.length : '') : ' · 쓴 것');
   const img = $('#sgPreviewImg');
   img.alt = sgTitleOf(sutra, lang, nk) + ' 사경';
   img.style.transition = '';
   img.style.transform = '';
-  img.src = cv.toDataURL('image/png');
   $('#sgPreviewResume').hidden = !item;
   $('#sgPreviewDl').hidden = !item;
   $('#sgPreviewDel').hidden = !item;
   document.querySelector('.sg-modal-btns').style.gridTemplateColumns = item ? '1fr 1fr 1fr 1fr' : '1fr';
+  const wasHidden = modal.hidden;
   modal.hidden = false;
+  modal.querySelectorAll('.sg-swipe-hint').forEach(hint => {
+    hint.classList.remove('show');
+    if (wasHidden && item && savedList.length > 1) { void hint.offsetWidth; hint.classList.add('show'); }
+  });
   const scrollEl = modal.querySelector('.sg-modal-scroll');
   if (scrollEl) scrollEl.scrollTop = 0;
+  /* 큰 PNG를 toDataURL로 동기 인코딩하면 슬라이딩 직후 메인 스레드가
+     막혀 버튼 첫 누름이 먹히지 않습니다. 비동기 toBlob으로 넘기고,
+     그 사이 다른 편으로 넘기거나 닫으면 늦게 온 그림은 버립니다. */
+  const req = ++sgPreviewReq;
+  const applySrc = src => {
+    if (req !== sgPreviewReq || modal.hidden) { if (src && src.indexOf('blob:') === 0) URL.revokeObjectURL(src); return; }
+    const prevUrl = sgPreviewUrl;
+    sgPreviewUrl = (src && src.indexOf('blob:') === 0) ? src : '';
+    img.src = src;
+    if (scrollEl) scrollEl.scrollTop = 0;
+    if (prevUrl && prevUrl !== sgPreviewUrl) URL.revokeObjectURL(prevUrl);
+  };
+  if (cv.toBlob) {
+    cv.toBlob(blob => {
+      if (blob) applySrc(URL.createObjectURL(blob));
+      else applySrc(cv.toDataURL('image/png'));
+    }, 'image/png');
+  } else {
+    applySrc(cv.toDataURL('image/png'));
+  }
 }
 function sgClosePreview(){
-  const modal = $('#sgPreviewModal'); if (modal) modal.hidden = true;
+  sgPreviewReq++; /* 인코딩 중인 그림이 닫힌 뒤 되살아나지 않게 */
+  const modal = $('#sgPreviewModal');
+  if (modal) { modal.hidden = true; modal.querySelectorAll('.sg-swipe-hint.show').forEach(hint => hint.classList.remove('show')); }
   sgPreviewItem = null;
 }
 function sgPreviewStep(dir){
@@ -5070,7 +5103,7 @@ function sgPreviewStep(dir){
   const next = idx + dir;
   if (next < 0) { if (typeof toast === 'function') toast('처음 사경입니다'); return; }
   if (next >= list.length) { if (typeof toast === 'function') toast('마지막 사경입니다'); return; }
-  sgOpenPreview(list[next]);
+  sgOpenPreview(list[next], list);
 }
 function sgRenderSaved(){
   const wrap = $('#sgSavedWrap'), listEl = $('#sgSavedList');
@@ -5327,7 +5360,10 @@ function initSagyeong(){
   $('#sgPreviewModal').addEventListener('click', e => { if (e.target === e.currentTarget) sgClosePreview(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') sgClosePreview(); });
   /* 저장본 크게 보기 좌우 슬라이딩 (니까야와 같은 방향: 왼쪽=다음, 오른쪽=이전).
-     세로 스크롤·두 손가락 확대는 그대로 두고, 가로로 분명히 밀 때만 넘깁니다. */
+     세로 스크롤·두 손가락 확대는 그대로 두고, 가로로 분명히 밀 때만 넘깁니다.
+     가로로 확정된 뒤에는 preventDefault로 브라우저 스크롤·관성·뒤따라오는
+     click을 끊습니다. 안 그러면 슬라이딩 직후 첫 버튼 누름이 관성 스크롤을
+     멈추는 데 먹혀 버튼이 안 먹는 것처럼 됩니다. */
   (() => {
     const scrollEl = document.querySelector('.sg-modal-scroll'); if (!scrollEl) return;
     const img = $('#sgPreviewImg');
@@ -5356,10 +5392,11 @@ function initSagyeong(){
         if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.2) horiz = true;
         else return;
       }
+      e.preventDefault();
       lastDx = dx;
       const shift = Math.max(-44, Math.min(44, dx * 0.36));
       if (img) img.style.transform = 'translateX(' + shift.toFixed(1) + 'px)';
-    }, { passive: true });
+    }, { passive: false });
     scrollEl.addEventListener('touchend', e => {
       if (zoomed()) { resetSwipe(); return; }
       if (pinch) { if (!e.touches || e.touches.length === 0) pinch = false; resetSwipe(); return; }
@@ -5367,9 +5404,11 @@ function initSagyeong(){
       const dx = (e.changedTouches && e.changedTouches[0]) ? (e.changedTouches[0].clientX - sx) : lastDx;
       const wasHoriz = horiz;
       resetSwipe();
-      if (!wasHoriz || Math.abs(dx) < THRESH) return;
+      if (!wasHoriz) return;
+      e.preventDefault(); /* 슬라이딩 뒤 click이 버튼·바닥으로 새지 않게 */
+      if (Math.abs(dx) < THRESH) return;
       sgPreviewStep(dx < 0 ? 1 : -1);
-    }, { passive: true });
+    }, { passive: false });
     scrollEl.addEventListener('touchcancel', e => { if (!e.touches || e.touches.length === 0) pinch = false; resetSwipe(); }, { passive: true });
   })();
   $('#sgPreviewResume').addEventListener('click', () => {
