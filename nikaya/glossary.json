@@ -45,7 +45,15 @@
   "코삼비": "Kosambī",
   "고시타": "Ghosita",
   "우룬냐": "Uruññā",
-  "깐나깟탈라": "Kaṇṇakatthala"
+  "깐나깟탈라": "Kaṇṇakatthala",
+  "뽓타빠다": "Poṭṭhapāda",
+  "사왓티": "Sāvatthī",
+  "아나타삔디까": "Anāthapiṇḍika",
+  "제따 숲": "Jetavana",
+  "말리까": "Mallikā",
+  "띤두까": "Tinduka",
+  "니그로다": "Nigrodha",
+  "독수리봉 산": "Gijjhakūṭa"
  },
  "phrases": {
   "Evaṁ me sutaṁ": "이와 같이 나는 들었다",
@@ -91,6 +99,7 @@
   "dn5": "꾸따단따경 (Kūṭadantasutta)",
   "dn6": "마할리경 (Mahālisutta)",
   "dn7": "잘리야경 (Jāliyasutta)",
-  "dn8": "마하시하나다경 (Mahāsīhanādasutta)"
+  "dn8": "마하시하나다경 (Mahāsīhanādasutta)",
+  "dn9": "뽓타빠다경 (Poṭṭhapādasutta)"
  }
 }

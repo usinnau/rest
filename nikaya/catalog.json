@@ -1,8 +1,8 @@
 {
-  "lastSeq": 100,
-  "lastId": "dn8",
-  "rev": 22,
-  "updated": "2026-12-21",
+  "lastSeq": 105,
+  "lastId": "dn9",
+  "rev": 23,
+  "updated": "2026-12-22",
   "chunks": [
     {
       "file": "0001-0005.json",
@@ -141,6 +141,13 @@
       "file": "0096-0100.json",
       "from": 96,
       "to": 100,
+      "count": 5,
+      "rev": 1
+    },
+    {
+      "file": "0101-0105.json",
+      "from": 101,
+      "to": 105,
       "count": 5,
       "rev": 1
     }
