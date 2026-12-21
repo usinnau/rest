@@ -3588,7 +3588,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-2130a</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-2138a</p>
   </footer>
 </div>
 
@@ -3991,7 +3991,7 @@ function showTab(name, opts={}){
   if (prevTab === 'today' && name !== 'today' && typeof pauseTts === 'function') { try { if (ttsPlaying) pauseTts(); } catch(e){} }
   if (name !== 'nikaya'){ const nf = $('#nkSelFloat'), ns = $('#nkSgFloat'); if (nf) nf.hidden = true; if (ns) ns.hidden = true; }
   if (name === 'nikaya') loadNikayaCatalog();
-  if (name === 'sagyeong' && typeof initSagyeong === 'function'){ initSagyeong(); sgRender(); requestAnimationFrame(sgSavedMarquee); }
+  if (name === 'sagyeong' && typeof initSagyeong === 'function'){ initSagyeong(); sgState._ctxCentered = null; sgRender(); requestAnimationFrame(sgSavedMarquee); }
   else if (prevTab === 'nikaya' && typeof pauseNikayaTts === 'function') pauseNikayaTts();
   if (prevTab === 'jae' && name !== 'jae' && typeof fadeOutJaeRitual === 'function') fadeOutJaeRitual(5);
   if (name !== 'breath' && bRun) pauseBreath({ keepAudio: true });
@@ -4545,29 +4545,53 @@ function sgRender(){
       else if (/\s/.test(c)) ctxToks.push({ sp: true });
     });
   }
-  const ctxBox = $('#sgContext');
-  const ctxKey = sgState.sutra + ':' + sgState.lang + ':' + ci + ':' + local;
-  if (ctxBox && ctxBox.dataset.sgKey !== ctxKey) {
-    ctxBox.dataset.sgKey = ctxKey;
-    const base = starts[ci] || 0;
-    ctxBox.innerHTML = ctxToks.map(t => {
-      if (t.sp) return '<span class="sg-sp"> </span>';
-      const g = base + t.idx;
-      if (t.idx === local) return '<span class="cur" data-idx="' + g + '">' + t.ch + '</span>';
-      return '<span class="' + (t.idx < local ? 'done' : '') + '" data-idx="' + g + '">' + t.ch + '</span>';
-    }).join('');
-  }
-  /* 현재 글자가 바뀔 때만 가로 중앙으로 부드럽게 맞춥니다 (좌우로 넘겨 본 위치는 새 글자를 누르기 전까지 그대로 둡니다) */
-  if (sgState._ctxCentered !== sgState.idx) {
-    sgState._ctxCentered = sgState.idx;
-    requestAnimationFrame(() => {
-      const box = $('#sgContext'); if (!box) return;
-      const el = box.querySelector('.cur'); if (!el) return;
-      const br = box.getBoundingClientRect(), er = el.getBoundingClientRect();
-      const left = er.left - br.left + box.scrollLeft + er.width / 2 - box.clientWidth / 2;
-      if (box.scrollTo) box.scrollTo({ left, behavior: 'smooth' });
-      else box.scrollLeft = left;
-    });
+  /* 상단 문구는 사경 탭이 실제로 보일 때만 그리고, 처음 열거나 크게 건너뛸 때는 즉시 가운데로 꽂습니다 */
+  const sgPanel = $('#panel-sagyeong');
+  if (sgPanel && !sgPanel.hidden) {
+    const ctxBox = $('#sgContext');
+    const ctxKey = sgState.sutra + ':' + sgState.lang + ':' + ci + ':' + String(chs[ci].text || '').length;
+    let ctxRebuilt = false;
+    if (ctxBox && ctxBox.dataset.sgKey !== ctxKey) {
+      ctxRebuilt = true;
+      ctxBox.dataset.sgKey = ctxKey;
+      ctxBox.dataset.sgLocal = String(local);
+      const base = starts[ci] || 0;
+      ctxBox.innerHTML = ctxToks.map(t => {
+        if (t.sp) return '<span class="sg-sp"> </span>';
+        const g = base + t.idx;
+        if (t.idx === local) return '<span class="cur" data-idx="' + g + '">' + t.ch + '</span>';
+        return '<span class="' + (t.idx < local ? 'done' : '') + '" data-idx="' + g + '">' + t.ch + '</span>';
+      }).join('');
+      ctxBox.scrollLeft = 0;
+    } else if (ctxBox && ctxBox.dataset.sgLocal !== String(local)) {
+      /* 같은 장 안에서 글자만 옮길 때는 전체를 다시 그리지 않고 바뀐 글자만 갱신합니다 */
+      const prevRaw = Number(ctxBox.dataset.sgLocal);
+      const prevLocal = Number.isFinite(prevRaw) ? prevRaw : local;
+      ctxBox.dataset.sgLocal = String(local);
+      const base = starts[ci] || 0;
+      const lo = Math.min(prevLocal, local), hi = Math.max(prevLocal, local);
+      Array.from(ctxBox.children).forEach(sp => {
+        if (sp.dataset.idx === undefined) return;
+        const i = Number(sp.dataset.idx) - base;
+        if (i === local) sp.className = 'cur';
+        else if (i === prevLocal || (i > lo && i < hi)) sp.className = (i < local ? 'done' : '');
+      });
+    }
+    if (ctxBox && sgState._ctxCentered !== sgState.idx) {
+      const wantIdx = sgState.idx;
+      requestAnimationFrame(() => {
+        const box = $('#sgContext'); if (!box) return;
+        const br = box.getBoundingClientRect(); if (!br.width) return; /* 숨겨져 폭이 0이면 기록하지 않고 다음 기회에 다시 맞춥니다 */
+        if (sgState._ctxCentered === wantIdx) return;
+        const el = box.querySelector('.cur'); if (!el) return;
+        const prev = sgState._ctxCentered;
+        sgState._ctxCentered = wantIdx;
+        const er = el.getBoundingClientRect();
+        const left = Math.max(0, er.left - br.left + box.scrollLeft + er.width / 2 - box.clientWidth / 2);
+        if (!ctxRebuilt && typeof prev === 'number' && Math.abs(wantIdx - prev) === 1 && box.scrollTo) box.scrollTo({ left, behavior: 'smooth' });
+        else box.scrollLeft = left;
+      });
+    }
   }
   $('#sgGuide').textContent = chars[local] || '';
   $('#sgPrevBtn').disabled = sgState.idx <= 0;
