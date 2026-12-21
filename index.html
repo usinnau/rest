@@ -1212,7 +1212,7 @@
   .sg-modal[hidden]{display:none}
   .sg-modal-box{display:flex;flex-direction:column;gap:10px;width:min(100%,520px);max-height:calc(100dvh - 32px);padding:14px;border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:0 18px 46px rgba(0,0,0,.35)}
   .sg-modal-box h3{margin:0;font-family:var(--serif);font-size:16px;color:var(--ink);text-align:center}
-  .sg-modal-scroll{overflow:auto;border:1px solid var(--line-soft);border-radius:12px;background:#faf6ed}
+  .sg-modal-scroll{overflow-y:auto;overflow-x:hidden;border:1px solid var(--line-soft);border-radius:12px;background:#faf6ed;touch-action:pan-y pinch-zoom}
   .sg-modal-scroll img{display:block;width:100%;height:auto}
   .sg-modal-btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
   .sg-modal-btns button{min-height:44px;padding:8px 2px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
@@ -3599,7 +3599,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-2323b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-2326b</p>
   </footer>
 </div>
 
@@ -5041,19 +5041,36 @@ function sgOpenPreview(item){
   const cv = sgMakeImage(sutra, lang, strokes, item ? item.savedAt : undefined, { nk });
   if (!cv) { alert('아직 쓴 글자가 없습니다.'); return; }
   sgPreviewItem = item || null;
-  $('#sgPreviewTitle').textContent = sgTitleOf(sutra, lang, nk) + (item ? ' · ' + sgDateTxt(item.savedAt) : ' · 쓴 것');
+  const savedList = item ? sgLoadSaved() : [];
+  const savedIdx = item ? savedList.findIndex(x => x.id === item.id) : -1;
+  $('#sgPreviewTitle').textContent = sgTitleOf(sutra, lang, nk) + (item ? ' · ' + sgDateTxt(item.savedAt) + (savedIdx >= 0 ? ' · ' + (savedIdx + 1) + '/' + savedList.length : '') : ' · 쓴 것');
   const img = $('#sgPreviewImg');
   img.alt = sgTitleOf(sutra, lang, nk) + ' 사경';
+  img.style.transition = '';
+  img.style.transform = '';
   img.src = cv.toDataURL('image/png');
   $('#sgPreviewResume').hidden = !item;
   $('#sgPreviewDl').hidden = !item;
   $('#sgPreviewDel').hidden = !item;
   document.querySelector('.sg-modal-btns').style.gridTemplateColumns = item ? '1fr 1fr 1fr 1fr' : '1fr';
   modal.hidden = false;
+  const scrollEl = modal.querySelector('.sg-modal-scroll');
+  if (scrollEl) scrollEl.scrollTop = 0;
 }
 function sgClosePreview(){
   const modal = $('#sgPreviewModal'); if (modal) modal.hidden = true;
   sgPreviewItem = null;
+}
+function sgPreviewStep(dir){
+  /* 저장본 크게 보기에서 좌우 슬라이딩: 왼쪽으로 밀면 다음 편, 오른쪽으로 밀면 이전 편 */
+  if (!sgPreviewItem) return;
+  const list = sgLoadSaved();
+  const idx = list.findIndex(x => x.id === sgPreviewItem.id);
+  if (idx < 0) return;
+  const next = idx + dir;
+  if (next < 0) { if (typeof toast === 'function') toast('처음 사경입니다'); return; }
+  if (next >= list.length) { if (typeof toast === 'function') toast('마지막 사경입니다'); return; }
+  sgOpenPreview(list[next]);
 }
 function sgRenderSaved(){
   const wrap = $('#sgSavedWrap'), listEl = $('#sgSavedList');
@@ -5309,6 +5326,52 @@ function initSagyeong(){
   $('#sgPreviewClose').addEventListener('click', sgClosePreview);
   $('#sgPreviewModal').addEventListener('click', e => { if (e.target === e.currentTarget) sgClosePreview(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') sgClosePreview(); });
+  /* 저장본 크게 보기 좌우 슬라이딩 (니까야와 같은 방향: 왼쪽=다음, 오른쪽=이전).
+     세로 스크롤·두 손가락 확대는 그대로 두고, 가로로 분명히 밀 때만 넘깁니다. */
+  (() => {
+    const scrollEl = document.querySelector('.sg-modal-scroll'); if (!scrollEl) return;
+    const img = $('#sgPreviewImg');
+    let sx = 0, sy = 0, tracking = false, horiz = false, lastDx = 0, pinch = false;
+    const THRESH = 58;
+    const zoomed = () => !!(window.visualViewport && window.visualViewport.scale > 1.01);
+    const resetSwipe = () => {
+      tracking = false; horiz = false; lastDx = 0;
+      if (img) { img.style.transition = 'transform .22s ease'; img.style.transform = ''; }
+    };
+    scrollEl.addEventListener('touchstart', e => {
+      if (!sgPreviewItem || zoomed()) { resetSwipe(); return; }
+      if (!e.touches || e.touches.length !== 1) { pinch = true; resetSwipe(); return; }
+      sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+      tracking = true; horiz = false; lastDx = 0;
+      if (img) img.style.transition = 'none';
+    }, { passive: true });
+    scrollEl.addEventListener('touchmove', e => {
+      if (zoomed()) { resetSwipe(); return; }
+      if (e.touches && e.touches.length > 1) { pinch = true; resetSwipe(); return; }
+      if (pinch || !tracking || !e.touches || e.touches.length !== 1) return;
+      const dx = e.touches[0].clientX - sx;
+      const dy = e.touches[0].clientY - sy;
+      if (!horiz) {
+        if (Math.abs(dy) > 14 && Math.abs(dy) >= Math.abs(dx)) { resetSwipe(); return; }
+        if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.2) horiz = true;
+        else return;
+      }
+      lastDx = dx;
+      const shift = Math.max(-44, Math.min(44, dx * 0.36));
+      if (img) img.style.transform = 'translateX(' + shift.toFixed(1) + 'px)';
+    }, { passive: true });
+    scrollEl.addEventListener('touchend', e => {
+      if (zoomed()) { resetSwipe(); return; }
+      if (pinch) { if (!e.touches || e.touches.length === 0) pinch = false; resetSwipe(); return; }
+      if (!tracking) return;
+      const dx = (e.changedTouches && e.changedTouches[0]) ? (e.changedTouches[0].clientX - sx) : lastDx;
+      const wasHoriz = horiz;
+      resetSwipe();
+      if (!wasHoriz || Math.abs(dx) < THRESH) return;
+      sgPreviewStep(dx < 0 ? 1 : -1);
+    }, { passive: true });
+    scrollEl.addEventListener('touchcancel', e => { if (!e.touches || e.touches.length === 0) pinch = false; resetSwipe(); }, { passive: true });
+  })();
   $('#sgPreviewResume').addEventListener('click', () => {
     if (sgPreviewItem) sgResumeSaved(sgPreviewItem);
   });
