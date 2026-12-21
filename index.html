@@ -1294,6 +1294,11 @@
   .nk-swipe-coach span{font-size:11.5px;color:var(--ink-soft);line-height:1.35}
   .nk-sel-float svg{width:15px;height:15px;color:var(--sage);flex:none}
   .nk-sel-float span{overflow:hidden;text-overflow:ellipsis}
+  .nk-sg-float{position:fixed;left:0;top:0;right:auto;bottom:auto;transform:none;z-index:86;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1px solid var(--sage);background:var(--card);color:var(--ink);box-shadow:0 8px 24px rgba(0,0,0,.18);font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;max-width:calc(100vw - 16px)}
+  .nk-sg-float[hidden]{display:none}
+  .nk-sg-float svg{width:15px;height:15px;color:var(--sage);flex:none}
+  .nk-sg-float:active{transform:scale(.96)}
+  html[data-theme="dark"] .nk-sg-float{background:#232720;border-color:#86a88d;color:#f5f1e6;box-shadow:0 8px 24px rgba(0,0,0,.5)}
   @keyframes nkFlash{0%{background:rgba(247,220,142,.55)}100%{background:transparent}}
   .nk-flash{animation:nkFlash 1.8s ease-out}
   @keyframes nkWordBlink{0%{background:rgba(247,210,95,.32);box-shadow:0 0 0 0 rgba(216,155,56,0)}50%{background:rgba(247,210,95,.98);box-shadow:0 0 0 4px rgba(216,155,56,.38)}100%{background:rgba(247,210,95,.55);box-shadow:inset 0 -2px 0 rgba(216,155,56,.55)}}
@@ -3573,11 +3578,12 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-1955a</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-2005a</p>
   </footer>
 </div>
 
 <button type="button" class="nk-sel-float" id="nkSelFloat" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span id="nkSelFloatTxt"></span></button>
+<button type="button" class="nk-sg-float" id="nkSgFloat" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3l4 4L9 19l-5 1 1-5Z"/><path d="M14.5 5.5l4 4"/></svg><span>사경하기</span></button>
 <div class="nk-quick-backdrop" id="nkQuickBackdrop" hidden></div>
 <button type="button" class="nk-float-toc" id="nkFloatTocBtn" hidden aria-label="니까야 목차 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>목차</span></button>
 <div class="nk-swipe-hint" id="nkSwipeHint" hidden aria-live="polite"></div>
@@ -3973,6 +3979,7 @@ function showTab(name, opts={}){
   /* 같은 세션에서 탭만 옮기면 읽던 위치를 남겨 돌아와 이어 들을 수 있게
      멈추기만 합니다. 새로고침·재실행 때는 메모리 상태가 사라져 처음부터입니다. */
   if (prevTab === 'today' && name !== 'today' && typeof pauseTts === 'function') { try { if (ttsPlaying) pauseTts(); } catch(e){} }
+  if (name !== 'nikaya'){ const nf = $('#nkSelFloat'), ns = $('#nkSgFloat'); if (nf) nf.hidden = true; if (ns) ns.hidden = true; }
   if (name === 'nikaya') loadNikayaCatalog();
   if (name === 'sagyeong' && typeof initSagyeong === 'function'){ initSagyeong(); sgRender(); }
   else if (prevTab === 'nikaya' && typeof pauseNikayaTts === 'function') pauseNikayaTts();
@@ -4062,17 +4069,73 @@ try {
 function sgSave(){
   try { localStorage.setItem(SG_LS, JSON.stringify({ sutra:sgState.sutra, lang:sgState.lang, pos:sgState.pos, strokes:sgState.strokes, color:sgState.color, auto:sgState.auto, vib:sgState.vib })); } catch(e){}
 }
-function sgChapters(sutra, lang){
+/* 니까야에서 고른 구절 사경: 선택 구절·경전명을 이 기기에 저장하고 사경 탭에 얹습니다 */
+const SG_NK_LS = 'shimteo.sg.nikaya.v1';
+function sgNormalizeNikayaText(raw){
+  return String(raw || '').replace(/\r\n?/g, '\n').split('\n')
+    .map(line => line.replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n');
+}
+function sgLoadNk(){
+  try {
+    const d = JSON.parse(localStorage.getItem(SG_NK_LS) || 'null');
+    if (!d || typeof d.text !== 'string' || !d.text.trim()) return null;
+    return { text:d.text, title:String(d.title || '').trim(), sub:String(d.sub || '').trim(), at:d.at || 0 };
+  } catch(e){ return null; }
+}
+function sgSaveNk(d){
+  try { localStorage.setItem(SG_NK_LS, JSON.stringify(d)); return true; } catch(e){ return false; }
+}
+function sgSyncNkOption(){
+  const sel = $('#sgSutraSel'); if (!sel) return null;
+  const d = sgLoadNk();
+  let opt = sel.querySelector('option[value="nikaya"]');
+  if (!d) { if (opt) opt.remove(); return null; }
+  const label = '니까야 · ' + (d.title || '선택한 구절');
+  if (!opt) { opt = document.createElement('option'); opt.value = 'nikaya'; sel.appendChild(opt); }
+  if (opt.textContent !== label) opt.textContent = label;
+  return opt;
+}
+function sgOpenFromNikaya(rawText, title, sub){
+  const text = sgNormalizeNikayaText(rawText);
+  if (!text || !sgChars(text).length) return;
+  const prev = sgLoadNk();
+  const data = { text, title:String(title || '').trim() || '선택한 구절', sub:String(sub || '').trim(), at:Date.now() };
+  const same = !!(prev && prev.text === text && prev.title === data.title);
+  if (!sgSaveNk(data)) return;
+  sgSyncNkOption();
+  /* 새 구절을 고르면 이전 니까야 사경 진행도만 비웁니다(반야심경·금강경은 그대로) */
+  if (!same) {
+    if (sgState.strokes['nikaya:hangul']) delete sgState.strokes['nikaya:hangul'];
+    if (sgState.pos['nikaya:hangul']) delete sgState.pos['nikaya:hangul'];
+  }
+  sgCancelAuto();
+  sgState.sutra = 'nikaya'; sgState.lang = 'hangul';
+  sgState.idx = sgState.pos[sgKey()] || 0;
+  sgState.drawing = false; sgState.cur = null;
+  sgSave();
+  showTab('sagyeong');
+  sgRender();
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+function sgChapters(sutra, lang, nk){
   sutra = sutra || sgState.sutra; lang = lang || sgState.lang;
   if (sutra === 'heart') return [{ name:'반야심경', text: lang === 'hanja' ? SG_HEART_HANJA : SG_HEART_HANGUL }];
+  if (sutra === 'nikaya') {
+    const d = nk || sgLoadNk();
+    return [{ name:(d && d.title) || '선택한 구절', text:(d && d.text) || '' }];
+  }
   const src = lang === 'hanja' ? SG_DIAMOND_HANJA : SG_DIAMOND_HANGUL;
   return src.map(c => ({ name:c[0], text:c[1] }));
 }
-function sgTitleOf(sutra, lang){
+function sgTitleOf(sutra, lang, nk){
+  if (sutra === 'nikaya') {
+    const d = nk || sgLoadNk();
+    return '니까야 · ' + ((d && d.title) || '선택한 구절');
+  }
   return (sutra === 'heart' ? '반야심경' : '금강경') + ' ' + (lang === 'hanja' ? '한문본' : '한글본');
 }
-function sgFlatChars(sutra, lang){
-  return sgChapters(sutra, lang).reduce((acc, c) => acc.concat(sgChars(c.text)), []);
+function sgFlatChars(sutra, lang, nk){
+  return sgChapters(sutra, lang, nk).reduce((acc, c) => acc.concat(sgChars(c.text)), []);
 }
 function sgWrittenEntries(strokesMap){
   return Object.keys(strokesMap || {})
@@ -4318,8 +4381,12 @@ function sgRender(){
     colorBtn.setAttribute('aria-label', '획 색상 고르기, 지금 ' + (SG_COLOR_NAMES[sgState.color] || '먹색'));
     colorBtn.title = '획 색상 · ' + (SG_COLOR_NAMES[sgState.color] || '먹색');
   }
+  sgSyncNkOption();
+  if (sgState.sutra === 'nikaya' && !sgLoadNk()) { sgState.sutra = 'heart'; sgState.lang = 'hangul'; }
+  if (sgState.sutra === 'nikaya') sgState.lang = 'hangul';
   $('#sgSutraSel').value = sgState.sutra;
-  $('#sgLangSel').value = sgState.lang;
+  const langSel = $('#sgLangSel');
+  if (langSel) { langSel.value = sgState.lang; langSel.hidden = sgState.sutra === 'nikaya'; }
   const sel = $('#sgChapterSel');
   sel.hidden = sgState.sutra !== 'diamond';
   if (sgState.sutra === 'diamond') {
@@ -4346,7 +4413,7 @@ function sgRender(){
     autoBtn.setAttribute('aria-pressed', sgState.auto ? 'true' : 'false');
     autoBtn.textContent = sgState.auto ? '자동 넘김 켬' : '자동 넘김 끔';
   }
-  $('#sgProgressTxt').innerHTML = (sgState.sutra === 'diamond' ? chs[ci].name + ' · ' : '') +
+  $('#sgProgressTxt').innerHTML = ((sgState.sutra === 'diamond' || sgState.sutra === 'nikaya') ? chs[ci].name + ' · ' : '') +
     '전체 <b>' + total.toLocaleString('ko-KR') + '자</b> 중 <b>' + (sgState.idx + 1).toLocaleString('ko-KR') + '째</b> 글자' +
     (written ? ' · 쓴 글자 ' + written.toLocaleString('ko-KR') + '자' : '');
   $('#sgBarFill').style.width = (total ? ((sgState.idx + 1) / total * 100) : 0) + '%';
@@ -4377,7 +4444,10 @@ function sgSetIdx(idx){
 function sgSwitch(sutra, lang){
   sgCancelAuto();
   if (sutra) sgState.sutra = sutra;
-  if (lang) sgState.lang = lang;
+  if (sgState.sutra === 'nikaya') {
+    if (!sgLoadNk()) sgState.sutra = 'heart';
+    else sgState.lang = 'hangul';
+  } else if (lang) sgState.lang = lang;
   sgState.idx = sgState.pos[sgKey()] || 0;
   sgSave(); sgRender();
 }
@@ -4423,7 +4493,7 @@ function sgMakeImage(sutra, lang, strokesMap, savedAt, opt){
   opt = opt || {};
   const entries = opt.entries || sgWrittenEntries(strokesMap);
   if (!entries.length) return null;
-  const chars = sgFlatChars(sutra, lang);
+  const chars = sgFlatChars(sutra, lang, opt.nk);
   const n = entries.length;
   const writtenN = opt.written != null ? opt.written : n;
   const totalN = opt.total != null ? opt.total : chars.length;
@@ -4440,7 +4510,7 @@ function sgMakeImage(sutra, lang, strokesMap, savedAt, opt){
   ctx.strokeRect(18, 18, cv.width - 36, cv.height - 36);
   ctx.fillStyle = '#33302a'; ctx.textAlign = 'center';
   ctx.font = '700 46px serif';
-  ctx.fillText(opt.title || ('사경 · ' + sgTitleOf(sutra, lang)), cv.width / 2, 78);
+  ctx.fillText(opt.title || ('사경 · ' + sgTitleOf(sutra, lang, opt.nk)), cv.width / 2, 78);
   ctx.font = '26px sans-serif'; ctx.fillStyle = '#7a7264';
   ctx.fillText(sgDateTxt(savedAt || new Date().toISOString()) + ' · 쓴 글자 ' + writtenN.toLocaleString('ko-KR') + '자 / ' + (opt.totalLabel || '전체') + ' ' + totalN.toLocaleString('ko-KR') + '자', cv.width / 2, 122);
   entries.forEach((e, i) => {
@@ -4572,12 +4642,12 @@ function sgSaveBlob(blob, name){
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
-async function sgDownloadImage(sutra, lang, strokesMap, savedAt){
+async function sgDownloadImage(sutra, lang, strokesMap, savedAt, nk){
   if (!sgWrittenEntries(strokesMap).length) { alert('아직 쓴 글자가 없습니다.'); return; }
   const stamp = sgStampTxt(savedAt);
   if (sutra !== 'diamond') {
-    /* 반야심경은 지금처럼 PNG 한 장 */
-    const cv = sgMakeImage(sutra, lang, strokesMap, savedAt);
+    /* 반야심경·니까야는 지금처럼 PNG 한 장 */
+    const cv = sgMakeImage(sutra, lang, strokesMap, savedAt, { nk });
     if (!cv) { alert('아직 쓴 글자가 없습니다.'); return; }
     sgSaveBlob(new Blob([await sgCanvasPngBytes(cv)], { type:'image/png' }), '사경_' + stamp + '.png');
     return;
@@ -4632,12 +4702,13 @@ function sgOpenPreview(item){
   const sutra = item ? item.sutra : sgState.sutra;
   const lang = item ? item.lang : sgState.lang;
   const strokes = item ? item.strokes : sgState.strokes[sgKey()];
-  const cv = sgMakeImage(sutra, lang, strokes, item ? item.savedAt : undefined);
+  const nk = sutra === 'nikaya' ? (item && item.nk ? item.nk : sgLoadNk()) : null;
+  const cv = sgMakeImage(sutra, lang, strokes, item ? item.savedAt : undefined, { nk });
   if (!cv) { alert('아직 쓴 글자가 없습니다.'); return; }
   sgPreviewItem = item || null;
-  $('#sgPreviewTitle').textContent = sgTitleOf(sutra, lang) + (item ? ' · ' + sgDateTxt(item.savedAt) : ' · 쓴 것');
+  $('#sgPreviewTitle').textContent = sgTitleOf(sutra, lang, nk) + (item ? ' · ' + sgDateTxt(item.savedAt) : ' · 쓴 것');
   const img = $('#sgPreviewImg');
-  img.alt = sgTitleOf(sutra, lang) + ' 사경';
+  img.alt = sgTitleOf(sutra, lang, nk) + ' 사경';
   img.src = cv.toDataURL('image/png');
   $('#sgPreviewResume').hidden = !item;
   $('#sgPreviewDl').hidden = !item;
@@ -4656,16 +4727,16 @@ function sgRenderSaved(){
   wrap.hidden = !list.length;
   listEl.innerHTML = '';
   list.forEach(item => {
-    const total = sgFlatChars(item.sutra, item.lang).length;
+    const total = sgFlatChars(item.sutra, item.lang, item.nk).length;
     const tile = document.createElement('button');
     tile.type = 'button';
     tile.className = 'sg-saved-tile';
-    tile.setAttribute('aria-label', sgTitleOf(item.sutra, item.lang) + ' ' + sgDateTxt(item.savedAt) + ' ' + (item.written || 0) + '자 쓴 사경 크게 보기');
+    tile.setAttribute('aria-label', sgTitleOf(item.sutra, item.lang, item.nk) + ' ' + sgDateTxt(item.savedAt) + ' ' + (item.written || 0) + '자 쓴 사경 크게 보기');
     const img = document.createElement('img');
     img.alt = '';
-    img.src = sgThumbUrl(sgMakeImage(item.sutra, item.lang, item.strokes, item.savedAt));
+    img.src = sgThumbUrl(sgMakeImage(item.sutra, item.lang, item.strokes, item.savedAt, { nk: item.nk }));
     const b = document.createElement('b');
-    b.textContent = (item.sutra === 'heart' ? '반야심경' : '금강경') + '·' + (item.lang === 'hanja' ? '한문' : '한글');
+    b.textContent = (item.sutra === 'heart' ? '반야심경' : item.sutra === 'nikaya' ? '니까야' : '금강경') + '·' + (item.lang === 'hanja' ? '한문' : '한글');
     const span = document.createElement('span');
     const sd = new Date(item.savedAt);
     const dateShort = isNaN(sd) ? '' : (sd.getFullYear() === new Date().getFullYear() ? '' : String(sd.getFullYear()).slice(2) + '/') + (sd.getMonth() + 1) + '/' + sd.getDate() + ' ' + sgPad2(sd.getHours()) + ':' + sgPad2(sd.getMinutes());
@@ -4690,6 +4761,7 @@ function sgSaveWritten(){
     pos: sgState.idx,
     strokes: JSON.parse(JSON.stringify(sgState.strokes[key] || {}))
   };
+  if (sgState.sutra === 'nikaya') { const nk = sgLoadNk(); if (nk) item.nk = JSON.parse(JSON.stringify(nk)); }
   const list = sgLoadSaved();
   list.unshift(item);
   if (!sgStoreSaved(list)) {
@@ -4706,12 +4778,13 @@ function sgSaveWritten(){
 }
 function sgResumeSaved(item){
   if (!item) return;
-  const sutra = item.sutra === 'diamond' ? 'diamond' : 'heart';
-  const lang = item.lang === 'hanja' ? 'hanja' : 'hangul';
+  const sutra = item.sutra === 'diamond' ? 'diamond' : item.sutra === 'nikaya' ? 'nikaya' : 'heart';
+  const lang = sutra === 'nikaya' ? 'hangul' : (item.lang === 'hanja' ? 'hanja' : 'hangul');
   const key = sutra + ':' + lang;
-  const total = sgFlatChars(sutra, lang).length;
+  const total = sgFlatChars(sutra, lang, item.nk).length;
   const entries = sgWrittenEntries(item.strokes);
   if (!entries.length || !total) { alert('이어 쓸 내용이 없습니다.'); return; }
+  const prevNk = sutra === 'nikaya' ? sgLoadNk() : null;
   /* 이어 쓸 자리: 저장할 때의 위치, 옛 저장본은 마지막 쓴 글자 다음 */
   let pos = Number.isInteger(item.pos) ? item.pos : entries[entries.length - 1][0] + 1;
   pos = Math.max(0, Math.min(pos, total - 1));
@@ -4719,7 +4792,7 @@ function sgResumeSaved(item){
   const active = sgWrittenEntries(sgState.strokes[key]);
   let archive = null;
   if (active.length) {
-    if (!confirm('지금 쓰던 ' + sgTitleOf(sutra, lang) + ' ' + active.length.toLocaleString('ko-KR') + '자가 있습니다.\n보관함에 넣어 두고, 저장한 것을 이어 쓸까요?')) return;
+    if (!confirm('지금 쓰던 ' + sgTitleOf(sutra, lang, item.nk) + ' ' + active.length.toLocaleString('ko-KR') + '자가 있습니다.\n보관함에 넣어 두고, 저장한 것을 이어 쓸까요?')) return;
     const now = new Date();
     archive = {
       id: now.getTime(),
@@ -4730,6 +4803,7 @@ function sgResumeSaved(item){
       pos: key === sgKey() ? sgState.idx : (sgState.pos[key] || 0),
       strokes: JSON.parse(JSON.stringify(sgState.strokes[key] || {}))
     };
+    if (sutra === 'nikaya') archive.nk = prevNk || item.nk || null;
   }
   /* 보관함에서 꺼내 이어 쓰므로 목록에서는 빼고, 쓰던 것은 그 자리에 보관합니다 */
   const list = sgLoadSaved().filter(x => x.id !== item.id);
@@ -4739,6 +4813,10 @@ function sgResumeSaved(item){
     return;
   }
   sgCancelAuto();
+  if (sutra === 'nikaya') {
+    if (item.nk && item.nk.text) sgSaveNk(item.nk);
+    sgSyncNkOption();
+  }
   sgState.sutra = sutra;
   sgState.lang = lang;
   sgState.strokes[key] = JSON.parse(JSON.stringify(item.strokes || {}));
@@ -4756,6 +4834,9 @@ function sgResumeSaved(item){
 function initSagyeong(){
   const cv = $('#sgCanvas'); if (!cv || cv.dataset.sgInit) return;
   cv.dataset.sgInit = '1';
+  sgSyncNkOption();
+  if (sgState.sutra === 'nikaya' && !sgLoadNk()) { sgState.sutra = 'heart'; sgState.lang = 'hangul'; }
+  if (sgState.sutra === 'nikaya') sgState.lang = 'hangul';
   sgState.idx = sgState.pos[sgKey()] || 0;
   const colorPop = $('#sgColorPop'), colorBtn = $('#sgColorBtn');
   const setColorPop = open => {
@@ -4810,7 +4891,7 @@ function initSagyeong(){
     if (sgPreviewItem) sgResumeSaved(sgPreviewItem);
   });
   $('#sgPreviewDl').addEventListener('click', () => {
-    if (sgPreviewItem) sgDownloadImage(sgPreviewItem.sutra, sgPreviewItem.lang, sgPreviewItem.strokes, sgPreviewItem.savedAt);
+    if (sgPreviewItem) sgDownloadImage(sgPreviewItem.sutra, sgPreviewItem.lang, sgPreviewItem.strokes, sgPreviewItem.savedAt, sgPreviewItem.nk);
   });
   $('#sgPreviewDel').addEventListener('click', () => {
     if (!sgPreviewItem) return;
@@ -6742,9 +6823,30 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
 (function(){
   const inp = $('#nikayaSearchInp'), clr = $('#nikayaSearchClr'), resEl = $('#nikayaSearchRes'), chipsEl = $('#nikayaSearchChips');
   const floatBtn = $('#nkSelFloat'), floatTxt = $('#nkSelFloatTxt'), bodyEl = $('#nikayaBody');
+  const sgFloatBtn = $('#nkSgFloat');
   if (!inp || !resEl) return;
   const SIDX_KEY = 'shimteo.nikaya.sidx.v1', QHIST_KEY = 'shimteo.nikaya.qhist.v1';
-  let sidxCache = null, selTimer = null, pendingWord = '';
+  let sidxCache = null, selTimer = null, pendingWord = '', pendingPassage = null, sgHoverDown = false;
+  const hideSgFloat = () => { if (sgFloatBtn) sgFloatBtn.hidden = true; };
+  const grabPassage = () => {
+    if (!bodyEl) return;
+    try {
+      const sel = window.getSelection && window.getSelection();
+      if (!sel || !sel.rangeCount || sel.isCollapsed) return;
+      const range = sel.getRangeAt(0);
+      if (!bodyEl.contains(range.commonAncestorContainer) && !range.intersectsNode(bodyEl)) return;
+      const raw = sel.toString();
+      const w = raw.replace(/\s+/g, ' ').trim();
+      const text = sgNormalizeNikayaText(raw);
+      if (!text || !(/\s/.test(w) || w.length > 10)) return;
+      const titleEl = $('#nikayaTitle'), subEl = $('#nikayaSub');
+      pendingPassage = Object.assign({}, pendingPassage || {}, {
+        text,
+        title: ((titleEl && titleEl.textContent) || '').trim(),
+        sub: ((subEl && subEl.textContent) || '').trim()
+      });
+    } catch(e){}
+  };
   const loadQHist = () => { try { const a = JSON.parse(localStorage.getItem(QHIST_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch(e){ return []; } };
   const renderQChips = () => {
     if (!chipsEl) return;
@@ -6945,7 +7047,8 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
     if (clr) clr.hidden = true;
     resEl.hidden = true; resEl.innerHTML = '';
     if (floatBtn) floatBtn.hidden = true;
-    pendingWord = '';
+    hideSgFloat();
+    pendingWord = ''; pendingPassage = null;
     renderQChips();
   };
   resetSearchUi();
@@ -6955,16 +7058,61 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
   inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(deb); runSearch(inp.value, false, true); } });
   if (clr) clr.addEventListener('click', () => { inp.value = ''; runSearch(''); inp.focus(); });
   function checkSelection(){
-    if (!floatBtn || !bodyEl || !$('#panel-nikaya') || $('#panel-nikaya').hidden) return;
+    if (!floatBtn || !bodyEl || !$('#panel-nikaya') || $('#panel-nikaya').hidden) {
+      if (floatBtn) floatBtn.hidden = true;
+      hideSgFloat(); pendingWord = ''; pendingPassage = null;
+      return;
+    }
     const sel = window.getSelection ? window.getSelection() : null;
-    if (!sel || sel.isCollapsed || !sel.rangeCount) { floatBtn.hidden = true; return; }
+    if (!sel || sel.isCollapsed || !sel.rangeCount) {
+      if (sgHoverDown) return; /* 사경하기 버튼을 누르는 동안은 잠시 유지 */
+      floatBtn.hidden = true; hideSgFloat();
+      pendingWord = ''; pendingPassage = null;
+      return;
+    }
     const range = sel.getRangeAt(0);
     const anc = range.commonAncestorContainer;
     const titleEl = $('#nikayaTitle'), subEl = $('#nikayaSub');
     if (!bodyEl.contains(anc) && !(titleEl && titleEl.contains(anc)) && !(subEl && subEl.contains(anc))) {
-      floatBtn.hidden = true; return;
+      floatBtn.hidden = true; hideSgFloat();
+      pendingWord = ''; pendingPassage = null;
+      return;
     }
-    const w = sel.toString().replace(/\s+/g, ' ').trim();
+    const raw = sel.toString();
+    const w = raw.replace(/\s+/g, ' ').trim();
+    let inBody = bodyEl.contains(anc);
+    if (!inBody) { try { inBody = range.intersectsNode(bodyEl); } catch(e){} }
+    const passageText = sgNormalizeNikayaText(raw);
+    /* 2어절 이상(공백 포함) 또는 10자 초과 구절 → 선택 영역 바로 아래 "사경하기" 버튼만 */
+    if (inBody && passageText && (/\s/.test(w) || w.length > 10)) {
+      floatBtn.hidden = true; pendingWord = '';
+      let last = null;
+      try { const rects = range.getClientRects(); if (rects && rects.length) last = rects[rects.length - 1]; } catch(e){}
+      const b = range.getBoundingClientRect();
+      pendingPassage = {
+        text: passageText,
+        title: ((titleEl && titleEl.textContent) || '').trim(),
+        sub: ((subEl && subEl.textContent) || '').trim(),
+        left: b.left, top: b.top, right: b.right, bottom: b.bottom,
+        lastLeft: last ? last.left : null, lastRight: last ? last.right : null, lastBottom: last ? last.bottom : null
+      };
+      if (sgFloatBtn) {
+        sgFloatBtn.hidden = false;
+        const bw = sgFloatBtn.offsetWidth || 108, bh = sgFloatBtn.offsetHeight || 36;
+        const vw = window.innerWidth || 360, vh = window.innerHeight || 600;
+        const cx = pendingPassage.lastLeft != null ? (pendingPassage.lastLeft + pendingPassage.lastRight) / 2 : (b.left + b.right) / 2;
+        const under = pendingPassage.lastBottom != null ? pendingPassage.lastBottom : b.bottom;
+        let left = cx - bw / 2;
+        left = Math.max(8, Math.min(vw - bw - 8, left));
+        let top = under + 8;
+        if (top + bh > vh - 8) top = b.top - bh - 8;
+        if (top < 8) top = Math.max(8, Math.min(vh - bh - 8, under + 8));
+        sgFloatBtn.style.left = Math.round(left) + 'px';
+        sgFloatBtn.style.top = Math.round(top) + 'px';
+      }
+      return;
+    }
+    pendingPassage = null; hideSgFloat();
     if (w.length < 1 || w.length > 18) { floatBtn.hidden = true; return; }
     pendingWord = w;
     if (floatTxt) floatTxt.textContent = '“' + w + '” 검색';
@@ -6978,6 +7126,24 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
     if (!w) return;
     runSearch(w, true);
   });
+  if (sgFloatBtn) {
+    /* 손을 대는 순간 펼쳐진 선택이 풀리기 전에 구절을 붙들어 둡니다 */
+    ['pointerdown','touchstart','mousedown'].forEach(ev => sgFloatBtn.addEventListener(ev, () => {
+      sgHoverDown = true;
+      grabPassage();
+      setTimeout(() => { sgHoverDown = false; }, 600);
+    }, { passive:true }));
+    sgFloatBtn.addEventListener('click', e => {
+      e.preventDefault(); e.stopPropagation();
+      const p = pendingPassage;
+      sgFloatBtn.hidden = true; pendingPassage = null;
+      try { window.getSelection().removeAllRanges(); } catch(err){}
+      if (!p || !p.text) return;
+      if (typeof sgOpenFromNikaya === 'function') sgOpenFromNikaya(p.text, p.title, p.sub);
+    });
+    window.addEventListener('scroll', () => { hideSgFloat(); }, true);
+    window.addEventListener('resize', () => { hideSgFloat(); });
+  }
 })();
 (function(){
   const bodyEl = $('#nikayaBody'), hintEl = $('#nkSwipeHint');
