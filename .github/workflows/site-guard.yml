@@ -1,0 +1,83 @@
+# 마음 쉼터(shimteo-site) '올린 직후' 2차 문지기
+# main 브랜치에 push 될 때 직전 커밋(github.event.before) 대비 index.html 삭제 줄이
+# 150줄 이상이고 커밋 메시지에 [allow-large-delete] 가 없으면 워크플로우를 실패(exit 1)로 떨어뜨린다.
+#
+# 참고: 현재 GitHub Pages 설정은 build_type=legacy(브랜치 main /) 이므로 이 워크플로우의 실패는
+#       라이브 배포 자체를 막지 않는 '감시·경보' 역할이다. (Pages를 workflow 기반 배포로 전환하면
+#       이 guard job 통과 후 deploy job 이 실행되도록 확장할 수 있다.)
+name: site-guard
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-guard-main
+  cancel-in-progress: false
+
+jobs:
+  guard-index-html:
+    name: index.html 대량 삭제 감시
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout (전체 이력)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: index.html 삭제 줄 검사
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.event.after }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          THRESHOLD=150
+          TAG="[allow-large-delete]"
+
+          if [ "$EVENT_NAME" != "push" ]; then
+            echo "수동 실행(workflow_dispatch)에는 직전 커밋이 없어 검사를 건너뜁니다."
+            exit 0
+          fi
+
+          if [ -z "${BEFORE:-}" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+            echo "신규 브랜치 push(before가 0) → 비교 대상이 없어 통과합니다."
+            exit 0
+          fi
+
+          if ! git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
+            echo "::error::직전 커밋 ${BEFORE} 을(를) 찾을 수 없습니다."
+            exit 1
+          fi
+
+          echo "비교: ${BEFORE:0:9} -> ${AFTER:0:9}"
+          if git diff --quiet "$BEFORE" "$AFTER" -- index.html; then
+            echo "index.html 변경 없음 → 통과"
+            exit 0
+          fi
+
+          NUMSTAT=$(git diff --numstat "$BEFORE" "$AFTER" -- index.html)
+          echo "index.html diff (added<TAB>deleted<TAB>file): $NUMSTAT"
+          DELETED=$(printf '%s\n' "$NUMSTAT" | awk '{print $2; exit}')
+          case "${DELETED:-}" in
+            ''|*[!0-9]*)
+              echo "::error::index.html 삭제 줄 수를 계산하지 못했습니다 ($NUMSTAT)"
+              exit 1
+              ;;
+          esac
+
+          if [ "$DELETED" -ge "$THRESHOLD" ]; then
+            if git log --format=%B "$BEFORE..$AFTER" | grep -Fq "$TAG"; then
+              echo "대량 삭제 ${DELETED}줄 >= ${THRESHOLD}줄 이지만 커밋 메시지에 ${TAG} 예외가 있어 통과합니다."
+              exit 0
+            fi
+            echo "::error::index.html 삭제 ${DELETED}줄 >= ${THRESHOLD}줄 — 대량 삭제로 차단합니다. 옛날 파일 덮어쓰기 여부를 확인하세요. (예외: 커밋 메시지에 ${TAG})"
+            exit 1
+          fi
+
+          echo "index.html 삭제 ${DELETED}줄 < ${THRESHOLD}줄 → 통과"
