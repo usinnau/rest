@@ -3523,7 +3523,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-1725a</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-1715a</p>
   </footer>
 </div>
 
@@ -11828,12 +11828,14 @@ function showRestorePanel(info, fileName){
   pendingRestore = info;
   overwriteArmed = false;
   const keys = Object.keys(info.days).sort();
-  const has = keys.length > 0;
+  const ggKeys = (info.gonggwa && typeof info.gonggwa === 'object') ? Object.keys(info.gonggwa).filter(k => Array.isArray(info.gonggwa[k]) && info.gonggwa[k].length) : [];
+  const has = keys.length > 0 || ggKeys.length > 0;
   $('#restoreFileName').textContent = fileName || '고른 파일';
-  $('#restoreSum').textContent = has
+  $('#restoreSum').textContent = keys.length
     ? `기록 ${keys.length}일 · ${prettyDate(keys[0])} ~ ${prettyDate(keys[keys.length-1])}`
       + (info.nickname ? ` · 도반방 이름 ‘${info.nickname}’` : '')
-    : '이 파일에는 되살릴 마음 기록이 없습니다';
+      + (ggKeys.length ? ` · 공과격 ${ggKeys.length}일` : '')
+    : (ggKeys.length ? `공과격 기록 ${ggKeys.length}일` : '이 파일에는 되살릴 마음 기록이 없습니다');
   $('#restoreQ').textContent = has ? '이 기기의 기록과 어떻게 할까요?' : '다른 파일을 골라 주세요';
   $('#restoreWarn').textContent = '합치기는 이 기기에 없는 기록만 더하고, 덮어쓰기는 이 기기의 마음 기록을 파일의 기록으로 바꿉니다. 복원한 글은 모두 ‘나만 보는 글(🔒)’로 돌아오고, 이미 받은 부처님법 답장은 기록으로 함께 되살아납니다.';
   $('#restoreOverwrite').textContent = '덮어쓰기';
@@ -11903,15 +11905,63 @@ function applyRestore(mode){
   }
   // 공과격 기록은 백업에 담겨 있을 때만 되살립니다 (옛 백업이면 이 기기 기록을 그대로 보존)
   if (inc.gonggwa){
-    try { localStorage.setItem('shimteo.gonggwa.v1', JSON.stringify(inc.gonggwa)); } catch(e){}
-    try { ggData = Object.assign({}, inc.gonggwa); } catch(e){}
-    if (typeof ggSync === 'function') ggSync();
+    try {
+      if (mode === 'overwrite'){
+        // 덮어쓰기 : 파일의 공과격 기록으로 통째로 바꿉니다
+        localStorage.setItem('shimteo.gonggwa.v1', JSON.stringify(inc.gonggwa));
+        ggData = Object.assign({}, inc.gonggwa);
+      } else {
+        // 합치기 : 이 기기 기록을 먼저 두고, 파일의 기록 중 겹치지 않는 것만 날짜별로 더합니다
+        const ggSig = it => [it.sign || it.kind || '', it.v != null ? it.v : (it.score != null ? it.score : ''), it.text || ''].join('|');
+        let curGg = ggData;
+        if (!curGg || typeof curGg !== 'object' || Array.isArray(curGg) || !Object.keys(curGg).length){
+          try {
+            const rawGG = localStorage.getItem('shimteo.gonggwa.v1');
+            const pGG = rawGG ? JSON.parse(rawGG) : null;
+            if (pGG && typeof pGG === 'object' && !Array.isArray(pGG)) curGg = pGG;
+          } catch(e){}
+        }
+        const merged = {};
+        Object.keys(curGg || {}).forEach(k => {
+          if (Array.isArray(curGg[k]) && curGg[k].length) merged[k] = curGg[k].slice();
+        });
+        Object.keys(inc.gonggwa).forEach(k => {
+          const add = inc.gonggwa[k];
+          if (!Array.isArray(add) || !add.length) return;
+          const arr = Array.isArray(merged[k]) ? merged[k] : [];
+          const seenId = {}, seenSig = {};
+          arr.forEach(it => {
+            if (!it || typeof it !== 'object') return;
+            if (it.id) seenId[String(it.id)] = true;
+            seenSig[ggSig(it)] = true;
+          });
+          add.forEach(it => {
+            if (!it || typeof it !== 'object') return;
+            const id = it.id ? String(it.id) : '';
+            const sig = ggSig(it);
+            if ((id && seenId[id]) || seenSig[sig]) return;
+            if (id) seenId[id] = true;
+            seenSig[sig] = true;
+            arr.push(it);
+          });
+          if (arr.length) merged[k] = arr;
+        });
+        ggData = merged;
+        localStorage.setItem('shimteo.gonggwa.v1', JSON.stringify(ggData));
+      }
+      if (typeof ggSync === 'function') ggSync();
+    } catch(e){}
   }
 
   refreshAfterRestore();
   hideRestorePanel();
   const after = Object.keys(state.days).filter(k => dayHas(k)).length;
-  if (!after){ toast('되살린 기록이 없습니다'); return; }
+  const ggAfter = Object.keys(ggData || {}).filter(k => Array.isArray(ggData[k]) && ggData[k].length).length;
+  if (after === 0 && ggAfter === 0){ toast('되살린 기록이 없습니다'); return; }
+  if (after === 0 && ggAfter > 0){
+    toast(mode === 'overwrite' ? `공과격 기록 ${ggAfter}일을 파일의 기록으로 바꿨습니다` : `공과격 기록 ${ggAfter}일을 되살렸습니다`);
+    return;
+  }
   if (mode === 'overwrite') toast(`파일의 기록 ${after}일로 바꿨습니다`);
   else toast(before ? `파일의 기록을 더해 ${after}일이 되었습니다` : `기록 ${after}일을 되살렸습니다`);
 }
