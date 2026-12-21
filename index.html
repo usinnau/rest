@@ -2329,6 +2329,107 @@
     .dharma-row .chk{font-size:11.5px}
     .dharma-tone{max-width:120px}
   }
+
+  /* ---------- 호흡 탭 : 오늘의 발원 (달라이라마 매일 기도문) ---------- */
+  .pray-card{border-radius:var(--radius);border:1px solid var(--line-soft);background:var(--card);box-shadow:var(--shadow);overflow:hidden}
+  .pray-head{display:flex;align-items:center;gap:9px;width:100%;padding:13px 15px;text-align:left;color:var(--ink);font-family:var(--serif);font-size:14.5px;font-weight:600;letter-spacing:.01em;line-height:1.35;white-space:nowrap}
+  .pray-head .pray-ico{width:20px;height:20px;flex:0 0 auto;color:var(--gold)}
+  .pray-head .pray-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .pray-head .pray-sub{font-family:var(--sans);font-weight:400;font-size:11.5px;color:var(--ink-faint);letter-spacing:0}
+  .pray-head .chev{width:16px;height:16px;flex:0 0 auto;color:var(--ink-faint);transition:transform .22s ease}
+  .pray-card.open .pray-head .chev{transform:rotate(180deg)}
+  .pray-body{padding:0 15px 16px;border-top:1px solid var(--line-soft)}
+  .pray-body[hidden]{display:none}
+  .pray-bar{display:flex;align-items:center;gap:6px;margin:11px 0}
+  .pray-tabs{display:inline-flex;gap:3px;padding:3px;border-radius:999px;background:var(--card-2);border:1px solid var(--line-soft);min-width:0;flex:0 1 auto}
+  .pray-tabs button{padding:6px 11px;border-radius:999px;font-size:12px;color:var(--ink-soft);white-space:nowrap;line-height:1.3;letter-spacing:.01em}
+  .pray-tabs button[aria-selected="true"]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:var(--shadow)}
+  .pray-listen{margin-left:auto;display:inline-flex;align-items:center;gap:4px;padding:6px 11px;border-radius:999px;border:1px solid var(--line-soft);background:var(--card-2);color:var(--ink-soft);font-size:12px;white-space:nowrap;flex:0 0 auto;line-height:1.3}
+  .pray-listen svg{width:14px;height:14px;flex:0 0 auto}
+  .pray-listen.playing{color:var(--sage);border-color:rgba(76,107,83,.42);background:var(--sage-soft);font-weight:600}
+  html[data-theme="dark"] .pray-listen.playing{color:var(--sage)}
+  .pray-text{font-family:var(--serif);font-size:14.5px;line-height:1.95;color:var(--ink);letter-spacing:.005em}
+  .pray-text .pray-lead{margin:0 0 8px;font-family:var(--sans);font-size:12px;color:var(--ink-faint);letter-spacing:.01em}
+  .pray-text ol{margin:0;padding-left:1.4em;display:grid;gap:8px}
+  .pray-text ol li{padding-left:2px}
+  .pray-text ol li::marker{font-family:var(--mono);font-size:12.5px;color:var(--gold)}
+  .pray-text p{margin:0 0 10px}
+  .pray-text p:last-child{margin-bottom:0}
+
+  /* ---------- 달력 탭 : 공과격(功過格 · 하루 돌아보기) ---------- */
+  .gg-card{margin:18px 0 0;border-radius:var(--radius);border:1px solid var(--line-soft);background:var(--card);box-shadow:var(--shadow);overflow:hidden}
+  .gg-bar{position:relative;display:flex;align-items:center;gap:7px;padding:13px 15px}
+  .gg-hit{position:absolute;inset:0;width:100%;height:100%;border-radius:var(--radius)}
+  .gg-t{position:relative;pointer-events:none;font-family:var(--serif);font-weight:600;font-size:14.5px;letter-spacing:.01em;color:var(--ink);white-space:nowrap}
+  .gg-help{position:relative;flex:0 0 auto;width:20px;height:20px;border-radius:50%;border:1px solid var(--line);background:var(--card-2);color:var(--ink-faint);font-family:var(--mono);font-size:11px;line-height:1;display:grid;place-items:center;padding:0}
+  .gg-help:hover{color:var(--sage);border-color:var(--sage)}
+  .gg-bar .chev{position:relative;pointer-events:none;margin-left:auto;width:16px;height:16px;flex:0 0 auto;color:var(--ink-faint);transition:transform .22s ease}
+  .gg-card.open .gg-bar .chev{transform:rotate(180deg)}
+  .gg-body{padding:2px 15px 15px;border-top:1px solid var(--line-soft)}
+  .gg-body[hidden]{display:none}
+  .gg-sum{margin:11px 0 13px;padding:8px 10px;border-radius:10px;border:1px solid var(--line-soft);background:var(--card-2);text-align:center;font-family:var(--mono);font-size:12px;color:var(--ink-soft);letter-spacing:.01em;white-space:nowrap}
+  .gg-row + .gg-row{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line-soft)}
+  .gg-in{display:block;width:100%;height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:13.5px;line-height:1.4}
+  .gg-in::placeholder{color:var(--ink-faint);font-family:var(--sans);font-size:12px}
+  .gg-in:focus{outline:none;border-color:var(--sage);box-shadow:0 0 0 3px var(--sage-soft)}
+  .gg-ctrls{display:flex;align-items:center;gap:6px;margin-top:7px;flex-wrap:nowrap}
+  .gg-opts{display:flex;gap:4px;flex:0 0 auto}
+  .gg-opts button{min-width:34px;height:30px;padding:0 6px;border-radius:9px;border:1px solid var(--line-soft);background:var(--card-2);color:var(--ink-soft);font-family:var(--mono);font-size:12px;line-height:1;white-space:nowrap}
+  .gg-opts button[aria-pressed="true"]{font-weight:700}
+  .gg-gong .gg-opts button[aria-pressed="true"]{background:var(--sage);border-color:var(--sage);color:#fff}
+  .gg-gwa .gg-opts button[aria-pressed="true"]{background:var(--coral);border-color:var(--coral);color:#fff}
+  html[data-theme="dark"] .gg-gong .gg-opts button[aria-pressed="true"],
+  html[data-theme="dark"] .gg-gwa .gg-opts button[aria-pressed="true"]{color:#10130F}
+  .gg-add-btn{margin-left:auto;height:30px;padding:0 12px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;line-height:1;border:1px solid transparent}
+  .gg-add-btn.gong{background:linear-gradient(180deg,var(--sage),#405B47);color:#fff}
+  .gg-gwa .gg-add-btn{background:var(--coral-soft);border-color:rgba(196,118,92,.45);color:var(--coral)}
+  html[data-theme="dark"] .gg-add-btn.gong{background:linear-gradient(180deg,#7FA287,#5E7F66);color:#10130F}
+  .gg-day-h{display:flex;align-items:baseline;gap:5px;margin:14px 0 4px;font-size:12px;color:var(--ink-faint)}
+  .gg-day-h b{font-family:var(--serif);font-size:13.5px;font-weight:600;color:var(--ink-soft)}
+  .gg-list{list-style:none;margin:0;padding:0}
+  .gg-empty{margin:2px 0 0;font-size:12px;color:var(--ink-faint);padding:6px 0}
+  .gg-item{display:flex;align-items:flex-start;gap:7px;padding:7px 0;border-bottom:1px dashed var(--line-soft);font-size:13.5px;line-height:1.6}
+  .gg-item:last-child{border-bottom:0}
+  .gg-badge{flex:0 0 auto;margin-top:2px;padding:1px 7px;border-radius:999px;font-family:var(--mono);font-size:11.5px;font-weight:700;line-height:1.5}
+  .gg-badge.gong{color:var(--sage);background:var(--sage-soft)}
+  .gg-badge.gwa{color:var(--coral);background:var(--coral-soft)}
+  .gg-txt{flex:1;min-width:0;color:var(--ink);word-break:break-word;font-family:var(--serif)}
+  .gg-del{flex:0 0 auto;width:24px;height:24px;border-radius:50%;color:var(--ink-faint);font-size:15px;line-height:1;display:grid;place-items:center;padding:0}
+  .gg-del:hover{color:var(--coral);background:var(--coral-soft)}
+  .gg-dlg{position:relative;width:100%;max-width:380px;max-height:84vh;overflow:auto;padding:20px 20px 16px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);text-align:left}
+  .gg-dlg h3{margin:0 28px 12px 0;font-family:var(--serif);font-size:15.5px;font-weight:600;color:var(--ink);letter-spacing:.01em;line-height:1.4}
+  .gg-dlg-body p{margin:0 0 12px;font-size:13px;line-height:1.85;color:var(--ink-soft);word-break:keep-all}
+  .gg-dlg-body p:last-child{margin-bottom:0}
+  .gg-dlg-body b{color:var(--ink);font-weight:600}
+  .gg-x{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;color:var(--ink-faint);font-size:14px;line-height:1;display:grid;place-items:center}
+  .gg-x:hover{background:var(--card-2);color:var(--ink)}
+  .gg-dlg-acts{display:flex;justify-content:center;margin-top:14px}
+  @media (max-width:360px){
+    .pray-head{padding:12px 13px;gap:7px;font-size:13px}
+    .pray-head .pray-ico{width:18px;height:18px}
+    .pray-head .pray-sub{font-size:10px}
+    .pray-body{padding:0 13px 14px}
+    .pray-bar{gap:4px}
+    .pray-tabs button{padding:5px 8px;font-size:11px}
+    .pray-listen{padding:5px 9px;font-size:11px;gap:3px}
+    .pray-text{font-size:13.5px;line-height:1.9}
+    .gg-bar{padding:12px 13px}
+    .gg-t{font-size:13px}
+    .gg-body{padding:2px 13px 13px}
+    .gg-sum{font-size:11px;padding:7px 8px}
+    .gg-opts button{min-width:30px;height:28px;padding:0 4px;font-size:11px}
+    .gg-add-btn{height:28px;padding:0 10px;font-size:11px}
+    .gg-ctrls{gap:4px}
+  }
+  @media (max-width:345px){
+    .pray-tabs button{padding:5px 7px;font-size:10.5px}
+    .pray-tabs{gap:2px;padding:2px}
+    .pray-listen{padding:5px 7px;font-size:10.5px}
+    .gg-t{font-size:12.5px}
+    .gg-opts{gap:3px}
+    .gg-opts button{min-width:28px;font-size:10.5px}
+    .gg-add-btn{padding:0 8px;font-size:10.5px}
+  }
 </style>
 </head>
 <body>
@@ -2497,6 +2598,25 @@
         </div>
       </div>
 
+      <!-- 오늘의 발원 : 달라이라마 매일 기도문 2편 -->
+      <div class="pray-card" id="prayCard">
+        <button type="button" class="pray-head" id="prayToggle" aria-expanded="false" aria-controls="prayBody">
+          <svg class="pray-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5c-4.1 0-7.5-2.3-8.6-5.6 2.6.1 5 1.1 6.8 2.9"/><path d="M12 20.5c4.1 0 7.5-2.3 8.6-5.6-2.6.1-5 1.1-6.8 2.9"/><path d="M12 20.5c-2.1-1.8-3.4-4.2-3.4-6.9 0-1.9.8-3.8 2.1-5.5.5 1.2.9 2.1 1.3 3.1.4-1 .8-1.9 1.3-3.1 1.3 1.7 2.1 3.6 2.1 5.5 0 2.7-1.3 5.1-3.4 6.9z"/></svg>
+          <span class="pray-t">오늘의 발원 <span class="pray-sub">· 달라이라마 매일 기도문 2편</span></span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="pray-body" id="prayBody" hidden>
+          <div class="pray-bar">
+            <div class="pray-tabs" role="tablist" aria-label="기도문 고르기">
+              <button type="button" role="tab" data-pray="lojong" aria-selected="true">수심팔훈 (여덟 게송)</button>
+              <button type="button" role="tab" data-pray="bodhi" aria-selected="false">보리심 발원문</button>
+            </div>
+            <button type="button" class="pray-listen" id="prayListen" aria-pressed="false" aria-label="기도문 듣기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4z"/><path d="M15.5 9a4.2 4.2 0 010 6"/><path d="M18 6.5a7.5 7.5 0 010 11"/></svg><span id="prayListenTxt">듣기</span></button>
+          </div>
+          <div class="pray-text" id="prayText" role="tabpanel"></div>
+        </div>
+      </div>
+
       <p class="breath-aside">숨을 고른 뒤 마음에 남은 한 줄은 <button type="button" class="textlink" id="goWrite">‘달력’ 탭</button>에서 적어 두실 수 있습니다.</p>
     </div>
   </section>
@@ -2544,6 +2664,58 @@
     <div id="listView" hidden>
       <div class="sect-h" style="margin-top:22px"><h2>기록한 날들</h2><span class="rule"></span><span class="sub">최근 순</span></div>
       <div class="tl" id="timeline"></div>
+    </div>
+
+    <!-- 공과격(功過格) · 하루 돌아보기 : 이 기기에만 저장 (localStorage) -->
+    <div class="gg-card" id="ggCard">
+      <div class="gg-bar">
+        <button type="button" class="gg-hit" id="ggToggle" aria-expanded="false" aria-controls="ggBody" aria-label="공과격 · 하루 돌아보기 펼치기"></button>
+        <span class="gg-t">공과격 · 하루 돌아보기</span>
+        <button type="button" class="gg-help" id="ggHelp" aria-label="공과격이란? 안내">?</button>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="gg-body" id="ggBody" hidden>
+        <div class="gg-sum" id="ggSum">이달 공 +0 · 과 -0 · 합계 ±0</div>
+        <div class="gg-row gg-gong">
+          <input type="text" class="gg-in" id="ggGongText" maxlength="90" placeholder="예: 화가 올라왔지만 참고 미소 지음" aria-label="공(잘한 일) 한 줄" autocomplete="off">
+          <div class="gg-ctrls">
+            <div class="gg-opts" id="ggGongOpts" role="group" aria-label="공 점수">
+              <button type="button" data-v="1" aria-pressed="true">+1</button>
+              <button type="button" data-v="3" aria-pressed="false">+3</button>
+              <button type="button" data-v="5" aria-pressed="false">+5</button>
+              <button type="button" data-v="10" aria-pressed="false">+10</button>
+            </div>
+            <button type="button" class="gg-add-btn gong" id="ggGongAdd">공 기록</button>
+          </div>
+        </div>
+        <div class="gg-row gg-gwa">
+          <input type="text" class="gg-in" id="ggGwaText" maxlength="90" placeholder="예: 말투가 거칠어져 상대를 서운하게 함" aria-label="과(잘못한 일) 한 줄" autocomplete="off">
+          <div class="gg-ctrls">
+            <div class="gg-opts" id="ggGwaOpts" role="group" aria-label="과 점수">
+              <button type="button" data-v="1" aria-pressed="true">-1</button>
+              <button type="button" data-v="3" aria-pressed="false">-3</button>
+              <button type="button" data-v="5" aria-pressed="false">-5</button>
+              <button type="button" data-v="10" aria-pressed="false">-10</button>
+            </div>
+            <button type="button" class="gg-add-btn gwa" id="ggGwaAdd">과 기록</button>
+          </div>
+        </div>
+        <div class="gg-day-h"><b id="ggDayLabel"></b><span>기록</span></div>
+        <ul class="gg-list" id="ggList"></ul>
+      </div>
+    </div>
+
+    <!-- 공과격 안내 팝업 -->
+    <div class="breath-modal" id="ggHelpModal" role="dialog" aria-modal="true" aria-labelledby="ggHelpTitle" hidden>
+      <div class="gg-dlg">
+        <button type="button" class="gg-x" id="ggHelpClose" aria-label="닫기">✕</button>
+        <h3 id="ggHelpTitle">공과격(功過格) · 하루 돌아보기</h3>
+        <div class="gg-dlg-body">
+          <p><b>공과격이란?</b><br>명나라 원료범 선생이 운곡 선사에게 배워 평생 실천한 수행법(『요범사훈』)으로, 매일 잠들기 전 그날 지은 잘한 일(功)과 잘못한 일(過)을 정직하게 적고 달마다 결산하는 '마음 가계부'입니다.</p>
+          <p><b>점수의 뜻과 쓰는 법</b><br>일의 무게에 따라 1·3·5·10점으로 나누어 기록합니다. 점수는 나를 미워하거나 자책하려는 것이 아니라, 올라오는 마음의 습(業)을 또렷이 비춰 보는 거울이자 선한 마음을 쌓아 가는 기쁨을 확인하는 기준입니다. (기록은 내 기기에만 남고 도반방에는 공유되지 않습니다.)</p>
+        </div>
+        <div class="gg-dlg-acts"><button type="button" class="btn ghost unified" id="ggHelpOk">닫기</button></div>
+      </div>
     </div>
 
     <!-- 도반방 : 달력 아래에는 도반방만 깔끔하게 -->
@@ -3350,7 +3522,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-1555a</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261221-1705a</p>
   </footer>
 </div>
 
@@ -3704,6 +3876,8 @@ function showTab(name, opts={}){
   if (prevTab === 'jae' && name !== 'jae' && typeof fadeOutJaeRitual === 'function') fadeOutJaeRitual(5);
   if (name !== 'breath' && bRun) pauseBreath({ keepAudio: true });
   if (name === 'breath') renderBreathStats();
+  if (name !== 'breath' && typeof prayStopListen === 'function') prayStopListen();
+  if (name !== 'cal'){ const gm = document.getElementById('ggHelpModal'); if (gm && !gm.hidden) gm.hidden = true; }
   if (!opts.keepScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 $$('nav.tabs .seg [role=tab]').forEach(b => b.addEventListener('click', ()=> showTab(b.dataset.tab)));
@@ -9179,6 +9353,7 @@ function closePop(){
   selDay = TODAY;
   const grid = $('#calGrid');
   if (grid) grid.querySelectorAll('.cell[data-k]').forEach(c => c.classList.toggle('sel', c.dataset.k === TODAY));
+  if (typeof ggSync === 'function') ggSync();
 }
 
 function openPop(key, mode, anchor, anchorSel){
@@ -9460,6 +9635,7 @@ function pickDay(k, anchor){
   selDay = k;
   const grid = $('#calGrid');
   if (grid) grid.querySelectorAll('.cell[data-k]').forEach(c => c.classList.toggle('sel', c.dataset.k === k));
+  if (typeof ggSync === 'function') ggSync();
   if (k === TODAY){
     if (hasNote(TODAY)) openView(TODAY, anchor); else openWrite(TODAY, anchor);
     return;
@@ -10129,6 +10305,7 @@ function renderCalendar(){
   for (let i=0; i<tail; i++){ const c = document.createElement('div'); c.className='cell other'; c.setAttribute('aria-hidden','true'); grid.appendChild(c); }
   renderSummary();
   if (popOpen()) placePop();
+  if (typeof ggSync === 'function') ggSync();
 }
 
 const CAL_NUDGE_LS = 'shimteo.cal.nudge';
@@ -14965,6 +15142,207 @@ function renderJaeTab(){
     if (typeof toast === 'function') toast('사시마지 공양 중입니다 (오전 10~11시) 🙏');
   });
 })();
+
+/* ============================================================
+   호흡 탭 : 오늘의 발원 — 달라이라마 매일 기도문 2편
+   ============================================================ */
+const PRAY_TEXTS = {
+  lojong: {
+    title: '수심팔훈(마음 수련을 위한 여덟 게송)',
+    verses: [
+      '모든 생명 가진 존재들을 소원을 들어주는 보석보다도 더 뛰어난 존재로 여겨, 최상의 목적을 이루려는 결심을 지니고 나로 하여금 언제나 중생을 사랑하게 하소서.',
+      '다른 사람들과 함께 있을 때 언제나 나 자신을 가장 낮은 사람으로 생각하고, 내 가슴속 깊이 그들에게 애정과 존경을 보내게 하소서.',
+      '나 자신과 다른 사람을 위험으로 몰아넣는 번뇌가 마음속에 들어오는 순간, 정신을 바짝 차려 한순간도 지체하지 않고 맞서 물리치게 하소서.',
+      '악한 성품에 휩쓸려 거칠고 어두운 행동으로 고통받는 이들을 보면, 마치 귀한 보석을 발견한 것처럼 그들을 아끼고 사랑하게 하소서.',
+      '다른 이들이 질투로 나를 비난하고 터무니없이 욕을 퍼부어도, 기쁜 마음으로 패배를 받아들이고 상대에게 승리를 내어 주게 하소서.',
+      '큰 기대를 품고 내가 은혜를 베푼 사람이 나를 심하게 상처 입힐지라도, 그를 거룩한 선지식(영혼의 스승)으로 여기게 하소서.',
+      '직접적으로나 간접적으로, 내 어머니와 같은 모든 중생에게 행복과 이익을 바치게 하시고, 그들의 괴로움과 상처는 남몰래 내가 대신 받게 하소서.',
+      '이 모든 마음이 세속의 여덟 가지 이해관계에 물들지 않게 하시고, 모든 것이 환상임을 깨달아 집착에서 벗어나 해탈을 얻게 하소서.'
+    ]
+  },
+  bodhi: {
+    title: '보리심 발원문 (깨달음을 구하는 마음 일으키기)',
+    paras: [
+      '모든 중생이 자유로워지기를 바라며, 온전한 깨달음을 이룰 때까지 부처님과 부처님께서 주신 가르침, 그리고 승가에 항상 귀의하겠습니다.',
+      '지혜와 자비에 감화하여 오늘 저는 부처님 앞에서 모든 중생의 이익을 위해 원만한 보리심을 일으키겠습니다.',
+      '허공이 존재하는 한, 중생들이 존재하는 한, 저 또한 여기에 머물러 세상에 존재하는 모든 고통을 소멸하겠습니다.'
+    ]
+  }
+};
+let prayTab = 'lojong';
+let praySpeaking = false;
+function prayPaint(){
+  const box = $('#prayText'); if (!box) return;
+  const t = PRAY_TEXTS[prayTab] || PRAY_TEXTS.lojong;
+  box.textContent = '';
+  const lead = document.createElement('p'); lead.className = 'pray-lead'; lead.textContent = t.title; box.appendChild(lead);
+  if (t.verses){
+    const ol = document.createElement('ol');
+    t.verses.forEach(v => { const li = document.createElement('li'); li.textContent = v; ol.appendChild(li); });
+    box.appendChild(ol);
+  } else {
+    t.paras.forEach(v => { const p = document.createElement('p'); p.textContent = v; box.appendChild(p); });
+  }
+  $$('#prayBody .pray-tabs [role="tab"]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.pray === prayTab)));
+}
+function prayStopListen(){
+  const b = $('#prayListen'); if (!b) return;
+  const was = praySpeaking;
+  praySpeaking = false;
+  if (was){ try { window.speechSynthesis.cancel(); } catch(e){} }
+  b.classList.remove('playing'); b.setAttribute('aria-pressed','false');
+  const tx = $('#prayListenTxt'); if (tx) tx.textContent = '듣기';
+}
+function prayToggleListen(){
+  const has = (typeof hasSpeech !== 'undefined') ? hasSpeech : (('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window));
+  if (!has){ toast('이 브라우저에서는 듣기를 지원하지 않습니다'); return; }
+  const b = $('#prayListen'); if (!b) return;
+  if (praySpeaking){ prayStopListen(); return; }
+  const t = PRAY_TEXTS[prayTab] || PRAY_TEXTS.lojong;
+  const body = t.verses ? t.verses.join(' ') : t.paras.join(' ');
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(t.title + '. ' + body);
+    u.lang = 'ko-KR'; u.rate = 0.92; u.pitch = 1;
+    const done = ()=>{ praySpeaking = false; b.classList.remove('playing'); b.setAttribute('aria-pressed','false'); const tx = $('#prayListenTxt'); if (tx) tx.textContent = '듣기'; };
+    u.onend = done; u.onerror = done;
+    praySpeaking = true;
+    b.classList.add('playing'); b.setAttribute('aria-pressed','true');
+    const tx = $('#prayListenTxt'); if (tx) tx.textContent = '중지';
+    window.speechSynthesis.speak(u);
+  } catch(e){
+    praySpeaking = false; b.classList.remove('playing'); b.setAttribute('aria-pressed','false');
+    const tx = $('#prayListenTxt'); if (tx) tx.textContent = '듣기';
+    toast('듣기를 시작하지 못했습니다');
+  }
+}
+(function(){
+  const card = $('#prayCard'); if (!card) return;
+  const body = $('#prayBody'), toggle = $('#prayToggle');
+  prayPaint();
+  toggle.addEventListener('click', ()=>{
+    const open = body.hidden;
+    body.hidden = !open;
+    card.classList.toggle('open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    if (!open) prayStopListen();
+  });
+  $$('#prayBody .pray-tabs [role="tab"]').forEach(b => b.addEventListener('click', ()=>{
+    if (prayTab === b.dataset.pray) return;
+    prayTab = b.dataset.pray;
+    if (praySpeaking) prayStopListen();
+    prayPaint();
+  }));
+  $('#prayListen').addEventListener('click', prayToggleListen);
+})();
+
+/* ============================================================
+   달력 탭 : 공과격(功過格 · 하루 돌아보기) — 이 기기 전용
+   localStorage 'shimteo.gonggwa.v1' · 서버/Firestore 호출 없음
+   ============================================================ */
+const GG_LS = 'shimteo.gonggwa.v1';
+let ggData = {};
+try {
+  const raw = localStorage.getItem(GG_LS);
+  if (raw) ggData = JSON.parse(raw) || {};
+} catch(e){ ggData = {}; }
+if (!ggData || typeof ggData !== 'object' || Array.isArray(ggData)) ggData = {};
+function ggSave(){ try { localStorage.setItem(GG_LS, JSON.stringify(ggData)); } catch(e){} }
+function ggDate(){
+  if (selDay && selDay.startsWith(state.month)) return selDay;
+  if (TODAY.startsWith(state.month)) return TODAY;
+  return state.month + '-01';
+}
+function ggScore(sign){
+  const wrap = sign === 'g' ? $('#ggGongOpts') : $('#ggGwaOpts');
+  const on = wrap && wrap.querySelector('button[aria-pressed="true"]');
+  return Math.abs(Number(on ? on.dataset.v : 1)) || 1;
+}
+function ggSync(){
+  const sumEl = $('#ggSum'); if (!sumEl) return;
+  let gong = 0, gwa = 0;
+  Object.keys(ggData).forEach(k => {
+    if (!k.startsWith(state.month)) return;
+    const arr = Array.isArray(ggData[k]) ? ggData[k] : [];
+    arr.forEach(it => { const v = Math.abs(Number(it.v) || 0); if (it.sign === 'gwa') gwa += v; else gong += v; });
+  });
+  const total = gong - gwa;
+  const totTxt = total > 0 ? `+${total}` : total < 0 ? `-${Math.abs(total)}` : '±0';
+  sumEl.textContent = `이달 공 +${gong} · 과 -${gwa} · 합계 ${totTxt}`;
+  const k = ggDate();
+  const lbl = $('#ggDayLabel'); if (lbl) lbl.textContent = `${prettyDate(k)} (${WD[parseKey(k).getDay()]})`;
+  const list = $('#ggList'); if (!list) return;
+  list.textContent = '';
+  const items = Array.isArray(ggData[k]) ? ggData[k] : [];
+  if (!items.length){
+    const li = document.createElement('li'); li.className = 'gg-empty'; li.textContent = '이 날의 기록이 아직 없습니다.'; list.appendChild(li);
+    return;
+  }
+  items.forEach(it => {
+    const li = document.createElement('li'); li.className = 'gg-item';
+    const b = document.createElement('span'); b.className = 'gg-badge ' + (it.sign === 'gwa' ? 'gwa' : 'gong');
+    b.textContent = (it.sign === 'gwa' ? '-' : '+') + Math.abs(Number(it.v) || 1);
+    const tx = document.createElement('span'); tx.className = 'gg-txt'; tx.textContent = it.text || '';
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'gg-del'; x.setAttribute('aria-label','이 기록 지우기'); x.textContent = '×';
+    x.addEventListener('click', ()=> ggDelete(k, it.id));
+    li.append(b, tx, x); list.appendChild(li);
+  });
+}
+function ggAdd(sign){
+  const inp = sign === 'g' ? $('#ggGongText') : $('#ggGwaText');
+  if (!inp) return;
+  const text = inp.value.trim();
+  if (!text){ toast('한 줄 내용을 적어 주세요'); inp.focus(); return; }
+  const k = ggDate();
+  const v = ggScore(sign);
+  if (!Array.isArray(ggData[k])) ggData[k] = [];
+  ggData[k].push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2,7), sign: sign === 'gwa' ? 'gwa' : 'g', v, text, at: Date.now() });
+  ggSave();
+  inp.value = '';
+  ggSync();
+  toast(sign === 'gwa' ? `과 -${v}를 기록했습니다` : `공 +${v}를 기록했습니다`);
+}
+function ggDelete(k, id){
+  if (!Array.isArray(ggData[k])) return;
+  ggData[k] = ggData[k].filter(it => it.id !== id);
+  if (!ggData[k].length) delete ggData[k];
+  ggSave(); ggSync();
+  toast('기록을 지웠습니다');
+}
+(function(){
+  const card = $('#ggCard'); if (!card) return;
+  const body = $('#ggBody'), toggle = $('#ggToggle');
+  toggle.addEventListener('click', ()=>{
+    const open = body.hidden;
+    body.hidden = !open;
+    card.classList.toggle('open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', '공과격 · 하루 돌아보기 ' + (open ? '접기' : '펼치기'));
+  });
+  ['#ggGongOpts', '#ggGwaOpts'].forEach(id => {
+    const wrap = $(id); if (!wrap) return;
+    wrap.addEventListener('click', e => {
+      const b = e.target.closest('button[data-v]'); if (!b) return;
+      wrap.querySelectorAll('button[data-v]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    });
+  });
+  $('#ggGongAdd').addEventListener('click', ()=> ggAdd('g'));
+  $('#ggGwaAdd').addEventListener('click', ()=> ggAdd('gwa'));
+  [['#ggGongText','g'],['#ggGwaText','gwa']].forEach(([id, sign]) => {
+    const i = $(id); if (!i) return;
+    i.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); ggAdd(sign); } });
+  });
+  const modal = $('#ggHelpModal');
+  const openHelp = ()=>{ modal.hidden = false; const x = $('#ggHelpClose'); if (x) x.focus({ preventScroll:true }); };
+  const closeHelp = ()=>{ modal.hidden = true; };
+  $('#ggHelp').addEventListener('click', e => { e.stopPropagation(); openHelp(); });
+  $('#ggHelpClose').addEventListener('click', closeHelp);
+  $('#ggHelpOk').addEventListener('click', closeHelp);
+  modal.addEventListener('click', e => { if (e.target === modal) closeHelp(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.hidden) closeHelp(); });
+  ggSync();
+})();
+
 _bootRun();
 </script>
 </body>
