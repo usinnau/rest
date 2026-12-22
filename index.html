@@ -3717,7 +3717,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261222-2228b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261222-2310b</p>
   </footer>
 </div>
 
@@ -7319,8 +7319,8 @@ function appendNikayaTopBadge(bodyEl, kind, text, data){
   return qe;
 }
 
-/* 니까야 주석: 본문은 건드리지 않고 nikaya/notes.json의 완성 각주만 모두에게 보이고,
-   각주요청은 서버(nikaya_note_requests)에 남기되 본인(uid)에게만 보이고 본인만 지울 수 있습니다.
+/* 니까야 주석: 본문은 건드리지 않고 nikaya/notes.json의 완성 각주는 모두에게 보이고,
+   각주요청은 서버(nikaya_note_requests)에 남겨 누구든 볼 수 있게 하되, 지우는 것은 본인만 할 수 있습니다.
    길벗이 매일 06:10에 요청을 읽어 중복을 정리하고 설명을 답니다.
    설명이 달려 notes.json에 완성 각주가 되면 컬러 ?로 모두에게 보입니다.
    notes.json 항목: {seq, word, occ(본문에서 몇 번째 등장인지, 1부터), status:'done'|'pending', by, text}
@@ -7329,9 +7329,10 @@ function appendNikayaTopBadge(bodyEl, kind, text, data){
 let nkNotesCache = null;
 const NK_NOTES_LOCAL = 'shimteo.nikaya.notes.pending.v1';
 function nkLocalNotes(){ try { const a = JSON.parse(localStorage.getItem(NK_NOTES_LOCAL) || '[]'); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
-function nkSaveLocalNotes(list){ try { localStorage.setItem(NK_NOTES_LOCAL, JSON.stringify(list)); } catch(e){} }
+/* 기기에는 내 요청만 남깁니다(남의 요청까지 저장하면 내 것으로 다시 올라갑니다). */
+function nkSaveLocalNotes(list){ try { localStorage.setItem(NK_NOTES_LOCAL, JSON.stringify(list.filter(n => n.mine !== false))); } catch(e){} }
 /* 각주요청 서버 저장 규격: 필드 seq·word·occ·status('open')·uid·createdAt만.
-   목록 조회는 반드시 where('uid','==',auth.uid)로 본인 것만 가져옵니다(타인 요청은 보이지 않음). */
+   읽기는 누구든 가능해 전체 요청을 가져와 모두에게 보여주고, 삭제만 본인(uid) 것만 됩니다. */
 let nkMyReqCache = null, nkMyReqPromise = null;
 function nkReqDocId(uid, seq, word, occ){ return uid + '_' + seq + '_' + (occ || 1) + '_' + encodeURIComponent(word); }
 async function nkLoadMyNoteRequests(){
@@ -7341,21 +7342,26 @@ async function nkLoadMyNoteRequests(){
     try {
       const f = await readyForWrite();
       if (!f || !myUid) return nkLocalNotes();
-      const snap = await f.getDocs(f.query(f.collection(f.db, 'nikaya_note_requests'), f.where('uid', '==', myUid), f.limit(200)));
-      let list = snap.docs.map(d => { const x = d.data() || {}; return { seq:Number(x.seq), word:x.word, occ:Number(x.occ || 1), status:'pending', by:'request', reqId:d.id }; })
+      const snap = await f.getDocs(f.query(f.collection(f.db, 'nikaya_note_requests'), f.limit(500)));
+      let list = snap.docs.map(d => { const x = d.data() || {}; return { seq:Number(x.seq), word:x.word, occ:Number(x.occ || 1), status:'pending', by:'request', reqId:d.id, mine:x.uid === myUid }; })
         .filter(n => n.seq > 0 && n.word);
-      /* 완성 각주와 겹치는 본인 요청은 중복이라 니까야에 들어올 때 자동으로 지웁니다.
-         설명이 안 달린 요청은 그대로 둡니다(중복만 삭제). */
+      /* 완성 각주와 겹치는 요청은 중복이라 보여주지 않고, 본인 것은 니까야에 들어올 때
+         자동으로 지웁니다. 설명이 안 달린 요청은 그대로 둡니다(중복만 삭제). */
       const done = await nkLoadNotes();
       const nkWordKey = w => String(w || '').replace(/\s+/g, '');
       const doneWords = new Set(done.filter(d => d.status === 'done' && d.text && d.word).map(d => nkWordKey(d.word)));
       const keepReqs = [];
       for (const n of list){
         if (!doneWords.has(nkWordKey(n.word))){ keepReqs.push(n); continue; }
-        try { await f.deleteDoc(f.doc(f.db, 'nikaya_note_requests', n.reqId)); }
-        catch(e){ keepReqs.push(n); }
+        if (n.mine){ try { await f.deleteDoc(f.doc(f.db, 'nikaya_note_requests', n.reqId)); } catch(e){} }
       }
-      list = keepReqs;
+      /* 같은 자리를 여러 사람이 요청했으면 아이콘은 하나만 보이게 합칩니다(내 것을 우선). */
+      const byKey = new Map();
+      for (const n of keepReqs){
+        const key = n.seq + '|' + n.word + '|' + n.occ;
+        if (!byKey.has(key) || (n.mine && !byKey.get(key).mine)) byKey.set(key, n);
+      }
+      list = [...byKey.values()];
       /* 예전에 본인 폰에만 남아 있던 요청을 서버로 옮깁니다(완성 각주와 겹치는 중복은 제외). */
       const has = new Set(list.map(n => n.seq + '|' + n.word + '|' + n.occ));
       for (const n of nkLocalNotes()){
@@ -7366,7 +7372,7 @@ async function nkLoadMyNoteRequests(){
         try {
           await f.setDoc(f.doc(f.db, 'nikaya_note_requests', reqId),
             { seq:Number(n.seq), word:n.word, occ:Number(n.occ || 1), status:'open', uid:myUid, createdAt:f.serverTimestamp() });
-          list.push({ seq:Number(n.seq), word:n.word, occ:Number(n.occ || 1), status:'pending', by:'request', reqId });
+          list.push({ seq:Number(n.seq), word:n.word, occ:Number(n.occ || 1), status:'pending', by:'request', reqId, mine:true });
           has.add(key);
         } catch(e){}
       }
@@ -7553,9 +7559,9 @@ async function applyNikayaNotes(seq){
     Promise.race([nkLoadMyNoteRequests(), new Promise(r => setTimeout(() => r(nkLocalNotes()), 3500))])]);
   if (nikayaState.renderedSeq !== seq) return;
   const merged = new Map();
-  myReqs.forEach(n => merged.set(n.seq + '|' + n.word + '|' + (n.occ || 1), n)); /* 내 요청은 서버에 남되 본인에게만 보임 */
+  myReqs.forEach(n => merged.set(n.seq + '|' + n.word + '|' + (n.occ || 1), n)); /* 각주요청은 누구든 볼 수 있음 */
   server.filter(n => n.status === 'done' && n.text).forEach(n => merged.set(n.seq + '|' + n.word + '|' + (n.occ || 1), n)); /* 설명 달린 각주만 모두에게, 완성 각주가 이김(컬러) */
-  const localKeys = new Set(myReqs.map(n => n.seq + '|' + n.word + '|' + (n.occ || 1)));
+  const localKeys = new Set(myReqs.filter(n => n.mine !== false).map(n => n.seq + '|' + n.word + '|' + (n.occ || 1))); /* 삭제는 본인 요청만 */
   bodyEl.querySelectorAll('.nk-note-btn').forEach(b => b.remove());
   bodyEl.querySelectorAll('.nk-note-word').forEach(w => w.replaceWith(document.createTextNode(w.textContent)));
   bodyEl.normalize();
@@ -7598,7 +7604,7 @@ async function applyNikayaNotes(seq){
     }
   });
   /* 편별 각주 박스: 각주 있는 편만 본문 위 네모 박스에 '각주'와 단어들을 나란히.
-     설명 달린 각주는 모두에게, 내 각주요청은 본인에게만 회색으로 보입니다.
+     설명 달린 각주는 컬러로, 각주요청은 누구에게나 회색으로 보입니다.
      본문 밖이라 TTS가 읽지 않고, 누르면 이동하지 않고 그 자리에서 설명 레이어가 뜹니다. */
   const epBox = $('#nkEpNotes');
   if (epBox){
@@ -8222,7 +8228,7 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
       if (done){ toast('“' + w + '”는 이미 각주가 있어요.'); return; }
       const mine = await nkLoadMyNoteRequests();
       if (mine.some(n => Number(n.seq)===seq && n.word===w && (n.occ||1)===occ)){ toast('“' + w + '”는 이미 각주 요청이 있어요.'); return; }
-      const note = { seq, word:w, occ, status:'pending', by:'request' };
+      const note = { seq, word:w, occ, status:'pending', by:'request', mine:true };
       let saved = false;
       try {
         const f = await readyForWrite();
