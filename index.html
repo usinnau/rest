@@ -1329,6 +1329,19 @@
   .nk-sg-float[hidden]{display:none}
   .nk-sg-float svg{width:15px;height:15px;color:var(--sage);flex:none}
   .nk-sg-float:active{transform:scale(.96)}
+  .nk-note-float{position:fixed;left:50%;bottom:132px;transform:translateX(-50%);z-index:86;display:flex;align-items:center;gap:6px;padding:9px 15px;border-radius:999px;border:1px solid #d89b38;background:var(--card);color:var(--ink);box-shadow:0 8px 24px rgba(0,0,0,.18);font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+  .nk-note-float[hidden]{display:none}
+  .nk-note-btn{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;margin:0 1px;padding:0;border-radius:50%;border:1px solid #b9b3a4;background:#e8e4d8;color:#8a8574;font:inherit;font-size:11px;font-weight:800;line-height:1;vertical-align:super;cursor:pointer}
+  .nk-note-btn::after{content:"?"}
+  .nk-note-btn.is-done{border-color:#d89b38;background:#f3d98b;color:#7a5205}
+  html[data-theme="dark"] .nk-note-btn{background:#33362f;color:#b9b3a4}
+  html[data-theme="dark"] .nk-note-btn.is-done{background:#8a6a1f;color:#ffe9a8}
+  .nk-note-pop{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:94;width:min(92vw,420px);box-sizing:border-box;padding:16px 18px;border-radius:16px;border:1px solid #d89b38;background:var(--card);color:var(--ink);box-shadow:0 16px 40px rgba(0,0,0,.25)}
+  .nk-note-pop[hidden]{display:none}
+  .nk-note-pop h3{margin:0 28px 8px 0;font-size:16px}
+  .nk-note-pop p{margin:0;font-size:14px;line-height:1.65;color:var(--ink-soft);white-space:pre-line}
+  .nk-note-pop .nk-note-by{margin-top:10px;font-size:11.5px;opacity:.65}
+  .nk-note-x{position:absolute;top:8px;right:10px;border:0;background:none;color:inherit;font-size:20px;cursor:pointer;padding:4px}
   html[data-theme="dark"] .nk-sg-float{background:#232720;border-color:#86a88d;color:#f5f1e6;box-shadow:0 8px 24px rgba(0,0,0,.5)}
   @keyframes nkFlash{0%{background:rgba(247,220,142,.55)}100%{background:transparent}}
   .nk-flash{animation:nkFlash 1.8s ease-out}
@@ -3650,12 +3663,14 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261222-1832b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261222-1852b</p>
   </footer>
 </div>
 
 <button type="button" class="nk-sel-float" id="nkSelFloat" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span id="nkSelFloatTxt"></span></button>
 <button type="button" class="nk-sg-float" id="nkSgFloat" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3l4 4L9 19l-5 1 1-5Z"/><path d="M14.5 5.5l4 4"/></svg><span>사경하기</span></button>
+<button type="button" class="nk-note-float" id="nkNoteFloat" hidden><span>설명 달기</span></button>
+<div class="nk-note-pop" id="nkNotePop" hidden role="dialog" aria-label="주석"><button type="button" class="nk-note-x" id="nkNoteX" aria-label="주석 닫기">×</button><h3 id="nkNoteTitle"></h3><p id="nkNoteText"></p><p class="nk-note-by" id="nkNoteBy"></p></div>
 <div class="nk-quick-backdrop" id="nkQuickBackdrop" hidden></div>
 <button type="button" class="nk-float-toc" id="nkFloatTocBtn" hidden aria-label="니까야 목차 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>목차</span></button>
 <div class="nk-swipe-hint" id="nkSwipeHint" hidden aria-live="polite"></div>
@@ -4099,7 +4114,7 @@ function showTab(name, opts={}){
   /* 같은 세션에서 탭만 옮기면 읽던 위치를 남겨 돌아와 이어 들을 수 있게
      멈추기만 합니다. 새로고침·재실행 때는 메모리 상태가 사라져 처음부터입니다. */
   if (prevTab === 'today' && name !== 'today' && typeof pauseTts === 'function') { try { if (ttsPlaying) pauseTts(); } catch(e){} }
-  if (name !== 'nikaya'){ const nf = $('#nkSelFloat'), ns = $('#nkSgFloat'); if (nf) nf.hidden = true; if (ns) ns.hidden = true; }
+  if (name !== 'nikaya'){ const nf = $('#nkSelFloat'), ns = $('#nkSgFloat'), nn = $('#nkNoteFloat'), np = $('#nkNotePop'); if (nf) nf.hidden = true; if (ns) ns.hidden = true; if (nn) nn.hidden = true; if (np) np.hidden = true; }
   if (name === 'nikaya') loadNikayaCatalog();
   if (name === 'sagyeong' && typeof initSagyeong === 'function'){ initSagyeong(); if (typeof sgMeasureStage === 'function') sgMeasureStage(); sgRender(); requestAnimationFrame(sgSavedMarquee); }
   else if (prevTab === 'nikaya' && typeof pauseNikayaTts === 'function') pauseNikayaTts();
@@ -7249,6 +7264,71 @@ function appendNikayaTopBadge(bodyEl, kind, text, data){
   bodyEl.appendChild(qe);
   return qe;
 }
+
+/* 니까야 주석: 본문은 건드리지 않고 nikaya/notes.json(완성·준비중)과
+   이 기기에 찍어 둔 준비중(localStorage)을 합쳐 단어 뒤 ?로 표시합니다.
+   notes.json 항목: {seq, word, occ(본문에서 몇 번째 등장인지, 1부터), status:'done'|'pending', by, text} */
+let nkNotesCache = null;
+const NK_NOTES_LOCAL = 'shimteo.nikaya.notes.pending.v1';
+function nkLocalNotes(){ try { const a = JSON.parse(localStorage.getItem(NK_NOTES_LOCAL) || '[]'); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
+async function nkLoadNotes(){
+  if (nkNotesCache) return nkNotesCache;
+  let server = [];
+  try { const r = await fetch('nikaya/notes.json'); if (r.ok){ const d = await r.json(); server = Array.isArray(d.notes) ? d.notes : []; } } catch(e){}
+  nkNotesCache = server;
+  return server;
+}
+function nkShowNotePop(note){
+  const pop = $('#nkNotePop'); if (!pop) return;
+  const done = note.status === 'done' && note.text;
+  $('#nkNoteTitle').textContent = note.word + (done ? '' : ' · 준비중');
+  $('#nkNoteText').textContent = done ? note.text : '아직 설명이 준비되지 않았어요. 도반·길벗이 채워 넣으면 색이 들어갑니다.';
+  $('#nkNoteBy').textContent = done && note.by ? (note.by === 'gilbeot' ? '길벗' : note.by === 'doban' ? '도반' : note.by) + ' 주석 · ' + note.seq + '편' : note.seq + '편';
+  pop.hidden = false;
+}
+async function applyNikayaNotes(seq){
+  const bodyEl = $('#nikayaBody'); if (!bodyEl) return;
+  const server = await nkLoadNotes();
+  if (nikayaState.renderedSeq !== seq) return;
+  const merged = new Map();
+  nkLocalNotes().forEach(n => merged.set(n.seq + '|' + n.word + '|' + (n.occ || 1), n));
+  server.forEach(n => merged.set(n.seq + '|' + n.word + '|' + (n.occ || 1), n)); /* 서버(완성)가 이김 */
+  bodyEl.querySelectorAll('.nk-note-btn').forEach(b => b.remove());
+  merged.forEach(note => {
+    if (Number(note.seq) !== seq || !note.word) return;
+    let seen = 0; const want = Number(note.occ || 1);
+    const walker = document.createTreeWalker(bodyEl, NodeFilter.SHOW_TEXT, null);
+    const nodes = []; let tn;
+    while ((tn = walker.nextNode())) {
+      if (tn.parentElement && tn.parentElement.closest('.nk-pali,.nk-q,.nk-l-row')) continue;
+      if (tn.nodeValue && tn.nodeValue.includes(note.word)) nodes.push(tn);
+    }
+    for (const node of nodes){
+      let from = 0;
+      while (true){
+        const at = node.nodeValue.indexOf(note.word, from);
+        if (at < 0) break;
+        seen++;
+        if (seen === want){
+          const after = node.splitText(at + note.word.length);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'nk-note-btn' + (note.status === 'done' && note.text ? ' is-done' : '');
+          btn.setAttribute('aria-label', note.word + (note.status === 'done' ? ' 주석 보기' : ' 주석 준비중'));
+          btn.addEventListener('click', e => { e.stopPropagation(); nkShowNotePop(note); });
+          after.parentNode.insertBefore(btn, after);
+          return;
+        }
+        from = at + note.word.length;
+      }
+    }
+  });
+}
+document.addEventListener('click', e => {
+  const pop = $('#nkNotePop');
+  if (pop && !pop.hidden && !pop.contains(e.target) && !e.target.closest('.nk-note-btn')) pop.hidden = true;
+});
+if ($('#nkNoteX')) $('#nkNoteX').addEventListener('click', () => { $('#nkNotePop').hidden = true; });
 async function renderNikayaSeq(seq){
   const cat = nikayaState.catalog; if (!cat || !cat.lastSeq) return;
   seq = Math.max(1, Math.min(cat.lastSeq, seq));
@@ -7353,6 +7433,7 @@ async function renderNikayaSeq(seq){
   $('#nikayaInfo').textContent = (item.by === 'gilbeot' ? '길벗' : '도반') + ' 정리 · ' + item.date;
   $('#nikayaPrevBtn').disabled = (seq <= 1);
   $('#nikayaNextBtn').disabled = (seq >= cat.lastSeq);
+  applyNikayaNotes(seq);
 }
 const scrollNkTopBar = () => {
   const t = $('.nikaya-tts-row') || $('#nikayaMeta') || $('#nikayaTitle');
@@ -7480,6 +7561,8 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
   const inp = $('#nikayaSearchInp'), clr = $('#nikayaSearchClr'), resEl = $('#nikayaSearchRes'), chipsEl = $('#nikayaSearchChips');
   const floatBtn = $('#nkSelFloat'), floatTxt = $('#nkSelFloatTxt'), bodyEl = $('#nikayaBody');
   const sgFloatBtn = $('#nkSgFloat');
+  const noteFloatBtn = $('#nkNoteFloat');
+  const hideNoteFloat = () => { if (noteFloatBtn) noteFloatBtn.hidden = true; };
   if (!inp || !resEl) return;
   const SIDX_KEY = 'shimteo.nikaya.sidx.v1', QHIST_KEY = 'shimteo.nikaya.qhist.v1';
   let sidxCache = null, selTimer = null, pendingWord = '', pendingPassage = null, sgHoverDown = false;
@@ -7703,7 +7786,7 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
     if (clr) clr.hidden = true;
     resEl.hidden = true; resEl.innerHTML = '';
     if (floatBtn) floatBtn.hidden = true;
-    hideSgFloat();
+    hideSgFloat(); hideNoteFloat();
     pendingWord = ''; pendingPassage = null;
     renderQChips();
   };
@@ -7716,13 +7799,13 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
   function checkSelection(){
     if (!floatBtn || !bodyEl || !$('#panel-nikaya') || $('#panel-nikaya').hidden) {
       if (floatBtn) floatBtn.hidden = true;
-      hideSgFloat(); pendingWord = ''; pendingPassage = null;
+      hideSgFloat(); hideNoteFloat(); pendingWord = ''; pendingPassage = null;
       return;
     }
     const sel = window.getSelection ? window.getSelection() : null;
     if (!sel || sel.isCollapsed || !sel.rangeCount) {
       if (sgHoverDown) return; /* 사경하기 버튼을 누르는 동안은 잠시 유지 */
-      floatBtn.hidden = true; hideSgFloat();
+      floatBtn.hidden = true; hideSgFloat(); hideNoteFloat();
       pendingWord = ''; pendingPassage = null;
       return;
     }
@@ -7730,7 +7813,7 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
     const anc = range.commonAncestorContainer;
     const titleEl = $('#nikayaTitle'), subEl = $('#nikayaSub');
     if (!bodyEl.contains(anc) && !(titleEl && titleEl.contains(anc)) && !(subEl && subEl.contains(anc))) {
-      floatBtn.hidden = true; hideSgFloat();
+      floatBtn.hidden = true; hideSgFloat(); hideNoteFloat();
       pendingWord = ''; pendingPassage = null;
       return;
     }
@@ -7752,7 +7835,29 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
         left: b.left, top: b.top, right: b.right, bottom: b.bottom,
         lastLeft: last ? last.left : null, lastRight: last ? last.right : null, lastBottom: last ? last.bottom : null
       };
-      if (sgFloatBtn) {
+      if (noteFloatBtn) noteFloatBtn.addEventListener('click', () => {
+    const w = pendingWord; hideNoteFloat();
+    if (floatBtn) floatBtn.hidden = true;
+    if (!w) return;
+    let occ = 1;
+    try {
+      const sel = window.getSelection();
+      if (sel && sel.rangeCount && bodyEl){
+        const pre = document.createRange();
+        pre.selectNodeContents(bodyEl);
+        pre.setEnd(sel.getRangeAt(0).startContainer, sel.getRangeAt(0).startOffset);
+        occ = pre.toString().split(w).length;
+      }
+    } catch(e){}
+    try { window.getSelection().removeAllRanges(); } catch(e){}
+    const seq = nikayaState.seq;
+    const list = nkLocalNotes().filter(n => !(n.seq === seq && n.word === w && (n.occ || 1) === occ));
+    list.push({ seq, word:w, occ, status:'pending', by:'yeonkkot' });
+    try { localStorage.setItem(NK_NOTES_LOCAL, JSON.stringify(list)); } catch(e){}
+    applyNikayaNotes(seq);
+    toast('“' + w + '” 주석 준비중으로 표시했어요.');
+  });
+  if (sgFloatBtn) {
         sgFloatBtn.hidden = false;
         const bw = sgFloatBtn.offsetWidth || 108, bh = sgFloatBtn.offsetHeight || 36;
         const vw = window.innerWidth || 360, vh = window.innerHeight || 600;
@@ -7768,11 +7873,12 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
       }
       return;
     }
-    pendingPassage = null; hideSgFloat();
+    pendingPassage = null; hideSgFloat(); hideNoteFloat();
     if (w.length < 1 || w.length > 18) { floatBtn.hidden = true; return; }
     pendingWord = w;
     if (floatTxt) floatTxt.textContent = '“' + w + '” 검색';
     floatBtn.hidden = false;
+    if (noteFloatBtn && inBody) noteFloatBtn.hidden = false;
   }
   document.addEventListener('selectionchange', () => { clearTimeout(selTimer); selTimer = setTimeout(checkSelection, 140); });
   if (floatBtn) floatBtn.addEventListener('click', () => {
