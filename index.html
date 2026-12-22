@@ -1343,6 +1343,8 @@
   .nk-sg-float:active{transform:scale(.96)}
   .nk-note-float{position:fixed;left:50%;bottom:132px;transform:translateX(-50%);z-index:86;display:flex;align-items:center;gap:6px;padding:9px 15px;border-radius:999px;border:1px solid #d89b38;background:var(--card);color:var(--ink);box-shadow:0 8px 24px rgba(0,0,0,.18);font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
   .nk-note-float[hidden]{display:none}
+  .nk-note-word{text-decoration:underline;text-decoration-color:#b9b3a4;text-decoration-thickness:2px;text-underline-offset:3px}
+  .nk-note-word.is-done{text-decoration-color:#d89b38}
   .nk-note-btn{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;margin:0 1px;padding:0;border-radius:50%;border:1px solid #b9b3a4;background:#e8e4d8;color:#8a8574;font:inherit;font-size:11px;font-weight:800;line-height:1;vertical-align:super;cursor:pointer}
   .nk-note-btn::after{content:"?"}
   .nk-note-btn.is-done{border-color:#d89b38;background:#f3d98b;color:#7a5205}
@@ -3681,7 +3683,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261222-1913b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261222-1915b</p>
   </footer>
 </div>
 
@@ -7363,6 +7365,8 @@ async function applyNikayaNotes(seq){
   nkLocalNotes().forEach(n => merged.set(n.seq + '|' + n.word + '|' + (n.occ || 1), n));
   server.forEach(n => merged.set(n.seq + '|' + n.word + '|' + (n.occ || 1), n)); /* 서버(완성)가 이김 */
   bodyEl.querySelectorAll('.nk-note-btn').forEach(b => b.remove());
+  bodyEl.querySelectorAll('.nk-note-word').forEach(w => w.replaceWith(document.createTextNode(w.textContent)));
+  bodyEl.normalize();
   merged.forEach(note => {
     if (Number(note.seq) !== seq || !note.word) return;
     let seen = 0; const want = Number(note.occ || 1);
@@ -7379,7 +7383,12 @@ async function applyNikayaNotes(seq){
         if (at < 0) break;
         seen++;
         if (seen === want){
-          const after = node.splitText(at + note.word.length);
+          const mid = node.splitText(at);
+          const after = mid.splitText(note.word.length);
+          const wrap = document.createElement('span');
+          wrap.className = 'nk-note-word' + (note.status === 'done' && note.text ? ' is-done' : '');
+          wrap.textContent = mid.nodeValue;
+          mid.parentNode.replaceChild(wrap, mid);
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'nk-note-btn' + (note.status === 'done' && note.text ? ' is-done' : '');
