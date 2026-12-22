@@ -29,20 +29,11 @@ self.addEventListener('notificationclick', e => {
     for (const c of list) {
       if (c.url.indexOf(self.registration.scope) === 0 && 'focus' in c) {
         /* 이미 열린 앱에는 주소(딥링크 쿼리 포함)를 그대로 넘겨 새로고침 없이 해당 편으로 이동하게 합니다.
-           앱이 응답하지 않으면(옛 버전 등) navigate로 이동합니다. */
-        let handled = false;
-        try {
-          if ('postMessage' in c && typeof MessageChannel !== 'undefined') {
-            handled = await new Promise(res => {
-              const ch = new MessageChannel();
-              const t = setTimeout(() => res(false), 400);
-              ch.port1.onmessage = () => { clearTimeout(t); res(true); };
-              c.postMessage({ type: 'shimteo-open', url }, [ch.port2]);
-            });
-          }
-        } catch(_) {}
-        if (!handled) { try { if ('navigate' in c && c.url !== url) await c.navigate(url); } catch(_) {} }
-        return c.focus();
+           대기(MessageChannel/타임아웃) 없이 즉시 넘기고, focus가 실패하면 openWindow로 폴백합니다. */
+        try { c.postMessage({ type: 'shimteo-open', url }); } catch(_) {}
+        try { const focused = await c.focus(); if (focused) return focused; } catch(_) {}
+        if (self.clients.openWindow) return self.clients.openWindow(url);
+        return;
       }
     }
     if (self.clients.openWindow) return self.clients.openWindow(url);
