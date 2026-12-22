@@ -3717,7 +3717,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261222-2112b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261222-2142b</p>
   </footer>
 </div>
 
@@ -7320,7 +7320,8 @@ function appendNikayaTopBadge(bodyEl, kind, text, data){
 }
 
 /* 니까야 주석: 본문은 건드리지 않고 nikaya/notes.json의 완성 각주만 모두에게 보이고,
-   각주요청(준비중)은 요청한 본인 폰(localStorage)에만 남겨 본인만 보고 지울 수 있습니다.
+   각주요청은 서버(nikaya_note_requests)에 남기되 본인(uid)에게만 보이고 본인만 지울 수 있습니다.
+   길벗이 매일 06:10에 요청을 읽어 중복을 정리하고 설명을 답니다.
    설명이 달려 notes.json에 완성 각주가 되면 컬러 ?로 모두에게 보입니다.
    notes.json 항목: {seq, word, occ(본문에서 몇 번째 등장인지, 1부터), status:'done'|'pending', by, text}
    불러오기는 매번 새로 받지 않고 notes.json의 rev를 ?v=에 맞춰 캐시를 씁니다.
@@ -7328,6 +7329,44 @@ function appendNikayaTopBadge(bodyEl, kind, text, data){
 let nkNotesCache = null;
 const NK_NOTES_LOCAL = 'shimteo.nikaya.notes.pending.v1';
 function nkLocalNotes(){ try { const a = JSON.parse(localStorage.getItem(NK_NOTES_LOCAL) || '[]'); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
+function nkSaveLocalNotes(list){ try { localStorage.setItem(NK_NOTES_LOCAL, JSON.stringify(list)); } catch(e){} }
+/* 각주요청 서버 저장 규격: 필드 seq·word·occ·status('open')·uid·createdAt만.
+   목록 조회는 반드시 where('uid','==',auth.uid)로 본인 것만 가져옵니다(타인 요청은 보이지 않음). */
+let nkMyReqCache = null, nkMyReqPromise = null;
+function nkReqDocId(uid, seq, word, occ){ return uid + '_' + seq + '_' + (occ || 1) + '_' + encodeURIComponent(word); }
+async function nkLoadMyNoteRequests(){
+  if (nkMyReqCache) return nkMyReqCache;
+  if (nkMyReqPromise) return nkMyReqPromise;
+  nkMyReqPromise = (async () => {
+    try {
+      const f = await readyForWrite();
+      if (!f || !myUid) return nkLocalNotes();
+      const snap = await f.getDocs(f.query(f.collection(f.db, 'nikaya_note_requests'), f.where('uid', '==', myUid), f.limit(200)));
+      const list = snap.docs.map(d => { const x = d.data() || {}; return { seq:Number(x.seq), word:x.word, occ:Number(x.occ || 1), status:'pending', by:'request', reqId:d.id }; })
+        .filter(n => n.seq > 0 && n.word);
+      /* 예전에 본인 폰에만 남아 있던 요청을 서버로 옮깁니다(완성 각주는 제외, 중복은 문서 id로 방지). */
+      const done = await nkLoadNotes();
+      const has = new Set(list.map(n => n.seq + '|' + n.word + '|' + n.occ));
+      for (const n of nkLocalNotes()){
+        const key = Number(n.seq) + '|' + n.word + '|' + (n.occ || 1);
+        if (!n.word || has.has(key)) continue;
+        if (done.some(d => Number(d.seq) === Number(n.seq) && d.word === n.word && (d.occ || 1) === (n.occ || 1) && d.status === 'done')) continue;
+        const reqId = nkReqDocId(myUid, Number(n.seq), n.word, n.occ || 1);
+        try {
+          await f.setDoc(f.doc(f.db, 'nikaya_note_requests', reqId),
+            { seq:Number(n.seq), word:n.word, occ:Number(n.occ || 1), status:'open', uid:myUid, createdAt:f.serverTimestamp() });
+          list.push({ seq:Number(n.seq), word:n.word, occ:Number(n.occ || 1), status:'pending', by:'request', reqId });
+          has.add(key);
+        } catch(e){}
+      }
+      nkMyReqCache = list;
+      nkSaveLocalNotes(list);
+      return list;
+    } catch(e){ return nkLocalNotes(); }
+    finally { nkMyReqPromise = null; }
+  })();
+  return nkMyReqPromise;
+}
 async function nkLoadNotes(){
   if (nkNotesCache) return nkNotesCache;
   let server = [];
@@ -7404,10 +7443,15 @@ function nkAskDeleteNote(note, anchorEl){
   const go = $('#nkNoteGoto'); if (go) go.hidden = true;
   const conf = $('#nkNoteConfirm'); if (conf) conf.hidden = true;
   const yes = $('#nkNoteDelYes'), no = $('#nkNoteDelNo');
-  if (yes) yes.onclick = () => {
-    const list = nkLocalNotes().filter(n => !(Number(n.seq) === Number(note.seq) && n.word === note.word && (n.occ || 1) === (note.occ || 1)));
-    try { localStorage.setItem(NK_NOTES_LOCAL, JSON.stringify(list)); } catch(e){}
+  if (yes) yes.onclick = async () => {
+    const keep = n => !(Number(n.seq) === Number(note.seq) && n.word === note.word && (n.occ || 1) === (note.occ || 1));
+    nkSaveLocalNotes(nkLocalNotes().filter(keep));
+    if (nkMyReqCache) nkMyReqCache = nkMyReqCache.filter(keep);
     pop.hidden = true; nkNoteAnchor = null;
+    try {
+      const f = await readyForWrite();
+      if (f && myUid) await f.deleteDoc(f.doc(f.db, 'nikaya_note_requests', note.reqId || nkReqDocId(myUid, Number(note.seq), note.word, note.occ || 1)));
+    } catch(e){}
     applyNikayaNotes(Number(note.seq));
     toast('“' + note.word + '” 각주 요청을 지웠어요.');
   };
@@ -7494,12 +7538,13 @@ async function nkToggleDict(){
 if ($('#nkDictBtn')) $('#nkDictBtn').addEventListener('click', nkToggleDict);
 async function applyNikayaNotes(seq){
   const bodyEl = $('#nikayaBody'); if (!bodyEl) return;
-  const server = await nkLoadNotes();
+  const [server, myReqs] = await Promise.all([nkLoadNotes(),
+    Promise.race([nkLoadMyNoteRequests(), new Promise(r => setTimeout(() => r(nkLocalNotes()), 3500))])]);
   if (nikayaState.renderedSeq !== seq) return;
   const merged = new Map();
-  nkLocalNotes().forEach(n => merged.set(n.seq + '|' + n.word + '|' + (n.occ || 1), n)); /* 내 요청은 내 폰에만 보임 */
+  myReqs.forEach(n => merged.set(n.seq + '|' + n.word + '|' + (n.occ || 1), n)); /* 내 요청은 서버에 남되 본인에게만 보임 */
   server.filter(n => n.status === 'done' && n.text).forEach(n => merged.set(n.seq + '|' + n.word + '|' + (n.occ || 1), n)); /* 설명 달린 각주만 모두에게, 완성 각주가 이김(컬러) */
-  const localKeys = new Set(nkLocalNotes().map(n => n.seq + '|' + n.word + '|' + (n.occ || 1)));
+  const localKeys = new Set(myReqs.map(n => n.seq + '|' + n.word + '|' + (n.occ || 1)));
   bodyEl.querySelectorAll('.nk-note-btn').forEach(b => b.remove());
   bodyEl.querySelectorAll('.nk-note-word').forEach(w => w.replaceWith(document.createTextNode(w.textContent)));
   bodyEl.normalize();
@@ -8131,12 +8176,26 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
       const seq = nikayaState.seq;
       const done = (await nkLoadNotes()).some(n => Number(n.seq)===seq && n.word===w && (n.occ||1)===occ && n.status==='done');
       if (done){ toast('“' + w + '”는 이미 각주가 있어요.'); return; }
-      if (nkLocalNotes().some(n => Number(n.seq)===seq && n.word===w && (n.occ||1)===occ)){ toast('“' + w + '”는 이미 각주 요청이 있어요.'); return; }
-      const list = nkLocalNotes();
-      list.push({ seq, word:w, occ, status:'pending', by:'request' });
-      try { localStorage.setItem(NK_NOTES_LOCAL, JSON.stringify(list)); } catch(err){}
+      const mine = await nkLoadMyNoteRequests();
+      if (mine.some(n => Number(n.seq)===seq && n.word===w && (n.occ||1)===occ)){ toast('“' + w + '”는 이미 각주 요청이 있어요.'); return; }
+      const note = { seq, word:w, occ, status:'pending', by:'request' };
+      let saved = false;
+      try {
+        const f = await readyForWrite();
+        if (f && myUid){
+          note.reqId = nkReqDocId(myUid, seq, w, occ);
+          const ref = f.doc(f.db, 'nikaya_note_requests', note.reqId);
+          const exist = await f.getDoc(ref);
+          if (exist.exists()){ toast('“' + w + '”는 이미 각주 요청이 있어요.'); return; }
+          await f.setDoc(ref, { seq, word:w, occ, status:'open', uid:myUid, createdAt:f.serverTimestamp() });
+          saved = true;
+        }
+      } catch(err){}
+      const list = (nkMyReqCache || mine).filter(n => !(Number(n.seq)===seq && n.word===w && (n.occ||1)===occ));
+      list.push(note); nkMyReqCache = list; nkSaveLocalNotes(list);
       applyNikayaNotes(seq);
-      toast('“' + w + '” 각주를 요청했어요. 설명이 달리면 색이 들어갑니다.');
+      toast(saved ? '“' + w + '” 각주를 요청했어요. 설명이 달리면 색이 들어갑니다.'
+                  : '“' + w + '” 각주 요청이 이 기기에만 남았어요. 연결되면 다시 요청해 주세요.');
     });
     window.addEventListener('scroll', () => { hideNoteFloat(); }, true);
     window.addEventListener('resize', () => { hideNoteFloat(); });
