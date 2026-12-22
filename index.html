@@ -3643,7 +3643,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261222-1418a</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261222-1438a</p>
   </footer>
 </div>
 
@@ -10064,6 +10064,7 @@ async function syncDharmaReplies(){
     let changed = false;
     const markKeys = [];
     const seenIds = new Set();
+    let newReplyArrived = false;
     const applyDoc = (docId, x) => {
       seenIds.add(docId);
       const k = String(x.date || '');
@@ -10075,7 +10076,10 @@ async function syncDharmaReplies(){
       const rep = String(x.reply || '');
       const src = String(x.source || '');
       const tone = x.tone === 'polite' ? 'polite' : 'buddha';
-      if (rec.dharmaReply !== rep){ rec.dharmaReply = rep; changed = true; }
+      if (rec.dharmaReply !== rep){
+        if (!String(rec.dharmaReply || '').trim() && rep.trim()) newReplyArrived = true;
+        rec.dharmaReply = rep; changed = true;
+      }
       if (rec.dharmaSource !== src){ rec.dharmaSource = src; changed = true; }
       if (rec.dharmaTone !== tone){ rec.dharmaTone = tone; changed = true; }
       markKeys.push(k);
@@ -10095,6 +10099,8 @@ async function syncDharmaReplies(){
       if (popOpen()) refreshPopView();
       // 도반방 글에도 합장 표시 상태를 맞춰, 다른 브라우저에서도 보이게 합니다
       markKeys.forEach(k => { syncSharedDharmaStatus(k).catch(()=>{}); });
+      // 처음으로 새 답장이 채워졌을 때만 1회 안내 (푸시로 들어온 첫 안내는 notifyShimteo가 건너뜀)
+      if (newReplyArrived) notifyShimteo('올려 주신 마음에 부처님법 답장이 도착했어요', 'all');
     }
     return true;
   } catch(e){
