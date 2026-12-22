@@ -3717,7 +3717,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261222-2142b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261222-2146b</p>
   </footer>
 </div>
 
@@ -7551,21 +7551,25 @@ async function applyNikayaNotes(seq){
   merged.forEach(note => {
     if (Number(note.seq) !== seq || !note.word) return;
     let seen = 0; const want = Number(note.occ || 1);
+    /* 한 칸 띄어진 말(예: 네 가지 대중)도 찾을 수 있게 띄어쓰기 차이는 무시합니다. */
+    const pat = String(note.word).trim().split(/\s+/)
+      .map(c => c.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('\\s+');
+    const re = new RegExp(pat, 'g');
     const walker = document.createTreeWalker(bodyEl, NodeFilter.SHOW_TEXT, null);
     const nodes = []; let tn;
     while ((tn = walker.nextNode())) {
       if (tn.parentElement && tn.parentElement.closest('.nk-pali,.nk-q,.nk-l-row')) continue;
-      if (tn.nodeValue && tn.nodeValue.includes(note.word)) nodes.push(tn);
+      if (tn.nodeValue) nodes.push(tn);
     }
     for (const node of nodes){
-      let from = 0;
-      while (true){
-        const at = node.nodeValue.indexOf(note.word, from);
-        if (at < 0) break;
+      re.lastIndex = 0;
+      let m;
+      while ((m = re.exec(node.nodeValue))){
+        const at = m.index;
         seen++;
         if (seen === want){
           const mid = node.splitText(at);
-          const after = mid.splitText(note.word.length);
+          const after = mid.splitText(m[0].length);
           const wrap = document.createElement('span');
           wrap.className = 'nk-note-word' + (note.status === 'done' && note.text ? ' is-done' : ''); wrap.dataset.noteKey = note.seq + '|' + note.word + '|' + (note.occ || 1);
           wrap.textContent = mid.nodeValue;
@@ -7578,28 +7582,36 @@ async function applyNikayaNotes(seq){
           after.parentNode.insertBefore(btn, after);
           return;
         }
-        from = at + note.word.length;
+        if (!m[0].length) re.lastIndex++;
       }
     }
   });
   /* 편별 각주 박스: 각주 있는 편만 본문 위 네모 박스에 '각주'와 단어들을 나란히.
+     설명 달린 각주는 모두에게, 내 각주요청은 본인에게만 회색으로 보입니다.
      본문 밖이라 TTS가 읽지 않고, 누르면 이동하지 않고 그 자리에서 설명 레이어가 뜹니다. */
   const epBox = $('#nkEpNotes');
   if (epBox){
     epBox.innerHTML = '';
-    const btns = [...bodyEl.querySelectorAll('.nk-note-btn.is-done')]; /* 상단 박스는 설명 달린 각주만 */
-    if (!btns.length){ epBox.hidden = true; }
+    const btns = [...bodyEl.querySelectorAll('.nk-note-btn')];
+    const shownKeys = new Set(btns.map(b => b.dataset.noteKey));
+    /* 본문에서 자리를 못 찾은 말(띄어쓰기가 갈리는 경우 등)도 상단에는 보이게 합니다. */
+    const entries = btns.map(b => ({ key:b.dataset.noteKey, note:merged.get(b.dataset.noteKey) }));
+    merged.forEach(note => {
+      const key = note.seq + '|' + note.word + '|' + (note.occ || 1);
+      if (Number(note.seq) === seq && note.word && !shownKeys.has(key)) entries.push({ key, note });
+    });
+    if (!entries.length){ epBox.hidden = true; }
     else {
       const label = document.createElement('span'); label.className = 'nk-ep-notes-label'; label.textContent = '각주';
       epBox.appendChild(label);
-      btns.forEach(b => {
-        const note = merged.get(b.dataset.noteKey); if (!note) return;
+      entries.forEach(({ key, note }) => {
+        if (!note) return;
         const chip = document.createElement('button');
         chip.type = 'button';
         chip.className = 'nk-ep-note' + (note.status === 'done' && note.text ? '' : ' is-pending');
         chip.textContent = note.word;
         chip.setAttribute('aria-label', note.word + (note.status === 'done' ? ' 각주 설명 보기' : ' 각주 대기중'));
-        chip.addEventListener('click', e => { e.stopPropagation(); if (localKeys.has(b.dataset.noteKey) && !(note.status === 'done' && note.text)) nkAskDeleteNote(note, chip); else nkShowNotePop(note, false, chip); });
+        chip.addEventListener('click', e => { e.stopPropagation(); if (localKeys.has(key) && !(note.status === 'done' && note.text)) nkAskDeleteNote(note, chip); else nkShowNotePop(note, false, chip); });
         epBox.appendChild(chip);
       });
       epBox.hidden = epBox.children.length < 2;
@@ -8105,9 +8117,10 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
     let inBody = bodyEl.contains(anc);
     if (!inBody) { try { inBody = range.intersectsNode(bodyEl); } catch(e){} }
     const passageText = sgNormalizeNikayaText(raw);
-    /* 2어절 이상(공백 포함) 또는 10자 초과 구절 → 선택 영역 바로 아래 "사경하기" 버튼만 */
+    /* 2어절 이상(공백 포함) 또는 10자 초과 구절 → 선택 영역 바로 아래 "사경하기" 버튼.
+       한 칸 띄어진 말도 18자 이내면 각주요청 버튼을 함께 보여줍니다. */
     if (inBody && passageText && (/\s/.test(w) || w.length > 10)) {
-      floatBtn.hidden = true; hideNoteFloat(); pendingWord = '';
+      floatBtn.hidden = true; pendingWord = '';
       let last = null;
       try { const rects = range.getClientRects(); if (rects && rects.length) last = rects[rects.length - 1]; } catch(e){}
       const b = range.getBoundingClientRect();
@@ -8132,6 +8145,26 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
         sgFloatBtn.style.left = Math.round(left) + 'px';
         sgFloatBtn.style.top = Math.round(top) + 'px';
       }
+      /* 띄어진 말도 각주요청 가능: 문단을 넘지 않고 18자 이내일 때만 선택 끝 행에 붙입니다. */
+      if (noteFloatBtn && w.length >= 1 && w.length <= 18 && !/\n\s*\n/.test(raw)) {
+        pendingWord = w; pendingOcc = 1;
+        try {
+          const pre = document.createRange(); pre.selectNodeContents(bodyEl); pre.setEnd(range.startContainer, range.startOffset);
+          const pat = w.split(/\s+/).map(c => c.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('\\s+');
+          pendingOcc = (pre.toString().match(new RegExp(pat, 'g')) || []).length + 1;
+        } catch(e){}
+        const b2 = last || range.getBoundingClientRect();
+        noteFloatBtn.hidden = false;
+        const bw = noteFloatBtn.offsetWidth || 84, bh = noteFloatBtn.offsetHeight || 34;
+        const vw = window.innerWidth || 360, vh = window.innerHeight || 600;
+        let left = b2.right + 6;
+        if (left + bw > vw - 8) left = b2.left - bw - 6;
+        left = Math.max(8, Math.min(vw - bw - 8, left));
+        let top = b2.top + (b2.height - bh) / 2;
+        top = Math.max(8, Math.min(vh - bh - 8, top));
+        noteFloatBtn.style.left = Math.round(left) + 'px';
+        noteFloatBtn.style.top = Math.round(top) + 'px';
+      } else hideNoteFloat();
       return;
     }
     pendingPassage = null; hideSgFloat(); hideNoteFloat();
@@ -8168,7 +8201,7 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
   if (noteFloatBtn) {
     ['pointerdown','touchstart','mousedown'].forEach(ev => noteFloatBtn.addEventListener(ev, () => { noteHoverDown = true; setTimeout(() => { noteHoverDown = false; }, 600); }, { passive:true }));
     noteFloatBtn.addEventListener('click', async () => {
-      const w = pendingWord; hideNoteFloat();
+      const w = pendingWord; hideNoteFloat(); hideSgFloat();
       if (floatBtn) floatBtn.hidden = true;
       if (!w) return;
       const occ = pendingOcc || 1;
@@ -8210,7 +8243,7 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
     sgFloatBtn.addEventListener('click', e => {
       e.preventDefault(); e.stopPropagation();
       const p = pendingPassage;
-      sgFloatBtn.hidden = true; pendingPassage = null;
+      sgFloatBtn.hidden = true; hideNoteFloat(); pendingPassage = null;
       try { window.getSelection().removeAllRanges(); } catch(err){}
       if (!p || !p.text) return;
       if (typeof sgOpenFromNikaya === 'function') sgOpenFromNikaya(p.text, p.title, p.sub);
