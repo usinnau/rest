@@ -1290,6 +1290,13 @@
   .nk-dict-item{display:inline-flex;align-items:center;gap:5px;box-sizing:border-box;padding:7px 11px;border:1px solid rgba(216,155,56,.55);border-radius:999px;background:rgba(216,155,56,.10);color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
   .nk-dict-item:active{background:rgba(216,155,56,.18)}
   .nk-dict-item small{font-size:11.5px;font-weight:400;color:var(--ink-faint);white-space:nowrap}
+  .nk-ep-notes{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px;padding:8px 10px;border:1px solid rgba(216,155,56,.55);border-radius:12px;background:rgba(216,155,56,.08)}
+  .nk-ep-notes[hidden]{display:none}
+  .nk-ep-notes-label{font-size:12.5px;font-weight:800;color:#8a5a10;white-space:nowrap}
+  html[data-theme="dark"] .nk-ep-notes-label{color:#f0c46b}
+  .nk-ep-note{padding:5px 10px;border:1px solid rgba(216,155,56,.55);border-radius:999px;background:rgba(216,155,56,.12);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+  .nk-ep-note.is-pending{border-color:var(--line);background:transparent;color:var(--ink-faint)}
+  .nk-note-word.is-flash{background:rgba(243,217,139,.85);border-radius:4px;transition:background .3s}
   .nk-note-goto{margin-top:12px;padding:8px 14px;border-radius:999px;border:1px solid #d89b38;background:rgba(216,155,56,.14);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
   .nk-note-goto[hidden]{display:none}
   .nk-search-box{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.78)}
@@ -3531,6 +3538,7 @@
       <p class="nikaya-meta" id="nikayaMeta"></p>
       <h3 class="nikaya-title" id="nikayaTitle"></h3>
       <p class="nikaya-sub" id="nikayaSub"></p>
+      <div class="nk-ep-notes" id="nkEpNotes" hidden aria-label="이 편 각주"></div>
       <div class="nikaya-body" id="nikayaBody">경전을 불러오고 있습니다…</div>
       <p class="nikaya-foot-info" id="nikayaInfo"></p>
       <div class="nikaya-nav">
@@ -3687,7 +3695,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261222-1944b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261222-1948b</p>
   </footer>
 </div>
 
@@ -7419,12 +7427,12 @@ async function applyNikayaNotes(seq){
           const mid = node.splitText(at);
           const after = mid.splitText(note.word.length);
           const wrap = document.createElement('span');
-          wrap.className = 'nk-note-word' + (note.status === 'done' && note.text ? ' is-done' : '');
+          wrap.className = 'nk-note-word' + (note.status === 'done' && note.text ? ' is-done' : ''); wrap.dataset.noteKey = note.seq + '|' + note.word + '|' + (note.occ || 1);
           wrap.textContent = mid.nodeValue;
           mid.parentNode.replaceChild(wrap, mid);
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = 'nk-note-btn' + (note.status === 'done' && note.text ? ' is-done' : '');
+          btn.className = 'nk-note-btn' + (note.status === 'done' && note.text ? ' is-done' : ''); btn.dataset.noteKey = note.seq + '|' + note.word + '|' + (note.occ || 1);
           btn.setAttribute('aria-label', note.word + (note.status === 'done' ? ' 주석 보기' : ' 주석 준비중'));
           btn.addEventListener('click', e => { e.stopPropagation(); nkShowNotePop(note, false, btn); });
           after.parentNode.insertBefore(btn, after);
@@ -7434,6 +7442,35 @@ async function applyNikayaNotes(seq){
       }
     }
   });
+  /* 편별 각주 박스: 각주 있는 편만 본문 위 네모 박스에 '각주'와 단어들을 나란히.
+     본문 밖이라 TTS가 읽지 않고, 누르면 본문 해당 위치로 이동합니다. */
+  const epBox = $('#nkEpNotes');
+  if (epBox){
+    epBox.innerHTML = '';
+    const btns = [...bodyEl.querySelectorAll('.nk-note-btn')];
+    if (!btns.length){ epBox.hidden = true; }
+    else {
+      const label = document.createElement('span'); label.className = 'nk-ep-notes-label'; label.textContent = '각주';
+      epBox.appendChild(label);
+      btns.forEach(b => {
+        const note = merged.get(b.dataset.noteKey); if (!note) return;
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'nk-ep-note' + (note.status === 'done' && note.text ? '' : ' is-pending');
+        chip.textContent = note.word;
+        chip.setAttribute('aria-label', note.word + ' 각주 위치로 이동');
+        chip.addEventListener('click', () => {
+          const wrap = bodyEl.querySelector('.nk-note-word[data-note-key="' + CSS.escape(b.dataset.noteKey) + '"]') || b;
+          const y = wrap.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.38;
+          window.scrollTo({top: Math.max(0, y), behavior:'smooth'});
+          wrap.classList.add('is-flash');
+          setTimeout(() => wrap.classList.remove('is-flash'), 1600);
+        });
+        epBox.appendChild(chip);
+      });
+      epBox.hidden = epBox.children.length < 2;
+    }
+  }
 }
 document.addEventListener('click', e => {
   const pop = $('#nkNotePop');
@@ -7459,6 +7496,7 @@ async function renderNikayaSeq(seq){
   $('#nikayaSub').textContent = item.sub || '';
   const bodyEl = $('#nikayaBody');
   bodyEl.innerHTML = '';
+  const epBox0 = $('#nkEpNotes'); if (epBox0){ epBox0.innerHTML = ''; epBox0.hidden = true; }
   let chunkNo = 0;
   /* 니까야 마커: [Q:질문자|주제]질문 본문[/Q]는 작은 배지 + 일반 문단,
      [B:ID]말씀[/B]은 금빛 선 문단, [P]빨리어[/P]는 작고 연한 이탤릭으로 그립니다.
