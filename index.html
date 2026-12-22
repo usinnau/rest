@@ -3647,7 +3647,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261222-1504a</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261222-1710a</p>
   </footer>
 </div>
 
@@ -3917,13 +3917,30 @@ applyTheme();
    도반방에 올린 글을 서버(보안 규칙)가 글쓴이에게만 잠가 둡니다.
    ============================================================ */
 const IS_ADMIN_URL = new URLSearchParams(location.search).has('lotus');
-/* 푸시 알림을 누르고 들어온 경우(?from=push)를 기억해 두고, 주소창에서는 from=push만 깔끔히 지웁니다 */
+/* 푸시 알림을 누르고 들어온 경우(?from=push)를 기억해 두고, 주소창에서는 from=push만 깔끔히 지웁니다.
+   함께 붙는 딥링크(?slot=morning|lunch|evening, ?tab=nikaya&seq=N)도 여기서 읽어 두고 주소창에서 정리합니다 */
 let cameFromPush = false;
+let PUSH_LINK = null;
+function parsePushLink(u){
+  try {
+    const sp = new URL(u, location.href).searchParams;
+    if (sp.get('from') === 'push') cameFromPush = true;
+    const slot = sp.get('slot'), tab = sp.get('tab');
+    const seq = parseInt(sp.get('seq'), 10);
+    const link = {
+      slot: (slot === 'morning' || slot === 'lunch' || slot === 'evening') ? slot : '',
+      tab: tab === 'nikaya' ? 'nikaya' : '',
+      seq: (seq > 0 ? seq : 0)
+    };
+    if (link.slot || link.tab) return link;
+  } catch(e){}
+  return null;
+}
 try {
+  PUSH_LINK = parsePushLink(location.href);
   const _u = new URL(location.href);
-  if (_u.searchParams.get('from') === 'push'){
-    cameFromPush = true;
-    _u.searchParams.delete('from');
+  if (PUSH_LINK || _u.searchParams.has('from')){
+    ['from', 'slot', 'tab', 'seq'].forEach(k => _u.searchParams.delete(k));
     history.replaceState(history.state, '', _u.pathname + _u.search + _u.hash);
   }
 } catch(e){}
@@ -14448,6 +14465,15 @@ function igniteTodayCandle(){
 
 if ('serviceWorker' in navigator && !IS_ADMIN_URL){
   navigator.serviceWorker.register('sw.js').catch(()=>{});
+  /* 앱이 이미 열려 있을 때 알림을 누르면 sw.js가 보내는 신호를 받아 해당 편으로 바로 이동합니다 */
+  navigator.serviceWorker.addEventListener('message', e => {
+    const d = e.data || {};
+    if (!d || d.type !== 'shimteo-open') return;
+    const link = parsePushLink(d.url || '');
+    if (!link) return;
+    if (e.ports && e.ports[0]) { try { e.ports[0].postMessage('ok'); } catch(_){} }
+    applyPushLink(link).catch(()=>{});
+  });
 }
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
@@ -15079,6 +15105,43 @@ async function loadPosts(){
   }
 }
 
+/* ---------- 알림 딥링크: 쉼터 슬롯 글 / 니까야 편으로 바로 이동 ---------- */
+function slotPostFor(slot){
+  if (!Array.isArray(posts) || !posts.length) return null;
+  const hit = posts.find(p => typeof p.id === 'string' && p.id.slice(-(slot.length + 1)) === '-' + slot);
+  return hit || posts[0];
+}
+async function applySlotDeepLink(slot){
+  if (!posts.length) { try { await loadPosts(); } catch(e){} }
+  const p = slotPostFor(slot);
+  if (!p) return false;
+  if (state.tab !== 'today') showTab('today', { keepScroll: true, skipHistory: true });
+  ttsSavedMode = false;
+  renderHero(p, { keepSavedCont: true });
+  armReadSentinel();
+  window.scrollTo({ top: 0, behavior: 'auto' });
+  return true;
+}
+async function applyNikayaDeepLink(seq){
+  const want = seq > 0 ? seq : 0;
+  if (want){ nikayaState.seq = want; try { localStorage.setItem('shimteo.nikaya.seq', String(want)); } catch(e){} }
+  if (state.tab !== 'nikaya') showTab('nikaya', { keepScroll: true, skipHistory: true });
+  /* showTab이 시작한 catalog 요청과 첫 그리기가 끝날 때까지 잠깐 기다립니다 */
+  for (let i = 0; i < 100 && (!nikayaState.catalog || !nikayaState.renderedSeq); i++) await new Promise(r => setTimeout(r, 100));
+  const cat = nikayaState.catalog;
+  if (!cat || !cat.lastSeq) return false;
+  const target = want ? Math.max(1, Math.min(cat.lastSeq, want)) : cat.lastSeq;
+  if (nikayaState.renderedSeq !== target) await renderNikayaSeq(target);
+  if (typeof updateNikayaTtsBtn === 'function') updateNikayaTtsBtn();
+  window.scrollTo({ top: 0, behavior: 'auto' });
+  return true;
+}
+async function applyPushLink(link){
+  if (!link) return false;
+  if (link.slot) return applySlotDeepLink(link.slot);
+  if (link.tab === 'nikaya') return applyNikayaDeepLink(link.seq);
+  return false;
+}
 async function _bootRun(){
   if (!IS_ADMIN_URL){
     refreshSharedWhenSignedIn();
@@ -15094,7 +15157,9 @@ async function _bootRun(){
   }
   loadNickname(); syncNickRow();
   renderPills(); renderBreathStats(); renderReadState();
-  const initialTab = state.tab || 'today';
+  const initialTab = (PUSH_LINK && PUSH_LINK.tab === 'nikaya') ? 'nikaya'
+    : (PUSH_LINK && PUSH_LINK.slot) ? 'today'
+    : (state.tab || 'today');
   if (initialTab !== 'today'){ const hi = $('#heroImg'); if (hi) hi.loading = 'lazy'; }
   try {
     const cachedHero = JSON.parse(localStorage.getItem('shimteo.hero.cache.v1') || 'null');
@@ -15114,6 +15179,7 @@ async function _bootRun(){
   showTab(initialTab, { keepScroll: true, skipHistory: true });
   delete document.documentElement.dataset.bootTab;
   await loadPosts();
+  if (PUSH_LINK){ const _pl = PUSH_LINK; PUSH_LINK = null; try { await applyPushLink(_pl); } catch(e){} }
   renderCalendar(); refreshNotes();
   if (state.view !== 'list') state.view = 'calendar';
   save();
