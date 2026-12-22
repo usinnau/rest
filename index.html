@@ -1312,6 +1312,7 @@
   .nk-seq-flash{position:fixed;left:50%;top:30%;transform:translateX(-50%);z-index:87;pointer-events:none;opacity:0;font-family:var(--serif);font-weight:600;line-height:1;font-size:clamp(72px,24vw,124px);color:var(--sage);text-shadow:0 2px 18px var(--card),0 0 42px var(--card);white-space:nowrap}
   .nk-seq-flash.long{font-size:clamp(54px,18vw,96px)}
   .nk-seq-flash small{font-size:.32em;margin-left:.08em}
+  .nk-seq-flash small.dir{margin-left:0;margin-right:.12em}
   @keyframes nkCoachArrows{0%,100%{transform:translateX(0);opacity:.78}50%{transform:translateX(-4px);opacity:1}}
   @keyframes nkCoachArrowsR{0%,100%{transform:translateX(0);opacity:.78}50%{transform:translateX(4px);opacity:1}}
   .nk-swipe-coach{position:fixed;left:50%;top:62%;transform:translate(-50%,-50%) scale(.96);z-index:92;width:162px;height:162px;border-radius:50%;border:1.5px solid rgba(216,155,56,.58);background:radial-gradient(circle at 38% 30%,rgba(255,250,238,.94),rgba(244,236,216,.92));box-shadow:0 16px 40px rgba(0,0,0,.22),inset 0 0 22px rgba(216,155,56,.14);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:16px;box-sizing:border-box;color:#2c251c;opacity:0;pointer-events:none;transition:opacity .48s ease,transform .48s ease}
@@ -3651,7 +3652,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261222-1816b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261222-1819b</p>
   </footer>
 </div>
 
@@ -7806,10 +7807,10 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
   const bodyEl = $('#nikayaBody'), hintEl = $('#nkSwipeHint'), seqEl = $('#nkSeqFlash');
   if (!bodyEl) return;
   let sx = 0, sy = 0, tracking = false, horiz = false, lastDx = 0, pinch = false, seqAnim = null, seqFlashing = false, seqShown = false;
-  const setSeqNum = seq => { if (!seqEl) return; seqEl.classList.toggle('long', String(seq).length >= 4); seqEl.innerHTML = seq + '<small>편</small>'; };
-  const showSeqFlash = seq => {
+  const setSeqNum = (seq, dir) => { if (!seqEl) return; seqEl.classList.toggle('long', String(seq).length >= 4); seqEl.innerHTML = (dir ? '<small class="dir">' + dir + '</small>' : '') + seq + '<small>편</small>'; };
+  const showSeqFlash = (seq, dir) => {
     if (!seqEl) return;
-    setSeqNum(seq);
+    setSeqNum(seq, dir);
     if (seqAnim) seqAnim.cancel();
     seqFlashing = true; seqEl.style.opacity = '0';
     if (!seqEl.animate){ seqFlashing = false; return; }
@@ -7875,9 +7876,9 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
       if (Math.abs(dx) >= THRESH) {
         const cat2 = nikayaState.catalog;
         const target = dx < 0 ? Math.min(nikayaState.seq + 1, cat2 ? cat2.lastSeq : nikayaState.seq + 1) : Math.max(nikayaState.seq - 1, 1);
-        setSeqNum(target);
+        setSeqNum(target, target === nikayaState.seq ? '' : (dx < 0 ? '다음' : '이전'));
         seqShown = true;
-        seqEl.style.opacity = String(Math.min(.9, .35 + (Math.abs(dx) - THRESH) / 90 * .55));
+        seqEl.style.opacity = '.9';
       } else {
         seqShown = false;
         seqEl.style.opacity = '0';
@@ -7915,13 +7916,13 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
       if (nikayaState.seq < cat.lastSeq){
         try { localStorage.setItem('shimteo.nikaya.coach.moved', '1'); } catch(e){}
         const nkCoachEl = $('#nkSwipeCoach'); if (nkCoachEl) { nkCoachEl.classList.remove('is-show'); nkCoachEl.hidden = true; }
-        stopNikayaTts(); if (wasShown) fadeSeqOut(); else showSeqFlash(nikayaState.seq + 1); renderNikayaSeq(nikayaState.seq + 1).then(scrollNkTopBar);
+        stopNikayaTts(); if (wasShown) fadeSeqOut(); else showSeqFlash(nikayaState.seq + 1, '다음'); renderNikayaSeq(nikayaState.seq + 1).then(scrollNkTopBar);
       } else { toast('다음편은 준비중입니다'); }
     } else if (dx > 0){
       if (nikayaState.seq > 1){
         try { localStorage.setItem('shimteo.nikaya.coach.moved', '1'); } catch(e){}
         const nkCoachEl = $('#nkSwipeCoach'); if (nkCoachEl) { nkCoachEl.classList.remove('is-show'); nkCoachEl.hidden = true; }
-        stopNikayaTts(); if (wasShown) fadeSeqOut(); else showSeqFlash(nikayaState.seq - 1); renderNikayaSeq(nikayaState.seq - 1).then(scrollNkTopBar);
+        stopNikayaTts(); if (wasShown) fadeSeqOut(); else showSeqFlash(nikayaState.seq - 1, '이전'); renderNikayaSeq(nikayaState.seq - 1).then(scrollNkTopBar);
       } else { toast('처음 글입니다'); }
     }
   }, { passive: true });
