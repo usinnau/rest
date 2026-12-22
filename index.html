@@ -3717,7 +3717,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261222-2146b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261222-2228b</p>
   </footer>
 </div>
 
@@ -7342,15 +7342,26 @@ async function nkLoadMyNoteRequests(){
       const f = await readyForWrite();
       if (!f || !myUid) return nkLocalNotes();
       const snap = await f.getDocs(f.query(f.collection(f.db, 'nikaya_note_requests'), f.where('uid', '==', myUid), f.limit(200)));
-      const list = snap.docs.map(d => { const x = d.data() || {}; return { seq:Number(x.seq), word:x.word, occ:Number(x.occ || 1), status:'pending', by:'request', reqId:d.id }; })
+      let list = snap.docs.map(d => { const x = d.data() || {}; return { seq:Number(x.seq), word:x.word, occ:Number(x.occ || 1), status:'pending', by:'request', reqId:d.id }; })
         .filter(n => n.seq > 0 && n.word);
-      /* 예전에 본인 폰에만 남아 있던 요청을 서버로 옮깁니다(완성 각주는 제외, 중복은 문서 id로 방지). */
+      /* 완성 각주와 겹치는 본인 요청은 중복이라 니까야에 들어올 때 자동으로 지웁니다.
+         설명이 안 달린 요청은 그대로 둡니다(중복만 삭제). */
       const done = await nkLoadNotes();
+      const nkWordKey = w => String(w || '').replace(/\s+/g, '');
+      const doneWords = new Set(done.filter(d => d.status === 'done' && d.text && d.word).map(d => nkWordKey(d.word)));
+      const keepReqs = [];
+      for (const n of list){
+        if (!doneWords.has(nkWordKey(n.word))){ keepReqs.push(n); continue; }
+        try { await f.deleteDoc(f.doc(f.db, 'nikaya_note_requests', n.reqId)); }
+        catch(e){ keepReqs.push(n); }
+      }
+      list = keepReqs;
+      /* 예전에 본인 폰에만 남아 있던 요청을 서버로 옮깁니다(완성 각주와 겹치는 중복은 제외). */
       const has = new Set(list.map(n => n.seq + '|' + n.word + '|' + n.occ));
       for (const n of nkLocalNotes()){
         const key = Number(n.seq) + '|' + n.word + '|' + (n.occ || 1);
         if (!n.word || has.has(key)) continue;
-        if (done.some(d => Number(d.seq) === Number(n.seq) && d.word === n.word && (d.occ || 1) === (n.occ || 1) && d.status === 'done')) continue;
+        if (doneWords.has(nkWordKey(n.word))) continue;
         const reqId = nkReqDocId(myUid, Number(n.seq), n.word, n.occ || 1);
         try {
           await f.setDoc(f.doc(f.db, 'nikaya_note_requests', reqId),
