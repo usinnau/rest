@@ -1309,7 +1309,7 @@
   .nk-swipe-hint{position:fixed;left:50%;bottom:74px;transform:translateX(-50%);z-index:86;padding:8px 15px;border-radius:999px;background:rgba(28,24,18,.88);color:#FFF5DE;font-size:12.5px;font-weight:600;box-shadow:0 8px 22px rgba(0,0,0,.22);pointer-events:none;white-space:nowrap;transition:opacity .16s ease}
   .nk-swipe-hint[hidden]{display:none}
   /* 본문을 좌우로 밀 때 달력 월 숫자처럼 크게 떠오르는 편 숫자 */
-  .nk-seq-flash{position:fixed;left:50%;top:30%;transform:translateX(-50%);z-index:87;pointer-events:none;opacity:0;font-family:var(--serif);font-weight:600;line-height:1;font-size:clamp(72px,24vw,124px);color:var(--sage);background:var(--card);border:2px solid var(--gold);border-radius:.2em;padding:.16em .26em .2em;box-shadow:0 14px 38px rgba(0,0,0,.24),inset 0 0 0 1px var(--gold-soft);white-space:nowrap}
+  .nk-seq-flash{position:fixed;left:50%;top:30%;transform:translateX(-50%);z-index:87;pointer-events:none;opacity:0;font-family:var(--serif);font-weight:600;line-height:1;font-size:clamp(72px,24vw,124px);color:var(--sage);background:var(--card);border:2px solid var(--card);border-radius:.2em;padding:.16em .26em .2em;box-shadow:0 14px 38px rgba(0,0,0,.24);white-space:nowrap}
   .nk-seq-flash.long{font-size:clamp(54px,18vw,96px)}
   .nk-seq-flash small{font-size:.32em;margin-left:.08em}
   .nk-seq-flash small.dir{margin-left:0;margin-right:.12em}
@@ -3652,7 +3652,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261222-1822b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261222-1825b</p>
   </footer>
 </div>
 
@@ -7806,9 +7806,10 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
 (function(){
   const bodyEl = $('#nikayaBody'), hintEl = $('#nkSwipeHint'), seqEl = $('#nkSeqFlash');
   if (!bodyEl) return;
-  let sx = 0, sy = 0, tracking = false, horiz = false, lastDx = 0, pinch = false, seqAnim = null, seqFlashing = false, seqShown = false, seqTilt = 0;
-  /* 박스는 미는 쪽으로 기웁니다. 왼쪽으로 밀면(다음) 왼쪽으로, 오른쪽으로 밀면(이전) 오른쪽으로. */
-  const setSeqNum = (seq, dir, tilt) => { if (!seqEl) return; seqTilt = (tilt !== undefined ? tilt : (dir === '다음' ? -5 : dir === '이전' ? 5 : 0)); seqEl.classList.toggle('long', String(seq).length >= 4); seqEl.innerHTML = (dir ? '<small class="dir">' + dir + '</small>' : '') + seq + '<small>편</small>'; seqEl.style.transform = 'translateX(-50%) rotate(' + seqTilt + 'deg)'; };
+  let sx = 0, sy = 0, tracking = false, horiz = false, lastDx = 0, pinch = false, seqAnim = null, seqFlashing = false, seqShown = false, seqShift = 0;
+  /* 박스는 기울지 않고 본문과 함께 미는 쪽으로 밀립니다. */
+  const seqTransform = (shift, y) => 'translateX(calc(-50% + ' + shift + 'px))' + (y ? ' translateY(' + y + 'px)' : '');
+  const setSeqNum = (seq, dir, shift) => { if (!seqEl) return; seqShift = (shift !== undefined ? shift : (dir === '다음' ? -36 : dir === '이전' ? 36 : 0)); seqEl.classList.toggle('long', String(seq).length >= 4); seqEl.innerHTML = (dir ? '<small class="dir">' + dir + '</small>' : '') + seq + '<small>편</small>'; seqEl.style.transform = seqTransform(seqShift, 0); };
   const showSeqFlash = (seq, dir) => {
     if (!seqEl) return;
     setSeqNum(seq, dir);
@@ -7816,10 +7817,10 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
     seqFlashing = true; seqEl.style.opacity = '0';
     if (!seqEl.animate){ seqFlashing = false; return; }
     seqAnim = seqEl.animate([
-      { opacity:0, transform:'translateX(-50%) translateY(16px) rotate(' + seqTilt + 'deg)' },
-      { opacity:1, transform:'translateX(-50%) translateY(0) rotate(' + seqTilt + 'deg)', offset:.28 },
-      { opacity:1, transform:'translateX(-50%) translateY(-4px) rotate(' + seqTilt + 'deg)', offset:.65 },
-      { opacity:0, transform:'translateX(-50%) translateY(-10px) rotate(' + seqTilt + 'deg)' }
+      { opacity:0, transform:seqTransform(0, 16) },
+      { opacity:.5, transform:seqTransform(seqShift, 0), offset:.28 },
+      { opacity:.5, transform:seqTransform(seqShift, -4), offset:.65 },
+      { opacity:0, transform:seqTransform(seqShift, -10) }
     ], { duration:950, easing:'cubic-bezier(.22,.7,.3,1)' });
     seqAnim.onfinish = seqAnim.oncancel = () => { seqFlashing = false; };
   };
@@ -7829,12 +7830,12 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
     if (!seqEl) return;
     if (seqAnim) seqAnim.cancel();
     seqFlashing = true;
-    const from = parseFloat(seqEl.style.opacity || '0') || 1;
+    const from = parseFloat(seqEl.style.opacity || '0') || .5;
     if (!seqEl.animate){ seqEl.style.opacity = '0'; seqFlashing = false; return; }
     seqAnim = seqEl.animate([
-      { opacity:from, transform:'translateX(-50%) translateY(0) rotate(' + seqTilt + 'deg)' },
-      { opacity:from, transform:'translateX(-50%) translateY(-4px) rotate(' + seqTilt + 'deg)', offset:.45 },
-      { opacity:0, transform:'translateX(-50%) translateY(-12px) rotate(' + seqTilt + 'deg)' }
+      { opacity:from, transform:seqTransform(seqShift, 0) },
+      { opacity:from, transform:seqTransform(seqShift + Math.sign(seqShift) * 10, -4), offset:.45 },
+      { opacity:0, transform:seqTransform(seqShift + Math.sign(seqShift) * 18, -12) }
     ], { duration:700, easing:'cubic-bezier(.22,.7,.3,1)' });
     seqAnim.onfinish = seqAnim.oncancel = () => { seqFlashing = false; seqEl.style.opacity = '0'; };
   };
@@ -7871,21 +7872,21 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
       else return;
     }
     lastDx = dx;
+    const shift = Math.max(-44, Math.min(44, dx * 0.36));
     if (seqEl && !seqFlashing) {
       /* 하단 '이동합니다' 안내가 나오는 지점부터만 숫자를 띄웁니다.
          그 전에는 다음 편이 보여도 숫자가 없어 어느 편인지 헷갈리지 않습니다. */
       if (Math.abs(dx) >= THRESH) {
         const cat2 = nikayaState.catalog;
         const target = dx < 0 ? Math.min(nikayaState.seq + 1, cat2 ? cat2.lastSeq : nikayaState.seq + 1) : Math.max(nikayaState.seq - 1, 1);
-        setSeqNum(target, target === nikayaState.seq ? '' : (dx < 0 ? '다음' : '이전'), dx < 0 ? -5 : 5);
+        setSeqNum(target, target === nikayaState.seq ? '' : (dx < 0 ? '다음' : '이전'), shift);
         seqShown = true;
-        seqEl.style.opacity = '1';
+        seqEl.style.opacity = '.5';
       } else {
         seqShown = false;
         seqEl.style.opacity = '0';
       }
     }
-    const shift = Math.max(-44, Math.min(44, dx * 0.36));
     bodyEl.style.transform = 'translateX(' + shift.toFixed(1) + 'px)';
     if (hintEl) {
       const cat = nikayaState.catalog;
