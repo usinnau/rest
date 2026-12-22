@@ -3715,7 +3715,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261222-2105b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261222-2110b</p>
   </footer>
 </div>
 
@@ -7438,6 +7438,8 @@ async function nkToggleDict(){
     const q = nkDictQuery.replace(/\s+/g,'').toLowerCase();
     const shown = q ? notes.filter(n => (n.word + n.text + n.seq + '편').replace(/\s+/g,'').toLowerCase().includes(q))
                     : notes.filter(n => nkWordCho(n.word) === nkDictCho);
+    const shownChos = new Set(shown.map(n => nkWordCho(n.word)));
+    head.querySelectorAll('.nk-dict-cho').forEach(b => { b.style.display = (!q || shownChos.has(b.textContent)) ? '' : 'none'; });
     if (!shown.length){ items.innerHTML = '<div class="nk-search-empty">찾는 각주가 없어요.</div>'; return; }
     shown.forEach(note => {
       const it = document.createElement('button');
