@@ -63,7 +63,16 @@
   "케왓따": "Kevaṭṭa",
   "빠와리까": "Pāvārika",
   "간다리": "Gandhārī",
-  "마니까": "Māṇikā"
+  "마니까": "Māṇikā",
+  "로힛짜": "Lohicca",
+  "살라와띠까": "Sālavatikā",
+  "로시까": "Rosika",
+  "까시": "Kāsi",
+  "삭까": "Sakka",
+  "수야마": "Suyāma",
+  "산뚯시따": "Santussita",
+  "수님미따": "Sunimmita",
+  "와사와띠": "Vasavattī"
  },
  "phrases": {
   "Evaṁ me sutaṁ": "이와 같이 나는 들었다",
@@ -112,6 +121,7 @@
   "dn8": "마하시하나다경 (Mahāsīhanādasutta)",
   "dn9": "뽓타빠다경 (Poṭṭhapādasutta)",
   "dn10": "수바경 (Subhasutta)",
-  "dn11": "케왓따경 (Kevaṭṭasutta)"
+  "dn11": "케왓따경 (Kevaṭṭasutta)",
+  "dn12": "로힛짜경 (Lohiccasutta)"
  }
 }
