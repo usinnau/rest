@@ -1,6 +1,8 @@
 {
   "name": "마음 쉼터",
   "short_name": "마음 쉼터",
+  "id": "/rest/",
+  "lang": "ko",
   "description": "하루에 한 번 쉬어 가는 작은 절, 마음 쉼터",
   "start_url": "/rest/",
   "scope": "/rest/",
