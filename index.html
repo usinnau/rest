@@ -1290,12 +1290,17 @@
   .nk-dict-item{display:inline-flex;align-items:center;gap:5px;box-sizing:border-box;padding:7px 11px;border:1px solid rgba(216,155,56,.55);border-radius:999px;background:rgba(216,155,56,.10);color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
   .nk-dict-item:active{background:rgba(216,155,56,.18)}
   .nk-dict-item small{font-size:11.5px;font-weight:400;color:var(--ink-faint);white-space:nowrap}
-  .nk-ep-notes{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px;padding:8px 10px;border:1px solid rgba(216,155,56,.55);border-radius:12px;background:rgba(216,155,56,.08)}
+  .nk-ep-notes{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px;padding:9px 10px;border:1px solid rgba(216,155,56,.45);border-radius:14px;background:linear-gradient(180deg,rgba(216,155,56,.13),rgba(216,155,56,.06));box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
   .nk-ep-notes[hidden]{display:none}
-  .nk-ep-notes-label{font-size:12.5px;font-weight:800;color:#8a5a10;white-space:nowrap}
-  html[data-theme="dark"] .nk-ep-notes-label{color:#f0c46b}
-  .nk-ep-note{padding:5px 10px;border:1px solid rgba(216,155,56,.55);border-radius:999px;background:rgba(216,155,56,.12);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+  .nk-ep-notes-label{padding:4px 9px;border-radius:999px;background:rgba(216,155,56,.22);font-size:12px;font-weight:800;letter-spacing:.06em;color:#8a5a10;white-space:nowrap}
+  html[data-theme="dark"] .nk-ep-notes-label{color:#f0c46b;background:rgba(216,155,56,.18)}
+  .nk-ep-note{display:inline-flex;align-items:center;gap:5px;padding:5px 11px 5px 7px;border:1px solid rgba(216,155,56,.6);border-radius:999px;background:rgba(255,255,255,.55);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;transition:background .15s,transform .15s}
+  .nk-ep-note::before{content:"?";display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:#f3d98b;color:#7a5205;font-size:10.5px;font-weight:800;line-height:1}
+  .nk-ep-note:active{background:rgba(216,155,56,.22);transform:scale(.97)}
+  html[data-theme="dark"] .nk-ep-note{background:rgba(0,0,0,.22)}
   .nk-ep-note.is-pending{border-color:var(--line);background:transparent;color:var(--ink-faint)}
+  .nk-ep-note.is-pending::before{background:#e8e4d8;color:#8a8574}
+  html[data-theme="dark"] .nk-ep-note.is-pending::before{background:#33362f;color:#b9b3a4}
   .nk-note-word.is-flash{background:rgba(243,217,139,.85);border-radius:4px;transition:background .3s}
   .nk-note-goto{margin-top:12px;padding:8px 14px;border-radius:999px;border:1px solid #d89b38;background:rgba(216,155,56,.14);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
   .nk-note-goto[hidden]{display:none}
@@ -1352,8 +1357,13 @@
   .nk-sg-float[hidden]{display:none}
   .nk-sg-float svg{width:15px;height:15px;color:var(--sage);flex:none}
   .nk-sg-float:active{transform:scale(.96)}
-  .nk-note-float{position:fixed;left:50%;bottom:132px;transform:translateX(-50%);z-index:86;display:flex;align-items:center;gap:6px;padding:9px 15px;border-radius:999px;border:1px solid #d89b38;background:var(--card);color:var(--ink);box-shadow:0 8px 24px rgba(0,0,0,.18);font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+  .nk-note-float{position:fixed;left:0;top:0;right:auto;bottom:auto;transform:none;z-index:86;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;border:1px solid #d89b38;background:var(--card);color:var(--ink);box-shadow:0 8px 24px rgba(0,0,0,.18);font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
   .nk-note-float[hidden]{display:none}
+  .nk-note-float:active{transform:scale(.96)}
+  .nk-note-del{display:flex;gap:8px;margin-top:12px}
+  .nk-note-del[hidden]{display:none}
+  .nk-note-del button{flex:1;padding:9px 0;border-radius:999px;border:1px solid #d89b38;background:rgba(216,155,56,.14);color:var(--ink);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+  .nk-note-del button.is-no{border-color:var(--line);background:transparent}
   .nk-note-word{text-decoration:underline;text-decoration-color:#b9b3a4;text-decoration-thickness:2px;text-underline-offset:3px}
   .nk-note-word.is-done{text-decoration-color:#d89b38}
   .nk-note-btn{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;margin:0 1px;padding:0;border-radius:50%;border:1px solid #b9b3a4;background:#e8e4d8;color:#8a8574;font:inherit;font-size:11px;font-weight:800;line-height:1;vertical-align:super;cursor:pointer}
@@ -3695,14 +3705,14 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261222-1948b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261222-1956b</p>
   </footer>
 </div>
 
 <button type="button" class="nk-sel-float" id="nkSelFloat" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span id="nkSelFloatTxt"></span></button>
 <button type="button" class="nk-sg-float" id="nkSgFloat" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3l4 4L9 19l-5 1 1-5Z"/><path d="M14.5 5.5l4 4"/></svg><span>사경하기</span></button>
-<button type="button" class="nk-note-float" id="nkNoteFloat" hidden><span>설명 달기</span></button>
-<div class="nk-note-pop" id="nkNotePop" hidden role="dialog" aria-label="주석"><span class="nk-note-arrow" aria-hidden="true"></span><button type="button" class="nk-note-x" id="nkNoteX" aria-label="주석 닫기">×</button><h3 id="nkNoteTitle"></h3><p id="nkNoteText"></p><p class="nk-note-by" id="nkNoteBy"></p><button type="button" class="nk-note-goto" id="nkNoteGoto" hidden>본문에서 보기</button></div>
+<button type="button" class="nk-note-float" id="nkNoteFloat" hidden><span>각주요청</span></button>
+<div class="nk-note-pop" id="nkNotePop" hidden role="dialog" aria-label="주석"><span class="nk-note-arrow" aria-hidden="true"></span><button type="button" class="nk-note-x" id="nkNoteX" aria-label="주석 닫기">×</button><h3 id="nkNoteTitle"></h3><p id="nkNoteText"></p><p class="nk-note-by" id="nkNoteBy"></p><button type="button" class="nk-note-goto" id="nkNoteGoto" hidden>본문에서 보기</button><div class="nk-note-del" id="nkNoteDel" hidden><button type="button" id="nkNoteDelYes">예</button><button type="button" class="is-no" id="nkNoteDelNo">아니오</button></div></div>
 <div class="nk-quick-backdrop" id="nkQuickBackdrop" hidden></div>
 <button type="button" class="nk-float-toc" id="nkFloatTocBtn" hidden aria-label="니까야 목차 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>목차</span></button>
 <div class="nk-swipe-hint" id="nkSwipeHint" hidden aria-live="polite"></div>
@@ -7341,8 +7351,31 @@ function nkShowNotePop(note, fromDict, anchorEl){
   $('#nkNoteTitle').textContent = note.word + (done ? '' : ' · 준비중');
   $('#nkNoteText').textContent = done ? note.text : '아직 설명이 준비되지 않았어요. 도반·길벗이 채워 넣으면 색이 들어갑니다.';
   $('#nkNoteBy').textContent = done && note.by ? (note.by === 'gilbeot' ? '길벗' : note.by === 'doban' ? '도반' : note.by) + ' 각주 · ' + note.seq + '편' : note.seq + '편';
+  const del = $('#nkNoteDel'); if (del) del.hidden = true;
   const go = $('#nkNoteGoto');
   if (go){ go.hidden = !fromDict; go.onclick = async () => { pop.hidden = true; nkNoteAnchor = null; const d = $('#nkDict'); if (d) d.hidden = true; const b = $('#nkDictBtn'); if (b) b.setAttribute('aria-expanded','false'); if (typeof stopNikayaTts === 'function') stopNikayaTts(); await renderNikayaSeq(Number(note.seq)); if (typeof scrollNkTopBar === 'function') scrollNkTopBar(); }; }
+  nkNoteAnchor = anchorEl || null;
+  pop.style.visibility = 'hidden'; pop.hidden = false;
+  nkPlaceNotePop();
+  pop.style.visibility = '';
+}
+/* 각주요청으로 생긴 ?를 다시 누르면 예/아니오로 지울지 묻습니다(완성 각주는 지우지 않음). */
+function nkAskDeleteNote(note, anchorEl){
+  const pop = $('#nkNotePop'); if (!pop) return;
+  $('#nkNoteTitle').textContent = note.word;
+  $('#nkNoteText').textContent = '각주 요청을 지울까요?';
+  $('#nkNoteBy').textContent = note.seq + '편';
+  const go = $('#nkNoteGoto'); if (go) go.hidden = true;
+  const del = $('#nkNoteDel'); if (del) del.hidden = false;
+  const yes = $('#nkNoteDelYes'), no = $('#nkNoteDelNo');
+  if (yes) yes.onclick = () => {
+    const list = nkLocalNotes().filter(n => !(Number(n.seq) === Number(note.seq) && n.word === note.word && (n.occ || 1) === (note.occ || 1)));
+    try { localStorage.setItem(NK_NOTES_LOCAL, JSON.stringify(list)); } catch(e){}
+    pop.hidden = true; nkNoteAnchor = null;
+    applyNikayaNotes(Number(note.seq));
+    toast('“' + note.word + '” 각주 요청을 지웠어요.');
+  };
+  if (no) no.onclick = () => { pop.hidden = true; nkNoteAnchor = null; };
   nkNoteAnchor = anchorEl || null;
   pop.style.visibility = 'hidden'; pop.hidden = false;
   nkPlaceNotePop();
@@ -7405,6 +7438,7 @@ async function applyNikayaNotes(seq){
   const merged = new Map();
   nkLocalNotes().forEach(n => merged.set(n.seq + '|' + n.word + '|' + (n.occ || 1), n));
   server.forEach(n => merged.set(n.seq + '|' + n.word + '|' + (n.occ || 1), n)); /* 서버(완성)가 이김 */
+  const localKeys = new Set(nkLocalNotes().map(n => n.seq + '|' + n.word + '|' + (n.occ || 1)));
   bodyEl.querySelectorAll('.nk-note-btn').forEach(b => b.remove());
   bodyEl.querySelectorAll('.nk-note-word').forEach(w => w.replaceWith(document.createTextNode(w.textContent)));
   bodyEl.normalize();
@@ -7434,7 +7468,7 @@ async function applyNikayaNotes(seq){
           btn.type = 'button';
           btn.className = 'nk-note-btn' + (note.status === 'done' && note.text ? ' is-done' : ''); btn.dataset.noteKey = note.seq + '|' + note.word + '|' + (note.occ || 1);
           btn.setAttribute('aria-label', note.word + (note.status === 'done' ? ' 주석 보기' : ' 주석 준비중'));
-          btn.addEventListener('click', e => { e.stopPropagation(); nkShowNotePop(note, false, btn); });
+          btn.addEventListener('click', e => { e.stopPropagation(); if (localKeys.has(btn.dataset.noteKey) && !(note.status === 'done' && note.text)) nkAskDeleteNote(note, btn); else nkShowNotePop(note, false, btn); });
           after.parentNode.insertBefore(btn, after);
           return;
         }
@@ -7443,7 +7477,7 @@ async function applyNikayaNotes(seq){
     }
   });
   /* 편별 각주 박스: 각주 있는 편만 본문 위 네모 박스에 '각주'와 단어들을 나란히.
-     본문 밖이라 TTS가 읽지 않고, 누르면 본문 해당 위치로 이동합니다. */
+     본문 밖이라 TTS가 읽지 않고, 누르면 이동하지 않고 그 자리에서 설명 레이어가 뜹니다. */
   const epBox = $('#nkEpNotes');
   if (epBox){
     epBox.innerHTML = '';
@@ -7458,14 +7492,8 @@ async function applyNikayaNotes(seq){
         chip.type = 'button';
         chip.className = 'nk-ep-note' + (note.status === 'done' && note.text ? '' : ' is-pending');
         chip.textContent = note.word;
-        chip.setAttribute('aria-label', note.word + ' 각주 위치로 이동');
-        chip.addEventListener('click', () => {
-          const wrap = bodyEl.querySelector('.nk-note-word[data-note-key="' + CSS.escape(b.dataset.noteKey) + '"]') || b;
-          const y = wrap.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.38;
-          window.scrollTo({top: Math.max(0, y), behavior:'smooth'});
-          wrap.classList.add('is-flash');
-          setTimeout(() => wrap.classList.remove('is-flash'), 1600);
-        });
+        chip.setAttribute('aria-label', note.word + (note.status === 'done' ? ' 각주 설명 보기' : ' 각주 준비중'));
+        chip.addEventListener('click', e => { e.stopPropagation(); if (localKeys.has(b.dataset.noteKey) && !(note.status === 'done' && note.text)) nkAskDeleteNote(note, chip); else nkShowNotePop(note, false, chip); });
         epBox.appendChild(chip);
       });
       epBox.hidden = epBox.children.length < 2;
@@ -7474,7 +7502,7 @@ async function applyNikayaNotes(seq){
 }
 document.addEventListener('click', e => {
   const pop = $('#nkNotePop');
-  if (pop && !pop.hidden && !pop.contains(e.target) && !e.target.closest('.nk-note-btn,.nk-dict-item')) pop.hidden = true;
+  if (pop && !pop.hidden && !pop.contains(e.target) && !e.target.closest('.nk-note-btn,.nk-dict-item,.nk-ep-note')) pop.hidden = true;
 });
 if ($('#nkNoteX')) $('#nkNoteX').addEventListener('click', () => { $('#nkNotePop').hidden = true; });
 async function renderNikayaSeq(seq){
@@ -7714,7 +7742,7 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
   const hideNoteFloat = () => { if (noteFloatBtn) noteFloatBtn.hidden = true; };
   if (!inp || !resEl) return;
   const SIDX_KEY = 'shimteo.nikaya.sidx.v1', QHIST_KEY = 'shimteo.nikaya.qhist.v1';
-  let sidxCache = null, selTimer = null, pendingWord = '', pendingPassage = null, sgHoverDown = false;
+  let sidxCache = null, selTimer = null, pendingWord = '', pendingOcc = 1, pendingPassage = null, sgHoverDown = false, noteHoverDown = false;
   const hideSgFloat = () => { if (sgFloatBtn) sgFloatBtn.hidden = true; };
   const grabPassage = () => {
     if (!bodyEl) return;
@@ -7953,7 +7981,7 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
     }
     const sel = window.getSelection ? window.getSelection() : null;
     if (!sel || sel.isCollapsed || !sel.rangeCount) {
-      if (sgHoverDown) return; /* 사경하기 버튼을 누르는 동안은 잠시 유지 */
+      if (sgHoverDown || noteHoverDown) return; /* 사경하기·각주요청 버튼을 누르는 동안은 잠시 유지 */
       floatBtn.hidden = true; hideSgFloat(); hideNoteFloat();
       pendingWord = ''; pendingPassage = null;
       return;
@@ -7973,7 +8001,7 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
     const passageText = sgNormalizeNikayaText(raw);
     /* 2어절 이상(공백 포함) 또는 10자 초과 구절 → 선택 영역 바로 아래 "사경하기" 버튼만 */
     if (inBody && passageText && (/\s/.test(w) || w.length > 10)) {
-      floatBtn.hidden = true; pendingWord = '';
+      floatBtn.hidden = true; hideNoteFloat(); pendingWord = '';
       let last = null;
       try { const rects = range.getClientRects(); if (rects && rects.length) last = rects[rects.length - 1]; } catch(e){}
       const b = range.getBoundingClientRect();
@@ -7984,28 +8012,6 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
         left: b.left, top: b.top, right: b.right, bottom: b.bottom,
         lastLeft: last ? last.left : null, lastRight: last ? last.right : null, lastBottom: last ? last.bottom : null
       };
-      if (noteFloatBtn) noteFloatBtn.addEventListener('click', () => {
-    const w = pendingWord; hideNoteFloat();
-    if (floatBtn) floatBtn.hidden = true;
-    if (!w) return;
-    let occ = 1;
-    try {
-      const sel = window.getSelection();
-      if (sel && sel.rangeCount && bodyEl){
-        const pre = document.createRange();
-        pre.selectNodeContents(bodyEl);
-        pre.setEnd(sel.getRangeAt(0).startContainer, sel.getRangeAt(0).startOffset);
-        occ = pre.toString().split(w).length;
-      }
-    } catch(e){}
-    try { window.getSelection().removeAllRanges(); } catch(e){}
-    const seq = nikayaState.seq;
-    const list = nkLocalNotes().filter(n => !(n.seq === seq && n.word === w && (n.occ || 1) === occ));
-    list.push({ seq, word:w, occ, status:'pending', by:'yeonkkot' });
-    try { localStorage.setItem(NK_NOTES_LOCAL, JSON.stringify(list)); } catch(e){}
-    applyNikayaNotes(seq);
-    toast('“' + w + '” 주석 준비중으로 표시했어요.');
-  });
   if (sgFloatBtn) {
         sgFloatBtn.hidden = false;
         const bw = sgFloatBtn.offsetWidth || 108, bh = sgFloatBtn.offsetHeight || 36;
@@ -8024,10 +8030,26 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
     }
     pendingPassage = null; hideSgFloat(); hideNoteFloat();
     if (w.length < 1 || w.length > 18) { floatBtn.hidden = true; return; }
-    pendingWord = w;
+    pendingWord = w; pendingOcc = 1;
+    try { const pre = document.createRange(); pre.selectNodeContents(bodyEl); pre.setEnd(range.startContainer, range.startOffset); pendingOcc = pre.toString().split(w).length; } catch(e){}
     if (floatTxt) floatTxt.textContent = '“' + w + '” 검색';
     floatBtn.hidden = false;
-    if (noteFloatBtn && inBody) noteFloatBtn.hidden = false;
+    /* 각주요청은 하단이 아니라 선택 끝부분과 같은 한 행에 붙입니다 */
+    if (noteFloatBtn && inBody) {
+      let last = null;
+      try { const rects = range.getClientRects(); if (rects && rects.length) last = rects[rects.length - 1]; } catch(e){}
+      const b = last || range.getBoundingClientRect();
+      noteFloatBtn.hidden = false;
+      const bw = noteFloatBtn.offsetWidth || 84, bh = noteFloatBtn.offsetHeight || 34;
+      const vw = window.innerWidth || 360, vh = window.innerHeight || 600;
+      let left = b.right + 6;
+      if (left + bw > vw - 8) left = b.left - bw - 6;
+      left = Math.max(8, Math.min(vw - bw - 8, left));
+      let top = b.top + (b.height - bh) / 2;
+      top = Math.max(8, Math.min(vh - bh - 8, top));
+      noteFloatBtn.style.left = Math.round(left) + 'px';
+      noteFloatBtn.style.top = Math.round(top) + 'px';
+    }
   }
   document.addEventListener('selectionchange', () => { clearTimeout(selTimer); selTimer = setTimeout(checkSelection, 140); });
   if (floatBtn) floatBtn.addEventListener('click', () => {
@@ -8037,6 +8059,24 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
     if (!w) return;
     runSearch(w, true);
   });
+  if (noteFloatBtn) {
+    ['pointerdown','touchstart','mousedown'].forEach(ev => noteFloatBtn.addEventListener(ev, () => { noteHoverDown = true; setTimeout(() => { noteHoverDown = false; }, 600); }, { passive:true }));
+    noteFloatBtn.addEventListener('click', () => {
+      const w = pendingWord; hideNoteFloat();
+      if (floatBtn) floatBtn.hidden = true;
+      if (!w) return;
+      const occ = pendingOcc || 1;
+      try { window.getSelection().removeAllRanges(); } catch(e){}
+      const seq = nikayaState.seq;
+      const list = nkLocalNotes().filter(n => !(n.seq === seq && n.word === w && (n.occ || 1) === occ));
+      list.push({ seq, word:w, occ, status:'pending', by:'yeonkkot' });
+      try { localStorage.setItem(NK_NOTES_LOCAL, JSON.stringify(list)); } catch(e){}
+      applyNikayaNotes(seq);
+      toast('“' + w + '” 각주를 요청했어요. 설명이 달리면 색이 들어갑니다.');
+    });
+    window.addEventListener('scroll', () => { hideNoteFloat(); }, true);
+    window.addEventListener('resize', () => { hideNoteFloat(); });
+  }
   if (sgFloatBtn) {
     /* 손을 대는 순간 펼쳐진 선택이 풀리기 전에 구절을 붙들어 둡니다 */
     ['pointerdown','touchstart','mousedown'].forEach(ev => sgFloatBtn.addEventListener(ev, () => {
