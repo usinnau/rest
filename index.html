@@ -1276,6 +1276,18 @@
   .nikaya-body.nk-zoomed{touch-action:pan-x pan-y pinch-zoom}
   .nikaya-btn svg{width:15px;height:15px;flex:none}
   .nk-search-wrap{margin:0 0 12px}
+  .nk-search-row{display:flex;gap:6px;align-items:stretch}
+  .nk-search-row .nk-search-box{flex:1;min-width:0}
+  .nk-dict-btn{flex:none;display:flex;align-items:center;gap:4px;padding:6px 10px;border-radius:12px;border:1px solid #d89b38;background:rgba(216,155,56,.12);color:var(--ink);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+  .nk-dict-btn svg{width:14px;height:14px;color:#b57f22}
+  .nk-dict-btn[aria-expanded="true"]{background:rgba(216,155,56,.28)}
+  .nk-dict{margin-top:8px;max-height:310px;overflow-y:auto;border-radius:12px;border:1px solid #d89b38;background:var(--card);padding:6px;display:flex;flex-direction:column;gap:2px}
+  .nk-dict[hidden]{display:none}
+  .nk-dict-item{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;box-sizing:border-box;padding:9px 10px;border:0;border-radius:9px;background:transparent;color:var(--ink);font:inherit;font-size:14px;font-weight:700;text-align:left;cursor:pointer}
+  .nk-dict-item:active{background:rgba(216,155,56,.18)}
+  .nk-dict-item small{font-size:11.5px;font-weight:400;color:var(--ink-faint);white-space:nowrap}
+  .nk-note-goto{margin-top:12px;padding:8px 14px;border-radius:999px;border:1px solid #d89b38;background:rgba(216,155,56,.14);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+  .nk-note-goto[hidden]{display:none}
   .nk-search-box{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.78)}
   html[data-theme="dark"] .nk-search-box{background:rgba(0,0,0,.28)}
   .nk-search-box svg{width:15px;height:15px;color:var(--sage);flex:none}
@@ -3480,11 +3492,15 @@
         <div class="nk-quick-pop" id="nikayaNewPop" hidden></div>
       </div>
       <div class="nk-search-wrap" id="nikayaSearchWrap">
+        <div class="nk-search-row">
         <div class="nk-search-box">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
           <input type="search" class="nk-search-inp" id="nikayaSearchInp" autocomplete="off" placeholder="질문·주제·단어 검색 (또는 본문 단어 꾹 누르기)" aria-label="니까야 검색">
           <button type="button" class="nk-search-clr" id="nikayaSearchClr" hidden aria-label="검색 지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
         </div>
+        <button type="button" class="nk-dict-btn" id="nkDictBtn" aria-expanded="false" aria-controls="nkDict"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>각주 사전</span></button>
+        </div>
+        <div class="nk-dict" id="nkDict" hidden></div>
         <div class="nk-search-chips" id="nikayaSearchChips" hidden></div>
         <div class="nk-search-res" id="nikayaSearchRes" hidden></div>
       </div>
@@ -3663,14 +3679,14 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261222-1852b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261222-1855b</p>
   </footer>
 </div>
 
 <button type="button" class="nk-sel-float" id="nkSelFloat" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span id="nkSelFloatTxt"></span></button>
 <button type="button" class="nk-sg-float" id="nkSgFloat" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3l4 4L9 19l-5 1 1-5Z"/><path d="M14.5 5.5l4 4"/></svg><span>사경하기</span></button>
 <button type="button" class="nk-note-float" id="nkNoteFloat" hidden><span>설명 달기</span></button>
-<div class="nk-note-pop" id="nkNotePop" hidden role="dialog" aria-label="주석"><button type="button" class="nk-note-x" id="nkNoteX" aria-label="주석 닫기">×</button><h3 id="nkNoteTitle"></h3><p id="nkNoteText"></p><p class="nk-note-by" id="nkNoteBy"></p></div>
+<div class="nk-note-pop" id="nkNotePop" hidden role="dialog" aria-label="주석"><button type="button" class="nk-note-x" id="nkNoteX" aria-label="주석 닫기">×</button><h3 id="nkNoteTitle"></h3><p id="nkNoteText"></p><p class="nk-note-by" id="nkNoteBy"></p><button type="button" class="nk-note-goto" id="nkNoteGoto" hidden>본문에서 보기</button></div>
 <div class="nk-quick-backdrop" id="nkQuickBackdrop" hidden></div>
 <button type="button" class="nk-float-toc" id="nkFloatTocBtn" hidden aria-label="니까야 목차 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>목차</span></button>
 <div class="nk-swipe-hint" id="nkSwipeHint" hidden aria-live="polite"></div>
@@ -7278,14 +7294,37 @@ async function nkLoadNotes(){
   nkNotesCache = server;
   return server;
 }
-function nkShowNotePop(note){
+function nkShowNotePop(note, fromDict){
   const pop = $('#nkNotePop'); if (!pop) return;
   const done = note.status === 'done' && note.text;
   $('#nkNoteTitle').textContent = note.word + (done ? '' : ' · 준비중');
   $('#nkNoteText').textContent = done ? note.text : '아직 설명이 준비되지 않았어요. 도반·길벗이 채워 넣으면 색이 들어갑니다.';
-  $('#nkNoteBy').textContent = done && note.by ? (note.by === 'gilbeot' ? '길벗' : note.by === 'doban' ? '도반' : note.by) + ' 주석 · ' + note.seq + '편' : note.seq + '편';
+  $('#nkNoteBy').textContent = done && note.by ? (note.by === 'gilbeot' ? '길벗' : note.by === 'doban' ? '도반' : note.by) + ' 각주 · ' + note.seq + '편' : note.seq + '편';
+  const go = $('#nkNoteGoto');
+  if (go){ go.hidden = !fromDict; go.onclick = async () => { pop.hidden = true; const d = $('#nkDict'); if (d) d.hidden = true; const b = $('#nkDictBtn'); if (b) b.setAttribute('aria-expanded','false'); if (typeof stopNikayaTts === 'function') stopNikayaTts(); await renderNikayaSeq(Number(note.seq)); if (typeof scrollNkTopBar === 'function') scrollNkTopBar(); }; }
   pop.hidden = false;
 }
+/* 각주 사전: 완성 각주만 가나다순으로 모아 보여줍니다(검색과 별개). */
+async function nkToggleDict(){
+  const box = $('#nkDict'), btn = $('#nkDictBtn'); if (!box || !btn) return;
+  if (!box.hidden){ box.hidden = true; btn.setAttribute('aria-expanded','false'); return; }
+  box.innerHTML = '<div class="nk-search-empty">불러오는 중…</div>';
+  box.hidden = false; btn.setAttribute('aria-expanded','true');
+  const notes = (await nkLoadNotes()).filter(n => n.status === 'done' && n.text && n.word)
+    .sort((a,b) => String(a.word).localeCompare(String(b.word),'ko') || Number(a.seq) - Number(b.seq));
+  box.innerHTML = '';
+  if (!notes.length){ box.innerHTML = '<div class="nk-search-empty">아직 완성된 각주가 없어요.</div>'; return; }
+  notes.forEach(note => {
+    const it = document.createElement('button');
+    it.type = 'button'; it.className = 'nk-dict-item';
+    const w = document.createElement('span'); w.textContent = note.word;
+    const sm = document.createElement('small'); sm.textContent = note.seq + '편';
+    it.append(w, sm);
+    it.addEventListener('click', () => nkShowNotePop(note, true));
+    box.appendChild(it);
+  });
+}
+if ($('#nkDictBtn')) $('#nkDictBtn').addEventListener('click', nkToggleDict);
 async function applyNikayaNotes(seq){
   const bodyEl = $('#nikayaBody'); if (!bodyEl) return;
   const server = await nkLoadNotes();
@@ -7326,7 +7365,7 @@ async function applyNikayaNotes(seq){
 }
 document.addEventListener('click', e => {
   const pop = $('#nkNotePop');
-  if (pop && !pop.hidden && !pop.contains(e.target) && !e.target.closest('.nk-note-btn')) pop.hidden = true;
+  if (pop && !pop.hidden && !pop.contains(e.target) && !e.target.closest('.nk-note-btn,.nk-dict-item')) pop.hidden = true;
 });
 if ($('#nkNoteX')) $('#nkNoteX').addEventListener('click', () => { $('#nkNotePop').hidden = true; });
 async function renderNikayaSeq(seq){
