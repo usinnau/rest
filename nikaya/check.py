@@ -243,6 +243,15 @@ for fp in files:
             # [L] 표시 빠뜨림 차단: 요소를 갖추었다 나열은 같은 전체 개수의 [L] 표시가 있어야 한다
             if _n not in {int(x) for x in re.findall(r"\[L:\d+/(\d+)\|", item["body"])}:
                 fail(f"seq {seq}: [L] list markers missing for {_n}-element enumeration (add [L:1/{_n}|title]..[L:{_n}/{_n}|title])")
+        # [L] 표시 빠뜨림 차단 2: 개수를 밝히지 않아도 같은 틀로 되풀이되는 평문 항목 문단은 나열이다
+        # (예: '이렇게 어떤 이들은 … 설명합니다' 네 견해, '저는 … 자아를 받아들입니다' 세 자아)
+        _plain = [p.strip() for p in _paras_all if not p.strip().startswith(("[B:", "[P]", "[Q:"))]
+        for _frame in (r"이렇게 어떤 이들은 .+ 설명합니다\.", r"저는 .+를 받아들입니다\."):
+            _hits = [p for p in _plain if re.search(_frame, p)]
+            if len(_hits) >= 3 and len(set(_hits)) == len(_hits):
+                _marked = [p for p in _hits if p.startswith("[L:")]
+                if len(_marked) != len(_hits):
+                    fail(f"seq {seq}: [L] list markers missing for {len(_hits)} parallel item paragraphs ({_frame!r}; add [L:1/{len(_hits)}|title]..[L:{len(_hits)}/{len(_hits)}|title])")
         # 부처님 질문 정형구(원문 따옴표 시작)가 박스 없이 평문으로 남으면 차단
         _segs = _raw_segs(item["id"]); _ids = [x[0] for x in _segs]
         _a, _b = _ids.index(item["segStart"]), _ids.index(item["segEnd"])
