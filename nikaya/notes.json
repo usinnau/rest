@@ -1,6 +1,6 @@
 {
   "kind": "각주",
-  "rev": 4,
+  "rev": 5,
   "notes": [
     {
       "seq": 101,
@@ -113,6 +113,22 @@
       "status": "done",
       "by": "gilbeot",
       "text": "인도에서 신으로 받들던 존재입니다."
+    },
+    {
+      "seq": 1,
+      "word": "세존",
+      "occ": 1,
+      "status": "done",
+      "by": "gilbeot",
+      "text": "부처님을 높여 부르는 말입니다."
+    },
+    {
+      "seq": 1,
+      "word": "승가",
+      "occ": 2,
+      "status": "done",
+      "by": "gilbeot",
+      "text": "부처님·법과 함께 삼보의 하나인, 함께 수행하는 출가자 모임입니다."
     }
   ]
 }
