@@ -3679,7 +3679,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261222-1908b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261222-1911b</p>
   </footer>
 </div>
 
@@ -7283,14 +7283,16 @@ function appendNikayaTopBadge(bodyEl, kind, text, data){
 
 /* 니까야 주석: 본문은 건드리지 않고 nikaya/notes.json(완성·준비중)과
    이 기기에 찍어 둔 준비중(localStorage)을 합쳐 단어 뒤 ?로 표시합니다.
-   notes.json 항목: {seq, word, occ(본문에서 몇 번째 등장인지, 1부터), status:'done'|'pending', by, text} */
+   notes.json 항목: {seq, word, occ(본문에서 몇 번째 등장인지, 1부터), status:'done'|'pending', by, text}
+   불러오기는 매번 새로 받지 않고 notes.json의 rev를 ?v=에 맞춰 캐시를 씁니다.
+   각주를 바꿀 때는 notes.json rev와 아래 ?v= 숫자를 함께 올립니다. */
 let nkNotesCache = null;
 const NK_NOTES_LOCAL = 'shimteo.nikaya.notes.pending.v1';
 function nkLocalNotes(){ try { const a = JSON.parse(localStorage.getItem(NK_NOTES_LOCAL) || '[]'); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
 async function nkLoadNotes(){
   if (nkNotesCache) return nkNotesCache;
   let server = [];
-  try { const r = await fetch('nikaya/notes.json?t=' + Date.now()); if (r.ok){ const d = await r.json(); server = Array.isArray(d.notes) ? d.notes : []; } } catch(e){}
+  try { const r = await fetch('nikaya/notes.json?v=2'); if (r.ok){ const d = await r.json(); server = Array.isArray(d.notes) ? d.notes : []; } } catch(e){}
   nkNotesCache = server;
   return server;
 }
