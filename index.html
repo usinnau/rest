@@ -1308,11 +1308,9 @@
   .nk-sel-float[hidden]{display:none}
   .nk-swipe-hint{position:fixed;left:50%;bottom:74px;transform:translateX(-50%);z-index:86;padding:8px 15px;border-radius:999px;background:rgba(28,24,18,.88);color:#FFF5DE;font-size:12.5px;font-weight:600;box-shadow:0 8px 22px rgba(0,0,0,.22);pointer-events:none;white-space:nowrap;transition:opacity .16s ease}
   .nk-swipe-hint[hidden]{display:none}
-  /* 본문을 좌우로 밀 때 달력 월 숫자처럼 크게 떠오르는 편 숫자 */
-  .nk-seq-flash{position:fixed;left:50%;top:30%;transform:translateX(-50%);z-index:87;pointer-events:none;opacity:0;font-family:var(--serif);font-weight:600;line-height:1;font-size:clamp(72px,24vw,124px);color:var(--sage);background:rgba(128,128,128,.5);border:2px solid rgba(128,128,128,.5);border-radius:.2em;padding:.16em .26em .2em;box-shadow:0 14px 38px rgba(0,0,0,.18);white-space:nowrap}
+  /* 편을 넘길 때 달력 월 숫자처럼 숫자만 크게 떠올랐다 사라집니다 */
+  .nk-seq-flash{position:fixed;left:50%;top:30%;transform:translateX(-50%);z-index:87;pointer-events:none;opacity:0;font-family:var(--serif);font-weight:600;line-height:1;font-size:clamp(72px,24vw,124px);color:var(--sage);text-shadow:0 2px 18px var(--card),0 0 42px var(--card);white-space:nowrap}
   .nk-seq-flash.long{font-size:clamp(54px,18vw,96px)}
-  .nk-seq-flash small{font-size:.32em;margin-left:.08em}
-  .nk-seq-flash small.dir{margin-left:0;margin-right:.12em}
   @keyframes nkCoachArrows{0%,100%{transform:translateX(0);opacity:.78}50%{transform:translateX(-4px);opacity:1}}
   @keyframes nkCoachArrowsR{0%,100%{transform:translateX(0);opacity:.78}50%{transform:translateX(4px);opacity:1}}
   .nk-swipe-coach{position:fixed;left:50%;top:62%;transform:translate(-50%,-50%) scale(.96);z-index:92;width:162px;height:162px;border-radius:50%;border:1.5px solid rgba(216,155,56,.58);background:radial-gradient(circle at 38% 30%,rgba(255,250,238,.94),rgba(244,236,216,.92));box-shadow:0 16px 40px rgba(0,0,0,.22),inset 0 0 22px rgba(216,155,56,.14);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:16px;box-sizing:border-box;color:#2c251c;opacity:0;pointer-events:none;transition:opacity .48s ease,transform .48s ease}
@@ -3652,7 +3650,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261222-1828b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261222-1832b</p>
   </footer>
 </div>
 
@@ -7806,61 +7804,39 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
 (function(){
   const bodyEl = $('#nikayaBody'), hintEl = $('#nkSwipeHint'), seqEl = $('#nkSeqFlash');
   if (!bodyEl) return;
-  let sx = 0, sy = 0, tracking = false, horiz = false, lastDx = 0, pinch = false, seqAnim = null, seqFlashing = false, seqShown = false, seqShift = 0;
-  /* 박스는 기울지 않고 본문과 함께 미는 쪽으로 밀립니다. */
-  const seqTransform = (shift, y) => 'translateX(calc(-50% + ' + shift + 'px))' + (y ? ' translateY(' + y + 'px)' : '');
-  const setSeqNum = (seq, dir, shift) => { if (!seqEl) return; seqShift = (shift !== undefined ? shift : (dir === '다음' ? -36 : dir === '이전' ? 36 : 0)); seqEl.classList.toggle('long', String(seq).length >= 4); seqEl.innerHTML = (dir ? '<small class="dir">' + dir + '</small>' : '') + seq + '<small>편</small>'; seqEl.style.transform = seqTransform(seqShift, 0); };
-  const showSeqFlash = (seq, dir) => {
+  let sx = 0, sy = 0, tracking = false, horiz = false, lastDx = 0, pinch = false, seqAnim = null;
+  /* 편을 넘길 때 도착한 편 숫자만 한 번 띄우고 위로 사라지게 합니다. */
+  const showSeqFlash = seq => {
     if (!seqEl) return;
-    setSeqNum(seq, dir);
+    seqEl.classList.toggle('long', String(seq).length >= 4);
+    seqEl.textContent = seq;
     if (seqAnim) seqAnim.cancel();
-    seqFlashing = true; seqEl.style.opacity = '0';
-    if (!seqEl.animate){ seqFlashing = false; return; }
-    /* 글자는 대각선이 아니라 그 자리에서 곧장 위로만 올라갑니다.
-       투명도는 배경·테두리(CSS 회색 반투명)에만 주고 글자는 진하게 둡니다. */
+    seqEl.style.opacity = '0';
+    if (!seqEl.animate) return;
     seqAnim = seqEl.animate([
-      { opacity:0, transform:seqTransform(seqShift, 16) },
-      { opacity:1, transform:seqTransform(seqShift, 0), offset:.28 },
-      { opacity:1, transform:seqTransform(seqShift, -4), offset:.65 },
-      { opacity:0, transform:seqTransform(seqShift, -10) }
+      { opacity:0, transform:'translateX(-50%) translateY(16px)' },
+      { opacity:.9, transform:'translateX(-50%) translateY(0)', offset:.28 },
+      { opacity:.9, transform:'translateX(-50%) translateY(-4px)', offset:.65 },
+      { opacity:0, transform:'translateX(-50%) translateY(-10px)' }
     ], { duration:950, easing:'cubic-bezier(.22,.7,.3,1)' });
-    seqAnim.onfinish = seqAnim.oncancel = () => { seqFlashing = false; };
-  };
-  /* 당기는 동안 이미 뜬 숫자는 놓을 때 처음부터 다시 띄우지 않고,
-     그 자리에서 한 번만 위로 흘러 사라지게 합니다(두 번 따닥 방지). */
-  const fadeSeqOut = () => {
-    if (!seqEl) return;
-    if (seqAnim) seqAnim.cancel();
-    seqFlashing = true;
-    const from = parseFloat(seqEl.style.opacity || '0') || 1;
-    if (!seqEl.animate){ seqEl.style.opacity = '0'; seqFlashing = false; return; }
-    /* 놓은 뒤에는 옆으로 더 밀리지 않고 곧장 위로만 올라갑니다. */
-    seqAnim = seqEl.animate([
-      { opacity:from, transform:seqTransform(seqShift, 0) },
-      { opacity:from, transform:seqTransform(seqShift, -4), offset:.45 },
-      { opacity:0, transform:seqTransform(seqShift, -12) }
-    ], { duration:700, easing:'cubic-bezier(.22,.7,.3,1)' });
-    seqAnim.onfinish = seqAnim.oncancel = () => { seqFlashing = false; seqEl.style.opacity = '0'; };
   };
   const THRESH = 58;
   const zoomed = () => !!(window.visualViewport && window.visualViewport.scale > 1.01);
   const syncZoomPan = () => bodyEl.classList.toggle('nk-zoomed', zoomed());
   if (window.visualViewport) window.visualViewport.addEventListener('resize', syncZoomPan);
   syncZoomPan();
-  const resetSwipe = keepSeq => {
+  const resetSwipe = () => {
     tracking = false; horiz = false; lastDx = 0;
     bodyEl.style.transition = 'transform .22s ease';
     bodyEl.style.transform = '';
     if (hintEl) hintEl.hidden = true;
-    if (!keepSeq) seqShown = false;
-    if (seqEl && !seqFlashing && !keepSeq) seqEl.style.opacity = '0';
   };
   bodyEl.addEventListener('touchstart', e=>{
     syncZoomPan();
     if (zoomed()) { resetSwipe(); return; }
     if (!e.touches || e.touches.length !== 1) { pinch = true; resetSwipe(); return; }
     sx = e.touches[0].clientX; sy = e.touches[0].clientY;
-    tracking = true; horiz = false; lastDx = 0; seqShown = false;
+    tracking = true; horiz = false; lastDx = 0;
     bodyEl.style.transition = 'none';
   }, { passive: true });
   bodyEl.addEventListener('touchmove', e=>{
@@ -7876,20 +7852,6 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
     }
     lastDx = dx;
     const shift = Math.max(-44, Math.min(44, dx * 0.36));
-    if (seqEl && !seqFlashing) {
-      /* 하단 '이동합니다' 안내가 나오는 지점부터만 숫자를 띄웁니다.
-         그 전에는 다음 편이 보여도 숫자가 없어 어느 편인지 헷갈리지 않습니다. */
-      if (Math.abs(dx) >= THRESH) {
-        const cat2 = nikayaState.catalog;
-        const target = dx < 0 ? Math.min(nikayaState.seq + 1, cat2 ? cat2.lastSeq : nikayaState.seq + 1) : Math.max(nikayaState.seq - 1, 1);
-        setSeqNum(target, target === nikayaState.seq ? '' : (dx < 0 ? '다음' : '이전'), shift);
-        seqShown = true;
-        seqEl.style.opacity = '1';
-      } else {
-        seqShown = false;
-        seqEl.style.opacity = '0';
-      }
-    }
     bodyEl.style.transform = 'translateX(' + shift.toFixed(1) + 'px)';
     if (hintEl) {
       const cat = nikayaState.catalog;
@@ -7910,24 +7872,20 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
     if (!tracking) return;
     const dx = (e.changedTouches && e.changedTouches[0]) ? (e.changedTouches[0].clientX - sx) : lastDx;
     const wasHoriz = horiz;
-    const cat0 = nikayaState.catalog;
-    const willNav = wasHoriz && Math.abs(dx) >= THRESH && cat0 &&
-      (dx < 0 ? nikayaState.seq < cat0.lastSeq : nikayaState.seq > 1);
-    const wasShown = seqShown;
-    resetSwipe(willNav && wasShown);
+    resetSwipe();
     if (!wasHoriz || Math.abs(dx) < THRESH) return;
     const cat = nikayaState.catalog; if (!cat) return;
     if (dx < 0){
       if (nikayaState.seq < cat.lastSeq){
         try { localStorage.setItem('shimteo.nikaya.coach.moved', '1'); } catch(e){}
         const nkCoachEl = $('#nkSwipeCoach'); if (nkCoachEl) { nkCoachEl.classList.remove('is-show'); nkCoachEl.hidden = true; }
-        stopNikayaTts(); if (wasShown) fadeSeqOut(); else showSeqFlash(nikayaState.seq + 1, '다음'); renderNikayaSeq(nikayaState.seq + 1).then(scrollNkTopBar);
+        stopNikayaTts(); showSeqFlash(nikayaState.seq + 1); renderNikayaSeq(nikayaState.seq + 1).then(scrollNkTopBar);
       } else { toast('다음편은 준비중입니다'); }
     } else if (dx > 0){
       if (nikayaState.seq > 1){
         try { localStorage.setItem('shimteo.nikaya.coach.moved', '1'); } catch(e){}
         const nkCoachEl = $('#nkSwipeCoach'); if (nkCoachEl) { nkCoachEl.classList.remove('is-show'); nkCoachEl.hidden = true; }
-        stopNikayaTts(); if (wasShown) fadeSeqOut(); else showSeqFlash(nikayaState.seq - 1, '이전'); renderNikayaSeq(nikayaState.seq - 1).then(scrollNkTopBar);
+        stopNikayaTts(); showSeqFlash(nikayaState.seq - 1); renderNikayaSeq(nikayaState.seq - 1).then(scrollNkTopBar);
       } else { toast('처음 글입니다'); }
     }
   }, { passive: true });
