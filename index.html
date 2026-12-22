@@ -1361,9 +1361,12 @@
   .nk-note-float[hidden]{display:none}
   .nk-note-float:active{transform:scale(.96)}
   .nk-note-del{display:flex;gap:8px;margin-top:12px}
-  .nk-note-del[hidden]{display:none}
   .nk-note-del button{flex:1;padding:9px 0;border-radius:999px;border:1px solid #d89b38;background:rgba(216,155,56,.14);color:var(--ink);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
   .nk-note-del button.is-no{border-color:var(--line);background:transparent}
+  .nk-note-del-btn{margin-left:6px;padding:2px 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink-soft);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;vertical-align:1px}
+  .nk-note-confirm{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(78%,260px);box-sizing:border-box;padding:14px 16px;border-radius:14px;border:1px solid #d89b38;background:var(--card);box-shadow:0 12px 32px rgba(0,0,0,.28);text-align:center;z-index:2}
+  .nk-note-confirm[hidden]{display:none}
+  .nk-note-confirm p{font-size:13.5px;font-weight:700;color:var(--ink)}
   .nk-note-word{text-decoration:underline;text-decoration-color:#b9b3a4;text-decoration-thickness:2px;text-underline-offset:3px}
   .nk-note-word.is-done{text-decoration-color:#d89b38}
   .nk-note-btn{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;margin:0 1px;padding:0;border-radius:50%;border:1px solid #b9b3a4;background:#e8e4d8;color:#8a8574;font:inherit;font-size:11px;font-weight:800;line-height:1;vertical-align:super;cursor:pointer}
@@ -3705,14 +3708,14 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261222-2016b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261222-2034b</p>
   </footer>
 </div>
 
 <button type="button" class="nk-sel-float" id="nkSelFloat" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span id="nkSelFloatTxt"></span></button>
 <button type="button" class="nk-sg-float" id="nkSgFloat" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3l4 4L9 19l-5 1 1-5Z"/><path d="M14.5 5.5l4 4"/></svg><span>사경하기</span></button>
 <button type="button" class="nk-note-float" id="nkNoteFloat" hidden><span>각주요청</span></button>
-<div class="nk-note-pop" id="nkNotePop" hidden role="dialog" aria-label="주석"><span class="nk-note-arrow" aria-hidden="true"></span><button type="button" class="nk-note-x" id="nkNoteX" aria-label="주석 닫기">×</button><h3 id="nkNoteTitle"></h3><p id="nkNoteText"></p><p class="nk-note-by" id="nkNoteBy"></p><button type="button" class="nk-note-goto" id="nkNoteGoto" hidden>본문에서 보기</button><div class="nk-note-del" id="nkNoteDel" hidden><button type="button" id="nkNoteDelYes">예</button><button type="button" class="is-no" id="nkNoteDelNo">아니오</button></div></div>
+<div class="nk-note-pop" id="nkNotePop" hidden role="dialog" aria-label="주석"><span class="nk-note-arrow" aria-hidden="true"></span><button type="button" class="nk-note-x" id="nkNoteX" aria-label="주석 닫기">×</button><h3 id="nkNoteTitle"></h3><p id="nkNoteText"></p><p class="nk-note-by" id="nkNoteBy"></p><button type="button" class="nk-note-goto" id="nkNoteGoto" hidden>본문에서 보기</button><div class="nk-note-confirm" id="nkNoteConfirm" hidden><p>각주 요청을 지울까요?</p><div class="nk-note-del"><button type="button" id="nkNoteDelYes">예</button><button type="button" class="is-no" id="nkNoteDelNo">아니오</button></div></div></div>
 <div class="nk-quick-backdrop" id="nkQuickBackdrop" hidden></div>
 <button type="button" class="nk-float-toc" id="nkFloatTocBtn" hidden aria-label="니까야 목차 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>목차</span></button>
 <div class="nk-swipe-hint" id="nkSwipeHint" hidden aria-live="polite"></div>
@@ -7365,10 +7368,10 @@ window.addEventListener('resize', nkFollowNotePop);
 function nkShowNotePop(note, fromDict, anchorEl){
   const pop = $('#nkNotePop'); if (!pop) return;
   const done = note.status === 'done' && note.text;
-  $('#nkNoteTitle').textContent = note.word + (done ? '' : ' · 준비중');
-  $('#nkNoteText').textContent = done ? note.text : '아직 설명이 준비되지 않았어요. 도반·길벗이 채워 넣으면 색이 들어갑니다.';
+  $('#nkNoteTitle').textContent = note.word;
+  $('#nkNoteText').textContent = done ? note.text : '설명을 준비하고 있어요.';
   $('#nkNoteBy').textContent = done && note.by ? (note.by === 'gilbeot' ? '길벗' : note.by === 'doban' ? '도반' : note.by) + ' 각주 · ' + note.seq + '편' : note.seq + '편';
-  const del = $('#nkNoteDel'); if (del) del.hidden = true;
+  const conf = $('#nkNoteConfirm'); if (conf) conf.hidden = true;
   const go = $('#nkNoteGoto');
   if (go){ go.hidden = !fromDict; go.onclick = async () => { pop.hidden = true; nkNoteAnchor = null; const d = $('#nkDict'); if (d) d.hidden = true; const b = $('#nkDictBtn'); if (b) b.setAttribute('aria-expanded','false'); if (typeof stopNikayaTts === 'function') stopNikayaTts(); await renderNikayaSeq(Number(note.seq)); if (typeof scrollNkTopBar === 'function') scrollNkTopBar(); }; }
   nkNoteAnchor = anchorEl || null;
@@ -7376,14 +7379,20 @@ function nkShowNotePop(note, fromDict, anchorEl){
   nkPlaceNotePop();
   pop.style.visibility = '';
 }
-/* 각주요청으로 생긴 ?를 다시 누르면 예/아니오로 지울지 묻습니다(완성 각주는 지우지 않음). */
+/* 각주요청으로 생긴 ?를 다시 누르면 대기중 레이어가 뜹니다.
+   준비한다는 말 끝에 삭제 버튼을 두고, 누를 때만 작은 예/아니오 레이어가 뜹니다. */
 function nkAskDeleteNote(note, anchorEl){
   const pop = $('#nkNotePop'); if (!pop) return;
   $('#nkNoteTitle').textContent = note.word;
-  $('#nkNoteText').textContent = '각주 요청을 지울까요?';
+  const txt = $('#nkNoteText');
+  txt.textContent = '설명을 준비하고 있어요.';
+  const delBtn = document.createElement('button');
+  delBtn.type = 'button'; delBtn.className = 'nk-note-del-btn'; delBtn.textContent = '삭제';
+  delBtn.addEventListener('click', e => { e.stopPropagation(); const c = $('#nkNoteConfirm'); if (c) c.hidden = false; });
+  txt.appendChild(delBtn);
   $('#nkNoteBy').textContent = note.seq + '편';
   const go = $('#nkNoteGoto'); if (go) go.hidden = true;
-  const del = $('#nkNoteDel'); if (del) del.hidden = false;
+  const conf = $('#nkNoteConfirm'); if (conf) conf.hidden = true;
   const yes = $('#nkNoteDelYes'), no = $('#nkNoteDelNo');
   if (yes) yes.onclick = async () => {
     const list = nkLocalNotes().filter(n => !(Number(n.seq) === Number(note.seq) && n.word === note.word && (n.occ || 1) === (note.occ || 1)));
@@ -7396,7 +7405,7 @@ function nkAskDeleteNote(note, anchorEl){
     applyNikayaNotes(Number(note.seq));
     toast('“' + note.word + '” 각주 요청을 지웠어요.');
   };
-  if (no) no.onclick = () => { pop.hidden = true; nkNoteAnchor = null; };
+  if (no) no.onclick = () => { const c = $('#nkNoteConfirm'); if (c) c.hidden = true; };
   nkNoteAnchor = anchorEl || null;
   pop.style.visibility = 'hidden'; pop.hidden = false;
   nkPlaceNotePop();
@@ -7490,7 +7499,7 @@ async function applyNikayaNotes(seq){
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'nk-note-btn' + (note.status === 'done' && note.text ? ' is-done' : ''); btn.dataset.noteKey = note.seq + '|' + note.word + '|' + (note.occ || 1);
-          btn.setAttribute('aria-label', note.word + (note.status === 'done' ? ' 주석 보기' : ' 주석 준비중'));
+          btn.setAttribute('aria-label', note.word + (note.status === 'done' ? ' 주석 보기' : ' 각주 대기중'));
           btn.addEventListener('click', e => { e.stopPropagation(); if (localKeys.has(btn.dataset.noteKey) && !(note.status === 'done' && note.text)) nkAskDeleteNote(note, btn); else nkShowNotePop(note, false, btn); });
           after.parentNode.insertBefore(btn, after);
           return;
@@ -7515,7 +7524,7 @@ async function applyNikayaNotes(seq){
         chip.type = 'button';
         chip.className = 'nk-ep-note' + (note.status === 'done' && note.text ? '' : ' is-pending');
         chip.textContent = note.word;
-        chip.setAttribute('aria-label', note.word + (note.status === 'done' ? ' 각주 설명 보기' : ' 각주 준비중'));
+        chip.setAttribute('aria-label', note.word + (note.status === 'done' ? ' 각주 설명 보기' : ' 각주 대기중'));
         chip.addEventListener('click', e => { e.stopPropagation(); if (localKeys.has(b.dataset.noteKey) && !(note.status === 'done' && note.text)) nkAskDeleteNote(note, chip); else nkShowNotePop(note, false, chip); });
         epBox.appendChild(chip);
       });
