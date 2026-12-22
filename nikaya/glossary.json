@@ -59,7 +59,11 @@
   "수바": "Subha",
   "또데이야": "Todeyya",
   "아난다": "Ānanda",
-  "쩨따까": "Cetaka"
+  "쩨따까": "Cetaka",
+  "케왓따": "Kevaṭṭa",
+  "빠와리까": "Pāvārika",
+  "간다리": "Gandhārī",
+  "마니까": "Māṇikā"
  },
  "phrases": {
   "Evaṁ me sutaṁ": "이와 같이 나는 들었다",
@@ -107,6 +111,7 @@
   "dn7": "잘리야경 (Jāliyasutta)",
   "dn8": "마하시하나다경 (Mahāsīhanādasutta)",
   "dn9": "뽓타빠다경 (Poṭṭhapādasutta)",
-  "dn10": "수바경 (Subhasutta)"
+  "dn10": "수바경 (Subhasutta)",
+  "dn11": "케왓따경 (Kevaṭṭasutta)"
  }
 }
