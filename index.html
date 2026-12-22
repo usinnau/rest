@@ -1281,9 +1281,13 @@
   .nk-dict-btn{flex:none;display:flex;align-items:center;gap:4px;padding:6px 10px;border-radius:12px;border:1px solid #d89b38;background:rgba(216,155,56,.12);color:var(--ink);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}
   .nk-dict-btn svg{width:14px;height:14px;color:#b57f22}
   .nk-dict-btn[aria-expanded="true"]{background:rgba(216,155,56,.28)}
-  .nk-dict{margin-top:8px;max-height:310px;overflow-y:auto;border-radius:12px;border:1px solid #d89b38;background:var(--card);padding:6px;display:flex;flex-direction:column;gap:2px}
+  .nk-dict{margin-top:8px;max-height:310px;overflow-y:auto;border-radius:12px;border:1px solid #d89b38;background:var(--card);padding:8px}
   .nk-dict[hidden]{display:none}
-  .nk-dict-item{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;box-sizing:border-box;padding:9px 10px;border:0;border-radius:9px;background:transparent;color:var(--ink);font:inherit;font-size:14px;font-weight:700;text-align:left;cursor:pointer}
+  .nk-dict-head{display:flex;gap:4px;margin-bottom:8px}
+  .nk-dict-cho{flex:1 1 0;min-width:0;padding:6px 0;border-radius:999px;border:1px solid rgba(216,155,56,.55);background:transparent;color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+  .nk-dict-cho[aria-pressed="true"]{background:rgba(216,155,56,.32)}
+  .nk-dict-items{display:flex;flex-wrap:wrap;gap:6px}
+  .nk-dict-item{display:inline-flex;align-items:center;gap:5px;box-sizing:border-box;padding:7px 11px;border:1px solid rgba(216,155,56,.55);border-radius:999px;background:rgba(216,155,56,.10);color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
   .nk-dict-item:active{background:rgba(216,155,56,.18)}
   .nk-dict-item small{font-size:11.5px;font-weight:400;color:var(--ink-faint);white-space:nowrap}
   .nk-note-goto{margin-top:12px;padding:8px 14px;border-radius:999px;border:1px solid #d89b38;background:rgba(216,155,56,.14);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
@@ -3683,7 +3687,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261222-1915b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261222-1944b</p>
   </footer>
 </div>
 
@@ -7336,7 +7340,15 @@ function nkShowNotePop(note, fromDict, anchorEl){
   nkPlaceNotePop();
   pop.style.visibility = '';
 }
-/* 각주 사전: 완성 각주만 가나다순으로 모아 보여줍니다(검색과 별개). */
+/* 각주 사전: 완성 각주만, 있는 첫 자음만 상단에 한 줄로 놓고
+   고른 자음의 각주를 '계목 110편' 버튼으로 가로로 이어 보여줍니다(검색과 별개). */
+const NK_CHO = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+let nkDictCho = '';
+function nkWordCho(word){
+  const c = String(word || '').trim().charCodeAt(0);
+  if (c >= 0xAC00 && c <= 0xD7A3) return NK_CHO[Math.floor((c - 0xAC00) / 588)];
+  return String(word || '').trim().charAt(0).toUpperCase() || '#';
+}
 async function nkToggleDict(){
   const box = $('#nkDict'), btn = $('#nkDictBtn'); if (!box || !btn) return;
   if (!box.hidden){ box.hidden = true; btn.setAttribute('aria-expanded','false'); return; }
@@ -7346,15 +7358,36 @@ async function nkToggleDict(){
     .sort((a,b) => String(a.word).localeCompare(String(b.word),'ko') || Number(a.seq) - Number(b.seq));
   box.innerHTML = '';
   if (!notes.length){ box.innerHTML = '<div class="nk-search-empty">아직 완성된 각주가 없어요.</div>'; return; }
-  notes.forEach(note => {
-    const it = document.createElement('button');
-    it.type = 'button'; it.className = 'nk-dict-item';
-    const w = document.createElement('span'); w.textContent = note.word;
-    const sm = document.createElement('small'); sm.textContent = note.seq + '편';
-    it.append(w, sm);
-    it.addEventListener('click', () => nkShowNotePop(note, true, it));
-    box.appendChild(it);
+  const chos = [...new Set(notes.map(n => nkWordCho(n.word)))]
+    .sort((a,b) => (NK_CHO.indexOf(a) < 0 ? 99 : NK_CHO.indexOf(a)) - (NK_CHO.indexOf(b) < 0 ? 99 : NK_CHO.indexOf(b)) || a.localeCompare(b,'ko'));
+  if (!chos.includes(nkDictCho)) nkDictCho = chos[0];
+  const head = document.createElement('div'); head.className = 'nk-dict-head';
+  const items = document.createElement('div'); items.className = 'nk-dict-items';
+  const renderItems = () => {
+    items.innerHTML = '';
+    notes.filter(n => nkWordCho(n.word) === nkDictCho).forEach(note => {
+      const it = document.createElement('button');
+      it.type = 'button'; it.className = 'nk-dict-item';
+      const w = document.createElement('span'); w.textContent = note.word;
+      const sm = document.createElement('small'); sm.textContent = note.seq + '편';
+      it.append(w, sm);
+      it.addEventListener('click', () => nkShowNotePop(note, true, it));
+      items.appendChild(it);
+    });
+  };
+  chos.forEach(cho => {
+    const cb = document.createElement('button');
+    cb.type = 'button'; cb.className = 'nk-dict-cho'; cb.textContent = cho;
+    cb.setAttribute('aria-pressed', cho === nkDictCho ? 'true' : 'false');
+    cb.addEventListener('click', () => {
+      nkDictCho = cho;
+      head.querySelectorAll('.nk-dict-cho').forEach(b => b.setAttribute('aria-pressed', b === cb ? 'true' : 'false'));
+      renderItems();
+    });
+    head.appendChild(cb);
   });
+  box.append(head, items);
+  renderItems();
 }
 if ($('#nkDictBtn')) $('#nkDictBtn').addEventListener('click', nkToggleDict);
 async function applyNikayaNotes(seq){
