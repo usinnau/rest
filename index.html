@@ -3643,7 +3643,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261222-1407a</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261222-1418a</p>
   </footer>
 </div>
 
@@ -3868,6 +3868,21 @@ function toast(msg, ms){
   const t = $('#toast'); t.textContent = msg; t.classList.add('show');
   clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove('show'), ms || 4000);
 }
+/* 새 글·새 소식 알림 전용 통일 함수 — 앞으로 니까야 새 편·부처님법 답장 알림도 이 함수 하나로 호출합니다.
+   target='app'|true → 바로가기 앱에서만 / 'all'(기본) → 푸시로 막 들어온 첫 안내 1회는 건너뛰고 말풍선 표시 */
+let pushNoticeSkipped = false;
+function notifyShimteo(msg, target = 'all'){
+  if (target === 'app' || target === true){
+    if (!isStandaloneApp) return;
+    toast(msg);
+    return;
+  }
+  if (cameFromPush && !pushNoticeSkipped){
+    pushNoticeSkipped = true;
+    return;
+  }
+  toast(msg);
+}
 
 /* ---------- theme ---------- */
 function applyTheme(){
@@ -3898,6 +3913,16 @@ applyTheme();
    도반방에 올린 글을 서버(보안 규칙)가 글쓴이에게만 잠가 둡니다.
    ============================================================ */
 const IS_ADMIN_URL = new URLSearchParams(location.search).has('lotus');
+/* 푸시 알림을 누르고 들어온 경우(?from=push)를 기억해 두고, 주소창에서는 from=push만 깔끔히 지웁니다 */
+let cameFromPush = false;
+try {
+  const _u = new URL(location.href);
+  if (_u.searchParams.get('from') === 'push'){
+    cameFromPush = true;
+    _u.searchParams.delete('from');
+    history.replaceState(history.state, '', _u.pathname + _u.search + _u.hash);
+  }
+} catch(e){}
 let fb = null;                 // {db, auth, authMod, doc, setDoc, increment, onSnapshot, addDoc, getDocs, ...}
 let fbReady = null;
 let myUid = '';                // 이 브라우저의 익명 열쇠 (아직 받기 전이면 빈 값)
@@ -14983,7 +15008,7 @@ async function refreshPostsIfStale(){
       renderReadState();
       armReadSentinel();
       rememberLatestPostId(list[0].id);
-      if (showNewPostToast) toast('새 쉼터 소식이 도착했습니다 🪷');
+      if (showNewPostToast) notifyShimteo('새 쉼터 소식이 도착했습니다 🪷', 'all');
     }
   } catch(e){}
 }
@@ -15014,7 +15039,7 @@ async function loadPosts(){
       (state.tab !== 'today' || currentPostId !== posts[0].id);
     rememberLatestPostId(posts[0].id);
     armReadSentinel();
-    if (showNewPostToast) toast('새 쉼터 소식이 도착했습니다 🪷');
+    if (showNewPostToast) notifyShimteo('새 쉼터 소식이 도착했습니다 🪷', 'all');
   } catch(e){
     delete document.documentElement.dataset.bootHero;
     console.warn('[쉼터] posts.json을 읽지 못했습니다', e);

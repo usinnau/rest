@@ -22,7 +22,8 @@ self.addEventListener('notificationclick', e => {
   e.notification.close();
   const data = e.notification.data || {};
   let url = (typeof data.url === 'string' && data.url) || '/rest/';
-  try { url = new URL(url, self.location.origin).href; } catch(_) { url = new URL('/rest/', self.location.origin).href; }
+  try { const u = new URL(url, self.location.origin); u.searchParams.set('from', 'push'); url = u.href; }
+  catch(_) { url = new URL('/rest/?from=push', self.location.origin).href; }
   e.waitUntil((async () => {
     const list = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const c of list) {
