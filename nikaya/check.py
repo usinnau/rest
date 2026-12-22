@@ -388,6 +388,67 @@ for fp in files:
                 "qa": qa_list,
                 "txt": clean_txt
             })
+# --- 각주(notes.json) 안전장치: SPEC 6절 ---
+# 편당 5개 초과, 같은 seq·word·occ(및 같은 편 같은 단어) 중복,
+# 다른 편 같은 단어·같은 설명 중복, word가 본문에 없음/occ 초과를 차단한다.
+_notes_path = os.path.join(base, "notes.json")
+if not os.path.exists(_notes_path):
+    fail("notes.json not found (각주 사전이 있어야 한다)")
+with open(_notes_path, "r", encoding="utf-8") as f:
+    _notes_doc = json.load(f)
+if not isinstance(_notes_doc, dict) or not isinstance(_notes_doc.get("notes"), list):
+    fail("notes.json: notes list required")
+if not isinstance(_notes_doc.get("rev"), int) or _notes_doc["rev"] < 1:
+    fail("notes.json: rev must be positive int")
+_body_by_seq = {}
+for _fp in files:
+    with open(_fp, "r", encoding="utf-8") as _f:
+        for _item in json.load(_f):
+            _screen = re.sub(r"\[P\].*?\[/P\]", " ", _item["body"], flags=re.S)
+            _screen = re.sub(r"\[L:\d+/\d+\|[^\]]+\]", " ", _screen)
+            _screen = re.sub(r"\[/?(?:Q|B)(?::[^\]]+)?\]", " ", _screen)
+            _body_by_seq[_item["seq"]] = _screen
+_note_keys = set()
+_note_seq_word = set()
+_note_word_text = {}
+_note_count_by_seq = {}
+for _n in _notes_doc["notes"]:
+    if not isinstance(_n, dict) or set(_n) != {"seq", "word", "occ", "status", "by", "text"}:
+        fail(f"notes.json: entry keys must be seq,word,occ,status,by,text: {_n!r}")
+    _seq, _word, _occ = _n["seq"], _n["word"], _n["occ"]
+    if not isinstance(_seq, int) or _seq not in _body_by_seq:
+        fail(f"notes.json: seq {_seq!r} not in translated items")
+    if not isinstance(_word, str) or not _word.strip():
+        fail(f"notes.json seq {_seq}: word is empty")
+    if not isinstance(_occ, int) or _occ < 1:
+        fail(f"notes.json seq {_seq} word {_word!r}: occ must be positive int")
+    if _n["status"] not in ("done", "pending"):
+        fail(f"notes.json seq {_seq} word {_word!r}: status must be done/pending")
+    if _n["by"] not in ("doban", "gilbeot"):
+        fail(f"notes.json seq {_seq} word {_word!r}: by must be doban/gilbeot")
+    if not isinstance(_n["text"], str) or (_n["status"] == "done" and not _n["text"].strip()):
+        fail(f"notes.json seq {_seq} word {_word!r}: done note needs text")
+    _note_count_by_seq[_seq] = _note_count_by_seq.get(_seq, 0) + 1
+    if _note_count_by_seq[_seq] > 5:
+        fail(f"notes.json seq {_seq}: more than 5 notes in one item")
+    if (_seq, _word, _occ) in _note_keys:
+        fail(f"notes.json: duplicate seq/word/occ {_seq}/{_word}/{_occ}")
+    _note_keys.add((_seq, _word, _occ))
+    if (_seq, _word) in _note_seq_word:
+        fail(f"notes.json seq {_seq}: same word noted twice in one item: {_word!r}")
+    _note_seq_word.add((_seq, _word))
+    _norm_text = re.sub(r"\s+", " ", _n["text"]).strip()
+    if _norm_text:
+        _prev_seq = _note_word_text.get((_word, _norm_text))
+        if _prev_seq is not None and _prev_seq != _seq:
+            fail(f"notes.json: same word+text duplicated across seq {_prev_seq} and {_seq}: {_word!r}")
+        _note_word_text[(_word, _norm_text)] = _seq
+    _found = _body_by_seq[_seq].count(_word)
+    if _found == 0:
+        fail(f"notes.json seq {_seq}: word not in body: {_word!r}")
+    if _occ > _found:
+        fail(f"notes.json seq {_seq}: occ {_occ} exceeds body occurrences {_found} for {_word!r}")
+
 sidx_path = os.path.join(base, "search-index.json")
 with open(sidx_path, "w", encoding="utf-8") as f:
     json.dump({"lastSeq": last_seq, "rev": cat.get("rev", 1), "items": sidx_items}, f, ensure_ascii=False, separators=(",", ":"))
