@@ -3705,7 +3705,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261222-1956b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261222-2016b</p>
   </footer>
 </div>
 
@@ -7322,6 +7322,23 @@ async function nkLoadNotes(){
   nkNotesCache = server;
   return server;
 }
+/* 공개 각주요청: 누구나 요청·열람, 본인(uid) 것만 삭제, 중복·설명은 길벗만.
+   Firestore nikaya_note_requests, 문서 id를 seq|occ|단어로 고정해 중복 요청을 막습니다.
+   실시간 리스너 없이 편을 열 때 그 편 것만 1회 조회합니다(할당량 절약). */
+const nkReqCache = new Map();
+function nkReqId(seq, word, occ){ return seq + '_' + occ + '_' + encodeURIComponent(word).replace(/%/g,'~'); }
+async function nkLoadRequests(seq){
+  if (nkReqCache.has(seq)) return nkReqCache.get(seq);
+  let list = [];
+  try {
+    await initFirebase(); const uid = await ensureUidOrInit();
+    if (fb && fb.getDocs){
+      const snap = await fb.getDocs(fb.query(fb.collection(fb.db,'nikaya_note_requests'), fb.where('seq','==',seq), fb.limit(50)));
+      snap.forEach(d => { const v=d.data()||{}; if(v.word) list.push({seq:Number(v.seq),word:v.word,occ:Number(v.occ||1),status:'pending',by:'request',uid:v.uid||'',docId:d.id,mine:!!uid && v.uid===uid}); });
+    }
+  } catch(e){ console.warn('[쉼터] 각주요청을 불러오지 못했습니다(규칙 게시 전일 수 있음)', e); }
+  nkReqCache.set(seq, list); return list;
+}
 let nkNoteAnchor = null, nkNoteRaf = 0;
 function nkPlaceNotePop(){
   const pop = $('#nkNotePop'); if (!pop || pop.hidden || !nkNoteAnchor) return;
@@ -7368,9 +7385,13 @@ function nkAskDeleteNote(note, anchorEl){
   const go = $('#nkNoteGoto'); if (go) go.hidden = true;
   const del = $('#nkNoteDel'); if (del) del.hidden = false;
   const yes = $('#nkNoteDelYes'), no = $('#nkNoteDelNo');
-  if (yes) yes.onclick = () => {
+  if (yes) yes.onclick = async () => {
     const list = nkLocalNotes().filter(n => !(Number(n.seq) === Number(note.seq) && n.word === note.word && (n.occ || 1) === (note.occ || 1)));
     try { localStorage.setItem(NK_NOTES_LOCAL, JSON.stringify(list)); } catch(e){}
+    if (note.docId && note.mine){
+      try { await initFirebase(); await ensureUidOrInit(); await fb.deleteDoc(fb.doc(fb.db,'nikaya_note_requests',note.docId)); } catch(e){ toast('요청을 지우지 못했어요.'); return; }
+      nkReqCache.delete(Number(note.seq));
+    }
     pop.hidden = true; nkNoteAnchor = null;
     applyNikayaNotes(Number(note.seq));
     toast('“' + note.word + '” 각주 요청을 지웠어요.');
@@ -7434,11 +7455,13 @@ if ($('#nkDictBtn')) $('#nkDictBtn').addEventListener('click', nkToggleDict);
 async function applyNikayaNotes(seq){
   const bodyEl = $('#nikayaBody'); if (!bodyEl) return;
   const server = await nkLoadNotes();
+  const requests = await nkLoadRequests(seq);
   if (nikayaState.renderedSeq !== seq) return;
   const merged = new Map();
   nkLocalNotes().forEach(n => merged.set(n.seq + '|' + n.word + '|' + (n.occ || 1), n));
-  server.forEach(n => merged.set(n.seq + '|' + n.word + '|' + (n.occ || 1), n)); /* 서버(완성)가 이김 */
-  const localKeys = new Set(nkLocalNotes().map(n => n.seq + '|' + n.word + '|' + (n.occ || 1)));
+  requests.forEach(n => merged.set(n.seq + '|' + n.word + '|' + (n.occ || 1), n)); /* 공개 요청은 모두에게 보임 */
+  server.forEach(n => merged.set(n.seq + '|' + n.word + '|' + (n.occ || 1), n)); /* 완성 각주가 이김(컬러) */
+  const localKeys = new Set([...nkLocalNotes().map(n => n.seq + '|' + n.word + '|' + (n.occ || 1)), ...requests.filter(n=>n.mine).map(n => n.seq + '|' + n.word + '|' + (n.occ || 1))]);
   bodyEl.querySelectorAll('.nk-note-btn').forEach(b => b.remove());
   bodyEl.querySelectorAll('.nk-note-word').forEach(w => w.replaceWith(document.createTextNode(w.textContent)));
   bodyEl.normalize();
@@ -8061,16 +8084,30 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
   });
   if (noteFloatBtn) {
     ['pointerdown','touchstart','mousedown'].forEach(ev => noteFloatBtn.addEventListener(ev, () => { noteHoverDown = true; setTimeout(() => { noteHoverDown = false; }, 600); }, { passive:true }));
-    noteFloatBtn.addEventListener('click', () => {
+    noteFloatBtn.addEventListener('click', async () => {
       const w = pendingWord; hideNoteFloat();
       if (floatBtn) floatBtn.hidden = true;
       if (!w) return;
       const occ = pendingOcc || 1;
       try { window.getSelection().removeAllRanges(); } catch(e){}
       const seq = nikayaState.seq;
-      const list = nkLocalNotes().filter(n => !(n.seq === seq && n.word === w && (n.occ || 1) === occ));
-      list.push({ seq, word:w, occ, status:'pending', by:'yeonkkot' });
-      try { localStorage.setItem(NK_NOTES_LOCAL, JSON.stringify(list)); } catch(e){}
+      const done = (await nkLoadNotes()).some(n => Number(n.seq)===seq && n.word===w && (n.occ||1)===occ && n.status==='done');
+      if (done){ toast('“' + w + '”는 이미 각주가 있어요.'); return; }
+      try {
+        await initFirebase(); const uid = await ensureUidOrInit();
+        if (!fb || !uid) throw new Error('no-uid');
+        const ref = fb.doc(fb.db,'nikaya_note_requests', nkReqId(seq,w,occ));
+        const exist = await fb.getDoc(ref);
+        if (exist.exists()){ toast('“' + w + '”는 이미 각주 요청이 있어요.'); nkReqCache.delete(seq); applyNikayaNotes(seq); return; }
+        await fb.setDoc(ref, { seq, word:w, occ, status:'pending', uid, createdAt: fb.serverTimestamp() });
+        nkReqCache.delete(seq);
+      } catch(e){
+        const list = nkLocalNotes().filter(n => !(n.seq === seq && n.word === w && (n.occ || 1) === occ));
+        list.push({ seq, word:w, occ, status:'pending', by:'request' });
+        try { localStorage.setItem(NK_NOTES_LOCAL, JSON.stringify(list)); } catch(err){}
+        toast('공개 요청을 올리지 못해 이 기기에만 남겼어요.');
+        applyNikayaNotes(seq); return;
+      }
       applyNikayaNotes(seq);
       toast('“' + w + '” 각주를 요청했어요. 설명이 달리면 색이 들어갑니다.');
     });
