@@ -1,6 +1,6 @@
 {
   "kind": "각주",
-  "rev": 5,
+  "rev": 6,
   "notes": [
     {
       "seq": 101,
@@ -129,6 +129,86 @@
       "status": "done",
       "by": "gilbeot",
       "text": "부처님·법과 함께 삼보의 하나인, 함께 수행하는 출가자 모임입니다."
+    },
+    {
+      "seq": 6,
+      "word": "자아",
+      "occ": 1,
+      "status": "done",
+      "by": "gilbeot",
+      "text": "변하지 않는 나라고 여기는 것입니다."
+    },
+    {
+      "seq": 6,
+      "word": "삼매",
+      "occ": 1,
+      "status": "done",
+      "by": "gilbeot",
+      "text": "마음을 한곳에 모아 고요히 머무는 수행 상태입니다."
+    },
+    {
+      "seq": 6,
+      "word": "겁",
+      "occ": 1,
+      "status": "done",
+      "by": "gilbeot",
+      "text": "우주처럼 아주 긴 시간을 세는 단위입니다."
+    },
+    {
+      "seq": 7,
+      "word": "빛의 세계(광음천)",
+      "occ": 1,
+      "status": "done",
+      "by": "gilbeot",
+      "text": "우주 수축 때 중생들이 머문다고 말하는 빛나는 세계입니다."
+    },
+    {
+      "seq": 7,
+      "word": "범천",
+      "occ": 1,
+      "status": "done",
+      "by": "gilbeot",
+      "text": "인도에서 세상을 만든 신으로 받들던 존재입니다."
+    },
+    {
+      "seq": 7,
+      "word": "무상",
+      "occ": 1,
+      "status": "done",
+      "by": "gilbeot",
+      "text": "모든 것이 변해 그대로 머물지 않는다는 뜻입니다."
+    },
+    {
+      "seq": 8,
+      "word": "해탈",
+      "occ": 1,
+      "status": "done",
+      "by": "gilbeot",
+      "text": "집착에서 벗어나 자유로워지는 것입니다."
+    },
+    {
+      "seq": 9,
+      "word": "과보",
+      "occ": 1,
+      "status": "done",
+      "by": "gilbeot",
+      "text": "지은 업에 따라 받는 결과입니다."
+    },
+    {
+      "seq": 9,
+      "word": "스스로 태어나는 중생",
+      "occ": 1,
+      "status": "done",
+      "by": "gilbeot",
+      "text": "부모 없이 저절로 태어난다고 말하는 중생입니다."
+    },
+    {
+      "seq": 10,
+      "word": "무지각 중생",
+      "occ": 1,
+      "status": "done",
+      "by": "gilbeot",
+      "text": "지각이 없이 머문다고 말하는 신들입니다."
     }
   ]
 }
