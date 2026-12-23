@@ -2227,18 +2227,6 @@
   .jae-tablet{transition:opacity .9s ease}
   .jae-tablet-finished{font-family:var(--serif);font-size:13px;font-weight:700;letter-spacing:.03em;color:#e7e1d6;margin-top:6px;line-height:1.45;word-break:keep-all}
   .jae-tablet-finished[hidden]{display:none!important}
-  .jae-tablet.is-finished-view .jae-tablet-paper,
-  html[data-theme="dark"] .jae-tablet.is-finished-view .jae-tablet-paper{background:linear-gradient(180deg,#1d1b18 0%,#12110f 100%);border-color:#4a443c;box-shadow:inset 0 0 0 2px rgba(231,225,214,.07),0 0 20px rgba(0,0,0,.4);color:#e7e1d6}
-  .jae-tablet.is-finished-view .jae-tablet-mang,
-  .jae-tablet.is-finished-view .jae-tablet-name,
-  .jae-tablet.is-finished-view .jae-tablet-offer,
-  .jae-tablet.is-finished-view .jae-tablet-wish,
-  .jae-tablet.is-finished-view .jae-tablet-finished,
-  html[data-theme="dark"] .jae-tablet.is-finished-view .jae-tablet-mang,
-  html[data-theme="dark"] .jae-tablet.is-finished-view .jae-tablet-name,
-  html[data-theme="dark"] .jae-tablet.is-finished-view .jae-tablet-offer,
-  html[data-theme="dark"] .jae-tablet.is-finished-view .jae-tablet-wish,
-  html[data-theme="dark"] .jae-tablet.is-finished-view .jae-tablet-finished{color:#e7e1d6}
   .jae-tablet.is-finished-view .jae-tablet-top,
   .jae-tablet.is-finished-view .jae-tablet-date,
   html[data-theme="dark"] .jae-tablet.is-finished-view .jae-tablet-top,
@@ -2246,6 +2234,12 @@
   .jae-tablet.is-finished-view .jae-tablet-wish{border-top-color:rgba(231,225,214,.22)}
   .jae-tablet.is-finished-fade{opacity:0}
   .jae-tablet-finished{white-space:pre-line}
+  .jae-tablet-finished{
+    position:absolute;left:9px;right:9px;top:20px;z-index:5;margin:0;padding:6px 8px;
+    border-radius:6px;background:rgba(18,17,15,.92);border:1px solid #595248;color:#f2ece2;
+    font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:.02em;
+    line-height:1.35;text-align:center;word-break:keep-all;box-shadow:0 4px 12px rgba(0,0,0,.45)
+  }
   .candle-stage.is-resting .jae-incense-svg{opacity:0;transition:opacity .4s ease}
   .candle-stage.is-resting .jae-water-fill{opacity:0!important}
   .candle-stage.is-resting .jae-ritual-btn{opacity:0;visibility:hidden;pointer-events:none}
@@ -2330,6 +2324,30 @@
     background:rgba(255,255,255,.04);color:rgba(255,232,178,.76);font:inherit;font-size:11px;cursor:pointer
   }
   .jae-manage-btn.is-active{background:rgba(255,192,88,.22);border-color:rgba(255,214,132,.65);color:#FFF5DE;font-weight:600}
+  .jae-board-actions{align-items:center;gap:8px}
+  .jae-auto-wrap{position:relative;display:flex;align-items:center}
+  .jae-auto-chk{display:inline-flex;align-items:center;gap:4px;font-size:11px;line-height:1.2;color:rgba(255,232,178,.76);cursor:pointer;white-space:nowrap}
+  .jae-auto-chk input{width:13px;height:13px;margin:0;padding:0;flex:0 0 auto;accent-color:#FFB84A}
+  .jae-auto-bubble{
+    position:absolute;right:-2px;bottom:calc(100% + 9px);z-index:30;
+    width:max-content;max-width:min(280px,calc(100vw - 28px));
+    padding:7px 11px;border-radius:12px;background:#FFF7E8;color:#3A2616;
+    border:1px solid rgba(208,154,74,.65);box-shadow:0 8px 20px rgba(0,0,0,.42);
+    font-size:11.5px;font-weight:700;line-height:1.4;white-space:normal;word-break:keep-all;
+    pointer-events:none;animation:jaeBubblePop .2s ease-out
+  }
+  .jae-auto-bubble::after{content:'';position:absolute;right:22px;top:100%;border:6px solid transparent;border-top-color:#FFF7E8}
+  .jae-auto-bubble[hidden]{display:none!important}
+  .jae-cal-row{display:flex;align-items:center;gap:8px;min-height:22px}
+  .jae-cal-seg{display:inline-flex;border:1px solid rgba(255,226,154,.28);border-radius:999px;overflow:hidden}
+  .jae-cal-seg button{padding:3px 11px;border:0;background:transparent;color:rgba(255,235,190,.72);font:inherit;font-size:11px;font-weight:600;line-height:1.5;cursor:pointer}
+  .jae-cal-seg button[aria-pressed="true"]{background:rgba(255,192,88,.26);color:#FFF7E2}
+  .jae-form .jae-leap-chk{display:inline-flex;flex-direction:row;align-items:center;gap:4px;font-size:11px;color:#FFE7B3;cursor:pointer;white-space:nowrap}
+  .jae-form .jae-leap-chk input{width:13px;height:13px;margin:0;padding:0;flex:0 0 auto;accent-color:#FFB84A}
+  .jae-leap-chk[hidden]{display:none!important}
+  .jae-mini-date{font-size:8px;line-height:1.2;color:#7A5934;word-break:keep-all}
+  .jae-mini-date.is-muted{color:#b9b0a2}
+  .jae-mini-done.is-auto-off{font-family:var(--sans);font-size:8px;letter-spacing:0;color:#FFE2A6;border-color:rgba(255,214,132,.48);padding:0 4px}
   .jae-del-btns{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
   .jae-del-btns button{padding:7px 14px;border-radius:9px;border:1px solid rgba(255,226,154,.24);background:rgba(255,255,255,.06);color:#FFF5DE;font:inherit;font-size:12.5px;cursor:pointer}
   .jae-del-btns .jae-del-yes{border-color:rgba(255,140,120,.55);background:rgba(205,68,54,.85);color:#FFF;font-weight:600}
@@ -3326,13 +3344,13 @@
           <img class="jae-altar-candle-img" src="images/jae-candle-stand.webp" alt="" loading="lazy" decoding="async">
         </div>
         <div class="jae-tablet" id="jaeTablet">
+          <div class="jae-tablet-finished" id="jaeTabletFinished" hidden>이 재는 회향하였습니다</div>
           <div class="jae-tablet-paper">
             <div class="jae-tablet-mang" id="jaeTabletMang" aria-hidden="true">亡</div>
             <div class="jae-tablet-top" id="jaeTabletTop">極 樂 往 生 · 영가 위패</div>
             <div class="jae-tablet-name" id="jaeTabletName">아래에서 모실 분을 등록해 주세요</div>
             <div class="jae-tablet-offer" id="jaeTabletOffer" hidden></div>
             <div class="jae-tablet-date" id="jaeTabletDate">재 선택 후 성함과 날짜를 입력하면 이 자리에 모셔집니다</div>
-            <div class="jae-tablet-finished" id="jaeTabletFinished" hidden>이 재는 회향하였습니다</div>
             <div class="jae-tablet-wish" id="jaeTabletWish" hidden></div>
           </div>
         </div>
@@ -3413,6 +3431,10 @@
       <div class="jae-grid" id="jaeGrid"></div>
       <div class="jae-board" id="jaeBoard" hidden></div>
       <div class="jae-board-actions" id="jaeBoardActions" hidden>
+        <div class="jae-auto-wrap" id="jaeAutoWrap">
+          <div class="jae-auto-bubble" id="jaeAutoBubble" hidden role="status">회향 다음 날 작은 위패에 ‘내일 자동 정리’를 알린 뒤, 그다음 날 자동으로 내려드립니다.</div>
+          <label class="jae-auto-chk" for="jaeAutoChk"><input type="checkbox" id="jaeAutoChk"><span>자동내리기</span></label>
+        </div>
         <button type="button" class="jae-manage-btn" id="jaeManageBtn">위패 내리기</button>
       </div>
       </div>
@@ -3427,6 +3449,13 @@
             <input id="jaeDateInput" type="date" aria-label="날짜">
             <span class="jae-date-hint" id="jaeDateHint">날짜 (재 선택 후 입력)</span>
           </div>
+        </div>
+        <div class="jae-cal-row" id="jaeCalRow">
+          <div class="jae-cal-seg" role="group" aria-label="날짜 구분">
+            <button type="button" id="jaeCalSolar" aria-pressed="true">양력</button>
+            <button type="button" id="jaeCalLunar" aria-pressed="false">음력</button>
+          </div>
+          <label class="jae-leap-chk" id="jaeLeapWrap" for="jaeLeapChk" hidden><input type="checkbox" id="jaeLeapChk"><span>윤달</span></label>
         </div>
         <div class="jae-form-row2" id="jaeMainRow">
           <select id="jaeRelSelect" aria-label="영가와의 관계">
@@ -3807,7 +3836,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1417b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1431a</p>
   </footer>
 </div>
 
@@ -16507,6 +16536,7 @@ function jaeUpcomingLine(t){
   return target ? `${target} 예정 · ${jaeDdayText(t)}` : '예정';
 }
 let formJaeType = '';
+let jaeCalMode = 'solar';
 function loadJaeList(){
   try {
     const raw = localStorage.getItem(JAE_LS);
@@ -16524,6 +16554,185 @@ function loadJaeList(){
   return { activeId: '', items: [] };
 }
 function saveJaeList(st){ try { localStorage.setItem(JAE_LS, JSON.stringify(st)); } catch(e){} }
+/* ---------- 영가 재 : 양력·음력 변환 (100% 폰 안에서 계산, 외부 의존 없음) ---------- */
+let _jaeLunarFmt = null, _jaeLunarFmtChecked = false;
+function getJaeLunarFmt(){
+  if (_jaeLunarFmtChecked) return _jaeLunarFmt;
+  _jaeLunarFmtChecked = true;
+  try {
+    const fmt = new Intl.DateTimeFormat('en-u-ca-chinese', { year:'numeric', month:'numeric', day:'numeric', timeZone:'Asia/Seoul' });
+    const parts = fmt.formatToParts(new Date(Date.UTC(2026, 11, 31, 3))); // 2026-12-31 12:00 KST = 음 11/23
+    let mo = 0, da = 0;
+    parts.forEach(p => {
+      if (p.type === 'month') mo = parseInt(String(p.value).replace(/\D+/g, ''), 10) || 0;
+      else if (p.type === 'day') da = parseInt(String(p.value).replace(/\D+/g, ''), 10) || 0;
+    });
+    if (mo === 11 && da === 23) _jaeLunarFmt = fmt;
+  } catch(e){ _jaeLunarFmt = null; }
+  return _jaeLunarFmt;
+}
+function solarToLunar(ymd){
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec((ymd || '').trim());
+  if (!m) return null;
+  const fmt = getJaeLunarFmt();
+  if (!fmt) return null;
+  try {
+    const sy = +m[1], sm = +m[2], sd = +m[3];
+    const parts = fmt.formatToParts(new Date(Date.UTC(sy, sm - 1, sd, 3)));
+    let mo = 0, da = 0, leap = false;
+    parts.forEach(p => {
+      if (p.type === 'month'){
+        const s = String(p.value);
+        mo = parseInt(s.replace(/\D+/g, ''), 10) || 0;
+        leap = /bis|leap|윤|閏/i.test(s);
+      } else if (p.type === 'day'){
+        da = parseInt(String(p.value).replace(/\D+/g, ''), 10) || 0;
+      }
+    });
+    if (!mo || !da) return null;
+    const year = (sm <= 2 && mo >= 11) ? sy - 1 : sy;
+    return { year, month: mo, day: da, isLeap: leap, label: (leap ? '윤음 ' : '음 ') + pad(mo) + '/' + pad(da) };
+  } catch(e){ return null; }
+}
+function lunarToSolar(y, m, d, isLeap){
+  if (!getJaeLunarFmt()) return '';
+  if (!(y >= 1900 && y <= 2100 && m >= 1 && m <= 12 && d >= 1 && d <= 30)) return '';
+  let t = Date.UTC(y, 0, 1);
+  const end = Date.UTC(y + 1, 2, 1);
+  for (let i = 0; i < 430 && t <= end; i++, t += 86400000){
+    const dt = new Date(t);
+    const ymd = `${dt.getUTCFullYear()}-${pad(dt.getUTCMonth() + 1)}-${pad(dt.getUTCDate())}`;
+    const l = solarToLunar(ymd);
+    if (l && l.year === y && l.month === m && l.day === d && l.isLeap === !!isLeap) return ymd;
+  }
+  return '';
+}
+function jaeLunarLabel(t){
+  if (!t) return '';
+  const lt = (t.lunarText || '').trim();
+  if (/^윤?음 \d{1,2}\/\d{1,2}$/.test(lt)) return lt;
+  const dt = (t.date || '').trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dt)) return '';
+  const l = solarToLunar(dt);
+  return l ? l.label : '';
+}
+function jaeDateWithLunar(t){
+  const dt = (t && t.date || '').trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dt)) return dt || '';
+  const lb = jaeLunarLabel(t);
+  return lb ? `${dt} (${lb})` : dt;
+}
+function addJaeDaysKey(key, n){
+  const d = parseKey(key);
+  d.setDate(d.getDate() + n);
+  return keyOf(d);
+}
+/* ---------- 영가 재 : 자동내리기 (회향 다음 날 안내 · 그다음 날 폐기) ---------- */
+const JAE_AUTO_LS = 'shimteo.jae.autoRemove';
+function jaeAutoRemoveOn(){ try { return localStorage.getItem(JAE_AUTO_LS) === '1'; } catch(e){ return false; } }
+function setJaeAutoRemove(on){ try { localStorage.setItem(JAE_AUTO_LS, on ? '1' : '0'); } catch(e){} }
+function jaeFinStartKey(t){
+  if (!t) return '';
+  const tp = t.type || '49';
+  const dt = (t.date || '').trim();
+  if (tp === '49' || tp === '100'){
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dt)) return '';
+    return addJaeDaysKey(dt, tp === '49' ? 49 : 100);
+  }
+  if (tp === 'gijesa' || tp === 'cheondo' || tp === 'joint' || tp === 'pet'){
+    const d = /^\d{4}-\d{2}-\d{2}$/.test(dt) ? dt : (t.createdAt || t.savedDate || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return '';
+    return addJaeDaysKey(d, 1);
+  }
+  const ck = jaeCreatedDate(t);
+  return /^\d{4}-\d{2}-\d{2}$/.test(ck) ? addJaeDaysKey(ck, 1) : '';
+}
+function purgeJaeOfferingRecord(id){
+  if (!id) return;
+  try {
+    const all = JSON.parse(localStorage.getItem(JAE_OFFER_LS) || '{}') || {};
+    if (Object.prototype.hasOwnProperty.call(all, id)){
+      delete all[id];
+      localStorage.setItem(JAE_OFFER_LS, JSON.stringify(all));
+    }
+  } catch(e){}
+}
+function applyJaeAutoRemove(){
+  if (!jaeAutoRemoveOn()) return false;
+  const st = loadJaeList();
+  const items = st.items || [];
+  if (!items.length) return false;
+  let changed = false;
+  const kept = [], gone = [];
+  items.forEach(t => {
+    if (getJaeStatus(t) !== 'finished'){ kept.push(t); return; }
+    let fin = jaeFinStartKey(t);
+    if (!fin){
+      if (!t.autoFinSeenAt){ t.autoFinSeenAt = TODAY; changed = true; }
+      fin = t.autoFinSeenAt;
+    }
+    if (TODAY > fin){ gone.push(t.id); changed = true; return; }
+    kept.push(t);
+  });
+  if (changed){
+    const activeId = kept.some(x => x.id === st.activeId) ? st.activeId : (kept[0] ? kept[0].id : '');
+    saveJaeList({ activeId, items: kept });
+    gone.forEach(id => { deleteJaeReminder(id); purgeJaeOfferingRecord(id); });
+  }
+  return changed;
+}
+function jaeAutoNoticeOn(t){
+  if (!jaeAutoRemoveOn() || !t || getJaeStatus(t) !== 'finished') return false;
+  const fin = jaeFinStartKey(t) || (t.autoFinSeenAt || '');
+  return !!fin && (TODAY === fin || t.autoFinSeenAt === TODAY);
+}
+/* ---------- 영가 재 : jae_reminders 최소 익명 동기화 (이름·소원·관계 등은 절대 안 올림) ---------- */
+function jaeReminderDate(t){
+  if (!t) return '';
+  const tp = t.type || '49';
+  const dt = (t.date || '').trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dt)) return '';
+  if (tp === '49') return addJaeDaysKey(dt, 48);
+  if (tp === '100') return addJaeDaysKey(dt, 99);
+  if (tp === 'gijesa' || tp === 'cheondo' || tp === 'joint' || tp === 'pet') return dt >= TODAY ? dt : '';
+  return '';
+}
+function syncJaeReminder(item){
+  try {
+    if (!item || !item.id) return;
+    const date = jaeReminderDate(item);
+    if (!date){ deleteJaeReminder(item.id); return; }
+    const type = item.type || '49';
+    ensureUidOrInit().then(async uid => {
+      if (!uid || !fb || !fb.setDoc) return;
+      try {
+        await fb.setDoc(fb.doc(fb.db, 'jae_reminders', `${uid}_${item.id}`), {
+          uid, tabletId: item.id, date, type, updatedAt: fb.serverTimestamp()
+        });
+      } catch(e){}
+    }).catch(()=>{});
+  } catch(e){}
+}
+function deleteJaeReminder(tabletId){
+  try {
+    if (!tabletId) return;
+    ensureUidOrInit().then(async uid => {
+      if (!uid || !fb || !fb.deleteDoc) return;
+      try { await fb.deleteDoc(fb.doc(fb.db, 'jae_reminders', `${uid}_${tabletId}`)); } catch(e){}
+    }).catch(()=>{});
+  } catch(e){}
+}
+function syncJaeCalUI(){
+  const sb = $('#jaeCalSolar'), lb = $('#jaeCalLunar'), lw = $('#jaeLeapWrap');
+  if (sb) sb.setAttribute('aria-pressed', String(jaeCalMode === 'solar'));
+  if (lb) lb.setAttribute('aria-pressed', String(jaeCalMode === 'lunar'));
+  if (lw) lw.hidden = jaeCalMode !== 'lunar';
+  const inp = $('#jaeDateInput');
+  if (inp && (formJaeType === '49' || formJaeType === '100')){
+    if (jaeCalMode === 'lunar') inp.removeAttribute('max'); else inp.setAttribute('max', TODAY);
+  }
+  syncJaeDateHint();
+}
 function syncJaeDateHint(){
   const inp = $('#jaeDateInput'), wrap = $('#jaeDateWrap'), hint = $('#jaeDateHint');
   if (!inp || !wrap || !hint) return;
@@ -16531,6 +16740,7 @@ function syncJaeDateHint(){
   wrap.classList.toggle('is-empty', !hasVal);
   const meta = JAE_META[formJaeType];
   hint.textContent = meta ? meta.dateLabel : '날짜 (재 선택 후 입력)';
+  if (jaeCalMode === 'lunar') hint.textContent += ' · 음력';
 }
 function syncJaeMoreToggleLabel(){
   const moreToggle = $('#jaeMoreToggle'), moreBox = $('#jaeMoreBox');
@@ -16545,6 +16755,7 @@ function syncJaeMoreToggleLabel(){
   }
 }
 function syncJaeFormLabels(){
+  syncJaeCalUI();
   $$('#jaeTypes button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.jaeType === formJaeType)));
   const meta = JAE_META[formJaeType];
   const pickBtn = $('#jaeTypeBtn');
@@ -16791,23 +17002,13 @@ function showJaeFinishedNotice(){
   renderJaeTab();
   return true;
 }
-function scheduleJaeFinishedFade(){
-  clearJaeFinishedTimer();
-  jaeFinishedTimer = setTimeout(()=>{
-    jaeFinishedTimer = null;
-    const tb = $('#jaeTablet');
-    if (!tb || !jaeFinishedViewId) return;
-    tb.classList.add('is-finished-fade');
-    jaeFinishedFadeTimer = setTimeout(()=>{
-      jaeFinishedFadeTimer = null;
-      jaeFinishedViewId = '';
-      renderJaeTab();
-    }, 900);
-  }, 10000);
-}
+const scheduleJaeFinishedFade = ()=>{}; // 회향 위패는 눌러서 띄운 그대로 머무릅니다 (자동 닫힘 타이머 없음)
 function renderJaeTab(){
   syncJaeFormLabels();
+  applyJaeAutoRemove();
   const st = loadJaeList();
+  const autoChkEl = $('#jaeAutoChk');
+  if (autoChkEl) autoChkEl.checked = jaeAutoRemoveOn();
   const items = st.items || [];
   if (!items.length) jaeManageMode = false;
   const finishedIds = {};
@@ -16824,8 +17025,8 @@ function renderJaeTab(){
     stageEl.classList.toggle('is-resting', !cur || finView);
   }
   if (tabletEl){
-    tabletEl.classList.toggle('is-finished-view', finView);
     tabletEl.classList.toggle('is-temp-notice-view', finView);
+    tabletEl.classList.remove('is-finished-view');
     if (!finView || !jaeFinishedFadeTimer) tabletEl.classList.remove('is-finished-fade');
   }
   if ((finView || !cur) && typeof window.haltJaeRitual === 'function') window.haltJaeRitual();
@@ -16858,8 +17059,10 @@ function renderJaeTab(){
       const endUnit = item.style === 'plain' ? '영가' : '靈駕';
       const dispName = item.name ? ((/(영가|靈駕|일동)$/.test(item.name)) ? item.name : `${item.name} ${endUnit}`) : m.defName;
       nm.textContent = dispName;
+      const autoFinNotice = finItem && jaeAutoNoticeOn(item);
       const doneTag = (finItem || upItem) ? document.createElement('span') : null;
       if (doneTag){ doneTag.className = 'jae-mini-done' + (upItem ? ' is-upcoming' : ''); doneTag.textContent = finItem ? '회향' : '예정'; }
+      if (doneTag && autoFinNotice){ doneTag.classList.add('is-auto-off'); doneTag.textContent = '내일 자동 정리'; }
       if (upItem) card.title = jaeUpcomingLine(item);
       const del = document.createElement('button'); del.type = 'button'; del.className = 'jae-mini-del'; del.textContent = '×'; del.title = '모신 위패 내리기';
       del.addEventListener('click', e=>{
@@ -16883,6 +17086,14 @@ function renderJaeTab(){
         renderJaeTab();
       });
       paper.append(mang, opt, nm);
+      const miniDt = (item.date || '').trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(miniDt)){
+        const miniLb = jaeLunarLabel(item);
+        const miniDate = document.createElement('span');
+        miniDate.className = 'jae-mini-date' + ((finItem || upItem) ? ' is-muted' : '');
+        miniDate.textContent = `${miniDt.slice(5, 7)}/${miniDt.slice(8, 10)}` + (miniLb ? ` (${miniLb})` : '');
+        paper.append(miniDate);
+      }
       if (doneTag) paper.append(doneTag);
       card.append(del, paper);
       board.appendChild(card);
@@ -16915,8 +17126,16 @@ function renderJaeTab(){
   if (tWish){ tWish.hidden = !shown.wish; tWish.textContent = shown.wish || ''; }
   if (viewFin){
     const vUp = finishedIds[viewFin.id] === 'upcoming';
-    if (tDate) tDate.hidden = true;
+    if (tDate){
+      tDate.hidden = false;
+      const vdt = (viewFin.date || '').trim();
+      tDate.textContent = /^\d{4}-\d{2}-\d{2}$/.test(vdt) ? jaeDateWithLunar(viewFin) : meta.dateEmpty;
+    }
     if (tFin){ tFin.hidden = false; tFin.textContent = vUp ? ('아직 시작 전입니다\n' + jaeUpcomingLine(viewFin)) : '이 재는 회향하였습니다'; }
+    if (tFin && vUp){
+      const vTarget = jaeTargetKey(viewFin);
+      tFin.textContent = `아직 시작 전입니다${vTarget ? ' · ' + vTarget + ' 예정' : ''}`;
+    }
     if (badge) badge.textContent = vUp ? '예정' : '회향';
     if (!jaeFinishedTimer && !jaeFinishedFadeTimer) scheduleJaeFinishedFade();
     return;
@@ -16979,6 +17198,10 @@ function renderJaeTab(){
   } else {
     if (tDate) tDate.textContent = `${dt} · 천도 발원일`;
     if (badge) badge.textContent = '천도 발원';
+  }
+  if (tDate && dt && tDate.textContent.indexOf(dt) >= 0){
+    const lb = jaeLunarLabel(cur);
+    if (lb) tDate.textContent = tDate.textContent.replace(dt, `${dt} (${lb})`);
   }
 }
 (function initJaeEvents(){
@@ -17352,6 +17575,7 @@ function renderJaeTab(){
       delete all[jaePendingDelId];
       localStorage.setItem(JAE_OFFER_LS, JSON.stringify(all));
     } catch(e){}
+    deleteJaeReminder(jaePendingDelId);
     jaePendingDelId = '';
     delBg.hidden = true;
     jaeFinishedViewId = ''; clearJaeFinishedTimer();
@@ -17394,6 +17618,42 @@ function renderJaeTab(){
     $('#jaeDateInput').addEventListener('change', syncJaeDateHint);
     $('#jaeDateInput').addEventListener('input', syncJaeDateHint);
   }
+  const jaeCalSolarBtn = $('#jaeCalSolar'), jaeCalLunarBtn = $('#jaeCalLunar');
+  if (jaeCalSolarBtn) jaeCalSolarBtn.addEventListener('click', ()=>{
+    if (jaeCalMode !== 'solar' && $('#jaeDateInput')) $('#jaeDateInput').value = '';
+    jaeCalMode = 'solar'; syncJaeCalUI();
+  });
+  if (jaeCalLunarBtn) jaeCalLunarBtn.addEventListener('click', ()=>{
+    if (!getJaeLunarFmt()){
+      toast('이 브라우저에서는 음력 변환을 지원하지 않아요. 양력으로 날짜를 골라 주세요 🙏');
+      return;
+    }
+    if (jaeCalMode !== 'lunar' && $('#jaeDateInput')) $('#jaeDateInput').value = '';
+    jaeCalMode = 'lunar'; syncJaeCalUI();
+  });
+  const jaeAutoChk = $('#jaeAutoChk'), jaeAutoBubble = $('#jaeAutoBubble');
+  let jaeAutoBubbleTimer = null;
+  const hideJaeAutoBubble = ()=>{
+    if (jaeAutoBubbleTimer){ clearTimeout(jaeAutoBubbleTimer); jaeAutoBubbleTimer = null; }
+    if (jaeAutoBubble) jaeAutoBubble.hidden = true;
+  };
+  const showJaeAutoBubble = ()=>{
+    if (!jaeAutoBubble) return;
+    jaeAutoBubble.hidden = false;
+    if (jaeAutoBubbleTimer) clearTimeout(jaeAutoBubbleTimer);
+    jaeAutoBubbleTimer = setTimeout(()=>{ jaeAutoBubble.hidden = true; }, 5000);
+  };
+  if (jaeAutoChk) jaeAutoChk.addEventListener('change', ()=>{
+    const on = !!jaeAutoChk.checked;
+    setJaeAutoRemove(on);
+    if (on){ applyJaeAutoRemove(); renderJaeTab(); showJaeAutoBubble(); }
+    else { hideJaeAutoBubble(); renderJaeTab(); }
+  });
+  document.addEventListener('click', e=>{
+    if (!jaeAutoBubble || jaeAutoBubble.hidden) return;
+    if (e.target && e.target.closest && e.target.closest('.jae-auto-wrap')) return;
+    hideJaeAutoBubble();
+  });
   if ($('#jaeTypeBtn')) $('#jaeTypeBtn').addEventListener('click', ()=>{
     const b = $('#jaeTypeBubble'); if (b) b.hidden = true;
   });
@@ -17501,9 +17761,12 @@ function renderJaeTab(){
     if ($('#jaeOfferInput')) $('#jaeOfferInput').value = '';
     if ($('#jaeRoleSelect')) $('#jaeRoleSelect').value = 'auto';
     if ($('#jaeDateInput')) $('#jaeDateInput').value = '';
+    if ($('#jaeDateInput')) $('#jaeDateInput').removeAttribute('max');
     if ($('#jaeWishInput')) $('#jaeWishInput').value = '';
     if (moreBox) moreBox.hidden = true;
     if (moreToggle) moreToggle.setAttribute('aria-expanded', 'false');
+    jaeCalMode = 'solar';
+    if ($('#jaeLeapChk')) $('#jaeLeapChk').checked = false;
     syncJaeFormLabels();
   };
   if (saveBtn) saveBtn.addEventListener('click', ()=>{
@@ -17527,6 +17790,32 @@ function renderJaeTab(){
       if ($('#jaeDateInput')) $('#jaeDateInput').focus();
       return;
     }
+    let jaeCalVal = 'solar', jaeLunarTxt = '', jaeFinalDate = dateVal;
+    if (dateVal && jaeCalMode === 'lunar'){
+      const dm = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateVal);
+      if (!dm){
+        toast('음력 날짜를 다시 골라 주세요 🙏');
+        if ($('#jaeDateInput')) $('#jaeDateInput').focus();
+        return;
+      }
+      const ly = +dm[1], lm = +dm[2], ld = +dm[3];
+      const isLeap = !!($('#jaeLeapChk') && $('#jaeLeapChk').checked);
+      const conv = lunarToSolar(ly, lm, ld, isLeap);
+      if (!conv){
+        toast(`음력 ${ly}년 ${lm}월 ${ld}일${isLeap ? ' (윤달)' : ''}을 양력으로 바꾸지 못했어요. 날짜${isLeap ? '와 윤달' : ''}을 다시 확인해 주세요 🙏`);
+        if ($('#jaeDateInput')) $('#jaeDateInput').focus();
+        return;
+      }
+      jaeFinalDate = conv;
+      jaeCalVal = 'lunar';
+      jaeLunarTxt = `${isLeap ? '윤음' : '음'} ${pad(lm)}/${pad(ld)}`;
+      if ((formJaeType === '49' || formJaeType === '100') && jaeFinalDate > TODAY){
+        toast('돌아가신 날은 오늘 이전 날짜로 선택해 주세요 🙏');
+        if ($('#jaeDateInput')) $('#jaeDateInput').focus();
+        return;
+      }
+    }
+    const jaeDateLunar = jaeLunarTxt || (jaeFinalDate ? ((solarToLunar(jaeFinalDate) || {}).label || '') : '');
     if ((formJaeType === '49' || formJaeType === '100') && dateVal > TODAY){
       toast('돌아가신 날은 오늘 이전 날짜로 선택해 주세요 🙏');
       if ($('#jaeDateInput')) $('#jaeDateInput').focus();
@@ -17541,10 +17830,15 @@ function renderJaeTab(){
     const id = 'j' + Date.now();
     const items = (st.items || []).slice();
     items.push({ id, type: formJaeType, style: styleVal, rel: relVal, gender: genderVal, bon: bonVal, name: nameVal, offer: offerVal, role: roleVal, date: dateVal, wish: wishVal, createdAt: TODAY });
+    const newItem = items[items.length - 1];
+    newItem.date = jaeFinalDate;
+    newItem.cal = jaeCalVal;
+    newItem.lunarText = jaeDateLunar;
     saveJaeList({ activeId: id, items });
     resetJaeForm();
     jaeFinishedViewId = ''; clearJaeFinishedTimer();
     renderJaeTab();
+    syncJaeReminder(newItem);
     toast('아미타부처님 전에 영가님을 모셨습니다 🙏');
   });
   const clearBtn = $('#jaeClearBtn');
