@@ -3931,7 +3931,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1908b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1911b</p>
   </footer>
 </div>
 
@@ -18315,9 +18315,10 @@ function renderJaeTab(){
     if (m > 12){ m = 1; y++; }
     if (y < JAE_LUNAR_MIN_YEAR || y > jaeLunarMaxYear()) return;
     if (ys) ys.value = String(y);
-    if (ms) ms.value = String(m);
     if (lc) lc.checked = false;
     if (ds) ds.value = '';
+    rebuildJaeLunarDays();
+    if (ms) ms.value = String(m);
     rebuildJaeLunarDays(); hideJaeDateEmptyConfirm(); syncJaeDateHint(); renderJaeLunarCal();
   };
   if ($('#jaeLunarCalToggle')) $('#jaeLunarCalToggle').addEventListener('click', () => {
@@ -18337,7 +18338,7 @@ function renderJaeTab(){
     lunarCalBox.addEventListener('touchstart', e => { const t = e.touches[0]; _lcX = t.clientX; _lcY = t.clientY; }, { passive: true });
     lunarCalBox.addEventListener('touchend', e => {
       const t = e.changedTouches[0], dx = t.clientX - _lcX, dy = t.clientY - _lcY;
-      if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.4) moveJaeLunarMonth(dx < 0 ? -1 : 1);
+      if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.4) moveJaeLunarMonth(dx < 0 ? 1 : -1);
     }, { passive: true });
   }
   if ($('#jaeLunarPrev')) $('#jaeLunarPrev').addEventListener('click', () => moveJaeLunarMonth(-1));
