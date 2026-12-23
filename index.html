@@ -3930,7 +3930,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1959b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-2001b</p>
   </footer>
 </div>
 
@@ -17838,9 +17838,9 @@ function renderJaeTab(){
     const _tip0 = $('#jaeFocusTip'); if (_tip0) _tip0.hidden = true;
     if (window._jaeEditingId && window._showJaeTypeBubble) window._showJaeTypeBubble('날짜가 새 재의 범위에 맞는지 확인해 주세요 🙏');
     if (!window._jaeEditingId){
-      const _di = $('#jaeDateInput'); if (_di) _di.value = TODAY;
+      const _di = $('#jaeDateInput'); if (_di) _di.value = '';
       const _todayL = solarToLunar(TODAY);
-      if (_todayL) applyJaeLunarPickFromLunar(_todayL.year, _todayL.month, _todayL.day, !!_todayL.isLeap);
+      if (_todayL){ applyJaeLunarPickFromLunar(_todayL.year, _todayL.month, _todayL.day, !!_todayL.isLeap); const _ds = $('#jaeLunarDaySel'); if (_ds) _ds.value = ''; }
       window._jaeLunarCalOpen = false;
       const _box = $('#jaeLunarCal'); if (_box){ _box.hidden = true; _box.style.display = 'none'; }
     }
