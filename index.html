@@ -3900,7 +3900,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1739b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1742b</p>
   </footer>
 </div>
 
@@ -16688,7 +16688,7 @@ function jaeTargetKey(t){
   const tp = t.type || '49';
   const dt = (t.date || '').trim();
   const ok = /^\d{4}-\d{2}-\d{2}$/.test(dt);
-  if (tp === '49' || tp === '100') return ok ? dt : '';
+  if (tp === '49' || tp === '100') return ok ? dt : (t.createdAt || t.savedDate || '');
   if (tp === 'chilil' || tp === 'gijesa' || tp === 'cheondo' || tp === 'joint' || tp === 'pet') return ok ? dt : (t.createdAt || t.savedDate || '');
   const createdKey = jaeCreatedDate(t);
   return /^\d{4}-\d{2}-\d{2}$/.test(createdKey) ? createdKey : '';
@@ -16713,7 +16713,7 @@ function loadJaeList(){
     if (leg){
       const o = JSON.parse(leg);
       if (o && (o.name || o.date || o.wish)){
-        const migrated = { activeId: 'j1', items: [{ id: 'j1', type: o.type || '49', name: o.name || '', date: o.date || '', wish: o.wish || '' }] };
+        const migrated = { activeId: 'j1', items: [{ id: 'j1', type: o.type || '49', name: o.name || '', date: o.date || '', wish: o.wish || '', createdAt: o.createdAt || o.date || TODAY }] };
         localStorage.setItem(JAE_LS, JSON.stringify(migrated));
         return migrated;
       }
@@ -16721,7 +16721,7 @@ function loadJaeList(){
   } catch(e){}
   return { activeId: '', items: [] };
 }
-function saveJaeList(st){ try { localStorage.setItem(JAE_LS, JSON.stringify(st)); } catch(e){} }
+function saveJaeList(st){ try { localStorage.setItem(JAE_LS, JSON.stringify(st)); return true; } catch(e){ return false; } }
 /* ---------- 영가 재 : 양력·음력 변환 (100% 폰 안에서 계산, 외부 의존 없음) ---------- */
 let _jaeLunarFmt = null, _jaeLunarFmtChecked = false;
 function getJaeLunarFmt(){
@@ -18397,6 +18397,11 @@ function renderJaeTab(){
     }
     const _editingItem = jaeEditingId ? (loadJaeList().items || []).find(x => x.id === jaeEditingId) : null;
     const _sameDate = !!(_editingItem && jaeFinalDate && _editingItem.date === jaeFinalDate && _editingItem.type === formJaeType);
+    if (!needDate && jaeFinalDate && jaeFinalDate > addJaeDaysKey(TODAY, 365 * 5)){
+      toast('모실 날은 5년 안의 날짜로 선택해 주세요 🙏');
+      focusJaeDateField();
+      return;
+    }
     if (!needDate && jaeFinalDate && jaeFinalDate < TODAY && !_sameDate){
       toast('모실 날은 오늘 이후 날짜로 선택해 주세요 🙏');
       focusJaeDateField();
@@ -18441,7 +18446,7 @@ function renderJaeTab(){
     newItem.lunarText = jaeDateLunar;
     const keepActiveId = getJaeStatus(newItem) === 'active' ? id : (items.find(x => x.id === st.activeId && getJaeStatus(x) === 'active')?.id || items.find(x => getJaeStatus(x) === 'active')?.id || st.activeId || id);
     if (!saveJaeList({ activeId: keepActiveId, items })){
-      toast('기기 저장 공간에 저장하지 못했어요. 브라우저 저장 공간을 확인해 주세요 🙏');
+      toast('저장되지 않았습니다. 저장 공간을 비운 뒤 다시 모셔 주세요 🙏');
       return;
     }
     _jaeLastCommitAt = Date.now(); _jaeLastCommitSig = sig;
