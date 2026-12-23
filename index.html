@@ -3897,7 +3897,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1711b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1713b</p>
   </footer>
 </div>
 
@@ -17476,7 +17476,7 @@ function renderJaeTab(){
         const rem = Math.round((stepDt - todayDt) / 86400000);
         nextLabel = rem === 0 ? `오늘 ${label}` : `${label} D-${rem}`;
       }
-      addStep(label + (isDone ? ' ✓' : ''), `${stepDt.getMonth()+1}/${stepDt.getDate()}` + (isToday ? ' (오늘)' : ''), (isDone ? 'done' : '') + (isNext ? ' next' : ''));
+      addStep(label + (isDone ? ' ✓' : ''), `${stepDt.getFullYear() !== todayDt.getFullYear() ? stepDt.getFullYear() + '/' : ''}${stepDt.getMonth()+1}/${stepDt.getDate()}` + (isToday ? ' (오늘)' : ''), (isDone ? 'done' : '') + (isNext ? ' next' : ''));
     }
     if (tTop) tTop.textContent = foundNext ? `極 樂 往 生 · 49재 중 ${curStepName}` : '極 樂 往 生 · 49재 회향';
     if (badge) badge.textContent = nextLabel;
@@ -17497,8 +17497,8 @@ function renderJaeTab(){
     const d7 = new Date(base.getTime()); d7.setDate(d7.getDate() + 6);
     if (tDate) tDate.textContent = `${dt} 시작 · 오늘 ${diffDays >= 1 ? diffDays + '일째' : '예정'} (7일 기도)`;
     if (badge) badge.textContent = diffDays >= 1 && diffDays <= 7 ? `칠일불공 ${diffDays}/7일` : '칠일불공 예정';
-    addStep('시작일', `${base.getMonth()+1}/${base.getDate()}`, diffDays === 1 ? 'next' : '');
-    addStep('7일째', `${d7.getMonth()+1}/${d7.getDate()}`, diffDays === 7 ? 'next' : '');
+    addStep('시작일', `${base.getFullYear() !== todayDt.getFullYear() ? base.getFullYear() + '/' : ''}${base.getMonth()+1}/${base.getDate()}`, diffDays === 1 ? 'next' : '');
+    addStep('7일째', `${d7.getFullYear() !== todayDt.getFullYear() ? d7.getFullYear() + '/' : ''}${d7.getMonth()+1}/${d7.getDate()}`, diffDays === 7 ? 'next' : '');
   } else if (tp === 'pet'){
     if (tDate) tDate.textContent = `${dt} · 영가천도 발원일`;
     if (badge) badge.textContent = '평안 발원';
