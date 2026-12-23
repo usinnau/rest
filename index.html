@@ -3066,7 +3066,7 @@
             <button type="button" id="restoreBtn">내 기록 복원</button>
           </span>
         </div>
-        <p class="dt-note" id="dataNote">달력·마음 글·공과격 기록은 이 기기 브라우저에만 저장됩니다. 파일로 백업해 두면 폰을 바꾸거나 지워도 되살릴 수 있고, ‘도반방 함께 나누기’를 고른 글만 도반방에 올라갑니다.</p>
+        <p class="dt-note" id="dataNote">달력·마음 글·공과격·사경·위패 기록은 이 기기 브라우저에만 저장됩니다. 파일로 백업해 두면 폰을 바꾸거나 지워도 되살릴 수 있고, ‘도반방 함께 나누기’를 고른 글만 도반방에 올라갑니다.</p>
         <div class="dt-panel" id="restorePanel" hidden>
           <p class="dt-file" id="restoreFileName"></p>
           <p class="dt-sum" id="restoreSum"></p>
@@ -3900,7 +3900,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1744b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1746b</p>
   </footer>
 </div>
 
@@ -13885,7 +13885,8 @@ function downloadBackup(){
     a.click();
     a.remove();
     setTimeout(()=>{ try { URL.revokeObjectURL(url); } catch(e){} }, 2000);
-    toast(n ? `기록 ${n}일을 ${file} 파일로 저장했습니다` : `아직 기록이 없어 빈 백업 파일(${file})을 저장했습니다`);
+    const jaeN = (data.jae && data.jae.list && Array.isArray(data.jae.list.items)) ? data.jae.list.items.length : 0;
+    toast((n || jaeN) ? `기록 ${n}일${jaeN ? ` · 위패 ${jaeN}건` : ''}을 ${file} 파일로 저장했습니다` : `아직 기록이 없어 빈 백업 파일(${file})을 저장했습니다`);
   } catch(e){
     console.warn('[쉼터] 백업 파일을 만들지 못했습니다', e);
     toast('백업 파일을 만들지 못했습니다. 잠시 뒤 다시 눌러 주세요.');
@@ -14117,6 +14118,10 @@ function applyRestore(mode){
       if (inc.jae.autoRemoveAt) localStorage.setItem('shimteo.jae.autoRemoveAt', inc.jae.autoRemoveAt);
       localStorage.removeItem('shimteo.jae.reminderSyncDay');
       if (typeof renderJaeTab === 'function') renderJaeTab();
+      if (mode === 'overwrite' && typeof deleteJaeReminder === 'function'){
+        const keepIds = {}; nextItems.forEach(x => { keepIds[x.id] = true; });
+        (curList.items || []).forEach(x => { if (x && x.id && !keepIds[x.id]) deleteJaeReminder(x.id); });
+      }
       if (typeof syncJaeReminder === 'function') nextItems.forEach(x => syncJaeReminder(x));
       jaeNote = ` · 위패 ${nextItems.length}건을 되살렸습니다`;
     } catch(e){ jaeNote = ' · 위패는 저장 공간 부족으로 담지 못했습니다'; }
@@ -14132,6 +14137,7 @@ function applyRestore(mode){
       toast((mode === 'overwrite' ? '사경 기록을 파일의 것으로 바꿨습니다' : '사경 기록을 되살렸습니다') + (sgRes.err ? ' (일부는 저장 공간 부족으로 못 담았습니다)' : ''));
       return;
     }
+    if (jaeNote){ toast(jaeNote.replace(/^ · /, '')); return; }
     if (sgRes && sgRes.err){ toast('사경 기록은 저장 공간이 부족해 담지 못했습니다'); return; }
     toast('되살린 기록이 없습니다'); return;
   }
