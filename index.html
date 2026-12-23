@@ -3928,7 +3928,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1807b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1809b</p>
   </footer>
 </div>
 
@@ -16864,18 +16864,25 @@ function solarToLunar(ymd){
     return { year, month: mo, day: da, isLeap: leap, label: (leap ? '윤음 ' : '음 ') + pad(mo) + '/' + pad(da) };
   } catch(e){ return null; }
 }
-function lunarToSolar(y, m, d, isLeap){
-  if (!getJaeLunarFmt()) return '';
-  if (!(y >= 1900 && y <= 2100 && m >= 1 && m <= 12 && d >= 1 && d <= 30)) return '';
+const _jaeLunarYearCache = {};
+function jaeLunarYearMap(y){
+  if (_jaeLunarYearCache[y]) return _jaeLunarYearCache[y];
+  const map = {};
   let t = Date.UTC(y, 0, 1);
   const end = Date.UTC(y + 1, 2, 1);
   for (let i = 0; i < 430 && t <= end; i++, t += 86400000){
     const dt = new Date(t);
     const ymd = `${dt.getUTCFullYear()}-${pad(dt.getUTCMonth() + 1)}-${pad(dt.getUTCDate())}`;
     const l = solarToLunar(ymd);
-    if (l && l.year === y && l.month === m && l.day === d && l.isLeap === !!isLeap) return ymd;
+    if (l && l.year === y) map[`${l.month}-${l.day}-${l.isLeap ? 1 : 0}`] = ymd;
   }
-  return '';
+  _jaeLunarYearCache[y] = map;
+  return map;
+}
+function lunarToSolar(y, m, d, isLeap){
+  if (!getJaeLunarFmt()) return '';
+  if (!(y >= 1900 && y <= 2100 && m >= 1 && m <= 12 && d >= 1 && d <= 30)) return '';
+  return jaeLunarYearMap(y)[`${m}-${d}-${isLeap ? 1 : 0}`] || '';
 }
 const JAE_LUNAR_MIN_YEAR = 1920;
 function jaeLunarCurYear(){ const y = parseInt(String(TODAY || '').slice(0, 4), 10); return (y >= 1900) ? y : new Date().getFullYear(); }
@@ -16888,14 +16895,8 @@ function jaeLunarDaysInMonth(y, m, isLeap){
 }
 function jaeLunarLeapMonthOfYear(y){
   if (!(y >= 1900 && y <= 2100) || !getJaeLunarFmt()) return 0;
-  let t = Date.UTC(y, 0, 1);
-  const end = Date.UTC(y + 1, 2, 1);
-  for (let i = 0; i < 430 && t <= end; i++, t += 86400000){
-    const dt = new Date(t);
-    const ymd = `${dt.getUTCFullYear()}-${pad(dt.getUTCMonth() + 1)}-${pad(dt.getUTCDate())}`;
-    const l = solarToLunar(ymd);
-    if (l && l.year === y && l.isLeap) return l.month;
-  }
+  const keys = Object.keys(jaeLunarYearMap(y));
+  for (const k of keys){ if (k.endsWith('-1')) return parseInt(k, 10) || 0; }
   return 0;
 }
 function jaeLunarLeapMsg(y, uncheckNote){
