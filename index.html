@@ -3931,7 +3931,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1919b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1920b</p>
   </footer>
 </div>
 
@@ -17207,8 +17207,9 @@ function renderJaeLunarCal(){
   let y = parseInt(ys?.value || '0', 10), m = parseInt(ms?.value || '0', 10);
   const selDay = parseInt(ds?.value || '0', 10), isLeap = !!(lc && lc.checked);
   if (!y || !m){
-    const nowL = solarToLunar(TODAY);
-    if (nowL){ y = nowL.year; m = nowL.month; if (ys) ys.value = String(y); if (ms) ms.value = String(m); rebuildJaeLunarDays(); }
+    const baseSolar = formJaeType === '49' ? addJaeDaysKey(TODAY, -48) : formJaeType === '100' ? addJaeDaysKey(TODAY, -99) : TODAY;
+    const nowL = solarToLunar(baseSolar);
+    if (nowL){ y = nowL.year; m = nowL.month; if (ys) ys.value = String(y); rebuildJaeLunarDays(); if (ms) ms.value = String(m); rebuildJaeLunarDays(); }
   }
   if (!y || !m){ grid.innerHTML = ''; return; }
   if (title) title.textContent = `${y}년 ${isLeap ? '윤' : ''}${m}월 음력`;
