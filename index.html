@@ -3505,6 +3505,7 @@
             <option value="남편(亡家夫)">남편</option>
             <option value="아내(亡室人)">아내</option>
             <option value="형·오빠(亡兄)">형·오빠</option>
+            <option value="누나·언니(亡姉)">누나·언니</option>
             <option value="동생(亡弟)">동생</option>
             <option value="자녀(亡子女)">자녀</option>
             <option value="친지·인연">친지·인연</option>
@@ -3535,7 +3536,7 @@
             </button>
           </div>
           <div class="jae-form-row2">
-            <input id="jaeOfferInput" type="text" maxlength="20" placeholder="예: 행효자 홍길동 / 행효녀 홍길순">
+            <input id="jaeOfferInput" type="text" maxlength="20" placeholder="모시는 분 성함 (예: 홍길동)">
             <select id="jaeRoleSelect" aria-label="올리는 방식">
               <option value="auto">자동 (관계 기준)</option>
               <option value="伏爲">伏爲 (윗분께 올림)</option>
@@ -3896,7 +3897,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1706b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1708b</p>
   </footer>
 </div>
 
@@ -17047,7 +17048,7 @@ function syncJaeFormLabels(){
   if (gRow) gRow.hidden = isJoint || isPet;
   if ($('#jaeGenderSelect')) $('#jaeGenderSelect').hidden = isPlain;
   if ($('#jaeOfferInput')){
-    $('#jaeOfferInput').placeholder = isPlain ? '예: 아들 홍길동 / 딸 홍길순' : '예: 행효자 홍길동 / 행효녀 홍길순';
+    $('#jaeOfferInput').placeholder = '모시는 분 성함 (예: 홍길동)';
   }
   const roleSel = $('#jaeRoleSelect');
   if (roleSel){
@@ -17097,6 +17098,7 @@ function formatJaeTabletLine(item, meta){
     '남편(亡家夫)': '남편',
     '아내(亡室人)': '아내',
     '형·오빠(亡兄)': '형·오빠',
+    '누나·언니(亡姉)': '누나·언니',
     '동생(亡弟)': '동생',
     '자녀(亡子女)': '자녀'
   } : {
@@ -17109,6 +17111,7 @@ function formatJaeTabletLine(item, meta){
     '남편(亡家夫)': '家夫',
     '아내(亡室人)': '室人',
     '형·오빠(亡兄)': '兄',
+    '누나·언니(亡姉)': '姉',
     '동생(亡弟)': '弟',
     '자녀(亡子女)': '子女'
   };
@@ -17120,7 +17123,7 @@ function formatJaeTabletLine(item, meta){
   let gVal = isPlain ? '' : (item.gender || 'auto');
   if (gVal === 'auto'){
     if (item.rel === '아버지(亡嚴父)' || item.rel === '할아버지(亡祖父)' || item.rel === '남편(亡家夫)' || item.rel === '형·오빠(亡兄)') gVal = 'M';
-    else if (item.rel === '어머니(亡慈母)' || item.rel === '할머니(亡祖母)' || item.rel === '아내(亡室人)') gVal = 'F';
+    else if (item.rel === '어머니(亡慈母)' || item.rel === '할머니(亡祖母)' || item.rel === '아내(亡室人)' || item.rel === '누나·언니(亡姉)') gVal = 'F';
     else gVal = '';
   }
   const gText = gVal === 'M' ? '后人' : gVal === 'F' ? '孺人' : '';
@@ -18124,7 +18127,7 @@ function renderJaeTab(){
     if (id === 'jaeStyleSelect') return '절 정식(한자)과 쉬운 한글 중 고르세요';
     if (id === 'jaeGenderSelect') return '성별에 따라 후인·유인이 자동으로 붙습니다';
     if (id === 'jaeBonInput') return '시조의 고향(예: 김해)을 적는 칸입니다 (선택)';
-    if (id === 'jaeOfferInput') return isPlain ? '재를 올리는 분 성함 (예: 아들 홍길동)' : '재를 올리는 분 (예: 행효자 홍길동)';
+    if (id === 'jaeOfferInput') return '재를 올리는 분 성함 (예: 홍길동)';
     if (id === 'jaeRoleSelect') return isPlain ? '윗분은 삼가 올림, 아랫분 추모는 추모하며 적음' : '윗분은 伏爲(복위), 아랫분 추모는 記付(기부)';
     if (id === 'jaeWishInput') return '부처님 전에 올릴 짧은 발원을 적어 주세요 (선택)';
     return '';
