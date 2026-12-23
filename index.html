@@ -3948,7 +3948,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-2040b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-2041b</p>
   </footer>
 </div>
 
@@ -17221,8 +17221,8 @@ function jaeWriteTextValue(){
   const bongwan = ($('#jaeWriteBongwan')?.value || '').trim();
   const mourner = ($('#jaeWriteMourner')?.value || '').trim();
   if (window._jaeWriteHangul){
-    const relKo2 = { father:'아버님', mother:'어머님', grandfather:'할아버님', grandmother:'할머님', brother:'형님', sister:'누님', spouse:'배우자', other:'인연 영가' }[rel] || '영가';
-    return window._jaeWriteMode === 'jibang' ? ('돌아가신 ' + relKo2 + ' ' + (name || bongwan || '') + ' 신위').trim() : ('돌아가신 ' + relKo2 + ' ' + (name || '') + ' 영가' + (mourner ? ' · ' + mourner + ' 모심' : '')).trim();
+    const relKo2 = { father:'아버님', mother:'어머님', grandfather:'할아버님', grandmother:'할머님', brother:'형님', sister:'누님', spouse:'배우자', other:'인연 님' }[rel] || '영가';
+    return window._jaeWriteMode === 'jibang' ? ('돌아가신 ' + relKo2 + ' ' + (name || bongwan || '') + ' 자리').trim() : ('돌아가신 ' + relKo2 + ' ' + (name || '') + ' 넋' + (mourner ? ' · ' + mourner + ' 모심' : '')).trim();
   }
   if (window._jaeWriteMode === 'jibang'){
     const map = { father:'顯考學生' + (name || '府君') + '神位', mother:'顯妣孺人' + (bongwan || name || '○○氏') + '神位', grandfather:'顯祖考學生' + (name || '府君') + '神位', grandmother:'顯祖妣孺人' + (bongwan || name || '○○氏') + '神位', brother:'顯兄學生' + (name || '府君') + '神位', sister:'顯姉孺人' + (bongwan || name || '○○氏') + '神位', spouse:'顯辟學生' + (name || '府君') + '神位', other:(name || '○○') + '神位' };
