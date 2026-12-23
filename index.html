@@ -3931,7 +3931,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1842b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1846b</p>
   </footer>
 </div>
 
@@ -16937,6 +16937,12 @@ function initJaeLunarSelects(){
   rebuildJaeLunarDays();
   if (ds) ds.value = '';
 }
+function jaeLunarSolarAllowed(solar){
+  if (!solar || !formJaeType) return true;
+  if (formJaeType === '49') return solar <= TODAY && solar >= addJaeDaysKey(TODAY, -48);
+  if (formJaeType === '100') return solar <= TODAY && solar >= addJaeDaysKey(TODAY, -99);
+  return solar >= TODAY;
+}
 function rebuildJaeLunarDays(){
   const ys = $('#jaeLunarYearSel'), ms = $('#jaeLunarMonthSel'), ds = $('#jaeLunarDaySel'), lc = $('#jaeLeapChk');
   if (!ys || !ms || !ds) return;
@@ -16950,10 +16956,14 @@ function rebuildJaeLunarDays(){
   }
   const prev = parseInt(ds.value, 10) || 0;
   let dh = '<option value="">일</option>';
-  for (let d = 1; d <= maxDays; d++) dh += `<option value="${d}">${d}일</option>`;
+  const allowedDays = [];
+  for (let d = 1; d <= maxDays; d++){
+    if (y && m && formJaeType && !jaeLunarSolarAllowed(lunarToSolar(y, m, d, isLeap))) continue;
+    allowedDays.push(d);
+    dh += `<option value="${d}">${d}일</option>`;
+  }
   ds.innerHTML = dh;
-  if (prev && prev <= maxDays) ds.value = String(prev);
-  else if (prev > maxDays){ ds.value = String(maxDays); if (typeof toast === 'function') toast(`이 달은 ${maxDays}일까지 있어 ${maxDays}일로 맞췄습니다 🙏`); }
+  if (prev && allowedDays.includes(prev)) ds.value = String(prev);
   else ds.value = '';
 }
 function applyJaeLunarPickFromLunar(year, month, day, isLeap){
@@ -17142,7 +17152,19 @@ window._jaeLunarPickDay = function(btn){
   if (ds) ds.dispatchEvent(new Event('change', { bubbles: true }));
   if (box){ box.hidden = true; box.style.display = 'none'; }
   setTimeout(() => {
-    const msg = window._jaeDateInfoMsg ? window._jaeDateInfoMsg() : '';
+    const ys = $('#jaeLunarYearSel'), ms = $('#jaeLunarMonthSel'), lc = $('#jaeLeapChk');
+    const solar = lunarToSolar(parseInt(ys?.value || '0', 10), parseInt(ms?.value || '0', 10), parseInt(btn.dataset.lunarDay, 10), !!(lc && lc.checked));
+    let msg = '';
+    if (solar){
+      const x = parseKey(solar), fmt = `${x.getMonth()+1}월 ${x.getDate()}일`;
+      if (formJaeType === '49' || formJaeType === '100'){
+        const total = formJaeType === '49' ? 49 : 100;
+        const nth = Math.round((parseKey(TODAY) - parseKey(solar)) / 86400000) + 1;
+        const last = parseKey(addJaeDaysKey(solar, total - 1));
+        msg = `돌아가신 지 오늘로 ${nth}일째입니다. ${formJaeType === '49' ? '막재(49일째)' : '백일째'}는 ${last.getMonth()+1}월 ${last.getDate()}일이며, 다음 날 회향합니다.`;
+      } else if (solar === TODAY) msg = formJaeType === 'chilil' ? '오늘부터 바로 모십니다. 7일간 모시고 다음 날 회향합니다.' : '오늘부터 바로 모십니다. 오늘 하루 모시고 내일 회향합니다.';
+      else msg = `선택하신 ${fmt}부터 모십니다. ${formJaeType === 'chilil' ? '그날부터 7일간 모시고 다음 날 회향합니다.' : '그날 하루 모시고 다음 날 회향합니다.'}`;
+    }
     const bubble = $('#jaeDateInfoBubble');
     if (msg && bubble){
       bubble.textContent = msg;
