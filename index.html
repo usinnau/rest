@@ -3750,7 +3750,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1047a</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1052a</p>
   </footer>
 </div>
 
@@ -7224,10 +7224,15 @@ async function ensureNikayaOrder(cat){
     }
   } catch(e){}
 }
-async function updateNikayaNew(total, cat){
+async function ensureNikayaNewItem(seq, cat){
+  let item = nikayaState.items.find(x => x.seq === seq);
+  if (!item) { await ensureNikayaChunkFor(seq, cat); item = nikayaState.items.find(x => x.seq === seq); }
+  return item;
+}
+async function computeNikayaNewBase(total, cat, getItem){
   /* 어제(마지막 방문일) 총편수와 비교해 늘어난 만큼 NEW 표시. 같은 날 다시 와도 유지됩니다.
-     기록이 없거나 오늘 처음 심긴 기록이면, 오늘 날짜로 올라온 편수를 세어 오늘부터 바로 표시합니다. */
-  const el = $('#nikayaNew'); if (!el || !total) return;
+     기록이 없거나 오늘 처음 심긴 기록이면, 오늘 날짜로 올라온 편수를 세어 오늘부터 바로 표시합니다.
+     본문 #nikayaNew 와 메뉴 new +N 이 이 계산 결과(newBase)를 함께 씁니다. */
   const today = new Date().toLocaleDateString('sv-SE');
   let rec = null;
   try { rec = JSON.parse(localStorage.getItem('shimteo.nikaya.newBase') || 'null'); } catch(e){}
@@ -7237,8 +7242,7 @@ async function updateNikayaNew(total, cat){
     let added = 0;
     try {
       for (let seq = total; seq >= 1 && added < 30; seq--) {
-        let item = nikayaState.items.find(x => x.seq === seq);
-        if (!item) { await ensureNikayaChunkFor(seq); item = nikayaState.items.find(x => x.seq === seq); }
+        const item = await getItem(seq);
         if (!item || item.date !== today) break;
         added++;
       }
@@ -7250,6 +7254,11 @@ async function updateNikayaNew(total, cat){
   else base = rec.total;
   if (base > total) base = total;
   try { localStorage.setItem('shimteo.nikaya.newBase', JSON.stringify({ date: today, base: base, total: total })); } catch(e){}
+  return base;
+}
+async function updateNikayaNew(total, cat){
+  const el = $('#nikayaNew'); if (!el || !total) return;
+  const base = await computeNikayaNewBase(total, cat, seq => ensureNikayaNewItem(seq, cat));
   const diff = total - base;
   nikayaState.newFrom = base + 1; nikayaState.newTo = total;
   if (diff > 0) { el.textContent = 'NEW +' + diff; el.hidden = false; }
@@ -7278,8 +7287,8 @@ async function loadNikayaCatalog(){
     if (b) b.textContent = '경전 목록을 아직 불러오지 못했습니다.';
   }
 }
-async function ensureNikayaChunkFor(seq){
-  const cat = nikayaState.catalog; if (!cat) return;
+async function ensureNikayaChunkFor(seq, catOverride){
+  const cat = catOverride || nikayaState.catalog; if (!cat) return;
   const ch = (cat.chunks || []).find(c => seq >= c.from && seq <= c.to);
   if (!ch || nikayaState.chunks[ch.file]) return;
   /* catalog rev가 바뀌면 청크 주소도 바뀌어 옛 제목 캐시를 버리고 새로 받습니다 */
@@ -15553,7 +15562,7 @@ function menuBadgePostSeen(){
   menuBadgeSet('postMenuBadge', 0);
 }
 let nikayaMenuLastSeq = 0;
-function menuBadgeNikaya(lastSeq, seenNow){
+async function menuBadgeNikaya(lastSeq, seenNow, cat){
   lastSeq = Number(lastSeq) || 0; if (!lastSeq) return;
   nikayaMenuLastSeq = lastSeq;
   if (seenNow){
@@ -15564,14 +15573,14 @@ function menuBadgeNikaya(lastSeq, seenNow){
   let seen = null;
   try { seen = localStorage.getItem('shimteo.seenNikayaSeq'); } catch(e){}
   if (seen === null || seen === '' || isNaN(Number(seen))){
-    /* 첫 방문 : 이 기기에 기억해 둔 '새 편 기준(newBase)'이 있으면 그 기준부터 셉니다 */
+    /* 첫 방문 : 본문 #nikayaNew 와 같은 계산(computeNikayaNewBase)을 그대로 써서 숫자를 맞춥니다.
+       니까야를 누르기 전까지는 seenNikayaSeq 를 저장하지 않아 newBase 기준을 계속 같이 씁니다. */
     let base = lastSeq;
-    try {
-      const rec = JSON.parse(localStorage.getItem('shimteo.nikaya.newBase') || 'null');
-      if (rec && typeof rec.total === 'number') base = (rec.date === TODAY && typeof rec.base === 'number') ? rec.base : rec.total;
-    } catch(e){}
-    seen = Math.min(lastSeq, Math.max(0, base));
-    try { localStorage.setItem('shimteo.seenNikayaSeq', String(seen)); } catch(e){}
+    if (cat && Number(cat.lastSeq) === lastSeq){
+      base = await computeNikayaNewBase(lastSeq, cat, seq => ensureNikayaNewItem(seq, cat));
+      try { seen = localStorage.getItem('shimteo.seenNikayaSeq'); } catch(e){}
+    }
+    if (seen === null || seen === '' || isNaN(Number(seen))) seen = Math.min(lastSeq, Math.max(0, base));
   }
   menuBadgeSet('nikayaMenuBadge', Math.max(0, lastSeq - Number(seen)));
 }
@@ -15769,7 +15778,7 @@ async function _bootRun(){
   delete document.documentElement.dataset.bootTab;
   await loadPosts();
   /* 메뉴 '니까야' new +N 배지용 : 작은 catalog.json 하나만 읽어 마지막 편 번호를 봅니다 */
-  fetch('nikaya/catalog.json?t=' + Date.now()).then(r => r.ok ? r.json() : null).then(c => { if (c && c.lastSeq) menuBadgeNikaya(c.lastSeq); }).catch(()=>{});
+  fetch('nikaya/catalog.json?t=' + Date.now()).then(r => r.ok ? r.json() : null).then(c => { if (c && c.lastSeq) return menuBadgeNikaya(c.lastSeq, false, c); }).catch(()=>{});
   if (PUSH_LINK){ const _pl = PUSH_LINK; PUSH_LINK = null; try { await applyPushLink(_pl); } catch(e){} }
   renderCalendar(); refreshNotes();
   if (state.view !== 'list') state.view = 'calendar';
