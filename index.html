@@ -3897,7 +3897,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1722b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1723b</p>
   </footer>
 </div>
 
@@ -16629,7 +16629,8 @@ function getJaeStatus(t, todayKey){
   const today = todayKey || TODAY;
   const tp = t.type || '49';
   if (tp === '49' || tp === '100'){
-    const dt = (t.date || '').trim();
+    const rawDt = (t.date || '').trim();
+    const dt = /^\d{4}-\d{2}-\d{2}$/.test(rawDt) ? rawDt : (t.createdAt || t.savedDate || '');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(dt)) return 'active';
     const diffDays = Math.floor((parseKey(today) - parseKey(dt)) / 86400000) + 1;
     return diffDays < 1 ? 'upcoming' : diffDays > (tp === '49' ? 49 : 100) ? 'finished' : 'active';
