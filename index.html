@@ -213,9 +213,9 @@
   /* ---------- 메뉴 바로 위 new +N 자동 배지 (쉬는 글 · 니까야) ----------
      position:absolute 라 버튼 높이·줄 간격·옆 버튼을 1px도 밀지 않습니다 */
   #tab-today, #openNikayaTabBtn{position:relative;overflow:visible}
-  .menu-new-badge{position:absolute;left:50%;bottom:calc(100% - 6px);transform:translateX(-50%);padding:2px 5px;border:0;margin:0;border-radius:999px;background:var(--gold);color:#2b2010;font-family:var(--mono);font-size:9px;font-weight:700;font-style:normal;line-height:1;letter-spacing:.01em;white-space:nowrap;pointer-events:none;z-index:3;box-shadow:0 1px 3px rgba(36,33,29,.28);animation:nkNewBounce .55s ease 3 both}
+  .menu-new-badge{position:absolute;inset-inline:0;width:max-content;margin-inline:auto;bottom:calc(100% - 6px);padding:2px 5px;border:0;border-radius:999px;background:var(--gold);color:#2b2010;font-family:var(--mono);font-size:9px;font-weight:700;font-style:normal;line-height:1;letter-spacing:.01em;white-space:nowrap;pointer-events:none;z-index:3;box-shadow:0 1px 3px rgba(36,33,29,.28);animation:nkNewBounce .55s ease 3 both}
   .menu-new-badge[hidden]{display:none}
-  @keyframes nkNewBounce{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-4px)}}
+  @keyframes nkNewBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
   @media (prefers-reduced-motion:reduce){.menu-new-badge{animation:none}}
 
   /* ---------- panel: lantern (연등 마당) ---------- */
@@ -1246,9 +1246,10 @@
   .nikaya-badge{font:inherit;font-size:11px;padding:4px 10px;border-radius:999px;border:1px solid rgba(90,122,95,.28);background:var(--sage-soft);color:var(--sage);font-weight:700;white-space:nowrap;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
   .nikaya-badge::after{content:'▾';font-size:10px;opacity:.8}
   .nikaya-badge-wrap{position:relative;display:inline-flex;flex:none;margin-left:auto}
-  #nikayaNew{bottom:calc(100% + 2px);pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
-  @media (max-width:380px){.nikaya-head{gap:5px}.nikaya-head h2{font-size:14.5px}.nikaya-badge{font-size:10.5px;padding:4px 7px}}
-  @media (max-width:360px){.nikaya-head{gap:4px}.nikaya-head h2{font-size:13.5px}.nikaya-badge{font-size:10px;padding:4px 6px}}
+  .nikaya-title-wrap{display:inline-flex;align-items:center;gap:6px;min-width:0}
+  #nikayaNew{position:static;width:auto;margin:0;flex:none;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  @media (max-width:380px){.nikaya-head{gap:5px}.nikaya-head h2{font-size:14.5px}.nikaya-title-wrap{gap:5px}.nikaya-badge{font-size:10.5px;padding:4px 7px}}
+  @media (max-width:360px){.nikaya-head{gap:4px}.nikaya-head h2{font-size:13.5px}.nikaya-title-wrap{gap:4px}.nikaya-badge{font-size:10px;padding:4px 6px}}
   .nk-quick-pop{position:absolute;right:0;top:calc(100% + 4px);z-index:45;width:min(280px,calc(100vw - 44px));max-height:56dvh;overflow-y:auto;border-radius:14px;border:1px solid var(--line);background:var(--card);box-shadow:0 12px 30px rgba(0,0,0,.22);padding:8px}
   .nk-quick-pop.is-center{position:fixed;left:50%;right:auto;top:auto;bottom:max(18px,calc(env(safe-area-inset-bottom) + 14px));transform:translateX(-50%);z-index:96;width:min(340px,calc(100vw - 28px));max-height:48dvh;padding:12px;border-radius:18px;background:#fcfaf4;box-shadow:0 18px 46px rgba(0,0,0,.32)}
   html[data-theme="dark"] .nk-quick-pop.is-center{background:#22201b}
@@ -3556,8 +3557,8 @@
   <section id="panel-nikaya" class="panel" hidden>
     <div class="card nikaya-card">
       <div class="nikaya-head">
-        <h2>📖 초기경전 니까야</h2>
-        <span class="nikaya-badge-wrap" id="nikayaBadgeWrap"><button type="button" class="nikaya-badge" id="nikayaBadge" aria-expanded="false" aria-controls="nikayaQuickPop">불러오는 중…</button><button type="button" class="menu-new-badge" id="nikayaNew" hidden aria-expanded="false" aria-controls="nikayaNewPop" aria-label="새로 추가된 편 목록 보기"></button></span>
+        <div class="nikaya-title-wrap"><h2>📖 초기경전 니까야</h2><button type="button" class="menu-new-badge" id="nikayaNew" hidden aria-expanded="false" aria-controls="nikayaNewPop" aria-label="새로 추가된 편 목록 보기"></button></div>
+        <span class="nikaya-badge-wrap" id="nikayaBadgeWrap"><button type="button" class="nikaya-badge" id="nikayaBadge" aria-expanded="false" aria-controls="nikayaQuickPop">불러오는 중…</button></span>
         <div class="nk-quick-pop" id="nikayaQuickPop" hidden></div>
         <div class="nk-quick-pop" id="nikayaNewPop" hidden></div>
       </div>
@@ -3750,7 +3751,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1118a</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1240a</p>
   </footer>
 </div>
 
