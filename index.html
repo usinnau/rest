@@ -3897,7 +3897,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1724b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1725b</p>
   </footer>
 </div>
 
@@ -15368,6 +15368,24 @@ async function enablePush(){
     toast('알림을 켜지 못했습니다. 잠시 뒤 다시 눌러 주세요.');
   } finally { pushBusy = false; }
 }
+async function resyncPushTokenDaily(){
+  try {
+    if (!isStandaloneApp || !pushSupported() || Notification.permission !== 'granted') return;
+    if (localStorage.getItem(PUSH_LS) !== '1') return;
+    const dayKey = 'shimteo.push.tokenSyncDay';
+    const todayKey = (typeof TODAY !== 'undefined' && TODAY) ? TODAY : new Date().toISOString().slice(0,10);
+    if (localStorage.getItem(dayKey) === todayKey) return;
+    const f = await initFirebase();
+    const uid = await ensureUid();
+    if (!f || !uid || !f.app) return;
+    const reg = await navigator.serviceWorker.ready;
+    const { mod, messaging } = await loadPushMessaging(f);
+    const token = await mod.getToken(messaging, { vapidKey: PUSH_VAPID_KEY, serviceWorkerRegistration: reg });
+    if (!token) return;
+    await f.setDoc(f.doc(f.db, 'push_tokens', uid), { token, uid, updatedAt: f.serverTimestamp() }, { merge: true });
+    localStorage.setItem(dayKey, todayKey);
+  } catch(e){}
+}
 async function disablePush(){
   if (pushBusy) return;
   pushBusy = true;
@@ -15407,6 +15425,7 @@ if (pushToggleBtn){
       let pushOn = false;
       try { pushOn = localStorage.getItem(PUSH_LS) === '1' && Notification.permission === 'granted'; } catch(e){}
       setPushBtn(pushOn);
+      if (pushOn) resyncPushTokenDaily();
       pushToggleBtn.hidden = false;
       if (pushHint) pushHint.hidden = true;
       pushToggleBtn.addEventListener('click', () => {
