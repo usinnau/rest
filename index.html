@@ -3948,7 +3948,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-2047b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-2049b</p>
   </footer>
 </div>
 
@@ -17890,7 +17890,8 @@ function renderJaeTab(){
     const box = $('#jaeWriteHanjaCandidates'); if (!box) return;
     box.innerHTML = '';
     [...input.value].forEach((ch, idx) => {
-      const cand = map[ch] ? [map[ch]] : [ch];
+      const extra = {영:['英','榮','永','泳','映','瑛','寧','齡'],희:['熙','姬','喜','希','禧','嬉'],달:['達','月'],민:['敏','民','珉','旻'],준:['俊','準','峻','浚'],서:['瑞','書','西','徐','舒'],연:['妍','然','蓮','延','燕'],수:['秀','壽','水','洙','守'],현:['賢','鉉','炫','現','玄'],정:['正','貞','靜','晶','廷'],미:['美','美','未','眉'],경:['慶','京','景','敬','璟'],옥:['玉','鈺'],순:['順','淳','舜'],자:['子','慈','紫'],숙:['淑','宿','肅'],화:['和','花','華','火'],춘:['春','椿'],복:['福','復'],덕:['德'],선:['善','宣','仙','璇'],혜:['惠','慧'],은:['恩','銀','殷'],지:['智','知','志','芝'],아:['雅','兒','娥'],윤:['潤','允','胤'],채:['彩','采','蔡'],원:['元','源','媛','遠'],하:['河','夏','荷'],린:['麟','璘'],율:['律','慄'],우:['宇','佑','雨','祐'],호:['浩','虎','好','昊'],태:['泰','太'],동:['東','童'],철:['哲','鐵'],수:['秀','壽','洙'],영:['英','榮','永'],길:['吉'],동:['東'],홍:['洪','紅'],길동:['吉東']};
+      const cand = extra[ch] || (map[ch] ? [map[ch]] : [ch]);
       cand.forEach(h => { const b = document.createElement('button'); b.type = 'button'; b.textContent = ch + '→' + h; b.addEventListener('click', ()=>{ const arr = [...input.value]; arr[idx] = h; input.value = arr.join(''); syncJaeWritePaper(); }); box.appendChild(b); });
     });
   });
