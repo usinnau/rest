@@ -3897,7 +3897,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1715b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1716b</p>
   </footer>
 </div>
 
@@ -16666,7 +16666,7 @@ function jaeDdayText(t, todayKey){
   const target = jaeTargetKey(t);
   if (!target) return '';
   const n = Math.round((parseKey(target) - parseKey(todayKey || TODAY)) / 86400000);
-  return n > 0 ? `D-${n}` : n === 0 ? 'D-day' : `D+${-n}`;
+  return n > 1 ? `${n}일 뒤` : n === 1 ? '내일' : n === 0 ? '오늘' : `${-n}일 지남`;
 }
 function jaeUpcomingLine(t){
   const target = jaeTargetKey(t);
@@ -17474,7 +17474,7 @@ function renderJaeTab(){
         foundNext = true;
         curStepName = i === 7 ? '막재' : `${i}재`;
         const rem = Math.round((stepDt - todayDt) / 86400000);
-        nextLabel = rem === 0 ? `오늘 ${label}` : `${label} D-${rem}`;
+        nextLabel = rem === 0 ? `오늘 ${label}` : rem === 1 ? `내일 ${label}` : `${label} ${rem}일 뒤`;
       }
       addStep(label + (isDone ? ' ✓' : ''), `${stepDt.getFullYear() !== todayDt.getFullYear() ? stepDt.getFullYear() + '/' : ''}${stepDt.getMonth()+1}/${stepDt.getDate()}` + (isToday ? ' (오늘)' : ''), (isDone ? 'done' : '') + (isNext ? ' next' : ''));
     }
@@ -17483,16 +17483,16 @@ function renderJaeTab(){
   } else if (tp === 'gijesa'){
     const rem = Math.round((base - todayDt) / 86400000);
     if (tDate) tDate.textContent = `${dt} · 기제사 지낼 날`;
-    if (badge) badge.textContent = rem === 0 ? '오늘 기제사' : `기제사 D-${rem}`;
+    if (badge) badge.textContent = rem === 0 ? '오늘 기제사' : rem === 1 ? '내일 기제사' : `기제사 ${rem}일 뒤`;
     addStep('기제사 지낼 날', `${base.getMonth()+1}/${base.getDate()}`, 'next');
-    addStep(rem === 0 ? '오늘 기제사' : '남은 날', rem === 0 ? '합장 공양' : `D-${rem}`, rem === 0 ? 'done' : '');
+    addStep(rem === 0 ? '오늘 기제사' : '남은 날', rem === 0 ? '합장 공양' : rem === 1 ? '내일' : `${rem}일 뒤`, rem === 0 ? 'done' : '');
   } else if (tp === '100'){
     const d100 = new Date(base.getTime()); d100.setDate(d100.getDate() + 99);
     const k100 = keyOf(d100), rem = Math.round((d100 - todayDt) / 86400000);
     if (tDate) tDate.textContent = `${dt} 입적 · 오늘 ${diffDays >= 1 ? diffDays + '일째' : '예정'}`;
-    if (badge) badge.textContent = rem < 0 ? '백일 회향 완료' : rem === 0 ? '오늘 백일재' : `백일재 D-${rem}`;
+    if (badge) badge.textContent = rem < 0 ? '백일 회향 완료' : rem === 0 ? '오늘 백일재' : rem === 1 ? '내일 백일재' : `백일재 ${rem}일 뒤`;
     addStep('백일재 (100일)', `${d100.getFullYear()}.${d100.getMonth()+1}.${d100.getDate()}`, k100 < TODAY ? 'done' : 'next');
-    addStep('상태', rem < 0 ? '회향 완료 ✓' : rem === 0 ? '오늘 백일재' : `D-${rem}`, rem < 0 ? 'done' : 'next');
+    addStep('상태', rem < 0 ? '회향 완료 ✓' : rem === 0 ? '오늘 백일재' : rem === 1 ? '내일' : `${rem}일 뒤`, rem < 0 ? 'done' : 'next');
   } else if (tp === 'chilil'){
     const d7 = new Date(base.getTime()); d7.setDate(d7.getDate() + 6);
     if (tDate) tDate.textContent = `${dt} 시작 · 오늘 ${diffDays >= 1 ? diffDays + '일째' : '예정'} (7일 기도)`;
