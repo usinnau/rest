@@ -3896,7 +3896,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1655b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1656b</p>
   </footer>
 </div>
 
@@ -17199,12 +17199,13 @@ function loadJaeOfferingState(hasItem, jaeId){
   }
   return { sticks, waterAt };
 }
-function saveJaeOfferingState(sticks, waterAt, jaeId){
+function saveJaeOfferingState(sticks, waterAt, jaeId, manualIncense){
   const id = jaeId || getActiveJaeId();
   if (!id) return;
   try {
     const all = JSON.parse(localStorage.getItem(JAE_OFFER_LS) || '{}') || {};
-    all[id] = { sticks: sticks.slice(0, 3), waterAt, autoInit: false };
+    const prevAuto = !(all[id] && all[id].autoInit === false);
+    all[id] = { sticks: sticks.slice(0, 3), waterAt, autoInit: manualIncense ? false : prevAuto };
     localStorage.setItem(JAE_OFFER_LS, JSON.stringify(all));
   } catch(e){}
 }
@@ -17575,12 +17576,12 @@ function renderJaeTab(){
     const oldestIdx = off.sticks.reduce((mi, ts, idx, a) => ts < a[mi] ? idx : mi, 0);
     if (off.sticks.length < 3){
       off.sticks.push(now);
-      saveJaeOfferingState(off.sticks, off.waterAt);
+      saveJaeOfferingState(off.sticks, off.waterAt, '', true);
       syncJaeOfferingUI(true);
       showJaeBubble(off.sticks.length === 3 ? '향 세 자루(삼주향)를 정성껏 올렸습니다 🙏' : `향 ${off.sticks.length}자루를 올렸습니다 🙏`);
     } else if ((now - off.sticks[oldestIdx]) >= JAE_INCENSE_MS * (2 / 3)){
       off.sticks[oldestIdx] = now;
-      saveJaeOfferingState(off.sticks, off.waterAt);
+      saveJaeOfferingState(off.sticks, off.waterAt, '', true);
       syncJaeOfferingUI(true);
       showJaeBubble('가장 먼저 올린 향을 새 향으로 갈아 올렸습니다 🙏');
     } else {
