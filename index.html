@@ -1245,6 +1245,14 @@
   .nikaya-badge::after{content:'▾';font-size:10px;opacity:.8}
   .nikaya-new{margin-left:auto;flex:none;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;font-size:10.5px;font-weight:800;letter-spacing:.05em;padding:3px 8px;border-radius:999px;color:#7a5210;background:linear-gradient(135deg,#f6dd9a,#eec25e);border:1px solid rgba(176,132,32,.45);box-shadow:0 1px 5px rgba(176,132,32,.28);white-space:nowrap}
   .nikaya-new[hidden]{display:none}
+  .nikaya-badge-slot{margin-left:auto;flex:none;display:grid;justify-items:stretch}
+  .nikaya-badge-slot>*{grid-area:1/1;justify-content:center;text-align:center}
+  .nikaya-badge-slot .nikaya-new{margin-left:0}
+  .nikaya-badge-slot.has-new .nikaya-badge{animation:nkBadgeFade 7s ease-in-out infinite}
+  .nikaya-badge-slot.has-new .nikaya-new{animation:nkNewFade 7s ease-in-out infinite}
+  @keyframes nkBadgeFade{0%,38%{opacity:1;pointer-events:auto}50%,88%{opacity:0;pointer-events:none}100%{opacity:1;pointer-events:auto}}
+  @keyframes nkNewFade{0%,38%{opacity:0;pointer-events:none}50%,88%{opacity:1;pointer-events:auto}100%{opacity:0;pointer-events:none}}
+  @media (prefers-reduced-motion:reduce){.nikaya-badge-slot.has-new .nikaya-badge,.nikaya-badge-slot.has-new .nikaya-new{animation:none}.nikaya-badge-slot.has-new .nikaya-new{opacity:0;pointer-events:none}}
   html[data-theme="dark"] .nikaya-new{color:#2c2108;background:linear-gradient(135deg,#f2d07c,#dfae3e)}
   @media (max-width:380px){.nikaya-head{gap:5px}.nikaya-head h2{font-size:14.5px}.nikaya-new{font-size:9.5px;padding:2px 6px}.nikaya-badge{font-size:10.5px;padding:4px 7px}}
   @media (max-width:360px){.nikaya-head{gap:4px}.nikaya-head h2{font-size:13.5px}.nikaya-new{font-size:9px;padding:2px 5px}.nikaya-badge{font-size:10px;padding:4px 6px}}
@@ -1307,7 +1315,7 @@
   .nk-ep-notes[hidden]{display:none}
   .nk-ep-notes-label{padding:4px 9px;border-radius:999px;background:rgba(216,155,56,.22);font-size:12px;font-weight:800;letter-spacing:.06em;color:#8a5a10;white-space:nowrap}
   html[data-theme="dark"] .nk-ep-notes-label{color:#f0c46b;background:rgba(216,155,56,.18)}
-  .nk-ep-note{display:inline-flex;align-items:center;gap:5px;padding:5px 11px 5px 7px;border:1px solid rgba(216,155,56,.6);border-radius:999px;background:rgba(255,255,255,.55);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;transition:background .15s,transform .15s}
+  .nk-ep-note{display:inline-flex;align-items:center;gap:5px;padding:5px 11px 5px 7px;border:1px solid rgba(216,155,56,.6);border-radius:999px;background:rgba(255,255,255,.55);color:var(--ink);font:inherit;font-size:12px;font-weight:400;cursor:pointer;white-space:nowrap;transition:background .15s,transform .15s}
   .nk-ep-note::before{content:"?";display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:#f3d98b;color:#7a5205;font-size:10.5px;font-weight:800;line-height:1}
   .nk-ep-note:active{background:rgba(216,155,56,.22);transform:scale(.97)}
   html[data-theme="dark"] .nk-ep-note{background:rgba(0,0,0,.22)}
@@ -3556,8 +3564,7 @@
     <div class="card nikaya-card">
       <div class="nikaya-head">
         <h2>📖 초기경전 니까야</h2>
-        <button type="button" class="nikaya-new" id="nikayaNew" hidden aria-expanded="false" aria-controls="nikayaNewPop" aria-label="새로 추가된 편 목록 보기"></button>
-        <button type="button" class="nikaya-badge" id="nikayaBadge" aria-expanded="false" aria-controls="nikayaQuickPop">불러오는 중…</button>
+        <span class="nikaya-badge-slot" id="nikayaBadgeSlot"><button type="button" class="nikaya-badge" id="nikayaBadge" aria-expanded="false" aria-controls="nikayaQuickPop">불러오는 중…</button><button type="button" class="nikaya-new" id="nikayaNew" hidden aria-expanded="false" aria-controls="nikayaNewPop" aria-label="새로 추가된 편 목록 보기"></button></span>
         <div class="nk-quick-pop" id="nikayaQuickPop" hidden></div>
         <div class="nk-quick-pop" id="nikayaNewPop" hidden></div>
       </div>
@@ -3750,7 +3757,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1105a</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1107b</p>
   </footer>
 </div>
 
@@ -7263,6 +7270,7 @@ async function updateNikayaNew(total, cat){
   nikayaState.newFrom = base + 1; nikayaState.newTo = total;
   if (diff > 0) { el.textContent = 'NEW +' + diff; el.hidden = false; }
   else el.hidden = true;
+  const slot = $('#nikayaBadgeSlot'); if (slot) slot.classList.toggle('has-new', diff > 0);
 }
 async function loadNikayaCatalog(){
   if (nikayaState.catalog) {
