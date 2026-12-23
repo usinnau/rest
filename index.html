@@ -2333,10 +2333,12 @@
   .jae-mini-done.is-upcoming{color:#b9b0a2;border-color:rgba(231,225,214,.24)}
   .jae-mini-del{
     position:absolute;top:2px;right:2px;height:22px;padding:0 7px;border:1px solid rgba(255,180,162,.45);border-radius:999px;
-    background:rgba(40,16,12,.92);color:#FFB4A2;font-size:11px;white-space:nowrap;font-weight:700;line-height:1;cursor:pointer;padding:0;z-index:2;
+    background:rgba(40,16,12,.92);color:#FFB4A2;font-size:11px;white-space:nowrap;font-weight:700;line-height:1;cursor:pointer;z-index:2;
     display:none;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.6)
   }
   .jae-board.is-manage .jae-mini-del{display:flex}
+  .jae-mini-edit{position:absolute;top:2px;left:2px;height:22px;padding:0 7px;border:1px solid rgba(255,226,154,.45);border-radius:999px;background:rgba(40,32,12,.92);color:#FFE7B3;font-size:11px;white-space:nowrap;font-weight:700;line-height:1;cursor:pointer;z-index:2;display:none;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.6)}
+  .jae-board.is-manage .jae-mini-edit{display:flex}
   .jae-board-actions{max-width:348px;margin:6px auto 0;display:flex;justify-content:flex-end}
   .jae-board-actions[hidden]{display:none!important}
   .jae-manage-btn{
@@ -3897,7 +3899,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1729b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1731b</p>
   </footer>
 </div>
 
@@ -17315,7 +17317,7 @@ setInterval(()=>{
     if (st.items && st.items.length) syncJaeOfferingUI(true);
   }
 }, 30000);
-let jaeManageMode = false, jaePendingDelId = '';
+let jaeManageMode = false, jaePendingDelId = '', jaeEditingId = '';
 let jaeFinishedViewId = '', jaeFinishedTimer = null, jaeFinishedFadeTimer = null;
 function clearJaeFinishedTimer(){
   if (jaeFinishedTimer){ clearTimeout(jaeFinishedTimer); jaeFinishedTimer = null; }
@@ -17438,7 +17440,9 @@ function renderJaeTab(){
         paper.append(miniDate);
       }
       if (doneTag) paper.append(doneTag);
-      card.append(del, paper);
+      const editBtn = document.createElement('button'); editBtn.type = 'button'; editBtn.className = 'jae-mini-edit'; editBtn.textContent = '수정'; editBtn.setAttribute('aria-label', '모신 위패 수정');
+      editBtn.addEventListener('click', e=>{ e.stopPropagation(); if (window.startJaeEdit) window.startJaeEdit(item.id); });
+      card.append(editBtn, del, paper);
       board.appendChild(card);
     });
   }
@@ -18262,6 +18266,8 @@ function renderJaeTab(){
   });
   const saveBtn = $('#jaeSaveBtn');
   const resetJaeForm = (keepType) => {
+    jaeEditingId = '';
+    if (saveBtn) saveBtn.textContent = '영가 모시기';
     if (!keepType) formJaeType = '';
     if ($('#jaeStyleSelect')) $('#jaeStyleSelect').value = 'temple';
     if ($('#jaeRelSelect')) $('#jaeRelSelect').value = '';
@@ -18291,6 +18297,28 @@ function renderJaeTab(){
       return;
     }
     if ($('#jaeDateInput')) $('#jaeDateInput').focus();
+  };
+  window.startJaeEdit = (id) => {
+    const item = (loadJaeList().items || []).find(x => x.id === id);
+    if (!item) return;
+    jaeEditingId = id;
+    formJaeType = item.type || '49';
+    jaeCalMode = 'solar';
+    if ($('#jaeStyleSelect')) $('#jaeStyleSelect').value = item.style || 'temple';
+    if ($('#jaeRelSelect')) $('#jaeRelSelect').value = item.rel || '';
+    if ($('#jaeGenderSelect')) $('#jaeGenderSelect').value = item.gender || 'auto';
+    if ($('#jaeBonInput')) $('#jaeBonInput').value = item.bon || '';
+    if ($('#jaeNameInput')) $('#jaeNameInput').value = item.name || '';
+    if ($('#jaeOfferInput')) $('#jaeOfferInput').value = item.offer || '';
+    if ($('#jaeRoleSelect')) $('#jaeRoleSelect').value = item.role || 'auto';
+    if ($('#jaeDateInput')) $('#jaeDateInput').value = item.date || '';
+    if ($('#jaeWishInput')) $('#jaeWishInput').value = item.wish || '';
+    if (moreBox) moreBox.hidden = !(item.bon || item.offer);
+    if (saveBtn) saveBtn.textContent = '수정 저장';
+    syncJaeFormLabels();
+    const formEl = $('#jaeNameInput');
+    if (formEl){ formEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(()=>formEl.focus(), 350); }
+    toast('위패 내용을 불러왔습니다. 고치신 뒤 수정 저장을 눌러 주세요 🙏');
   };
   let _jaeLastCommitAt = 0, _jaeLastCommitSig = '';
   const commitJaeForm = (opts = {}) => {
@@ -18392,10 +18420,12 @@ function renderJaeTab(){
     if (sig === _jaeLastCommitSig && Date.now() - _jaeLastCommitAt < 3000) return;
     const jaeDateLunar = jaeLunarTxt || (jaeFinalDate ? ((solarToLunar(jaeFinalDate) || {}).label || '') : '');
     const st = loadJaeList();
-    const id = 'j' + Date.now() + Math.random().toString(36).slice(2, 7);
+    const editing = jaeEditingId ? (st.items || []).find(x => x.id === jaeEditingId) : null;
+    const id = editing ? editing.id : 'j' + Date.now() + Math.random().toString(36).slice(2, 7);
     const items = (st.items || []).slice();
-    items.push({ id, type: formJaeType, style: styleVal, rel: relVal, gender: genderVal, bon: bonVal, name: nameVal, offer: offerVal, role: roleVal, date: dateVal, wish: wishVal, createdAt: TODAY });
-    const newItem = items[items.length - 1];
+    const newItem = { id, type: formJaeType, style: styleVal, rel: relVal, gender: genderVal, bon: bonVal, name: nameVal, offer: offerVal, role: roleVal, date: dateVal, wish: wishVal, createdAt: editing ? (editing.createdAt || TODAY) : TODAY };
+    if (editing){ const ix = items.findIndex(x => x.id === id); if (ix >= 0) items[ix] = newItem; else items.push(newItem); }
+    else items.push(newItem);
     newItem.date = jaeFinalDate;
     newItem.cal = jaeCalVal;
     newItem.lunarText = jaeDateLunar;
@@ -18408,10 +18438,10 @@ function renderJaeTab(){
     resetJaeForm();
     jaeFinishedViewId = ''; clearJaeFinishedTimer();
     renderJaeTab();
-    syncJaeReminder(newItem);
+    deleteJaeReminder(newItem.id); syncJaeReminder(newItem);
     toast(getJaeStatus(newItem) === 'upcoming'
       ? `${prettyDate(jaeFinalDate)}부터 모시겠습니다. 예정된 날이 되면 위패가 이 자리에 모셔집니다 🙏`
-      : '아미타부처님 전에 영가님을 모셨습니다 🙏');
+      : (editing ? '위패 내용을 고쳤습니다 🙏' : '아미타부처님 전에 영가님을 모셨습니다 🙏'));
   };
   if (saveBtn) saveBtn.addEventListener('click', ()=> commitJaeForm());
   setInterval(() => {
