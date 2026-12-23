@@ -3899,7 +3899,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1732b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1734b</p>
   </footer>
 </div>
 
@@ -17112,11 +17112,11 @@ function syncJaeFormLabels(){
       const _min = addJaeDaysKey(TODAY, formJaeType === '49' ? -48 : -99);
       $('#jaeDateInput').setAttribute('min', _min);
       $('#jaeDateInput').setAttribute('max', TODAY);
-      if ($('#jaeDateInput').value && ($('#jaeDateInput').value > TODAY || $('#jaeDateInput').value < _min)) $('#jaeDateInput').value = '';
+      if (!jaeEditingId && $('#jaeDateInput').value && ($('#jaeDateInput').value > TODAY || $('#jaeDateInput').value < _min)) $('#jaeDateInput').value = '';
     } else {
       $('#jaeDateInput').removeAttribute('max');
       $('#jaeDateInput').setAttribute('min', TODAY);
-      if ($('#jaeDateInput').value && $('#jaeDateInput').value < TODAY) $('#jaeDateInput').value = '';
+      if (!jaeEditingId && $('#jaeDateInput').value && $('#jaeDateInput').value < TODAY) $('#jaeDateInput').value = '';
     }
   }
   if ($('#jaeNameInput')) $('#jaeNameInput').placeholder = meta.namePh;
@@ -17955,6 +17955,7 @@ function renderJaeTab(){
       localStorage.setItem(JAE_OFFER_LS, JSON.stringify(all));
     } catch(e){}
     deleteJaeReminder(jaePendingDelId);
+    if (jaeEditingId === jaePendingDelId && window.cancelJaeEdit) window.cancelJaeEdit();
     jaePendingDelId = '';
     delBg.hidden = true;
     jaeFinishedViewId = ''; clearJaeFinishedTimer();
@@ -18268,6 +18269,7 @@ function renderJaeTab(){
   const resetJaeForm = (keepType) => {
     jaeEditingId = '';
     if (saveBtn) saveBtn.textContent = '영가 모시기';
+    if ($('#jaeClearBtn')) $('#jaeClearBtn').textContent = '입력 비우기';
     if (!keepType) formJaeType = '';
     if ($('#jaeStyleSelect')) $('#jaeStyleSelect').value = 'temple';
     if ($('#jaeRelSelect')) $('#jaeRelSelect').value = '';
@@ -18298,6 +18300,7 @@ function renderJaeTab(){
     }
     if ($('#jaeDateInput')) $('#jaeDateInput').focus();
   };
+  window.cancelJaeEdit = () => { resetJaeForm(); };
   window.startJaeEdit = (id) => {
     const item = (loadJaeList().items || []).find(x => x.id === id);
     if (!item) return;
@@ -18315,6 +18318,8 @@ function renderJaeTab(){
     if ($('#jaeWishInput')) $('#jaeWishInput').value = item.wish || '';
     if (moreBox) moreBox.hidden = !(item.bon || item.offer);
     if (saveBtn) saveBtn.textContent = '수정 저장';
+    if ($('#jaeClearBtn')) $('#jaeClearBtn').textContent = '수정 취소';
+    jaeManageMode = false; renderJaeTab();
     syncJaeFormLabels();
     const formEl = $('#jaeNameInput');
     if (formEl){ formEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(()=>formEl.focus(), 350); }
@@ -18440,7 +18445,7 @@ function renderJaeTab(){
     resetJaeForm();
     jaeFinishedViewId = ''; clearJaeFinishedTimer();
     renderJaeTab();
-    deleteJaeReminder(newItem.id); syncJaeReminder(newItem);
+    syncJaeReminder(newItem);
     toast(getJaeStatus(newItem) === 'upcoming'
       ? `${prettyDate(jaeFinalDate)}부터 모시겠습니다. 예정된 날이 되면 위패가 이 자리에 모셔집니다 🙏`
       : (editing ? '위패 내용을 고쳤습니다 🙏' : '아미타부처님 전에 영가님을 모셨습니다 🙏'));
