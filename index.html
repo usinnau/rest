@@ -3604,7 +3604,7 @@
         <button class="jae-manual-btn" id="jaeWriteBtn" type="button"><span>위패·지방 쓰기</span></button>
       </div>
       <div id="jaeWriteBox" hidden style="margin-top:12px">
-        <div id="jaeWritePaper" style="margin:0 auto;width:150px;min-height:340px;background:#fff;color:#111;border-radius:4px;box-shadow:0 8px 24px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;padding:18px 10px">
+        <div id="jaeWritePaper" style="margin:0 auto;width:168px;min-height:380px;background:linear-gradient(180deg,#fffdf6,#fff);color:#17120c;border:1px solid rgba(120,90,40,.35);outline:6px solid rgba(255,255,255,.08);border-radius:6px;box-shadow:0 14px 34px rgba(0,0,0,.42),inset 0 0 0 1px rgba(120,90,40,.18);display:flex;align-items:center;justify-content:center;padding:24px 12px">
           <div id="jaeWriteText" style="writing-mode:vertical-rl;font-size:30px;letter-spacing:.18em;font-weight:700;text-align:center;line-height:1.5">영가 위패</div>
         </div>
         <div style="display:grid;gap:8px;margin-top:12px">
@@ -3948,7 +3948,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-2031b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-2033b</p>
   </footer>
 </div>
 
@@ -17225,7 +17225,7 @@ function jaeWriteTextValue(){
     return map[rel] || map.other;
   }
   const relKo = { father:'嚴父', mother:'慈母', grandfather:'祖考', grandmother:'祖妣', brother:'兄', sister:'姉', spouse:'配偶', other:'' }[rel] || '';
-  return (relKo ? relKo + ' ' : '') + (name || '○○') + ' 靈駕' + (mourner ? ' · ' + mourner + ' 奉安' : '');
+  return '亡 ' + (relKo ? relKo + ' ' : '') + (name || '○○') + ' 靈駕' + (mourner ? ' · ' + mourner + ' 奉安' : '');
 }
 function syncJaeWritePaper(){ const t = $('#jaeWriteText'); if (t) t.textContent = jaeWriteTextValue(); }
 function renderJaeLunarCal(){
