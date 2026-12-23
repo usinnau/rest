@@ -3897,7 +3897,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1720b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1722b</p>
   </footer>
 </div>
 
@@ -16952,7 +16952,8 @@ function jaeAutoNoticeOn(t){
 function jaeReminderDate(t){
   if (!t) return '';
   const tp = t.type || '49';
-  const dt = (t.date || '').trim();
+  const rawDt = (t.date || '').trim();
+  const dt = /^\d{4}-\d{2}-\d{2}$/.test(rawDt) ? rawDt : (t.createdAt || t.savedDate || '');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dt)) return '';
   if (tp === '49') return addJaeDaysKey(dt, 48);
   if (tp === '100') return addJaeDaysKey(dt, 99);
