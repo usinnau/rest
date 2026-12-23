@@ -3900,7 +3900,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1746b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1747b</p>
   </footer>
 </div>
 
@@ -16997,8 +16997,9 @@ function jaeFinStartKey(t){
   const tp = t.type || '49';
   const dt = (t.date || '').trim();
   if (tp === '49' || tp === '100'){
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(dt)) return '';
-    return addJaeDaysKey(dt, tp === '49' ? 49 : 100);
+    const d = /^\d{4}-\d{2}-\d{2}$/.test(dt) ? dt : (t.createdAt || t.savedDate || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return '';
+    return addJaeDaysKey(d, tp === '49' ? 49 : 100);
   }
   if (tp === 'chilil' || tp === 'gijesa' || tp === 'cheondo' || tp === 'joint' || tp === 'pet'){
     const d = /^\d{4}-\d{2}-\d{2}$/.test(dt) ? dt : (t.createdAt || t.savedDate || '');
@@ -17041,6 +17042,7 @@ function applyJaeAutoRemove(){
     const activeId = kept.some(x => x.id === st.activeId) ? st.activeId : (kept[0] ? kept[0].id : '');
     saveJaeList({ activeId, items: kept });
     gone.forEach(id => { deleteJaeReminder(id); purgeJaeOfferingRecord(id); });
+    if (gone.length && typeof toast === 'function') toast(`회향한 위패 ${gone.length}건을 자동으로 내려 드렸습니다 🙏`);
   }
   return changed;
 }
@@ -17056,8 +17058,8 @@ function jaeReminderDate(t){
   const rawDt = (t.date || '').trim();
   const dt = /^\d{4}-\d{2}-\d{2}$/.test(rawDt) ? rawDt : (t.createdAt || t.savedDate || '');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dt)) return '';
-  if (tp === '49') return addJaeDaysKey(dt, 48);
-  if (tp === '100') return addJaeDaysKey(dt, 99);
+  if (tp === '49'){ const last = addJaeDaysKey(dt, 48); return last >= TODAY ? last : ''; }
+  if (tp === '100'){ const last = addJaeDaysKey(dt, 99); return last >= TODAY ? last : ''; }
   if (tp === 'chilil'){ const last = addJaeDaysKey(dt, 6); return last >= TODAY ? last : ''; }
   if (tp === 'gijesa' || tp === 'cheondo' || tp === 'joint' || tp === 'pet') return dt >= TODAY ? dt : '';
   return '';
