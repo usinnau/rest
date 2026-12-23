@@ -3928,7 +3928,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1827b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1829b</p>
   </footer>
 </div>
 
@@ -17130,14 +17130,15 @@ function resyncJaeRemindersDaily(items){
 window._jaeLunarPickDay = function(btn){
   if (!formJaeType){ if (window._showJaeTypeBubble) window._showJaeTypeBubble('먼저 재를 선택해 주세요 🙏'); return; }
   const ds = $('#jaeLunarDaySel');
+  const prevDay = ds ? ds.value : '';
   if (ds) ds.value = btn.dataset.lunarDay;
   window._jaeLunarCalOpen = false;
   const box = $('#jaeLunarCal');
   if (box){ box.hidden = true; box.style.display = 'none'; }
   hideJaeDateEmptyConfirm(); syncJaeDateHint();
-  if (ds) ds.dispatchEvent(new Event('change', { bubbles: true }));
+  if (ds && ds.value !== prevDay) ds.dispatchEvent(new Event('change', { bubbles: true }));
   if (box){ box.hidden = true; box.style.display = 'none'; }
-  if (window._showJaeDateInfo) setTimeout(window._showJaeDateInfo, 30);
+  if (ds && ds.value !== prevDay && window._showJaeDateInfo) setTimeout(window._showJaeDateInfo, 30);
 };
 function renderJaeLunarCal(){
   const box = $('#jaeLunarCal'), grid = $('#jaeLunarCalGrid'), title = $('#jaeLunarCalTitle'), foot = $('#jaeLunarCalFoot');
