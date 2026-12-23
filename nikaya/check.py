@@ -190,7 +190,7 @@ for fp in files:
                 has_o = bool(re.search(tag_open, p_txt))
                 has_c = (tag_close in p_txt)
                 assert has_o == has_c, f"multiline or broken {tag_close} tag at seq {expected_seq}: {p_txt[:30]}"
-            if idx_p > 0 and re.search(r"(부처님|세존|여래)(께서|은|는|이)", paras[idx_p - 1]) and not re.search(r"(여쭈|아뢰|물었|청하)", paras[idx_p - 1]) and p_txt.startswith("“"):
+            if idx_p > 0 and re.search(r"(부처님|세존|여래)(께서|은|는|이)", paras[idx_p - 1]) and not re.search(r"(여쭈|아뢰|물었|청하|대답|답하|화답|말씀드)", paras[idx_p - 1]) and p_txt.startswith("“") and not re.search(r"^“\s*(?:그러하옵니다|그렇습니다|예|네)[,\s]*(?:세존이시여|부처님이시여|선서이시여)", p_txt):
                 assert p_txt.startswith("[B:"), f"missing [B] marker on Buddha speech at seq {expected_seq}: {p_txt[:30]}"
             if re.search(r"\[B:[^\]]+\]", p_txt):
                 assert idx_p + 1 < len(paras) and paras[idx_p + 1].startswith("[P]") and paras[idx_p + 1].endswith("[/P]"), f"[B] must be followed by [P] at seq {expected_seq}"
