@@ -3750,7 +3750,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1102a</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1105a</p>
   </footer>
 </div>
 
@@ -9568,7 +9568,7 @@ function renderReadState(){
 function markRead(silent){
   uncheckTtsSavedContForOther(currentPostId);
   const d = day(TODAY);
-  if (d.read) { renderPills(); return; }
+  if (d.read) { menuBadgePostSeen(); renderPills(); return; }
   d.read = true; save();
   menuBadgePostSeen();
   renderReadState(); renderCalendar();
@@ -9576,7 +9576,7 @@ function markRead(silent){
   if (!silent) toast('오늘의 글을 마음에 담았습니다 🪷');
 }
 $('#readBtn').addEventListener('click', ()=> {
-  if (day(TODAY).read) { toast('오늘의 글은 이미 마음에 담았습니다'); return; }
+  if (day(TODAY).read) { menuBadgePostSeen(); toast('오늘의 글은 이미 마음에 담았습니다'); return; }
   markRead();
 });
 
@@ -9584,7 +9584,10 @@ $('#readBtn').addEventListener('click', ()=> {
 let readTimer = null, readObserver = null;
 function armReadSentinel(){
   if (readObserver) readObserver.disconnect();
-  if (day(TODAY).read) return;
+  /* 아침에 이미 읽었어도, 새 글 new 배지가 남아 있으면 끝까지 스크롤했을 때 배지만 조용히 해제합니다 */
+  const pBadge = $('#postMenuBadge');
+  const badgeOn = !!(pBadge && !pBadge.hidden);
+  if (day(TODAY).read && !badgeOn) return;
   const target = $('#readSentinel');
   if (!target || !('IntersectionObserver' in window)) return;
   readObserver = new IntersectionObserver(entries=>{
@@ -9592,6 +9595,9 @@ function armReadSentinel(){
       if (en.isIntersecting && !day(TODAY).read){
         clearTimeout(readTimer);
         readTimer = setTimeout(()=>{ if (!day(TODAY).read) markRead(true); }, 2500);
+      } else if (en.isIntersecting && day(TODAY).read && badgeOn){
+        clearTimeout(readTimer);
+        readTimer = setTimeout(()=>{ const b = $('#postMenuBadge'); if (b && !b.hidden) menuBadgePostSeen(); }, 2500);
       } else { clearTimeout(readTimer); }
     });
   }, { threshold: 0.9 });
