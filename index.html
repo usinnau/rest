@@ -3928,7 +3928,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1813b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1818b</p>
   </footer>
 </div>
 
@@ -17160,6 +17160,7 @@ function renderJaeLunarCal(){
   }
   grid.innerHTML = html;
   grid.querySelectorAll('[data-lunar-day]').forEach(btn => btn.addEventListener('click', () => {
+    if (!formJaeType){ if (window._showJaeTypeBubble) window._showJaeTypeBubble('먼저 재를 선택해 주세요 🙏'); return; }
     if (ds) ds.value = btn.dataset.lunarDay;
     window._jaeLunarCalOpen = false;
     hideJaeDateEmptyConfirm(); syncJaeDateHint();
@@ -18228,6 +18229,7 @@ function renderJaeTab(){
     jaeCalMode = 'solar'; syncJaeCalUI();
   });
   if (jaeCalLunarBtn) jaeCalLunarBtn.addEventListener('click', ()=>{
+    if (!formJaeType){ showJaeTypeBubble('먼저 재를 선택해 주세요 🙏'); return; }
     if (!getJaeLunarFmt()){
       toast('이 브라우저에서는 음력 변환을 지원하지 않아요. 양력으로 날짜를 골라 주세요 🙏');
       return;
@@ -18244,6 +18246,7 @@ function renderJaeTab(){
     jaeCalMode = 'lunar'; syncJaeCalUI();
   });
   const moveJaeLunarMonth = dir => {
+    if (!formJaeType){ showJaeTypeBubble('먼저 재를 선택해 주세요 🙏'); return; }
     const ys = $('#jaeLunarYearSel'), ms = $('#jaeLunarMonthSel'), ds = $('#jaeLunarDaySel'), lc = $('#jaeLeapChk');
     let y = parseInt(ys?.value || '0', 10), m = parseInt(ms?.value || '0', 10);
     if (!y || !m) return;
@@ -18258,6 +18261,7 @@ function renderJaeTab(){
     rebuildJaeLunarDays(); hideJaeDateEmptyConfirm(); syncJaeDateHint(); renderJaeLunarCal();
   };
   if ($('#jaeLunarCalToggle')) $('#jaeLunarCalToggle').addEventListener('click', () => {
+    if (!formJaeType){ showJaeTypeBubble('먼저 재를 선택해 주세요 🙏'); return; }
     window._jaeLunarCalOpen = window._jaeLunarCalOpen === false;
     syncJaeCalUI();
   });
