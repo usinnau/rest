@@ -1320,7 +1320,8 @@
   .nk-ep-note.is-pending{border-color:var(--line);background:transparent;color:var(--ink-faint)}
   .nk-ep-note.is-pending::before{background:#e8e4d8;color:#8a8574}
   html[data-theme="dark"] .nk-ep-note.is-pending::before{background:#33362f;color:#b9b3a4}
-  .nk-ep-note.is-req::before,html[data-theme="dark"] .nk-ep-note.is-req::before{background:var(--nk-req);color:#fbf4ec}
+  .nk-ep-note.is-req::before{background:rgba(143,75,35,.14);border:1px solid var(--nk-req);box-sizing:border-box;color:var(--nk-req)}
+  html[data-theme="dark"] .nk-ep-note.is-req::before{background:rgba(194,106,51,.22);border-color:var(--nk-req);color:var(--nk-req)}
   .nk-note-word.is-flash{background:rgba(243,217,139,.85);border-radius:4px;transition:background .3s}
   .nk-note-goto{margin-top:12px;padding:8px 14px;border-radius:999px;border:1px solid #d89b38;background:rgba(216,155,56,.14);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
   .nk-note-goto[hidden]{display:none}
@@ -1395,7 +1396,8 @@
   .nk-note-btn.is-done{border-color:#d89b38;background:#f3d98b;color:#7a5205}
   html[data-theme="dark"] .nk-note-btn{background:#33362f;color:#b9b3a4}
   html[data-theme="dark"] .nk-note-btn.is-done{background:#8a6a1f;color:#ffe9a8}
-  .nk-note-btn.is-req,html[data-theme="dark"] .nk-note-btn.is-req{border-color:var(--nk-req);background:var(--nk-req);color:#fbf4ec}
+  .nk-note-btn.is-req{border-color:var(--nk-req);background:rgba(143,75,35,.14);color:var(--nk-req)}
+  html[data-theme="dark"] .nk-note-btn.is-req{border-color:var(--nk-req);background:rgba(194,106,51,.22);color:var(--nk-req)}
   .nk-note-pop{--nk-arrow-x:50%;position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:94;width:min(92vw,420px);box-sizing:border-box;padding:16px 18px;border-radius:16px;border:1px solid #d89b38;background:var(--card);color:var(--ink);box-shadow:0 16px 40px rgba(0,0,0,.25)}
   .nk-note-pop[hidden]{display:none}
   .nk-note-arrow{position:absolute;top:-8px;left:var(--nk-arrow-x);width:14px;height:14px;box-sizing:border-box;background:var(--card);border-left:1px solid #d89b38;border-top:1px solid #d89b38;transform:translateX(-50%) rotate(45deg);pointer-events:none}
@@ -3758,7 +3760,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1308a</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1311a</p>
   </footer>
 </div>
 
