@@ -3461,7 +3461,7 @@
       <div class="jae-grid" id="jaeGrid"></div>
       <div class="jae-board" id="jaeBoard" hidden></div>
       <div class="jae-board-actions" id="jaeBoardActions" hidden>
-        <button type="button" class="jae-manage-btn" id="jaeManageBtn">위패 내리기</button>
+        <button type="button" class="jae-manage-btn" id="jaeManageBtn">위패 정리</button>
         <div class="jae-auto-wrap" id="jaeAutoWrap" hidden>
           <div class="jae-auto-bubble" id="jaeAutoBubble" hidden role="dialog" aria-label="자동내리기 확인"><div>회향한 날 하루 알린 뒤 다음 날 자동으로 내려 드립니다.<br>자동내리기를 켤까요?</div><div class="jae-auto-btns"><button type="button" id="jaeAutoNo">아니오</button><button type="button" class="jae-auto-yes" id="jaeAutoYes">예</button></div></div>
           <label class="jae-auto-chk" for="jaeAutoChk"><input type="checkbox" id="jaeAutoChk"><span>자동내리기</span></label>
@@ -3629,7 +3629,7 @@
           <p><b>날짜</b> : <b>49재·백일재</b>는 떠나신 날(오늘까지)을 꼭 골라 주셔야 49일째·100일째가 계산되고, <b>칠일불공</b>은 비우시면 오늘부터 7일간 모시고 다음 날 회향하고, <b>기제사·천도재·조상 합동·영가천도</b>는 비우시면 확인을 한 번 여쭌 뒤 오늘 하루 모시고 내일 회향합니다.</p>
           <p><b>양력 · 음력</b> : <b>양력</b>은 달력에서 고르시고, <b>음력</b>은 <b>연·월·일 3칸</b>과 필요하면 <b>윤달</b>을 체크해 고르시면 됩니다. 위패에는 양력 날짜와 함께 <b>(음 MM/DD)</b>가 나란히 적힙니다.</p>
           <p><b>세 단계와 회향</b> : 위패는 <b>예정 → 모시는 중 → 회향</b> 순으로 이어집니다. <b>49재</b>(막재 49일째)·<b>백일재</b>(100일째)·<b>칠일불공</b>(7일째)은 그날까지 모신 뒤 다음 날 회향하고, <b>기제사·천도재·조상 합동·영가천도</b>는 정하신 날 <b>당일 하루</b> 모신 뒤 다음 날 회향합니다. 예정이거나 회향한 작은 위패를 누르면 위패 위 <b>먹빛 띠</b>로 그 상태를 보여 드립니다.</p>
-          <p><b>자동내리기</b> : ‘위패 내리기’를 누르면 옆에 나오는 <b>자동내리기</b>를 켜 두시면, 회향한 위패에 <b>‘내일 자동 내림’</b>을 하루 알린 뒤 그다음 날 자동으로 내려 드립니다. 끄시면 직접 내리실 때까지 보관됩니다.</p>
+          <p><b>자동내리기</b> : ‘위패 정리’를 누르면 옆에 나오는 <b>자동내리기</b>를 켜 두시면, 회향한 위패에 <b>‘내일 자동 내림’</b>을 하루 알린 뒤 그다음 날 자동으로 내려 드립니다. 끄시면 직접 내리실 때까지 보관됩니다.</p>
           <p><b>일정 알림</b> : <span id="jaeSmartNotifyText">알림을 켜 두시면 49재 막재·백일재 백일째·칠일불공 7일째, 그 밖의 재는 모시는 날의 전날 저녁(17:00)·당일 아침(08:00)에 조용히 알려 드립니다.</span></p>
         </div>
       </div>
@@ -3897,7 +3897,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1717b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1718b</p>
   </footer>
 </div>
 
@@ -17340,7 +17340,7 @@ function renderJaeTab(){
   if (!jaeManageMode && autoBubbleEl && !autoBubbleEl.hidden && typeof window.cancelJaeAutoConfirm === 'function') window.cancelJaeAutoConfirm();
   if (manageBtn){
     manageBtn.classList.toggle('is-active', jaeManageMode);
-    manageBtn.textContent = jaeManageMode ? '완료' : '위패 내리기';
+    manageBtn.textContent = jaeManageMode ? '완료' : '위패 정리';
   }
   if (board){
     board.textContent = '';
