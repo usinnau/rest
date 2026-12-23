@@ -3895,7 +3895,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1638b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1641b</p>
   </footer>
 </div>
 
@@ -16814,7 +16814,7 @@ function rebuildJaeLunarDays(){
   for (let d = 1; d <= maxDays; d++) dh += `<option value="${d}">${d}일</option>`;
   ds.innerHTML = dh;
   if (prev && prev <= maxDays) ds.value = String(prev);
-  else if (prev > maxDays) ds.value = String(maxDays);
+  else if (prev > maxDays){ ds.value = String(maxDays); if (typeof toast === 'function') toast(`이 달은 ${maxDays}일까지 있어 ${maxDays}일로 맞췄습니다 🙏`); }
   else ds.value = '';
 }
 function applyJaeLunarPickFromLunar(year, month, day, isLeap){
@@ -17981,6 +17981,12 @@ function renderJaeTab(){
       if (convVal && (formJaeType === '49' || formJaeType === '100') && convVal > TODAY){
         convVal = '';
         toast('돌아가신 날은 오늘 이전 날짜로 선택해 주세요 🙏');
+      } else if (convVal && (formJaeType === '49' || formJaeType === '100') && convVal < addJaeDaysKey(TODAY, formJaeType === '49' ? -48 : -99)){
+        convVal = '';
+        toast(formJaeType === '49' ? '49재는 막재가 남은 날까지만 고를 수 있어요 🙏' : '백일재는 백일째가 남은 날까지만 고를 수 있어요 🙏');
+      } else if (convVal && formJaeType && formJaeType !== '49' && formJaeType !== '100' && convVal < TODAY){
+        convVal = '';
+        toast('모실 날은 오늘 이후 날짜로 선택해 주세요 🙏');
       }
       if ($('#jaeDateInput')) $('#jaeDateInput').value = convVal || '';
     }
@@ -18146,12 +18152,15 @@ function renderJaeTab(){
       const nth = Math.round((parseKey(TODAY) - parseKey(d)) / 86400000) + 1;
       const last = addJaeDaysKey(d, total - 1);
       const name = formJaeType === '49' ? '막재(49일째)' : '백일째';
-      if (nth >= total) return `돌아가신 지 오늘로 ${nth}일째입니다. 오늘이 ${name}이며, 내일 회향합니다.`;
+      if (nth < 1) return '돌아가신 날은 오늘 이후로 고를 수 없습니다. 오늘 이전 날짜로 골라 주세요.';
+      if (nth > total) return `돌아가신 지 오늘로 ${nth}일째라 ${name}가 이미 지났습니다. ${name}가 남은 날로 골라 주세요.`;
+      if (nth === total) return `돌아가신 지 오늘로 ${nth}일째입니다. 오늘이 ${name}이며, 내일 회향합니다.`;
       return `돌아가신 지 오늘로 ${nth}일째입니다. ${name}는 ${fmt(last)}이며, 다음 날 회향합니다.`;
     }
     const span = formJaeType === 'chilil' ? '그날부터 7일간 모시고 다음 날 회향합니다.' : '그날 하루 모시고 다음 날 회향합니다.';
     if (d === TODAY) return formJaeType === 'chilil' ? '오늘부터 바로 모십니다. 7일간 모시고 다음 날 회향합니다.' : '오늘부터 바로 모십니다. 오늘 하루 모시고 내일 회향합니다.';
     if (d > TODAY) return `선택하신 ${fmt(d)}부터 모십니다. ${span}`;
+    if (d < TODAY) return '오늘 이전 날짜는 고를 수 없습니다. 오늘이나 이후 날짜로 골라 주세요.';
     return '';
   };
   const showJaeDateInfo = () => {
@@ -18225,6 +18234,11 @@ function renderJaeTab(){
     const offerVal = isPet ? '' : ($('#jaeOfferInput')?.value || '').trim().slice(0, 20);
     const roleVal = isPet ? 'auto' : ($('#jaeRoleSelect')?.value || 'auto').trim();
     const dateVal = getJaeDateValue();
+    if (jaeCalMode === 'lunar' && !dateVal && (($('#jaeLunarMonthSel')?.value || '') || ($('#jaeLunarDaySel')?.value || ''))){
+      toast('음력 월과 일을 모두 골라 주세요 🙏');
+      focusJaeDateField();
+      return;
+    }
     const wishVal = ($('#jaeWishInput')?.value || '').trim().slice(0, 80);
     if (needDate && !dateVal){
       toast('돌아가신 날(날짜)을 꼭 선택해 주세요 🙏');
