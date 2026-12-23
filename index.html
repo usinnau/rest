@@ -3931,7 +3931,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1953b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1954b</p>
   </footer>
 </div>
 
@@ -8497,7 +8497,8 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
       toast(saved ? '“' + w + '” 각주를 요청했어요. 설명이 달리면 색이 들어갑니다.'
                   : '“' + w + '” 각주 요청이 이 기기에만 남았어요. 연결되면 다시 요청해 주세요.');
     });
-    window.addEventListener('scroll', () => { hideNoteFloat(); }, true);
+    window.addEventListener('resize', () => { const _t = $('#jaeFocusTip'), _r = $('#jaeLunarPickRow'); if (_t && !_t.hidden && _t.dataset.for === 'jaeDateInfo' && _r && window._positionJaeFocusTip) window._positionJaeFocusTip(_r); });
+  window.addEventListener('scroll', () => { hideNoteFloat(); }, true);
     window.addEventListener('resize', () => { hideNoteFloat(); });
   }
   if (sgFloatBtn) {
@@ -17825,7 +17826,7 @@ function renderJaeTab(){
   }
   const pickerBg = $('#jaeTypePickerBg');
   const typeBtn = $('#jaeTypeBtn');
-  if (typeBtn && pickerBg) typeBtn.addEventListener('click', ()=>{ pickerBg.hidden = false; });
+  if (typeBtn && pickerBg) typeBtn.addEventListener('click', ()=>{ window._jaeLunarCalOpen = false; const _b = $('#jaeLunarCal'); if (_b){ _b.hidden = true; _b.style.display = 'none'; } pickerBg.hidden = false; });
   if ($('#jaeTypePickerClose') && pickerBg) $('#jaeTypePickerClose').addEventListener('click', ()=>{ pickerBg.hidden = true; });
   if (pickerBg) pickerBg.addEventListener('click', e=>{ if (e.target === pickerBg) pickerBg.hidden = true; });
   $$('#jaeTypes button').forEach(btn => btn.addEventListener('click', ()=>{
