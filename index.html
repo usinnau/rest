@@ -2210,6 +2210,21 @@
   }
   #jaeLunarYearSel{flex:1.35 1 0}
   .jae-lunar-pick .jae-leap-chk{flex:0 0 auto}
+  .jae-lunar-cal{margin-top:8px;padding:10px;border-radius:14px;border:1px solid rgba(255,226,154,.28);background:linear-gradient(180deg,rgba(255,226,154,.10),rgba(14,10,6,.55));box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+  .jae-lunar-cal[hidden]{display:none!important}
+  .jae-lunar-cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+  .jae-lunar-cal-title{font-size:13px;font-weight:700;color:#FFE7B3;letter-spacing:.02em;text-align:center;flex:1}
+  .jae-lunar-cal-nav{width:30px;height:30px;border-radius:999px;border:1px solid rgba(255,226,154,.35);background:rgba(255,192,88,.12);color:#FFE7B3;font:inherit;cursor:pointer}
+  .jae-lunar-cal-week,.jae-lunar-cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+  .jae-lunar-cal-week span{text-align:center;font-size:10.5px;color:rgba(255,236,192,.66);padding:2px 0}
+  .jae-lunar-day{min-height:42px;border-radius:10px;border:1px solid rgba(255,226,154,.14);background:rgba(255,255,255,.035);color:#FFF5DE;font:inherit;cursor:pointer;padding:3px 1px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+  .jae-lunar-day b{font-size:13px;line-height:1}
+  .jae-lunar-day small{font-size:9.5px;line-height:1;color:rgba(255,236,192,.62)}
+  .jae-lunar-day.is-today{border-color:rgba(255,214,132,.75)}
+  .jae-lunar-day.is-selected{background:linear-gradient(180deg,#FFE7B3,#FFC058);color:#2A1A08;border-color:#FFE7B3}
+  .jae-lunar-day.is-selected small{color:rgba(42,26,8,.72)}
+  .jae-lunar-day:disabled{opacity:.28;cursor:default}
+  .jae-lunar-cal-foot{margin-top:8px;text-align:center;font-size:11.5px;color:rgba(255,236,192,.82)}
   .jae-more-btn{
     width:100%;padding:6px 10px;border-radius:8px;border:1px dashed rgba(255,226,154,.24);
     background:rgba(255,255,255,.03);color:rgba(255,234,184,.82);font:inherit;font-size:11.5px;cursor:pointer;text-align:center
@@ -3494,6 +3509,16 @@
               <label class="jae-leap-chk" id="jaeLeapWrap" for="jaeLeapChk" hidden><input type="checkbox" id="jaeLeapChk"><span>윤달</span></label>
             </div>
           </div>
+          <div class="jae-lunar-cal" id="jaeLunarCal" hidden>
+            <div class="jae-lunar-cal-head">
+              <button type="button" class="jae-lunar-cal-nav" id="jaeLunarPrev" aria-label="이전 음력 달">‹</button>
+              <div class="jae-lunar-cal-title" id="jaeLunarCalTitle">음력 달력</div>
+              <button type="button" class="jae-lunar-cal-nav" id="jaeLunarNext" aria-label="다음 음력 달">›</button>
+            </div>
+            <div class="jae-lunar-cal-week" aria-hidden="true"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+            <div class="jae-lunar-cal-grid" id="jaeLunarCalGrid"></div>
+            <div class="jae-lunar-cal-foot" id="jaeLunarCalFoot">날짜를 누르시면 양력 날짜도 함께 보여 드립니다.</div>
+          </div>
         </div>
         <div class="jae-form-row2" id="jaeMainRow">
           <select id="jaeRelSelect" aria-label="영가와의 관계">
@@ -3900,7 +3925,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1751b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1754b</p>
   </footer>
 </div>
 
@@ -17098,6 +17123,49 @@ function resyncJaeRemindersDaily(items){
     (items || []).forEach(x => syncJaeReminder(x));
   } catch(e){}
 }
+function renderJaeLunarCal(){
+  const box = $('#jaeLunarCal'), grid = $('#jaeLunarCalGrid'), title = $('#jaeLunarCalTitle'), foot = $('#jaeLunarCalFoot');
+  if (!box || !grid) return;
+  const lunar = jaeCalMode === 'lunar';
+  box.hidden = !lunar;
+  if (!lunar) return;
+  const ys = $('#jaeLunarYearSel'), ms = $('#jaeLunarMonthSel'), ds = $('#jaeLunarDaySel'), lc = $('#jaeLeapChk');
+  let y = parseInt(ys?.value || '0', 10), m = parseInt(ms?.value || '0', 10);
+  const selDay = parseInt(ds?.value || '0', 10), isLeap = !!(lc && lc.checked);
+  if (!y || !m){
+    const nowL = solarToLunar(TODAY);
+    if (nowL){ y = nowL.year; m = nowL.month; if (ys) ys.value = String(y); if (ms) ms.value = String(m); rebuildJaeLunarDays(); }
+  }
+  if (!y || !m){ grid.innerHTML = ''; return; }
+  if (title) title.textContent = `${y}년 ${isLeap ? '윤' : ''}${m}월 음력`;
+  const dim = jaeLunarDaysInMonth(y, m, isLeap) || 29;
+  const firstSolar = lunarToSolar(y, m, 1, isLeap);
+  const firstDow = firstSolar ? parseKey(firstSolar).getDay() : 0;
+  let html = '';
+  for (let i = 0; i < firstDow; i++) html += '<span></span>';
+  for (let d = 1; d <= dim; d++){
+    const solar = lunarToSolar(y, m, d, isLeap);
+    const sp = solar ? parseKey(solar) : null;
+    let disabled = !solar;
+    if (solar && (formJaeType === '49' || formJaeType === '100')){
+      if (solar > TODAY || solar < addJaeDaysKey(TODAY, formJaeType === '49' ? -48 : -99)) disabled = true;
+    } else if (solar && formJaeType && solar < TODAY) disabled = true;
+    html += `<button type="button" class="jae-lunar-day${d === selDay ? ' is-selected' : ''}${solar === TODAY ? ' is-today' : ''}" data-lunar-day="${d}" ${disabled ? 'disabled' : ''} aria-label="음력 ${m}월 ${d}일${solar ? `, 양력 ${sp.getMonth()+1}월 ${sp.getDate()}일` : ''}"><b>${d}</b><small>${sp ? `양 ${sp.getMonth()+1}/${sp.getDate()}` : ''}</small></button>`;
+  }
+  grid.innerHTML = html;
+  grid.querySelectorAll('[data-lunar-day]').forEach(btn => btn.addEventListener('click', () => {
+    if (ds) ds.value = btn.dataset.lunarDay;
+    hideJaeDateEmptyConfirm(); syncJaeDateHint(); renderJaeLunarCal();
+    if (typeof showJaeDatePickBubble === 'function') showJaeDatePickBubble();
+  }));
+  if (foot){
+    if (selDay){
+      const solar = lunarToSolar(y, m, selDay, isLeap);
+      const sp = solar ? parseKey(solar) : null;
+      foot.textContent = sp ? `음력 ${y}년 ${isLeap ? '윤' : ''}${m}월 ${selDay}일 · 양력 ${sp.getFullYear()}년 ${sp.getMonth()+1}월 ${sp.getDate()}일` : '날짜를 다시 골라 주세요.';
+    } else foot.textContent = '날짜를 누르시면 양력 날짜도 함께 보여 드립니다.';
+  }
+}
 function syncJaeCalUI(){
   const sb = $('#jaeCalSolar'), lb = $('#jaeCalLunar'), lw = $('#jaeLeapWrap');
   if (sb) sb.setAttribute('aria-pressed', String(jaeCalMode === 'solar'));
@@ -17118,6 +17186,7 @@ function syncJaeCalUI(){
     }
   }
   syncJaeDateHint();
+  renderJaeLunarCal();
 }
 function syncJaeDateHint(){
   const inp = $('#jaeDateInput'), wrap = $('#jaeDateWrap'), hint = $('#jaeDateHint');
@@ -18162,6 +18231,22 @@ function renderJaeTab(){
     hideJaeDateEmptyConfirm();
     jaeCalMode = 'lunar'; syncJaeCalUI();
   });
+  const moveJaeLunarMonth = dir => {
+    const ys = $('#jaeLunarYearSel'), ms = $('#jaeLunarMonthSel'), ds = $('#jaeLunarDaySel'), lc = $('#jaeLeapChk');
+    let y = parseInt(ys?.value || '0', 10), m = parseInt(ms?.value || '0', 10);
+    if (!y || !m) return;
+    m += dir;
+    if (m < 1){ m = 12; y--; }
+    if (m > 12){ m = 1; y++; }
+    if (y < JAE_LUNAR_MIN_YEAR || y > jaeLunarMaxYear()) return;
+    if (ys) ys.value = String(y);
+    if (ms) ms.value = String(m);
+    if (lc) lc.checked = false;
+    if (ds) ds.value = '';
+    rebuildJaeLunarDays(); hideJaeDateEmptyConfirm(); syncJaeDateHint(); renderJaeLunarCal();
+  };
+  if ($('#jaeLunarPrev')) $('#jaeLunarPrev').addEventListener('click', () => moveJaeLunarMonth(-1));
+  if ($('#jaeLunarNext')) $('#jaeLunarNext').addEventListener('click', () => moveJaeLunarMonth(1));
   const jaeAutoChk = $('#jaeAutoChk'), jaeAutoBubble = $('#jaeAutoBubble');
   const jaeAutoYes = $('#jaeAutoYes'), jaeAutoNo = $('#jaeAutoNo');
   let jaeAutoPending = false;
