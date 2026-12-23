@@ -3928,7 +3928,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1831b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1835b</p>
   </footer>
 </div>
 
@@ -17138,7 +17138,18 @@ window._jaeLunarPickDay = function(btn){
   hideJaeDateEmptyConfirm(); syncJaeDateHint();
   if (ds) ds.dispatchEvent(new Event('change', { bubbles: true }));
   if (box){ box.hidden = true; box.style.display = 'none'; }
-  if (window._showJaeDateInfo) setTimeout(window._showJaeDateInfo, 80);
+  setTimeout(() => {
+    const tip = $('#jaeFocusTip'), row = $('#jaeLunarPickRow');
+    const msg = window._jaeDateInfoMsg ? window._jaeDateInfoMsg() : '';
+    if (tip && row && msg){
+      tip.dataset.for = 'jaeDateInfo';
+      tip.textContent = msg;
+      tip.hidden = false;
+      tip.style.display = 'block';
+      if (window._positionJaeFocusTip) window._positionJaeFocusTip(row);
+      setTimeout(() => { tip.hidden = true; tip.style.display = ''; }, 4500);
+    } else if (window._showJaeDateInfo) window._showJaeDateInfo();
+  }, 80);
 };
 function renderJaeLunarCal(){
   const box = $('#jaeLunarCal'), grid = $('#jaeLunarCalGrid'), title = $('#jaeLunarCalTitle'), foot = $('#jaeLunarCalFoot');
@@ -18461,6 +18472,8 @@ function renderJaeTab(){
     jaeDateInfoTimer = setTimeout(() => hideJaeFocusTip(true), 4500);
   };
   window._showJaeDateInfo = showJaeDateInfo;
+  window._jaeDateInfoMsg = jaeDateInfoMsg;
+  window._positionJaeFocusTip = positionJaeFocusTip;
   ['jaeDateInput','jaeLunarYearSel','jaeLunarMonthSel','jaeLunarDaySel','jaeLeapChk'].forEach(fid => {
     const fel = $('#' + fid);
     if (fel) fel.addEventListener('change', showJaeDateInfo);
