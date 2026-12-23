@@ -3896,7 +3896,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1700b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1704b</p>
   </footer>
 </div>
 
@@ -17112,7 +17112,9 @@ function formatJaeTabletLine(item, meta){
     '동생(亡弟)': '弟',
     '자녀(亡子女)': '子女'
   };
-  if (item.rel && relMap[item.rel]) parts.push(relMap[item.rel]);
+  const _nameCount = (item.name || '').split(/[,·]/).map(x => x.trim()).filter(Boolean).length;
+  const _relIsPair = item.rel === '부모님 함께' || item.rel === '조부모님 함께';
+  if (item.rel && relMap[item.rel] && !(_nameCount >= 2 && !_relIsPair)) parts.push(relMap[item.rel]);
   let bon = (item.bon || '').trim();
   if (bon && (item.name || '').includes(bon)) bon = '';
   let gVal = isPlain ? '' : (item.gender || 'auto');
@@ -17125,14 +17127,16 @@ function formatJaeTabletLine(item, meta){
   if (bon && gText) parts.push(`${bon} ${gText}`);
   else if (bon) parts.push(bon);
   else if (gText && tp !== 'pet' && tp !== 'joint') parts.push(gText);
-  const nm = (item.name || '').trim().replace(/\s*,\s*/g, ' · ');
-  const isMulti = item.rel === '부모님 함께' || item.rel === '조부모님 함께' || /[,·]/.test(item.name || '');
+  const nm = (item.name || '').split(/[,·]/).map(x => x.trim()).filter(Boolean).join(' · ');
+  const isMulti = _nameCount === 2 || (_nameCount < 2 && _relIsPair);
   const endSingle = isPlain ? '영가' : '靈駕';
   const endMulti = isPlain ? '양위 영가' : '양위영가';
   const endJoint = isPlain ? '열위 영가' : '열위영가';
   if (nm){
     if (tp === 'joint'){
       parts.push(/(영가|靈駕|일동)/.test(nm) ? nm : `${nm} ${endJoint}`);
+    } else if (_nameCount >= 3){
+      parts.push(/(영가|靈駕)$/.test(nm) ? nm : `${nm} ${endJoint}`);
     } else if (isMulti){
       parts.push(/(영가|靈駕)$/.test(nm) ? nm : `${nm} ${endMulti}`);
     } else {
@@ -18212,8 +18216,8 @@ function renderJaeTab(){
     fel.addEventListener('blur', hideJaeFocusTip);
   });
   const saveBtn = $('#jaeSaveBtn');
-  const resetJaeForm = () => {
-    formJaeType = '';
+  const resetJaeForm = (keepType) => {
+    if (!keepType) formJaeType = '';
     if ($('#jaeStyleSelect')) $('#jaeStyleSelect').value = 'temple';
     if ($('#jaeRelSelect')) $('#jaeRelSelect').value = '';
     if ($('#jaeGenderSelect')) $('#jaeGenderSelect').value = 'auto';
@@ -18385,7 +18389,7 @@ function renderJaeTab(){
   if ($('#jaeLongYes')) $('#jaeLongYes').addEventListener('click', ()=>{ if ($('#jaeLongConfirm')) $('#jaeLongConfirm').hidden = true; commitJaeForm({ longConfirmed: true }); });
   const clearBtn = $('#jaeClearBtn');
   if (clearBtn) clearBtn.addEventListener('click', ()=>{
-    resetJaeForm();
+    resetJaeForm(true);
     if ($('#jaeWishInput')) $('#jaeWishInput').value = '';
     syncJaeFormLabels();
     toast('입력 칸을 비웠습니다');
