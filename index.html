@@ -3928,7 +3928,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1835b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1838b</p>
   </footer>
 </div>
 
@@ -17149,7 +17149,7 @@ window._jaeLunarPickDay = function(btn){
       if (window._positionJaeFocusTip) window._positionJaeFocusTip(row);
       setTimeout(() => { tip.hidden = true; tip.style.display = ''; }, 4500);
     } else if (window._showJaeDateInfo) window._showJaeDateInfo();
-  }, 80);
+  }, 300);
 };
 function renderJaeLunarCal(){
   const box = $('#jaeLunarCal'), grid = $('#jaeLunarCalGrid'), title = $('#jaeLunarCalTitle'), foot = $('#jaeLunarCalFoot');
@@ -17184,15 +17184,6 @@ function renderJaeLunarCal(){
     html += `<button type="button" class="jae-lunar-day${d === selDay ? ' is-selected' : ''}${solar === TODAY ? ' is-today' : ''}" data-lunar-day="${d}" onclick="window._jaeLunarPickDay(this)" ${disabled ? 'disabled' : ''} aria-label="음력 ${m}월 ${d}일${solar ? `, 양력 ${sp.getMonth()+1}월 ${sp.getDate()}일` : ''}"><b>${d}</b><small>${sp ? `양 ${sp.getMonth()+1}/${sp.getDate()}` : ''}</small></button>`;
   }
   grid.innerHTML = html;
-  grid.querySelectorAll('[data-lunar-day]').forEach(btn => btn.addEventListener('click', e => { e.preventDefault(); e.stopPropagation();
-    if (!formJaeType){ if (window._showJaeTypeBubble) window._showJaeTypeBubble('먼저 재를 선택해 주세요 🙏'); return; }
-    if (ds) ds.value = btn.dataset.lunarDay;
-    window._jaeLunarCalOpen = false;
-    hideJaeDateEmptyConfirm(); syncJaeDateHint();
-    const _calBox = $('#jaeLunarCal'); if (_calBox) _calBox.hidden = true;
-    const _calTg = $('#jaeLunarCalToggle'); if (_calTg){ _calTg.setAttribute('aria-expanded', 'false'); _calTg.setAttribute('aria-label', '음력 달력 펼치기'); }
-    if (ds) ds.dispatchEvent(new Event('change', { bubbles: true }));
-  }));
   if (foot){
     if (selDay){
       const solar = lunarToSolar(y, m, selDay, isLeap);
