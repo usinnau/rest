@@ -3948,7 +3948,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-2029b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-2031b</p>
   </footer>
 </div>
 
@@ -17882,7 +17882,7 @@ function renderJaeTab(){
   ['jaeWriteRel','jaeWriteName','jaeWriteBongwan','jaeWriteMourner'].forEach(id => { const el = document.getElementById(id); if (el){ el.addEventListener('input', syncJaeWritePaper); el.addEventListener('change', syncJaeWritePaper); } });
   if ($('#jaeWriteWipae')) $('#jaeWriteWipae').addEventListener('click', ()=>{ window._jaeWriteMode = 'wipae'; syncJaeWritePaper(); });
   if ($('#jaeWriteJibang')) $('#jaeWriteJibang').addEventListener('click', ()=>{ window._jaeWriteMode = 'jibang'; syncJaeWritePaper(); });
-  if ($('#jaeWritePrint')) $('#jaeWritePrint').addEventListener('click', ()=>{ const w = window.open('', '_blank'); if (!w) return; w.document.write('<html><head><title>위패·지방</title></head><body style="margin:0;display:flex;justify-content:center"><div style="width:6cm;min-height:22cm;background:#fff;color:#111;display:flex;align-items:center;justify-content:center"><div style="writing-mode:vertical-rl;font-size:32px;letter-spacing:.18em;font-weight:700">' + jaeWriteTextValue() + '</div></div><script>window.onload=function(){window.print()}<\/script></body></html>'); w.document.close(); });
+  if ($('#jaeWritePrint')) $('#jaeWritePrint').addEventListener('click', ()=>{ const w = window.open('', '_blank'); if (!w) return; w.document.write('<html><head><title>위패·지방</title></head><body style="margin:0;display:flex;justify-content:center"><div style="width:6cm;min-height:22cm;background:#fff;color:#111;display:flex;align-items:center;justify-content:center"><div style="writing-mode:vertical-rl;font-size:32px;letter-spacing:.18em;font-weight:700">' + jaeWriteTextValue() + '</div></div><scr'+'ipt>window.onload=function(){window.print()}</scr'+'ipt></body></html>'); w.document.close(); });
   if ($('#jaeWriteDownload')) $('#jaeWriteDownload').addEventListener('click', ()=>{ const c = document.createElement('canvas'); c.width = 600; c.height = 2200; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0,0,c.width,c.height); x.fillStyle = '#111'; x.font = 'bold 92px serif'; x.textAlign = 'center'; const txt = jaeWriteTextValue().replace(/\s/g,''); const step = Math.min(150, 1900 / Math.max(txt.length,1)); [...txt].forEach((ch,i)=>x.fillText(ch, 300, 220 + i*step)); const a = document.createElement('a'); a.download = '위패-지방.png'; a.href = c.toDataURL('image/png'); a.click(); });
   if ($('#jaeIncenseBtn')) $('#jaeIncenseBtn').addEventListener('click', ()=>{
     if (showJaeFinishedNotice()) return;
