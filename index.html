@@ -2196,9 +2196,11 @@
   .jae-date-wrap input[type="date"]{width:100%;min-width:0}
   .jae-date-wrap.is-empty input[type="date"]{color:transparent}
   .jae-date-hint{
-    display:block;font-size:11.5px;font-weight:600;line-height:1.35;letter-spacing:.01em;
-    color:rgba(255,236,192,.82);white-space:normal;word-break:keep-all;text-align:left
+    position:absolute;left:9px;right:30px;top:50%;transform:translateY(-50%);pointer-events:none;
+    display:none;font-size:clamp(10px,2.9vw,11.5px);font-weight:600;line-height:1.2;letter-spacing:0;
+    color:rgba(255,236,192,.72);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left
   }
+  .jae-date-wrap.is-empty .jae-date-hint{display:block}
   .jae-lunar-pick{flex:1;min-width:0;display:flex;align-items:center;gap:4px}
   .jae-lunar-pick[hidden]{display:none!important}
   .jae-lunar-pick select{
@@ -2425,7 +2427,7 @@
     .jae-cal-seg button{padding:4px 7px;font-size:10.5px}
     .jae-form .jae-leap-chk{gap:3px;font-size:10.5px}
     .jae-date-wrap input[type="date"]{font-size:12px;padding:7px 6px}
-    .jae-date-hint{font-size:11px!important}
+    .jae-date-hint{left:7px;right:26px}
     .jae-lunar-pick{gap:3px}
     .jae-lunar-pick select{font-size:10.5px;padding:6px 1px}
   }
@@ -3475,14 +3477,13 @@
           </div>
         </div>
         <div class="jae-date-block" id="jaeDateBlock">
-          <div class="jae-date-hint" id="jaeDateHint">날짜 (재 선택 후 입력)</div>
           <div class="jae-cal-row" id="jaeCalRow">
             <div class="jae-cal-seg" role="group" aria-label="날짜 구분">
               <button type="button" id="jaeCalSolar" aria-pressed="true">양력</button>
               <button type="button" id="jaeCalLunar" aria-pressed="false">음력</button>
             </div>
             <div class="jae-date-wrap is-empty" id="jaeDateWrap">
-              <input id="jaeDateInput" type="date" aria-label="날짜">
+              <input id="jaeDateInput" type="date" aria-label="날짜"><span class="jae-date-hint" id="jaeDateHint" aria-hidden="true">날짜 (재 선택 후 입력)</span>
             </div>
             <div class="jae-lunar-pick" id="jaeLunarPickRow" hidden>
               <select id="jaeLunarYearSel" aria-label="음력 연"></select>
@@ -3889,7 +3890,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1536a</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1547b</p>
   </footer>
 </div>
 
