@@ -3512,7 +3512,7 @@
             <option value="자녀(亡子女)">자녀</option>
             <option value="친지·인연">친지·인연</option>
           </select>
-          <input id="jaeNameInput" type="text" maxlength="28" placeholder="성함 (한 분 또는 두 분: 쉼표 구분)">
+          <input id="jaeNameInput" type="text" maxlength="28" aria-label="영가 성함" placeholder="성함 (한 분 또는 두 분: 쉼표 구분)">
         </div>
         <button class="jae-more-btn" id="jaeMoreToggle" type="button" aria-expanded="false">▾ 본관 · 모시는 이 더 적기 (선택)</button>
         <div class="jae-more-box" id="jaeMoreBox" hidden>
@@ -3553,7 +3553,7 @@
         <textarea id="jaeWishInput" rows="2" maxlength="80" placeholder="예: 아미타부처님 품 안에서 평안히 극락왕생하시옵소서" aria-label="추모 발원"></textarea>
         <div class="jae-form-btns">
           <div class="jae-auto-bubble" id="jaeDateEmptyConfirm" hidden role="dialog" aria-label="날짜 비움 확인">
-            <div>날짜를 비워 두셔서 오늘 하루 모시고 내일 회향합니다.<br>이대로 모실까요?</div>
+            <div id="jaeDateEmptyText">날짜를 비워 두셔서 오늘 하루 모시고 내일 회향합니다.<br>이대로 모실까요?</div>
             <div class="jae-auto-btns"><button type="button" id="jaeDateEmptyPick">날짜 고르기</button><button type="button" class="jae-auto-yes" id="jaeDateEmptyToday">오늘로 모시기</button></div>
           </div>
           <div class="jae-auto-bubble" id="jaeLongConfirm" hidden role="dialog" aria-label="모시기 확인">
@@ -3900,7 +3900,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1737b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1738b</p>
   </footer>
 </div>
 
@@ -18149,7 +18149,7 @@ function renderJaeTab(){
   });
   if ($('#jaeOfferHelpBtn')) $('#jaeOfferHelpBtn').addEventListener('click', ()=>{
     openJaeFieldHelp('모시는 이 · 올리는 방식 안내',
-      '<strong>· 모시는 이</strong><br>위패 아래쪽에 재를 올리는 분의 이름이나 호칭을 적습니다. (예: 행효자 홍길동 / 아들 홍길동)<br><br><strong>· 伏爲(복위) · 記付(기부)</strong><br>부모님·조부모님·남편 등 <strong>윗분</strong>을 모실 때는 삼가 아뢴다는 뜻의 <strong>伏爲(복위)</strong>를, 아내·동생·자녀 등 <strong>아랫분</strong>을 추모할 때는 <strong>記付(기부)</strong>를 적습니다.');
+      '<strong>· 모시는 이</strong><br>위패 아래쪽에 재를 올리는 분의 이름이나 호칭을 적습니다. (예: 홍길동)<br><br><strong>· 伏爲(복위) · 記付(기부)</strong><br>부모님·조부모님·남편 등 <strong>윗분</strong>을 모실 때는 삼가 아뢴다는 뜻의 <strong>伏爲(복위)</strong>를, 아내·동생·자녀 등 <strong>아랫분</strong>을 추모할 때는 <strong>記付(기부)</strong>를 적습니다.');
   });
   if ($('#jaeStyleHelpClose') && shBg) $('#jaeStyleHelpClose').addEventListener('click', ()=>{ shBg.hidden = true; });
   if (shBg) shBg.addEventListener('click', e=>{ if (e.target === shBg) shBg.hidden = true; });
