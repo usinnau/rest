@@ -3631,6 +3631,7 @@
           <p><b>날짜</b> : <b>49재·백일재</b>는 떠나신 날(오늘까지)을 꼭 골라 주셔야 49일째·100일째가 계산되고, <b>칠일불공</b>은 비우시면 오늘부터 7일간 모시고 다음 날 회향하고, <b>기제사·천도재·조상 합동·영가천도</b>는 비우시면 확인을 한 번 여쭌 뒤 오늘 하루 모시고 내일 회향합니다.</p>
           <p><b>양력 · 음력</b> : <b>양력</b>은 달력에서 고르시고, <b>음력</b>은 <b>연·월·일 3칸</b>과 필요하면 <b>윤달</b>을 체크해 고르시면 됩니다. 위패에는 양력 날짜와 함께 <b>(음 MM/DD)</b>가 나란히 적힙니다.</p>
           <p><b>세 단계와 회향</b> : 위패는 <b>예정 → 모시는 중 → 회향</b> 순으로 이어집니다. <b>49재</b>(막재 49일째)·<b>백일재</b>(100일째)·<b>칠일불공</b>(7일째)은 그날까지 모신 뒤 다음 날 회향하고, <b>기제사·천도재·조상 합동·영가천도</b>는 정하신 날 <b>당일 하루</b> 모신 뒤 다음 날 회향합니다. 예정이거나 회향한 작은 위패를 누르면 위패 위 <b>먹빛 띠</b>로 그 상태를 보여 드립니다.</p>
+          <p><b>위패 수정</b> : ‘위패 정리’를 누르시면 진행 중·예정 위패에 <b>수정</b> 버튼이 나옵니다. 내용을 고쳐 저장하시면 알림 날짜도 함께 맞춰 드립니다. 회향한 위패는 수정하실 수 없습니다.</p>
           <p><b>자동내리기</b> : ‘위패 정리’를 누르면 옆에 나오는 <b>자동내리기</b>를 켜 두시면, 회향한 위패에 <b>‘내일 자동 내림’</b>을 하루 알린 뒤 그다음 날 자동으로 내려 드립니다. 끄시면 직접 내리실 때까지 보관됩니다.</p>
           <p><b>일정 알림</b> : <span id="jaeSmartNotifyText">알림을 켜 두시면 49재 막재·백일재 백일째·칠일불공 7일째, 그 밖의 재는 모시는 날의 전날 저녁(17:00)·당일 아침(08:00)에 조용히 알려 드립니다.</span></p>
         </div>
@@ -3644,8 +3645,8 @@
             <li><b>관계</b> : 嚴父(아버지)·慈母(어머니)·先考妣(부모님 함께)·祖父·祖母·祖考妣·家夫(남편)·室人(아내)·兄(형·오빠)·姉(누나·언니)·弟(동생)·子女 중에서 고른 관계로 자동으로 적힙니다(친지·인연은 호칭 없이).</li>
             <li><b>后人 · 孺人</b> : 남성은 <b>后人</b>, 여성은 <b>孺人</b>을 성함 앞에 붙입니다(아버지·어머니 등은 관계만 골라도 자동, 나머지는 ‘더 적기’의 성별에서 고름). 절에서 받은 법명으로 모시면 ‘표기 안 함’으로 두시면 됩니다.</li>
             <li><b>본관</b> : 관계 뒤, 성함 앞에 ‘김해 后人’처럼 붙습니다(선택 · 비워 두셔도 됩니다).</li>
-            <li><b>성함 끝</b> : 한 분은 <b>靈駕</b>, 두 분은 <b>양위영가</b>, 조상 합동은 <b>열위영가</b>로 맺습니다.</li>
-            <li><b>모시는 이</b> : 윗분께 올리면 <b>伏爲</b>(행효자 홍길동 伏爲), 아랫분을 추모하면 <b>記付</b>를 붙입니다(관계로 자동).</li>
+            <li><b>성함 끝</b> : 한 분은 <b>靈駕</b>, 두 분은 <b>양위영가</b>, 세 분 이상과 조상 합동은 <b>열위영가</b>로 맺습니다.</li>
+            <li><b>모시는 이</b> : 윗분께 올리면 <b>伏爲</b>, 아랫분을 추모하면 <b>記付</b>를 모시는 분 성함 뒤에 붙입니다(관계로 자동).</li>
             <li><b>표기법</b> : <b>절 정식</b>(한자 호칭)과 <b>쉬운 한글</b>(예: 아버지 홍길동 영가 / 아들 홍길동 삼가 올림) 중에서 고르실 수 있습니다.</li>
           </ul>
         </div>
@@ -3865,7 +3866,7 @@
           <h4>2. 아래 메뉴 안내</h4>
           <ul>
             <li><b>소원촛불</b>: 소원을 담아 매일 초를 밝히는 곳입니다. <button type="button" class="guide-demo-btn" data-guide-demo="candle" aria-label="소원촛불 화면 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6" fill="currentColor" stroke="none"/><path d="m5 17 4.5-4 3 2.5L16 12l3 3"/></svg>화면 보기</button></li>
-            <li><b>영가 49재</b>: 위패에 영가를 모시고 극락왕생을 발원하는 곳입니다. <button type="button" class="guide-demo-btn" data-guide-demo="jae" aria-label="영가 49재 화면 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6" fill="currentColor" stroke="none"/><path d="m5 17 4.5-4 3 2.5L16 12l3 3"/></svg>화면 보기</button></li>
+            <li><b>영가 49재</b>: 49재·칠일불공 등 일곱 가지 재로 위패에 영가를 모시고 극락왕생을 발원하는 곳입니다. <button type="button" class="guide-demo-btn" data-guide-demo="jae" aria-label="영가 49재 화면 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6" fill="currentColor" stroke="none"/><path d="m5 17 4.5-4 3 2.5L16 12l3 3"/></svg>화면 보기</button></li>
             <li><b>절하는 법</b>: 차수·합장·반배·큰절을 천천히 따라 배우는 곳입니다. <button type="button" class="guide-demo-btn" data-guide-demo="bow" aria-label="절하는 법 화면 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6" fill="currentColor" stroke="none"/><path d="m5 17 4.5-4 3 2.5L16 12l3 3"/></svg>화면 보기</button></li>
             <li><b>사경</b>: 반야심경·금강경을 한글본·한문본으로 한 글자씩 정성껏 따라 쓰는 곳입니다. <button type="button" class="guide-demo-btn" data-guide-demo="sagyeong" aria-label="사경 화면 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6" fill="currentColor" stroke="none"/><path d="m5 17 4.5-4 3 2.5L16 12l3 3"/></svg>화면 보기</button></li>
             <li><b>니까야</b>: 부처님 초기경전 말씀을 순서대로 읽고 들을 수 있는 곳입니다. <button type="button" class="guide-demo-btn" data-guide-demo="nikaya" aria-label="니까야 화면 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6" fill="currentColor" stroke="none"/><path d="m5 17 4.5-4 3 2.5L16 12l3 3"/></svg>화면 보기</button></li>
@@ -3899,7 +3900,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1734b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1735b</p>
   </footer>
 </div>
 
