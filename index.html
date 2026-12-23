@@ -2198,7 +2198,7 @@
   .jae-date-hint{
     position:absolute;left:9px;right:30px;top:50%;transform:translateY(-50%);pointer-events:none;
     display:none;font-size:clamp(10px,2.9vw,11.5px);font-weight:600;line-height:1.2;letter-spacing:0;
-    color:rgba(255,236,192,.72);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left
+    color:rgba(255,236,192,.72);white-space:nowrap;overflow:hidden;text-align:left
   }
   .jae-date-wrap.is-empty .jae-date-hint{display:block}
   .jae-lunar-pick{flex:1;min-width:0;display:flex;align-items:center;gap:4px}
@@ -3890,7 +3890,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1554b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1556b</p>
   </footer>
 </div>
 
@@ -16533,7 +16533,7 @@ const JAE_META = {
     defName: '인연 靈駕',
     nameLabel: '영가 성함 또는 법명',
     namePh: '영가 성함 또는 법명 (예: 홍길동)',
-    dateLabel: '돌아가신 날 · 49일째까지',
+    dateLabel: '돌아가신 날 (49일째까지 · 다음 날 회향)',
     dateEmpty: '입적일을 입력하면 1재~막재가 계산됩니다',
     wishPh: '예: 아미타부처님 품 안에서 평안히 극락왕생하시옵소서'
   },
@@ -16544,7 +16544,7 @@ const JAE_META = {
     defName: '인연 靈駕',
     nameLabel: '영가 성함 또는 법명',
     namePh: '영가 성함 또는 법명',
-    dateLabel: '예약할 기일 · 비우면 오늘 하루',
+    dateLabel: '예약할 기일 (비우시면 오늘 하루 · 내일 회향)',
     dateEmpty: '모실 기일을 고르면 그날 하루 모시고 다음 날 회향합니다',
     wishPh: '예: 그리운 마음 모아 삼가 극락왕생을 발원합니다'
   },
@@ -16555,7 +16555,7 @@ const JAE_META = {
     defName: '인연 靈駕',
     nameLabel: '영가 성함 또는 법명',
     namePh: '영가 성함 또는 법명',
-    dateLabel: '모실 날 예약 · 비우면 오늘 하루',
+    dateLabel: '모실 날 예약 (비우시면 오늘 하루 · 내일 회향)',
     dateEmpty: '기한 없이 정성으로 천도를 발원합니다',
     wishPh: '예: 모든 짐 내려놓고 아미타부처님 품으로 편히 가시옵소서'
   },
@@ -16566,7 +16566,7 @@ const JAE_META = {
     defName: '인연 靈駕',
     nameLabel: '영가 성함 또는 법명',
     namePh: '영가 성함 또는 법명',
-    dateLabel: '돌아가신 날 · 100일째까지',
+    dateLabel: '돌아가신 날 (100일째까지 · 다음 날 회향)',
     dateEmpty: '입적일을 입력하면 백일재(100일째) 날짜가 계산됩니다',
     wishPh: '예: 백일 정성 회향하오니 극락왕생하시옵소서'
   },
@@ -16577,7 +16577,7 @@ const JAE_META = {
     defName: '역대 선망 조상 열위영가',
     nameLabel: '본관·집안 또는 모실 분들 (선택)',
     namePh: '예: 김해 김씨 역대 조상',
-    dateLabel: '모실 날 예약 · 비우면 오늘 하루',
+    dateLabel: '모실 날 예약 (비우시면 오늘 하루 · 내일 회향)',
     dateEmpty: '모든 조상님과 인연 영가님을 함께 모십니다',
     wishPh: '예: 집안의 모든 조상님과 인연 영가님 평안하시옵소서'
   },
@@ -16588,7 +16588,7 @@ const JAE_META = {
     defName: '사랑하는 작은 인연 靈駕',
     nameLabel: '아기 또는 반려동물 이름',
     namePh: '예: 우리 해피 / 작은 천사',
-    dateLabel: '모실 날 예약 · 비우면 오늘 하루',
+    dateLabel: '모실 날 예약 (비우시면 오늘 하루 · 내일 회향)',
     dateEmpty: '아픔 없는 곳에서 평안히 쉬기를 발원합니다',
     wishPh: '예: 아픔 없는 곳에서 마음껏 뛰어놀고 평안하길 빕니다'
   }
@@ -16976,6 +16976,8 @@ function syncJaeDateHint(){
   if (wrap) wrap.classList.toggle('is-empty', !hasVal);
   const meta = JAE_META[formJaeType];
   hint.textContent = meta ? meta.dateLabel : '날짜 (재 선택 후 입력)';
+  hint.style.fontSize = '';
+  if (wrap && !wrap.hidden && !hasVal && hint.clientWidth){ let _fs = 11.5; hint.style.fontSize = _fs + 'px'; while (hint.scrollWidth > hint.clientWidth && _fs > 7){ _fs -= 0.5; hint.style.fontSize = _fs + 'px'; } }
   if (jaeCalMode === 'lunar') hint.textContent += ' · 음력';
   if (inp) inp.title = hint.textContent;
   const tip = $('#jaeFocusTip');
