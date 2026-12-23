@@ -3750,7 +3750,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1052a</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1053a</p>
   </footer>
 </div>
 
@@ -4215,6 +4215,8 @@ function showTab(name, opts={}){
   /* 같은 세션에서 탭만 옮기면 읽던 위치를 남겨 돌아와 이어 들을 수 있게
      멈추기만 합니다. 새로고침·재실행 때는 메모리 상태가 사라져 처음부터입니다. */
   if (prevTab === 'today' && name !== 'today' && typeof pauseTts === 'function') { try { if (ttsPlaying) pauseTts(); } catch(e){} }
+  /* 쉼터 탭을 떠나면 new +N 배지를 읽음 처리(처음 켜질 때의 자동 showTab은 skipHistory라 제외) */
+  if (prevTab === 'today' && name !== 'today' && posts.length > 0 && !opts.skipHistory) menuBadgePostSeen();
   if (name !== 'nikaya'){ const nf = $('#nkSelFloat'), ns = $('#nkSgFloat'), nn = $('#nkNoteFloat'), np = $('#nkNotePop'), nc = $('#nkNoteConfirm'); if (nf) nf.hidden = true; if (ns) ns.hidden = true; if (nn) nn.hidden = true; if (np) np.hidden = true; if (nc) nc.hidden = true; }
   if (name === 'nikaya') loadNikayaCatalog();
   if (name === 'sagyeong' && typeof initSagyeong === 'function'){ initSagyeong(); if (typeof sgMeasureStage === 'function') sgMeasureStage(); sgRender(); requestAnimationFrame(sgSavedMarquee); }
