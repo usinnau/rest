@@ -1567,6 +1567,9 @@
   .guide-demo-btn{display:inline-flex;align-items:center;gap:4px;margin-left:5px;padding:2px 8px;border:1px solid rgba(76,107,83,.35);border-radius:999px;background:var(--sage-soft);color:var(--sage);font:inherit;font-size:11.5px;font-weight:600;line-height:1.5;vertical-align:1px;cursor:pointer;white-space:nowrap}
   .guide-demo-btn svg{width:13px;height:13px;flex:0 0 auto}
   .guide-notify-smart{display:block;margin-top:4px;padding:5px 9px;border-radius:9px;background:var(--sage-soft);color:var(--sage);font-size:12.5px;line-height:1.55;font-weight:600}
+  .smart-notify-link{display:inline;padding:1px 6px;margin:0 1px;border:0;border-bottom:1.5px solid currentColor;border-radius:6px;background:var(--gold-soft);color:#8A5C12;font:inherit;font-weight:700;line-height:inherit;cursor:pointer;white-space:nowrap}
+  .smart-notify-link:hover,.smart-notify-link:focus-visible{background:var(--sage-soft);color:var(--sage);outline:2px solid rgba(76,107,83,.25);outline-offset:1px}
+  html[data-theme="dark"] .smart-notify-link{background:rgba(217,183,111,.22);color:#F0C46B}
   .guide-demo-btn:hover,.guide-demo-btn:focus-visible{border-color:var(--sage);outline:2px solid rgba(76,107,83,.25);outline-offset:1px}
   .guide-demo-bg{position:fixed;inset:0;z-index:1300;background:rgba(20,18,14,.58);display:flex;align-items:center;justify-content:center;padding:16px}
   .guide-demo-bg[hidden]{display:none}
@@ -3862,7 +3865,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1514a</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1530a</p>
   </footer>
 </div>
 
@@ -15400,23 +15403,33 @@ function pushIsOn(){
     return localStorage.getItem(PUSH_LS) === '1';
   } catch(e){ return false; }
 }
-function jaeSmartNotifyMessage(){
+function jaeSmartNotifyParts(){
   const isIos = pushIsIos();
-  if (pushIsOn()){
-    return '알림이 켜져 있습니다. 예약하신 재의 전날 저녁(17:00)과 당일 아침(08:00), 막재·백일재 마지막 날에 조용히 알려 드리며 누르시면 바로 이 화면으로 열립니다.';
-  }
-  if (isIos && !isStandaloneApp){
-    return '먼저 바로가기 앱(공유 → 홈 화면에 추가)을 설치해 열어 주시면 알림을 켜실 수 있습니다.';
-  }
-  if (isStandaloneApp){
-    return '바로가기 앱으로 보고 계시니, 알림만 켜 두시면 전날 저녁(17:00)과 당일 아침(08:00)에 조용히 알려 드립니다.';
-  }
-  return '먼저 바로가기 앱을 추가해 열어 주시면 알림을 켜실 수 있습니다.';
+  if (pushIsOn()) return ['알림이 켜져 있습니다. 예약하신 재의 전날 저녁(17:00)과 당일 아침(08:00), 막재·백일재 마지막 날에 조용히 알려 드리며 누르시면 바로 이 화면으로 열립니다.'];
+  if (isIos && !isStandaloneApp) return ['먼저 ', ['바로가기 앱', 'install'], '(공유 → 홈 화면에 추가)을 설치해 열어 주시면 알림을 켜실 수 있습니다.'];
+  if (isStandaloneApp) return ['바로가기 앱으로 보고 계시니, ', ['알림', 'push'], '만 켜 두시면 전날 저녁(17:00)과 당일 아침(08:00)에 조용히 알려 드립니다.'];
+  return ['먼저 ', ['바로가기 앱', 'install'], '을 추가해 열어 주시면 알림을 켜실 수 있습니다.'];
+}
+function renderJaeSmartNotify(el, parts){
+  el.textContent = '';
+  parts.forEach(part => {
+    if (typeof part === 'string'){ el.appendChild(document.createTextNode(part)); return; }
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'smart-notify-link';
+    btn.textContent = part[0];
+    btn.addEventListener('click', () => {
+      if (part[1] === 'push'){
+        if (pushToggleBtn && !pushToggleBtn.hidden) pushToggleBtn.click(); else enablePush();
+      } else if (appInstallBtn) appInstallBtn.click();
+    });
+    el.appendChild(btn);
+  });
 }
 function syncJaeSmartNotifyHint(){
-  const msg = jaeSmartNotifyMessage();
-  const a = $('#jaeSmartNotifyText'); if (a) a.textContent = msg;
-  const b = $('#guideSmartNotifyText'); if (b) b.textContent = msg;
+  const parts = jaeSmartNotifyParts();
+  const a = $('#jaeSmartNotifyText'); if (a) renderJaeSmartNotify(a, parts);
+  const b = $('#guideSmartNotifyText'); if (b) renderJaeSmartNotify(b, parts);
 }
 syncJaeSmartNotifyHint();
 document.addEventListener('visibilitychange', ()=>{ if (!document.hidden) syncJaeSmartNotifyHint(); });
