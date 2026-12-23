@@ -3895,7 +3895,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1642b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1647b</p>
   </footer>
 </div>
 
@@ -17503,8 +17503,18 @@ function renderJaeTab(){
   const showJaeDateEmptyConfirm = () => {
     if (!jaeDateEmptyEl) return;
     if ($('#jaeTypeBubble')) $('#jaeTypeBubble').hidden = true;
+    const tx = $('#jaeDateEmptyText');
+    if (tx) tx.innerHTML = formJaeType === 'chilil'
+      ? '날짜를 비워 두셔서 오늘부터 7일간 모시고 다음 날 회향합니다.<br>이대로 모실까요?'
+      : '날짜를 비워 두셔서 오늘 하루 모시고 내일 회향합니다.<br>이대로 모실까요?';
     jaeDateEmptyEl.hidden = false;
   };
+  const hideJaeLongConfirm = () => { const b = $('#jaeLongConfirm'); if (b) b.hidden = true; };
+  window._hideJaeLongConfirm = hideJaeLongConfirm;
+  ['jaeNameInput','jaeBonInput','jaeOfferInput','jaeWishInput','jaeRelSelect','jaeGenderSelect','jaeStyleSelect','jaeRoleSelect','jaeDateInput','jaeLunarYearSel','jaeLunarMonthSel','jaeLunarDaySel','jaeLeapChk'].forEach(fid => {
+    const el = document.getElementById(fid);
+    if (el){ el.addEventListener('input', hideJaeLongConfirm); el.addEventListener('change', hideJaeLongConfirm); }
+  });
   document.addEventListener('click', e=>{
     if (!jaeDateEmptyEl || jaeDateEmptyEl.hidden) return;
     const t = e.target;
@@ -17542,6 +17552,7 @@ function renderJaeTab(){
   $$('#jaeTypes button').forEach(btn => btn.addEventListener('click', ()=>{
     formJaeType = btn.dataset.jaeType || '';
     hideJaeDateEmptyConfirm();
+    if (window._hideJaeLongConfirm) window._hideJaeLongConfirm();
     syncJaeFormLabels();
     if (pickerBg) pickerBg.hidden = true;
   }));
@@ -18223,6 +18234,7 @@ function renderJaeTab(){
     }
     if ($('#jaeDateInput')) $('#jaeDateInput').focus();
   };
+  let _jaeLastCommitAt = 0, _jaeLastCommitSig = '';
   const commitJaeForm = (opts = {}) => {
     if (!formJaeType){
       if (window._showJaeTypeBubble) window._showJaeTypeBubble('먼저 재를 선택해 주세요 🙏');
@@ -18318,23 +18330,39 @@ function renderJaeTab(){
         return;
       }
     }
+    const sig = [formJaeType, nameVal, jaeFinalDate, wishVal].join('|');
+    if (sig === _jaeLastCommitSig && Date.now() - _jaeLastCommitAt < 3000) return;
     const jaeDateLunar = jaeLunarTxt || (jaeFinalDate ? ((solarToLunar(jaeFinalDate) || {}).label || '') : '');
     const st = loadJaeList();
-    const id = 'j' + Date.now();
+    const id = 'j' + Date.now() + Math.random().toString(36).slice(2, 7);
     const items = (st.items || []).slice();
     items.push({ id, type: formJaeType, style: styleVal, rel: relVal, gender: genderVal, bon: bonVal, name: nameVal, offer: offerVal, role: roleVal, date: dateVal, wish: wishVal, createdAt: TODAY });
     const newItem = items[items.length - 1];
     newItem.date = jaeFinalDate;
     newItem.cal = jaeCalVal;
     newItem.lunarText = jaeDateLunar;
-    saveJaeList({ activeId: id, items });
+    if (!saveJaeList({ activeId: id, items })){
+      toast('기기 저장 공간에 저장하지 못했어요. 브라우저 저장 공간을 확인해 주세요 🙏');
+      return;
+    }
+    _jaeLastCommitAt = Date.now(); _jaeLastCommitSig = sig;
     resetJaeForm();
     jaeFinishedViewId = ''; clearJaeFinishedTimer();
     renderJaeTab();
     syncJaeReminder(newItem);
-    toast('아미타부처님 전에 영가님을 모셨습니다 🙏');
+    toast(getJaeStatus(newItem) === 'upcoming'
+      ? `${prettyDate(jaeFinalDate)}부터 모시겠습니다. 예정된 날이 되면 위패가 이 자리에 모셔집니다 🙏`
+      : '아미타부처님 전에 영가님을 모셨습니다 🙏');
   };
   if (saveBtn) saveBtn.addEventListener('click', ()=> commitJaeForm());
+  setInterval(() => {
+    const nowKey = keyOf();
+    if (nowKey !== TODAY){
+      TODAY = nowKey;
+      hideJaeDateEmptyConfirm(); hideJaeLongConfirm();
+      if (typeof renderJaeTab === 'function') renderJaeTab();
+    }
+  }, 30000);
   if ($('#jaeDateEmptyPick')) $('#jaeDateEmptyPick').addEventListener('click', ()=>{
     hideJaeDateEmptyConfirm();
     focusJaeDateField();
