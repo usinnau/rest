@@ -1304,11 +1304,12 @@
   .nk-dict-head{display:flex;gap:4px;margin-bottom:8px}
   .nk-dict-cho{flex:1 1 0;min-width:0;padding:6px 0;border-radius:999px;border:1px solid rgba(216,155,56,.55);background:transparent;color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
   .nk-dict-cho[aria-pressed="true"]{background:rgba(216,155,56,.32)}
-  .nk-dict-items{display:flex;flex-wrap:wrap;gap:6px}
-  .nk-dict-item{display:inline-flex;align-items:center;gap:5px;box-sizing:border-box;padding:7px 11px;border:1px solid rgba(216,155,56,.55);border-radius:999px;background:rgba(216,155,56,.10);color:var(--ink);font:inherit;font-size:14px;font-weight:400;cursor:pointer;white-space:nowrap}
+  .nk-dict-items{display:flex;flex-wrap:wrap;gap:5px}
+  .nk-dict-item{display:inline-flex;align-items:center;gap:4px;box-sizing:border-box;min-height:0;padding:4px 10px;border:1px solid rgba(216,155,56,.55);border-radius:999px;background:rgba(216,155,56,.10);color:var(--ink);font:inherit;font-size:14px;font-weight:400;line-height:1.3;cursor:pointer;white-space:nowrap}
   .nk-dict-item:active{background:rgba(216,155,56,.18)}
   .nk-dict-item small{font-size:11.5px;font-weight:400;color:var(--ink-faint);white-space:nowrap}
-  .nk-dict-item.is-req{border-color:color-mix(in srgb,var(--nk-req) 60%,transparent)}
+  .nk-dict-item.is-req{border-color:color-mix(in srgb,var(--nk-req) 68%,transparent)}
+  .nk-dict-item.is-req::before{content:"";flex:none;width:5px;height:5px;border-radius:50%;background:var(--nk-req)}
   .nk-ep-notes{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px;padding:9px 10px;border:1px solid rgba(216,155,56,.45);border-radius:14px;background:linear-gradient(180deg,rgba(216,155,56,.13),rgba(216,155,56,.06));box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
   .nk-ep-notes[hidden]{display:none}
   .nk-ep-notes-label{padding:4px 9px;border-radius:999px;background:rgba(216,155,56,.22);font-size:12px;font-weight:800;letter-spacing:.06em;color:#8a5a10;white-space:nowrap}
@@ -3758,7 +3759,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1257a</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1301a</p>
   </footer>
 </div>
 
