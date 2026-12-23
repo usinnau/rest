@@ -3750,7 +3750,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1053a</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1102a</p>
   </footer>
 </div>
 
@@ -4215,8 +4215,6 @@ function showTab(name, opts={}){
   /* 같은 세션에서 탭만 옮기면 읽던 위치를 남겨 돌아와 이어 들을 수 있게
      멈추기만 합니다. 새로고침·재실행 때는 메모리 상태가 사라져 처음부터입니다. */
   if (prevTab === 'today' && name !== 'today' && typeof pauseTts === 'function') { try { if (ttsPlaying) pauseTts(); } catch(e){} }
-  /* 쉼터 탭을 떠나면 new +N 배지를 읽음 처리(처음 켜질 때의 자동 showTab은 skipHistory라 제외) */
-  if (prevTab === 'today' && name !== 'today' && posts.length > 0 && !opts.skipHistory) menuBadgePostSeen();
   if (name !== 'nikaya'){ const nf = $('#nkSelFloat'), ns = $('#nkSgFloat'), nn = $('#nkNoteFloat'), np = $('#nkNotePop'), nc = $('#nkNoteConfirm'); if (nf) nf.hidden = true; if (ns) ns.hidden = true; if (nn) nn.hidden = true; if (np) np.hidden = true; if (nc) nc.hidden = true; }
   if (name === 'nikaya') loadNikayaCatalog();
   if (name === 'sagyeong' && typeof initSagyeong === 'function'){ initSagyeong(); if (typeof sgMeasureStage === 'function') sgMeasureStage(); sgRender(); requestAnimationFrame(sgSavedMarquee); }
@@ -4228,7 +4226,7 @@ function showTab(name, opts={}){
   if (name !== 'cal'){ const gm = document.getElementById('ggHelpModal'); if (gm && !gm.hidden) gm.hidden = true; }
   if (!opts.keepScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
 }
-$$('nav.tabs .seg [role=tab]').forEach(b => b.addEventListener('click', ()=>{ if (b.dataset.tab === 'today') menuBadgePostSeen(); showTab(b.dataset.tab); }));
+$$('nav.tabs .seg [role=tab]').forEach(b => b.addEventListener('click', ()=> showTab(b.dataset.tab)));
 
 const openBowTabBtn=$('#openBowTabBtn');
 if(openBowTabBtn) openBowTabBtn.addEventListener('click',()=>{ showTab('bow'); window.scrollTo({top:0,behavior:'smooth'}); });
@@ -9572,6 +9570,7 @@ function markRead(silent){
   const d = day(TODAY);
   if (d.read) { renderPills(); return; }
   d.read = true; save();
+  menuBadgePostSeen();
   renderReadState(); renderCalendar();
   bumpWithActive(d, 'readCount');
   if (!silent) toast('오늘의 글을 마음에 담았습니다 🪷');
@@ -15548,19 +15547,23 @@ function menuBadgeSet(id, n){
   if (n > 0) { el.textContent = 'new +' + n; el.hidden = false; }
   else el.hidden = true;
 }
+const SEEN_POST_DAY_LS = 'shimteo.seenPostDay';
+function postsTodayCount(){
+  const now = Date.now();
+  return posts.filter(p => String(p.date || '').slice(0,10) === TODAY && (!p.publishAt || new Date(p.publishAt).getTime() <= now)).length;
+}
 function menuBadgePost(){
-  if (!posts.length) return;
-  let seen = null;
-  try { seen = localStorage.getItem('shimteo.seenPostCount'); } catch(e){}
-  if (seen === null || seen === '' || isNaN(Number(seen))){
-    /* 첫 방문 : 오늘 올라온 글 수만 보이도록 기준을 '오늘 이전 글 수'로 잡아 둡니다 */
-    seen = posts.filter(p => String(p.date || '').slice(0,10) !== TODAY).length;
-    try { localStorage.setItem('shimteo.seenPostCount', String(seen)); } catch(e){}
-  }
-  menuBadgeSet('postMenuBadge', Math.max(0, posts.length - Number(seen)));
+  const cnt = postsTodayCount();
+  let savedDate = '', savedCount = 0;
+  try {
+    const raw = localStorage.getItem(SEEN_POST_DAY_LS) || '';
+    const i = raw.lastIndexOf(':');
+    if (i > 0){ savedDate = raw.slice(0, i); savedCount = Number(raw.slice(i + 1)) || 0; }
+  } catch(e){}
+  menuBadgeSet('postMenuBadge', savedDate === TODAY ? Math.max(0, cnt - savedCount) : cnt);
 }
 function menuBadgePostSeen(){
-  try { localStorage.setItem('shimteo.seenPostCount', String(posts.length)); } catch(e){}
+  try { localStorage.setItem(SEEN_POST_DAY_LS, TODAY + ':' + postsTodayCount()); } catch(e){}
   menuBadgeSet('postMenuBadge', 0);
 }
 let nikayaMenuLastSeq = 0;
