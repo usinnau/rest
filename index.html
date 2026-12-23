@@ -3897,7 +3897,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1710b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1711b</p>
   </footer>
 </div>
 
@@ -18264,7 +18264,7 @@ function renderJaeTab(){
     const styleVal = isPet ? 'temple' : ($('#jaeStyleSelect')?.value || 'temple');
     const relVal = (isJoint || isPet) ? '' : ($('#jaeRelSelect')?.value || '').trim();
     const genderVal = (isJoint || isPet || styleVal === 'plain') ? 'auto' : ($('#jaeGenderSelect')?.value || '').trim();
-    const bonVal = isPet ? '' : ($('#jaeBonInput')?.value || '').trim().slice(0, 10);
+    const bonVal = (isPet || isJoint) ? '' : ($('#jaeBonInput')?.value || '').trim().slice(0, 10);
     const nameVal = ($('#jaeNameInput')?.value || '').trim().slice(0, 28);
     const offerVal = isPet ? '' : ($('#jaeOfferInput')?.value || '').trim().slice(0, 20);
     const roleVal = isPet ? 'auto' : ($('#jaeRoleSelect')?.value || 'auto').trim();
