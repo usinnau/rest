@@ -3609,7 +3609,7 @@
         </div>
         <div style="display:grid;gap:8px;margin-top:12px">
           <select id="jaeWriteRel" aria-label="관계"><option value="father">아버지</option><option value="mother">어머니</option><option value="grandfather">할아버지</option><option value="grandmother">할머니</option><option value="brother">형·오빠</option><option value="sister">누나·언니</option><option value="spouse">배우자</option><option value="other">친지·인연</option></select>
-          <input id="jaeWriteName" placeholder="성함" aria-label="성함">
+          <div style="display:flex;gap:8px"><input id="jaeWriteName" placeholder="성함" aria-label="성함" style="flex:1"><button type="button" id="jaeWriteHanja">한문 변환</button></div><div id="jaeWriteHanjaCandidates" style="display:flex;flex-wrap:wrap;gap:6px"></div>
           <input id="jaeWriteBongwan" placeholder="본관 (어머니·할머니 지방용, 예: 김해 김씨)" aria-label="본관">
           <input id="jaeWriteMourner" placeholder="모시는 이 (위패용)" aria-label="모시는 이">
         </div>
@@ -3948,7 +3948,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-2036b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-2038b</p>
   </footer>
 </div>
 
@@ -17880,6 +17880,12 @@ function renderJaeTab(){
   }));
   if ($('#jaeWriteBtn')) $('#jaeWriteBtn').addEventListener('click', ()=>{ const box = $('#jaeWriteBox'); if (box){ box.hidden = !box.hidden; syncJaeWritePaper(); } });
   ['jaeWriteRel','jaeWriteName','jaeWriteBongwan','jaeWriteMourner'].forEach(id => { const el = document.getElementById(id); if (el){ el.addEventListener('input', syncJaeWritePaper); el.addEventListener('change', syncJaeWritePaper); } });
+  if ($('#jaeWriteHanja')) $('#jaeWriteHanja').addEventListener('click', ()=>{
+    const map = {김:'金',이:'李',박:'朴',최:'崔',정:'鄭',강:'姜',조:'趙',윤:'尹',장:'張',임:'林',한:'韓',오:'吳',서:'徐',신:'申',권:'權',황:'黃',안:'安',송:'宋',전:'全',홍:'洪',유:'劉',고:'高',문:'文',양:'梁',손:'孫',배:'裵',백:'白',허:'許',남:'南',심:'沈',노:'盧',하:'河',곽:'郭',성:'成',차:'車',주:'朱',우:'禹',구:'具',민:'閔',진:'陳',지:'池',엄:'嚴',채:'蔡',원:'元',천:'千',방:'方',공:'孔',현:'玄',함:'咸',변:'卞',염:'廉',여:'呂',추:'秋',도:'都',소:'蘇',석:'石',선:'宣',설:'薛',마:'馬',길:'吉',연:'延',위:'魏',표:'表',명:'明',기:'奇',반:'潘',왕:'王',금:'琴',옥:'玉',육:'陸',인:'印',맹:'孟',제:'諸',모:'牟',탁:'卓',국:'鞠',어:'魚',은:'殷',편:'片',용:'龍',예:'芮',경:'慶',봉:'奉',사:'史',부:'夫',황보:'皇甫',동:'東',서문:'西門',남궁:'南宮',제갈:'諸葛',선우:'鮮于',독고:'獨孤',사공:'司空'};
+    const input = $('#jaeWriteName'); if (!input) return;
+    input.value = [...input.value].map(ch => map[ch] || ch).join('');
+    syncJaeWritePaper();
+  });
   if ($('#jaeWriteWipae')) $('#jaeWriteWipae').addEventListener('click', ()=>{ window._jaeWriteMode = 'wipae'; syncJaeWritePaper(); });
   if ($('#jaeWriteJibang')) $('#jaeWriteJibang').addEventListener('click', ()=>{ window._jaeWriteMode = 'jibang'; syncJaeWritePaper(); });
   if ($('#jaeWritePrint')) $('#jaeWritePrint').addEventListener('click', ()=>{ const w = window.open('', '_blank'); if (!w) return; w.document.write('<html><head><title>위패·지방</title></head><body style="margin:0;display:flex;justify-content:center"><div style="width:6cm;min-height:22cm;background:#fff;color:#111;display:flex;align-items:center;justify-content:center"><div style="writing-mode:vertical-rl;font-size:32px;letter-spacing:.18em;font-weight:700">' + jaeWriteTextValue() + '</div></div><scr'+'ipt>window.onload=function(){window.print()}</scr'+'ipt></body></html>'); w.document.close(); });
