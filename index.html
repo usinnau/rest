@@ -3900,7 +3900,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1747b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1749b</p>
   </footer>
 </div>
 
@@ -16641,13 +16641,13 @@ const JAE_META = {
     nameLabel: '영가 성함 또는 법명',
     namePh: '영가 성함 또는 법명 (예: 홍길동)',
     dateLabel: '돌아가신 날 (49일째까지 · 다음 날 회향)',
-    dateEmpty: '입적일을 입력하면 1재~막재가 계산됩니다',
+    dateEmpty: '날짜를 비우시면 오늘을 첫날로 1재~막재가 계산됩니다',
     wishPh: '예: 아미타부처님 품 안에서 평안히 극락왕생하시옵소서'
   },
   gijesa: {
     label: '기제사',
     top: '追 遠 報 本 · 기제사 위패',
-    sub: '매년 돌아오는 기일(소상·대상)을 잊지 않고 영가의 극락왕생을 발원합니다.',
+    sub: '기일(소상·대상)에 하루 모시고 영가의 극락왕생을 발원합니다. 다음 해에는 새로 모셔 주세요.',
     defName: '인연 靈駕',
     nameLabel: '영가 성함 또는 법명',
     namePh: '영가 성함 또는 법명',
@@ -16674,13 +16674,13 @@ const JAE_META = {
     nameLabel: '영가 성함 또는 법명',
     namePh: '영가 성함 또는 법명',
     dateLabel: '돌아가신 날 (100일째까지 · 다음 날 회향)',
-    dateEmpty: '입적일을 입력하면 백일재(100일째) 날짜가 계산됩니다',
+    dateEmpty: '날짜를 비우시면 오늘을 첫날로 백일째가 계산됩니다',
     wishPh: '예: 백일 정성 회향하오니 극락왕생하시옵소서'
   },
   chilil: {
     label: '영가 7일 기도',
     top: '七 日 佛 供 · 칠일불공 위패',
-    sub: '영가님을 모시고 오늘(예약일)부터 일곱 날 동안 정성껏 기도하며 극락왕생을 발원합니다.',
+    sub: '영가님을 모시고 시작하신 날부터 일곱 날 동안 정성껏 기도하며 극락왕생을 발원합니다.',
     defName: '인연 靈駕',
     nameLabel: '영가 성함 또는 법명',
     namePh: '영가 성함 또는 법명',
@@ -17641,7 +17641,9 @@ function renderJaeTab(){
     if (!jaeDateEmptyEl) return;
     if ($('#jaeTypeBubble')) $('#jaeTypeBubble').hidden = true;
     const tx = $('#jaeDateEmptyText');
-    if (tx) tx.innerHTML = formJaeType === 'chilil'
+    if (tx) tx.innerHTML = (formJaeType === '49' || formJaeType === '100')
+      ? '날짜를 비워 두셔서 오늘을 첫날로 삼아 모십니다.<br>이대로 모실까요?'
+      : formJaeType === 'chilil'
       ? '날짜를 비워 두셔서 오늘부터 7일간 모시고 다음 날 회향합니다.<br>이대로 모실까요?'
       : '날짜를 비워 두셔서 오늘 하루 모시고 내일 회향합니다.<br>이대로 모실까요?';
     jaeDateEmptyEl.hidden = false;
@@ -18422,11 +18424,6 @@ function renderJaeTab(){
       return;
     }
     const wishVal = ($('#jaeWishInput')?.value || '').trim().slice(0, 80);
-    if (needDate && !dateVal){
-      toast('돌아가신 날(날짜)을 꼭 선택해 주세요 🙏');
-      focusJaeDateField();
-      return;
-    }
     let jaeCalVal = 'solar', jaeLunarTxt = '', jaeFinalDate = dateVal;
     if (dateVal && jaeCalMode === 'lunar'){
       const dm = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateVal);
@@ -18484,7 +18481,7 @@ function renderJaeTab(){
       if ($('#jaeNameInput')) $('#jaeNameInput').focus();
       return;
     }
-    if (!needDate && !dateVal && !opts.todayConfirmed){
+    if (!dateVal && !opts.todayConfirmed){
       showJaeDateEmptyConfirm();
       return;
     }
