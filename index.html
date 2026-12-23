@@ -3931,7 +3931,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1954b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1956b</p>
   </footer>
 </div>
 
@@ -18349,6 +18349,13 @@ function renderJaeTab(){
     syncJaeCalUI();
   });
   window.addEventListener('scroll', () => { const _t = $('#jaeFocusTip'), _r = $('#jaeLunarPickRow'); if (_t && !_t.hidden && _t.dataset.for === 'jaeDateInfo' && _r && window._positionJaeFocusTip) window._positionJaeFocusTip(_r); }, { passive: true });
+  document.addEventListener('focusout', e => {
+    const block = $('#jaeDateBlock');
+    if (block && e.relatedTarget && !block.contains(e.relatedTarget)){
+      window._jaeLunarCalOpen = false;
+      const box = $('#jaeLunarCal'); if (box){ box.hidden = true; box.style.display = 'none'; }
+    }
+  });
   document.addEventListener('click', e => {
     const _tip = $('#jaeFocusTip');
     if (_tip && !_tip.hidden && _tip.dataset.for === 'jaeDateInfo' && !(e.target && e.target.closest && e.target.closest('#jaeFocusTip, #jaeDateBlock'))) _tip.hidden = true;
