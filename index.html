@@ -3926,7 +3926,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1800b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1805b</p>
   </footer>
 </div>
 
@@ -17127,7 +17127,7 @@ function resyncJaeRemindersDaily(items){
 function renderJaeLunarCal(){
   const box = $('#jaeLunarCal'), grid = $('#jaeLunarCalGrid'), title = $('#jaeLunarCalTitle'), foot = $('#jaeLunarCalFoot');
   if (!box || !grid) return;
-  const lunar = jaeCalMode === 'lunar';
+  const lunar = jaeCalMode === 'lunar' && window._jaeLunarCalOpen !== false;
   box.hidden = !lunar;
   if (!lunar) return;
   const ys = $('#jaeLunarYearSel'), ms = $('#jaeLunarMonthSel'), ds = $('#jaeLunarDaySel'), lc = $('#jaeLeapChk');
@@ -17156,6 +17156,7 @@ function renderJaeLunarCal(){
   grid.innerHTML = html;
   grid.querySelectorAll('[data-lunar-day]').forEach(btn => btn.addEventListener('click', () => {
     if (ds) ds.value = btn.dataset.lunarDay;
+    window._jaeLunarCalOpen = false;
     hideJaeDateEmptyConfirm(); syncJaeDateHint(); renderJaeLunarCal();
     if (typeof showJaeDatePickBubble === 'function') showJaeDatePickBubble();
   }));
@@ -18223,6 +18224,8 @@ function renderJaeTab(){
       toast('이 브라우저에서는 음력 변환을 지원하지 않아요. 양력으로 날짜를 골라 주세요 🙏');
       return;
     }
+    if (jaeCalMode === 'lunar'){ window._jaeLunarCalOpen = window._jaeLunarCalOpen === false; syncJaeCalUI(); return; }
+    window._jaeLunarCalOpen = true;
     if (jaeCalMode !== 'lunar'){
       const sv = ($('#jaeDateInput')?.value || '').trim();
       const l = sv ? solarToLunar(sv) : null;
