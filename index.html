@@ -3652,7 +3652,7 @@
         </div>
         <div class="jae-manual-sec">
           <h4>이 화면에서 쓰는 법</h4>
-          <p><b>재 선택 → 날짜 → 관계·성함</b>을 적으시면 위패가 자동으로 완성됩니다. 두 분은 쉼표(,)로 적으시면 성함 부분이 ‘홍길동 · 김영희 양위영가’로 이어지고, 표기법·성별·본관·모시는 이는 <b>‘▾ 본관 · 모시는 이 더 적기’</b>를 여셔서 채우시면 됩니다(영가천도는 이름·날짜만으로 모십니다). 모르는 항목은 비워 두셔도 관계에 맞춰 채워 드립니다.</p>
+          <p><b>재 선택 → 날짜 → 관계·성함</b>을 적으시면 위패가 자동으로 완성됩니다. 두 분은 쉼표(,)로 적으시면 성함 부분이 ‘홍길동 · 김영희 양위영가’로 이어집니다. 부모님 함께·조부모님 함께가 아닌 관계에서는 한 분 호칭이 빠지고, 표기법·성별·본관·모시는 이는 <b>‘▾ 본관 · 모시는 이 더 적기’</b>를 여셔서 채우시면 됩니다(영가천도는 이름·날짜만으로 모십니다). 모르는 항목은 비워 두셔도 관계에 맞춰 채워 드립니다.</p>
         </div>
       </div>
       <div class="jae-help-foot"><button id="jaeManualClose" type="button">닫기</button></div>
@@ -3900,7 +3900,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1738b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1739b</p>
   </footer>
 </div>
 
@@ -17156,11 +17156,11 @@ function formatJaeTabletLine(item, meta){
     '동생(亡弟)': '弟',
     '자녀(亡子女)': '子女'
   };
-  const _nameCount = (item.name || '').split(/[,·]/).map(x => x.trim()).filter(Boolean).length;
+  const _nameCount = (item.name || '').split(',').map(x => x.trim()).filter(Boolean).length;
   const _relIsPair = item.rel === '부모님 함께' || item.rel === '조부모님 함께';
   if (item.rel && relMap[item.rel] && !(_nameCount >= 2 && !_relIsPair)) parts.push(relMap[item.rel]);
   let bon = (item.bon || '').trim();
-  if (bon && (item.name || '').includes(bon)) bon = '';
+  if (bon && ((item.name || '').startsWith(bon) || (item.name || '').includes(bon + ' ') || (item.name || '').includes(bon + '씨'))) bon = '';
   let gVal = isPlain ? '' : (item.gender || 'auto');
   if (gVal === 'auto'){
     if (item.rel === '아버지(亡嚴父)' || item.rel === '할아버지(亡祖父)' || item.rel === '남편(亡家夫)' || item.rel === '형·오빠(亡兄)') gVal = 'M';
@@ -17171,7 +17171,7 @@ function formatJaeTabletLine(item, meta){
   if (bon && gText) parts.push(`${bon} ${gText}`);
   else if (bon) parts.push(bon);
   else if (gText && tp !== 'pet' && tp !== 'joint') parts.push(gText);
-  const nm = (item.name || '').split(/[,·]/).map(x => x.trim()).filter(Boolean).join(' · ');
+  const nm = (item.name || '').split(',').map(x => x.trim()).filter(Boolean).join(' · ');
   const isMulti = _nameCount === 2 || (_nameCount < 2 && _relIsPair);
   const endSingle = isPlain ? '영가' : '靈駕';
   const endMulti = isPlain ? '양위 영가' : '양위영가';
@@ -17201,9 +17201,9 @@ function formatJaeOfferLine(item){
   let role = item.role || 'auto';
   if (role === 'auto'){
     const isGibu = item.rel === '아내(亡室人)' || item.rel === '동생(亡弟)' || item.rel === '자녀(亡子女)';
-    role = isPlain ? (isGibu ? '추모' : '삼가 올림') : (isGibu ? '記付' : '伏爲');
+    role = isPlain ? (isGibu ? '추모하며 적음' : '삼가 올림') : (isGibu ? '記付' : '伏爲');
   } else if (isPlain){
-    role = role === '記付' ? '추모' : '삼가 올림';
+    role = role === '記付' ? '추모하며 적음' : '삼가 올림';
   }
   return `${offer} ${role}`;
 }
