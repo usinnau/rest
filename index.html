@@ -2212,7 +2212,7 @@
   .jae-manual-sec p,.jae-manual-sec li{margin:0;font-size:12.5px;line-height:1.62;color:rgba(255,243,214,.88);word-break:keep-all}
   .jae-manual-sec ul{margin:4px 0 0;padding-left:16px;display:flex;flex-direction:column;gap:4px}
   .jae-tablet-paper{
-    width:100%;flex:1;padding:12px 10px;border-radius:3px;box-sizing:border-box;
+    position:relative;width:100%;flex:1;padding:12px 10px;border-radius:3px;box-sizing:border-box;
     background:linear-gradient(180deg,#FDF9EE 0%,#F3E7CC 100%);
     border:1px solid rgba(176,138,74,.78);
     box-shadow:inset 0 0 0 2px rgba(253,249,238,.85),inset 0 0 0 3px rgba(176,138,74,.32);
@@ -2225,7 +2225,6 @@
   .jae-tablet-date{font-size:10.5px;color:#5A4329;line-height:1.4;word-break:keep-all}
   .jae-tablet-wish{margin-top:7px;padding-top:6px;border-top:1px solid rgba(154,116,58,.32);color:#2A1F14;font-family:var(--serif);font-size:11.5px;font-weight:600;line-height:1.45;word-break:break-word;width:100%}
   .jae-tablet{transition:opacity .9s ease}
-  .jae-tablet-finished{font-family:var(--serif);font-size:13px;font-weight:700;letter-spacing:.03em;color:#e7e1d6;margin-top:6px;line-height:1.45;word-break:keep-all}
   .jae-tablet-finished[hidden]{display:none!important}
   .jae-tablet.is-finished-view .jae-tablet-top,
   .jae-tablet.is-finished-view .jae-tablet-date,
@@ -2233,13 +2232,17 @@
   html[data-theme="dark"] .jae-tablet.is-finished-view .jae-tablet-date{color:#b9b0a2}
   .jae-tablet.is-finished-view .jae-tablet-wish{border-top-color:rgba(231,225,214,.22)}
   .jae-tablet.is-finished-fade{opacity:0}
-  .jae-tablet-finished{white-space:pre-line}
+  /* 먹빛 띠: 위패 종이 윗변에 바짝 붙어(내려 앉아) 양옆으로 삐져나오되 종이(亡·성함·발원문)는 절대 가리지 않는다.
+     font-size 18px = #panel-jae 제목(.candle-head h2) / paper 폭(100%) = 위패폭-88px 이므로 +88px+36px = 위패폭+36px */
   .jae-tablet-finished{
-    position:absolute;left:9px;right:9px;top:20px;z-index:5;margin:0;padding:6px 8px;
-    border-radius:6px;background:rgba(18,17,15,.92);border:1px solid #595248;color:#f2ece2;
-    font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:.02em;
-    line-height:1.35;text-align:center;word-break:keep-all;box-shadow:0 4px 12px rgba(0,0,0,.45)
+    position:absolute;left:50%;bottom:calc(100% + 1px);transform:translateX(-50%);z-index:5;margin:0;
+    width:min(calc(100% + 88px + 36px),94vw);box-sizing:border-box;padding:11px 20px;
+    border-radius:10px;background:rgba(14,13,11,.96);border:1.5px solid #8a7f6d;color:#f2ece2;
+    font-family:var(--sans);font-size:18px;font-weight:700;letter-spacing:.02em;
+    line-height:1.35;text-align:center;word-break:keep-all;white-space:pre-line;
+    box-shadow:0 6px 18px rgba(0,0,0,.45)
   }
+  @media (max-width:360px){.jae-tablet-finished{padding:10px 14px}}
   .candle-stage.is-resting .jae-incense-svg{opacity:0;transition:opacity .4s ease}
   .candle-stage.is-resting .jae-water-fill{opacity:0!important}
   .candle-stage.is-resting .jae-ritual-btn{opacity:0;visibility:hidden;pointer-events:none}
@@ -3344,8 +3347,8 @@
           <img class="jae-altar-candle-img" src="images/jae-candle-stand.webp" alt="" loading="lazy" decoding="async">
         </div>
         <div class="jae-tablet" id="jaeTablet">
-          <div class="jae-tablet-finished" id="jaeTabletFinished" hidden>이 재는 회향하였습니다</div>
           <div class="jae-tablet-paper">
+            <div class="jae-tablet-finished" id="jaeTabletFinished" hidden>이 재는 회향하였습니다</div>
             <div class="jae-tablet-mang" id="jaeTabletMang" aria-hidden="true">亡</div>
             <div class="jae-tablet-top" id="jaeTabletTop">極 樂 往 生 · 영가 위패</div>
             <div class="jae-tablet-name" id="jaeTabletName">아래에서 모실 분을 등록해 주세요</div>
@@ -3831,7 +3834,7 @@
         <div class="guide-sec">
           <h4>4. 바로가기 앱과 알림</h4>
           <ul>
-            <li><b>바로가기 앱</b>: 바탕화면에 바로가기를 두시면 주소창 없이 앱처럼 한 번에 열려, 글 읽기와 니까야가 더 편합니다. <button type="button" class="guide-demo-btn" data-guide-demo="shortcut" aria-label="바로가기 앱 화면 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6" fill="currentColor" stroke="none"/><path d="m5 17 4.5-4 3 2.5L16 12l3 3"/></svg>화면 보기</button></li>
+            <li id="guideShortcutItem"><b>바로가기 앱</b>: 바탕화면에 바로가기를 두시면 주소창 없이 앱처럼 한 번에 열려, 글 읽기와 니까야가 더 편합니다. <button type="button" class="guide-demo-btn" data-guide-demo="shortcut" aria-label="바로가기 앱 화면 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6" fill="currentColor" stroke="none"/><path d="m5 17 4.5-4 3 2.5L16 12l3 3"/></svg>화면 보기</button></li>
             <li><b>알림</b>: 켜 두시면 아침·점심·저녁 새 글, 니까야 새 말씀, 예약한 재의 전날 저녁·당일 아침(막재·백일재 마지막 날 포함)을 조용히 알려 드립니다. 누르시면 해당 화면이 바로 열립니다. <button type="button" class="guide-demo-btn" data-guide-demo="notify" aria-label="알림 화면 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6" fill="currentColor" stroke="none"/><path d="m5 17 4.5-4 3 2.5L16 12l3 3"/></svg>화면 보기</button></li>
           </ul>
         </div>
@@ -3847,7 +3850,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1439a</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1443a</p>
   </footer>
 </div>
 
@@ -15200,8 +15203,17 @@ if (guideToggleBtn && guideCard){
   guideToggleBtn.addEventListener('click', () => {
     guideCard.hidden = !guideCard.hidden;
     guideToggleBtn.setAttribute('aria-expanded', String(!guideCard.hidden));
+    if (!guideCard.hidden) syncGuideShortcutItem();
   });
 }
+/* 이미 바로가기 앱으로 설치·실행 중이면 안내 모달의 '바로가기 앱' 항목은 조용히 숨긴다(알림 항목은 유지) */
+const guideShortcutItem = $('#guideShortcutItem');
+function syncGuideShortcutItem(){
+  if (!guideShortcutItem) return;
+  const stand = window.matchMedia?.('(display-mode: standalone)').matches || navigator.standalone === true || !!(appInstallBtn && appInstallBtn.hidden);
+  guideShortcutItem.hidden = stand;
+}
+syncGuideShortcutItem();
 const guideDemoBg = $('#guideDemoBg');
 let guideDemoReturnFocus = null;
 let guideDemoCurrent = null;
