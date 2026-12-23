@@ -3900,7 +3900,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1742b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1744b</p>
   </footer>
 </div>
 
@@ -13856,7 +13856,19 @@ function backupData(){
       } catch(e){}
       try { return (ggData && typeof ggData === 'object' && !Array.isArray(ggData)) ? ggData : {}; } catch(e){ return {}; }
     })(),
-    sagyeong: sagyeongBackupData()
+    sagyeong: sagyeongBackupData(),
+    jae: (function(){
+      try {
+        const list = JSON.parse(localStorage.getItem('shimteo.jae.v2') || 'null');
+        const offer = JSON.parse(localStorage.getItem('shimteo.jae.offering.v3') || 'null');
+        return {
+          list: (list && Array.isArray(list.items)) ? list : { activeId: '', items: [] },
+          offering: (offer && typeof offer === 'object' && !Array.isArray(offer)) ? offer : {},
+          autoRemove: localStorage.getItem('shimteo.jae.autoRemove') === '1',
+          autoRemoveAt: localStorage.getItem('shimteo.jae.autoRemoveAt') || ''
+        };
+      } catch(e){ return { list: { activeId: '', items: [] }, offering: {}, autoRemove: false, autoRemoveAt: '' }; }
+    })()
   };
 }
 
@@ -13911,7 +13923,33 @@ function parseBackup(text){
   const exportedAt = (typeof data.exportedAt === 'string') ? data.exportedAt : '';
   const gonggwa = (data.gonggwa && typeof data.gonggwa === 'object' && !Array.isArray(data.gonggwa)) ? data.gonggwa : null;
   const sagyeong = parseSagyeongBackup(data.sagyeong);
-  return { days, liked, nickname, exportedAt, gonggwa, sagyeong };
+  let jae = null;
+  if (data.jae && typeof data.jae === 'object' && !Array.isArray(data.jae)){
+    const rawItems = (data.jae.list && Array.isArray(data.jae.list.items)) ? data.jae.list.items : [];
+    const items = rawItems.filter(x => x && typeof x === 'object' && typeof x.id === 'string' && x.id).slice(0, 200).map(x => ({
+      id: x.id.slice(0, 60), type: String(x.type || '49').slice(0, 20), style: String(x.style || 'temple').slice(0, 20),
+      rel: String(x.rel || '').slice(0, 40), gender: String(x.gender || 'auto').slice(0, 10), bon: String(x.bon || '').slice(0, 10),
+      name: String(x.name || '').slice(0, 28), offer: String(x.offer || '').slice(0, 20), role: String(x.role || 'auto').slice(0, 20),
+      date: /^\d{4}-\d{2}-\d{2}$/.test(x.date || '') ? x.date : '', wish: String(x.wish || '').slice(0, 80),
+      createdAt: /^\d{4}-\d{2}-\d{2}$/.test(x.createdAt || '') ? x.createdAt : TODAY,
+      cal: String(x.cal || 'solar').slice(0, 10), lunarText: String(x.lunarText || '').slice(0, 30)
+    }));
+    const offering = {};
+    if (data.jae.offering && typeof data.jae.offering === 'object' && !Array.isArray(data.jae.offering)){
+      Object.keys(data.jae.offering).slice(0, 200).forEach(k => {
+        const o = data.jae.offering[k];
+        if (o && typeof o === 'object') offering[k.slice(0, 60)] = {
+          sticks: Array.isArray(o.sticks) ? o.sticks.filter(v => typeof v === 'number').slice(0, 3) : [],
+          waterAt: typeof o.waterAt === 'number' ? o.waterAt : Date.now(),
+          autoInit: o.autoInit !== false
+        };
+      });
+    }
+    jae = { activeId: String((data.jae.list && data.jae.list.activeId) || '').slice(0, 60), items, offering,
+      autoRemove: data.jae.autoRemove === true,
+      autoRemoveAt: /^\d{4}-\d{2}-\d{2}$/.test(data.jae.autoRemoveAt || '') ? data.jae.autoRemoveAt : '' };
+  }
+  return { days, liked, nickname, exportedAt, gonggwa, sagyeong, jae };
 }
 
 function showRestorePanel(info, fileName){
@@ -13922,7 +13960,8 @@ function showRestorePanel(info, fileName){
   const sgInfo = info.sagyeong || null;
   const sgSaved = sgInfo && Array.isArray(sgInfo.saved) ? sgInfo.saved.length : 0;
   const sgHas = !!(sgInfo && (sgInfo.main || sgSaved || sgInfo.nikaya || sgInfo.post));
-  const has = keys.length > 0 || ggKeys.length > 0 || sgHas;
+  const jaeCount = (info.jae && Array.isArray(info.jae.items)) ? info.jae.items.length : 0;
+  const has = keys.length > 0 || ggKeys.length > 0 || sgHas || jaeCount > 0;
   $('#restoreFileName').textContent = fileName || '고른 파일';
   const sumParts = [];
   if (keys.length) {
@@ -13939,9 +13978,10 @@ function showRestorePanel(info, fileName){
     if (sgInfo.nikaya || sgInfo.post) sgBits.push('선택 구절');
     sumParts.push('사경 ' + (sgBits.join(' · ') || '기록'));
   }
+  if (jaeCount) sumParts.push(`위패 ${jaeCount}건`);
   $('#restoreSum').textContent = sumParts.length ? sumParts.join(' · ') : '이 파일에는 되살릴 마음 기록이 없습니다';
   $('#restoreQ').textContent = has ? '이 기기의 기록과 어떻게 할까요?' : '다른 파일을 골라 주세요';
-  $('#restoreWarn').textContent = '합치기는 이 기기에 없는 기록만 더하고, 덮어쓰기는 이 기기의 마음 기록을 파일의 기록으로 바꿉니다. 복원한 글은 모두 ‘나만 보는 글(🔒)’로 돌아오고, 이미 받은 부처님법 답장은 기록으로 함께 되살아납니다. 사경은 합치기에서 이 기기에 없는 것만 더하고, 덮어쓰기에서 파일의 사경 기록으로 바꿉니다.';
+  $('#restoreWarn').textContent = '합치기는 이 기기에 없는 기록만 더하고, 덮어쓰기는 이 기기의 마음 기록을 파일의 기록으로 바꿉니다. 복원한 글은 모두 ‘나만 보는 글(🔒)’로 돌아오고, 이미 받은 부처님법 답장은 기록으로 함께 되살아납니다. 사경과 위패는 합치기에서 이 기기에 없는 것만 더하고, 덮어쓰기에서 파일의 기록으로 바꿉니다.';
   $('#restoreOverwrite').textContent = '덮어쓰기';
   $('#restoreMerge').disabled = !has;
   $('#restoreOverwrite').disabled = !has;
@@ -14057,6 +14097,30 @@ function applyRestore(mode){
     } catch(e){}
   }
 
+  let jaeNote = '';
+  if (inc.jae && Array.isArray(inc.jae.items) && inc.jae.items.length){
+    try {
+      let curList = { activeId: '', items: [] }, curOffer = {};
+      try { curList = JSON.parse(localStorage.getItem('shimteo.jae.v2') || 'null') || curList; } catch(e){}
+      try { curOffer = JSON.parse(localStorage.getItem('shimteo.jae.offering.v3') || 'null') || {}; } catch(e){}
+      let nextItems, nextOffer;
+      if (mode === 'overwrite'){ nextItems = inc.jae.items.slice(); nextOffer = Object.assign({}, inc.jae.offering); }
+      else {
+        const seen = {}; (curList.items || []).forEach(x => { if (x && x.id) seen[x.id] = true; });
+        nextItems = (curList.items || []).concat(inc.jae.items.filter(x => !seen[x.id]));
+        nextOffer = Object.assign({}, inc.jae.offering, curOffer);
+      }
+      const activeId = nextItems.some(x => x.id === inc.jae.activeId) ? inc.jae.activeId : (nextItems.some(x => x.id === curList.activeId) ? curList.activeId : (nextItems[0] ? nextItems[0].id : ''));
+      localStorage.setItem('shimteo.jae.v2', JSON.stringify({ activeId, items: nextItems }));
+      localStorage.setItem('shimteo.jae.offering.v3', JSON.stringify(nextOffer));
+      localStorage.setItem('shimteo.jae.autoRemove', inc.jae.autoRemove ? '1' : '0');
+      if (inc.jae.autoRemoveAt) localStorage.setItem('shimteo.jae.autoRemoveAt', inc.jae.autoRemoveAt);
+      localStorage.removeItem('shimteo.jae.reminderSyncDay');
+      if (typeof renderJaeTab === 'function') renderJaeTab();
+      if (typeof syncJaeReminder === 'function') nextItems.forEach(x => syncJaeReminder(x));
+      jaeNote = ` · 위패 ${nextItems.length}건을 되살렸습니다`;
+    } catch(e){ jaeNote = ' · 위패는 저장 공간 부족으로 담지 못했습니다'; }
+  }
   const sgRes = applySagyeongRestore(inc.sagyeong, mode);
   const sgNote = (sgRes && sgRes.restored) ? (mode === 'overwrite' ? ' · 사경 기록도 파일의 것으로 바꿨습니다' : ' · 사경 기록도 되살렸습니다') : (sgRes && sgRes.err ? ' · 사경은 저장 공간 부족으로 일부 담지 못했습니다' : '');
   refreshAfterRestore();
@@ -14072,11 +14136,11 @@ function applyRestore(mode){
     toast('되살린 기록이 없습니다'); return;
   }
   if (after === 0 && ggAfter > 0){
-    toast((mode === 'overwrite' ? `공과격 기록 ${ggAfter}일을 파일의 기록으로 바꿨습니다` : `공과격 기록 ${ggAfter}일을 되살렸습니다`) + sgNote);
+    toast((mode === 'overwrite' ? `공과격 기록 ${ggAfter}일을 파일의 기록으로 바꿨습니다` : `공과격 기록 ${ggAfter}일을 되살렸습니다`) + sgNote + jaeNote);
     return;
   }
-  if (mode === 'overwrite') toast(`파일의 기록 ${after}일로 바꿨습니다` + sgNote);
-  else toast((before ? `파일의 기록을 더해 ${after}일이 되었습니다` : `기록 ${after}일을 되살렸습니다`) + sgNote);
+  if (mode === 'overwrite') toast(`파일의 기록 ${after}일로 바꿨습니다` + sgNote + jaeNote);
+  else toast((before ? `파일의 기록을 더해 ${after}일이 되었습니다` : `기록 ${after}일을 되살렸습니다`) + sgNote + jaeNote);
 }
 
 $('#backupBtn').addEventListener('click', downloadBackup);
