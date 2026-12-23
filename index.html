@@ -3601,6 +3601,26 @@
           <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="4" y="2" width="8" height="11" rx="1.2" stroke="currentColor" stroke-width="1.35"/><path d="M3 14h10" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>
           <span>위패 설명</span>
         </button>
+        <button class="jae-manual-btn" id="jaeWriteBtn" type="button"><span>위패·지방 쓰기</span></button>
+      </div>
+      <div id="jaeWriteBox" hidden style="margin-top:12px">
+        <div id="jaeWritePaper" style="margin:0 auto;width:150px;min-height:340px;background:#fff;color:#111;border-radius:4px;box-shadow:0 8px 24px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;padding:18px 10px">
+          <div id="jaeWriteText" style="writing-mode:vertical-rl;font-size:30px;letter-spacing:.18em;font-weight:700;text-align:center;line-height:1.5">영가 위패</div>
+        </div>
+        <div style="display:grid;gap:8px;margin-top:12px">
+          <select id="jaeWriteRel" aria-label="관계"><option value="father">아버지</option><option value="mother">어머니</option><option value="grandfather">할아버지</option><option value="grandmother">할머니</option><option value="brother">형·오빠</option><option value="sister">누나·언니</option><option value="spouse">배우자</option><option value="other">친지·인연</option></select>
+          <input id="jaeWriteName" placeholder="성함" aria-label="성함">
+          <input id="jaeWriteBongwan" placeholder="본관 (어머니·할머니 지방용, 예: 김해 김씨)" aria-label="본관">
+          <input id="jaeWriteMourner" placeholder="모시는 이 (위패용)" aria-label="모시는 이">
+        </div>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button type="button" id="jaeWriteWipae" style="flex:1">위패 쓰기</button>
+          <button type="button" id="jaeWriteJibang" style="flex:1">지방 쓰기</button>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button type="button" id="jaeWritePrint" style="flex:1">인쇄하기</button>
+          <button type="button" id="jaeWriteDownload" style="flex:1">내려받기</button>
+        </div>
       </div>
       <p class="privacy-local-note" id="jaePrivacyNote">🔒 영가 성함과 소원은 내 폰에만 저장됩니다.</p>
     </div>
@@ -3928,7 +3948,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-2014b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-2029b</p>
   </footer>
 </div>
 
@@ -17194,6 +17214,20 @@ window._jaeLunarPickDay = function(btn){
     }
   })();
 };
+window._jaeWriteMode = 'wipae';
+function jaeWriteTextValue(){
+  const rel = $('#jaeWriteRel')?.value || 'father';
+  const name = ($('#jaeWriteName')?.value || '').trim();
+  const bongwan = ($('#jaeWriteBongwan')?.value || '').trim();
+  const mourner = ($('#jaeWriteMourner')?.value || '').trim();
+  if (window._jaeWriteMode === 'jibang'){
+    const map = { father:'顯考學生府君神位', mother:'顯妣孺人' + (bongwan || '○○氏') + '神位', grandfather:'顯祖考學生府君神位', grandmother:'顯祖妣孺人' + (bongwan || '○○氏') + '神位', brother:'顯兄學生府君神位', sister:'顯姉孺人' + (bongwan || '○○氏') + '神位', spouse:'顯辟學生府君神位', other:(name || '○○') + '神位' };
+    return map[rel] || map.other;
+  }
+  const relKo = { father:'嚴父', mother:'慈母', grandfather:'祖考', grandmother:'祖妣', brother:'兄', sister:'姉', spouse:'配偶', other:'' }[rel] || '';
+  return (relKo ? relKo + ' ' : '') + (name || '○○') + ' 靈駕' + (mourner ? ' · ' + mourner + ' 奉安' : '');
+}
+function syncJaeWritePaper(){ const t = $('#jaeWriteText'); if (t) t.textContent = jaeWriteTextValue(); }
 function renderJaeLunarCal(){
   const box = $('#jaeLunarCal'), grid = $('#jaeLunarCalGrid'), title = $('#jaeLunarCalTitle'), foot = $('#jaeLunarCalFoot');
   if (!box || !grid) return;
@@ -17844,6 +17878,12 @@ function renderJaeTab(){
     }
     if (pickerBg) pickerBg.hidden = true;
   }));
+  if ($('#jaeWriteBtn')) $('#jaeWriteBtn').addEventListener('click', ()=>{ const box = $('#jaeWriteBox'); if (box){ box.hidden = !box.hidden; syncJaeWritePaper(); } });
+  ['jaeWriteRel','jaeWriteName','jaeWriteBongwan','jaeWriteMourner'].forEach(id => { const el = document.getElementById(id); if (el){ el.addEventListener('input', syncJaeWritePaper); el.addEventListener('change', syncJaeWritePaper); } });
+  if ($('#jaeWriteWipae')) $('#jaeWriteWipae').addEventListener('click', ()=>{ window._jaeWriteMode = 'wipae'; syncJaeWritePaper(); });
+  if ($('#jaeWriteJibang')) $('#jaeWriteJibang').addEventListener('click', ()=>{ window._jaeWriteMode = 'jibang'; syncJaeWritePaper(); });
+  if ($('#jaeWritePrint')) $('#jaeWritePrint').addEventListener('click', ()=>{ const w = window.open('', '_blank'); if (!w) return; w.document.write('<html><head><title>위패·지방</title></head><body style="margin:0;display:flex;justify-content:center"><div style="width:6cm;min-height:22cm;background:#fff;color:#111;display:flex;align-items:center;justify-content:center"><div style="writing-mode:vertical-rl;font-size:32px;letter-spacing:.18em;font-weight:700">' + jaeWriteTextValue() + '</div></div><script>window.onload=function(){window.print()}<\/script></body></html>'); w.document.close(); });
+  if ($('#jaeWriteDownload')) $('#jaeWriteDownload').addEventListener('click', ()=>{ const c = document.createElement('canvas'); c.width = 600; c.height = 2200; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0,0,c.width,c.height); x.fillStyle = '#111'; x.font = 'bold 92px serif'; x.textAlign = 'center'; const txt = jaeWriteTextValue().replace(/\s/g,''); const step = Math.min(150, 1900 / Math.max(txt.length,1)); [...txt].forEach((ch,i)=>x.fillText(ch, 300, 220 + i*step)); const a = document.createElement('a'); a.download = '위패-지방.png'; a.href = c.toDataURL('image/png'); a.click(); });
   if ($('#jaeIncenseBtn')) $('#jaeIncenseBtn').addEventListener('click', ()=>{
     if (showJaeFinishedNotice()) return;
     const list = loadJaeList();
