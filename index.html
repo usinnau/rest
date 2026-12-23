@@ -3931,7 +3931,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1846b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1847b</p>
   </footer>
 </div>
 
@@ -16946,9 +16946,30 @@ function jaeLunarSolarAllowed(solar){
 function rebuildJaeLunarDays(){
   const ys = $('#jaeLunarYearSel'), ms = $('#jaeLunarMonthSel'), ds = $('#jaeLunarDaySel'), lc = $('#jaeLeapChk');
   if (!ys || !ms || !ds) return;
-  const y = parseInt(ys.value, 10) || 0;
-  const m = parseInt(ms.value, 10) || 0;
+  let y = parseInt(ys.value, 10) || 0;
+  let m = parseInt(ms.value, 10) || 0;
   const isLeap = !!(lc && lc.checked);
+  if (formJaeType){
+    const maxY = jaeLunarMaxYear();
+    let yh = '';
+    for (let yy = JAE_LUNAR_MIN_YEAR; yy <= maxY; yy++){
+      let ok = false;
+      for (let mm = 1; mm <= 12 && !ok; mm++) for (let dd = 1; dd <= 30; dd++){ if (jaeLunarSolarAllowed(lunarToSolar(yy, mm, dd, false))){ ok = true; break; } }
+      if (ok) yh += `<option value="${yy}">${yy}년</option>`;
+    }
+    ys.innerHTML = yh;
+    if (![...ys.options].some(o => o.value === String(y))) y = parseInt(ys.options[0]?.value || '0', 10) || 0;
+    ys.value = String(y);
+    let mh = '<option value="">월</option>';
+    for (let mm = 1; mm <= 12; mm++){
+      let ok = false;
+      for (let dd = 1; dd <= 30; dd++){ if (jaeLunarSolarAllowed(lunarToSolar(y, mm, dd, isLeap))){ ok = true; break; } }
+      if (ok) mh += `<option value="${mm}">${mm}월</option>`;
+    }
+    ms.innerHTML = mh;
+    if (![...ms.options].some(o => o.value === String(m))) m = 0;
+    ms.value = m ? String(m) : '';
+  }
   let maxDays = 30;
   if (y && m){
     const dim = jaeLunarDaysInMonth(y, m, isLeap);
