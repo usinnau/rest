@@ -2332,8 +2332,8 @@
   .jae-mini.is-upcoming.viewing{filter:drop-shadow(0 0 8px rgba(231,225,214,.32))}
   .jae-mini-done.is-upcoming{color:#b9b0a2;border-color:rgba(231,225,214,.24)}
   .jae-mini-del{
-    position:absolute;top:2px;right:2px;width:22px;height:22px;border:1px solid rgba(255,180,162,.45);border-radius:999px;
-    background:rgba(40,16,12,.92);color:#FFB4A2;font-size:13px;font-weight:700;line-height:1;cursor:pointer;padding:0;z-index:2;
+    position:absolute;top:2px;right:2px;height:22px;padding:0 7px;border:1px solid rgba(255,180,162,.45);border-radius:999px;
+    background:rgba(40,16,12,.92);color:#FFB4A2;font-size:11px;white-space:nowrap;font-weight:700;line-height:1;cursor:pointer;padding:0;z-index:2;
     display:none;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.6)
   }
   .jae-board.is-manage .jae-mini-del{display:flex}
@@ -3897,7 +3897,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1718b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1719b</p>
   </footer>
 </div>
 
@@ -17365,7 +17365,7 @@ function renderJaeTab(){
       if (doneTag){ doneTag.className = 'jae-mini-done' + (upItem ? ' is-upcoming' : ''); doneTag.textContent = finItem ? '회향' : '예정'; }
       if (doneTag && autoFinNotice){ doneTag.classList.add('is-auto-off'); doneTag.textContent = '내일 자동 내림'; }
       if (upItem) card.title = jaeUpcomingLine(item);
-      const del = document.createElement('button'); del.type = 'button'; del.className = 'jae-mini-del'; del.textContent = '×'; del.title = '모신 위패 내리기';
+      const del = document.createElement('button'); del.type = 'button'; del.className = 'jae-mini-del'; del.textContent = '× 내리기'; del.title = '모신 위패 내리기'; del.setAttribute('aria-label', '모신 위패 내리기');
       del.addEventListener('click', e=>{
         e.stopPropagation();
         jaePendingDelId = item.id;
