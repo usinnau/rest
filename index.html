@@ -3578,6 +3578,7 @@
         <button type="button" data-jae-type="gijesa" aria-pressed="false"><span>기제사</span><small>모실 기일</small></button>
         <button type="button" data-jae-type="cheondo" aria-pressed="false"><span>천도재</span><small>상시 극락발원</small></button>
         <button type="button" data-jae-type="100" aria-pressed="false"><span>백일재</span><small>100일 회향</small></button>
+        <button type="button" data-jae-type="chilil" aria-pressed="false"><span>칠일불공</span><small>영가 7일 기도</small></button>
         <button type="button" data-jae-type="joint" aria-pressed="false"><span>조상 합동</span><small>조상님 함께</small></button>
         <button type="button" data-jae-type="pet" aria-pressed="false"><span>영가천도</span><small>아기·반려동물</small></button>
       </div>
@@ -3890,7 +3891,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1556b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1627b</p>
   </footer>
 </div>
 
@@ -16570,6 +16571,17 @@ const JAE_META = {
     dateEmpty: '입적일을 입력하면 백일재(100일째) 날짜가 계산됩니다',
     wishPh: '예: 백일 정성 회향하오니 극락왕생하시옵소서'
   },
+  chilil: {
+    label: '영가 7일 기도',
+    top: '七 日 佛 供 · 칠일불공 위패',
+    sub: '영가님을 모시고 오늘(예약일)부터 일곱 날 동안 정성껏 기도하며 극락왕생을 발원합니다.',
+    defName: '인연 靈駕',
+    nameLabel: '영가 성함 또는 법명',
+    namePh: '영가 성함 또는 법명',
+    dateLabel: '모실 날 예약 (비우시면 오늘부터 7일 · 다음 날 회향)',
+    dateEmpty: '오늘부터 7일간 모시고 다음 날 회향합니다',
+    wishPh: '예: 일곱 날 정성 모아 극락왕생하시옵소서'
+  },
   joint: {
     label: '조상 합동',
     top: '歷 代 先 亡 · 조상 합동 위패',
@@ -16598,6 +16610,7 @@ const JAE_HELP = {
   gijesa: { title: '기제사 (매년 기일 · 소상 · 대상)', body: '해마다 돌아오는 고인의 기일(돌아가신 날)에 모시는 자리예요. 돌아가신 지 1년 되는 날은 “소상”, 2년 되는 날은 “대상”이라고 부릅니다. 잊지 않고 다시 모여 고인의 은혜를 떠올리며 극락왕생을 비는 날이에요.' },
   cheondo: { title: '천도재 (상시 발원)', body: '49재 기간이 지났거나 날짜와 상관없이, 영가가 이승의 미련·서러움·아픔을 모두 내려놓고 부처님 빛을 따라 편안한 곳(극락)으로 건너가시길 빌어 드리는 재예요. 마음 쓰이는 분이 계실 때 언제든 올리실 수 있습니다.' },
   '100': { title: '백일재 (100일 회향)', body: '돌아가신 날로부터 100일째 되는 날 모시는 자리예요. 49재를 마친 뒤에도 채 가시지 않은 그리움을 달래며, 100일 동안 모은 기도와 정성을 영가께 고스란히 회향(돌려드림)하는 의미가 있습니다.' },
+  chilil: { title: '영가 7일 기도 (칠일불공)', body: '오늘(예약일)부터 일곱 날 동안 영가님을 모시고 기도하는 자리예요. 7일이 지나면 다음 날 회향합니다.' },
   joint: { title: '조상 합동 위령 (백중 · 명절)', body: '어느 한 분만 따로 모시는 대신, 우리 집안의 역대 조상님들과 인연 있는 모든 영가님을 한자리에 모시고 함께 평안을 비는 자리예요. 명절이나 백중(음력 7월 15일), 동지 같은 때 온 가족 마음 모으기 좋습니다.' },
   pet: { title: '영가천도 (아기 · 반려동물)', body: '세상에 오래 머물지 못하고 떠난 어린 아기 영가나, 가족처럼 곁을 지켜 주다 떠난 반려동물을 위한 천도 자리예요. 작고 여린 영혼이 아픔 없는 따뜻한 곳에서 마음껏 쉬고 행복하길 비는 다정한 기도입니다.' }
 };
@@ -16614,6 +16627,13 @@ function getJaeStatus(t, todayKey){
     if (!/^\d{4}-\d{2}-\d{2}$/.test(dt)) return 'active';
     const diffDays = Math.floor((parseKey(today) - parseKey(dt)) / 86400000) + 1;
     return diffDays < 1 ? 'upcoming' : diffDays > (tp === '49' ? 49 : 100) ? 'finished' : 'active';
+  }
+  if (tp === 'chilil'){
+    const dt = (t.date || '').trim();
+    const d = /^\d{4}-\d{2}-\d{2}$/.test(dt) ? dt : (t.createdAt || t.savedDate || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return 'finished';
+    const diffDays = Math.floor((parseKey(today) - parseKey(d)) / 86400000) + 1;
+    return diffDays < 1 ? 'upcoming' : diffDays > 7 ? 'finished' : 'active';
   }
   if (tp === 'gijesa' || tp === 'cheondo' || tp === 'joint' || tp === 'pet'){
     const dt = (t.date || '').trim();
@@ -16632,7 +16652,7 @@ function jaeTargetKey(t){
   const dt = (t.date || '').trim();
   const ok = /^\d{4}-\d{2}-\d{2}$/.test(dt);
   if (tp === '49' || tp === '100') return ok ? dt : '';
-  if (tp === 'gijesa' || tp === 'cheondo' || tp === 'joint' || tp === 'pet') return ok ? dt : (t.createdAt || t.savedDate || '');
+  if (tp === 'chilil' || tp === 'gijesa' || tp === 'cheondo' || tp === 'joint' || tp === 'pet') return ok ? dt : (t.createdAt || t.savedDate || '');
   const createdKey = jaeCreatedDate(t);
   return /^\d{4}-\d{2}-\d{2}$/.test(createdKey) ? createdKey : '';
 }
@@ -16869,10 +16889,10 @@ function jaeFinStartKey(t){
     if (!/^\d{4}-\d{2}-\d{2}$/.test(dt)) return '';
     return addJaeDaysKey(dt, tp === '49' ? 49 : 100);
   }
-  if (tp === 'gijesa' || tp === 'cheondo' || tp === 'joint' || tp === 'pet'){
+  if (tp === 'chilil' || tp === 'gijesa' || tp === 'cheondo' || tp === 'joint' || tp === 'pet'){
     const d = /^\d{4}-\d{2}-\d{2}$/.test(dt) ? dt : (t.createdAt || t.savedDate || '');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return '';
-    return addJaeDaysKey(d, 1);
+    return addJaeDaysKey(d, tp === 'chilil' ? 7 : 1);
   }
   const ck = jaeCreatedDate(t);
   return /^\d{4}-\d{2}-\d{2}$/.test(ck) ? addJaeDaysKey(ck, 1) : '';
@@ -16926,6 +16946,7 @@ function jaeReminderDate(t){
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dt)) return '';
   if (tp === '49') return addJaeDaysKey(dt, 48);
   if (tp === '100') return addJaeDaysKey(dt, 99);
+  if (tp === 'chilil'){ const last = addJaeDaysKey(dt, 6); return last >= TODAY ? last : ''; }
   if (tp === 'gijesa' || tp === 'cheondo' || tp === 'joint' || tp === 'pet') return dt >= TODAY ? dt : '';
   return '';
 }
@@ -16964,8 +16985,14 @@ function syncJaeCalUI(){
   if (wrap) wrap.hidden = lunar;
   if (pickRow) pickRow.hidden = !lunar;
   const inp = $('#jaeDateInput');
-  if (inp && (formJaeType === '49' || formJaeType === '100')){
-    if (lunar) inp.removeAttribute('max'); else inp.setAttribute('max', TODAY);
+  if (inp && formJaeType){
+    if (formJaeType === '49' || formJaeType === '100'){
+      inp.removeAttribute('min');
+      if (lunar) inp.removeAttribute('max'); else inp.setAttribute('max', TODAY);
+    } else {
+      inp.removeAttribute('max');
+      if (lunar) inp.removeAttribute('min'); else inp.setAttribute('min', TODAY);
+    }
   }
   syncJaeDateHint();
 }
@@ -17032,10 +17059,13 @@ function syncJaeFormLabels(){
   if ($('#jaeDateInput')){
     $('#jaeDateInput').title = meta.dateLabel;
     if (formJaeType === '49' || formJaeType === '100'){
+      $('#jaeDateInput').removeAttribute('min');
       $('#jaeDateInput').setAttribute('max', TODAY);
       if ($('#jaeDateInput').value && $('#jaeDateInput').value > TODAY) $('#jaeDateInput').value = '';
     } else {
       $('#jaeDateInput').removeAttribute('max');
+      $('#jaeDateInput').setAttribute('min', TODAY);
+      if ($('#jaeDateInput').value && $('#jaeDateInput').value < TODAY) $('#jaeDateInput').value = '';
     }
   }
   if ($('#jaeNameInput')) $('#jaeNameInput').placeholder = meta.namePh;
@@ -17435,6 +17465,12 @@ function renderJaeTab(){
     if (badge) badge.textContent = rem < 0 ? '백일 회향 완료' : rem === 0 ? '오늘 백일재' : `백일재 D-${rem}`;
     addStep('백일재 (100일)', `${d100.getFullYear()}.${d100.getMonth()+1}.${d100.getDate()}`, k100 < TODAY ? 'done' : 'next');
     addStep('상태', rem < 0 ? '회향 완료 ✓' : rem === 0 ? '오늘 회향' : `D-${rem}`, rem <= 0 ? 'done' : '');
+  } else if (tp === 'chilil'){
+    const d7 = new Date(base.getTime()); d7.setDate(d7.getDate() + 6);
+    if (tDate) tDate.textContent = `${dt} 시작 · 오늘 ${diffDays >= 1 ? diffDays + '일째' : '예정'} (7일 기도)`;
+    if (badge) badge.textContent = diffDays >= 1 && diffDays <= 7 ? `칠일불공 ${diffDays}/7일` : '칠일불공 예정';
+    addStep('시작일', `${base.getMonth()+1}/${base.getDate()}`, diffDays === 1 ? 'next' : '');
+    addStep('7일째', `${d7.getMonth()+1}/${d7.getDate()}`, diffDays === 7 ? 'next' : '');
   } else if (tp === 'pet'){
     if (tDate) tDate.textContent = `${dt} · 떠난 날로부터 ${diffDays >= 1 ? diffDays + '일째' : '발원 예정'}`;
     if (badge) badge.textContent = '평안 발원';
@@ -18033,6 +18069,7 @@ function renderJaeTab(){
       if (!formJaeType) return '';
       if (formJaeType === '49') return '돌아가신 날을 골라 주세요 · 막재(49일째)까지 모신 뒤 회향합니다';
       if (formJaeType === '100') return '돌아가신 날을 골라 주세요 · 100일째까지 모신 뒤 회향합니다';
+      if (formJaeType === 'chilil') return '모실 날을 골라 주세요 (비우시면 오늘) · 그날부터 7일간 모신 뒤 다음 날 회향합니다';
       if (formJaeType === 'gijesa') return '모실 기일을 골라 주세요 (비우시면 오늘) · 당일 하루 모신 뒤 다음 날 회향합니다';
       return '기도일을 골라 주세요 (비우시면 오늘) · 당일 하루 모신 뒤 다음 날 회향합니다';
     }
@@ -18102,7 +18139,7 @@ function renderJaeTab(){
     if ($('#jaeOfferInput')) $('#jaeOfferInput').value = '';
     if ($('#jaeRoleSelect')) $('#jaeRoleSelect').value = 'auto';
     if ($('#jaeDateInput')) $('#jaeDateInput').value = '';
-    if ($('#jaeDateInput')) $('#jaeDateInput').removeAttribute('max');
+    if ($('#jaeDateInput')){ $('#jaeDateInput').removeAttribute('max'); $('#jaeDateInput').removeAttribute('min'); }
     if ($('#jaeWishInput')) $('#jaeWishInput').value = '';
     if (moreBox) moreBox.hidden = true;
     if (moreToggle) moreToggle.setAttribute('aria-expanded', 'false');
@@ -18175,6 +18212,11 @@ function renderJaeTab(){
     }
     if (needDate && jaeFinalDate > TODAY){
       toast('돌아가신 날은 오늘 이전 날짜로 선택해 주세요 🙏');
+      focusJaeDateField();
+      return;
+    }
+    if (!needDate && jaeFinalDate && jaeFinalDate < TODAY){
+      toast('모실 날은 오늘 이후 날짜로 선택해 주세요 🙏');
       focusJaeDateField();
       return;
     }
