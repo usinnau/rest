@@ -3897,7 +3897,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1719b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1720b</p>
   </footer>
 </div>
 
@@ -17371,7 +17371,7 @@ function renderJaeTab(){
         jaePendingDelId = item.id;
         const dBg = $('#jaeDelConfirmBg'), dT = $('#jaeDelTitle'), dD = $('#jaeDelDesc');
         if (dT) dT.textContent = `${dispName} 위패를 내릴까요?`;
-        if (dD) dD.textContent = '내린 위패와 올렸던 향·청수 기록이 이 기기에서 지워집니다.';
+        if (dD) dD.textContent = '내린 위패와 올렸던 향·청수 기록이 이 기기에서 지워지고, 알림도 함께 꺼집니다.';
         if (dBg) dBg.hidden = false;
       });
       card.addEventListener('keydown', e=>{
