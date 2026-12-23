@@ -3931,7 +3931,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1943b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1946b</p>
   </footer>
 </div>
 
@@ -17190,7 +17190,7 @@ window._jaeLunarPickDay = function(btn){
       bubble.hidden = false;
       if (window._positionJaeFocusTip) window._positionJaeFocusTip(row);
       clearTimeout(window._jaeDateInfoBubbleTimer);
-      window._jaeDateInfoBubbleTimer = setTimeout(() => { bubble.hidden = true; }, 4500);
+      window._jaeDateInfoBubbleTimer = setTimeout(() => { bubble.hidden = true; }, 10000);
     }
   })();
 };
@@ -18341,6 +18341,8 @@ function renderJaeTab(){
     syncJaeCalUI();
   });
   document.addEventListener('click', e => {
+    const _tip = $('#jaeFocusTip');
+    if (_tip && !_tip.hidden && _tip.dataset.for === 'jaeDateInfo' && !(e.target && e.target.closest && e.target.closest('#jaeFocusTip, #jaeDateBlock'))) _tip.hidden = true;
     if (jaeCalMode !== 'lunar' || window._jaeLunarCalOpen === false) return;
     if (e.target && e.target.closest && e.target.closest('#jaeLunarCal, #jaeLunarCalToggle, #jaeCalLunar, #jaeLunarPickRow')) return;
     window._jaeLunarCalOpen = false;
@@ -18525,7 +18527,7 @@ function renderJaeTab(){
     positionJaeFocusTip(el);
     requestAnimationFrame(() => positionJaeFocusTip(el));
     if (jaeDateInfoTimer) clearTimeout(jaeDateInfoTimer);
-    jaeDateInfoTimer = setTimeout(() => hideJaeFocusTip(true), 4500);
+    jaeDateInfoTimer = setTimeout(() => hideJaeFocusTip(true), 10000);
   };
   window._showJaeDateInfo = showJaeDateInfo;
   window._jaeDateInfoMsg = jaeDateInfoMsg;
