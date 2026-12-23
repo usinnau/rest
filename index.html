@@ -3900,7 +3900,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1735b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1737b</p>
   </footer>
 </div>
 
@@ -17242,7 +17242,7 @@ function loadJaeOfferingState(hasItem, jaeId){
   }
   if (!p || (autoInit && !sticks.length)){
     sticks = [now];
-    waterAt = now;
+    if (!p) waterAt = now;
     all[id] = { sticks, waterAt, autoInit: true };
     try { localStorage.setItem(JAE_OFFER_LS, JSON.stringify(all)); } catch(e){}
   }
@@ -17258,7 +17258,7 @@ function saveJaeOfferingState(sticks, waterAt, jaeId, manualIncense){
     localStorage.setItem(JAE_OFFER_LS, JSON.stringify(all));
   } catch(e){}
 }
-let _jaePrevStickCount = -1;
+let _jaePrevStickCount = -1, _jaePrevStickId = '';
 function syncJaeOfferingUI(hasItem){
   const altar = $('#jaeAltar'), bar = $('#jaeOfferingBar');
   if (altar) altar.classList.toggle('is-lit', !!hasItem);
@@ -17266,11 +17266,13 @@ function syncJaeOfferingUI(hasItem){
   if (!hasItem && typeof stopJaeRitual === 'function') stopJaeRitual();
   const st = hasItem ? loadJaeOfferingState(true) : { sticks: [], waterAt: Date.now() };
   const sticks = st.sticks;
-  if (hasItem && _jaePrevStickCount > 0 && sticks.length === 0){
+  const _curOfferId = hasItem ? getActiveJaeId() : '';
+  if (hasItem && _curOfferId && _curOfferId === _jaePrevStickId && _jaePrevStickCount > 0 && sticks.length === 0){
     const pJae = $('#panel-jae');
     if (pJae && pJae.classList.contains('active')) showJaeBubble('향이 다 탔습니다. 향로를 눌러 새 향을 올려 보세요 🙏');
   }
   _jaePrevStickCount = hasItem ? sticks.length : -1;
+  _jaePrevStickId = _curOfferId;
   const now = Date.now();
   const baseCoords = [
     { x1: 58, y1: 76, x2: 58, y2: 10 },
@@ -17315,7 +17317,7 @@ setInterval(()=>{
   const pJae = $('#panel-jae');
   if (pJae && pJae.classList.contains('active')){
     const st = loadJaeList();
-    if (st.items && st.items.length) syncJaeOfferingUI(true);
+    if (st.items && st.items.some(x => getJaeStatus(x) === 'active')) syncJaeOfferingUI(true);
   }
 }, 30000);
 let jaeManageMode = false, jaePendingDelId = '', jaeEditingId = '';
