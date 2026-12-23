@@ -3793,7 +3793,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1346a</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1350a</p>
   </footer>
 </div>
 
@@ -16471,6 +16471,11 @@ function isJaeFinished(t, todayKey){
     let target = new Date(created.getFullYear(), base.getMonth(), base.getDate());
     if (keyOf(target) < createdKey) target = new Date(created.getFullYear() + 1, base.getMonth(), base.getDate());
     return today > keyOf(target);
+  }
+  if (tp === 'cheondo' || tp === 'joint' || tp === 'pet'){
+    const d = t.createdAt || t.savedDate || '';
+    if (!d) return true;
+    return today > d;
   }
   const createdKey = jaeCreatedDate(t);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(createdKey)) return false;
