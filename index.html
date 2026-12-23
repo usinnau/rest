@@ -3920,7 +3920,7 @@
           <h4>4. 바로가기 앱과 알림</h4>
           <ul>
             <li id="guideShortcutItem"><b>바로가기 앱</b>: 바탕화면에 바로가기를 두시면 주소창 없이 앱처럼 한 번에 열려, 글 읽기와 니까야가 더 편합니다. <button type="button" class="guide-demo-btn" data-guide-demo="shortcut" aria-label="바로가기 앱 화면 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6" fill="currentColor" stroke="none"/><path d="m5 17 4.5-4 3 2.5L16 12l3 3"/></svg>화면 보기</button></li>
-            <li><b>알림</b>: 켜 두시면 아침·점심·저녁 새 글, 니까야 새 말씀, 예약한 재의 전날 저녁·당일 아침(막재·백일재 마지막 날 포함)을 조용히 알려 드립니다. 누르시면 해당 화면이 바로 열립니다. <button type="button" class="guide-demo-btn" data-guide-demo="notify" aria-label="알림 화면 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6" fill="currentColor" stroke="none"/><path d="m5 17 4.5-4 3 2.5L16 12l3 3"/></svg>화면 보기</button><span class="guide-notify-smart" id="guideSmartNotifyText"></span></li>
+            <li><b>알림</b>: 켜 두시면 아침·점심·저녁 새 글, 니까야 새 말씀, 예약한 재의 전날 저녁·당일 아침(막재·백일재·칠일불공 마지막 날 포함)을 조용히 알려 드립니다. 누르시면 해당 화면이 바로 열립니다. <button type="button" class="guide-demo-btn" data-guide-demo="notify" aria-label="알림 화면 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6" fill="currentColor" stroke="none"/><path d="m5 17 4.5-4 3 2.5L16 12l3 3"/></svg>화면 보기</button><span class="guide-notify-smart" id="guideSmartNotifyText"></span></li>
           </ul>
         </div>
       </div>
@@ -3935,7 +3935,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261224-0658b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261224-0808a</p>
   </footer>
 </div>
 
@@ -15351,7 +15351,7 @@ const GUIDE_DEMOS = {
   record:{tab:'cal',target:'#dataTools',title:'내 기록 보관',note:'기록은 이 기기에 남습니다. 시크릿 모드에서는 창을 닫으면 사라질 수 있으니 일반 브라우저로 열어 주세요.',scene:`<div class="guide-phone"><div class="guide-steps"><b>일반 브라우저</b><em>→</em><b>기록이 남아요</b></div><div class="guide-bigicon">🗂️</div><div class="guide-notebox">시크릿(비밀) 모드에서는 기록과 답장 열쇠가 사라질 수 있어요.</div></div>`},
   radio:{tab:'today',target:'.radio-mini',title:'잔잔한 라디오',note:'맨 위에서 채널을 고르거나 재생 단추를 누르면 소리가 나옵니다. 다시 누르면 멈출 수 있어요.',scene:`<div class="guide-phone"><div class="gp-kicker">맨 위 라디오</div><div class="guide-select"><span>자연의 소리⌄</span><span class="guide-play">▶</span></div><div class="guide-chiprow"><span class="guide-chip on">자연의 소리</span><span class="guide-chip">명상 음악</span><span class="guide-chip">BBS 불교방송</span></div></div>`},
   shortcut:{target:'#appInstallBtn',goToBtn:true,hiddenMsg:'지금은 바로가기 앱 단추가 보이지 않아요. 이미 바로가기 앱으로 열고 계시면 바탕화면 아이콘으로 들어오세요.',title:'바로가기 앱',note:'바탕화면에 바로가기를 두시면 주소창 없이 앱처럼 한 번에 열려, 글 읽기와 니까야가 더 편합니다. 가서보기를 누르면 맨 아래 ‘바로가기 앱’ 단추를 알려드립니다.',scene:`<div class="guide-phone"><div class="gp-kicker">바탕화면</div><div class="guide-bigicon">🪷</div><div class="gp-title">마음 쉼터</div><div class="guide-faint">주소창 없이 앱처럼 한 번에 열려요</div><div class="guide-chiprow"><span class="guide-chip on">글 읽기</span><span class="guide-chip">니까야</span></div></div>`},
-  notify:{target:'#pushToggleBtn',goToBtn:true,hiddenMsg:'이 기기에서는 알림 단추가 보이지 않아요. 바로가기 앱으로 열면 알림을 켤 수 있어요.',title:'알림',note:'알림을 켜 두시면 아침·점심·저녁 새 글, 니까야 새 말씀, 예약한 재의 전날 저녁·당일 아침(막재·백일재 마지막 날 포함)을 조용히 알려 드립니다. 누르시면 해당 화면이 바로 열립니다. 가서보기를 누르면 맨 아래 ‘알림 받기’ 단추를 알려드립니다.',scene:`<div class="guide-phone"><div class="gp-kicker">알림</div><div class="guide-notebox"><b>아침·점심·저녁 새 글</b><br><b>니까야 새 말씀</b><br><b>예약한 재</b> 전날 저녁 · 당일 아침<div class="guide-faint" style="margin-top:4px">누르시면 그 화면이 바로 열립니다.</div></div></div>`}
+  notify:{target:'#pushToggleBtn',goToBtn:true,hiddenMsg:'이 기기에서는 알림 단추가 보이지 않아요. 바로가기 앱으로 열면 알림을 켤 수 있어요.',title:'알림',note:'알림을 켜 두시면 아침·점심·저녁 새 글, 니까야 새 말씀, 예약한 재의 전날 저녁·당일 아침(막재·백일재·칠일불공 마지막 날 포함)을 조용히 알려 드립니다. 누르시면 해당 화면이 바로 열립니다. 가서보기를 누르면 맨 아래 ‘알림 받기’ 단추를 알려드립니다.',scene:`<div class="guide-phone"><div class="gp-kicker">알림</div><div class="guide-notebox"><b>아침·점심·저녁 새 글</b><br><b>니까야 새 말씀</b><br><b>예약한 재</b> 전날 저녁 · 당일 아침<div class="guide-faint" style="margin-top:4px">누르시면 그 화면이 바로 열립니다.</div></div></div>`}
 };
 const guideToggleBtn = $('#guideToggleBtn');
 const guideCard = $('#guideCard');
@@ -15567,7 +15567,7 @@ function pushIsOn(){
 }
 function jaeSmartNotifyParts(){
   const isIos = pushIsIos();
-  if (pushIsOn()) return ['알림이 켜져 있습니다. 49재 막재·백일재 백일째·칠일불공 7일째, 그 밖의 재는 모시는 날의 전날 저녁(17:00)과 당일 아침(08:00)에 조용히 알려 드리며 누르시면 바로 이 화면으로 열립니다.'];
+  if (pushIsOn()) return ['알림이 켜져 있습니다. 49재 막재·백일재 백일째·칠일불공 7일째, 그 밖의 재는 모시는 날의 전날 저녁(17:00)과 당일 아침(08:00)에 조용히 알려 드리며 누르시면 영가 49재 화면으로 바로 열립니다.'];
   if (isIos && !isStandaloneApp) return ['먼저 ', ['바로가기 앱', 'install'], '(공유 → 홈 화면에 추가)을 설치해 열어 주시면 알림을 켜실 수 있습니다.'];
   if (isStandaloneApp) return ['바로가기 앱으로 보고 계시니, ', ['알림', 'push'], '만 켜 두시면 전날 저녁(17:00)과 당일 아침(08:00)에 조용히 알려 드립니다.'];
   return ['먼저 ', ['바로가기 앱', 'install'], '을 추가해 열어 주시면 알림을 켜실 수 있습니다.'];
