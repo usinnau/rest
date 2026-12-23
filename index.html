@@ -213,8 +213,10 @@
   /* ---------- 메뉴 바로 위 new +N 자동 배지 (쉬는 글 · 니까야) ----------
      position:absolute 라 버튼 높이·줄 간격·옆 버튼을 1px도 밀지 않습니다 */
   #tab-today, #openNikayaTabBtn{position:relative;overflow:visible}
-  .menu-new-badge{position:absolute;left:50%;bottom:calc(100% - 6px);transform:translateX(-50%);padding:2px 5px;border-radius:999px;background:var(--gold);color:#2b2010;font-family:var(--mono);font-size:9px;font-weight:700;font-style:normal;line-height:1;letter-spacing:.01em;white-space:nowrap;pointer-events:none;z-index:3;box-shadow:0 1px 3px rgba(36,33,29,.28)}
+  .menu-new-badge{position:absolute;left:50%;bottom:calc(100% - 6px);transform:translateX(-50%);padding:2px 5px;border:0;margin:0;border-radius:999px;background:var(--gold);color:#2b2010;font-family:var(--mono);font-size:9px;font-weight:700;font-style:normal;line-height:1;letter-spacing:.01em;white-space:nowrap;pointer-events:none;z-index:3;box-shadow:0 1px 3px rgba(36,33,29,.28);animation:nkNewBounce .55s ease 3 both}
   .menu-new-badge[hidden]{display:none}
+  @keyframes nkNewBounce{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-4px)}}
+  @media (prefers-reduced-motion:reduce){.menu-new-badge{animation:none}}
 
   /* ---------- panel: lantern (연등 마당) ---------- */
   .lantern-yard{
@@ -1243,19 +1245,10 @@
   .nikaya-head h2{margin:0;white-space:nowrap;font-family:var(--serif);font-size:clamp(16px,4.2vw,20px);color:var(--ink)}
   .nikaya-badge{font:inherit;font-size:11px;padding:4px 10px;border-radius:999px;border:1px solid rgba(90,122,95,.28);background:var(--sage-soft);color:var(--sage);font-weight:700;white-space:nowrap;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
   .nikaya-badge::after{content:'▾';font-size:10px;opacity:.8}
-  .nikaya-new{margin-left:auto;flex:none;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;font-size:10.5px;font-weight:800;letter-spacing:.05em;padding:3px 8px;border-radius:999px;color:#7a5210;background:linear-gradient(135deg,#f6dd9a,#eec25e);border:1px solid rgba(176,132,32,.45);box-shadow:0 1px 5px rgba(176,132,32,.28);white-space:nowrap}
-  .nikaya-new[hidden]{display:none}
-  .nikaya-badge-slot{margin-left:auto;flex:none;display:grid;justify-items:stretch}
-  .nikaya-badge-slot>*{grid-area:1/1;justify-content:center;text-align:center}
-  .nikaya-badge-slot .nikaya-new{margin-left:0}
-  .nikaya-badge-slot.has-new .nikaya-badge{animation:nkBadgeFade 7s ease-in-out infinite}
-  .nikaya-badge-slot.has-new .nikaya-new{animation:nkNewFade 7s ease-in-out infinite}
-  @keyframes nkBadgeFade{0%,38%{opacity:1;pointer-events:auto}50%,88%{opacity:0;pointer-events:none}100%{opacity:1;pointer-events:auto}}
-  @keyframes nkNewFade{0%,38%{opacity:0;pointer-events:none}50%,88%{opacity:1;pointer-events:auto}100%{opacity:0;pointer-events:none}}
-  @media (prefers-reduced-motion:reduce){.nikaya-badge-slot.has-new .nikaya-badge,.nikaya-badge-slot.has-new .nikaya-new{animation:none}.nikaya-badge-slot.has-new .nikaya-new{opacity:0;pointer-events:none}}
-  html[data-theme="dark"] .nikaya-new{color:#2c2108;background:linear-gradient(135deg,#f2d07c,#dfae3e)}
-  @media (max-width:380px){.nikaya-head{gap:5px}.nikaya-head h2{font-size:14.5px}.nikaya-new{font-size:9.5px;padding:2px 6px}.nikaya-badge{font-size:10.5px;padding:4px 7px}}
-  @media (max-width:360px){.nikaya-head{gap:4px}.nikaya-head h2{font-size:13.5px}.nikaya-new{font-size:9px;padding:2px 5px}.nikaya-badge{font-size:10px;padding:4px 6px}}
+  .nikaya-badge-wrap{position:relative;display:inline-flex;flex:none;margin-left:auto}
+  #nikayaNew{bottom:calc(100% + 2px);pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  @media (max-width:380px){.nikaya-head{gap:5px}.nikaya-head h2{font-size:14.5px}.nikaya-badge{font-size:10.5px;padding:4px 7px}}
+  @media (max-width:360px){.nikaya-head{gap:4px}.nikaya-head h2{font-size:13.5px}.nikaya-badge{font-size:10px;padding:4px 6px}}
   .nk-quick-pop{position:absolute;right:0;top:calc(100% + 4px);z-index:45;width:min(280px,calc(100vw - 44px));max-height:56dvh;overflow-y:auto;border-radius:14px;border:1px solid var(--line);background:var(--card);box-shadow:0 12px 30px rgba(0,0,0,.22);padding:8px}
   .nk-quick-pop.is-center{position:fixed;left:50%;right:auto;top:auto;bottom:max(18px,calc(env(safe-area-inset-bottom) + 14px));transform:translateX(-50%);z-index:96;width:min(340px,calc(100vw - 28px));max-height:48dvh;padding:12px;border-radius:18px;background:#fcfaf4;box-shadow:0 18px 46px rgba(0,0,0,.32)}
   html[data-theme="dark"] .nk-quick-pop.is-center{background:#22201b}
@@ -3564,7 +3557,7 @@
     <div class="card nikaya-card">
       <div class="nikaya-head">
         <h2>📖 초기경전 니까야</h2>
-        <span class="nikaya-badge-slot" id="nikayaBadgeSlot"><button type="button" class="nikaya-badge" id="nikayaBadge" aria-expanded="false" aria-controls="nikayaQuickPop">불러오는 중…</button><button type="button" class="nikaya-new" id="nikayaNew" hidden aria-expanded="false" aria-controls="nikayaNewPop" aria-label="새로 추가된 편 목록 보기"></button></span>
+        <span class="nikaya-badge-wrap" id="nikayaBadgeWrap"><button type="button" class="nikaya-badge" id="nikayaBadge" aria-expanded="false" aria-controls="nikayaQuickPop">불러오는 중…</button><button type="button" class="menu-new-badge" id="nikayaNew" hidden aria-expanded="false" aria-controls="nikayaNewPop" aria-label="새로 추가된 편 목록 보기"></button></span>
         <div class="nk-quick-pop" id="nikayaQuickPop" hidden></div>
         <div class="nk-quick-pop" id="nikayaNewPop" hidden></div>
       </div>
@@ -3757,7 +3750,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1107b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1118a</p>
   </footer>
 </div>
 
@@ -7240,15 +7233,17 @@ async function computeNikayaNewBase(total, cat, getItem){
   /* 어제(마지막 방문일) 총편수와 비교해 늘어난 만큼 NEW 표시. 같은 날 다시 와도 유지됩니다.
      기록이 없거나 오늘 처음 심긴 기록이면, 오늘 날짜로 올라온 편수를 세어 오늘부터 바로 표시합니다.
      본문 #nikayaNew 와 메뉴 new +N 이 이 계산 결과(newBase)를 함께 씁니다. */
-  const today = new Date().toLocaleDateString('sv-SE');
+  const today = TODAY;
   let rec = null;
   try { rec = JSON.parse(localStorage.getItem('shimteo.nikaya.newBase') || 'null'); } catch(e){}
   let base;
-  const seededToday = rec && rec.date === today && typeof rec.base === 'number' && rec.base >= total;
+  const seededToday = rec && typeof rec.base === 'number' && rec.base >= total;
   if ((!rec || typeof rec.total !== 'number' || seededToday) && cat && cat.updated === today) {
     let added = 0;
     try {
       for (let seq = total; seq >= 1 && added < 30; seq--) {
+        /* 첫 방문에도 바로 뜨도록 청크를 두 개씩 묶어 미리 받습니다 */
+        if (added % 10 === 0) await Promise.all([0, 5].map(d => seq - d >= 1 ? ensureNikayaChunkFor(seq - d, cat) : null));
         const item = await getItem(seq);
         if (!item || item.date !== today) break;
         added++;
@@ -7268,9 +7263,8 @@ async function updateNikayaNew(total, cat){
   const base = await computeNikayaNewBase(total, cat, seq => ensureNikayaNewItem(seq, cat));
   const diff = total - base;
   nikayaState.newFrom = base + 1; nikayaState.newTo = total;
-  if (diff > 0) { el.textContent = 'NEW +' + diff; el.hidden = false; }
+  if (diff > 0) { el.textContent = 'new +' + diff; el.hidden = false; }
   else el.hidden = true;
-  const slot = $('#nikayaBadgeSlot'); if (slot) slot.classList.toggle('has-new', diff > 0);
 }
 async function loadNikayaCatalog(){
   if (nikayaState.catalog) {
@@ -15795,9 +15789,9 @@ async function _bootRun(){
   } catch(e){}
   showTab(initialTab, { keepScroll: true, skipHistory: true });
   delete document.documentElement.dataset.bootTab;
+  /* 메뉴 '니까야' new +N 배지용 : 작은 catalog.json 하나만 읽어 마지막 편 번호를 봅니다 (글 로딩과 동시에 시작해 첫 방문에도 바로) */
+  fetch('nikaya/catalog.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(c => { if (c && c.lastSeq) return menuBadgeNikaya(c.lastSeq, false, c); }).catch(()=>{});
   await loadPosts();
-  /* 메뉴 '니까야' new +N 배지용 : 작은 catalog.json 하나만 읽어 마지막 편 번호를 봅니다 */
-  fetch('nikaya/catalog.json?t=' + Date.now()).then(r => r.ok ? r.json() : null).then(c => { if (c && c.lastSeq) return menuBadgeNikaya(c.lastSeq, false, c); }).catch(()=>{});
   if (PUSH_LINK){ const _pl = PUSH_LINK; PUSH_LINK = null; try { await applyPushLink(_pl); } catch(e){} }
   renderCalendar(); refreshNotes();
   if (state.view !== 'list') state.view = 'calendar';
