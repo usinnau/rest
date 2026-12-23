@@ -210,6 +210,12 @@
     .seg button .tab-dot{width:6px;height:6px}
   }
 
+  /* ---------- 메뉴 바로 위 new +N 자동 배지 (쉬는 글 · 니까야) ----------
+     position:absolute 라 버튼 높이·줄 간격·옆 버튼을 1px도 밀지 않습니다 */
+  #tab-today, #openNikayaTabBtn{position:relative;overflow:visible}
+  .menu-new-badge{position:absolute;left:50%;bottom:calc(100% + 2px);transform:translateX(-50%);padding:2px 5px;border-radius:999px;background:var(--gold);color:#2b2010;font-family:var(--mono);font-size:9px;font-weight:700;font-style:normal;line-height:1;letter-spacing:.01em;white-space:nowrap;pointer-events:none;z-index:3;box-shadow:0 1px 3px rgba(36,33,29,.28)}
+  .menu-new-badge[hidden]{display:none}
+
   /* ---------- panel: lantern (연등 마당) ---------- */
   .lantern-yard{
     padding:18px 16px 22px;border-radius:var(--radius);border:1px solid var(--line-soft);
@@ -2747,7 +2753,7 @@
 
   <nav class="tabs" aria-label="쉼터 메뉴">
     <div class="seg" role="tablist">
-      <button role="tab" id="tab-today" aria-controls="panel-today" aria-selected="true" data-tab="today" data-done="false">쉼터<span class="tab-dot" aria-hidden="true"></span></button>
+      <button role="tab" id="tab-today" aria-controls="panel-today" aria-selected="true" data-tab="today" data-done="false">쉼터<span class="tab-dot" aria-hidden="true"></span><i class="menu-new-badge" id="postMenuBadge" aria-hidden="true" hidden></i></button>
       <button role="tab" id="tab-breath" aria-controls="panel-breath" aria-selected="false" data-tab="breath" data-done="false">호흡<span class="tab-dot" aria-hidden="true"></span></button>
       <button role="tab" id="tab-cal" aria-controls="panel-cal" aria-selected="false" data-tab="cal" data-done="false">달력<span class="tab-dot" aria-hidden="true"></span></button>
       <button role="tab" id="tab-lantern" aria-controls="panel-lantern" aria-selected="false" data-tab="lantern">연등 🏮</button>
@@ -3674,7 +3680,7 @@
       <button id="openJaeTabBtn" type="button" aria-label="영가 49재 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 21V9l5-5 5 5v12"/><path d="M4 21h16"/><path d="M12 10v6M9.5 13h5"/></svg><b>영가 49재</b><span>위패·영가 모시기</span></button>
       <button id="openBowTabBtn" type="button" aria-label="절하는 법 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="4.5" r="2"/><path d="M12 8l-3 4 4 2 1 7"/><path d="M9 12l-4 2M13 14l4 3M14 21l-3-4-4 4"/></svg><b>절하는 법</b><span>합장·반배·큰절</span></button>
       <button id="openSagyeongTabBtn" type="button" aria-label="사경 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3l4 4L9 19l-5 1 1-5Z"/><path d="M14.5 5.5l4 4"/></svg><b>사경</b><span>반야심경·금강경</span></button>
-      <button id="openNikayaTabBtn" type="button" aria-label="초기경전 니까야 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><b>니까야</b><span>초기경전 읽기</span></button>
+      <button id="openNikayaTabBtn" type="button" aria-label="초기경전 니까야 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><b>니까야</b><span>초기경전 읽기</span><i class="menu-new-badge" id="nikayaMenuBadge" aria-hidden="true" hidden></i></button>
     </div>
     <div class="fm">쉼터 · 休</div>
     <p>매일 아침·점심·저녁, 짧은 글 한 편과 함께.<br>
@@ -3744,7 +3750,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-0912a</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1045a</p>
   </footer>
 </div>
 
@@ -4220,7 +4226,7 @@ function showTab(name, opts={}){
   if (name !== 'cal'){ const gm = document.getElementById('ggHelpModal'); if (gm && !gm.hidden) gm.hidden = true; }
   if (!opts.keepScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
 }
-$$('nav.tabs .seg [role=tab]').forEach(b => b.addEventListener('click', ()=> showTab(b.dataset.tab)));
+$$('nav.tabs .seg [role=tab]').forEach(b => b.addEventListener('click', ()=>{ if (b.dataset.tab === 'today') menuBadgePostSeen(); showTab(b.dataset.tab); }));
 
 const openBowTabBtn=$('#openBowTabBtn');
 if(openBowTabBtn) openBowTabBtn.addEventListener('click',()=>{ showTab('bow'); window.scrollTo({top:0,behavior:'smooth'}); });
@@ -4228,7 +4234,7 @@ if(openBowTabBtn) openBowTabBtn.addEventListener('click',()=>{ showTab('bow'); w
 /* ---------- 초기경전 니까야 (5편 묶음 자동 책 넘김 + TTS) ---------- */
 const nikayaState = { catalog: null, chunks: {}, items: [], seq: Number(localStorage.getItem('shimteo.nikaya.seq') || 1), ttsOn: false, ttsGen: 0 };
 const openNikayaTabBtn = $('#openNikayaTabBtn');
-if (openNikayaTabBtn) openNikayaTabBtn.addEventListener('click', ()=>{ showTab('nikaya'); window.scrollTo({top:0,behavior:'smooth'}); });
+if (openNikayaTabBtn) openNikayaTabBtn.addEventListener('click', ()=>{ if (nikayaMenuLastSeq) menuBadgeNikaya(nikayaMenuLastSeq, true); showTab('nikaya'); window.scrollTo({top:0,behavior:'smooth'}); });
 
 /* ---------- 사경 (반야심경·금강경, 한글본/한문본) ---------- */
 const SG_HEART_HANJA = '摩訶般若波羅蜜多心經觀自在菩薩行深般若波羅蜜多時照見五蘊皆空度一切苦厄舍利子色不異空空不異色色卽是空空卽是色受想行識亦復如是舍利子是諸法空相不生不滅不垢不淨不增不減是故空中無色無受想行識無眼耳鼻舌身意無色聲香味觸法無眼界乃至無意識界無無明亦無無明盡乃至無老死亦無老死盡無苦集滅道無智亦無得以無所得故菩提薩埵依般若波羅蜜多故心無罣礙無罣礙故無有恐怖遠離顚倒夢想究竟涅槃三世諸佛依般若波羅蜜多故得阿耨多羅三藐三菩提故知般若波羅蜜多是大神呪是大明呪是無上呪是無等等呪能除一切苦眞實不虛故說般若波羅蜜多呪卽說呪曰揭諦揭諦波羅揭諦波羅僧揭諦菩提薩婆訶';
@@ -7261,6 +7267,7 @@ async function loadNikayaCatalog(){
     const cat = await res.json();
     nikayaState.catalog = cat;
     updateNikayaNew(cat.lastSeq, cat);
+    menuBadgeNikaya(cat.lastSeq, true);
     if (!nikayaState.seq || nikayaState.seq < 1 || nikayaState.seq > cat.lastSeq) nikayaState.seq = 1;
     await ensureNikayaOrder(cat);
     await ensureNikayaCollectionTotals();
@@ -15523,6 +15530,51 @@ function filterVisiblePosts(list){
   const now = Date.now();
   return list.filter(p => !p.publishAt || new Date(p.publishAt).getTime() <= now);
 }
+/* ---------- 메뉴 바로 위 new +N 자동 배지 (쉬는 글 · 니까야) ----------
+   posts.json · nikaya/catalog.json 만 보고 스스로 셉니다. 탭/메뉴를 누르면 본 것으로 저장해 숨김. */
+function menuBadgeSet(id, n){
+  const el = document.getElementById(id); if (!el) return;
+  if (n > 0) { el.textContent = 'new +' + n; el.hidden = false; }
+  else el.hidden = true;
+}
+function menuBadgePost(){
+  if (!posts.length) return;
+  let seen = null;
+  try { seen = localStorage.getItem('shimteo.seenPostCount'); } catch(e){}
+  if (seen === null || seen === '' || isNaN(Number(seen))){
+    /* 첫 방문 : 오늘 올라온 글 수만 보이도록 기준을 '오늘 이전 글 수'로 잡아 둡니다 */
+    seen = posts.filter(p => String(p.date || '').slice(0,10) !== TODAY).length;
+    try { localStorage.setItem('shimteo.seenPostCount', String(seen)); } catch(e){}
+  }
+  menuBadgeSet('postMenuBadge', Math.max(0, posts.length - Number(seen)));
+}
+function menuBadgePostSeen(){
+  try { localStorage.setItem('shimteo.seenPostCount', String(posts.length)); } catch(e){}
+  menuBadgeSet('postMenuBadge', 0);
+}
+let nikayaMenuLastSeq = 0;
+function menuBadgeNikaya(lastSeq, seenNow){
+  lastSeq = Number(lastSeq) || 0; if (!lastSeq) return;
+  nikayaMenuLastSeq = lastSeq;
+  if (seenNow){
+    try { localStorage.setItem('shimteo.seenNikayaSeq', String(lastSeq)); } catch(e){}
+    menuBadgeSet('nikayaMenuBadge', 0);
+    return;
+  }
+  let seen = null;
+  try { seen = localStorage.getItem('shimteo.seenNikayaSeq'); } catch(e){}
+  if (seen === null || seen === '' || isNaN(Number(seen))){
+    /* 첫 방문 : 이 기기에 기억해 둔 '새 편 기준(newBase)'이 있으면 그 기준부터 셉니다 */
+    let base = lastSeq;
+    try {
+      const rec = JSON.parse(localStorage.getItem('shimteo.nikaya.newBase') || 'null');
+      if (rec && typeof rec.total === 'number') base = (rec.date === TODAY && typeof rec.base === 'number') ? rec.base : rec.total;
+    } catch(e){}
+    seen = Math.min(lastSeq, Math.max(0, base));
+    try { localStorage.setItem('shimteo.seenNikayaSeq', String(seen)); } catch(e){}
+  }
+  menuBadgeSet('nikayaMenuBadge', Math.max(0, lastSeq - Number(seen)));
+}
 function pruneTtsSavedToPosts(){
   const valid = new Set(posts.map(x => x.id));
   const before = ttsSavedIds.length;
@@ -15580,6 +15632,7 @@ async function refreshPostsIfStale(){
       const showNewPostToast = !!prevLatestId && prevLatestId !== list[0].id &&
         (state.tab !== 'today' || currentPostId !== list[0].id);
       posts = list;
+      menuBadgePost();
       if (ttsSavedMode && ttsSavedIds.length) {
         pruneTtsSavedToPosts();
         const curSaved = posts.find(x => x.id === currentPostId) || posts.find(x => x.id === ttsSavedIds[0]);
@@ -15621,6 +15674,7 @@ async function loadPosts(){
     const list = filterVisiblePosts(raw);
     if (!list.length) throw new Error('empty');
     posts = list;
+    menuBadgePost();
     renderInitialHero();
     delete document.documentElement.dataset.bootHero;
     /* 첫 입장에도 새 글을 알립니다: 기기에 기억한 마지막 최신 글과 달라졌고,
@@ -15714,6 +15768,8 @@ async function _bootRun(){
   showTab(initialTab, { keepScroll: true, skipHistory: true });
   delete document.documentElement.dataset.bootTab;
   await loadPosts();
+  /* 메뉴 '니까야' new +N 배지용 : 작은 catalog.json 하나만 읽어 마지막 편 번호를 봅니다 */
+  fetch('nikaya/catalog.json?t=' + Date.now()).then(r => r.ok ? r.json() : null).then(c => { if (c && c.lastSeq) menuBadgeNikaya(c.lastSeq); }).catch(()=>{});
   if (PUSH_LINK){ const _pl = PUSH_LINK; PUSH_LINK = null; try { await applyPushLink(_pl); } catch(e){} }
   renderCalendar(); refreshNotes();
   if (state.view !== 'list') state.view = 'calendar';
