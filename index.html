@@ -1566,6 +1566,7 @@
   .guide-sec li b{color:var(--ink);font-weight:600}
   .guide-demo-btn{display:inline-flex;align-items:center;gap:4px;margin-left:5px;padding:2px 8px;border:1px solid rgba(76,107,83,.35);border-radius:999px;background:var(--sage-soft);color:var(--sage);font:inherit;font-size:11.5px;font-weight:600;line-height:1.5;vertical-align:1px;cursor:pointer;white-space:nowrap}
   .guide-demo-btn svg{width:13px;height:13px;flex:0 0 auto}
+  .guide-notify-smart{display:block;margin-top:4px;padding:5px 9px;border-radius:9px;background:var(--sage-soft);color:var(--sage);font-size:12.5px;line-height:1.55;font-weight:600}
   .guide-demo-btn:hover,.guide-demo-btn:focus-visible{border-color:var(--sage);outline:2px solid rgba(76,107,83,.25);outline-offset:1px}
   .guide-demo-bg{position:fixed;inset:0;z-index:1300;background:rgba(20,18,14,.58);display:flex;align-items:center;justify-content:center;padding:16px}
   .guide-demo-bg[hidden]{display:none}
@@ -2256,24 +2257,25 @@
   .jae-more-hint{font-size:11px;color:rgba(255,243,214,.62);line-height:1.4;margin:2px 0 0}
   #jaeRelSelect{flex:0 0 92px}
   #jaeGenderSelect,#jaeRoleSelect{flex:0 0 42%;max-width:44%}
-  .jae-pick-wrap{position:relative;flex:0 0 auto}
+  .jae-pick-wrap{position:relative;flex:1 1 100%;width:100%}
   .jae-type-bubble{
-    position:absolute;left:0;bottom:calc(100% + 9px);z-index:20;
+    position:absolute;left:50%;bottom:calc(100% + 9px);z-index:20;transform:translateX(-50%);
     background:#FFF7E8;color:#3A2616;border:1px solid rgba(208,154,74,.65);
     border-radius:12px;padding:7px 11px;font-size:11.5px;font-weight:700;white-space:nowrap;
     box-shadow:0 8px 20px rgba(0,0,0,.42);pointer-events:none;
-    animation:jaeBubblePop .2s ease-out
+    animation:jaeBubblePopC .2s ease-out
   }
   .jae-type-bubble::after{
-    content:'';position:absolute;left:22px;top:100%;
+    content:'';position:absolute;left:50%;margin-left:-6px;top:100%;
     border:6px solid transparent;border-top-color:#FFF7E8
   }
   .jae-type-bubble[hidden]{display:none!important}
   @keyframes jaeBubblePop{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  @keyframes jaeBubblePopC{from{opacity:0;transform:translate(-50%,4px)}to{opacity:1;transform:translate(-50%,0)}}
   .jae-pick-btn{
-    flex:0 0 auto;min-width:86px;padding:8px 9px;border-radius:8px;
+    display:block;width:100%;min-height:44px;padding:10px 12px;border-radius:10px;
     border:1px solid rgba(255,214,132,.48);background:rgba(255,192,88,.16);
-    color:#FFE7B3;font:inherit;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap
+    color:#FFE7B3;font:inherit;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap;letter-spacing:.02em
   }
   .jae-form-row1 input[type="date"]{flex:1;min-width:0}
   .jae-board{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:348px;margin:12px auto 0}
@@ -2344,9 +2346,9 @@
   .jae-auto-btns{display:flex;gap:6px;justify-content:flex-end;margin-top:6px}
   .jae-auto-btns button{padding:3px 10px;border-radius:999px;border:1px solid rgba(208,154,74,.55);background:#fff;color:#3A2616;font:inherit;font-size:11px;font-weight:700;cursor:pointer}
   .jae-auto-btns .jae-auto-yes{background:#FFE2A6}
-  .jae-cal-row{display:flex;align-items:center;gap:8px;min-height:22px}
-  .jae-cal-seg{display:inline-flex;border:1px solid rgba(255,226,154,.28);border-radius:999px;overflow:hidden}
-  .jae-cal-seg button{padding:3px 11px;border:0;background:transparent;color:rgba(255,235,190,.72);font:inherit;font-size:11px;font-weight:600;line-height:1.5;cursor:pointer}
+  .jae-cal-row{display:flex;align-items:center;gap:6px;min-height:22px}
+  .jae-cal-seg{display:inline-flex;flex:0 0 auto;border:1px solid rgba(255,226,154,.28);border-radius:999px;overflow:hidden}
+  .jae-cal-seg button{padding:5px 11px;border:0;background:transparent;color:rgba(255,235,190,.72);font:inherit;font-size:11.5px;font-weight:600;line-height:1.5;cursor:pointer;white-space:nowrap}
   .jae-cal-seg button[aria-pressed="true"]{background:rgba(255,192,88,.26);color:#FFF7E2}
   .jae-form .jae-leap-chk{display:inline-flex;flex-direction:row;align-items:center;gap:4px;font-size:11px;color:#FFE7B3;cursor:pointer;white-space:nowrap}
   .jae-form .jae-leap-chk input{width:13px;height:13px;margin:0;padding:0;flex:0 0 auto;accent-color:#FFB84A}
@@ -2386,7 +2388,7 @@
   .jae-step strong{display:block;font-size:12.5px;color:#FFE7B3;margin-bottom:2px}
   .jae-step.done{background:rgba(255,204,112,.14);border-color:rgba(255,214,132,.34);color:#FFF2CC}
   .jae-step.next{background:rgba(255,192,88,.22);border-color:rgba(255,214,132,.78);box-shadow:0 0 12px rgba(255,196,88,.22);color:#FFF7E2}
-  .jae-form{position:relative;max-width:344px;margin:14px auto 0;padding:10px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,226,154,.18);text-align:left;display:flex;flex-direction:column;gap:8px}
+  .jae-form{position:relative;max-width:344px;margin:6px auto 0;padding:10px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,226,154,.18);text-align:left;display:flex;flex-direction:column;gap:8px}
   .jae-focus-tip{
     position:absolute;left:8px;z-index:25;max-width:calc(100% - 16px);
     padding:6px 10px;border-radius:10px;pointer-events:none;
@@ -2405,7 +2407,11 @@
     .jae-form-row2 select,.jae-form-row2 input{font-size:11.5px;padding:7px 5px}
     #jaeRelSelect{flex:0 0 84px}
     #jaeGenderSelect,#jaeRoleSelect{flex:0 0 41%}
-    .jae-date-hint{font-size:11px!important}
+    .jae-cal-row{gap:4px}
+    .jae-cal-seg button{padding:4px 7px;font-size:10.5px}
+    .jae-form .jae-leap-chk{gap:3px;font-size:10.5px}
+    .jae-date-wrap input[type="date"]{font-size:12px;padding:7px 6px}
+    .jae-date-hint{left:7px;right:24px;font-size:11px!important}
   }
   .jae-form label{font-size:11.5px;color:rgba(255,243,214,.78);display:flex;flex-direction:column;gap:4px}
   .jae-form input,.jae-form textarea{width:100%;box-sizing:border-box;padding:8px 10px;border-radius:8px;border:1px solid rgba(255,226,154,.24);background:rgba(0,0,0,.35);color:#FFF5DE;font:inherit;font-size:13px}
@@ -3451,10 +3457,6 @@
             <div class="jae-type-bubble" id="jaeTypeBubble" hidden>먼저 재를 선택해 주세요 🙏</div>
             <button class="jae-pick-btn" id="jaeTypeBtn" type="button" aria-haspopup="dialog">재 선택 ▾</button>
           </div>
-          <div class="jae-date-wrap is-empty" id="jaeDateWrap">
-            <input id="jaeDateInput" type="date" aria-label="날짜">
-            <span class="jae-date-hint" id="jaeDateHint">날짜 (재 선택 후 입력)</span>
-          </div>
         </div>
         <div class="jae-cal-row" id="jaeCalRow">
           <div class="jae-cal-seg" role="group" aria-label="날짜 구분">
@@ -3462,6 +3464,10 @@
             <button type="button" id="jaeCalLunar" aria-pressed="false">음력</button>
           </div>
           <label class="jae-leap-chk" id="jaeLeapWrap" for="jaeLeapChk" hidden><input type="checkbox" id="jaeLeapChk"><span>윤달</span></label>
+          <div class="jae-date-wrap is-empty" id="jaeDateWrap">
+            <input id="jaeDateInput" type="date" aria-label="날짜">
+            <span class="jae-date-hint" id="jaeDateHint">날짜 (재 선택 후 입력)</span>
+          </div>
         </div>
         <div class="jae-form-row2" id="jaeMainRow">
           <select id="jaeRelSelect" aria-label="영가와의 관계">
@@ -3571,41 +3577,44 @@
     <div class="jae-help-card jae-manual-card">
       <h3 id="jaeManualTitle">📖 사찰의 재(齋) 설명</h3>
       <div id="jaeManualBodyJae">
-        <p>불교의 ‘재’는 유교식 제사와 달리, 떠난 영가께 부처님의 맑은 말씀을 들려드리고 살아있는 이가 함께 공덕을 지어 영가가 미련을 내려놓고 편안히 극락왕생하시길 비는 자리입니다.</p>
+        <p>불교의 ‘재’는 떠난 영가께 부처님의 맑은 말씀을 들려드리고, 살아있는 이가 함께 공덕을 지어 극락왕생을 비는 자리입니다.</p>
         <div class="jae-manual-sec">
           <h4>여섯 가지 재의 뜻</h4>
           <ul>
-            <li><b>49재(칠칠재)</b> : 별세하신 날을 첫날로 삼아 7일마다 일곱 번, 49일째(막재)까지 영가의 극락왕생을 비는 가장 대표적인 추모 기간입니다.</li>
-            <li><b>기제사(매년 기일)</b> : 해마다 돌아오는 기일에 은혜를 기리는 날입니다. 1주기는 ‘소상’, 2주기는 ‘대상’이라 부릅니다. 음력 기일인 경우 그해 양력 날짜로 입력하거나 매년 음력일에 정성을 올리시면 됩니다.</li>
-            <li><b>천도재</b> : 날짜에 매이지 않고, 영가가 이승의 서러움·아픔을 내려놓고 좋은 곳으로 건너가시길 빌어 드리는 재입니다.</li>
-            <li><b>백일재</b> : 별세하신 지 100일째 되는 날, 백일 동안 모은 정성을 영가께 회향하는 자리입니다.</li>
-            <li><b>조상 합동 위령</b> : 집안의 역대 조상님과 인연 있는 모든 영가님을 한자리에 모시고 함께 평안을 빕니다.</li>
-            <li><b>영가천도</b> : 세상에 오래 머물지 못한 아기 영가나 가족처럼 함께한 반려동물의 평안한 안식을 빕니다.</li>
+            <li><b>49재(칠칠재)</b> : 떠나신 날을 첫날로 7일마다 1재~7재, 49일째 막재까지 극락왕생을 빕니다.</li>
+            <li><b>기제사</b> : 해마다 돌아오는 기일(1주기 소상·2주기 대상)에 은혜를 기리고 극락왕생을 빕니다.</li>
+            <li><b>천도재</b> : 날짜에 매이지 않고 영가가 미련과 아픔을 내려놓고 극락으로 가시길 빕니다.</li>
+            <li><b>백일재</b> : 떠나신 지 100일째 되는 날, 백일 동안 모은 정성을 회향합니다.</li>
+            <li><b>조상 합동</b> : 집안의 역대 조상님과 인연 있는 영가님을 한자리에 함께 모십니다.</li>
+            <li><b>영가천도</b> : 오래 머물지 못한 아기 영가와 반려동물의 평안한 안식을 빕니다.</li>
           </ul>
         </div>
         <div class="jae-manual-sec">
           <h4>이 화면에서 쓰는 법</h4>
-          <p><b>49재·백일재</b>는 돌아가신 날(오늘 이전)을 꼭 선택해 주셔야 날짜가 계산되며, <b>기제사</b>는 모실 기일을 예약하듯 고르시면 그날 하루 모시고 다음 날 회향합니다. <b>천도재·조상 합동·영가천도</b>는 날짜 없이도(비우시면 오늘) 모실 수 있습니다. 여러 분을 모시면 아래 목록에 쌓여 위패마다 향(최대 3자루·1/3 이하 시 교체)과 청수가 따로 기억되며, ‘위패 내리기’로 정리할 수 있습니다.</p>
-          <p><b>양력 · 음력</b> : 날짜는 <b>양력·음력</b> 가운데 골라 적으실 수 있고, 음력이시면 <b>윤달</b>도 함께 고르실 수 있습니다. 위패에는 양력 날짜와 함께 <b>(음 MM/DD)</b>로 음력 날짜가 나란히 적힙니다.</p>
-          <p><b>3단계와 회향</b> : <b>49재</b>(막재 49일째)·<b>백일재</b>(100일째)는 그날까지 모신 뒤 다음 날 회향하며, <b>기제사·천도재·조상 합동·영가천도</b>는 정하신 날 <b>당일 하루</b> 모신 뒤 다음 날 회향합니다(날짜를 비우시면 오늘로 모십니다). 예정이거나 회향한 위패는 아래 목록에 그대로 남아 있고, 다시 누르시면 위패 위 먹빛 띠로 그 상태를 조용히 알려 드립니다.</p>
-          <p><b>자동내리기</b> : ‘위패 내리기’ 왼쪽의 <b>자동내리기</b>를 체크해 두시면, 회향 다음 날 작은 위패에 <b>‘내일 자동 내림’</b>을 알린 뒤 그다음 날 자동으로 정리합니다. 체크하지 않으시면 직접 내리실 때까지 보관됩니다.</p>
-          <p><b>일정 알림</b> : <b>알림을 켜 두시면</b> 정하신 날 <b>전날 저녁(17:00)</b>과 <b>당일 아침(08:00)</b>, 그리고 49재 막재·백일재 마지막 날에도 조용히 알려 드립니다. 알림을 누르시면 이 화면이 바로 열립니다. <span style="opacity:.8">(성함·발원문·본관은 기기에만 보관됩니다.)</span></p>
+          <p><b>날짜</b> : <b>49재·백일재</b>는 떠나신 날(오늘까지)을 꼭 골라 주셔야 49일째·100일째가 계산되고, <b>기제사</b>는 모실 기일을 골라 그날 하루 모십니다. <b>천도재·조상 합동·영가천도</b>는 비우시면 오늘로 모십니다.</p>
+          <p><b>양력 · 음력</b> : <b>양력</b>과 <b>음력</b> 가운데 골라 적으실 수 있고, 음력이시면 <b>윤달</b>도 함께 체크하시면 됩니다. 위패에는 양력 날짜와 함께 <b>(음 MM/DD)</b>가 나란히 적힙니다.</p>
+          <p><b>세 단계와 회향</b> : 위패는 <b>예정 → 모시는 중 → 회향</b> 순으로 이어집니다. <b>49재</b>(막재 49일째)·<b>백일재</b>(100일째)는 그날까지 모신 뒤 다음 날 회향하고, <b>기제사·천도재·조상 합동·영가천도</b>는 정하신 날 <b>당일 하루</b> 모신 뒤 다음 날 회향합니다. 예정이거나 회향한 작은 위패를 누르면 위패 위 <b>먹빛 띠</b>로 그 상태를 보여 드립니다.</p>
+          <p><b>자동내리기</b> : ‘위패 내리기’ 왼쪽의 <b>자동내리기</b>를 켜 두시면, 회향한 위패에 <b>‘내일 자동 내림’</b>을 하루 알린 뒤 그다음 날 자동으로 내려 드립니다. 끄시면 직접 내리실 때까지 보관됩니다.</p>
+          <p><b>일정 알림</b> : <span id="jaeSmartNotifyText">알림을 켜 두시면 예약하신 재의 전날 저녁(17:00)·당일 아침(08:00)에 조용히 알려 드립니다.</span></p>
         </div>
       </div>
       <div id="jaeManualBodyTablet" hidden>
-        <p>사찰의 영가 위패는 유교식 지방(顯考·故·神位)과 달리 한국 불교의 전통 예법을 따릅니다.</p>
+        <p>사찰의 영가 위패는 유교식 지방(顯考·故·神位)과 달리 ‘故’를 쓰지 않고, <b>亡</b>(또는 <b>蓮</b>)으로 시작해 <b>靈駕</b>로 맺으며 본관과 호칭으로 예를 갖춥니다.</p>
         <div class="jae-manual-sec">
-          <h4>위패 읽고 쓰는 법</h4>
+          <h4>위패에 적히는 것</h4>
           <ul>
-            <li><b>머리글 亡(망) · 蓮(연)</b> : 일반 영가 위패 맨 위에는 ‘亡’을 쓰고(스님은 ‘先’), 조상 합동이나 아기·반려동물 천도에는 극락 연화생을 비는 뜻으로 ‘蓮’을 씁니다. 유교식 ‘故’ 자는 쓰지 않습니다.</li>
-            <li><b>관계와 호칭</b> : 맨 위 ‘亡’에 이어 본문에 嚴父·慈母 등 관계를 적고, 뒤에 남성은 <b>后人(후인)</b>, 여성은 <b>孺人(유인)</b>을 붙인 뒤 성함 뒤에 <b>靈駕(영가)</b>를 씁니다. 단, 절에서 받은 법명(보살·거사 등)으로 모실 때는 ‘후인/유인’을 붙이지 않고 ‘표기 안 함’으로 두는 것이 사찰 예법입니다.</li>
-            <li><b>두 분 이상 모실 때</b> : 부모님 등 두 분을 함께 모시면 ‘양위영가’, 여러 조상님은 ‘열위영가’라 합니다.</li>
-            <li><b>모시는 이 伏爲(복위) · 記付(기부)</b> : 아랫사람이 윗분을 모실 때는 ‘행효자 ○○○ <b>伏爲</b>’, 윗사람이 아랫분이나 남편이 아내를 모실 때는 ‘○○○ <b>記付</b>’라 씁니다.</li>
+            <li><b>머리글</b> : 일반 영가는 <b>亡</b>, 조상 합동과 영가천도(아기·반려동물)는 극락 연화생을 비는 <b>蓮</b>을 씁니다.</li>
+            <li><b>관계</b> : 嚴父(아버지)·慈母(어머니)·先考妣(부모님 함께)·祖父·祖母·祖考妣·家夫(남편)·室人(아내)·兄·弟·子女 중에서 고른 관계로 자동으로 적힙니다(친지·인연은 호칭 없이).</li>
+            <li><b>后人 · 孺人</b> : 남성은 <b>后人</b>, 여성은 <b>孺人</b>을 성함 앞에 붙입니다(아버지·어머니 등은 관계만 골라도 자동, 나머지는 ‘더 적기’의 성별에서 고름). 절에서 받은 법명으로 모시면 ‘표기 안 함’으로 두시면 됩니다.</li>
+            <li><b>본관</b> : 관계 뒤, 성함 앞에 ‘김해 后人’처럼 붙습니다(선택 · 비워 두셔도 됩니다).</li>
+            <li><b>성함 끝</b> : 한 분은 <b>靈駕</b>, 두 분은 <b>양위영가</b>, 조상 합동은 <b>열위영가</b>로 맺습니다.</li>
+            <li><b>모시는 이</b> : 윗분께 올리면 <b>伏爲</b>(행효자 홍길동 伏爲), 아랫분을 추모하면 <b>記付</b>를 붙입니다(관계로 자동).</li>
+            <li><b>표기법</b> : <b>절 정식</b>(한자 호칭)과 <b>쉬운 한글</b>(예: 아버지 홍길동 영가 / 아들 홍길동 삼가 올림) 중에서 고르실 수 있습니다.</li>
           </ul>
         </div>
         <div class="jae-manual-sec">
           <h4>이 화면에서 쓰는 법</h4>
-          <p>‘재 선택’에서 종류를 고른 뒤 날짜와 관계·성함을 적으시면 사찰 예법에 맞춰 위패가 자동 완성됩니다. 두 분을 쉼표(,)로 구분해 적으시면 ‘홍길동 · 김영희 양위영가’처럼 이어져 표시되며, 본관이나 모시는 분 성함까지 적고 싶을 때만 ‘더 적기’를 열어 채우시면 됩니다.</p>
+          <p><b>재 선택 → 날짜 → 관계·성함</b>을 적으시면 위패가 자동으로 완성됩니다. 두 분은 쉼표(,)로 적으시면 성함 부분이 ‘홍길동 · 김영희 양위영가’로 이어지고, 표기법·성별·본관·모시는 이는 <b>‘▾ 본관 · 모시는 이 더 적기’</b>를 여셔서 채우시면 됩니다(영가천도는 이름·날짜만으로 모십니다). 모르는 항목은 비워 두셔도 관계에 맞춰 채워 드립니다.</p>
         </div>
       </div>
       <div class="jae-help-foot"><button id="jaeManualClose" type="button">닫기</button></div>
@@ -3838,7 +3847,7 @@
           <h4>4. 바로가기 앱과 알림</h4>
           <ul>
             <li id="guideShortcutItem"><b>바로가기 앱</b>: 바탕화면에 바로가기를 두시면 주소창 없이 앱처럼 한 번에 열려, 글 읽기와 니까야가 더 편합니다. <button type="button" class="guide-demo-btn" data-guide-demo="shortcut" aria-label="바로가기 앱 화면 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6" fill="currentColor" stroke="none"/><path d="m5 17 4.5-4 3 2.5L16 12l3 3"/></svg>화면 보기</button></li>
-            <li><b>알림</b>: 켜 두시면 아침·점심·저녁 새 글, 니까야 새 말씀, 예약한 재의 전날 저녁·당일 아침(막재·백일재 마지막 날 포함)을 조용히 알려 드립니다. 누르시면 해당 화면이 바로 열립니다. <button type="button" class="guide-demo-btn" data-guide-demo="notify" aria-label="알림 화면 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6" fill="currentColor" stroke="none"/><path d="m5 17 4.5-4 3 2.5L16 12l3 3"/></svg>화면 보기</button></li>
+            <li><b>알림</b>: 켜 두시면 아침·점심·저녁 새 글, 니까야 새 말씀, 예약한 재의 전날 저녁·당일 아침(막재·백일재 마지막 날 포함)을 조용히 알려 드립니다. 누르시면 해당 화면이 바로 열립니다. <button type="button" class="guide-demo-btn" data-guide-demo="notify" aria-label="알림 화면 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6" fill="currentColor" stroke="none"/><path d="m5 17 4.5-4 3 2.5L16 12l3 3"/></svg>화면 보기</button><span class="guide-notify-smart" id="guideSmartNotifyText"></span></li>
           </ul>
         </div>
       </div>
@@ -3853,7 +3862,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1449a</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1507a</p>
   </footer>
 </div>
 
@@ -15206,7 +15215,7 @@ if (guideToggleBtn && guideCard){
   guideToggleBtn.addEventListener('click', () => {
     guideCard.hidden = !guideCard.hidden;
     guideToggleBtn.setAttribute('aria-expanded', String(!guideCard.hidden));
-    if (!guideCard.hidden) syncGuideShortcutItem();
+    if (!guideCard.hidden){ syncGuideShortcutItem(); syncJaeSmartNotifyHint(); }
   });
 }
 /* 이미 바로가기 앱으로 설치·실행 중이면 안내 모달의 '바로가기 앱' 항목은 조용히 숨긴다(알림 항목은 유지) */
@@ -15317,6 +15326,7 @@ async function enablePush(){
     });
     try { localStorage.setItem(PUSH_LS, '1'); } catch(e){}
     setPushBtn(true);
+    syncJaeSmartNotifyHint();
     toast('알림을 켰어요. 새 소식이 오면 알려 드릴게요.');
   } catch (e){
     console.warn('[쉼터] 알림 켜기 실패', e);
@@ -15338,6 +15348,7 @@ async function disablePush(){
     } catch(e){}
     try { localStorage.removeItem(PUSH_LS); } catch(e){}
     setPushBtn(false);
+    syncJaeSmartNotifyHint();
     toast('알림을 껐어요');
   } catch (e){
     console.warn('[쉼터] 알림 끄기 실패', e);
@@ -15380,6 +15391,35 @@ if (pushToggleBtn){
     if (pushHint) pushHint.hidden = true;
   }
 }
+
+/* ---------- 기기·알림 상태에 맞춘 스마트 알림 안내 (재 설명·마음 쉼터 안내 공용) ---------- */
+function pushIsOn(){
+  try {
+    if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return false;
+    if (pushToggleBtn && pushToggleBtn.getAttribute('aria-pressed') === 'true') return true;
+    return localStorage.getItem(PUSH_LS) === '1';
+  } catch(e){ return false; }
+}
+function jaeSmartNotifyMessage(){
+  const isIos = pushIsIos();
+  if (pushIsOn()){
+    return '알림이 켜져 있습니다. 예약하신 재의 전날 저녁(17:00)과 당일 아침(08:00), 막재·백일재 마지막 날에 조용히 알려 드리며 누르시면 바로 이 화면으로 열립니다.';
+  }
+  if (isIos && !isStandaloneApp){
+    return '아이폰에서는 먼저 바로가기 앱(공유 → 홈 화면에 추가)으로 열어 주셔야 알림을 켤 수 있습니다.';
+  }
+  if (isStandaloneApp){
+    return '바로가기 앱으로 보고 계시니, 알림만 켜 두시면 전날 저녁(17:00)과 당일 아침(08:00)에 조용히 알려 드립니다.';
+  }
+  return '알림을 켜 두시면 전날 저녁(17:00)·당일 아침(08:00)에 조용히 알려 드립니다. 바로가기 앱으로 여시면 더 안정적입니다.';
+}
+function syncJaeSmartNotifyHint(){
+  const msg = jaeSmartNotifyMessage();
+  const a = $('#jaeSmartNotifyText'); if (a) a.textContent = msg;
+  const b = $('#guideSmartNotifyText'); if (b) b.textContent = msg;
+}
+syncJaeSmartNotifyHint();
+document.addEventListener('visibilitychange', ()=>{ if (!document.hidden) syncJaeSmartNotifyHint(); });
 
 
 /* ============================================================
@@ -17636,6 +17676,7 @@ function renderJaeTab(){
   const manualBg = $('#jaeManualBg'), mTitle = $('#jaeManualTitle'), mJae = $('#jaeManualBodyJae'), mTab = $('#jaeManualBodyTablet');
   const openManual = (kind)=>{
     if (!manualBg) return;
+    syncJaeSmartNotifyHint();
     const isTab = kind === 'tablet';
     if (mTitle) mTitle.textContent = isTab ? '🪷 절 위패 읽고 쓰는 법' : '📖 사찰의 재(齋) 설명';
     if (mJae) mJae.hidden = isTab;
