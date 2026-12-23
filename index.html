@@ -3900,7 +3900,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1749b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1751b</p>
   </footer>
 </div>
 
@@ -16640,7 +16640,7 @@ const JAE_META = {
     defName: '인연 靈駕',
     nameLabel: '영가 성함 또는 법명',
     namePh: '영가 성함 또는 법명 (예: 홍길동)',
-    dateLabel: '돌아가신 날 (49일째까지 · 다음 날 회향)',
+    dateLabel: '돌아가신 날 (비우시면 오늘부터 49일 · 다음 날 회향)',
     dateEmpty: '날짜를 비우시면 오늘을 첫날로 1재~막재가 계산됩니다',
     wishPh: '예: 아미타부처님 품 안에서 평안히 극락왕생하시옵소서'
   },
@@ -16673,7 +16673,7 @@ const JAE_META = {
     defName: '인연 靈駕',
     nameLabel: '영가 성함 또는 법명',
     namePh: '영가 성함 또는 법명',
-    dateLabel: '돌아가신 날 (100일째까지 · 다음 날 회향)',
+    dateLabel: '돌아가신 날 (비우시면 오늘부터 100일 · 다음 날 회향)',
     dateEmpty: '날짜를 비우시면 오늘을 첫날로 백일째가 계산됩니다',
     wishPh: '예: 백일 정성 회향하오니 극락왕생하시옵소서'
   },
@@ -16712,10 +16712,10 @@ const JAE_META = {
   }
 };
 const JAE_HELP = {
-  '49': { title: '49재 (칠칠재 · 1재~막재)', body: '돌아가신 날을 첫날로 삼아 7일마다 일곱 번(총 49일) 정성을 올리는 불교의 가장 대표적인 추모 기간이에요. 일곱 번째인 49일째를 “막재”라고 부르며, 그동안 영가가 낯선 길을 헤매지 않고 편안히 좋은 곳으로 가시길 비는 마음으로 기도합니다.' },
+  '49': { title: '49재 (칠칠재 · 1재~막재)', body: '돌아가신 날을 첫날로 삼아 7일마다 일곱 번(총 49일) 정성을 올리는 불교의 가장 대표적인 추모 기간이에요. 일곱 번째인 49일째를 “막재”라고 부르며, 그동안 영가가 낯선 길을 헤매지 않고 편안히 좋은 곳으로 가시길 비는 마음으로 기도합니다. 날짜를 비우시면 오늘을 첫날로 삼습니다.' },
   gijesa: { title: '기제사 (매년 기일 · 소상 · 대상)', body: '해마다 돌아오는 고인의 기일(돌아가신 날)에 모시는 자리예요. 돌아가신 지 1년 되는 날은 “소상”, 2년 되는 날은 “대상”이라고 부릅니다. 이곳에서는 그해 기일에 하루 모시고 다음 날 회향하며, 다음 해에는 다시 새로 모셔 주세요.' },
   cheondo: { title: '천도재 (상시 발원)', body: '49재 기간이 지났거나 날짜와 상관없이, 영가가 이승의 미련·서러움·아픔을 모두 내려놓고 부처님 빛을 따라 편안한 곳(극락)으로 건너가시길 빌어 드리는 재예요. 마음 쓰이는 분이 계실 때 언제든 올리실 수 있습니다.' },
-  '100': { title: '백일재 (100일 회향)', body: '돌아가신 날을 첫날로 100일째 되는 날까지 모시고 다음 날 회향하는 자리예요. 49재를 마친 뒤에도 채 가시지 않은 그리움을 달래며, 100일 동안 모은 기도와 정성을 영가께 고스란히 회향(돌려드림)하는 의미가 있습니다.' },
+  '100': { title: '백일재 (100일 회향)', body: '돌아가신 날을 첫날로 100일째 되는 날까지 모시고 다음 날 회향하는 자리예요. 49재를 마친 뒤에도 채 가시지 않은 그리움을 달래며, 100일 동안 모은 기도와 정성을 영가께 고스란히 회향(돌려드림)하는 의미가 있습니다. 날짜를 비우시면 오늘을 첫날로 삼습니다.' },
   chilil: { title: '영가 7일 기도 (칠일불공)', body: '오늘(예약일)부터 일곱 날 동안 영가님을 모시고 기도하는 자리예요. 7일이 지나면 다음 날 회향합니다.' },
   joint: { title: '조상 합동 위령 (백중 · 명절)', body: '어느 한 분만 따로 모시는 대신, 우리 집안의 역대 조상님들과 인연 있는 모든 영가님을 한자리에 모시고 함께 평안을 비는 자리예요. 명절이나 백중(음력 7월 15일), 동지 같은 때 온 가족 마음 모으기 좋습니다.' },
   pet: { title: '영가천도 (아기 · 반려동물)', body: '세상에 오래 머물지 못하고 떠난 어린 아기 영가나, 가족처럼 곁을 지켜 주다 떠난 반려동물을 위한 천도 자리예요. 작고 여린 영혼이 아픔 없는 따뜻한 곳에서 마음껏 쉬고 행복하길 비는 다정한 기도입니다.' }
@@ -17652,7 +17652,7 @@ function renderJaeTab(){
   window._hideJaeLongConfirm = hideJaeLongConfirm;
   ['jaeNameInput','jaeBonInput','jaeOfferInput','jaeWishInput','jaeRelSelect','jaeGenderSelect','jaeStyleSelect','jaeRoleSelect','jaeDateInput','jaeLunarYearSel','jaeLunarMonthSel','jaeLunarDaySel','jaeLeapChk'].forEach(fid => {
     const el = document.getElementById(fid);
-    if (el){ el.addEventListener('input', hideJaeLongConfirm); el.addEventListener('change', hideJaeLongConfirm); }
+    if (el){ el.addEventListener('input', () => { hideJaeLongConfirm(); hideJaeDateEmptyConfirm(); }); el.addEventListener('change', () => { hideJaeLongConfirm(); hideJaeDateEmptyConfirm(); }); }
   });
   document.addEventListener('click', e=>{
     if (!jaeDateEmptyEl || jaeDateEmptyEl.hidden) return;
