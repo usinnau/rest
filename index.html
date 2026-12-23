@@ -2213,6 +2213,8 @@
   .jae-lunar-cal-toggle{flex:0 0 auto;width:34px;height:34px;border-radius:9px;border:1px solid rgba(255,226,154,.35);background:rgba(255,192,88,.14);color:#FFE7B3;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}
   .jae-lunar-cal{margin-top:8px;padding:10px;border-radius:14px;border:1px solid rgba(255,226,154,.28);background:linear-gradient(180deg,rgba(255,226,154,.10),rgba(14,10,6,.55));box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
   .jae-lunar-cal[hidden]{display:none!important}
+  .jae-date-info-bubble{margin-top:8px;padding:9px 12px;border-radius:14px;border:1px solid rgba(255,226,154,.45);background:rgba(58,38,22,.92);color:#FFF3D6;font-size:13px;font-weight:700;line-height:1.45;word-break:keep-all}
+  .jae-date-info-bubble[hidden]{display:none!important}
   .jae-lunar-cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
   .jae-lunar-cal-title{font-size:13px;font-weight:700;color:#FFE7B3;letter-spacing:.02em;text-align:center;flex:1}
   .jae-lunar-cal-nav{width:30px;height:30px;border-radius:999px;border:1px solid rgba(255,226,154,.35);background:rgba(255,192,88,.12);color:#FFE7B3;font:inherit;cursor:pointer}
@@ -3511,6 +3513,7 @@
               <button type="button" class="jae-lunar-cal-toggle" id="jaeLunarCalToggle" aria-label="음력 달력 펼치기" aria-expanded="true" title="음력 달력"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5" stroke="currentColor" stroke-width="1.7"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="8" cy="14" r="1.15" fill="currentColor"/><circle cx="12" cy="14" r="1.15" fill="currentColor"/><circle cx="16" cy="14" r="1.15" fill="currentColor"/></svg></button>
             </div>
           </div>
+          <div class="jae-date-info-bubble" id="jaeDateInfoBubble" hidden></div>
           <div class="jae-lunar-cal" id="jaeLunarCal" hidden>
             <div class="jae-lunar-cal-head">
               <button type="button" class="jae-lunar-cal-nav" id="jaeLunarPrev" aria-label="이전 음력 달">‹</button>
@@ -3928,7 +3931,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1840b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1842b</p>
   </footer>
 </div>
 
@@ -17140,8 +17143,13 @@ window._jaeLunarPickDay = function(btn){
   if (box){ box.hidden = true; box.style.display = 'none'; }
   setTimeout(() => {
     const msg = window._jaeDateInfoMsg ? window._jaeDateInfoMsg() : '';
-    if (msg && typeof toast === 'function') toast(msg);
-    else if (window._showJaeDateInfo) window._showJaeDateInfo();
+    const bubble = $('#jaeDateInfoBubble');
+    if (msg && bubble){
+      bubble.textContent = msg;
+      bubble.hidden = false;
+      clearTimeout(window._jaeDateInfoBubbleTimer);
+      window._jaeDateInfoBubbleTimer = setTimeout(() => { bubble.hidden = true; }, 4500);
+    }
   }, 300);
 };
 function renderJaeLunarCal(){
