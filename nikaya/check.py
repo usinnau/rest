@@ -424,8 +424,8 @@ for _n in _notes_doc["notes"]:
         fail(f"notes.json seq {_seq} word {_word!r}: occ must be positive int")
     if _n["status"] not in ("done", "pending"):
         fail(f"notes.json seq {_seq} word {_word!r}: status must be done/pending")
-    if _n["by"] not in ("doban", "gilbeot"):
-        fail(f"notes.json seq {_seq} word {_word!r}: by must be doban/gilbeot")
+    if _n["by"] not in ("doban", "gilbeot", "user"):
+        fail(f"notes.json seq {_seq} word {_word!r}: by must be doban/gilbeot/user")
     if not isinstance(_n["text"], str) or (_n["status"] == "done" and not _n["text"].strip()):
         fail(f"notes.json seq {_seq} word {_word!r}: done note needs text")
     _note_count_by_seq[_seq] = _note_count_by_seq.get(_seq, 0) + 1
