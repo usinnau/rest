@@ -3931,7 +3931,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1850b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1854b</p>
   </footer>
 </div>
 
@@ -16950,24 +16950,22 @@ function rebuildJaeLunarDays(){
   let m = parseInt(ms.value, 10) || 0;
   const isLeap = !!(lc && lc.checked);
   if (formJaeType){
-    const maxY = jaeLunarMaxYear();
+    const minSolar = formJaeType === '49' ? addJaeDaysKey(TODAY, -48) : formJaeType === '100' ? addJaeDaysKey(TODAY, -99) : TODAY;
+    const maxSolar = (formJaeType === '49' || formJaeType === '100') ? TODAY : addJaeDaysKey(TODAY, 1826);
+    const minL = solarToLunar(minSolar), maxL = solarToLunar(maxSolar);
+    const minY = minL ? minL.year : JAE_LUNAR_MIN_YEAR;
+    const maxY = maxL ? maxL.year : jaeLunarMaxYear();
     let yh = '';
-    for (let yy = JAE_LUNAR_MIN_YEAR; yy <= maxY; yy++){
-      let ok = false;
-      for (let mm = 1; mm <= 12 && !ok; mm++) for (let dd = 1; dd <= 30; dd++){ if (jaeLunarSolarAllowed(lunarToSolar(yy, mm, dd, false))){ ok = true; break; } }
-      if (ok) yh += `<option value="${yy}">${yy}년</option>`;
-    }
+    for (let yy = minY; yy <= maxY; yy++) yh += `<option value="${yy}">${yy}년</option>`;
     ys.innerHTML = yh;
-    if (![...ys.options].some(o => o.value === String(y))) y = parseInt(ys.options[0]?.value || '0', 10) || 0;
+    if (y < minY || y > maxY) y = minY;
     ys.value = String(y);
+    const minM = (minL && y === minL.year) ? minL.month : 1;
+    const maxM = (maxL && y === maxL.year) ? maxL.month : 12;
     let mh = '<option value="">월</option>';
-    for (let mm = 1; mm <= 12; mm++){
-      let ok = false;
-      for (let dd = 1; dd <= 30; dd++){ if (jaeLunarSolarAllowed(lunarToSolar(y, mm, dd, isLeap))){ ok = true; break; } }
-      if (ok) mh += `<option value="${mm}">${mm}월</option>`;
-    }
+    for (let mm = minM; mm <= maxM; mm++) mh += `<option value="${mm}">${mm}월</option>`;
     ms.innerHTML = mh;
-    if (![...ms.options].some(o => o.value === String(m))) m = 0;
+    if (m < minM || m > maxM) m = 0;
     ms.value = m ? String(m) : '';
   }
   let maxDays = 30;
