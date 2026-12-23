@@ -3895,7 +3895,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1641b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261223-1642b</p>
   </footer>
 </div>
 
@@ -16694,16 +16694,20 @@ let _jaeLunarFmt = null, _jaeLunarFmtChecked = false;
 function getJaeLunarFmt(){
   if (_jaeLunarFmtChecked) return _jaeLunarFmt;
   _jaeLunarFmtChecked = true;
-  try {
-    const fmt = new Intl.DateTimeFormat('en-u-ca-chinese', { year:'numeric', month:'numeric', day:'numeric', timeZone:'Asia/Seoul' });
-    const parts = fmt.formatToParts(new Date(Date.UTC(2026, 11, 31, 3))); // 2026-12-31 12:00 KST = 음 11/23
-    let mo = 0, da = 0;
-    parts.forEach(p => {
-      if (p.type === 'month') mo = parseInt(String(p.value).replace(/\D+/g, ''), 10) || 0;
-      else if (p.type === 'day') da = parseInt(String(p.value).replace(/\D+/g, ''), 10) || 0;
-    });
-    if (mo === 11 && da === 23) _jaeLunarFmt = fmt;
-  } catch(e){ _jaeLunarFmt = null; }
+  // 우리나라 음력(단기력 dangi)을 먼저 쓰고, 지원하지 않는 브라우저에서만 중국 음력으로 대신한다.
+  for (const cal of ['dangi', 'chinese']){
+    try {
+      const fmt = new Intl.DateTimeFormat('en-u-ca-' + cal, { year:'numeric', month:'numeric', day:'numeric', timeZone:'Asia/Seoul' });
+      if (fmt.resolvedOptions().calendar !== cal) continue;
+      const parts = fmt.formatToParts(new Date(Date.UTC(2026, 11, 31, 3))); // 2026-12-31 12:00 KST = 음 11/23
+      let mo = 0, da = 0;
+      parts.forEach(p => {
+        if (p.type === 'month') mo = parseInt(String(p.value).replace(/\D+/g, ''), 10) || 0;
+        else if (p.type === 'day') da = parseInt(String(p.value).replace(/\D+/g, ''), 10) || 0;
+      });
+      if (mo === 11 && da === 23){ _jaeLunarFmt = fmt; break; }
+    } catch(e){}
+  }
   return _jaeLunarFmt;
 }
 function solarToLunar(ymd){
