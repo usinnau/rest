@@ -3991,7 +3991,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261224-1048b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261224-1050b</p>
   </footer>
 </div>
 
@@ -19170,7 +19170,7 @@ function renderJaeTab(){
     commitJaeForm({ todayConfirmed: true });
   });
   if ($('#jaeLongNo')) $('#jaeLongNo').addEventListener('click', ()=>{ if ($('#jaeLongConfirm')) $('#jaeLongConfirm').hidden = true; });
-  if ($('#jaeLongYes')) $('#jaeLongYes').addEventListener('click', ()=>{ if ($('#jaeLongConfirm')) $('#jaeLongConfirm').hidden = true; commitJaeForm({ longConfirmed: true }); });
+  if ($('#jaeLongYes')) $('#jaeLongYes').addEventListener('click', ()=>{ if ($('#jaeLongConfirm')) $('#jaeLongConfirm').hidden = true; commitJaeForm({ longConfirmed: true, todayConfirmed: true }); });
   const clearBtn = $('#jaeClearBtn');
   if (clearBtn) clearBtn.addEventListener('click', ()=>{
     resetJaeForm(true);
