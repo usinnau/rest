@@ -2868,7 +2868,7 @@
     .nkq-card textarea{font-size:11.5px;padding:8px}
     #nkqSubmit{font-size:14px;padding:11px 8px}
   }
-  /* 카톡 인앱 브라우저 안내 띠 */
+  /* 인앱 브라우저(카톡·네이버·인스타·밴드 등) 안내 띠 */
   #kakaoBar{display:none;position:sticky;top:0;z-index:990;background:var(--paper-2);color:var(--ink);border-bottom:1px solid var(--line);font-family:var(--sans);font-size:12.5px;line-height:1.45}
   #kakaoBar:not([hidden]){display:block}
   #kakaoBar .kb-in{max-width:920px;margin:0 auto;padding:6px 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -2876,30 +2876,119 @@
   #kakaoBar button{font-family:inherit;font-size:12.5px;cursor:pointer;border-radius:999px;white-space:nowrap;flex-shrink:0}
   #kakaoBar .kb-open{background:var(--sage);color:#fff;border:1px solid var(--sage);padding:4px 11px;font-weight:700}
   #kakaoBar .kb-close{background:transparent;color:var(--ink);border:1px solid var(--line);width:26px;height:26px;padding:0;line-height:1;font-size:15px;opacity:.7}
+  html[data-theme="dark"] #kakaoBar .kb-open{color:#10130F}
+  @media (max-width:360px){
+    #kakaoBar .kb-in{padding:5px 8px;gap:6px}
+    #kakaoBar .kb-txt,#kakaoBar button{font-size:12px}
+  }
 </style>
 </head>
 <body>
 <div id="kakaoBar" hidden role="region" aria-label="인터넷 창에서 열기 안내">
   <div class="kb-in">
-    <span class="kb-txt">지금 카톡 화면이에요. 인터넷 창에서 더 알차게 쓰실 수 있어요.</span>
+    <span class="kb-txt" id="kakaoBarText">지금 카톡 화면이에요. 인터넷 창에서 더 알차게 쓰실 수 있어요.</span>
     <button type="button" class="kb-open" id="kakaoBarOpen">열기</button>
     <button type="button" class="kb-close" id="kakaoBarClose" aria-label="닫기">×</button>
   </div>
 </div>
 <script>
+/* 공용 인앱 브라우저 판별·외부 열기 도우미 (카톡·네이버·다음·인스타·페이스북·밴드·라인) */
+function detectInApp(){
+  try{
+    if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return null;
+    if (navigator.standalone === true) return null;
+  }catch(e){}
+  var s = (navigator.userAgent || '').toLowerCase();
+  var os = /iphone|ipad|ipod/.test(s) ? 'ios' : (/android/.test(s) ? 'android' : 'other');
+  if (s.indexOf('kakaotalk') !== -1) return { app: '카톡', isKakao: true, os: os };
+  if (s.indexOf('naver(inapp') !== -1) return { app: '네이버 앱', isKakao: false, os: os };
+  if (s.indexOf('daumapps') !== -1) return { app: '다음 앱', isKakao: false, os: os };
+  if (s.indexOf('instagram') !== -1) return { app: '인스타', isKakao: false, os: os };
+  if (s.indexOf('fban') !== -1 || s.indexOf('fbav') !== -1 || s.indexOf('fb_iab') !== -1) return { app: '페이스북', isKakao: false, os: os };
+  if (s.indexOf('band/') !== -1) return { app: '밴드', isKakao: false, os: os };
+  if (s.indexOf('line/') !== -1) return { app: '라인', isKakao: false, os: os };
+  return null;
+}
+function _inappCopyFallback(text){
+  try{
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.left = '0'; ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus(); ta.select();
+    var ok = false;
+    try{ ok = document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(ta);
+    return ok;
+  }catch(e){ return false; }
+}
+function _inappCopy(text, done){
+  try{
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(
+        function(){ if (done) done(true); },
+        function(){ _inappCopyFallback(text); if (done) done(false); }
+      );
+      return;
+    }
+  }catch(e){}
+  var ok = _inappCopyFallback(text);
+  if (done) done(ok);
+}
+function _inappToast(msg){
+  try{
+    if (typeof window.__shimteoToast === 'function'){ window.__shimteoToast(msg, 5000); return; }
+    var t = document.getElementById('toast');
+    if (!t) return;
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(window.__inappToastT);
+    window.__inappToastT = setTimeout(function(){ t.classList.remove('show'); }, 5000);
+  }catch(e){}
+}
+function openExternalBrowser(info){
+  if (!info) return;
+  try{
+    if (info.isKakao){
+      location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href);
+      return;
+    }
+    if (info.os === 'android'){
+      var u = new URL(location.href);
+      location.href = 'intent://' + u.host + u.pathname + u.search + u.hash + '#Intent;scheme=https;package=com.android.chrome;end';
+      return;
+    }
+    if (info.os === 'ios'){
+      _inappCopy(location.href, function(){ _inappToast('주소를 복사했어요. 오른쪽 메뉴(⋯) → Safari로 열어 주세요'); });
+      return;
+    }
+    _inappCopy(location.href, function(){ _inappToast('주소를 복사했어요. 브라우저 주소창에 붙여 넣어 열어 주세요'); });
+  }catch(e){}
+}
 (function(){
   try{
-    if(!/KAKAOTALK/i.test(navigator.userAgent)) return;
-    if(sessionStorage.getItem('shimteo.kakaoBarClosed') === '1') return;
+    var info = detectInApp();
+    if (!info) return;
+    if (sessionStorage.getItem('shimteo.inappBarClosed') === '1') return;
     var bar = document.getElementById('kakaoBar');
-    if(!bar) return;
+    if (!bar) return;
+    var txt = document.getElementById('kakaoBarText');
+    var openBtn = document.getElementById('kakaoBarOpen');
+    if (info.isKakao || info.os === 'android'){
+      if (txt) txt.textContent = '지금 ' + (info.isKakao ? '카톡' : info.app) + ' 화면이에요. 인터넷 창에서 더 알차게 쓰실 수 있어요.';
+      if (openBtn) openBtn.textContent = '열기';
+    } else if (info.os === 'ios'){
+      if (txt) txt.textContent = '지금 ' + info.app + ' 화면이에요. 메뉴(⋯) → Safari로 열면 더 알차요.';
+      if (openBtn) openBtn.textContent = '주소 복사';
+    } else {
+      if (txt) txt.textContent = '지금 ' + info.app + ' 화면이에요. 인터넷 창에서 더 알차게 쓰실 수 있어요.';
+      if (openBtn) openBtn.textContent = '열기';
+    }
     bar.hidden = false;
-    document.getElementById('kakaoBarOpen').addEventListener('click', function(){
-      location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href);
-    });
+    if (openBtn) openBtn.addEventListener('click', function(){ openExternalBrowser(info); });
     document.getElementById('kakaoBarClose').addEventListener('click', function(){
       bar.hidden = true;
-      try{ sessionStorage.setItem('shimteo.kakaoBarClosed', '1'); }catch(e){}
+      try{ sessionStorage.setItem('shimteo.inappBarClosed', '1'); }catch(e){}
     });
   }catch(e){}
 })();
@@ -4016,7 +4105,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261224-1145a</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261224-1155a</p>
   </footer>
 </div>
 
@@ -4258,6 +4347,7 @@ function toast(msg, ms){
   const t = $('#toast'); t.textContent = msg; t.classList.add('show');
   clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove('show'), ms || 4000);
 }
+try{ window.__shimteoToast = toast; }catch(e){}
 /* 새 글·새 소식 알림 전용 통일 함수 — 앞으로 니까야 새 편·부처님법 답장 알림도 이 함수 하나로 호출합니다.
    target='app'|true → 바로가기 앱에서만 / 'all'(기본) → 푸시로 막 들어온 첫 안내 1회는 건너뛰고 말풍선 표시 */
 let pushNoticeSkipped = false;
@@ -15700,6 +15790,8 @@ window.addEventListener('appinstalled', () => {
   toast('바탕화면에 마음 쉼터가 추가되었습니다 🪷');
 });
 if (appInstallBtn) appInstallBtn.addEventListener('click', async () => {
+  const _ia = detectInApp();
+  if (_ia) { openExternalBrowser(_ia); return; }
   if (deferredInstallPrompt){
     try {
       deferredInstallPrompt.prompt();
@@ -15962,6 +16054,15 @@ function pushIsOn(){
   } catch(e){ return false; }
 }
 function jaeSmartNotifyParts(){
+  const _ia = (typeof detectInApp === 'function') ? detectInApp() : null;
+  if (_ia){
+    if (_ia.isKakao || _ia.os === 'android'){
+      return ['지금 ' + _ia.app + ' 화면이에요. ', ['인터넷 창', 'inapp'], '에서 여시면 바로가기 앱과 알림을 쓰실 수 있어요.'];
+    }
+    if (_ia.os === 'ios'){
+      return ['지금 ' + _ia.app + ' 화면이에요. ', ['주소 복사', 'inapp'], ' 후 Safari로 여시면 바로가기 앱과 알림을 쓰실 수 있어요.'];
+    }
+  }
   const isIos = pushIsIos();
   if (pushIsOn()) return ['알림이 켜져 있습니다. 49재 막재·백일재 백일째·칠일불공 7일째, 그 밖의 재는 모시는 날의 전날 저녁(17:00)과 당일 아침(08:00)에 조용히 알려 드리며 누르시면 영가 49재 화면으로 바로 열립니다.'];
   if (isIos && !isStandaloneApp) return ['먼저 ', ['바로가기 앱', 'install'], '(공유 → 홈 화면에 추가)을 설치해 열어 주시면 알림을 켜실 수 있습니다.'];
@@ -15977,6 +16078,11 @@ function renderJaeSmartNotify(el, parts){
     btn.className = 'smart-notify-link';
     btn.textContent = part[0];
     btn.addEventListener('click', () => {
+      if (part[1] === 'inapp'){
+        const ia = (typeof detectInApp === 'function') ? detectInApp() : null;
+        if (ia) openExternalBrowser(ia);
+        return;
+      }
       if (part[1] === 'push'){
         if (pushToggleBtn && !pushToggleBtn.hidden) pushToggleBtn.click(); else enablePush();
       } else if (appInstallBtn) appInstallBtn.click();
