@@ -3973,7 +3973,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261224-0947b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261224-0958b</p>
   </footer>
 </div>
 
@@ -5612,7 +5612,7 @@ function sgPublicImg(item){
     const x = c.getContext('2d'); x.fillStyle = '#faf6ed'; x.fillRect(0,0,w,h); x.drawImage(cv,0,0,w,h);
     let url = c.toDataURL('image/jpeg', 0.82);
     if ((item.sutra === 'nikaya' || item.sutra === 'post') && item.nk && item.nk.text) {
-      url = sgEmbedMeta(url, { slot: item.sutra, title: item.nk.title || '', sub: item.nk.sub || '', text: item.nk.text });
+      url = sgEmbedMeta(url, { slot: (item.nk.src === 'post' ? 'post' : item.sutra), title: item.nk.title || '', sub: item.nk.sub || '', text: item.nk.text });
     }
     if (url && url.length < 700000) return url;
   }
@@ -5776,7 +5776,7 @@ async function sgWritePublic(){
       sgOpenCustom(meta.slot, meta.text, meta.title, meta.sub);
       const panel2 = $('#panel-sagyeong');
       if (panel2) panel2.scrollIntoView({ behavior:'smooth', block:'start' });
-      if (typeof toast === 'function') toast('그 분의 글을 가져왔어요');
+      if (typeof toast === 'function') toast(meta.slot === 'post' ? '쉬는 글을 가져왔어요' : '니까야 글을 가져왔어요');
       return;
     }
     if (typeof toast === 'function') toast('이 사경은 글 정보를 알 수 없어 바로 쓸 수 없어요'); return;
