@@ -125,6 +125,17 @@
   .brand .mark{width:38px;height:38px;flex:0 0 auto}
   .brand .nm{font-family:var(--serif);font-weight:600;font-size:22px;letter-spacing:.07em;line-height:1.1}
   .brand .tag{display:block;font-size:11.5px;letter-spacing:.02em;color:var(--ink-faint);font-weight:400;font-family:var(--sans);margin-top:2px}
+  /* 성탄절 반짝이 트리 : 지우거나 .xmas-tree-icon{display:none} 으로 숨김 */
+  .xmas-tree-icon{width:32px;height:42px;flex:0 0 auto;margin-left:2px;overflow:visible}
+  .xmas-tree-icon .xstar{transform-box:fill-box;transform-origin:center;animation:xmasStar 2.6s ease-in-out infinite}
+  .xmas-tree-icon .xo{animation:xmasTwinkle 2.2s ease-in-out infinite}
+  .xmas-tree-icon .xo.x2{animation-delay:.45s}
+  .xmas-tree-icon .xo.x3{animation-delay:.9s}
+  .xmas-tree-icon .xo.x4{animation-delay:1.35s}
+  .xmas-tree-icon .xo.x5{animation-delay:1.8s}
+  @keyframes xmasStar{0%,100%{opacity:.72;transform:scale(.86)}50%{opacity:1;transform:scale(1.14)}}
+  @keyframes xmasTwinkle{0%,100%{opacity:.28}50%{opacity:1}}
+  @media (prefers-reduced-motion:reduce){.xmas-tree-icon .xstar,.xmas-tree-icon .xo{animation:none;opacity:1}}
   .bar-r{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .today{
     display:flex;align-items:baseline;gap:7px;font-family:var(--mono);font-size:11.5px;
@@ -132,6 +143,11 @@
     padding:7px 12px;border-radius:999px;box-shadow:var(--shadow)
   }
   .today b{font-family:var(--serif);font-size:14.5px;font-weight:600;color:var(--ink);letter-spacing:.01em}
+  #todayWeek{
+    align-self:center;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+    width:21px;height:21px;border-radius:50%;background:var(--sage);color:var(--paper);
+    font-family:var(--serif);font-weight:700;font-size:12px;line-height:1
+  }
   .icon-btn{
     width:36px;height:36px;border-radius:999px;border:1px solid var(--line);background:var(--card);
     display:inline-flex;align-items:center;justify-content:center;font-size:15px;box-shadow:var(--shadow);
@@ -1706,6 +1722,8 @@
     .bar-r{gap:6px;flex-wrap:nowrap}
     .today{font-size:10.5px;padding:5px 9px;gap:5px;white-space:nowrap}
     .today b{font-size:13px}
+    #todayWeek{width:19px;height:19px;font-size:11px}
+    .xmas-tree-icon{width:27px;height:36px;margin-left:1px}
     .icon-btn{width:33px;height:33px;font-size:14px}
     .sum .v{font-size:19px}
     /* 달력 상단: 년월과 리스트보기, 요약 세 칸을 작은 폰에서도 한 줄로 */
@@ -1737,8 +1755,9 @@
   /* 초소형 화면에서도 상단 1줄 유지: 345px 미만 요일 숨김 → 305px 이하 로고·글자 자동 축소 */
   @media (max-width:345px){
     .bar{flex-wrap:nowrap;gap:6px}
-    #todayWeek{display:none}
-    .today{padding:5px 9px}
+    .today{padding:5px 8px}
+    #todayWeek{width:18px;height:18px;font-size:10.5px}
+    .xmas-tree-icon{width:25px;height:33px}
     .perf-row{gap:6px}
     .pills{gap:4px}
     .pill{padding:3px 5px;font-size:10.5px}
@@ -1760,6 +1779,8 @@
     .brand .tag{font-size:clamp(9.5px,3vw,10.5px)}
     .today{padding:4px 7px;font-size:10px}
     .today b{font-size:12px}
+    #todayWeek{width:17px;height:17px;font-size:10px}
+    .xmas-tree-icon{width:22px;height:29px}
     .icon-btn{width:28px;height:28px;font-size:13px}
   }
   /* 좁은 폰(390px)에서도 수행 칩 세 개와 미니 라디오가 한 줄에 정갈하게 */
@@ -3025,6 +3046,22 @@ function openExternalBrowser(info){
           <span class="nm">마음 쉼터</span>
           <span class="tag">매일의 작은 수행</span>
         </div>
+        <!-- 성탄절 반짝이 트리 (SVG) : 지우면 사라짐. 날짜 제한은 .xmas-tree-icon 클래스에 걸면 됩니다 -->
+        <svg id="xmasTreeIcon" class="xmas-tree-icon" viewBox="0 0 32 42" role="img" aria-label="성탄절 트리">
+          <rect x="14.3" y="33.5" width="3.4" height="6.6" rx="1.2" fill="#7A5230"/>
+          <path d="M16 9.2 L23.4 19.2 H8.6 Z" fill="#4E9463"/>
+          <path d="M16 15.8 L26.6 28.2 H5.4 Z" fill="#3F8257"/>
+          <path d="M16 22.2 L29.4 36.8 H2.6 Z" fill="#357048"/>
+          <path class="xstar" d="M16 1.6 L17.9 4.9 L21.6 5.2 L18.8 7.7 L19.6 11.3 L16 9.4 L12.4 11.3 L13.2 7.7 L10.4 5.2 L14.1 4.9 Z" fill="#F4C657"/>
+          <circle class="xo x1" cx="12.2" cy="21.4" r="1.45" fill="#D8473F"/>
+          <circle class="xo x2" cx="20.6" cy="25.2" r="1.5" fill="#F5D06B"/>
+          <circle class="xo x3" cx="15.6" cy="30.4" r="1.45" fill="#FFF6E5"/>
+          <circle class="xo x4" cx="9.4" cy="32.4" r="1.35" fill="#D8473F"/>
+          <circle class="xo x5" cx="22.8" cy="33" r="1.4" fill="#FFF6E5"/>
+          <circle class="xo x1" cx="19.6" cy="15.6" r="1.2" fill="#FFF6E5"/>
+          <circle class="xo x4" cx="13.4" cy="14.4" r="1.2" fill="#F5D06B"/>
+          <circle class="xo x2" cx="16" cy="35.4" r="1.15" fill="#D8473F"/>
+        </svg>
       </div>
       <div class="bar-r">
         <div class="today"><b id="todayLabel">오늘</b><span id="todayWeek"></span></div>
@@ -4121,7 +4158,7 @@ function openExternalBrowser(info){
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261224-2240b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261225-0255a</p>
   </footer>
 </div>
 
@@ -4400,7 +4437,10 @@ applyTheme();
 (function(){
   const d = new Date();
   $('#todayLabel').textContent = `${d.getMonth()+1}월 ${d.getDate()}일`;
-  $('#todayWeek').textContent = `${WD[d.getDay()]}요일`;
+  const wk = $('#todayWeek');
+  wk.textContent = WD[d.getDay()]; /* 상단 배지는 한 글자만 */
+  wk.title = `${WD[d.getDay()]}요일`;
+  wk.setAttribute('aria-label', `${WD[d.getDay()]}요일`);
 })();
 
 /* ============================================================
