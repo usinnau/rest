@@ -451,6 +451,17 @@ for _n in _notes_doc["notes"]:
     if _occ > _found:
         fail(f"notes.json seq {_seq}: occ {_occ} exceeds body occurrences {_found} for {_word!r}")
 
+# 전편 조사(2026-12-25)에서 나온 반복 오류 기계 검사
+_FORBIDDEN = [";", "·", "!", ":", "보시(布施)오", "보시(布施)는", "보시(布施)고", "살펴보시(布施)", "업(業)신여", "그런 식(識)", "지혜(智慧)로운", "존재가(在家)", "존재(有)", "대범천(梵天)", "추락(墮落)", "집착(取)", "변정천", "요지부동", "인멸", "거룩함에서 난", "영혼과 몸", "청정한 삶", "웨살리", "찰제리", "계목", "학습 조항", "왕께 대해", "돌아오지 않음라고", "돌아오지 않음고", "거짓 말", "지각있는", "지각없는", "딴것", "카페트", "파빌리온", "무작위(無作)", "사문(沙門)과경", "일곱 백", "계행의 무리"]
+for _seq, _screen in _body_by_seq.items():
+    for _bad in _FORBIDDEN:
+        if _bad in _screen:
+            fail(f"seq {_seq}: forbidden pattern {_bad!r} (점검표)")
+    if re.search(r"\((?=[^)]*[一-鿿])(?=[^)]*[가-힣])[^)]*\)", _screen):
+        fail(f"seq {_seq}: hanja parenthesis contains hangul")
+    if re.search(r"\((?![^)]*[一-鿿])[^)]*[가-힣][^)]*\)", _screen):
+        fail(f"seq {_seq}: hangul explanation parenthesis in body")
+
 sidx_path = os.path.join(base, "search-index.json")
 with open(sidx_path, "w", encoding="utf-8") as f:
     json.dump({"lastSeq": last_seq, "rev": cat.get("rev", 1), "items": sidx_items}, f, ensure_ascii=False, separators=(",", ":"))
