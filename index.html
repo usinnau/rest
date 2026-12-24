@@ -3856,6 +3856,7 @@
           <div class="sg-modal-btns">
             <button type="button" id="sgPreviewResume" class="sg-modal-resume">이어쓰기</button>
             <button type="button" id="sgPreviewPub" class="sg-modal-pub">공개하기</button>
+            <button type="button" id="sgPreviewWrite" class="sg-modal-resume" hidden>나도 이 사경 쓰기</button>
             <button type="button" id="sgPreviewDl" class="sg-modal-dl">내려받기</button>
             <button type="button" id="sgPreviewDel">지우기</button>
             <button type="button" id="sgPreviewClose">닫기</button>
@@ -3954,7 +3955,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261224-0916b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261224-0920b</p>
   </footer>
 </div>
 
@@ -5478,6 +5479,8 @@ function sgOpenPreview(item, knownList){
   $('#sgPreviewResume').hidden = !item;
   $('#sgPreviewDl').hidden = !item;
   $('#sgPreviewDel').hidden = !item;
+  const writeBtn = $('#sgPreviewWrite'); if (writeBtn) writeBtn.hidden = true;
+  sgPublicItem = null;
   const pubBtn = $('#sgPreviewPub');
   if (pubBtn) { pubBtn.hidden = !item; pubBtn.textContent = item && item.publicId ? '공개안함' : '공개하기'; }
   document.querySelector('.sg-modal-btns').style.gridTemplateColumns = item ? 'repeat(3,1fr)' : '1fr';
@@ -5581,7 +5584,7 @@ function sgRenderPublic(){
   sgPublicDocs.forEach(d => {
     const tile = document.createElement('div'); tile.className = 'sg-public-tile';
     const img = document.createElement('img'); img.src = d.img || ''; img.alt = (d.title || '사경') + ' 공개 사경'; img.loading = 'lazy';
-    img.addEventListener('click', () => { window.open(d.img, '_blank'); });
+    img.addEventListener('click', () => sgOpenPublic(d));
     const b = document.createElement('b'); b.textContent = d.title || '사경';
     const liked = !!(myUid && Array.isArray(d.likedBy) && d.likedBy.includes(myUid));
     const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'sg-like-btn';
@@ -5639,6 +5642,36 @@ async function sgTogglePublish(){
   } catch(e){
     alert('공개 설정을 바꾸지 못했어요. 잠시 뒤 다시 해 주세요.');
   } finally { if (btn) btn.disabled = false; }
+}
+
+
+let sgPublicItem = null;
+function sgOpenPublic(d){
+  const modal = $('#sgPreviewModal'); if (!modal) return;
+  sgPreviewItem = null; sgPublicItem = d;
+  $('#sgPreviewTitle').textContent = d.title || '사경';
+  const img = $('#sgPreviewImg'); img.src = d.img || ''; img.alt = (d.title || '사경') + ' 공개 사경';
+  img.style.transition = ''; img.style.transform = '';
+  ['sgPreviewResume','sgPreviewPub','sgPreviewDl','sgPreviewDel'].forEach(id => { const el = $('#'+id); if (el) el.hidden = true; });
+  const w = $('#sgPreviewWrite'); if (w) w.hidden = false;
+  document.querySelector('.sg-modal-btns').style.gridTemplateColumns = '1fr 1fr';
+  const coach = $('#sgSwipeCoach'); if (coach) coach.hidden = true;
+  modal.hidden = false;
+  const sc = modal.querySelector('.sg-modal-scroll'); if (sc) sc.scrollTop = 0;
+}
+function sgWritePublic(){
+  const d = sgPublicItem; if (!d) return;
+  const t = String(d.title || '');
+  let sutra = null, lang = 'hangul';
+  if (t.indexOf('반야심경') === 0) sutra = 'heart';
+  else if (t.indexOf('금강경') === 0) sutra = 'diamond';
+  if (t.indexOf('한문본') >= 0) lang = 'hanja';
+  if (!sutra) { if (typeof toast === 'function') toast('이 사경은 글 정보를 알 수 없어 바로 쓸 수 없어요'); return; }
+  sgClosePreview();
+  sgSwitch(sutra, lang);
+  const panel = $('#panel-sagyeong');
+  if (panel) panel.scrollIntoView({ behavior:'smooth', block:'start' });
+  if (typeof toast === 'function') toast((sutra === 'heart' ? '반야심경' : '금강경') + ' ' + (lang === 'hanja' ? '한문본' : '한글본') + '으로 맞춰 드렸어요');
 }
 
 function sgRenderSaved(){
@@ -5954,6 +5987,7 @@ function initSagyeong(){
     if (sgPreviewItem) sgDownloadImage(sgPreviewItem.sutra, sgPreviewItem.lang, sgPreviewItem.strokes, sgPreviewItem.savedAt, sgPreviewItem.nk);
   });
   const sgPubBtn = $('#sgPreviewPub'); if (sgPubBtn) sgPubBtn.addEventListener('click', sgTogglePublish);
+  const sgWriteBtn = $('#sgPreviewWrite'); if (sgWriteBtn) sgWriteBtn.addEventListener('click', sgWritePublic);
   $('#sgPreviewDel').addEventListener('click', () => {
     if (!sgPreviewItem) return;
     if (!confirm('이 저장한 사경을 지울까요?')) return;
