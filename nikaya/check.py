@@ -389,7 +389,7 @@ for fp in files:
                 "txt": clean_txt
             })
 # --- 각주(notes.json) 안전장치: SPEC 6절 ---
-# 편당 5개 초과, 같은 seq·word·occ(및 같은 편 같은 단어) 중복,
+# 편당 번역 각주 5개·사용자 각주 5개 초과, 같은 seq·word·occ(및 같은 편 같은 단어) 중복,
 # 다른 편 같은 단어·같은 설명 중복, word가 본문에 없음/occ 초과를 차단한다.
 _notes_path = os.path.join(base, "notes.json")
 if not os.path.exists(_notes_path):
@@ -428,9 +428,11 @@ for _n in _notes_doc["notes"]:
         fail(f"notes.json seq {_seq} word {_word!r}: by must be doban/gilbeot/user")
     if not isinstance(_n["text"], str) or (_n["status"] == "done" and not _n["text"].strip()):
         fail(f"notes.json seq {_seq} word {_word!r}: done note needs text")
-    _note_count_by_seq[_seq] = _note_count_by_seq.get(_seq, 0) + 1
-    if _note_count_by_seq[_seq] > 5:
-        fail(f"notes.json seq {_seq}: more than 5 notes in one item")
+    _grp = "user" if _n["by"] == "user" else "translator"
+    _key = (_seq, _grp)
+    _note_count_by_seq[_key] = _note_count_by_seq.get(_key, 0) + 1
+    if _note_count_by_seq[_key] > 5:
+        fail(f"notes.json seq {_seq}: more than 5 {_grp} notes in one item")
     if (_seq, _word, _occ) in _note_keys:
         fail(f"notes.json: duplicate seq/word/occ {_seq}/{_word}/{_occ}")
     _note_keys.add((_seq, _word, _occ))
