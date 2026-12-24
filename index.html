@@ -4113,7 +4113,7 @@ function openExternalBrowser(info){
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261224-1744b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261224-1755b</p>
   </footer>
 </div>
 
@@ -5814,6 +5814,29 @@ function sgApplyPublicFold(){
   if (btn) { btn.textContent = folded ? '펴기' : '접기'; btn.setAttribute('aria-expanded', folded ? 'false' : 'true'); }
 }
 
+function paintPager(pager, page, pages, onPrev, onNext, canNext){
+  if (!pager) return;
+  pager.hidden = pages <= 1 && !canNext;
+  pager.textContent = '';
+  if (pager.hidden) return;
+  pager.className = 'pager sg-public-pager';
+  const prev = document.createElement('button'); prev.type = 'button'; prev.textContent = '‹'; prev.setAttribute('aria-label','이전 페이지');
+  prev.disabled = page <= 0; prev.addEventListener('click', onPrev);
+  const txt = document.createElement('span'); txt.textContent = (page + 1) + ' / ' + pages;
+  const next = document.createElement('button'); next.type = 'button'; next.textContent = '›'; next.setAttribute('aria-label','다음 페이지');
+  next.disabled = page >= pages - 1 && !canNext; next.addEventListener('click', onNext);
+  pager.append(prev, txt, next);
+}
+function bindSwipePage(el, onPrev, onNext){
+  if (!el) return; el._swipePrev = onPrev; el._swipeNext = onNext; if (el._swipeBound) return; el._swipeBound = true;
+  let sx = 0, sy = 0;
+  el.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+  el.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) < 44 || Math.abs(dx) < Math.abs(dy)) return;
+    if (dx < 0) el._swipeNext(); else el._swipePrev();
+  }, { passive: true });
+}
 function sgRenderPublic(){
   const wrap = $('#sgPublicWrap'), listEl = $('#sgPublicList');
   if (!wrap || !listEl) return;
@@ -5822,14 +5845,12 @@ function sgRenderPublic(){
   const pages = Math.max(1, Math.ceil(sgPublicDocs.length / 9));
   if (sgPublicPage >= pages) sgPublicPage = pages - 1;
   if (sgPublicPage < 0) sgPublicPage = 0;
-  const pager = $('#sgPublicPager');
-  if (pager) {
-    pager.hidden = pages <= 1;
-    const txt = $('#sgPublicPageTxt'); if (txt) txt.textContent = (sgPublicPage + 1) + ' / ' + pages;
-    const pv = $('#sgPublicPrev'), nx = $('#sgPublicNext');
-    if (pv) pv.disabled = sgPublicPage <= 0;
-    if (nx) nx.disabled = sgPublicPage >= pages - 1;
-  }
+  paintPager($('#sgPublicPager'), sgPublicPage, pages,
+    () => { sgPublicPage--; sgRenderPublic(); },
+    () => { sgPublicPage++; sgRenderPublic(); }, false);
+  bindSwipePage(listEl,
+    () => { if (sgPublicPage > 0){ sgPublicPage--; sgRenderPublic(); } },
+    () => { if (sgPublicPage < pages - 1){ sgPublicPage++; sgRenderPublic(); } });
   sgPublicDocs.slice(sgPublicPage * 9, sgPublicPage * 9 + 9).forEach(d => {
     const tile = document.createElement('div'); tile.className = 'sg-public-tile';
     const img = document.createElement('img'); img.src = d.img || ''; img.alt = (d.title || '사경') + ' 공개 사경'; img.loading = 'lazy';
@@ -13706,7 +13727,8 @@ const SORT_NEXT = { new: 'likes', likes: 'today', today: 'mine', mine: 'new' };
 
 /* 보기 방식(목록형 ↔ 바둑판형)은 이 기기에 기억해 두어 새로고침해도 그대로 이어집니다 */
 const SHARED_VIEW_LS = 'shimteo_shared_view';
-const SHARED_STEP = { list: 10, grid: 15 };
+const SHARED_STEP = { list: 5, grid: 9 };
+let sharedPage = { list: 0, grid: 0 };
 function savedSharedView(){
   try { return localStorage.getItem(SHARED_VIEW_LS) === 'grid' ? 'grid' : 'list'; } catch(e){ return 'list'; }
 }
@@ -13948,19 +13970,22 @@ function renderShared(){
   /* 바둑판형은 공지 포함 전체가 15·30·45…칸이 되게 글 개수를 재계산합니다
      (공지 있으면 글 14·29…개+공지, 없으면 글 15·30…개) */
   const docLimitFor = n => grid ? n - (noticeOn ? 1 : 0) : n;
-  const shown = list.slice(0, docLimitFor(sharedShown[sharedView]));
-  const rest = list.length - shown.length;
+  const _step0 = SHARED_STEP[sharedView];
+  const _perPage = Math.max(1, docLimitFor(_step0));
+  const _totalKnown = (sharedSort === 'new' && typeof sharedTotal === 'number') ? sharedTotal : list.length;
+  const _pages = Math.max(1, Math.ceil(_totalKnown / _perPage));
+  if (sharedPage[sharedView] >= _pages) sharedPage[sharedView] = _pages - 1;
+  const _start = sharedPage[sharedView] * _perPage;
+  const shown = list.slice(_start, _start + _perPage);
+  const rest = Math.max(0, list.length - (_start + shown.length));
   /* 전체 수를 알면 아직 안 가져온 글까지 세어 처음부터 괄호 개수를 보여줍니다
      (공지는 shown에 넣기 전이라 개수에서 빠집니다) */
   const knownRest = (sharedSort === 'new' && typeof sharedTotal === 'number')
-    ? Math.max(0, sharedTotal - shown.length) : rest;
+    ? Math.max(0, sharedTotal - (_start + shown.length)) : rest;
   /* 펼친 개수가 실제로 표시된 글 수를 넘으면 표시된 만큼으로 눌러 둡니다.
      그래야 다른 보기에서 글을 더 가져와도 이 보기에 자동으로 딸려 나오지 않고,
      남아 있던 '더 보기 (1개 더)'가 그대로 남습니다 */
-  if (list.length && docLimitFor(sharedShown[sharedView]) > list.length){
-    sharedShown[sharedView] = list.length + (grid && noticeOn ? 1 : 0);
-  }
-  if (noticeOn) shown.unshift(liveNotice);
+  if (noticeOn && sharedPage[sharedView] === 0) shown.unshift(liveNotice);
   const wrap = document.createElement('div');
   wrap.className = grid ? 'shared-grid' : 'shared-list';
   box.appendChild(wrap);
@@ -13972,37 +13997,17 @@ function renderShared(){
     fitSharedItem(it);
   });
   if (!pager) return;
-  pager.textContent = '';
   const canMoreServer = sharedSort === 'new' && sharedHasMore && knownRest > 0;
-  pager.hidden = knownRest <= 0 && !canMoreServer;
-  if (knownRest > 0 || canMoreServer){
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'more-btn';
-    const _step = SHARED_STEP[sharedView];
-    const _nextShown = Math.min(knownRest, Math.max(1, docLimitFor((Math.floor(sharedShown[sharedView] / _step) + 1) * _step) - shown.length + (noticeOn ? 1 : 0)));
-    b.textContent = (canMoreServer && typeof sharedTotal !== 'number')
-      ? '더 보기' : `더 보기 (남은 ${knownRest}개 중 ${_nextShown}개 더)`;
-    b.addEventListener('click', ()=>{
-      /* 다음 단위 칸(목록 10·바둑판 15)까지만 이 보기를 펼칩니다.
-         채울 글이 아직 안 왔으면 먼저 서버에서 가져오되, 펼친 개수는
-         실제로 표시되는 만큼으로 눌러 두어 다른 보기에 딸려 나오지 않게 합니다 */
-      const view = sharedView;
-      const step = SHARED_STEP[view];
-      const target = (Math.floor(sharedShown[view] / step) + 1) * step;
-      const needFetch = canMoreServer && list.length < docLimitFor(target);
-      if (!needFetch && (rest > 0 || knownRest > 0)){
-        sharedShown[view] = canMoreServer ? target
-          : Math.min(target, list.length + (grid && noticeOn ? 1 : 0));
-        renderShared();
-        animatePane($('#sharedPane'));
-      } else if (canMoreServer){
-        b.disabled = true;
-        b.textContent = '불러오는 중…';
-        loadMoreShared(view, target);
-      }
-    });
-    pager.appendChild(b);
-  }
+  const goPrev = () => { if (sharedPage[sharedView] > 0){ sharedPage[sharedView]--; renderShared(); animatePane($('#sharedPane')); } };
+  const goNext = () => {
+    const view = sharedView;
+    const targetStart = (sharedPage[view] + 1) * _perPage;
+    if (list.length > targetStart){ sharedPage[view]++; renderShared(); animatePane($('#sharedPane')); }
+    else if (canMoreServer){ loadMoreShared(view, targetStart + _perPage + (grid && noticeOn ? 1 : 0)).then(()=>{ sharedPage[view]++; renderShared(); }); }
+  };
+  paintPager(pager, sharedPage[sharedView], _pages, goPrev, goNext, canMoreServer);
+  bindSwipePage(wrap, goPrev, goNext);
+  try { const _k='shimteo.shared.swipeHint'; if (_pages > 1 && localStorage.getItem(_k) !== TODAY){ localStorage.setItem(_k, TODAY); setTimeout(()=>toast('좌우로 밀어 페이지를 넘길 수 있어요'), 600); } } catch(e){}
 }
 
 /* ---------- 타일을 누르면 열리는 말풍선 : 전체 글 · 날짜 · 별명 · 공감 · 수정/내리기 ---------- */
