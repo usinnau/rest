@@ -1243,10 +1243,16 @@
   .sg-public h3{margin:0 0 4px;font-family:var(--serif);font-size:15px;color:var(--ink);text-align:left}
   .sg-public-sub{margin:0 0 10px;font-size:12px;line-height:1.6;color:var(--ink-faint)}
   .sg-public-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-  .sg-public-tile{display:flex;flex-direction:column;gap:5px;padding:6px;border:1px solid var(--line-soft);border-radius:13px;background:rgba(255,255,255,.5);min-width:0}
+  .sg-public-tile{position:relative;display:flex;flex-direction:column;gap:5px;padding:6px;border:1px solid var(--line-soft);border-radius:13px;background:rgba(255,255,255,.5);min-width:0}
   html[data-theme="dark"] .sg-public-tile{background:rgba(0,0,0,.22)}
   .sg-public-tile img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top;border:1px solid var(--line-soft);border-radius:9px;background:#faf6ed;cursor:pointer}
   .sg-public-tile b{display:block;font-size:12px;line-height:1.35;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sg-like-badge{position:absolute;top:10px;right:10px;display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;background:rgba(255,250,240,.88);color:#8a5a44;font-size:14px;font-weight:700;pointer-events:none;box-shadow:0 2px 8px rgba(60,40,20,.18)}
+  .sg-like-badge svg{width:19px;height:19px}
+  .sg-like-badge.is-liked{color:#b23a5e}
+  .sg-like-badge.is-liked svg path{fill:#d94f70;stroke:#d94f70}
+  .sg-public-tile b .sg-marq{display:flex;width:max-content;white-space:nowrap;animation:sgSavedTitleFlow linear infinite;will-change:transform}
+  .sg-public-tile b .sg-marq>span{padding-right:2.2em}
   .sg-like-btn{display:inline-flex;align-items:center;gap:5px;align-self:flex-start;min-height:34px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink-soft);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;touch-action:manipulation}
   .sg-like-btn svg{width:16px;height:16px;flex:none}
   .sg-like-btn[aria-pressed="true"]{border-color:#d98a9e;background:#fbeef1;color:#b23a5e}
@@ -3857,6 +3863,7 @@
             <button type="button" id="sgPreviewResume" class="sg-modal-resume">이어쓰기</button>
             <button type="button" id="sgPreviewPub" class="sg-modal-pub">공개하기</button>
             <button type="button" id="sgPreviewWrite" class="sg-modal-resume" hidden>나도 이 사경 쓰기</button>
+            <button type="button" id="sgPreviewLike" class="sg-like-btn" hidden aria-pressed="false"></button>
             <button type="button" id="sgPreviewDl" class="sg-modal-dl">내려받기</button>
             <button type="button" id="sgPreviewDel">지우기</button>
             <button type="button" id="sgPreviewClose">닫기</button>
@@ -3955,7 +3962,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261224-0926b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261224-0931b</p>
   </footer>
 </div>
 
@@ -5480,6 +5487,7 @@ function sgOpenPreview(item, knownList){
   $('#sgPreviewDl').hidden = !item;
   $('#sgPreviewDel').hidden = !item;
   const writeBtn = $('#sgPreviewWrite'); if (writeBtn) writeBtn.hidden = true;
+  const likeBtn = $('#sgPreviewLike'); if (likeBtn) likeBtn.hidden = true;
   sgPublicItem = null;
   const pubBtn = $('#sgPreviewPub');
   if (pubBtn) { pubBtn.hidden = !item; pubBtn.textContent = item && item.publicId ? '공개안함' : '공개하기'; }
@@ -5620,14 +5628,12 @@ function sgRenderPublic(){
     img.addEventListener('click', () => sgOpenPublic(d));
     const b = document.createElement('b'); b.textContent = d.title || '사경';
     const liked = !!(myUid && Array.isArray(d.likedBy) && d.likedBy.includes(myUid));
-    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'sg-like-btn';
-    btn.setAttribute('aria-pressed', liked ? 'true' : 'false');
-    btn.setAttribute('aria-label', '좋아요');
+    const btn = document.createElement('span'); btn.className = 'sg-like-badge' + (liked ? ' is-liked' : '');
     btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5C7 16.5 3.5 13.2 3.5 9.3 3.5 6.4 5.7 4.5 8.2 4.5c1.6 0 3 .8 3.8 2.1.8-1.3 2.2-2.1 3.8-2.1 2.5 0 4.7 1.9 4.7 4.8 0 3.9-3.5 7.2-8.5 11.2Z"/></svg><span>' + (d.likes || 0) + '</span>';
-    btn.addEventListener('click', () => sgToggleLike(d, btn));
     tile.append(img, b, btn);
     listEl.appendChild(tile);
   });
+  requestAnimationFrame(sgSavedMarquee);
 }
 async function sgToggleLike(d, btn){
   try {
@@ -5640,7 +5646,7 @@ async function sgToggleLike(d, btn){
     });
     d.likedBy = liked ? d.likedBy.filter(u => u !== myUid) : [...(d.likedBy || []), myUid];
     d.likes = Math.max(0, (d.likes || 0) + (liked ? -1 : 1));
-    sgRenderPublic();
+    sgRenderPublic(); sgSyncPreviewLike();
   } catch(e){ if (typeof toast === 'function') toast('좋아요를 남기지 못했어요'); btn.disabled = false; }
 }
 async function sgTogglePublish(){
@@ -5687,11 +5693,23 @@ function sgOpenPublic(d){
   img.style.transition = ''; img.style.transform = '';
   ['sgPreviewResume','sgPreviewPub','sgPreviewDl','sgPreviewDel'].forEach(id => { const el = $('#'+id); if (el) el.hidden = true; });
   const w = $('#sgPreviewWrite'); if (w) w.hidden = false;
-  document.querySelector('.sg-modal-btns').style.gridTemplateColumns = '1fr 1fr';
+  const lk = $('#sgPreviewLike');
+  if (lk) { lk.hidden = false; sgSyncPreviewLike(); }
+  document.querySelector('.sg-modal-btns').style.gridTemplateColumns = '1.4fr .8fr .8fr';
   const coach = $('#sgSwipeCoach'); if (coach) coach.hidden = true;
   modal.hidden = false;
   const sc = modal.querySelector('.sg-modal-scroll'); if (sc) sc.scrollTop = 0;
 }
+
+function sgSyncPreviewLike(){
+  const lk = $('#sgPreviewLike'), d = sgPublicItem;
+  if (!lk || !d) return;
+  const liked = !!(myUid && Array.isArray(d.likedBy) && d.likedBy.includes(myUid));
+  lk.setAttribute('aria-pressed', liked ? 'true' : 'false');
+  lk.setAttribute('aria-label', '좋아요');
+  lk.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5C7 16.5 3.5 13.2 3.5 9.3 3.5 6.4 5.7 4.5 8.2 4.5c1.6 0 3 .8 3.8 2.1.8-1.3 2.2-2.1 3.8-2.1 2.5 0 4.7 1.9 4.7 4.8 0 3.9-3.5 7.2-8.5 11.2Z"/></svg><span>좋아요 ' + (d.likes || 0) + '</span>';
+}
+
 function sgWritePublic(){
   const d = sgPublicItem; if (!d) return;
   const t = String(d.title || '');
@@ -5757,7 +5775,7 @@ function sgRenderSaved(){
 }
 function sgSavedMarquee(){
   const listEl = $('#sgSavedList'); if (!listEl) return;
-  listEl.querySelectorAll('.sg-saved-tile b').forEach(b => {
+  document.querySelectorAll('.sg-saved-tile b, .sg-public-tile b').forEach(b => {
     if (b.dataset.marqDone) return;
     if (!b.clientWidth) return; /* 보관함이 숨겨진 동안엔 재지 않고, 탭을 열 때 다시 잽니다 */
     b.dataset.marqDone = '1';
@@ -6032,6 +6050,7 @@ function initSagyeong(){
   });
   const sgPubBtn = $('#sgPreviewPub'); if (sgPubBtn) sgPubBtn.addEventListener('click', sgTogglePublish);
   const sgWriteBtn = $('#sgPreviewWrite'); if (sgWriteBtn) sgWriteBtn.addEventListener('click', sgWritePublic);
+  const sgLikeBtn = $('#sgPreviewLike'); if (sgLikeBtn) sgLikeBtn.addEventListener('click', () => { if (sgPublicItem) sgToggleLike(sgPublicItem, sgLikeBtn); });
   $('#sgPreviewDel').addEventListener('click', () => {
     if (!sgPreviewItem) return;
     if (!confirm('이 저장한 사경을 지울까요?')) return;
