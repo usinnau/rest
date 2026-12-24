@@ -2868,27 +2868,31 @@
     .nkq-card textarea{font-size:11.5px;padding:8px}
     #nkqSubmit{font-size:14px;padding:11px 8px}
   }
-  /* 인앱 브라우저(카톡·네이버·인스타·밴드 등) 안내 띠 */
-  #kakaoBar{display:none;position:sticky;top:0;z-index:990;background:var(--paper-2);color:var(--ink);border-bottom:1px solid var(--line);font-family:var(--sans);font-size:12.5px;line-height:1.45}
-  #kakaoBar:not([hidden]){display:block}
-  #kakaoBar .kb-in{max-width:920px;margin:0 auto;padding:6px 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  #kakaoBar .kb-txt{flex:1 1 160px;min-width:0;word-break:keep-all;opacity:.85}
-  #kakaoBar button{font-family:inherit;font-size:12.5px;cursor:pointer;border-radius:999px;white-space:nowrap;flex-shrink:0}
-  #kakaoBar .kb-open{background:var(--sage);color:#fff;border:1px solid var(--sage);padding:4px 11px;font-weight:700}
-  #kakaoBar .kb-close{background:transparent;color:var(--ink);border:1px solid var(--line);width:26px;height:26px;padding:0;line-height:1;font-size:15px;opacity:.7}
+  /* 인앱 브라우저(카톡·네이버·인스타·밴드 등) 중앙 안내 카드 */
+  #kakaoBar{display:flex;position:fixed;inset:0;z-index:1200;background:rgba(24,20,16,.42);align-items:center;justify-content:center;padding:20px;font-family:var(--sans)}
+  #kakaoBar[hidden]{display:none!important}
+  #kakaoBar .kb-card{width:100%;max-width:340px;border-radius:20px;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 18px 48px -18px rgba(0,0,0,.45);padding:24px 20px 18px;text-align:center;word-break:keep-all}
+  #kakaoBar .kb-title{margin:0 0 10px;font-size:18px;font-weight:700;line-height:1.4}
+  #kakaoBar .kb-txt{margin:0 0 18px;font-size:14px;line-height:1.6;color:var(--ink-soft)}
+  #kakaoBar button{font-family:inherit;cursor:pointer;word-break:keep-all}
+  #kakaoBar .kb-open{display:block;width:100%;min-height:46px;border-radius:12px;background:var(--sage);color:#fff;border:0;font-size:15px;font-weight:700}
+  #kakaoBar .kb-close{display:block;margin:10px auto 0;font-size:13.5px;color:var(--ink-faint);background:none;border:0;padding:8px 14px}
   html[data-theme="dark"] #kakaoBar .kb-open{color:#10130F}
   @media (max-width:360px){
-    #kakaoBar .kb-in{padding:5px 8px;gap:6px}
-    #kakaoBar .kb-txt,#kakaoBar button{font-size:12px}
+    #kakaoBar{padding:14px}
+    #kakaoBar .kb-card{padding:22px 16px 14px}
+    #kakaoBar .kb-title{font-size:17px}
+    #kakaoBar .kb-txt{font-size:13.5px}
   }
 </style>
 </head>
 <body>
-<div id="kakaoBar" hidden role="region" aria-label="인터넷 창에서 열기 안내">
-  <div class="kb-in">
-    <span class="kb-txt" id="kakaoBarText">지금 카톡 화면이에요. 인터넷 창에서 더 알차게 쓰실 수 있어요.</span>
-    <button type="button" class="kb-open" id="kakaoBarOpen">열기</button>
-    <button type="button" class="kb-close" id="kakaoBarClose" aria-label="닫기">×</button>
+<div id="kakaoBar" hidden role="dialog" aria-modal="true" aria-labelledby="kakaoBarTitle">
+  <div class="kb-card">
+    <p class="kb-title" id="kakaoBarTitle">지금 카톡 화면으로 열렸어요</p>
+    <p class="kb-txt" id="kakaoBarText">인터넷 창에서 여시면 기록이 한곳에 잘 보관되고, 바로가기 앱·알림까지 쓰실 수 있어요.</p>
+    <button type="button" class="kb-open" id="kakaoBarOpen">인터넷 창으로 열기</button>
+    <button type="button" class="kb-close" id="kakaoBarClose">이대로 카톡에서 보기</button>
   </div>
 </div>
 <script>
@@ -2972,24 +2976,25 @@ function openExternalBrowser(info){
     if (sessionStorage.getItem('shimteo.inappBarClosed') === '1') return;
     var bar = document.getElementById('kakaoBar');
     if (!bar) return;
+    var title = document.getElementById('kakaoBarTitle');
     var txt = document.getElementById('kakaoBarText');
     var openBtn = document.getElementById('kakaoBarOpen');
-    if (info.isKakao || info.os === 'android'){
-      if (txt) txt.textContent = '지금 ' + (info.isKakao ? '카톡' : info.app) + ' 화면이에요. 인터넷 창에서 더 알차게 쓰실 수 있어요.';
-      if (openBtn) openBtn.textContent = '열기';
-    } else if (info.os === 'ios'){
-      if (txt) txt.textContent = '지금 ' + info.app + ' 화면이에요. 메뉴(⋯) → Safari로 열면 더 알차요.';
-      if (openBtn) openBtn.textContent = '주소 복사';
-    } else {
-      if (txt) txt.textContent = '지금 ' + info.app + ' 화면이에요. 인터넷 창에서 더 알차게 쓰실 수 있어요.';
-      if (openBtn) openBtn.textContent = '열기';
-    }
+    var closeBtn = document.getElementById('kakaoBarClose');
+    var safariOnly = (info.os === 'ios' && !info.isKakao);
+    if (title) title.textContent = info.isKakao ? '지금 카톡 화면으로 열렸어요' : '지금 ' + info.app + ' 화면으로 열렸어요';
+    if (txt) txt.textContent = safariOnly
+      ? 'Safari로 여시면 기록이 한곳에 잘 보관되고, 바로가기 앱·알림까지 쓰실 수 있어요. 주소를 복사한 뒤 메뉴(⋯) → Safari로 열어 주세요.'
+      : '인터넷 창에서 여시면 기록이 한곳에 잘 보관되고, 바로가기 앱·알림까지 쓰실 수 있어요.';
+    if (openBtn) openBtn.textContent = safariOnly ? '주소 복사하기' : '인터넷 창으로 열기';
+    if (closeBtn) closeBtn.textContent = info.isKakao ? '이대로 카톡에서 보기' : '이대로 계속 보기';
     bar.hidden = false;
-    if (openBtn) openBtn.addEventListener('click', function(){ openExternalBrowser(info); });
-    document.getElementById('kakaoBarClose').addEventListener('click', function(){
+    function closeBar(){
       bar.hidden = true;
       try{ sessionStorage.setItem('shimteo.inappBarClosed', '1'); }catch(e){}
-    });
+    }
+    if (openBtn) openBtn.addEventListener('click', function(){ openExternalBrowser(info); });
+    if (closeBtn) closeBtn.addEventListener('click', closeBar);
+    bar.addEventListener('click', function(e){ if (e.target === bar) closeBar(); });
   }catch(e){}
 })();
 </script>
@@ -4105,7 +4110,7 @@ function openExternalBrowser(info){
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261224-1155a</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261224-1220a</p>
   </footer>
 </div>
 
