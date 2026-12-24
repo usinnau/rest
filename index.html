@@ -1209,6 +1209,7 @@
   .sg-saved-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
   .sg-saved-more{display:block;width:min(100%,240px);min-height:42px;margin:10px auto 0;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
   .sg-saved-more[hidden]{display:none}
+  .sg-saved-tile.is-public{background:rgba(139,94,60,.16);border-color:rgba(139,94,60,.35)}
   .sg-saved-tile{display:flex;flex-direction:column;gap:5px;padding:6px;border:1px solid var(--line-soft);border-radius:13px;background:rgba(255,255,255,.5);color:var(--ink-soft);font:inherit;text-align:left;cursor:pointer;min-width:0}
   html[data-theme="dark"] .sg-saved-tile{background:rgba(0,0,0,.22)}
   .sg-saved-tile img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top;border:1px solid var(--line-soft);border-radius:9px;background:#faf6ed}
@@ -1240,6 +1241,9 @@
   .sg-modal-btns button[hidden]{display:none}
   .sg-modal-btns .sg-modal-dl,.sg-modal-btns .sg-modal-resume{background:var(--sage);border-color:var(--sage);color:#fff}
   .sg-public{width:100%;margin:18px auto 0}
+  .sg-public-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 -4px 8px;padding:9px 12px;border-radius:12px;background:linear-gradient(90deg,rgba(139,94,60,.20),rgba(139,94,60,.08));border:1px solid rgba(139,94,60,.28)}
+  .sg-public-bar h3{margin:0 !important}
+  #sgPublicFold{flex:none;padding:5px 13px;border-radius:999px;border:1px solid rgba(139,94,60,.4);background:rgba(255,250,240,.75);color:#6d4a2f;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
   .sg-public h3{margin:0 0 4px;font-family:var(--serif);font-size:15px;color:var(--ink);text-align:left}
   .sg-public-sub{margin:0 0 10px;font-size:12px;line-height:1.6;color:var(--ink-faint)}
   .sg-public-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -1247,8 +1251,8 @@
   html[data-theme="dark"] .sg-public-tile{background:rgba(0,0,0,.22)}
   .sg-public-tile img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top;border:1px solid var(--line-soft);border-radius:9px;background:#faf6ed;cursor:pointer}
   .sg-public-tile b{display:block;font-size:12px;line-height:1.35;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .sg-like-badge{position:absolute;top:10px;right:10px;display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;background:rgba(255,250,240,.88);color:#8a5a44;font-size:14px;font-weight:700;pointer-events:none;box-shadow:0 2px 8px rgba(60,40,20,.18)}
-  .sg-like-badge svg{width:19px;height:19px}
+  .sg-like-badge{position:absolute;top:8px;right:8px;display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:999px;background:rgba(255,250,240,.85);color:#8a5a44;font-size:10.5px;font-weight:700;pointer-events:none;box-shadow:0 2px 8px rgba(60,40,20,.18)}
+  .sg-like-badge svg{width:12px;height:12px}
   .sg-like-badge.is-liked{color:#b23a5e}
   .sg-like-badge.is-liked svg path{fill:#d94f70;stroke:#d94f70}
   .sg-public-tile b .sg-marq{display:flex;width:max-content;white-space:nowrap;animation:sgSavedTitleFlow linear infinite;will-change:transform}
@@ -3872,9 +3876,11 @@
       </div>
       <p class="sg-note">연한 글자를 따라 써 보세요. 쓴 것은 남아 이어 쓸 수 있고, 보관한 것은 눌러 내려받거나 지울 수 있어요.</p>
       <div class="sg-public" id="sgPublicWrap" hidden>
-        <h3>함께 보는 사경</h3>
-        <p class="sg-public-sub">공개한 사경은 누구나 볼 수 있어요. 마음에 닿으면 하트를 눌러 주세요.</p>
-        <div id="sgPublicList" class="sg-public-grid"></div>
+        <div class="sg-public-bar"><h3>함께 보는 사경</h3><button type="button" id="sgPublicFold" aria-expanded="true">접기</button></div>
+        <div id="sgPublicBody">
+          <p class="sg-public-sub">공개한 사경은 누구나 볼 수 있어요. 마음에 닿으면 하트를 눌러 주세요.</p>
+          <div id="sgPublicList" class="sg-public-grid"></div>
+        </div>
       </div>
     </div>
   </section>
@@ -3962,7 +3968,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261224-0931b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261224-0938b</p>
   </footer>
 </div>
 
@@ -5617,6 +5623,15 @@ async function sgLoadPublic(){
   } catch(e){ sgPublicDocs = []; }
   sgRenderPublic();
 }
+
+function sgApplyPublicFold(){
+  let folded = false;
+  try { folded = localStorage.getItem('shimteo.sagyeong.publicFold') === '1'; } catch(e){}
+  const body = $('#sgPublicBody'), btn = $('#sgPublicFold');
+  if (body) body.hidden = folded;
+  if (btn) { btn.textContent = folded ? '펴기' : '접기'; btn.setAttribute('aria-expanded', folded ? 'false' : 'true'); }
+}
+
 function sgRenderPublic(){
   const wrap = $('#sgPublicWrap'), listEl = $('#sgPublicList');
   if (!wrap || !listEl) return;
@@ -5634,6 +5649,7 @@ function sgRenderPublic(){
     listEl.appendChild(tile);
   });
   requestAnimationFrame(sgSavedMarquee);
+  sgApplyPublicFold();
 }
 async function sgToggleLike(d, btn){
   try {
@@ -5747,7 +5763,7 @@ function sgRenderSaved(){
     const total = sgFlatChars(item.sutra, item.lang, item.nk).length;
     const tile = document.createElement('button');
     tile.type = 'button';
-    tile.className = 'sg-saved-tile';
+    tile.className = 'sg-saved-tile' + (item.publicId ? ' is-public' : '');
     tile.setAttribute('aria-label', sgTitleOf(item.sutra, item.lang, item.nk) + ' ' + sgDateTxt(item.savedAt) + ' ' + (item.written || 0) + '자 쓴 사경 크게 보기');
     const img = document.createElement('img');
     img.alt = '';
@@ -6050,6 +6066,13 @@ function initSagyeong(){
   });
   const sgPubBtn = $('#sgPreviewPub'); if (sgPubBtn) sgPubBtn.addEventListener('click', sgTogglePublish);
   const sgWriteBtn = $('#sgPreviewWrite'); if (sgWriteBtn) sgWriteBtn.addEventListener('click', sgWritePublic);
+  const sgFoldBtn = $('#sgPublicFold');
+  if (sgFoldBtn) sgFoldBtn.addEventListener('click', () => {
+    let folded = false;
+    try { folded = localStorage.getItem('shimteo.sagyeong.publicFold') === '1'; localStorage.setItem('shimteo.sagyeong.publicFold', folded ? '0' : '1'); } catch(e){}
+    sgApplyPublicFold();
+  });
+  sgApplyPublicFold();
   const sgLikeBtn = $('#sgPreviewLike'); if (sgLikeBtn) sgLikeBtn.addEventListener('click', () => { if (sgPublicItem) sgToggleLike(sgPublicItem, sgLikeBtn); });
   $('#sgPreviewDel').addEventListener('click', () => {
     if (!sgPreviewItem) return;
