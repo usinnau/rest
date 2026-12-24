@@ -4110,7 +4110,7 @@ function openExternalBrowser(info){
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261224-1243b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261224-1303b</p>
   </footer>
 </div>
 
@@ -13960,8 +13960,10 @@ function renderShared(){
   if (knownRest > 0 || canMoreServer){
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'more-btn';
+    const _step = SHARED_STEP[sharedView];
+    const _nextShown = Math.min(knownRest, Math.max(1, docLimitFor((Math.floor(sharedShown[sharedView] / _step) + 1) * _step) - shown.length + (noticeOn ? 1 : 0)));
     b.textContent = (canMoreServer && typeof sharedTotal !== 'number')
-      ? '더 보기' : `더 보기 (${knownRest}개 더)`;
+      ? '더 보기' : `더 보기 (남은 ${knownRest}개 중 ${_nextShown}개 더)`;
     b.addEventListener('click', ()=>{
       /* 다음 단위 칸(목록 10·바둑판 15)까지만 이 보기를 펼칩니다.
          채울 글이 아직 안 왔으면 먼저 서버에서 가져오되, 펼친 개수는
