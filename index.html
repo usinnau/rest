@@ -2458,23 +2458,6 @@
   .jae-step strong{display:block;font-size:12.5px;color:#FFE7B3;margin-bottom:2px}
   .jae-step.done{background:rgba(255,204,112,.14);border-color:rgba(255,214,132,.34);color:#FFF2CC}
   .jae-step.next{background:rgba(255,192,88,.22);border-color:rgba(255,214,132,.78);box-shadow:0 0 12px rgba(255,196,88,.22);color:#FFF7E2}
-  .jae-track{position:relative;grid-column:1/-1;padding:12px 14px 30px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,226,154,.20)}
-  .jae-track-head{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:11px}
-  .jae-track-end{text-align:left}
-  .jae-track-end:last-child{text-align:right}
-  .jae-track-end strong{display:block;font-size:14px;color:#FFE7B3;letter-spacing:.02em}
-  .jae-track-end span{display:block;font-size:12.5px;color:rgba(255,243,214,.78);margin-top:2px}
-  .jae-track-mid{position:absolute;bottom:7px;transform:translateX(-50%);white-space:nowrap;font-size:12px;color:#FFD98A;font-weight:700}
-  .jae-dots{display:grid;gap:7px 4px;align-items:center;justify-items:center}
-  .jae-dot{position:relative;width:9px;height:9px;border-radius:50%;background:rgba(255,231,179,.22);box-shadow:inset 0 0 0 1px rgba(255,231,179,.28)}
-  .jae-dot::after{content:'';position:absolute;left:calc(100% + 2px);top:50%;width:3px;height:3px;transform:translateY(-50%);border-radius:50%;background:rgba(255,231,179,.35)}
-  .jae-dot.row-end::after{display:none}
-  .jae-dot.today::after{left:calc(100% + 2px)}
-  .jae-dot.done{background:radial-gradient(circle at 35% 30%,#FFEFC0,#E8B95C 70%);box-shadow:0 0 7px rgba(255,205,110,.55)}
-  .jae-dot.today{width:15px;height:15px;background:radial-gradient(circle at 35% 30%,#FFF8DC,#FFC95E 65%,#D99A2B);box-shadow:0 0 0 4px rgba(255,201,94,.22),0 0 16px rgba(255,201,94,.85);animation:jaeDotPulse 1.8s ease-in-out infinite;z-index:1}
-  .jae-dot.end{width:13px;height:13px;background:rgba(255,231,179,.30);box-shadow:inset 0 0 0 2px rgba(255,214,132,.75)}
-  .jae-dot.end.done{background:radial-gradient(circle at 35% 30%,#FFEFC0,#E8B95C 70%)}
-  @keyframes jaeDotPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
   .jae-form{position:relative;max-width:344px;margin:6px auto 0;padding:10px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,226,154,.18);text-align:left;display:flex;flex-direction:column;gap:8px}
   .jae-focus-tip{
     position:absolute;left:8px;z-index:25;max-width:calc(100% - 16px);
@@ -3992,7 +3975,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261224-1053b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261224-1057b</p>
   </footer>
 </div>
 
@@ -18100,46 +18083,6 @@ function renderJaeTab(){
     cell.append(s1, s2);
     grid.appendChild(cell);
   };
-  const fmtD = d => `${d.getFullYear() !== todayDt.getFullYear() ? d.getFullYear() + '/' : ''}${d.getMonth()+1}/${d.getDate()}`;
-  const addTrack = (total, middle, cols, startLabel, endLabel, midLabel) => {
-    if (!grid) return;
-    grid.style.gridTemplateColumns = '1fr';
-    const endDt = new Date(base.getTime()); endDt.setDate(endDt.getDate() + total - 1);
-    const box = document.createElement('div'); box.className = 'jae-track';
-    const head = document.createElement('div'); head.className = 'jae-track-head';
-    head.innerHTML = '<div class="jae-track-end"><strong></strong><span></span></div><div class="jae-track-mid"></div><div class="jae-track-end"><strong></strong><span></span></div>';
-    head.children[0].querySelector('strong').textContent = startLabel;
-    head.children[0].querySelector('span').textContent = fmtD(base);
-    head.children[1].textContent = midLabel || '';
-    head.children[2].querySelector('strong').textContent = endLabel;
-    head.children[2].querySelector('span').textContent = fmtD(endDt);
-    const dots = document.createElement('div'); dots.className = 'jae-dots';
-    dots.style.gridTemplateColumns = 'repeat(' + cols + ',1fr)';
-    const positions = middle + 2;
-    const filled = Math.max(0, Math.min(positions, Math.round(diffDays / total * positions)));
-    for (let r = 0; r * cols < positions; r++) {
-      const rowIdx = [];
-      for (let c = 0; c < cols && r * cols + c < positions; c++) rowIdx.push(r * cols + c);
-      if (r % 2 === 1) rowIdx.reverse();
-      rowIdx.forEach((idx, posInRow) => {
-        const dot = document.createElement('span');
-        dot.className = 'jae-dot' + (idx === 0 || idx === positions - 1 ? ' end' : '') + (posInRow === rowIdx.length - 1 ? ' row-end' : '');
-        if (idx < filled - 1) dot.classList.add('done');
-        else if (idx === filled - 1 && diffDays >= 1 && diffDays <= total) dot.classList.add('today');
-        else if (idx < filled) dot.classList.add('done');
-        dots.appendChild(dot);
-      });
-    }
-    const midEl = head.children[1];
-    if (midEl && filled > 0) {
-      const idx = Math.min(positions - 1, filled - 1);
-      const row = Math.floor(idx / cols), colInRow = idx % cols;
-      const col = row % 2 === 1 ? cols - 1 - colInRow : colInRow;
-      midEl.style.left = 'calc(14px + (100% - 28px) * ' + ((col + 0.5) / cols) + ')';
-    }
-    box.append(head, dots, midEl);
-    grid.appendChild(box);
-  };
   if (tp === '49'){
     if (tDate) tDate.textContent = `${dt} 입적 · 오늘 ${diffDays >= 1 ? diffDays + '일째' : '예정'}`;
     let nextLabel = '49재 회향 완료', foundNext = false, curStepName = '';
@@ -18153,8 +18096,8 @@ function renderJaeTab(){
         const rem = Math.round((stepDt - todayDt) / 86400000);
         nextLabel = rem === 0 ? `오늘 ${label}` : rem === 1 ? `내일 ${label}` : `${label} ${rem}일 뒤`;
       }
+      addStep(label + (isDone ? ' ✓' : ''), `${stepDt.getFullYear() !== todayDt.getFullYear() ? stepDt.getFullYear() + '/' : ''}${stepDt.getMonth()+1}/${stepDt.getDate()}` + (isToday ? ' (오늘)' : ''), (isDone ? 'done' : '') + (isNext ? ' next' : ''));
     }
-    addTrack(49, 46, 8, '입적일', '막재 49일째', diffDays >= 1 && diffDays <= 49 ? '오늘 ' + diffDays + '일째 · ' + curStepName : '');
     if (tTop) tTop.textContent = foundNext ? `極 樂 往 生 · 49재 중 ${curStepName}` : '極 樂 往 生 · 49재 회향';
     if (badge) badge.textContent = nextLabel;
   } else if (tp === 'gijesa'){
@@ -18168,12 +18111,14 @@ function renderJaeTab(){
     const k100 = keyOf(d100), rem = Math.round((d100 - todayDt) / 86400000);
     if (tDate) tDate.textContent = `${dt} 입적 · 오늘 ${diffDays >= 1 ? diffDays + '일째' : '예정'}`;
     if (badge) badge.textContent = rem < 0 ? '백일 회향 완료' : rem === 0 ? '오늘 백일재' : rem === 1 ? '내일 백일재' : `백일재 ${rem}일 뒤`;
-    addTrack(100, 98, 10, '입적일', '백일째', diffDays >= 1 && diffDays <= 100 ? '오늘 ' + diffDays + '일째' : '');
+    addStep('백일재 (100일)', `${d100.getFullYear()}.${d100.getMonth()+1}.${d100.getDate()}`, k100 < TODAY ? 'done' : 'next');
+    addStep('상태', rem < 0 ? '회향 완료 ✓' : rem === 0 ? '오늘 백일재' : rem === 1 ? '내일' : `${rem}일 뒤`, rem < 0 ? 'done' : 'next');
   } else if (tp === 'chilil'){
     const d7 = new Date(base.getTime()); d7.setDate(d7.getDate() + 6);
     if (tDate) tDate.textContent = `${dt} 시작 · 오늘 ${diffDays >= 1 ? diffDays + '일째' : '예정'} (7일 기도)`;
     if (badge) badge.textContent = diffDays >= 1 && diffDays <= 7 ? `칠일불공 ${diffDays}/7일` : '칠일불공 예정';
-    addTrack(7, 5, 7, '시작일', '7일째', diffDays >= 1 && diffDays <= 7 ? '오늘 ' + diffDays + '일째' : '');
+    addStep('시작일', `${base.getFullYear() !== todayDt.getFullYear() ? base.getFullYear() + '/' : ''}${base.getMonth()+1}/${base.getDate()}`, diffDays === 1 ? 'next' : '');
+    addStep('7일째', `${d7.getFullYear() !== todayDt.getFullYear() ? d7.getFullYear() + '/' : ''}${d7.getMonth()+1}/${d7.getDate()}`, diffDays === 7 ? 'next' : '');
   } else if (tp === 'pet'){
     if (tDate) tDate.textContent = `${dt} · 영가천도 발원일`;
     if (badge) badge.textContent = '평안 발원';
