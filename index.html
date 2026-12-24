@@ -1224,7 +1224,8 @@
   .sg-modal-box{display:flex;flex-direction:column;gap:10px;width:min(100%,520px);max-height:calc(100dvh - 32px);padding:14px;border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:0 18px 46px rgba(0,0,0,.35)}
   .sg-modal-box h3{margin:0;font-family:var(--serif);font-size:16px;color:var(--ink);text-align:center}
   .sg-modal-stage{position:relative;display:flex;min-height:0}
-  #sgPreviewImg{touch-action:none;transform-origin:center center;will-change:transform}
+  #sgPreviewImg{touch-action:none}
+  .sg-modal-box{touch-action:none;transform-origin:center center;will-change:transform}
   .sg-modal-scroll{flex:1;min-width:0;overflow-y:auto;overflow-x:hidden;border:1px solid var(--line-soft);border-radius:12px;background:#faf6ed;touch-action:pan-y pinch-zoom}
   .sg-modal-scroll img{display:block;width:100%;height:auto;-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
   .sg-swipe-coach{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.96);z-index:2;width:118px;height:118px;border-radius:50%;border:1.5px solid rgba(216,155,56,.58);background:radial-gradient(circle at 38% 30%,rgba(255,250,238,.94),rgba(244,236,216,.92));box-shadow:0 12px 30px rgba(0,0,0,.20),inset 0 0 18px rgba(216,155,56,.14);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:12px;box-sizing:border-box;color:#2c251c;opacity:0;pointer-events:none;transition:opacity .48s ease,transform .48s ease}
@@ -3974,7 +3975,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261224-1009b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261224-1012b</p>
   </footer>
 </div>
 
@@ -5480,10 +5481,10 @@ function sgHideSwipeCoach(now){
 }
 
 let sgZoom = { scale:1, x:0, y:0 };
-function sgZoomApply(){ const img = $('#sgPreviewImg'); if (img) img.style.transform = 'translate(' + sgZoom.x + 'px,' + sgZoom.y + 'px) scale(' + sgZoom.scale + ')'; }
+function sgZoomApply(){ const img = document.querySelector('.sg-modal-box'); if (img) img.style.transform = 'translate(' + sgZoom.x + 'px,' + sgZoom.y + 'px) scale(' + sgZoom.scale + ')'; }
 function sgZoomReset(){ sgZoom = { scale:1, x:0, y:0 }; sgZoomApply(); }
 function sgInitZoom(){
-  const img = $('#sgPreviewImg'); if (!img || img.dataset.zoomInit) return;
+  const img = document.querySelector('.sg-modal-box'); if (!img || img.dataset.zoomInit) return;
   img.dataset.zoomInit = '1';
   let mode = '', startDist = 0, startScale = 1, sx = 0, sy = 0, ox = 0, oy = 0, lastTap = 0;
   const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
