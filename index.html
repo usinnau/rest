@@ -4113,7 +4113,7 @@ function openExternalBrowser(info){
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261224-1721b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261224-1744b</p>
   </footer>
 </div>
 
@@ -8198,7 +8198,7 @@ function nkShowNotePop(note, fromDict, anchorEl, query){
   const done = note.status === 'done' && note.text;
   nkHighlightInto($('#nkNoteTitle'), note.word, query);
   nkHighlightInto($('#nkNoteText'), done ? note.text : '설명을 준비하고 있어요.', done ? query : '');
-  $('#nkNoteBy').textContent = done && note.by ? (note.by === 'gilbeot' ? '길벗' : note.by === 'doban' ? '도반' : note.by) + ' 각주 · ' + note.seq + '편' : note.seq + '편';
+  $('#nkNoteBy').textContent = done && note.by ? (note.by === 'gilbeot' ? '길벗' : note.by === 'doban' ? '도반' : note.by === 'user' ? '사용자 요청' : note.by) + ' 각주 · ' + note.seq + '편' : note.seq + '편';
   const conf = $('#nkNoteConfirm'); if (conf) conf.hidden = true;
   const go = $('#nkNoteGoto');
   if (go){ go.hidden = !fromDict; go.onclick = async () => { pop.hidden = true; nkNoteAnchor = null; const d = $('#nkDict'); if (d) d.hidden = true; const b = $('#nkDictBtn'); if (b) b.setAttribute('aria-expanded','false'); if (typeof stopNikayaTts === 'function') stopNikayaTts(); await renderNikayaSeq(Number(note.seq)); if (typeof scrollNkTopBar === 'function') scrollNkTopBar(); }; }
