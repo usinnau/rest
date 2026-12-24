@@ -4110,7 +4110,7 @@ function openExternalBrowser(info){
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261224-1303b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261224-1313b</p>
   </footer>
 </div>
 
@@ -6048,6 +6048,7 @@ function sgSaveWritten(){
     strokes: JSON.parse(JSON.stringify(sgState.strokes[key] || {}))
   };
   if (sgCustomSlot(sgState.sutra)) { const nk = sgLoadNk(sgState.sutra); if (nk) item.nk = JSON.parse(JSON.stringify(nk)); }
+  try { const pid = localStorage.getItem('shimteo.sagyeong.resumePublicId'); if (pid) item.publicId = pid; } catch(e){}
   const list = sgLoadSaved();
   list.unshift(item);
   if (!sgStoreSaved(list)) {
@@ -6061,6 +6062,11 @@ function sgSaveWritten(){
   sgSave();
   sgRenderSaved();
   sgRender();
+  if (item.publicId) {
+    try { localStorage.removeItem('shimteo.sagyeong.resumePublicId'); } catch(e){}
+    const img = sgPublicImg(item);
+    if (img) readyForWrite().then(f => { if (f) return f.updateDoc(f.doc(f.db, 'sagyeong_public', item.publicId), { img, title: sgTitleOf(item.sutra, item.lang, item.nk) }); }).then(() => sgLoadPublic()).catch(() => {});
+  }
   alert('저장했습니다. 보관 목록에서 볼 수 있고, 새로 쓰기를 시작합니다.');
 }
 
@@ -6121,6 +6127,7 @@ function sgResumeSaved(item){
     }
     sgSyncNkOption();
   }
+  try { if (item.publicId) localStorage.setItem('shimteo.sagyeong.resumePublicId', item.publicId); else localStorage.removeItem('shimteo.sagyeong.resumePublicId'); } catch(e){}
   sgState.sutra = sutra;
   sgState.lang = lang;
   sgState.strokes[key] = JSON.parse(JSON.stringify(item.strokes || {}));
