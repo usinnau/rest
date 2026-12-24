@@ -4119,7 +4119,7 @@ function openExternalBrowser(info){
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261224-1818b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261224-1820b</p>
   </footer>
 </div>
 
@@ -5852,12 +5852,12 @@ function paintPager(pager, page, pages, onPrev, onNext, canNext, hintKey){
   if (pager.hidden) return;
   pager.className = 'pager sg-public-pager';
   const prev = document.createElement('button'); prev.type = 'button'; prev.textContent = '‹'; prev.setAttribute('aria-label','이전 페이지');
-  prev.disabled = page <= 0; prev.addEventListener('click', onPrev);
+  prev.disabled = page <= 0; prev.addEventListener('click', ()=>{ if (page <= 0) toast('처음 페이지입니다'); else onPrev(); });
   const txt = document.createElement('span'); txt.textContent = (page + 1) + ' / ' + pages;
   const next = document.createElement('button'); next.type = 'button'; next.textContent = '›'; next.setAttribute('aria-label','다음 페이지');
-  next.disabled = page >= pages - 1 && !canNext; next.addEventListener('click', onNext);
+  next.disabled = page >= pages - 1 && !canNext; next.addEventListener('click', ()=>{ if (page >= pages - 1 && !canNext) toast('마지막 페이지입니다'); else onNext(); });
   pager.append(prev, txt, next);
-  if (hintKey) swipeHintOnce(hintKey, pager);
+  if (hintKey){ (window._pagerState = window._pagerState || {})[hintKey] = { page, pages, canNext }; swipeHintOnce(hintKey, pager); }
 }
 function bindSwipePage(el, onPrev, onNext, hintKey){
   if (!el) return; el._swipePrev = onPrev; el._swipeNext = onNext; if (el._swipeBound) return; el._swipeBound = true;
@@ -5872,7 +5872,9 @@ function bindSwipePage(el, onPrev, onNext, hintKey){
     el.style.transition = 'transform .25s ease'; el.style.transform = '';
     if (Math.abs(dx) < 44 || Math.abs(dx) < Math.abs(dy)) return;
     try { if (hintKey) localStorage.setItem('shimteo.swipeDone.' + hintKey, '1'); } catch(e){}
-    if (dx < 0) el._swipeNext(); else el._swipePrev();
+    const st = hintKey && window._pagerState && window._pagerState[hintKey];
+    if (dx < 0){ if (st && st.page >= st.pages - 1 && !st.canNext) toast('마지막 페이지입니다'); else el._swipeNext(); }
+    else { if (st && st.page <= 0) toast('처음 페이지입니다'); else el._swipePrev(); }
   }, { passive: true });
 }
 function sgRenderPublic(){
