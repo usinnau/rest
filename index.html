@@ -3955,7 +3955,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261224-0924b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261224-0926b</p>
   </footer>
 </div>
 
@@ -5553,6 +5553,36 @@ function sgPreviewStep(dir){
 
 /* ---------- 사경 공개(함께 보는 사경) ---------- */
 let sgPublicDocs = [];
+
+function sgEmbedMeta(dataUrl, meta){
+  try {
+    const b64 = dataUrl.split(',')[1]; const bin = atob(b64);
+    const payload = 'SGMETA1:' + btoa(unescape(encodeURIComponent(JSON.stringify(meta))));
+    const bytes = new Uint8Array(bin.length + 4 + payload.length);
+    bytes[0] = 0xFF; bytes[1] = 0xD8; bytes[2] = 0xFF; bytes[3] = 0xFE;
+    const len = payload.length + 2;
+    if (len > 65535) return dataUrl;
+    // COM segment inserted after SOI; length bytes placed in payload area shift
+    const out = new Uint8Array(bin.length + 2 + len);
+    out[0]=0xFF; out[1]=0xD8; out[2]=0xFF; out[3]=0xFE; out[4]=(len>>8)&255; out[5]=len&255;
+    for (let i=0;i<payload.length;i++) out[6+i]=payload.charCodeAt(i);
+    for (let i=2;i<bin.length;i++) out[4+len+i-2]=bin.charCodeAt(i);
+    let s=''; const CH=8192;
+    for (let i=0;i<out.length;i+=CH) s += String.fromCharCode.apply(null, out.subarray(i,i+CH));
+    return 'data:image/jpeg;base64,' + btoa(s);
+  } catch(e){ return dataUrl; }
+}
+function sgExtractMeta(dataUrl){
+  try {
+    const bin = atob(String(dataUrl||'').split(',')[1] || '');
+    if (bin.charCodeAt(0)!==0xFF || bin.charCodeAt(1)!==0xD8 || bin.charCodeAt(2)!==0xFF || bin.charCodeAt(3)!==0xFE) return null;
+    const len = (bin.charCodeAt(4)<<8) | bin.charCodeAt(5);
+    const payload = bin.slice(6, 4+len);
+    if (payload.indexOf('SGMETA1:') !== 0) return null;
+    return JSON.parse(decodeURIComponent(escape(atob(payload.slice(8)))));
+  } catch(e){ return null; }
+}
+
 function sgPublicImg(item){
   const cv = sgMakeImage(item.sutra, item.lang, item.strokes, item.savedAt, { nk: item.nk });
   if (!cv) return '';
@@ -5560,8 +5590,11 @@ function sgPublicImg(item){
     const h = Math.max(1, Math.round(cv.height * w / cv.width));
     const c = document.createElement('canvas'); c.width = w; c.height = h;
     const x = c.getContext('2d'); x.fillStyle = '#faf6ed'; x.fillRect(0,0,w,h); x.drawImage(cv,0,0,w,h);
-    const url = c.toDataURL('image/jpeg', 0.82);
-    if (url.length < 700000) return url;
+    let url = c.toDataURL('image/jpeg', 0.82);
+    if ((item.sutra === 'nikaya' || item.sutra === 'post') && item.nk && item.nk.text) {
+      url = sgEmbedMeta(url, { slot: item.sutra, title: item.nk.title || '', sub: item.nk.sub || '', text: item.nk.text });
+    }
+    if (url && url.length < 700000) return url;
   }
   return '';
 }
@@ -5666,7 +5699,18 @@ function sgWritePublic(){
   if (t.indexOf('반야심경') === 0) sutra = 'heart';
   else if (t.indexOf('금강경') === 0) sutra = 'diamond';
   if (t.indexOf('한문본') >= 0) lang = 'hanja';
-  if (!sutra) { if (typeof toast === 'function') toast('이 사경은 글 정보를 알 수 없어 바로 쓸 수 없어요'); return; }
+  if (!sutra) {
+    const meta = sgExtractMeta(d.img);
+    if (meta && meta.text && (meta.slot === 'nikaya' || meta.slot === 'post')) {
+      sgClosePreview();
+      sgOpenCustom(meta.slot, meta.text, meta.title, meta.sub);
+      const panel2 = $('#panel-sagyeong');
+      if (panel2) panel2.scrollIntoView({ behavior:'smooth', block:'start' });
+      if (typeof toast === 'function') toast('그 분의 글을 가져왔어요');
+      return;
+    }
+    if (typeof toast === 'function') toast('이 사경은 글 정보를 알 수 없어 바로 쓸 수 없어요'); return;
+  }
   sgClosePreview();
   sgSwitch(sutra, lang);
   const panel = $('#panel-sagyeong');
