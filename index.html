@@ -4113,7 +4113,7 @@ function openExternalBrowser(info){
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261224-1528b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261224-1551b</p>
   </footer>
 </div>
 
@@ -18172,12 +18172,14 @@ function renderJaeTab(){
           jaeFinishedViewId = item.id;
           clearJaeFinishedTimer();
           renderJaeTab();
+          if (window._jaeScrollToMenu) window._jaeScrollToMenu();
           return;
         }
         jaeFinishedViewId = '';
         clearJaeFinishedTimer();
         saveJaeList({ activeId: item.id, items });
         renderJaeTab();
+        if (window._jaeScrollToMenu) window._jaeScrollToMenu();
       });
       paper.append(mang, opt, nm);
       const miniDt = (item.date || '').trim();
@@ -18342,6 +18344,8 @@ function renderJaeTab(){
   });
   const jaeOpenFormBtn = $('#jaeOpenFormBtn');
   window._showJaeForm = () => { const f = $('#jaeFormBox'); if (f) f.hidden = false; if (jaeOpenFormBtn) jaeOpenFormBtn.hidden = true; };
+  window._hideJaeForm = () => { const f = $('#jaeFormBox'); if (f) f.hidden = true; if (jaeOpenFormBtn) jaeOpenFormBtn.hidden = false; };
+  window._jaeScrollToMenu = () => { requestAnimationFrame(() => setTimeout(() => { const panel = $('#panel-jae'), tabs = document.querySelector('.tabs'); if (!panel) return; const y = panel.getBoundingClientRect().top + window.scrollY - (tabs ? tabs.getBoundingClientRect().height + 14 : 60); window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); }, 60)); };
   if (jaeOpenFormBtn) jaeOpenFormBtn.addEventListener('click', () => { window._showJaeForm(); const f = $('#jaeFormBox'); if (f) f.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
   const offerBar = $('#jaeOfferingBar');
   if (offerBar && 'IntersectionObserver' in window){
@@ -19275,6 +19279,8 @@ function renderJaeTab(){
     resetJaeForm();
     jaeFinishedViewId = ''; clearJaeFinishedTimer();
     renderJaeTab();
+    if (window._hideJaeForm) window._hideJaeForm();
+    if (window._jaeScrollToMenu) window._jaeScrollToMenu();
     syncJaeReminder(newItem);
     toast(getJaeStatus(newItem) === 'upcoming'
       ? `${prettyDate(jaeFinalDate)}부터 모시겠습니다. 예정된 날이 되면 위패가 이 자리에 모셔집니다 🙏`
