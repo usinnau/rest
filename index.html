@@ -1224,6 +1224,7 @@
   .sg-modal-box{display:flex;flex-direction:column;gap:10px;width:min(100%,520px);max-height:calc(100dvh - 32px);padding:14px;border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:0 18px 46px rgba(0,0,0,.35)}
   .sg-modal-box h3{margin:0;font-family:var(--serif);font-size:16px;color:var(--ink);text-align:center}
   .sg-modal-stage{position:relative;display:flex;min-height:0}
+  #sgPreviewImg{touch-action:none;transform-origin:center center;will-change:transform}
   .sg-modal-scroll{flex:1;min-width:0;overflow-y:auto;overflow-x:hidden;border:1px solid var(--line-soft);border-radius:12px;background:#faf6ed;touch-action:pan-y pinch-zoom}
   .sg-modal-scroll img{display:block;width:100%;height:auto;-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
   .sg-swipe-coach{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.96);z-index:2;width:118px;height:118px;border-radius:50%;border:1.5px solid rgba(216,155,56,.58);background:radial-gradient(circle at 38% 30%,rgba(255,250,238,.94),rgba(244,236,216,.92));box-shadow:0 12px 30px rgba(0,0,0,.20),inset 0 0 18px rgba(216,155,56,.14);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:12px;box-sizing:border-box;color:#2c251c;opacity:0;pointer-events:none;transition:opacity .48s ease,transform .48s ease}
@@ -3973,7 +3974,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261224-1001b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261224-1009b</p>
   </footer>
 </div>
 
@@ -5477,7 +5478,42 @@ function sgHideSwipeCoach(now){
   if (now) coach.hidden = true;
   else sgSwipeCoachRmTm = setTimeout(() => { coach.hidden = true; }, 480);
 }
+
+let sgZoom = { scale:1, x:0, y:0 };
+function sgZoomApply(){ const img = $('#sgPreviewImg'); if (img) img.style.transform = 'translate(' + sgZoom.x + 'px,' + sgZoom.y + 'px) scale(' + sgZoom.scale + ')'; }
+function sgZoomReset(){ sgZoom = { scale:1, x:0, y:0 }; sgZoomApply(); }
+function sgInitZoom(){
+  const img = $('#sgPreviewImg'); if (!img || img.dataset.zoomInit) return;
+  img.dataset.zoomInit = '1';
+  let mode = '', startDist = 0, startScale = 1, sx = 0, sy = 0, ox = 0, oy = 0, lastTap = 0;
+  const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  img.addEventListener('touchstart', e => {
+    if (e.touches.length === 2) { mode = 'pinch'; startDist = dist(e.touches); startScale = sgZoom.scale; }
+    else if (e.touches.length === 1) {
+      mode = 'pan'; sx = e.touches[0].clientX; sy = e.touches[0].clientY; ox = sgZoom.x; oy = sgZoom.y;
+      const now = Date.now();
+      if (now - lastTap < 300) { if (sgZoom.scale > 1) sgZoomReset(); else { sgZoom.scale = 2; sgZoomApply(); } }
+      lastTap = now;
+    }
+  }, { passive:true });
+  img.addEventListener('touchmove', e => {
+    if (mode === 'pinch' && e.touches.length === 2) {
+      e.preventDefault();
+      sgZoom.scale = Math.min(4, Math.max(1, startScale * dist(e.touches) / (startDist || 1)));
+      if (sgZoom.scale === 1) { sgZoom.x = 0; sgZoom.y = 0; }
+      sgZoomApply();
+    } else if (mode === 'pan' && e.touches.length === 1 && sgZoom.scale > 1) {
+      e.preventDefault();
+      sgZoom.x = ox + e.touches[0].clientX - sx;
+      sgZoom.y = oy + e.touches[0].clientY - sy;
+      sgZoomApply();
+    }
+  }, { passive:false });
+  img.addEventListener('touchend', () => { mode = ''; if (sgZoom.scale <= 1) sgZoomReset(); }, { passive:true });
+}
+
 function sgOpenPreview(item, knownList){
+  sgInitZoom(); sgZoomReset();
   /* item이 있으면 보관본(내려받기·지우기 가능), 없으면 지금 쓴 것 보기만 */
   const modal = $('#sgPreviewModal'); if (!modal) return;
   const sutra = item ? item.sutra : sgState.sutra;
@@ -5606,7 +5642,7 @@ function sgExtractMeta(dataUrl){
 function sgPublicImg(item){
   const cv = sgMakeImage(item.sutra, item.lang, item.strokes, item.savedAt, { nk: item.nk });
   if (!cv) return '';
-  for (const w of [640, 480, 360]) {
+  for (const w of [480, 360]) {
     const h = Math.max(1, Math.round(cv.height * w / cv.width));
     const c = document.createElement('canvas'); c.width = w; c.height = h;
     const x = c.getContext('2d'); x.fillStyle = '#faf6ed'; x.fillRect(0,0,w,h); x.drawImage(cv,0,0,w,h);
@@ -5698,27 +5734,32 @@ async function sgTogglePublish(){
     if (item.publicId) {
       const pubDoc = sgPublicDocs.find(x => x.id === item.publicId);
       if (pubDoc && (pubDoc.likes || 0) > 0 && !confirm('공개해제하면 받은 좋아요 ' + pubDoc.likes + '개도 함께 사라집니다. 공개해제할까요?')) { if (btn) btn.disabled = false; return; }
-      await f.deleteDoc(f.doc(f.db, 'sagyeong_public', item.publicId));
+      const delId = item.publicId;
       const list = sgLoadSaved(); const it = list.find(x => x.id === item.id);
       if (it) { delete it.publicId; sgStoreSaved(list); }
       delete item.publicId;
+      sgPublicDocs = sgPublicDocs.filter(x => x.id !== delId);
       if (btn) btn.textContent = '공개하기';
+      sgRenderPublic(); sgRenderSaved();
       if (typeof toast === 'function') toast('공개하지 않기로 했어요');
+      f.deleteDoc(f.doc(f.db, 'sagyeong_public', delId)).catch(() => { if (typeof toast === 'function') toast('공개해제가 서버에 닿지 않았어요'); sgLoadPublic(); });
     } else {
       const img = sgPublicImg(item);
       if (!img) { alert('그림이 너무 커 공개할 수 없어요.'); return; }
       const id = myUid + '_' + item.id;
-      await f.setDoc(f.doc(f.db, 'sagyeong_public', id), {
-        uid: myUid, title: sgTitleOf(item.sutra, item.lang, item.nk), img,
-        likes: 0, likedBy: [], createdAt: f.serverTimestamp()
-      });
+      const title = sgTitleOf(item.sutra, item.lang, item.nk);
       const list = sgLoadSaved(); const it = list.find(x => x.id === item.id);
       if (it) { it.publicId = id; sgStoreSaved(list); }
       item.publicId = id;
+      sgPublicDocs = [{ id, uid: myUid, title, img, likes: 0, likedBy: [] }, ...sgPublicDocs.filter(x => x.id !== id)];
+      sgPublicPage = 0;
       if (btn) btn.textContent = '공개안함';
+      sgRenderPublic(); sgRenderSaved();
       if (typeof toast === 'function') toast('공개했어요. 아래 함께 보는 사경에서 볼 수 있어요');
+      f.setDoc(f.doc(f.db, 'sagyeong_public', id), {
+        uid: myUid, title, img, likes: 0, likedBy: [], createdAt: f.serverTimestamp()
+      }).catch(() => { if (typeof toast === 'function') toast('공개가 서버에 닿지 않았어요'); sgLoadPublic(); });
     }
-    sgLoadPublic();
   } catch(e){
     alert('공개 설정을 바꾸지 못했어요. 잠시 뒤 다시 해 주세요.');
   } finally { if (btn) btn.disabled = false; }
@@ -5730,6 +5771,7 @@ function sgOpenPublic(d){
   const modal = $('#sgPreviewModal'); if (!modal) return;
   sgPreviewItem = null; sgPublicItem = d;
   $('#sgPreviewTitle').textContent = d.title || '사경';
+  sgInitZoom(); sgZoomReset();
   const img = $('#sgPreviewImg'); img.src = d.img || ''; img.alt = (d.title || '사경') + ' 공개 사경';
   img.style.transition = ''; img.style.transform = '';
   ['sgPreviewResume','sgPreviewPub','sgPreviewDl','sgPreviewDel'].forEach(id => { const el = $('#'+id); if (el) el.hidden = true; });
@@ -5757,8 +5799,9 @@ async function sgWritePublic(){
     if ((d.likes || 0) > 0 && !confirm('공개해제하면 받은 좋아요 ' + d.likes + '개도 함께 사라집니다. 공개해제할까요?')) return;
     try {
       const f = await readyForWrite(); if (!f || !myUid) return;
-      await f.deleteDoc(f.doc(f.db, 'sagyeong_public', d.id));
+      const delId2 = d.id;
       sgPublicDocs = sgPublicDocs.filter(x => x.id !== d.id);
+      f.deleteDoc(f.doc(f.db, 'sagyeong_public', delId2)).catch(() => sgLoadPublic());
       const list = sgLoadSaved();
       list.forEach(it => { if (it.publicId === d.id) delete it.publicId; });
       sgStoreSaved(list);
@@ -6061,10 +6104,10 @@ function initSagyeong(){
     const img = $('#sgPreviewImg');
     let sx = 0, sy = 0, tracking = false, horiz = false, lastDx = 0, pinch = false;
     const THRESH = 58;
-    const zoomed = () => !!(window.visualViewport && window.visualViewport.scale > 1.01);
+    const zoomed = () => sgZoom.scale > 1.01 || !!(window.visualViewport && window.visualViewport.scale > 1.01);
     const resetSwipe = () => {
       tracking = false; horiz = false; lastDx = 0;
-      if (img) { img.style.transition = 'transform .22s ease'; img.style.transform = ''; }
+      if (img && sgZoom.scale <= 1) { img.style.transition = 'transform .22s ease'; img.style.transform = ''; }
     };
     scrollEl.addEventListener('touchstart', e => {
       if (!sgPreviewItem || zoomed()) { resetSwipe(); return; }
