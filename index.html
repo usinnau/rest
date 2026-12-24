@@ -3955,7 +3955,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261224-0920b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261224-0924b</p>
   </footer>
 </div>
 
@@ -5671,7 +5671,7 @@ function sgWritePublic(){
   sgSwitch(sutra, lang);
   const panel = $('#panel-sagyeong');
   if (panel) panel.scrollIntoView({ behavior:'smooth', block:'start' });
-  if (typeof toast === 'function') toast((sutra === 'heart' ? '반야심경' : '금강경') + ' ' + (lang === 'hanja' ? '한문본' : '한글본') + '으로 맞춰 드렸어요');
+  if (typeof toast === 'function') toast((sutra === 'heart' ? '반야심경' : '금강경') + ' ' + (lang === 'hanja' ? '한문본' : '한글본') + '은 기본으로 들어가 있어요');
 }
 
 function sgRenderSaved(){
