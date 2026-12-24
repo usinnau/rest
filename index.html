@@ -1488,6 +1488,7 @@
     .nikaya-cont{font-size:11px;gap:3px}
     .nikaya-cont input{width:13px;height:13px}
   }
+  .nk-hanja{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline dotted;cursor:pointer}
   .nk-sent{transition:background .3s ease,color .3s ease;border-radius:4px;padding:2px 3px;margin:0 -3px}
   .nk-sent.active{background:#F6DF78;color:#1A1A1A;border-bottom:2px solid #C89B4B;box-decoration-break:clone;-webkit-box-decoration-break:clone}
   html[data-theme="dark"] .nk-sent.active{background:rgba(200,155,75,.34);color:#FFF5DE;border-bottom:2px solid #E5B968}
@@ -4119,7 +4120,7 @@ function openExternalBrowser(info){
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261224-1917b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261224-1947b</p>
   </footer>
 </div>
 
@@ -8570,6 +8571,13 @@ async function renderNikayaSeq(seq){
   $('#nikayaPrevBtn').disabled = (seq <= 1);
   $('#nikayaNextBtn').disabled = (seq >= cat.lastSeq);
   applyNikayaNotes(seq);
+  if (seq === 146){
+    const dict = {'緣起':'인연하여 일어남','老死':'늙음과 죽음','生':'태어남','有':'존재','取':'붙듦','愛':'갈애','受':'느낌','觸':'부딪힘','名色':'마음과 몸','識':'알아차림','色':'몸·물질','世尊':'세상에서 존귀하신 분','尊者':'존경받는 분','衆生':'모든 살아 있는 존재','地獄':'지옥','輪廻':'돌고 도는 삶','貪欲':'탐하는 욕망'};
+    bodyEl.querySelectorAll('.nk-sent').forEach(sp=>{
+      sp.innerHTML = sp.innerHTML.replace(/\(([\u4e00-\u9fff]+)\)/g, (m,h)=> dict[h] ? '<button type="button" class="nk-hanja" data-h="'+h+'">('+h+')</button>' : m);
+    });
+    bodyEl.querySelectorAll('.nk-hanja').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();toast(b.dataset.h+' · '+dict[b.dataset.h]);}));
+  }
 }
 const scrollNkTopBar = () => {
   const t = $('.nikaya-tts-row') || $('#nikayaMeta') || $('#nikayaTitle');
