@@ -2868,9 +2868,42 @@
     .nkq-card textarea{font-size:11.5px;padding:8px}
     #nkqSubmit{font-size:14px;padding:11px 8px}
   }
+  /* 카톡 인앱 브라우저 안내 띠 */
+  #kakaoBar{display:none;position:sticky;top:0;z-index:990;background:var(--paper-2);color:var(--ink);border-bottom:1px solid var(--line);font-family:var(--sans);font-size:12.5px;line-height:1.45}
+  #kakaoBar:not([hidden]){display:block}
+  #kakaoBar .kb-in{max-width:920px;margin:0 auto;padding:6px 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  #kakaoBar .kb-txt{flex:1 1 160px;min-width:0;word-break:keep-all;opacity:.85}
+  #kakaoBar button{font-family:inherit;font-size:12.5px;cursor:pointer;border-radius:999px;white-space:nowrap;flex-shrink:0}
+  #kakaoBar .kb-open{background:var(--sage);color:#fff;border:1px solid var(--sage);padding:4px 11px;font-weight:700}
+  #kakaoBar .kb-close{background:transparent;color:var(--ink);border:1px solid var(--line);width:26px;height:26px;padding:0;line-height:1;font-size:15px;opacity:.7}
 </style>
 </head>
 <body>
+<div id="kakaoBar" hidden role="region" aria-label="인터넷 창에서 열기 안내">
+  <div class="kb-in">
+    <span class="kb-txt">지금 카톡 화면이에요. 인터넷 창에서 더 알차게 쓰실 수 있어요.</span>
+    <button type="button" class="kb-open" id="kakaoBarOpen">열기</button>
+    <button type="button" class="kb-close" id="kakaoBarClose" aria-label="닫기">×</button>
+  </div>
+</div>
+<script>
+(function(){
+  try{
+    if(!/KAKAOTALK/i.test(navigator.userAgent)) return;
+    if(sessionStorage.getItem('shimteo.kakaoBarClosed') === '1') return;
+    var bar = document.getElementById('kakaoBar');
+    if(!bar) return;
+    bar.hidden = false;
+    document.getElementById('kakaoBarOpen').addEventListener('click', function(){
+      location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href);
+    });
+    document.getElementById('kakaoBarClose').addEventListener('click', function(){
+      bar.hidden = true;
+      try{ sessionStorage.setItem('shimteo.kakaoBarClosed', '1'); }catch(e){}
+    });
+  }catch(e){}
+})();
+</script>
 <div class="shell">
 
   <header class="site">
@@ -3983,7 +4016,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261224-1135a</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261224-1145a</p>
   </footer>
 </div>
 
