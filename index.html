@@ -4110,7 +4110,7 @@ function openExternalBrowser(info){
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261224-1220a</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261224-1243b</p>
   </footer>
 </div>
 
@@ -4590,7 +4590,7 @@ function showTab(name, opts={}){
 $$('nav.tabs .seg [role=tab]').forEach(b => b.addEventListener('click', ()=> showTab(b.dataset.tab)));
 
 const openBowTabBtn=$('#openBowTabBtn');
-if(openBowTabBtn) openBowTabBtn.addEventListener('click',()=>{ showTab('bow'); window.scrollTo({top:0,behavior:'smooth'}); });
+if(openBowTabBtn) openBowTabBtn.addEventListener('click',()=>{ showTab('bow'); requestAnimationFrame(()=>setTimeout(()=>{ const panel=$('#panel-bow-real'), tabs=document.querySelector('.tabs'); if(!panel) return; const y=panel.getBoundingClientRect().top+window.scrollY-(tabs?tabs.getBoundingClientRect().height+14:60); window.scrollTo({top:Math.max(0,y),behavior:'smooth'}); },60)); });
 
 /* ---------- 초기경전 니까야 (5편 묶음 자동 책 넘김 + TTS) ---------- */
 const nikayaState = { catalog: null, chunks: {}, items: [], seq: Number(localStorage.getItem('shimteo.nikaya.seq') || 1), ttsOn: false, ttsGen: 0 };
@@ -6394,7 +6394,7 @@ function initSagyeong(){
   const tb = $('#themeBtn'); if (tb) tb.addEventListener('click', () => setTimeout(sgRedraw, 0));
 }
 const openSagyeongTabBtn = $('#openSagyeongTabBtn');
-if (openSagyeongTabBtn) openSagyeongTabBtn.addEventListener('click', () => { showTab('sagyeong'); window.scrollTo({top:0,behavior:'smooth'}); });
+if (openSagyeongTabBtn) openSagyeongTabBtn.addEventListener('click', () => { showTab('sagyeong'); sgScrollToMenu(); });
 
 
 /* 쉬는 글 TTS와 같은 방식: 문장 하이라이트·저장글 이어듣기.
