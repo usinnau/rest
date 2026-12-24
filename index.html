@@ -1244,6 +1244,10 @@
   .sg-public-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 -4px 8px;padding:9px 12px;border-radius:12px;background:linear-gradient(90deg,rgba(139,94,60,.20),rgba(139,94,60,.08));border:1px solid rgba(139,94,60,.28)}
   .sg-public-bar h3{margin:0 !important}
   #sgPublicFold{flex:none;padding:5px 13px;border-radius:999px;border:1px solid rgba(139,94,60,.4);background:rgba(255,250,240,.75);color:#6d4a2f;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+  .sg-public-pager{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:10px}
+  .sg-public-pager button{width:34px;height:34px;border-radius:999px;border:1px solid rgba(139,94,60,.4);background:rgba(255,250,240,.8);color:#6d4a2f;font-size:20px;line-height:1;cursor:pointer}
+  .sg-public-pager button:disabled{opacity:.35}
+  .sg-public-pager span{font-size:13px;color:var(--ink-soft);min-width:52px;text-align:center}
   .sg-public h3{margin:0 0 4px;font-family:var(--serif);font-size:15px;color:var(--ink);text-align:left}
   .sg-public-sub{margin:0 0 10px;font-size:12px;line-height:1.6;color:var(--ink-faint)}
   .sg-public-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -3880,6 +3884,7 @@
         <div id="sgPublicBody">
           <p class="sg-public-sub">공개한 사경은 누구나 볼 수 있어요. 마음에 닿으면 하트를 눌러 주세요.</p>
           <div id="sgPublicList" class="sg-public-grid"></div>
+          <div class="sg-public-pager" id="sgPublicPager" hidden><button type="button" id="sgPublicPrev" aria-label="이전 페이지">‹</button><span id="sgPublicPageTxt"></span><button type="button" id="sgPublicNext" aria-label="다음 페이지">›</button></div>
         </div>
       </div>
     </div>
@@ -3968,7 +3973,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261224-0944b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261224-0947b</p>
   </footer>
 </div>
 
@@ -5567,6 +5572,7 @@ function sgPreviewStep(dir){
 
 /* ---------- 사경 공개(함께 보는 사경) ---------- */
 let sgPublicDocs = [];
+let sgPublicPage = 0;
 
 function sgEmbedMeta(dataUrl, meta){
   try {
@@ -5637,7 +5643,18 @@ function sgRenderPublic(){
   if (!wrap || !listEl) return;
   wrap.hidden = !sgPublicDocs.length;
   listEl.innerHTML = '';
-  sgPublicDocs.forEach(d => {
+  const pages = Math.max(1, Math.ceil(sgPublicDocs.length / 9));
+  if (sgPublicPage >= pages) sgPublicPage = pages - 1;
+  if (sgPublicPage < 0) sgPublicPage = 0;
+  const pager = $('#sgPublicPager');
+  if (pager) {
+    pager.hidden = pages <= 1;
+    const txt = $('#sgPublicPageTxt'); if (txt) txt.textContent = (sgPublicPage + 1) + ' / ' + pages;
+    const pv = $('#sgPublicPrev'), nx = $('#sgPublicNext');
+    if (pv) pv.disabled = sgPublicPage <= 0;
+    if (nx) nx.disabled = sgPublicPage >= pages - 1;
+  }
+  sgPublicDocs.slice(sgPublicPage * 9, sgPublicPage * 9 + 9).forEach(d => {
     const tile = document.createElement('div'); tile.className = 'sg-public-tile';
     const img = document.createElement('img'); img.src = d.img || ''; img.alt = (d.title || '사경') + ' 공개 사경'; img.loading = 'lazy';
     img.addEventListener('click', () => sgOpenPublic(d));
@@ -6098,6 +6115,21 @@ function initSagyeong(){
     sgApplyPublicFold();
   });
   sgApplyPublicFold();
+  const sgPrevBtn = $('#sgPublicPrev'), sgNextBtn = $('#sgPublicNext');
+  if (sgPrevBtn) sgPrevBtn.addEventListener('click', () => { sgPublicPage--; sgRenderPublic(); });
+  if (sgNextBtn) sgNextBtn.addEventListener('click', () => { sgPublicPage++; sgRenderPublic(); });
+  const sgPubList = $('#sgPublicList');
+  if (sgPubList) {
+    let sx = 0, sy = 0;
+    sgPubList.addEventListener('touchstart', e => { const t = e.changedTouches[0]; sx = t.clientX; sy = t.clientY; }, { passive:true });
+    sgPubList.addEventListener('touchend', e => {
+      const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+      if (Math.abs(dx) < 44 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+      const pages = Math.max(1, Math.ceil(sgPublicDocs.length / 9));
+      if (dx < 0 && sgPublicPage < pages - 1) { sgPublicPage++; sgRenderPublic(); }
+      else if (dx > 0 && sgPublicPage > 0) { sgPublicPage--; sgRenderPublic(); }
+    }, { passive:true });
+  }
   const sgLikeBtn = $('#sgPreviewLike'); if (sgLikeBtn) sgLikeBtn.addEventListener('click', () => { if (sgPublicItem) sgToggleLike(sgPublicItem, sgLikeBtn); });
   $('#sgPreviewDel').addEventListener('click', () => {
     if (!sgPreviewItem) return;
