@@ -1014,6 +1014,8 @@
   .note-item.expanded .ni-more{float:right;margin:-24px 0 0;padding:2px 0 0 18px;background:linear-gradient(90deg,transparent,var(--card-2) 14px)}
   .note-item .ni-more:hover{text-decoration:underline}
   .note-item .ni-acts{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .note-item .ni-acts:empty{display:none}
+  .note-item .like.ni-like-head{margin:0;padding:1px 9px;font-size:11px}
   .note-item .ni-acts .like,.note-item .ni-acts .edit-mini,.note-item .ni-acts .del-mini{margin:0}
   .shared-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
   @media (min-width:560px){.shared-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}}
@@ -1256,6 +1258,10 @@
   .sg-public-pager button{width:34px;height:34px;border-radius:999px;border:1px solid rgba(139,94,60,.4);background:rgba(255,250,240,.8);color:#6d4a2f;font-size:20px;line-height:1;cursor:pointer}
   .sg-public-pager button:disabled{opacity:.35}
   .sg-public-pager span{font-size:13px;color:var(--ink-soft);min-width:52px;text-align:center}
+  @keyframes pageFromRight{from{transform:translateX(36px);opacity:.25}to{transform:none;opacity:1}}
+  @keyframes pageFromLeft{from{transform:translateX(-36px);opacity:.25}to{transform:none;opacity:1}}
+  .page-from-right{animation:pageFromRight .32s ease}
+  .page-from-left{animation:pageFromLeft .32s ease}
   .sg-public h3{margin:0 0 4px;font-family:var(--serif);font-size:15px;color:var(--ink);text-align:left}
   .sg-public-sub{margin:0 0 10px;font-size:12px;line-height:1.6;color:var(--ink-faint)}
   .sg-public-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -4113,7 +4119,7 @@ function openExternalBrowser(info){
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261224-1759b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261224-1807b</p>
   </footer>
 </div>
 
@@ -5834,6 +5840,11 @@ function swipeHintOnce(key, anchor){
     } else show();
   } catch(e){}
 }
+function slideDir(el, dir){
+  if (!el) return;
+  el.classList.remove('page-from-right','page-from-left'); void el.offsetWidth;
+  el.classList.add(dir > 0 ? 'page-from-right' : 'page-from-left');
+}
 function paintPager(pager, page, pages, onPrev, onNext, canNext, hintKey){
   if (!pager) return;
   pager.hidden = pages <= 1 && !canNext;
@@ -5868,11 +5879,11 @@ function sgRenderPublic(){
   if (sgPublicPage >= pages) sgPublicPage = pages - 1;
   if (sgPublicPage < 0) sgPublicPage = 0;
   paintPager($('#sgPublicPager'), sgPublicPage, pages,
-    () => { sgPublicPage--; sgRenderPublic(); },
-    () => { sgPublicPage++; sgRenderPublic(); }, false, 'sgPublic');
+    () => { sgPublicPage--; sgRenderPublic(); slideDir($('#sgPublicList'), -1); },
+    () => { sgPublicPage++; sgRenderPublic(); slideDir($('#sgPublicList'), 1); }, false, 'sgPublic');
   bindSwipePage(listEl,
-    () => { if (sgPublicPage > 0){ sgPublicPage--; sgRenderPublic(); } },
-    () => { if (sgPublicPage < pages - 1){ sgPublicPage++; sgRenderPublic(); } }, 'sgPublic');
+    () => { if (sgPublicPage > 0){ sgPublicPage--; sgRenderPublic(); slideDir($('#sgPublicList'), -1); } },
+    () => { if (sgPublicPage < pages - 1){ sgPublicPage++; sgRenderPublic(); slideDir($('#sgPublicList'), 1); } }, 'sgPublic');
   sgPublicDocs.slice(sgPublicPage * 9, sgPublicPage * 9 + 9).forEach(d => {
     const tile = document.createElement('div'); tile.className = 'sg-public-tile';
     const img = document.createElement('img'); img.src = d.img || ''; img.alt = (d.title || '사경') + ' 공개 사경'; img.loading = 'lazy';
@@ -13749,7 +13760,7 @@ const SORT_NEXT = { new: 'likes', likes: 'today', today: 'mine', mine: 'new' };
 
 /* 보기 방식(목록형 ↔ 바둑판형)은 이 기기에 기억해 두어 새로고침해도 그대로 이어집니다 */
 const SHARED_VIEW_LS = 'shimteo_shared_view';
-const SHARED_STEP = { list: 5, grid: 9 };
+const SHARED_STEP = { list: 5, grid: 12 };
 let sharedPage = { list: 0, grid: 0 };
 function savedSharedView(){
   try { return localStorage.getItem(SHARED_VIEW_LS) === 'grid' ? 'grid' : 'list'; } catch(e){ return 'list'; }
@@ -13904,11 +13915,11 @@ function sharedItem(doc, liked){
   }
 
   const acts = document.createElement('div'); acts.className = 'ni-acts';
-  const like = document.createElement('button'); like.type = 'button'; like.className = 'like';
+  const like = document.createElement('button'); like.type = 'button'; like.className = 'like ni-like-head';
   like.dataset.id = doc.id; like.dataset.likes = String(doc.likes);
   paintLike(like, Number(doc.likes || 0), liked.includes(doc.id));
   like.addEventListener('click', () => likeNote(doc.id, like));
-  acts.appendChild(like);
+  head.insertBefore(like, head.querySelector('.shared-author'));
 
   const canManage = !!mine && ownedByMe(doc);      // 서버가 내 글임을 알아보는 글에만 수정·내리기
   if (canManage && mine.k === TODAY){
@@ -13991,14 +14002,16 @@ function renderShared(){
   const noticeOn = sharedSort === 'new' && liveNotice.active !== false;
   /* 바둑판형은 공지 포함 전체가 15·30·45…칸이 되게 글 개수를 재계산합니다
      (공지 있으면 글 14·29…개+공지, 없으면 글 15·30…개) */
-  const docLimitFor = n => grid ? n - (noticeOn ? 1 : 0) : n;
   const _step0 = SHARED_STEP[sharedView];
-  const _perPage = Math.max(1, docLimitFor(_step0));
+  const _firstPer = Math.max(1, _step0 - (noticeOn ? 1 : 0));
+  const _perPage = _step0;
   const _totalKnown = (sharedSort === 'new' && typeof sharedTotal === 'number') ? sharedTotal : list.length;
-  const _pages = Math.max(1, Math.ceil(_totalKnown / _perPage));
+  const _pages = Math.max(1, _totalKnown <= _firstPer ? 1 : 1 + Math.ceil((_totalKnown - _firstPer) / _perPage));
   if (sharedPage[sharedView] >= _pages) sharedPage[sharedView] = _pages - 1;
-  const _start = sharedPage[sharedView] * _perPage;
-  const shown = list.slice(_start, _start + _perPage);
+  const _pg = sharedPage[sharedView];
+  const _start = _pg === 0 ? 0 : _firstPer + (_pg - 1) * _perPage;
+  const _count = _pg === 0 ? _firstPer : _perPage;
+  const shown = list.slice(_start, _start + _count);
   const rest = Math.max(0, list.length - (_start + shown.length));
   /* 전체 수를 알면 아직 안 가져온 글까지 세어 처음부터 괄호 개수를 보여줍니다
      (공지는 shown에 넣기 전이라 개수에서 빠집니다) */
@@ -14020,12 +14033,12 @@ function renderShared(){
   });
   if (!pager) return;
   const canMoreServer = sharedSort === 'new' && sharedHasMore && knownRest > 0;
-  const goPrev = () => { if (sharedPage[sharedView] > 0){ sharedPage[sharedView]--; renderShared(); animatePane($('#sharedPane')); } };
+  const goPrev = () => { if (sharedPage[sharedView] > 0){ sharedPage[sharedView]--; renderShared(); slideDir($('#sharedList'), -1); } };
   const goNext = () => {
     const view = sharedView;
-    const targetStart = (sharedPage[view] + 1) * _perPage;
-    if (list.length > targetStart){ sharedPage[view]++; renderShared(); animatePane($('#sharedPane')); }
-    else if (canMoreServer){ loadMoreShared(view, targetStart + _perPage + (grid && noticeOn ? 1 : 0)).then(()=>{ sharedPage[view]++; renderShared(); }); }
+    const targetStart = _start + _count;
+    if (list.length > targetStart){ sharedPage[view]++; renderShared(); slideDir($('#sharedList'), 1); }
+    else if (canMoreServer){ loadMoreShared(view, targetStart + _perPage + (grid && noticeOn ? 1 : 0)).then(()=>{ sharedPage[view]++; renderShared(); slideDir($('#sharedList'), 1); }); }
   };
   paintPager(pager, sharedPage[sharedView], _pages, goPrev, goNext, canMoreServer, 'shared');
   bindSwipePage(wrap, goPrev, goNext, 'shared');
