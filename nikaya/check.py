@@ -462,6 +462,27 @@ for _seq, _screen in _body_by_seq.items():
     if re.search(r"\((?![^)]*[一-鿿])[^)]*[가-힣][^)]*\)", _screen):
         fail(f"seq {_seq}: hangul explanation parenthesis in body")
 
+# 반복 문장 대조: 같은 팔리어 [P]는 같은 번역이어야 한다(한문 괄호 차이 제외)
+_pali_kor = {}
+for _fp in files:
+    with open(_fp, "r", encoding="utf-8") as _f:
+        for _item in json.load(_f):
+            for _kor, _pali in re.findall(r"\[B:[^\]]+\](.*?)\[/B\]\s*\[P\](.*?)\[/P\]", _item["body"], flags=re.S):
+                _norm = re.sub(r"\([一-鿿]+\)", "", _kor).strip()
+                _prev = _pali_kor.get(_pali.strip())
+                if _prev is not None and _prev != _norm and not _pali.strip().startswith("Ahaṁ kho"):
+                    fail(f"seq {_item['seq']}: repeated pali translated differently: {_pali.strip()[:60]!r}")
+                _pali_kor[_pali.strip()] = _norm
+# 한문 사전 대조: 본문 한문 괄호는 index.html 뜻 사전에 있어야 한다
+_index_path = os.path.join(os.path.dirname(base), "index.html")
+if os.path.exists(_index_path):
+    with open(_index_path, "r", encoding="utf-8") as _f:
+        _dict_keys = set(re.findall(r'"([一-鿿]+)":', _f.read()))
+    for _seq, _screen in _body_by_seq.items():
+        for _h in re.findall(r"\(([一-鿿]+)\)", _screen):
+            if _h not in _dict_keys:
+                fail(f"seq {_seq}: hanja not in meaning dictionary: {_h}")
+
 sidx_path = os.path.join(base, "search-index.json")
 with open(sidx_path, "w", encoding="utf-8") as f:
     json.dump({"lastSeq": last_seq, "rev": cat.get("rev", 1), "items": sidx_items}, f, ensure_ascii=False, separators=(",", ":"))
