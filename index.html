@@ -4121,7 +4121,7 @@ function openExternalBrowser(info){
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261224-1955b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261224-1959b</p>
   </footer>
 </div>
 
@@ -8583,6 +8583,9 @@ async function renderNikayaSeq(seq){
       const pop=document.createElement('span'); pop.className='nk-hanja-pop';
       pop.textContent=b.dataset.h+' · '+dict[b.dataset.h];
       b.after(pop);
+      const r=pop.getBoundingClientRect();
+      if (r.left < 8) pop.style.marginLeft = (-20 + (8 - r.left)) + 'px';
+      else if (r.right > innerWidth - 8) pop.style.marginLeft = (-20 - (r.right - (innerWidth - 8))) + 'px';
       setTimeout(()=>pop.remove(),3500);
     }));
   }
