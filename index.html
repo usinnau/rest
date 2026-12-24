@@ -3991,7 +3991,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261224-1046b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261224-1048b</p>
   </footer>
 </div>
 
@@ -17495,39 +17495,6 @@ function jaeReminderDate(t){
   const rawDt = (t.date || '').trim();
   const dt = /^\d{4}-\d{2}-\d{2}$/.test(rawDt) ? rawDt : (t.createdAt || t.savedDate || '');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dt)) return '';
-  const fmtD = d => `${d.getFullYear() !== todayDt.getFullYear() ? d.getFullYear() + '/' : ''}${d.getMonth()+1}/${d.getDate()}`;
-  const addTrack = (total, middle, cols, startLabel, endLabel, midLabel) => {
-    if (!grid) return;
-    grid.style.gridTemplateColumns = '1fr';
-    const endDt = new Date(base.getTime()); endDt.setDate(endDt.getDate() + total - 1);
-    const box = document.createElement('div'); box.className = 'jae-track';
-    const head = document.createElement('div'); head.className = 'jae-track-head';
-    head.innerHTML = '<div class="jae-track-end"><strong></strong><span></span></div><div class="jae-track-mid"></div><div class="jae-track-end"><strong></strong><span></span></div>';
-    head.children[0].querySelector('strong').textContent = startLabel;
-    head.children[0].querySelector('span').textContent = fmtD(base);
-    head.children[1].textContent = midLabel || '';
-    head.children[2].querySelector('strong').textContent = endLabel;
-    head.children[2].querySelector('span').textContent = fmtD(endDt);
-    const dots = document.createElement('div'); dots.className = 'jae-dots';
-    dots.style.gridTemplateColumns = 'repeat(' + cols + ',1fr)';
-    const positions = middle + 2;
-    const filled = Math.max(0, Math.min(positions, Math.round(diffDays / total * positions)));
-    for (let r = 0; r * cols < positions; r++) {
-      const rowIdx = [];
-      for (let c = 0; c < cols && r * cols + c < positions; c++) rowIdx.push(r * cols + c);
-      if (r % 2 === 1) rowIdx.reverse();
-      rowIdx.forEach((idx, posInRow) => {
-        const dot = document.createElement('span');
-        dot.className = 'jae-dot' + (idx === 0 || idx === positions - 1 ? ' end' : '') + (posInRow === rowIdx.length - 1 ? ' row-end' : '');
-        if (idx < filled - 1) dot.classList.add('done');
-        else if (idx === filled - 1 && diffDays >= 1 && diffDays <= total) dot.classList.add('today');
-        else if (idx < filled) dot.classList.add('done');
-        dots.appendChild(dot);
-      });
-    }
-    box.append(head, dots);
-    grid.appendChild(box);
-  };
   if (tp === '49'){ const last = addJaeDaysKey(dt, 48); return last >= TODAY ? last : ''; }
   if (tp === '100'){ const last = addJaeDaysKey(dt, 99); return last >= TODAY ? last : ''; }
   if (tp === 'chilil'){ const last = addJaeDaysKey(dt, 6); return last >= TODAY ? last : ''; }
@@ -18131,6 +18098,39 @@ function renderJaeTab(){
     const s2 = document.createElement('span'); s2.textContent = val;
     cell.append(s1, s2);
     grid.appendChild(cell);
+  };
+  const fmtD = d => `${d.getFullYear() !== todayDt.getFullYear() ? d.getFullYear() + '/' : ''}${d.getMonth()+1}/${d.getDate()}`;
+  const addTrack = (total, middle, cols, startLabel, endLabel, midLabel) => {
+    if (!grid) return;
+    grid.style.gridTemplateColumns = '1fr';
+    const endDt = new Date(base.getTime()); endDt.setDate(endDt.getDate() + total - 1);
+    const box = document.createElement('div'); box.className = 'jae-track';
+    const head = document.createElement('div'); head.className = 'jae-track-head';
+    head.innerHTML = '<div class="jae-track-end"><strong></strong><span></span></div><div class="jae-track-mid"></div><div class="jae-track-end"><strong></strong><span></span></div>';
+    head.children[0].querySelector('strong').textContent = startLabel;
+    head.children[0].querySelector('span').textContent = fmtD(base);
+    head.children[1].textContent = midLabel || '';
+    head.children[2].querySelector('strong').textContent = endLabel;
+    head.children[2].querySelector('span').textContent = fmtD(endDt);
+    const dots = document.createElement('div'); dots.className = 'jae-dots';
+    dots.style.gridTemplateColumns = 'repeat(' + cols + ',1fr)';
+    const positions = middle + 2;
+    const filled = Math.max(0, Math.min(positions, Math.round(diffDays / total * positions)));
+    for (let r = 0; r * cols < positions; r++) {
+      const rowIdx = [];
+      for (let c = 0; c < cols && r * cols + c < positions; c++) rowIdx.push(r * cols + c);
+      if (r % 2 === 1) rowIdx.reverse();
+      rowIdx.forEach((idx, posInRow) => {
+        const dot = document.createElement('span');
+        dot.className = 'jae-dot' + (idx === 0 || idx === positions - 1 ? ' end' : '') + (posInRow === rowIdx.length - 1 ? ' row-end' : '');
+        if (idx < filled - 1) dot.classList.add('done');
+        else if (idx === filled - 1 && diffDays >= 1 && diffDays <= total) dot.classList.add('today');
+        else if (idx < filled) dot.classList.add('done');
+        dots.appendChild(dot);
+      });
+    }
+    box.append(head, dots);
+    grid.appendChild(box);
   };
   if (tp === '49'){
     if (tDate) tDate.textContent = `${dt} 입적 · 오늘 ${diffDays >= 1 ? diffDays + '일째' : '예정'}`;
