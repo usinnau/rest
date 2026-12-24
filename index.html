@@ -3975,7 +3975,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261224-1026b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261224-1031b</p>
   </footer>
 </div>
 
@@ -4710,7 +4710,7 @@ function sgOpenCustom(slot, rawText, title, sub){
   showTab('sagyeong');
   sgRender();
   if (archived) { sgRenderSaved(); toast('쓰던 글을 보관함에 담아 두고 새 글을 열었어요'); }
-  window.scrollTo({ top:0, behavior:'smooth' });
+  sgScrollToMenu();
 }
 function sgOpenFromNikaya(rawText, title, sub){
   sgOpenCustom('nikaya', rawText, title, sub);
@@ -5821,8 +5821,7 @@ async function sgWritePublic(){
     if (meta && meta.text && (meta.slot === 'nikaya' || meta.slot === 'post')) {
       sgClosePreview();
       sgOpenCustom(meta.slot, meta.text, meta.title, meta.sub);
-      const panel2 = $('#panel-sagyeong');
-      if (panel2) panel2.scrollIntoView({ behavior:'smooth', block:'start' });
+      sgScrollToMenu();
       if (typeof toast === 'function') toast(meta.slot === 'post' ? '쉬는 글을 가져왔어요' : '니까야 글을 가져왔어요');
       return;
     }
@@ -5830,8 +5829,7 @@ async function sgWritePublic(){
   }
   sgClosePreview();
   sgSwitch(sutra, lang);
-  const panel = $('#panel-sagyeong');
-  if (panel) panel.scrollIntoView({ behavior:'smooth', block:'start' });
+  sgScrollToMenu();
   if (typeof toast === 'function') toast((sutra === 'heart' ? '반야심경' : '금강경') + ' ' + (lang === 'hanja' ? '한문본' : '한글본') + '은 기본으로 들어가 있어요');
 }
 
@@ -5929,6 +5927,13 @@ function sgSaveWritten(){
   sgRender();
   alert('저장했습니다. 보관 목록에서 볼 수 있고, 새로 쓰기를 시작합니다.');
 }
+
+function sgScrollToMenu(){
+  const tabs = document.querySelector('.tabs');
+  const y = tabs ? tabs.getBoundingClientRect().top + window.scrollY - 8 : 0;
+  window.scrollTo({ top: Math.max(0, y), behavior:'smooth' });
+}
+
 function sgResumeSaved(item){
   if (!item) return;
   const legacyPost = item.sutra === 'nikaya' && item.nk && item.nk.src === 'post';
@@ -5987,8 +5992,7 @@ function sgResumeSaved(item){
   sgClosePreview();
   sgRenderSaved();
   sgRender();
-  const panel = $('#panel-sagyeong');
-  if (panel) panel.scrollIntoView({ behavior:'smooth', block:'start' });
+  sgScrollToMenu();
 }
 function initSagyeong(){
   const cv = $('#sgCanvas'); if (!cv || cv.dataset.sgInit) return;
