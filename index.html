@@ -4110,7 +4110,7 @@ function openExternalBrowser(info){
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261224-1313b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261224-1428b</p>
   </footer>
 </div>
 
@@ -5883,19 +5883,27 @@ async function sgTogglePublish(){
     } else {
       const img = sgPublicImg(item);
       if (!img) { alert('그림이 너무 커 공개할 수 없어요.'); return; }
-      const id = myUid + '_' + item.id;
       const title = sgTitleOf(item.sutra, item.lang, item.nk);
       const list = sgLoadSaved(); const it = list.find(x => x.id === item.id);
+      const linkedIds = new Set(list.map(x => x.publicId).filter(Boolean));
+      const candidates = sgPublicDocs.filter(x => x.uid === myUid && x.title === title && !linkedIds.has(x.id));
+      const relink = candidates.length === 1 ? candidates[0] : null;
+      const id = relink ? relink.id : myUid + '_' + item.id;
       if (it) { it.publicId = id; sgStoreSaved(list); }
       item.publicId = id;
-      sgPublicDocs = [{ id, uid: myUid, title, img, likes: 0, likedBy: [] }, ...sgPublicDocs.filter(x => x.id !== id)];
+      sgPublicDocs = [{ id, uid: myUid, title, img, likes: relink ? (relink.likes || 0) : 0, likedBy: relink ? (relink.likedBy || []) : [] }, ...sgPublicDocs.filter(x => x.id !== id)];
       sgPublicPage = 0;
       if (btn) btn.textContent = '공개안함';
       sgRenderPublic(); sgRenderSaved();
       if (typeof toast === 'function') toast('공개했어요. 아래 함께 보는 사경에서 볼 수 있어요');
-      f.setDoc(f.doc(f.db, 'sagyeong_public', id), {
-        uid: myUid, title, img, likes: 0, likedBy: [], createdAt: f.serverTimestamp()
-      }).catch(() => { if (typeof toast === 'function') toast('공개가 서버에 닿지 않았어요'); sgLoadPublic(); });
+      if (relink) {
+        f.updateDoc(f.doc(f.db, 'sagyeong_public', id), { img, title })
+          .catch(() => { if (typeof toast === 'function') toast('공개가 서버에 닿지 않았어요'); sgLoadPublic(); });
+      } else {
+        f.setDoc(f.doc(f.db, 'sagyeong_public', id), {
+          uid: myUid, title, img, likes: 0, likedBy: [], createdAt: f.serverTimestamp()
+        }).catch(() => { if (typeof toast === 'function') toast('공개가 서버에 닿지 않았어요'); sgLoadPublic(); });
+      }
     }
   } catch(e){
     alert('공개 설정을 바꾸지 못했어요. 잠시 뒤 다시 해 주세요.');
