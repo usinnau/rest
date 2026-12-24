@@ -3975,7 +3975,7 @@
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261224-1012b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261224-1026b</p>
   </footer>
 </div>
 
@@ -6180,7 +6180,11 @@ function initSagyeong(){
   const sgLikeBtn = $('#sgPreviewLike'); if (sgLikeBtn) sgLikeBtn.addEventListener('click', () => { if (sgPublicItem) sgToggleLike(sgPublicItem, sgLikeBtn); });
   $('#sgPreviewDel').addEventListener('click', () => {
     if (!sgPreviewItem) return;
-    if (!confirm('이 저장한 사경을 지울까요?')) return;
+    const pubDoc = sgPreviewItem.publicId ? sgPublicDocs.find(x => x.id === sgPreviewItem.publicId) : null;
+    const msg = sgPreviewItem.publicId
+      ? '이 저장한 사경을 지우면 공개한 것도 함께 사라집니다.' + (pubDoc && (pubDoc.likes || 0) > 0 ? ' 받은 좋아요 ' + pubDoc.likes + '개도 함께 사라집니다.' : '') + ' 지울까요?'
+      : '이 저장한 사경을 지울까요?';
+    if (!confirm(msg)) return;
     if (sgPreviewItem.publicId) { const pid = sgPreviewItem.publicId; readyForWrite().then(f => { if (f) f.deleteDoc(f.doc(f.db, 'sagyeong_public', pid)).then(() => sgLoadPublic()).catch(()=>{}); }).catch(()=>{}); }
     sgStoreSaved(sgLoadSaved().filter(x => x.id !== sgPreviewItem.id));
     sgClosePreview();
