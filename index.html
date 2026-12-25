@@ -1239,7 +1239,7 @@ function openExternalBrowser(info){
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261225-2025b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261226-0820a</p>
   </footer>
 </div>
 
@@ -1736,7 +1736,7 @@ function bumpWithActive(d, field){
 }
 
 /* ---------- 분리 페이지 공통 로더 표 (두 번째 분리부터 등록, 다이어그램 기존 방식 유지) ---------- */
-const PAGE_VER = 'v261225-2025b';
+const PAGE_VER = 'v261226-0820a';
 const PAGE_LOADERS = {
   candle: {
     panelId: 'panel-candle',
@@ -5562,11 +5562,50 @@ function resyncJaeRemindersDaily(items){
     if (!items){ setRes('형식 오류: 최상위가 배열([...]) 또는 {"items":[...]} 여야 합니다', false); return; }
     if (!items.length){ setRes('형식 오류: 항목이 0개입니다', false); return; }
     let seqStart = Infinity, seqEnd = -Infinity;
+    const reqKeys = ['seq','id','part','parts','group','title','sub','body','segStart','segEnd','by','date'];
+    const nkqForb = [";","·","!",":","보시(布施)오","보시(布施)는","보시(布施)고","살펴보시(布施)","업(業)신여","그런 식(識)","지혜(智慧)로운","존재가(在家)","존재(有)","대범천(梵天)","추락(墮落)","집착(取)","변정천","요지부동","인멸","거룩함에서 난","영혼과 몸","청정한 삶","웨살리","찰제리","계목","학습 조항","왕께 대해","돌아오지 않음라고","돌아오지 않음고","거짓 말","지각있는","지각없는","딴것","카페트","파빌리온","무작위(無作)","사문(沙門)과경","일곱 백","계행의 무리","요리조리","청소한다","야만인","집회소","도깨비","성책","정미한","공원","다락집","봉토","개창자","선가의","주조된","자문관","옴과 감","오두막","독수리봉","범행자","왁자지껄","환영합니다","칙칙한","요구르트","축성","용장","휴게소","명상하며","영혼","화장품","집주인","감정적","화신","긍정적","감각 기관","공동묘지","원금","포화","세련","음운론","우주론","베일","현관","대화법","양반","봉록","소유지","학생","자금","당밀","지하 세계","물상추","발효","술법","길거리 시장","취향","노예","둥둥북","하사품","소금밭","족성","여러분","터번","유모","재판정","경치","무관심","동산지기","고양되고","실타래","쳐부수","뇌물","순찰","객사","숙소","번거로운","이봐","작별","움켜쥔","암시"];
+    const preErrs = [];
     for (let i = 0; i < items.length; i++){
       const it = items[i];
       const n = it && typeof it === 'object' ? Number(it.seq) : NaN;
       if (!Number.isInteger(n) || n < 1){ setRes(`형식 오류: ${i + 1}번째 항목의 seq가 없거나 1 이상의 정수가 아닙니다`, false); return; }
       if (n < seqStart) seqStart = n; if (n > seqEnd) seqEnd = n;
+      const miss = reqKeys.filter(k => !(k in it));
+      if (miss.length){ preErrs.push(`seq ${n}: 필수 키 누락 (${miss.join(', ')})`); continue; }
+      const body = String(it.body || '');
+      const paras = body.split('\n').map(s => s.trim()).filter(Boolean);
+      const bParas = paras.filter(p => p.startsWith('[B:'));
+      const pParas = paras.filter(p => p.startsWith('[P]'));
+      for (const p of paras){
+        if (/^\[L:[^\]]+\]\s*\[B:/.test(p)) preErrs.push(`seq ${n}: [L:...]와 [B:...] 사이 빈 줄(\\n\\n) 필요`);
+      }
+      if (bParas.length !== pParas.length) preErrs.push(`seq ${n}: [B]/[P] 줄 개수 불일치 (${bParas.length} vs ${pParas.length})`);
+      for (let j = 0; j < paras.length; j++){
+        const bm = paras[j].match(/^\[B:([^\]]+)\](.*)\[\/B\]$/s);
+        if (!bm) continue;
+        const bId = bm[1], bTxt = bm[2];
+        const oq = (bTxt.match(/“/g) || []).length, cq = (bTxt.match(/”/g) || []).length;
+        if (oq !== cq) preErrs.push(`seq ${n} (${bId}): [B] 따옴표 짝 불일치 (“ ${oq} vs ” ${cq})`);
+        if (j + 1 < paras.length && paras[j + 1].startsWith('[P]')){
+          const pTxt = paras[j + 1].replace(/^\[P\]|\[\/P\]$/g, '');
+          if (bTxt.length > Math.max(60, pTxt.length * 2.1)) preErrs.push(`seq ${n} (${bId}): [B] 대비 [P] 길이 너무 짧음 (${bTxt.length} vs ${pTxt.length})`);
+        }
+      }
+      if (/\[Q:\s*(부처님|세존|여래)/.test(body)) preErrs.push(`seq ${n}: [Q:] 질문자에 부처님/세존/여래 불가`);
+      const qHits = [...body.matchAll(/\[Q:[^\]]+\]/g)].map(m => m.index);
+      for (let qi = 0; qi < qHits.length; qi++){
+        const slice = body.slice(qHits[qi], qi + 1 < qHits.length ? qHits[qi + 1] : body.length);
+        if (!/\[B:[^\]]+\]/.test(slice)) preErrs.push(`seq ${n}: [Q:] 뒤에 [B:] 답변 없음`);
+      }
+      const screenTxt = body.replace(/\[P\][\s\S]*?\[\/P\]/g, '').replace(/\[\/?[A-Z][^\]]*\]/g, '');
+      const hitSet = new Set();
+      for (const w of nkqForb){
+        if (screenTxt.includes(w) && !hitSet.has(w)){ hitSet.add(w); preErrs.push(`seq ${n}: 금지어 '${w}'`); }
+      }
+    }
+    if (preErrs.length){
+      setRes('사전 검사 실패 — 등록되지 않았습니다:\n' + preErrs.slice(0, 12).join('\n') + (preErrs.length > 12 ? `\n…외 ${preErrs.length - 12}건` : ''), false);
+      return;
     }
     if (raw.length > 700000){ setRes(`형식 오류: 번역 JSON이 너무 큽니다 (${raw.length}자 / 최대 700000자)`, false); return; }
     const noteRaw = noteEl.value.trim();
