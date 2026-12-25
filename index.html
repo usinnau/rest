@@ -1239,7 +1239,7 @@ function openExternalBrowser(info){
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261225-1933b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261225-1936b</p>
   </footer>
 </div>
 
@@ -1736,12 +1736,13 @@ function bumpWithActive(d, field){
 }
 
 /* ---------- 분리 페이지 공통 로더 표 (두 번째 분리부터 등록, 다이어그램 기존 방식 유지) ---------- */
-const PAGE_VER = 'v261225-1933b';
+const PAGE_VER = 'v261225-1936b';
 const PAGE_LOADERS = {
   candle: {
     panelId: 'panel-candle',
     label: '소원촛불',
     openBtnId: 'openCandleTabBtn',
+    scrollToPanel: true,
     load: () => import('./candle.js?v=' + PAGE_VER),
     mount: (m, panelEl) => m.mountCandle(panelEl, {
       toast, showTab, getToday: () => TODAY, addDaysStr, prettyDateFull,
@@ -1752,6 +1753,7 @@ const PAGE_LOADERS = {
     panelId: 'panel-jae',
     label: '영가 49재',
     openBtnId: 'openJaeTabBtn',
+    scrollToPanel: true,
     load: () => import('./jae.js?v=' + PAGE_VER),
     mount: (m, panelEl) => m.mountJae(panelEl, {
       toast, showTab, getToday: () => TODAY, setTodayKey: v => { TODAY = v; }, parseKey, keyOf, prettyDate, pad, addJaeDaysKey,
@@ -2007,7 +2009,7 @@ function showTab(name, opts={}){
 $$('nav.tabs .seg [role=tab]').forEach(b => b.addEventListener('click', ()=> showTab(b.dataset.tab)));
 
 /* ---------- 살아있는 연꽃 다이어그램 (전용 페이지 · 버튼을 누를 때만 diagram.js를 불러옵니다) ---------- */
-const DG_VER = 'v261225-1933b';
+const DG_VER = 'v261225-1936b';
 let dgApi = null, dgLoadPromise = null, dgPrevTab = 'today';
 const dgPageEl = $('#diagramPanel');
 function dgLoad(){
@@ -2030,8 +2032,13 @@ window.__dgShow = function(prev){
 window.__dgHide = function(){ if (dgApi) dgApi.close(); };
 const openDiagramTabBtn = $('#openDiagramBtn');
 if (openDiagramTabBtn) openDiagramTabBtn.addEventListener('click', () => {
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-  showTab('diagram', { skipHistory: true });
+  showTab('diagram', { skipHistory: true, keepScroll: true });
+  requestAnimationFrame(() => setTimeout(() => {
+    const panel = $('#diagramPanel'), tabs = document.querySelector('.tabs');
+    if (!panel) return;
+    const y = panel.getBoundingClientRect().top + window.scrollY - (tabs ? tabs.getBoundingClientRect().height + 14 : 60);
+    window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+  }, 60));
 });
 
 /* ---------- 초기경전 니까야 (5편 묶음 자동 책 넘김 + TTS) ---------- */
