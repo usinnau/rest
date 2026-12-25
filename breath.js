@@ -521,7 +521,7 @@ function prayStopListen(){
   const tx = $('#prayListenTxt'); if (tx) tx.textContent = '듣기';
 }
 function prayToggleListen(){
-  const has = (typeof hasSpeech !== 'undefined') ? hasSpeech : (('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window));
+  const has = (('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window));
   if (!has){ toast('이 브라우저에서는 듣기를 지원하지 않습니다'); return; }
   const b = $('#prayListen'); if (!b) return;
   if (praySpeaking){ prayStopListen(); return; }

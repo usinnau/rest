@@ -1238,7 +1238,7 @@ function openExternalBrowser(info){
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261225-1727b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261225-1735b</p>
   </footer>
 </div>
 
@@ -1735,7 +1735,7 @@ function bumpWithActive(d, field){
 }
 
 /* ---------- 분리 페이지 공통 로더 표 (두 번째 분리부터 등록, 다이어그램 기존 방식 유지) ---------- */
-const PAGE_VER = 'v261225-1727b';
+const PAGE_VER = 'v261225-1735b';
 const PAGE_LOADERS = {
   candle: {
     panelId: 'panel-candle',
@@ -1743,7 +1743,7 @@ const PAGE_LOADERS = {
     openBtnId: 'openCandleTabBtn',
     load: () => import('./candle.js?v=' + PAGE_VER),
     mount: (m, panelEl) => m.mountCandle(panelEl, {
-      toast, showTab, getToday: () => TODAY, addDaysStr,
+      toast, showTab, getToday: () => TODAY, addDaysStr, prettyDateFull,
       candleStore: { load: loadCandleData, save: saveCandleData }
     })
   },
@@ -1807,7 +1807,9 @@ const PAGE_LOADERS = {
       addDaysStr, validYmd, lanternEnd, bgValues: LANTERN_BG_VALUES,
       mask: { text: maskAddressInText, name: maskPersonName },
       nick: { get: storedNick, save: saveNickname },
-      lanternStore: { get: () => lanternList, set: v => { lanternList = v; } }
+      lanternStore: { get: () => lanternList, set: v => { lanternList = v; } },
+      lanternMine: { rawLs: LANTERN_MINE_RAW_LS, loadRaw: loadLanternMineRaw },
+      bell: { play: playTempleBell }
     })
   },
   breath: {
@@ -1836,7 +1838,7 @@ const PAGE_LOADERS = {
     label: '달력',
     load: () => import('./cal.js?v=' + PAGE_VER),
     mount: (m, panelEl) => m.mountCal(panelEl, {
-      toast, showTab, renderPills, bumpWithActive, isOffline,
+      toast, showTab, renderPills, bumpWithActive, isOffline, notifyShimteo, maybeTipFirstRecord, isDenied, refreshSharedWhenSignedIn, nickLs: NICK_LS,
       getToday: () => TODAY, pad, keyOf, parseKey, prettyDate, prettyDateFull,
       getState: () => state, save, day, dayHas, dayCount,
       readyFirebase: initFirebase, readyForWrite, ensureUid: ensureUidOrInit,
@@ -1856,8 +1858,10 @@ const PAGE_LOADERS = {
     label: '오늘의 글',
     load: () => import('./today.js?v=' + PAGE_VER),
     mount: (m, panelEl) => m.mountToday(panelEl, {
-      toast, showTab, renderPills, bumpWithActive, day, pad, buildPager, pageCount,
-      notifyShimteo, pauseNikayaTts: () => { if (nikayaApi) nikayaApi.pauseNikayaTts(); }, hasSpeech,
+      toast, showTab, renderPills, bumpWithActive, day, pad, buildPager, pageCount, refreshLoadedPage,
+      notifyShimteo, nikayaNewBase: (total, cat) => (nikayaApi && nikayaApi.newBase) ? nikayaApi.newBase(total, cat) : Promise.resolve(total),
+      openNikayaSeq: seq => openLoadedPage('nikaya').then(api => nikayaApi.applyDeepLink(seq)),
+      pauseNikayaTts: () => { if (nikayaApi) nikayaApi.pauseNikayaTts(); }, hasSpeech,
       getToday: () => TODAY, getState: () => state, save,
       startQuickBreath,
       openSagyeong: (body, title) => openLoadedPage('sagyeong').then(api => api.openFromPost(body, title)).catch(() => toast('사경을 불러오지 못했어요')),
@@ -1866,7 +1870,7 @@ const PAGE_LOADERS = {
       saved: { loadSavedIds, loadSavedCont, persistSavedIds, savedPickerItems, savedPickerRemoveSaved,
         savedPickerToggleSaved, savedPickerRotateTo, savedPickerResolveStartCont, savedPickerSentenceChunks,
         savedPickerShortTitle, savedPickerForgetSaved, updateSavedRotaryTitles, createSavedScrollGuard,
-        highlightSavedChunk, speakSavedChunk, createSavedPicker }
+        highlightSavedChunk, speakSavedChunk, createSavedPicker, savedTtsAudioStart, savedTtsAudioStop, savedTtsCancelSpeech }
     })
   },
   nikaya: {
@@ -1879,6 +1883,7 @@ const PAGE_LOADERS = {
       getToday: () => TODAY, getState: () => state,
       readyForWrite, getUid: () => myUid,
       openSagyeongPage: () => openLoadedPage('sagyeong'),
+      todaySound: () => todaySound, sgNormalizeNikayaText,
       register: fn => { nikayaApi = fn; },
       saved: { createSavedPicker, createSavedScrollGuard, highlightSavedChunk, savedPickerCleanTtsText,
         savedPickerForgetSaved, savedPickerItems, savedPickerRemoveSaved, savedPickerResolveStartCont,
@@ -3272,6 +3277,7 @@ function sharedTileDate(k){
   const d = parseKey(k);
   return `${d.getMonth()+1}/${d.getDate()}`;
 }
+const SHARED_STAMP_LS = 'shimteo_shared_stamp_v3';
 function touchSharedStamp(f){
   if (!f || !f.setDoc) return;
   try { localStorage.removeItem(SHARED_STAMP_LS); } catch(e){}
@@ -3324,6 +3330,18 @@ function cleanDayRecord(rec){
 }
 
 /* ---- 사경 기록 백업 도우미 : 아는 값만 정리해 담아 손상된 파일이 화면·용량을 망치지 않게 ---- */
+function sgStrokePts(st){ return Array.isArray(st) ? st : (st && st.p) || []; }
+function sgWrittenEntries(strokesMap){
+  return Object.keys(strokesMap || {}).map(k => [Number(k), strokesMap[k]])
+    .filter(e => e[1] && e[1].length).sort((a, b) => a[0] - b[0]);
+}
+const LIKED_LS = 'shimteo_liked_notes';
+function likedIds(){
+  try { const a = JSON.parse(localStorage.getItem(LIKED_LS) || '[]'); return Array.isArray(a) ? a : []; } catch(e){ return []; }
+}
+function setLikedIds(a){
+  try { localStorage.setItem(LIKED_LS, JSON.stringify(a)); } catch(e){}
+}
 function sgCleanStrokeMap(raw){
   const out = {};
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
@@ -3812,7 +3830,7 @@ function applyRestore(mode){
         ggData = merged;
         localStorage.setItem('shimteo.gonggwa.v1', JSON.stringify(ggData));
       }
-      if (typeof ggSync === 'function') ggSync();
+      refreshLoadedPage('cal');
     } catch(e){}
   }
 
@@ -4129,7 +4147,7 @@ if ('serviceWorker' in navigator && !IS_ADMIN_URL){
     const link = parsePushLink(d.url || '');
     if (!link) return;
     if (e.ports && e.ports[0]) { try { e.ports[0].postMessage('ok'); } catch(_){} }
-    applyPushLink(link).catch(()=>{});
+    openLoadedPage('today').then(api => api.applyPushLink(link)).catch(()=>{});
   });
 }
 window.addEventListener('beforeinstallprompt', (e) => {
@@ -4750,7 +4768,7 @@ async function _bootRun(){
   /* 메뉴 '니까야' new +N 배지용 : 작은 catalog.json 하나만 읽어 마지막 편 번호를 봅니다 (글 로딩과 동시에 시작해 첫 방문에도 바로) */
   fetch('nikaya/catalog.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(c => { if (c && c.lastSeq) return menuBadgeNikaya(c.lastSeq, false, c); }).catch(()=>{});
   if (todayApi) await todayApi.loadPosts();
-  if (PUSH_LINK){ const _pl = PUSH_LINK; PUSH_LINK = null; try { await applyPushLink(_pl); } catch(e){} }
+  if (PUSH_LINK){ const _pl = PUSH_LINK; PUSH_LINK = null; try { if (todayApi) await todayApi.applyPushLink(_pl); } catch(e){} }
   refreshLoadedPage('cal');
   if (state.view !== 'list') state.view = 'calendar';
   save();
@@ -4824,13 +4842,14 @@ async function initAdminPanel(){
   $('#admNoticeSave').addEventListener('click', async ()=>{
     try {
       const active = $('#admNoticeOn').checked;
-      const title = $('#admNoticeTitle').value.trim() || SHARED_NOTICE.author;
-      const text = $('#admNoticeText').value.trim() || SHARED_NOTICE.text;
+      const calApi = await openLoadedPage('cal');
+      const defs = calApi.noticeDefaults();
+      const title = $('#admNoticeTitle').value.trim() || defs.author;
+      const text = $('#admNoticeText').value.trim() || defs.text;
       await f.setDoc(f.doc(f.db, 'meta', 'notice'), {
         active, title, text, updatedAt: f.serverTimestamp()
       });
-      liveNotice = { id: '__notice__', notice: true, active, author: title, text };
-      clearSharedCache();
+      calApi.noticeSet(active, title, text);
       touchSharedStamp(f);
       refreshLoadedPage('cal');
       toast(active ? '공지를 저장해 도반방에 반영했습니다' : '도반방 공지를 내렸습니다');
@@ -5230,10 +5249,10 @@ async function loadAdminData(f){
   }
 
   // 2. 공지 불러오기
-  await fetchNoticeDoc();
-  $('#admNoticeOn').checked = liveNotice.active !== false;
-  $('#admNoticeTitle').value = liveNotice.author || '';
-  $('#admNoticeText').value = liveNotice.text || '';
+  const _notice = await (await openLoadedPage('cal')).noticeLoad();
+  $('#admNoticeOn').checked = _notice.active;
+  $('#admNoticeTitle').value = _notice.author;
+  $('#admNoticeText').value = _notice.text;
 
   // 3. 도반방 글 목록 (한 줄 요약 + 펼치기 + 더 보기)
   admUnsubs.push(f.onSnapshot(

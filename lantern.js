@@ -467,8 +467,8 @@ const KOREAN_SURNAMES = new Set('김이박최정강조윤장임한오서신권�
 const MASK_NAME_EXCLUSIONS = /(기도|도반|스님|보살|거사|처사|불자|쉼터|등불|연꽃|마음|평안|행복|산책|바다|하늘|달빛|햇살|새벽|저녁|아침|소원|천도|발원|연꽃길|길벗|연화|청풍|송림|자비|무량|공덕|원력|선심|청정|조상|부처|여래|천왕|관세음|아미타불|아미타|석가모니불|석가모니|약사여래불|약사여래|지장|제석천|재석천|제석|재석|신중|문수|보현|미륵|비로자나|대세지|관음|산신|칠성|독성|용왕|조왕|신장|성중|어머님|아버님|할머님|할아버님|어머니|아버지|선생님|선생|고객님|고객|기사님|기사|강사님|강사|원장님|원장|선배님|선배|후배님|후배|하느님|하나님|손주님|손주|은사님|은사|도련님|도련|이웃님|이웃|고모님|이모님|삼촌님|오빠님|누나님|언니님|형님|아우님|작성자)$/;
 function saveLanternMineRaw(id, wish, author){
   try {
-    if (!id) localStorage.removeItem(LANTERN_MINE_RAW_LS);
-    else localStorage.setItem(LANTERN_MINE_RAW_LS, JSON.stringify({ id, wish: wish || '', author: author || '' }));
+    if (!id) localStorage.removeItem(ctx.lanternMine.rawLs);
+    else localStorage.setItem(ctx.lanternMine.rawLs, JSON.stringify({ id, wish: wish || '', author: author || '' }));
   } catch(e){}
 }
 function fmtShortMD(ymd){
@@ -648,7 +648,7 @@ function openLanternRead(item){
   activeLantern = item;
   const bg = $('#lanternReadBg');
   if (!bg) return;
-  if (item && String(item.author || '').startsWith('🙏')) playTempleBell(0.32);
+  if (item && String(item.author || '').startsWith('🙏')) ctx.bell.play(0.32);
   const s = item.date || todayKey();
   const e = lanternEnd(item);
   $('#lanternReadSvg').innerHTML = lanternIconHtml(item, s <= todayKey());
@@ -697,7 +697,7 @@ function openLanternWrite(){
   const bg = $('#lanternWriteBg');
   if (!bg) return;
   const mine = (lanternList || []).find(x => (ctx.getUid() && x.uid === ctx.getUid()));
-  const rawMine = mine ? loadLanternMineRaw(mine.id) : null;
+  const rawMine = mine ? ctx.lanternMine.loadRaw(mine.id) : null;
   $('#lanternWishInput').value = mine ? ((rawMine && rawMine.wish) || mine.wish || '') : '';
   syncLanternWishBox();
   $('#lanternNickInput').value = mine ? ((rawMine && rawMine.author) || mine.author || '') : (ctx.nick.get() || '');

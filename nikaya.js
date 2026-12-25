@@ -570,7 +570,7 @@ function playNikayaTts(){
   if (!hasSpeech) { toast('이 기기에서는 음성 듣기를 지원하지 않습니다.'); return; }
   const cur = nikayaState.items.find(x => x.seq === nikayaState.seq);
   if (!cur) return;
-  if (todaySound && todaySound.isPlaying()) { try { todaySound.pauseTts(); } catch(e){} }
+  const _ts = ctx.todaySound && ctx.todaySound(); if (_ts && _ts.isPlaying()) { try { _ts.pauseTts(); } catch(e){} }
   nikayaState.ttsGen++;
   savedTtsCancelSpeech();
   nikayaState.ttsChunks = nikayaChunksOf(cur);
@@ -1509,7 +1509,7 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
       if (!bodyEl.contains(range.commonAncestorContainer) && !range.intersectsNode(bodyEl)) return;
       const raw = sel.toString();
       const w = raw.replace(/\s+/g, ' ').trim();
-      const text = sgNormalizeNikayaText(raw);
+      const text = ctx.sgNormalizeNikayaText(raw);
       if (!text || !(/\s/.test(w) || w.length > 10)) return;
       const titleEl = $('#nikayaTitle'), subEl = $('#nikayaSub');
       pendingPassage = Object.assign({}, pendingPassage || {}, {
@@ -1756,7 +1756,7 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
     const w = raw.replace(/\s+/g, ' ').trim();
     let inBody = bodyEl.contains(anc);
     if (!inBody) { try { inBody = range.intersectsNode(bodyEl); } catch(e){} }
-    const passageText = sgNormalizeNikayaText(raw);
+    const passageText = ctx.sgNormalizeNikayaText(raw);
     /* 2어절 이상(공백 포함) 또는 10자 초과 구절 → 선택 영역 바로 아래 "사경하기" 버튼.
        한 칸 띄어진 말도 18자 이내면 각주요청 버튼을 함께 보여줍니다. */
     if (inBody && passageText && (/\s/.test(w) || w.length > 10)) {
@@ -2064,7 +2064,21 @@ $$('nav.tabs .seg [role=tab]').forEach((b,i,arr)=>{
 
 
   ctx.register({ pauseNikayaTts, loadNikayaCatalog, ttsOn: () => nikayaState.ttsOn,
-    menuLastSeq: () => (typeof nikayaMenuLastSeq !== 'undefined' ? nikayaMenuLastSeq : 0) });
+    menuLastSeq: () => nikayaState.menuLastSeq || 0,
+    newBase: (total, cat) => computeNikayaNewBase(total, cat, seq => ensureNikayaNewItem(seq, cat)),
+    applyDeepLink: async (seq) => {
+      const want = seq > 0 ? seq : 0;
+      if (want){ nikayaState.seq = want; try { localStorage.setItem('shimteo.nikaya.seq', String(want)); } catch(e){} }
+      await loadNikayaCatalog();
+      for (let i = 0; i < 100 && (!nikayaState.catalog || !nikayaState.renderedSeq); i++) await new Promise(r => setTimeout(r, 100));
+      const cat = nikayaState.catalog;
+      if (!cat || !cat.lastSeq) return false;
+      const target = want ? Math.max(1, Math.min(cat.lastSeq, want)) : cat.lastSeq;
+      if (nikayaState.renderedSeq !== target) await renderNikayaSeq(target);
+      updateNikayaTtsBtn();
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      return true;
+    } });
   return {
     open(){ nikayaOpen = true; loadNikayaCatalog(); },
     close(){ nikayaOpen = false; pauseNikayaTts(); nkCloseNotePop(); },

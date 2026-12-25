@@ -562,7 +562,7 @@ function initCandleEvents(){
     const d = ctx.candleStore.load();
     const w = (d.wishes && d.wishes[ymd]) ? d.wishes[ymd] : '';
     const dtEl = $('#candlePastDate'), wEl = $('#candlePastWish');
-    if (dtEl) dtEl.textContent = `${prettyDateFull(ymd)} · 올린 소원`;
+    if (dtEl) dtEl.textContent = `${ctx.prettyDateFull(ymd)} · 올린 소원`;
     if (wEl) wEl.textContent = w || '이날은 조용히 소원 촛불만 밝혔어요.';
     pastBg.hidden = false;
   });

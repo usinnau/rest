@@ -267,8 +267,8 @@ export function mountToday(panelEl, ctx){
   const $$ = s => Array.from(document.querySelectorAll(s));
   const { toast, showTab, renderPills, bumpWithActive, day, pad, buildPager, pageCount,
           notifyShimteo,
-          pauseNikayaTts, hasSpeech } = ctx;
-  const { loadSavedIds, loadSavedCont, persistSavedIds, savedPickerItems, savedPickerRemoveSaved, savedPickerToggleSaved, savedPickerRotateTo, savedPickerResolveStartCont, savedPickerSentenceChunks, savedPickerShortTitle, savedPickerForgetSaved, updateSavedRotaryTitles, createSavedScrollGuard, highlightSavedChunk, speakSavedChunk, createSavedPicker } = ctx.saved;
+          pauseNikayaTts, hasSpeech, refreshLoadedPage } = ctx;
+  const { loadSavedIds, loadSavedCont, persistSavedIds, savedPickerItems, savedPickerRemoveSaved, savedPickerToggleSaved, savedPickerRotateTo, savedPickerResolveStartCont, savedPickerSentenceChunks, savedPickerShortTitle, savedPickerForgetSaved, updateSavedRotaryTitles, createSavedScrollGuard, highlightSavedChunk, speakSavedChunk, createSavedPicker, savedTtsAudioStart, savedTtsAudioStop, savedTtsCancelSpeech } = ctx.saved;
   const PAGE_SIZE = 5;
   const todayKey = () => ctx.getToday();
   let todayOpen = false;
@@ -1379,7 +1379,7 @@ async function menuBadgeNikaya(lastSeq, seenNow, cat){
        니까야를 누르기 전까지는 seenNikayaSeq 를 저장하지 않아 newBase 기준을 계속 같이 씁니다. */
     let base = lastSeq;
     if (cat && Number(cat.lastSeq) === lastSeq){
-      base = await computeNikayaNewBase(lastSeq, cat, seq => ensureNikayaNewItem(seq, cat));
+      base = await ctx.nikayaNewBase(lastSeq, cat);
       try { seen = localStorage.getItem('shimteo.seenNikayaSeq'); } catch(e){}
     }
     if (seen === null || seen === '' || isNaN(Number(seen))) seen = Math.min(lastSeq, Math.max(0, base));
@@ -1523,18 +1523,8 @@ async function applySlotDeepLink(slot){
   return true;
 }
 async function applyNikayaDeepLink(seq){
-  const want = seq > 0 ? seq : 0;
-  if (want){ nikayaState.seq = want; try { localStorage.setItem('shimteo.nikaya.seq', String(want)); } catch(e){} }
   if (ctx.getState().tab !== 'nikaya') showTab('nikaya', { keepScroll: true, skipHistory: true });
-  /* showTab이 시작한 catalog 요청과 첫 그리기가 끝날 때까지 잠깐 기다립니다 */
-  for (let i = 0; i < 100 && (!nikayaState.catalog || !nikayaState.renderedSeq); i++) await new Promise(r => setTimeout(r, 100));
-  const cat = nikayaState.catalog;
-  if (!cat || !cat.lastSeq) return false;
-  const target = want ? Math.max(1, Math.min(cat.lastSeq, want)) : cat.lastSeq;
-  if (nikayaState.renderedSeq !== target) await renderNikayaSeq(target);
-  if (typeof updateNikayaTtsBtn === 'function') updateNikayaTtsBtn();
-  window.scrollTo({ top: 0, behavior: 'auto' });
-  return true;
+  return ctx.openNikayaSeq(seq);
 }
 async function applyPushLink(link){
   if (!link) return false;
@@ -1631,7 +1621,7 @@ async function applyPushLink(link){
   const img = $('#heroImg');
   if (!img || !img.closest('.hero-art') || !('DeviceOrientationEvent' in window)) return;
   /* 아이폰(requestPermission 존재)은 팝업·버튼 없이 조용히 패스 — 기존 동작 보호 */
-  if (typeof DeviceOrientationEvent.requestPermission === 'function') return;
+  if (window.DeviceOrientationEvent && typeof window.DeviceOrientationEvent.requestPermission === 'function') return;
   const rm = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   if (rm && rm.matches) return;
   const LIM = 9.6, TK = 18;   /* scale(1.20) 양옆 여백 10% 중 9.6%까지(안전 여유 0.4% → 빈칸 0%). tanh(d/18): 중앙은 바로 반응, 끝으로 갈수록 감질나게 조금씩 더 열림 */
@@ -1715,6 +1705,7 @@ document.addEventListener('click', async e => {
     },
     isOpen(){ return todayOpen; },
     refresh(){ refreshPostsIfStale(); },
+    applyPushLink,
     boot(cachedHero){
       if (!cachedHero || !cachedHero.id) return;
       const wantsSaved = Array.isArray(ttsSavedIds) && ttsSavedIds.length > 0;

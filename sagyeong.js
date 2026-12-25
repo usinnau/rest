@@ -224,6 +224,7 @@ export function mountSagyeong(panelEl, ctx){
   const SG_SAVED_LS = ctx.sgStore.savedKey;
   const SG_SAVED_MAX = ctx.sgStore.savedMax;
   const SG_SAVED_PAGE = ctx.sgStore.savedPage;
+  let sgSavedShown = SG_SAVED_PAGE;
   const sgCustomSlot = ctx.sgStore.customSlot;
   const sgSlotLs = ctx.sgStore.slotKey;
   const sgNormalizeNikayaText = ctx.sgStore.normalizeText;

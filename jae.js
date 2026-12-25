@@ -1400,7 +1400,7 @@ function syncJaeOfferingUI(hasItem, activeId){
   const altar = $('#jaeAltar'), bar = $('#jaeOfferingBar');
   if (altar) altar.classList.toggle('is-lit', !!hasItem);
   if (bar) bar.classList.toggle('is-lit', !!hasItem);
-  if (!hasItem && typeof stopJaeRitual === 'function') stopJaeRitual();
+  if (!hasItem && window.haltJaeRitual) window.haltJaeRitual();
   const st = hasItem ? loadJaeOfferingState(true, activeId) : { sticks: [], waterAt: Date.now() };
   const sticks = st.sticks;
   const _curOfferId = hasItem ? (activeId !== undefined ? activeId : getActiveJaeId()) : '';

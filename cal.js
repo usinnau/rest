@@ -893,6 +893,7 @@ const CAL_GGHELP_HTML = `<div class="breath-modal" id="ggHelpModal" role="dialog
 `;
 
 export function mountCal(panelEl, ctx){
+  const WD = ['일','월','화','수','목','금','토'];
   if (!document.getElementById('cal-page-style')){
     const st = document.createElement('style');
     st.id = 'cal-page-style';
@@ -907,8 +908,9 @@ export function mountCal(panelEl, ctx){
   }
   const $ = s => document.querySelector(s);
   const $$ = s => Array.from(document.querySelectorAll(s));
-  const { toast, showTab, renderPills, bumpWithActive, isOffline,
+  const { toast, showTab, renderPills, bumpWithActive, isOffline, notifyShimteo, maybeTipFirstRecord, isDenied, refreshSharedWhenSignedIn,
           day, dayHas, dayCount, pad, keyOf, parseKey, prettyDate, prettyDateFull } = ctx;
+  const NICK_LS = ctx.nickLs;
   const todayKey = () => ctx.getToday();
   let calOpen = false;
   ggDataSync();
@@ -4032,6 +4034,9 @@ function ggDelete(k, id){
       renderCalendar(); renderTimeline(); loadShared({ silent: true });
       if (popOpen()) closePop();
     },
+    noticeDefaults(){ return { author: SHARED_NOTICE.author, text: SHARED_NOTICE.text }; },
+    async noticeLoad(){ await fetchNoticeDoc(); return { active: liveNotice.active !== false, author: liveNotice.author || '', text: liveNotice.text || '' }; },
+    noticeSet(active, title, text){ liveNotice = { id: '__notice__', notice: true, active, author: title, text }; clearSharedCache(); },
     openTodayWrite(){
       const st = ctx.getState();
       const anchor = st.view === 'calendar'
