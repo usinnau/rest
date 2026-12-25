@@ -838,9 +838,9 @@ function jaeCreatedDate(t){
   const tp = (t && t.type) || '49';
   return (t && (t.createdAt || t.savedDate)) || ((t && t.date && (tp === '49' || tp === '100')) ? t.date : todayKey());
 }
-function getJaeStatus(t, todayKey){
+function getJaeStatus(t, todayKeyArg){
   if (!t) return 'active';
-  const today = todayKey || todayKey();
+  const today = todayKeyArg || todayKey();
   const tp = t.type || '49';
   if (tp === '49' || tp === '100'){
     const rawDt = (t.date || '').trim();
