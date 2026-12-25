@@ -4156,7 +4156,7 @@ function openExternalBrowser(info){
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261225-0801b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261225-1020a</p>
   </footer>
 </div>
 
@@ -4831,6 +4831,7 @@ function showTab(name, opts={}){
   if (name !== 'breath' && typeof prayStopListen === 'function') prayStopListen();
   if (name !== 'cal'){ const gm = document.getElementById('ggHelpModal'); if (gm && !gm.hidden) gm.hidden = true; }
   if (!opts.keepScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (typeof window.syncHeroTilt === 'function') window.syncHeroTilt();
 }
 $$('nav.tabs .seg [role=tab]').forEach(b => b.addEventListener('click', ()=> showTab(b.dataset.tab)));
 
@@ -10469,6 +10470,7 @@ function renderHero(p, opts){
   renderArchive();
   renderReadState();
   if (typeof updateTtsContLabel === 'function') updateTtsContLabel(p);
+  if (typeof window.syncHeroTilt === 'function') window.syncHeroTilt();
 }
 
 const ARC_VIEW_LS = 'shimteo.arc.view';
@@ -19955,6 +19957,52 @@ function ggDelete(k, id){
       setRes('등록 실패 — ' + code + (e && e.message ? e.message : String(e)), false);
     } finally { btn.disabled = false; }
   });
+})();
+
+/* ---------- 쉬는 글 대표 그림: 폰 기울기 시차 창문 (120% · ±8%) ---------- */
+(function(){
+  const img = $('#heroImg');
+  if (!img || !img.closest('.hero-art') || !('DeviceOrientationEvent' in window)) return;
+  /* 아이폰(requestPermission 존재)은 팝업·버튼 없이 조용히 패스 — 기존 동작 보호 */
+  if (typeof DeviceOrientationEvent.requestPermission === 'function') return;
+  const rm = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  if (rm && rm.matches) return;
+  const LIM = 8, DEG = 20;   /* ±20° → ±8% : scale(1.20) 양옆 여백 10% 중 2%는 늘 비어 있음 */
+  let on = false, raf = 0, base = null, curX = 0, curY = 0, tgtX = 0, tgtY = 0;
+  const clamp = v => v < -LIM ? -LIM : v > LIM ? LIM : v;
+  const apply = () => { img.style.transform = `translate3d(${curX.toFixed(2)}%,${curY.toFixed(2)}%,0) scale(1.20)`; };
+  const tick = () => {
+    raf = 0;
+    curX += (tgtX - curX) * 0.12; curY += (tgtY - curY) * 0.12;
+    if (Math.abs(tgtX - curX) < 0.02 && Math.abs(tgtY - curY) < 0.02){ curX = tgtX; curY = tgtY; apply(); return; }
+    apply(); raf = requestAnimationFrame(tick);
+  };
+  const onOrient = e => {
+    if (e.beta == null || e.gamma == null) return;
+    if (!base){ base = { b: e.beta, g: e.gamma }; curX = curY = tgtX = tgtY = 0; apply(); return; }
+    tgtX = clamp(-(e.gamma - base.g) * (LIM / DEG));
+    tgtY = clamp(-(e.beta - base.b) * (LIM / DEG));
+    if (!raf) raf = requestAnimationFrame(tick);
+  };
+  const can = () => state.tab === 'today' && document.visibilityState === 'visible'
+    && !(rm && rm.matches) && !!img.getAttribute('src') && !img.src.startsWith('data:');
+  const stop = () => {
+    if (!on) return;
+    on = false; base = null; curX = curY = tgtX = tgtY = 0;
+    if (raf){ cancelAnimationFrame(raf); raf = 0; }
+    window.removeEventListener('deviceorientation', onOrient);
+    img.style.transform = '';
+  };
+  const start = () => {
+    if (on || !can()) return;
+    on = true; base = null; curX = curY = tgtX = tgtY = 0;
+    window.addEventListener('deviceorientation', onOrient, { passive: true });
+    apply();
+  };
+  window.syncHeroTilt = () => { if (can()) start(); else stop(); };
+  document.addEventListener('visibilitychange', () => window.syncHeroTilt());
+  if (rm && rm.addEventListener) rm.addEventListener('change', () => window.syncHeroTilt());
+  window.syncHeroTilt();
 })();
 
 _bootRun();
