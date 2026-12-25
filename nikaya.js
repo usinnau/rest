@@ -283,8 +283,6 @@ const NIKAYA_HTML = `    <div class="card nikaya-card">
       </div>
     </div>
   </section>
-
-  <section id="panel-sagyeong" class="panel" hidden></section>
 `;
 
 export function mountNikaya(panelEl, ctx){
