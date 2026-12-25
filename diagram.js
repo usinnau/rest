@@ -132,7 +132,7 @@ const AMBIENT_IDS = Object.keys(AMB);
 const CSS = `
 #diagramPanel{
   --dg-bg:#FAF7F2;--dg-pond:#F3EDE1;--dg-pond-glow:rgba(200,155,75,.16);
-  --dg-node:#FFFDF9;--dg-node-root:#FFFDF9;--dg-sel:#FFF6E4;
+  --dg-node:#FFFDF9;--dg-node-root:#FFFDF9;--dg-sel:#FFF6E4;--dg-node-ink:#24211D;--dg-node-halo:#FFFDF9;--dg-node-count:#9A742F;--dg-sel-ink:#24211D;--dg-sel-count:#9A742F;
   --dg-ink:#24211D;--dg-muted:#5E574E;--dg-halo:#FFFDF9;
   --dg-line:rgba(36,33,29,.14);--dg-sheet:#F2ECE1;--dg-border:rgba(36,33,29,.12);--dg-btn:#F2ECE1;
   --dg-node-stroke:#4C6B53;--dg-node-stroke-2:rgba(76,107,83,.55);--dg-sel-stroke:#C89B4B;
@@ -142,7 +142,7 @@ const CSS = `
 }
 html[data-theme="dark"] #diagramPanel{
   --dg-bg:#151814;--dg-pond:#151814;--dg-pond-glow:rgba(210,173,104,.07);
-  --dg-node:#232822;--dg-node-root:#2a3128;--dg-sel:#352e1e;
+  --dg-node:#E7DFC9;--dg-node-root:#EFE6D2;--dg-sel:#3A3320;--dg-node-ink:#24211D;--dg-node-halo:#E7DFC9;--dg-node-count:#7C5A18;--dg-sel-ink:#FFF8E7;--dg-sel-count:#E3C27A;
   --dg-ink:#FFF8E7;--dg-muted:#D8D0BD;--dg-halo:#232822;
   --dg-line:#3c463b;--dg-sheet:#1e231d;--dg-border:#3a4339;--dg-btn:#262c25;
   --dg-node-stroke:#9DB89A;--dg-node-stroke-2:rgba(147,179,152,.5);--dg-sel-stroke:#d2ad68;
@@ -152,7 +152,7 @@ html[data-theme="dark"] #diagramPanel{
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]) #diagramPanel{
     --dg-bg:#151814;--dg-pond:#151814;--dg-pond-glow:rgba(210,173,104,.07);
-    --dg-node:#232822;--dg-node-root:#2a3128;--dg-sel:#352e1e;
+    --dg-node:#E7DFC9;--dg-node-root:#EFE6D2;--dg-sel:#3A3320;--dg-node-ink:#24211D;--dg-node-halo:#E7DFC9;--dg-node-count:#7C5A18;--dg-sel-ink:#FFF8E7;--dg-sel-count:#E3C27A;
     --dg-ink:#FFF8E7;--dg-muted:#D8D0BD;--dg-halo:#232822;
     --dg-line:#3c463b;--dg-sheet:#1e231d;--dg-border:#3a4339;--dg-btn:#262c25;
     --dg-node-stroke:#9DB89A;--dg-node-stroke-2:rgba(147,179,152,.5);--dg-sel-stroke:#d2ad68;
@@ -193,10 +193,11 @@ html[data-theme="dark"] #diagramPanel{
 .dg-node.is-sel .dg-c{fill:var(--dg-sel);stroke:var(--dg-sel-stroke);stroke-width:2.6}
 .dg-ring{fill:none;stroke:var(--dg-sel-stroke);stroke-width:1.3;opacity:0}
 .dg-node.is-sel .dg-ring{opacity:.66}
-.dg-node text{fill:var(--dg-ink);font-family:var(--sans);font-weight:600;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:var(--dg-halo);stroke-width:2.6px;stroke-linejoin:round;stroke-linecap:round}
-.dg-node.depth-0 text{font-weight:700;stroke:var(--dg-node-root)}
-.dg-node.is-sel text{font-weight:700;stroke:var(--dg-sel)}
-.dg-node .dg-count{fill:var(--dg-count);font-weight:700}
+.dg-node text{fill:var(--dg-node-ink);font-family:var(--sans);font-weight:600;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:var(--dg-node-halo);stroke-width:2.6px;stroke-linejoin:round;stroke-linecap:round}
+.dg-node.depth-0 text{font-weight:700;stroke:var(--dg-node-halo)}
+.dg-node.is-sel text{fill:var(--dg-sel-ink);font-weight:700;stroke:var(--dg-sel)}
+.dg-node .dg-count{fill:var(--dg-node-count);font-weight:700}
+.dg-node.is-sel .dg-count{fill:var(--dg-sel-count)}
 .dg-empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;font-size:14px;color:var(--dg-muted);line-height:1.6;pointer-events:none}
 .dg-empty[hidden]{display:none!important}
 .dg-sheet{position:fixed;left:50%;top:12px;transform:translateX(-50%) translateY(8px);width:min(calc(100% - 20px),520px);max-height:40vh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;z-index:40;padding:13px 16px 15px;border-radius:20px;border:1px solid var(--dg-border);background:var(--dg-sheet);color:var(--dg-ink);box-shadow:var(--dg-shadow);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s ease,transform .26s cubic-bezier(.22,.8,.3,1),visibility 0s linear .26s}
@@ -718,6 +719,12 @@ export function mountDiagram(panelEl, opts) {
 
   backBtn.addEventListener('click', requestClose);
   sheetClose.addEventListener('click', hideSheet);
+  document.addEventListener('click', e => {
+    if (!S.open || !S.sheet) return;
+    const t = e.target;
+    if (t && t.closest && (info.contains(t) || t.closest('.dg-node') || t.closest('button,input,a'))) return;
+    hideSheet();
+  });
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape' || !S.open) return;
     e.preventDefault(); e.stopPropagation();
