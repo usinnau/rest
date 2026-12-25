@@ -694,7 +694,7 @@ function renderArchive(){
     b.setAttribute('aria-pressed', String(ttsSavedIds.includes(p.id)));
     b.title = '길게 누르거나 오른쪽으로 밀면 글 듣기 저장, 왼쪽으로 밀면 저장 해제';
     attachArcLongPress(b, p);
-    const im = document.createElement('img'); im.src = p.img; im.alt = ''; im.loading = 'lazy';
+    const im = document.createElement('img'); im.dataset.src = p.img; im.alt = ''; im.loading = 'lazy'; im.decoding = 'async';
     const wrap = document.createElement('span'); wrap.style.minWidth = '0'; wrap.style.flex = '1';
     const t = document.createElement('span'); t.className = 't'; t.textContent = p.title;
     const d = document.createElement('span'); d.className = 'd'; d.textContent = [p.date.replace(/-/g,'.'), p.slot, p.source].filter(Boolean).join(' · ');
@@ -716,6 +716,8 @@ function renderArchive(){
     });
     box.appendChild(b);
   });
+  /* 지난 글 그림은 첫 화면 뒤에 불러옵니다 */
+  setTimeout(()=>{ box.querySelectorAll('img[data-src]').forEach(im=>{ im.src = im.dataset.src; delete im.dataset.src; }); }, 900);
 }
 function syncArcView(){
   const box = $('#archive');
