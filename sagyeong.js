@@ -1938,8 +1938,8 @@ function initSagyeong(){
   $('#sgSaveBtn').addEventListener('click', sgSaveWritten);
   const sgMoreBtn = $('#sgSavedMoreBtn');
   if (sgMoreBtn) sgMoreBtn.addEventListener('click', () => { sgSavedShown += SG_SAVED_PAGE; sgRenderSaved(); });
-  sgRenderSaved();
-  sgLoadPublic();
+  try { sgRenderSaved(); } catch(e){ console.warn('[쉼터] 사경 보관함을 그리지 못했습니다', e); }
+  try { sgLoadPublic(); } catch(e){ console.warn('[쉼터] 사경 공개 목록을 불러오지 못했습니다', e); }
   const pt = e => {
     const r = cv.getBoundingClientRect();
     return [Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)),
