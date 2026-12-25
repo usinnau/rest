@@ -216,6 +216,7 @@ export function mountSagyeong(panelEl, ctx){
   const $ = s => document.querySelector(s);
   const $$ = s => Array.from(document.querySelectorAll(s));
   const { toast, showTab } = ctx;
+  const getTheme = ctx.getTheme;
   const todayKey = () => ctx.getToday();
   const SG_LS = ctx.sgStore.mainKey;
   const SG_COLORS = ctx.sgStore.colors;
@@ -609,7 +610,7 @@ function sgDrawCanvas(){
   ctx.clearRect(0, 0, w, h);
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   const dark = document.documentElement.dataset.theme === 'dark' ||
-    (!ctx.getTheme() && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    (!getTheme() && window.matchMedia('(prefers-color-scheme: dark)').matches);
   ctx.lineWidth = Math.max(6, w * 0.026);
   const strokes = sgStrokesFor(sgState.idx);
   const all = sgState.cur ? strokes.concat([sgState.cur]) : strokes;
