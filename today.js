@@ -618,6 +618,7 @@ function attachArcLongPress(b, post){
   b.addEventListener('contextmenu', e=>{ if (timer || sliding || longFired) e.preventDefault(); });
 }
 let arcPage = 1;
+let arcImgReadyAt = 0; /* 지난 글 그림 지연은 첫 화면 한 번만 */
 
 function slotClass(s){
   if (s === '아침') return 'morning'; if (s === '점심') return 'noon';
@@ -694,7 +695,10 @@ function renderArchive(){
     b.setAttribute('aria-pressed', String(ttsSavedIds.includes(p.id)));
     b.title = '길게 누르거나 오른쪽으로 밀면 글 듣기 저장, 왼쪽으로 밀면 저장 해제';
     attachArcLongPress(b, p);
-    const im = document.createElement('img'); im.dataset.src = p.img; im.alt = ''; im.loading = 'lazy'; im.decoding = 'async';
+    const im = document.createElement('img'); im.alt = ''; im.decoding = 'async';
+    if (!arcImgReadyAt) arcImgReadyAt = Date.now() + 900;
+    if (Date.now() >= arcImgReadyAt) { im.src = p.img; im.loading = 'eager'; }
+    else { im.dataset.src = p.img; im.loading = 'lazy'; }
     const wrap = document.createElement('span'); wrap.style.minWidth = '0'; wrap.style.flex = '1';
     const t = document.createElement('span'); t.className = 't'; t.textContent = p.title;
     const d = document.createElement('span'); d.className = 'd'; d.textContent = [p.date.replace(/-/g,'.'), p.slot, p.source].filter(Boolean).join(' · ');
@@ -716,8 +720,9 @@ function renderArchive(){
     });
     box.appendChild(b);
   });
-  /* 지난 글 그림은 첫 화면 뒤에 불러옵니다 */
-  setTimeout(()=>{ box.querySelectorAll('img[data-src]').forEach(im=>{ im.src = im.dataset.src; delete im.dataset.src; }); }, 900);
+  /* 지난 글 그림은 첫 화면 뒤 한 번만 늦추고, 페이징부터는 바로 보여줍니다 */
+  const arcWait = arcImgReadyAt - Date.now();
+  if (arcWait > 0) setTimeout(()=>{ box.querySelectorAll('img[data-src]').forEach(im=>{ im.loading = 'eager'; im.src = im.dataset.src; delete im.dataset.src; }); }, arcWait);
 }
 function syncArcView(){
   const box = $('#archive');
