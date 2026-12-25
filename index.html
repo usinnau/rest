@@ -4156,7 +4156,7 @@ function openExternalBrowser(info){
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261225-1025a</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261225-1030a</p>
   </footer>
 </div>
 
@@ -19968,7 +19968,8 @@ function ggDelete(k, id){
   const rm = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   if (rm && rm.matches) return;
   const LIM = 9.6, TK = 18;   /* scale(1.20) 양옆 여백 10% 중 9.6%까지(안전 여유 0.4% → 빈칸 0%). tanh(d/18): 중앙은 바로 반응, 끝으로 갈수록 감질나게 조금씩 더 열림 */
-  let on = false, raf = 0, base = null, curX = 0, curY = 0, tgtX = 0, tgtY = 0;
+  const BASE_B = 48, BASE_G = 0;   /* 중심 축: 손에 편히 들고 보는 표준 각도(beta 48°·gamma 0°) */
+  let on = false, raf = 0, curX = 0, curY = 0, tgtX = 0, tgtY = 0;
   const clamp = v => v < -LIM ? -LIM : v > LIM ? LIM : v;
   const apply = () => { img.style.transform = `translate3d(${curX.toFixed(2)}%,${curY.toFixed(2)}%,0) scale(1.20)`; };
   const tick = () => {
@@ -19979,23 +19980,22 @@ function ggDelete(k, id){
   };
   const onOrient = e => {
     if (e.beta == null || e.gamma == null) return;
-    if (!base){ base = { b: e.beta, g: e.gamma }; curX = curY = tgtX = tgtY = 0; apply(); return; }
-    tgtX = clamp(-LIM * Math.tanh((e.gamma - base.g) / TK));
-    tgtY = clamp(-LIM * Math.tanh((e.beta - base.b) / TK));
+    tgtX = clamp(-LIM * Math.tanh((e.gamma - BASE_G) / TK));
+    tgtY = clamp(-LIM * Math.tanh((e.beta - BASE_B) / TK));
     if (!raf) raf = requestAnimationFrame(tick);
   };
   const can = () => state.tab === 'today' && document.visibilityState === 'visible'
     && !(rm && rm.matches) && !!img.getAttribute('src') && !img.src.startsWith('data:');
   const stop = () => {
     if (!on) return;
-    on = false; base = null; curX = curY = tgtX = tgtY = 0;
+    on = false; curX = curY = tgtX = tgtY = 0;
     if (raf){ cancelAnimationFrame(raf); raf = 0; }
     window.removeEventListener('deviceorientation', onOrient);
     img.style.transform = '';
   };
   const start = () => {
     if (on || !can()) return;
-    on = true; base = null; curX = curY = tgtX = tgtY = 0;
+    on = true; curX = curY = tgtX = tgtY = 0;
     window.addEventListener('deviceorientation', onOrient, { passive: true });
     apply();
   };
