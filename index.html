@@ -349,11 +349,16 @@
   /* ---------- panel: today ---------- */
   .panel[hidden]{display:none}
   .hero{overflow:hidden;margin-top:6px}
-  .hero-art{position:relative;aspect-ratio:16/9;background:var(--card-2);overflow:hidden}
-  .hero-art img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.001)}
-  .hero-art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.10),transparent 34%,transparent 62%,rgba(20,17,12,.30))}
+  .hero-art{position:relative;aspect-ratio:16/9;background:var(--card-2);overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  .hero-art img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.001)}
+  .hero-art::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.10),transparent 34%,transparent 62%,rgba(20,17,12,.30))}
+  .hero-window-frame{position:absolute;inset:0;pointer-events:none;z-index:3;opacity:0;transition:opacity .28s ease;border:5px solid #3a2a1e;box-shadow:inset 0 0 12px rgba(24,14,8,.28),inset 0 0 0 1px rgba(255,224,180,.08)}
+  .hero-window-frame::before,.hero-window-frame::after{content:"";position:absolute;background:#3a2a1e;box-shadow:0 0 6px rgba(24,14,8,.35)}
+  .hero-window-frame::before{left:-5px;right:-5px;top:50%;height:4px;transform:translateY(-50%)}
+  .hero-window-frame::after{top:-5px;bottom:-5px;left:50%;width:4px;transform:translateX(-50%)}
+  .hero-art.is-framed .hero-window-frame{opacity:1}
   .hero-meta{
-    position:absolute;left:16px;top:14px;right:16px;display:flex;align-items:center;gap:8px;z-index:2
+    position:absolute;left:16px;top:14px;right:16px;display:flex;align-items:center;gap:8px;z-index:4
   }
   .seal{
     font-size:11.5px;letter-spacing:.12em;padding:4px 10px;border-radius:999px;background:rgba(255,253,249,.93);
@@ -3113,6 +3118,7 @@ function openExternalBrowser(info){
     <article class="card hero" id="hero">
       <div class="hero-art">
         <img id="heroImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="오늘의 글 그림" decoding="async" fetchpriority="high">
+        <div class="hero-window-frame" aria-hidden="true"></div>
         <div class="hero-meta">
           <span class="seal" id="heroSlot">아침</span>
           <span class="date mono" id="heroDate"></span>
@@ -4156,7 +4162,7 @@ function openExternalBrowser(info){
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261225-1034a</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261225-1038a</p>
   </footer>
 </div>
 
@@ -19956,6 +19962,19 @@ function ggDelete(k, id){
       const code = e && e.code ? e.code + ': ' : '';
       setRes('등록 실패 — ' + code + (e && e.message ? e.message : String(e)), false);
     } finally { btn.disabled = false; }
+  });
+})();
+
+/* ---------- 쉬는 글 대표 그림: 톡 누르면 십자 창틀 토글 (0KB CSS) ---------- */
+(function(){
+  const art = document.querySelector('.hero-art');
+  if (!art) return;
+  const KEY = 'shimteo.heroFrame';
+  try { if (localStorage.getItem(KEY) === '1') art.classList.add('is-framed'); } catch(e){}
+  art.addEventListener('click', e => {
+    if (e.target && e.target.closest && e.target.closest('button, a')) return;
+    const on = art.classList.toggle('is-framed');
+    try { localStorage.setItem(KEY, on ? '1' : '0'); } catch(e){}
   });
 })();
 
