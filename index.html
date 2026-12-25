@@ -4192,7 +4192,7 @@ function openExternalBrowser(info){
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261225-1111a</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261225-1115a</p>
   </footer>
 </div>
 
@@ -20012,7 +20012,7 @@ function ggDelete(k, id){
 (function(){
   const art = document.querySelector('.hero-art');
   if (!art) return;
-  const P = 1; /* 테스트용 눈 100% (확인 후 0.18) */
+  const P = 0.18;
   const SNOW_SRC = "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2010%2010%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22f%22%20cx%3D%2235%25%22%20cy%3D%2235%25%22%20r%3D%2265%25%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23FFFFFF%22%2F%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%23F8FBFF%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23E4EEFA%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20cx%3D%225%22%20cy%3D%225%22%20r%3D%224.7%22%20fill%3D%22url%28%23f%29%22%2F%3E%3C%2Fsvg%3E";
   const lightOf = h => (h >= 5 && h <= 9) ? 'morning' : (h >= 10 && h <= 15) ? 'noon' : (h >= 16 && h <= 18) ? 'evening' : 'night';
   const seasonOf = m => (m === 12 || m === 1 || m === 2) ? 'winter' : (m >= 3 && m <= 5) ? 'spring' : (m >= 6 && m <= 8) ? 'summer' : 'autumn';
