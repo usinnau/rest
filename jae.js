@@ -876,10 +876,10 @@ function jaeTargetKey(t){
   const createdKey = jaeCreatedDate(t);
   return /^\d{4}-\d{2}-\d{2}$/.test(createdKey) ? createdKey : '';
 }
-function jaeDdayText(t, todayKey){
+function jaeDdayText(t, todayKeyArg){
   const target = jaeTargetKey(t);
   if (!target) return '';
-  const n = Math.round((parseKey(target) - parseKey(todayKey || todayKey())) / 86400000);
+  const n = Math.round((parseKey(target) - parseKey(todayKeyArg || todayKey())) / 86400000);
   return n > 1 ? `${n}일 뒤` : n === 1 ? '내일' : n === 0 ? '오늘' : `${-n}일 지남`;
 }
 function jaeUpcomingLine(t){
