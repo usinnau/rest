@@ -1699,7 +1699,7 @@ document.addEventListener('click', async e => {
     open(){
       todayOpen = true;
       const hi = $('#heroImg'); if (hi) hi.loading = 'eager';
-      refreshPostsIfStale();
+      if (!posts.length) loadPosts(); else refreshPostsIfStale();
       if (typeof window.syncHeroTilt === 'function') window.syncHeroTilt();
     },
     close(){
