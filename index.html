@@ -1238,7 +1238,7 @@ function openExternalBrowser(info){
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261225-1746b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261225-1800b</p>
   </footer>
 </div>
 
@@ -1735,7 +1735,7 @@ function bumpWithActive(d, field){
 }
 
 /* ---------- 분리 페이지 공통 로더 표 (두 번째 분리부터 등록, 다이어그램 기존 방식 유지) ---------- */
-const PAGE_VER = 'v261225-1746b';
+const PAGE_VER = 'v261225-1800b';
 const PAGE_LOADERS = {
   candle: {
     panelId: 'panel-candle',
@@ -4784,6 +4784,19 @@ async function _bootRun(){
     showTab(t, { fromPop: true, keepScroll: true });
   });
   subscribeToday();
+  /* 첫 화면이 뜬 뒤 한가할 때 상단 메뉴(호흡·연등·달력)를 미리 받아 둡니다. 화면은 열지 않습니다. */
+  try {
+    const conn = navigator.connection;
+    if (!(conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || '')))){
+      const idle = window.requestIdleCallback ? cb => requestIdleCallback(cb, { timeout: 4000 }) : cb => setTimeout(cb, 1500);
+      idle(async () => {
+        for (const name of ['breath','lantern','cal']){
+          if (state.tab === name) continue;
+          try { await openLoadedPage(name); } catch(e){}
+        }
+      });
+    }
+  } catch(e){}
 }
 
 async function initAdminPanel(){
