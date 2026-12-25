@@ -1389,9 +1389,16 @@ async function menuBadgeNikaya(lastSeq, seenNow, cat){
     menuBadgeSet('nikayaMenuBadge', 0);
     return;
   }
-  if (baseDiff !== null){ menuBadgeSet('nikayaMenuBadge', baseDiff); return; }
   let seen = null;
   try { seen = localStorage.getItem('shimteo.seenNikayaSeq'); } catch(e){}
+  if (seen !== null && seen !== '' && !isNaN(Number(seen))){
+    /* 눌러 들어가 본 뒤에는 새로고침해도 다시 뜨지 않고,
+       그 뒤 새로 늘어난 만큼만 다시 뜹니다. */
+    const unseen = Math.max(0, lastSeq - Number(seen));
+    menuBadgeSet('nikayaMenuBadge', baseDiff === null ? unseen : Math.min(baseDiff, unseen));
+    return;
+  }
+  if (baseDiff !== null){ menuBadgeSet('nikayaMenuBadge', baseDiff); return; }
   if (seen === null || seen === '' || isNaN(Number(seen))){
     /* 첫 방문 : 본문 #nikayaNew 와 같은 계산(computeNikayaNewBase)을 그대로 써서 숫자를 맞춥니다.
        니까야를 누르기 전까지는 seenNikayaSeq 를 저장하지 않아 newBase 기준을 계속 같이 씁니다. */
