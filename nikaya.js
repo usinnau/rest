@@ -1162,8 +1162,9 @@ async function nkToggleDict(){
     });
     return best;
   };
-  const choScrubTo = e => {
+  const choScrubTo = (e, fromMove) => {
     const b = choAtX(e.clientX); if (!b) return;
+    if (fromMove && b.textContent !== nkDictCho && navigator.vibrate) navigator.vibrate(12);
     pickCho(b.textContent);
     choBubble.textContent = b.textContent;
     choBubble.hidden = false;
@@ -1176,7 +1177,7 @@ async function nkToggleDict(){
     try { head.setPointerCapture(e.pointerId); } catch (err){}
     choScrubTo(e);
   });
-  head.addEventListener('pointermove', e => { if (choScrubbing) choScrubTo(e); });
+  head.addEventListener('pointermove', e => { if (choScrubbing) choScrubTo(e, true); });
   const choScrubEnd = () => { choScrubbing = false; choBubble.hidden = true; };
   head.addEventListener('pointerup', choScrubEnd);
   head.addEventListener('pointercancel', choScrubEnd);

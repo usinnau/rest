@@ -1239,7 +1239,7 @@ function openExternalBrowser(info){
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261225-1952b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261225-1957b</p>
   </footer>
 </div>
 
@@ -1736,7 +1736,7 @@ function bumpWithActive(d, field){
 }
 
 /* ---------- 분리 페이지 공통 로더 표 (두 번째 분리부터 등록, 다이어그램 기존 방식 유지) ---------- */
-const PAGE_VER = 'v261225-1952b';
+const PAGE_VER = 'v261225-1957b';
 const PAGE_LOADERS = {
   candle: {
     panelId: 'panel-candle',
@@ -1862,7 +1862,7 @@ const PAGE_LOADERS = {
     load: () => import('./today.js?v=' + PAGE_VER),
     mount: (m, panelEl) => m.mountToday(panelEl, {
       toast, showTab, renderPills, bumpWithActive, day, pad, buildPager, pageCount, refreshLoadedPage,
-      notifyShimteo, nikayaNewBase: (total, cat) => (nikayaApi && nikayaApi.newBase) ? nikayaApi.newBase(total, cat) : Promise.resolve(total),
+      notifyShimteo, nikayaNewBase: (total, cat) => (nikayaApi && nikayaApi.newBase) ? nikayaApi.newBase(total, cat) : openLoadedPage('nikaya').then(() => nikayaApi.newBase(total, cat)).catch(() => total),
       openNikayaSeq: seq => openLoadedPage('nikaya').then(api => nikayaApi.applyDeepLink(seq)),
       pauseNikayaTts: () => { if (nikayaApi) nikayaApi.pauseNikayaTts(); }, hasSpeech,
       getToday: () => TODAY, getState: () => state, save,
@@ -2021,7 +2021,7 @@ function showTab(name, opts={}){
 $$('nav.tabs .seg [role=tab]').forEach(b => b.addEventListener('click', ()=> showTab(b.dataset.tab)));
 
 /* ---------- 살아있는 연꽃 다이어그램 (전용 페이지 · 버튼을 누를 때만 diagram.js를 불러옵니다) ---------- */
-const DG_VER = 'v261225-1952b';
+const DG_VER = 'v261225-1957b';
 let dgApi = null, dgLoadPromise = null, dgPrevTab = 'today';
 const dgPageEl = $('#diagramPanel');
 function dgLoad(){

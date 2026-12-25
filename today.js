@@ -1376,11 +1376,20 @@ let nikayaMenuLastSeq = 0;
 async function menuBadgeNikaya(lastSeq, seenNow, cat){
   lastSeq = Number(lastSeq) || 0; if (!lastSeq) return;
   nikayaMenuLastSeq = lastSeq;
+  /* 본문 new +N 과 같은 기준(newBase)으로 메뉴 배지도 보여줍니다.
+     니까야에 들어갔다고 바로 지우지 않고, 그날 늘어난 만큼은 그대로 둡니다. */
+  let baseDiff = null;
+  try {
+    const rec = JSON.parse(localStorage.getItem('shimteo.nikaya.newBase') || 'null');
+    if (rec && typeof rec.base === 'number')
+      baseDiff = Math.max(0, lastSeq - (rec.date === todayKey() ? rec.base : (typeof rec.total === 'number' ? rec.total : rec.base)));
+  } catch(e){}
   if (seenNow){
     try { localStorage.setItem('shimteo.seenNikayaSeq', String(lastSeq)); } catch(e){}
-    menuBadgeSet('nikayaMenuBadge', 0);
+    menuBadgeSet('nikayaMenuBadge', baseDiff === null ? 0 : baseDiff);
     return;
   }
+  if (baseDiff !== null){ menuBadgeSet('nikayaMenuBadge', baseDiff); return; }
   let seen = null;
   try { seen = localStorage.getItem('shimteo.seenNikayaSeq'); } catch(e){}
   if (seen === null || seen === '' || isNaN(Number(seen))){
