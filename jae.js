@@ -1,6 +1,6 @@
 /* jae.js — 영가 49재 전용 페이지 (열 때만 불러옵니다)
    약속: mountJae(panelEl, ctx) -> { open, close, isOpen, refresh }
-   ctx: toast, showTab, getToday, parseKey, keyOf, prettyDate, pad, addJaeDaysKey,
+   ctx: toast, showTab, getToday, setTodayKey, parseKey, keyOf, prettyDate, pad, addJaeDaysKey,
         jaeStore(load/save/autoRemove/readOfferingAll/writeOfferingAll),
         reminders(sync/delete/resync), lunar(solarToLunar 등), syncSmartNotifyHint
    저장 키·형식, 음력 변환, jae_reminders 동기화는 본채(index.html)가 소유합니다.
@@ -729,6 +729,7 @@ export function mountJae(panelEl, ctx){
   const $$ = s => Array.from(document.querySelectorAll(s));
   const { toast, showTab, parseKey, keyOf, prettyDate, pad, addJaeDaysKey } = ctx;
   const todayKey = () => ctx.getToday();
+  const setTodayKey = ctx.setTodayKey;
   const loadJaeList = ctx.jaeStore.load;
   const saveJaeList = ctx.jaeStore.save;
   const jaeAutoRemoveOn = ctx.jaeStore.autoRemoveOn;
@@ -750,6 +751,8 @@ export function mountJae(panelEl, ctx){
   let jaeOpen = false;
   let jaeScrollTipShown = false;
   let jaeOfferingTimer = null;
+  let jaeDayTimer = null;
+  let jaeDayTimerStart = null;
 
 const JAE_META = {
   '49': {
@@ -2661,14 +2664,18 @@ function renderJaeTab(){
       : (editing ? '위패 내용을 고쳤습니다 🙏' : '아미타부처님 전에 영가님을 모셨습니다 🙏'));
   };
   if (saveBtn) saveBtn.addEventListener('click', ()=> commitJaeForm());
-  setInterval(() => {
-    const nowKey = keyOf();
-    if (nowKey !== todayKey()){
-      todayKey() = nowKey;
-      hideJaeDateEmptyConfirm(); hideJaeLongConfirm();
-      if (typeof renderJaeTab === 'function') renderJaeTab();
-    }
-  }, 30000);
+  jaeDayTimerStart = () => {
+    if (jaeDayTimer) return;
+    jaeDayTimer = setInterval(() => {
+      const nowKey = keyOf();
+      if (nowKey !== todayKey()){
+        setTodayKey(nowKey);
+        hideJaeDateEmptyConfirm(); hideJaeLongConfirm();
+        if (typeof renderJaeTab === 'function') renderJaeTab();
+      }
+    }, 30000);
+  };
+  jaeDayTimerStart();
   if ($('#jaeDateEmptyPick')) $('#jaeDateEmptyPick').addEventListener('click', ()=>{
     hideJaeDateEmptyConfirm();
     focusJaeDateField();
@@ -2694,12 +2701,14 @@ function renderJaeTab(){
       jaeOpen = true;
       jaeScrollTipShown = false;
       startJaeOfferingTimer();
+      if (jaeDayTimerStart) jaeDayTimerStart();
       renderJaeTab();
       ctx.syncSmartNotifyHint();
     },
     close(){
       jaeOpen = false;
       stopJaeOfferingTimer();
+      if (jaeDayTimer){ clearInterval(jaeDayTimer); jaeDayTimer = null; }
       if (typeof window.fadeOutJaeRitual === 'function') window.fadeOutJaeRitual(5);
       if (jaeBubbleTimer) clearTimeout(jaeBubbleTimer);
       jaeModalIds.forEach(id => { const el = document.getElementById(id); if (el) el.hidden = true; });
