@@ -1168,9 +1168,11 @@ async function nkToggleDict(){
     pickCho(b.textContent);
     choBubble.textContent = b.textContent;
     choBubble.hidden = false;
-    const x = Math.max(44, Math.min(window.innerWidth - 44, e.clientX));
+    /* 말풍선은 손가락을 화면 전체로 따라가지 않고 자음 줄 안에서만 움직입니다 */
+    const hr = head.getBoundingClientRect(), br = b.getBoundingClientRect();
+    const x = Math.max(hr.left + 34, Math.min(hr.right - 34, br.left + br.width / 2));
     choBubble.style.left = x + 'px';
-    choBubble.style.top = Math.max(84, e.clientY - 26) + 'px';
+    choBubble.style.top = Math.max(84, hr.top - 12) + 'px';
   };
   head.addEventListener('pointerdown', e => {
     choScrubbing = true; choSuppressClick = true;

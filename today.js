@@ -1377,7 +1377,7 @@ async function menuBadgeNikaya(lastSeq, seenNow, cat){
   lastSeq = Number(lastSeq) || 0; if (!lastSeq) return;
   nikayaMenuLastSeq = lastSeq;
   /* 본문 new +N 과 같은 기준(newBase)으로 메뉴 배지도 보여줍니다.
-     니까야에 들어갔다고 바로 지우지 않고, 그날 늘어난 만큼은 그대로 둡니다. */
+     미리 읽어오는 것만으로는 지우지 않고, 니까야를 눌러 들어갈 때 사라집니다. */
   let baseDiff = null;
   try {
     const rec = JSON.parse(localStorage.getItem('shimteo.nikaya.newBase') || 'null');
@@ -1386,7 +1386,7 @@ async function menuBadgeNikaya(lastSeq, seenNow, cat){
   } catch(e){}
   if (seenNow){
     try { localStorage.setItem('shimteo.seenNikayaSeq', String(lastSeq)); } catch(e){}
-    menuBadgeSet('nikayaMenuBadge', baseDiff === null ? 0 : baseDiff);
+    menuBadgeSet('nikayaMenuBadge', 0);
     return;
   }
   if (baseDiff !== null){ menuBadgeSet('nikayaMenuBadge', baseDiff); return; }
