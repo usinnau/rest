@@ -1149,6 +1149,7 @@ function openExternalBrowser(info){
   <section id="panel-bow-real" role="tabpanel" hidden></section>
 
   <section id="panel-nikaya" class="panel" hidden></section>
+  <section id="panel-sagyeong" class="panel" hidden></section>
   <section id="diagramPanel" class="panel" hidden></section>
 
   <footer>
@@ -1235,7 +1236,7 @@ function openExternalBrowser(info){
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261225-1715b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261225-1726a</p>
   </footer>
 </div>
 
@@ -1732,7 +1733,7 @@ function bumpWithActive(d, field){
 }
 
 /* ---------- 분리 페이지 공통 로더 표 (두 번째 분리부터 등록, 다이어그램 기존 방식 유지) ---------- */
-const PAGE_VER = 'v261225-1715b';
+const PAGE_VER = 'v261225-1726a';
 const PAGE_LOADERS = {
   candle: {
     panelId: 'panel-candle',
@@ -1986,7 +1987,7 @@ function showTab(name, opts={}){
     try { history.pushState({ tab: name }, ''); } catch(e){}
   }
   $$('nav.tabs .seg [role=tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
-  Object.entries(map).forEach(([k,id]) => { $('#'+id).hidden = (k !== name); });
+  Object.entries(map).forEach(([k,id]) => { const el = $('#'+id); if (el) el.hidden = (k !== name); });
   if (name === 'diagram') { if (window.__dgShow) window.__dgShow(prevTab); }
   else if (prevTab === 'diagram' && window.__dgHide) window.__dgHide();
   if (prevTab && prevTab !== name && PAGE_LOADERS[prevTab]) hideLoadedPage(prevTab);
