@@ -47,7 +47,7 @@ const NIKAYA_CSS = `  .nikaya-card{position:relative;overflow:hidden;padding:18p
   .nikaya-btn svg{width:15px;height:15px;flex:none}
   .nk-search-wrap{position:relative;margin:0 0 14px;padding:11px 12px;border:1px solid var(--line);border-radius:14px;background:var(--sage-soft);box-shadow:inset 0 1px 0 rgba(255,255,255,.38)}
   html[data-theme="dark"] .nk-search-wrap{box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
-  .nk-search-row{display:flex;gap:6px;align-items:stretch}
+  .nk-search-row{position:relative;display:flex;gap:6px;align-items:stretch}
   .nk-search-row .nk-search-box{flex:1;min-width:0}
   .nk-dict-btn{flex:none;display:flex;align-items:center;gap:4px;padding:6px 10px;border-radius:12px;border:1px solid #d89b38;background:rgba(216,155,56,.12);color:var(--ink);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}
   .nk-dict-btn svg{width:14px;height:14px;color:#b57f22}
@@ -251,8 +251,8 @@ const NIKAYA_HTML = `    <div class="card nikaya-card">
           <button type="button" class="nk-search-clr" id="nikayaSearchClr" hidden aria-label="검색 지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
         </div>
         <button type="button" class="nk-dict-btn" id="nkDictBtn" aria-expanded="false" aria-controls="nkDict"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>각주 사전</span></button>
-        </div>
         <div class="nk-dict" id="nkDict" hidden></div>
+        </div>
         <div class="nk-search-chips" id="nikayaSearchChips" hidden></div>
         <div class="nk-search-res" id="nikayaSearchRes" hidden></div>
       </div>
