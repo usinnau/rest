@@ -143,9 +143,9 @@ const CSS = `
 html[data-theme="dark"] #diagramPanel{
   --dg-bg:#151814;--dg-pond:#151814;--dg-pond-glow:rgba(210,173,104,.07);
   --dg-node:#232822;--dg-node-root:#2a3128;--dg-sel:#352e1e;
-  --dg-ink:#e6e0d2;--dg-muted:#aaa596;--dg-halo:#232822;
+  --dg-ink:#FFF8E7;--dg-muted:#D8D0BD;--dg-halo:#232822;
   --dg-line:#3c463b;--dg-sheet:#1e231d;--dg-border:#3a4339;--dg-btn:#262c25;
-  --dg-node-stroke:#5c6e59;--dg-node-stroke-2:rgba(147,179,152,.5);--dg-sel-stroke:#d2ad68;
+  --dg-node-stroke:#9DB89A;--dg-node-stroke-2:rgba(147,179,152,.5);--dg-sel-stroke:#d2ad68;
   --dg-link:#6b7a68;--dg-link-parent:#6b7a68;--dg-count:#d2ad68;--dg-gold-soft:rgba(210,173,104,.16);
   --dg-shadow:0 12px 32px rgba(0,0,0,.55)
 }
@@ -153,9 +153,9 @@ html[data-theme="dark"] #diagramPanel{
   :root:not([data-theme="light"]) #diagramPanel{
     --dg-bg:#151814;--dg-pond:#151814;--dg-pond-glow:rgba(210,173,104,.07);
     --dg-node:#232822;--dg-node-root:#2a3128;--dg-sel:#352e1e;
-    --dg-ink:#e6e0d2;--dg-muted:#aaa596;--dg-halo:#232822;
+    --dg-ink:#FFF8E7;--dg-muted:#D8D0BD;--dg-halo:#232822;
     --dg-line:#3c463b;--dg-sheet:#1e231d;--dg-border:#3a4339;--dg-btn:#262c25;
-    --dg-node-stroke:#5c6e59;--dg-node-stroke-2:rgba(147,179,152,.5);--dg-sel-stroke:#d2ad68;
+    --dg-node-stroke:#9DB89A;--dg-node-stroke-2:rgba(147,179,152,.5);--dg-sel-stroke:#d2ad68;
     --dg-link:#6b7a68;--dg-link-parent:#6b7a68;--dg-count:#d2ad68;--dg-gold-soft:rgba(210,173,104,.16);
     --dg-shadow:0 12px 32px rgba(0,0,0,.55)
   }
@@ -199,9 +199,10 @@ html[data-theme="dark"] #diagramPanel{
 .dg-node .dg-count{fill:var(--dg-count);font-weight:700}
 .dg-empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;font-size:14px;color:var(--dg-muted);line-height:1.6;pointer-events:none}
 .dg-empty[hidden]{display:none!important}
-.dg-sheet{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%) translateY(16px);width:min(calc(100% - 20px),520px);max-height:40vh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;z-index:40;padding:13px 16px 15px;border-radius:20px;border:1px solid var(--dg-border);background:var(--dg-sheet);color:var(--dg-ink);box-shadow:var(--dg-shadow);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s ease,transform .26s cubic-bezier(.22,.8,.3,1),visibility 0s linear .26s}
+.dg-sheet{position:fixed;left:50%;top:12px;transform:translateX(-50%) translateY(8px);width:min(calc(100% - 20px),520px);max-height:40vh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;z-index:40;padding:13px 16px 15px;border-radius:20px;border:1px solid var(--dg-border);background:var(--dg-sheet);color:var(--dg-ink);box-shadow:var(--dg-shadow);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s ease,transform .26s cubic-bezier(.22,.8,.3,1),visibility 0s linear .26s}
 .dg-sheet.is-open{opacity:1;visibility:visible;pointer-events:auto;transform:translateX(-50%) translateY(0);transition:opacity .2s ease,transform .26s cubic-bezier(.22,.8,.3,1),visibility 0s}
 .dg-sheet[hidden]{display:none!important}
+.dg-sheet::after{content:"";position:absolute;left:var(--dg-tail,50%);bottom:-7px;width:12px;height:12px;transform:translateX(-50%) rotate(45deg);background:var(--dg-sheet);border-right:1px solid var(--dg-border);border-bottom:1px solid var(--dg-border)}
 .dg-sheet-close{position:absolute;top:6px;right:6px;width:34px;height:34px;border:0;border-radius:50%;background:transparent;color:var(--dg-muted);font:inherit;font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center}
 .dg-sheet-close:active{background:var(--dg-gold-soft)}
 .dg-crumb{font-size:11.5px;letter-spacing:.04em;color:var(--dg-muted);margin-bottom:3px;padding-right:38px}
@@ -435,8 +436,6 @@ export function mountDiagram(panelEl, opts) {
     if (S.mode === 'pond' || !S.visible.length) return base;
     const c = S.centerId && NODE[S.centerId];
     if (!c) return base;
-    /* 큰 루트 원(사성제·삼학·삼법인)·큰 원(하위 4 이상)은 1.0× 그대로 */
-    if (c.depth === 0 || c.count >= 4) return base;
     /* 검색 결과가 여러 곳에 퍼졌을 때는 전체 둥둥 1.0× */
     if (S.mode === 'search' && !S.byTap && S.visible.length > 8) return base;
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
@@ -633,8 +632,16 @@ export function mountDiagram(panelEl, opts) {
     } else linkRow.hidden = true;
   }
 
+  function placeBubble() {
+    const r = svg.getBoundingClientRect();
+    const cx = r.left + r.width / 2;
+    info.style.left = Math.min(window.innerWidth - 16, Math.max(16, cx)) + 'px';
+    info.style.top = Math.max(8, r.top + r.height * 0.30 - info.offsetHeight) + 'px';
+  }
   function showSheet() {
     S.sheet = true;
+    placeBubble();
+    requestAnimationFrame(placeBubble);
     info.classList.add('is-open');
     info.setAttribute('aria-hidden', 'false');
   }
@@ -690,8 +697,8 @@ export function mountDiagram(panelEl, opts) {
     S.open = true; S.t = 0; S.last = 0;
     resetSearchFields();
     panelEl.hidden = false;
-    const id = pickRandom(AMBIENT_IDS, null);
-    selectNode(id, true);
+    S.mode = 'pond'; S.focus = null; S.sel = null;
+    applyLayout(true); hideSheet(); ensureLoop();
     try { backBtn.focus({ preventScroll: true }); } catch (e) {}
   }
   function close() {
