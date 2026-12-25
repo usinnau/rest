@@ -204,6 +204,7 @@ html[data-theme="dark"] #diagramPanel{
 .dg-sheet.is-open{opacity:1;visibility:visible;pointer-events:auto;transform:translateX(-50%) translateY(0);transition:opacity .2s ease,transform .26s cubic-bezier(.22,.8,.3,1),visibility 0s}
 .dg-sheet[hidden]{display:none!important}
 .dg-sheet::after{content:"";position:absolute;left:var(--dg-tail,50%);bottom:-7px;width:12px;height:12px;transform:translateX(-50%) rotate(45deg);background:var(--dg-sheet);border-right:1px solid var(--dg-border);border-bottom:1px solid var(--dg-border)}
+.dg-sheet.is-below::after{bottom:auto;top:-7px;border-right:0;border-bottom:0;border-left:1px solid var(--dg-border);border-top:1px solid var(--dg-border)}
 .dg-sheet-close{position:absolute;top:6px;right:6px;width:34px;height:34px;border:0;border-radius:50%;background:transparent;color:var(--dg-muted);font:inherit;font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center}
 .dg-sheet-close:active{background:var(--dg-gold-soft)}
 .dg-crumb{font-size:11.5px;letter-spacing:.04em;color:var(--dg-muted);margin-bottom:3px;padding-right:38px}
@@ -635,9 +636,25 @@ export function mountDiagram(panelEl, opts) {
 
   function placeBubble() {
     const r = svg.getBoundingClientRect();
-    const cx = r.left + r.width / 2;
-    info.style.left = Math.min(window.innerWidth - 16, Math.max(16, cx)) + 'px';
-    info.style.top = Math.max(8, r.top + r.height * 0.30 - info.offsetHeight) + 'px';
+    const n = S.sel && NODE[S.sel];
+    const cam = S.camTgt || S.cam;
+    const scale = r.width / cam.w;
+    const nx = n ? r.left + (n.tx - (cam.cx - cam.w / 2)) * scale : r.left + r.width / 2;
+    const ny = n ? r.top + (n.ty - (cam.cy - cam.w / 2)) * scale : r.top + r.height / 2;
+    const nr = n ? n.r * scale : 0;
+    const bw = info.offsetWidth, bh = info.offsetHeight;
+    const left = Math.min(window.innerWidth - bw / 2 - 10, Math.max(bw / 2 + 10, nx));
+    let top = ny - nr - 14 - bh;
+    let below = false;
+    if (top < 8) { top = ny + nr + 14; below = true; }
+    if (below && top + bh > window.innerHeight - 8 && ny - nr - 14 - bh >= 8) {
+      top = ny - nr - 14 - bh; below = false;
+    }
+    top = Math.min(window.innerHeight - bh - 8, Math.max(8, top));
+    info.classList.toggle('is-below', below);
+    info.style.left = left + 'px';
+    info.style.top = top + 'px';
+    info.style.setProperty('--dg-tail', Math.min(bw - 24, Math.max(24, nx - (left - bw / 2))) + 'px');
   }
   function showSheet() {
     S.sheet = true;
@@ -731,6 +748,8 @@ export function mountDiagram(panelEl, opts) {
     if (S.sheet) { hideSheet(); return; }
     requestClose();
   });
+  window.addEventListener('resize', () => { if (S.open && S.sheet) placeBubble(); });
+  window.addEventListener('scroll', () => { if (S.open && S.sheet) placeBubble(); }, {passive:true});
   pondBtn.addEventListener('click', backToPond);
   randomBtn.addEventListener('click', randomOther);
   searchInput.addEventListener('input', runSearch);
