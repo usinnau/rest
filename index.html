@@ -4156,7 +4156,7 @@ function openExternalBrowser(info){
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261225-1020a</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261225-1025a</p>
   </footer>
 </div>
 
@@ -19959,7 +19959,7 @@ function ggDelete(k, id){
   });
 })();
 
-/* ---------- 쉬는 글 대표 그림: 폰 기울기 시차 창문 (120% · ±8%) ---------- */
+/* ---------- 쉬는 글 대표 그림: 폰 기울기 시차 창문 (120% · ±9.6% · tanh 감질곡선) ---------- */
 (function(){
   const img = $('#heroImg');
   if (!img || !img.closest('.hero-art') || !('DeviceOrientationEvent' in window)) return;
@@ -19967,21 +19967,21 @@ function ggDelete(k, id){
   if (typeof DeviceOrientationEvent.requestPermission === 'function') return;
   const rm = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   if (rm && rm.matches) return;
-  const LIM = 8, DEG = 20;   /* ±20° → ±8% : scale(1.20) 양옆 여백 10% 중 2%는 늘 비어 있음 */
+  const LIM = 9.6, TK = 18;   /* scale(1.20) 양옆 여백 10% 중 9.6%까지(안전 여유 0.4% → 빈칸 0%). tanh(d/18): 중앙은 바로 반응, 끝으로 갈수록 감질나게 조금씩 더 열림 */
   let on = false, raf = 0, base = null, curX = 0, curY = 0, tgtX = 0, tgtY = 0;
   const clamp = v => v < -LIM ? -LIM : v > LIM ? LIM : v;
   const apply = () => { img.style.transform = `translate3d(${curX.toFixed(2)}%,${curY.toFixed(2)}%,0) scale(1.20)`; };
   const tick = () => {
     raf = 0;
-    curX += (tgtX - curX) * 0.12; curY += (tgtY - curY) * 0.12;
-    if (Math.abs(tgtX - curX) < 0.02 && Math.abs(tgtY - curY) < 0.02){ curX = tgtX; curY = tgtY; apply(); return; }
+    curX += (tgtX - curX) * 0.065; curY += (tgtY - curY) * 0.065;
+    if (Math.abs(tgtX - curX) < 0.015 && Math.abs(tgtY - curY) < 0.015){ curX = tgtX; curY = tgtY; apply(); return; }
     apply(); raf = requestAnimationFrame(tick);
   };
   const onOrient = e => {
     if (e.beta == null || e.gamma == null) return;
     if (!base){ base = { b: e.beta, g: e.gamma }; curX = curY = tgtX = tgtY = 0; apply(); return; }
-    tgtX = clamp(-(e.gamma - base.g) * (LIM / DEG));
-    tgtY = clamp(-(e.beta - base.b) * (LIM / DEG));
+    tgtX = clamp(-LIM * Math.tanh((e.gamma - base.g) / TK));
+    tgtY = clamp(-LIM * Math.tanh((e.beta - base.b) / TK));
     if (!raf) raf = requestAnimationFrame(tick);
   };
   const can = () => state.tab === 'today' && document.visibilityState === 'visible'
