@@ -263,7 +263,8 @@ for fp in files:
         _eng = " ".join(x[2] for x in _segs[_a:_b + 1] if len(x) > 2)
         _raw_ell = " ".join(x[1] for x in _segs[_a:_b + 1]).count("…")
         _es = len(re.findall(r"[.!?](?:\s|$|’|”)", _eng))
-        _ks = len(re.findall(r"[.!?](?:\s|$|”|’)", body_no_p))
+        _body_plain = re.sub(r"\[/?[A-Z][^\]]*\]", " ", body_no_p)
+        _ks = len(re.findall(r"[.!?](?:\s|$|”|’)", _body_plain))
         if _es >= 10 and _raw_ell == 0 and _ks < _es * 0.8:
             fail(f"seq {seq}: possible sentence abridgement (ko sentences {_ks} < 80% of en {_es})")
         assert not re.search(r"\[Q:\s*(부처님|세존|여래)", item["body"]), f"[Q] cannot have Buddha as questioner at seq {expected_seq}"
