@@ -812,7 +812,7 @@ function duckExistingRadioForTts(){
      원래 볼륨으로 덮어쓰지 않습니다. 페이드가 향하던 원래 볼륨을 그대로 둡니다. */
   const restoring = !!ttsRadioFadeTimer;
   clearInterval(ttsRadioFadeTimer); ttsRadioFadeTimer = null;
-  if (!ctx.radio.audio() || ctx.radio.audio().paused || !ctx.radio.playBtn() || ctx.radio.playBtn().dataset.ctx.getState() !== 'playing') return;
+  if (!ctx.radio.audio() || ctx.radio.audio().paused || !ctx.radio.playBtn() || ctx.radio.playBtn().dataset.state !== 'playing') return;
   if (!ttsRadioDucked && !restoring) ttsRadioOrigVol = typeof ctx.radio.audio().volume === 'number' ? ctx.radio.audio().volume : 1;
   ttsRadioDucked = true;
   const target = Math.max(0, Math.min(1, ttsRadioOrigVol * 0.15));
@@ -843,7 +843,7 @@ function stopRadioForTts(){
     duckExistingRadioForTts();
     return;
   }
-  if (typeof ctx.radio.playBtn() !== 'undefined' && ctx.radio.playBtn() && (ctx.radio.playBtn().dataset.ctx.getState() === 'playing' || ctx.radio.playBtn().dataset.ctx.getState() === 'loading')) {
+  if (typeof ctx.radio.playBtn() !== 'undefined' && ctx.radio.playBtn() && (ctx.radio.playBtn().dataset.state === 'playing' || ctx.radio.playBtn().dataset.state === 'loading')) {
     if (typeof ctx.radio.stop === 'function') ctx.radio.stop({ keep: true });
     if (ttsBgMode === 'meditation') toast('라디오를 멈추고 명상 배경음으로 바꿔 들려드려요', 4000);
     else if (ttsBgMode === 'nature') toast('라디오를 멈추고 자연 배경음으로 바꿔 들려드려요', 4000);
