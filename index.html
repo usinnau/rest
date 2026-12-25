@@ -387,8 +387,9 @@
     .hero-fx i{animation:none !important;opacity:0 !important}
   }
   .hero-meta{
-    position:absolute;left:16px;top:14px;right:16px;display:flex;align-items:center;gap:8px;z-index:5
+    position:absolute;left:16px;top:14px;right:16px;display:flex;align-items:center;gap:8px;z-index:5;transition:opacity .28s ease
   }
+  .hero-art.is-framed .hero-meta{opacity:0;pointer-events:none}
   .seal{
     font-size:11.5px;letter-spacing:.12em;padding:4px 10px;border-radius:999px;background:rgba(255,253,249,.93);
     color:var(--sage);border:1px solid rgba(255,253,249,.6);font-weight:500;backdrop-filter:blur(3px)
@@ -4195,7 +4196,7 @@ function openExternalBrowser(info){
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261225-1140a</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261225-1145a</p>
   </footer>
 </div>
 
