@@ -358,7 +358,7 @@
   .hero-window-frame::after{top:-9px;bottom:-9px;left:50%;width:0;transform:translateX(-50%);background:none;border-left:3.5px solid var(--frame-left);border-right:3.5px solid var(--frame-right);box-shadow:2px 0 6px rgba(24,12,4,.36)}
   html[data-theme="dark"] .hero-window-frame,html[data-theme="dark"] .hero-light,html[data-theme="dark"] .hero-fx,html[data-theme="dark"] .hero-window-snow{display:none!important}
   @media (prefers-color-scheme: dark){
-    :root:not([data-theme="light"]) .hero-window-frame,:root:not([data-theme="light"]) .hero-light,:root:not([data-theme="light"]) .hero-fx,:root:not([data-theme="light"]) .hero-window-snow{display:none!important}
+    .hero-window-frame,.hero-light,.hero-fx,.hero-window-snow{display:none!important}
   }
   .hero-art.is-framed .hero-window-frame{opacity:1}
   /* 쉬는 글 창문: 시간대 스포트라이트 · 18% 계절 효과 · 창틀 눈 쌓임 (순수 CSS, 0KB) */
@@ -4197,7 +4197,7 @@ function openExternalBrowser(info){
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261225-1100a</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261225-1105a</p>
   </footer>
 </div>
 
