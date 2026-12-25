@@ -45,14 +45,14 @@ const NIKAYA_CSS = `  .nikaya-card{position:relative;overflow:hidden;padding:18p
   .nikaya-body{touch-action:pan-y pinch-zoom}
   .nikaya-body.nk-zoomed{touch-action:pan-x pan-y pinch-zoom}
   .nikaya-btn svg{width:15px;height:15px;flex:none}
-  .nk-search-wrap{margin:0 0 14px;padding:11px 12px;border:1px solid var(--line);border-radius:14px;background:var(--sage-soft);box-shadow:inset 0 1px 0 rgba(255,255,255,.38)}
+  .nk-search-wrap{position:relative;margin:0 0 14px;padding:11px 12px;border:1px solid var(--line);border-radius:14px;background:var(--sage-soft);box-shadow:inset 0 1px 0 rgba(255,255,255,.38)}
   html[data-theme="dark"] .nk-search-wrap{box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
   .nk-search-row{display:flex;gap:6px;align-items:stretch}
   .nk-search-row .nk-search-box{flex:1;min-width:0}
   .nk-dict-btn{flex:none;display:flex;align-items:center;gap:4px;padding:6px 10px;border-radius:12px;border:1px solid #d89b38;background:rgba(216,155,56,.12);color:var(--ink);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}
   .nk-dict-btn svg{width:14px;height:14px;color:#b57f22}
   .nk-dict-btn[aria-expanded="true"]{background:rgba(216,155,56,.28)}
-  .nk-dict{margin-top:8px;max-height:310px;overflow-y:auto;border-radius:12px;border:1px solid #d89b38;background:var(--card);padding:8px}
+  .nk-dict{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:60;max-height:310px;overflow-y:auto;border-radius:12px;border:1px solid #d89b38;background:var(--card);padding:8px;box-shadow:0 14px 34px rgba(0,0,0,.26)}
   .nk-dict[hidden]{display:none}
   .nk-dict-search{display:flex;align-items:center;gap:6px;margin-bottom:8px;padding:0 4px 0 10px;border:1px solid rgba(216,155,56,.55);border-radius:999px;background:rgba(216,155,56,.07)}
   .nk-dict-search svg{flex:none;width:14px;height:14px;color:#b57f22}
