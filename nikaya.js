@@ -1143,7 +1143,7 @@ async function nkToggleDict(){
     const cb = document.createElement('button');
     cb.type = 'button'; cb.className = 'nk-dict-cho'; cb.textContent = cho;
     cb.setAttribute('aria-pressed', cho === nkDictCho ? 'true' : 'false');
-    cb.addEventListener('click', () => pickCho(cho));
+    cb.addEventListener('click', () => { if (navigator.vibrate) navigator.vibrate(12); pickCho(cho); });
     head.appendChild(cb);
   });
   /* 자음 줄을 누른 채 긁으면 손가락 아래 자음이 바로 선택되고,
@@ -1175,6 +1175,7 @@ async function nkToggleDict(){
     choBubble.style.top = Math.max(84, hr.top - 12) + 'px';
   };
   head.addEventListener('pointerdown', e => {
+    if (navigator.vibrate) navigator.vibrate(12);
     choScrubbing = true; choSuppressClick = true;
     try { head.setPointerCapture(e.pointerId); } catch (err){}
     choScrubTo(e);
