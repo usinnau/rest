@@ -353,21 +353,21 @@
   .hero-art img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.001)}
   .hero-art::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.10),transparent 34%,transparent 62%,rgba(20,17,12,.30))}
   .hero-sash-wrap{position:absolute;inset:0;overflow:hidden;border-radius:8px;pointer-events:none;z-index:3}
-  .hero-sash{position:absolute;inset:0;pointer-events:none;will-change:transform;transition:transform .85s cubic-bezier(.22,1,.36,1)}
+  .hero-sash{position:absolute;inset:0;pointer-events:none;will-change:transform;transition:transform 1.25s cubic-bezier(.22,1,.36,1)}
   .hero-sash img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block;pointer-events:none;transform:none;forced-color-adjust:none;z-index:auto}
-  .hero-sash .hero-win-img{transform:scale(1.032)}
+  .hero-sash .hero-win-img{transform:scale(1.062)}
   .hero-sash-l{clip-path:inset(0 50% 0 0);transform:translate3d(-52%,0,0)}
   .hero-sash-r{clip-path:inset(0 0 0 50%);transform:translate3d(52%,0,0)}
   .hero-art.is-framed .hero-sash-l{transform:translate3d(0,0,0)}
   .hero-art.is-framed .hero-sash-r{transform:translate3d(0,0,0)}
   .hero-win-img{border-radius:0;overflow:hidden}
-  .hero-sash-l::after{content:"";position:absolute;top:0;bottom:0;right:50%;width:0;border-left:3.5px solid #4E3423;border-right:0.5px solid #2E1E14;pointer-events:none;forced-color-adjust:none;z-index:2}
-  .hero-sash-r::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:0;border-right:3.5px solid #4E3423;border-left:0.5px solid #2E1E14;pointer-events:none;forced-color-adjust:none;z-index:2}
+  .hero-sash-l::after{content:"";position:absolute;top:0;bottom:0;right:50%;width:0;border-left:6px solid #4E3423;border-right:0.5px solid #2E1E14;pointer-events:none;forced-color-adjust:none;z-index:2}
+  .hero-sash-r::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:0;border-right:6px solid #4E3423;border-left:0.5px solid #2E1E14;pointer-events:none;forced-color-adjust:none;z-index:2}
   /* 쉬는 글 창문: 시간대 빛(img SVG) · 겨울 입김 · 18% 계절 효과 · 창틀 눈 쌓임 */
   .hero-art .hero-light-img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block;pointer-events:none;z-index:2;border-radius:8px;overflow:hidden;transform:none;transition:opacity .85s ease;forced-color-adjust:none;opacity:1}
   .hero-art .hero-frost-img,.hero-art .hero-snow-img{opacity:0;transition:opacity .85s ease}
   .hero-art[data-season="winter"] .hero-frost-img{opacity:1}
-  .hero-fx{--fh:260px;position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .85s ease}
+  .hero-fx{--fh:260px;position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden;opacity:0;transition:opacity 1.15s ease}
   .hero-fx i{position:absolute;top:-10%;left:var(--x);display:block;pointer-events:none;opacity:var(--o)}
   .hero-fx[data-fx="snow"] i{width:var(--s);height:var(--s);border-radius:50%;background:none;border:0;box-shadow:none;animation:hero-snow var(--dur) linear var(--dl) infinite}
   .hero-fx i img{width:100%;height:100%;display:block;object-fit:fill;pointer-events:none;position:relative;z-index:auto;transform:none}
@@ -391,7 +391,7 @@
     .hero-fx i{animation:none !important;opacity:0 !important}
   }
   .hero-meta{
-    position:absolute;left:16px;top:14px;right:16px;display:flex;align-items:center;gap:8px;z-index:5;transition:opacity .85s ease
+    position:absolute;left:16px;top:14px;right:16px;display:flex;align-items:center;gap:8px;z-index:5;transition:opacity 1.15s ease
   }
   .hero-art.is-framed .hero-meta{opacity:0;pointer-events:none}
   .hero-art:not(.has-interacted) .hero-sash,.hero-art:not(.has-interacted) .hero-meta,.hero-art:not(.has-interacted) .hero-fx,.hero-art:not(.has-interacted) .hero-snow-img,.hero-art:not(.has-interacted) .hero-frost-img{transition:none!important}
@@ -4209,7 +4209,7 @@ function openExternalBrowser(info){
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261225-1250a</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261225-1253a</p>
   </footer>
 </div>
 
