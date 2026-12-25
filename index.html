@@ -255,6 +255,7 @@
      position:absolute 라 버튼 높이·줄 간격·옆 버튼을 1px도 밀지 않습니다 */
   #tab-today, #openNikayaTabBtn{position:relative;overflow:visible}
   .menu-new-badge{position:absolute;inset-inline:0;width:max-content;margin-inline:auto;bottom:calc(100% - 6px);padding:2px 5px;border:0;border-radius:999px;background:var(--gold);color:#2b2010;font-family:var(--mono);font-size:9px;font-weight:700;font-style:normal;line-height:1;letter-spacing:.01em;white-space:nowrap;pointer-events:none;z-index:3;box-shadow:0 1px 3px rgba(36,33,29,.28);animation:nkNewBounce .55s ease 3 both}
+  section[role=tabpanel][hidden]{display:none!important}
   .menu-new-badge[hidden]{display:none}
   @keyframes nkNewBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
   @media (prefers-reduced-motion:reduce){.menu-new-badge{animation:none}}
@@ -1238,7 +1239,7 @@ function openExternalBrowser(info){
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261225-1824b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261225-1829b</p>
   </footer>
 </div>
 
@@ -1735,7 +1736,7 @@ function bumpWithActive(d, field){
 }
 
 /* ---------- 분리 페이지 공통 로더 표 (두 번째 분리부터 등록, 다이어그램 기존 방식 유지) ---------- */
-const PAGE_VER = 'v261225-1824b';
+const PAGE_VER = 'v261225-1829b';
 const PAGE_LOADERS = {
   candle: {
     panelId: 'panel-candle',
@@ -1967,7 +1968,7 @@ Object.entries(PAGE_LOADERS).forEach(([name, cfg]) => {
   const btn = cfg.openBtnId ? $('#' + cfg.openBtnId) : null;
   if (!btn) return;
   btn.addEventListener('click', () => {
-    showTab(name);
+    showTab(name, { keepScroll: !!cfg.scrollToPanel });
     if (cfg.scrollToPanel){
       requestAnimationFrame(() => setTimeout(() => {
         const panel = $('#' + cfg.panelId), tabs = document.querySelector('.tabs');
