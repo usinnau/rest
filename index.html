@@ -349,20 +349,50 @@
   /* ---------- panel: today ---------- */
   .panel[hidden]{display:none}
   .hero{overflow:hidden;margin-top:6px}
-  .hero-art{position:relative;aspect-ratio:16/9;background:var(--card-2);overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  .hero-art{position:relative;isolation:isolate;aspect-ratio:16/9;background:var(--card-2);overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
   .hero-art img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.001)}
   .hero-art::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.10),transparent 34%,transparent 62%,rgba(20,17,12,.30))}
-  .hero-window-frame{--frame-base:#8A5D38;--frame-top:#9F7049;--frame-left:#966842;--frame-right:#744D2E;--frame-bottom:#633F24;--wood-hi:#AA7A52;--wood-mid:#8E603B;--wood-lo:#764D2C;--wood-deep:#5D3B21;position:absolute;inset:0;pointer-events:none;z-index:3;opacity:0;transition:opacity .28s ease;border-radius:inherit;box-sizing:border-box;border:9px solid var(--frame-base);border-top-color:var(--frame-top);border-left-color:var(--frame-left);border-right-color:var(--frame-right);border-bottom-color:var(--frame-bottom);box-shadow:inset 0 0 0 1px rgba(255,228,186,.26),inset 0 2px 10px rgba(32,18,8,.34),0 0 0 1px rgba(48,28,14,.45)}
+  .hero-window-frame{--frame-base:#8A5D38;--frame-top:#9F7049;--frame-left:#966842;--frame-right:#744D2E;--frame-bottom:#633F24;--wood-hi:#A4754C;--wood-mid:#8F613C;--wood-lo:#784F2F;--wood-deep:#603D23;position:absolute;inset:0;pointer-events:none;z-index:3;opacity:0;transition:opacity .28s ease;forced-color-adjust:none;border-radius:inherit;box-sizing:border-box;border:9px solid var(--frame-base);border-top-color:var(--frame-top);border-left-color:var(--frame-left);border-right-color:var(--frame-right);border-bottom-color:var(--frame-bottom);box-shadow:inset 0 0 0 1px rgba(255,228,186,.26),inset 0 2px 10px rgba(32,18,8,.34),0 0 0 1px rgba(48,28,14,.45)}
   .hero-window-frame::before,.hero-window-frame::after{content:"";position:absolute}
   .hero-window-frame::before{left:-9px;right:-9px;top:50%;height:7px;transform:translateY(-50%);background:repeating-linear-gradient(180deg,rgba(255,232,196,.12) 0 1px,rgba(56,30,12,.10) 1px 2px,transparent 2px 4px),linear-gradient(90deg,rgba(30,15,6,.30) 0,transparent 10px,transparent calc(100% - 10px),rgba(30,15,6,.30) 100%),linear-gradient(180deg,var(--wood-hi) 0%,var(--wood-mid) 32%,var(--wood-lo) 78%,var(--wood-deep) 100%);box-shadow:0 2px 6px rgba(24,12,4,.36),inset 0 1px 0 rgba(255,232,196,.30),inset 0 -1px 0 rgba(36,18,8,.38)}
   .hero-window-frame::after{top:-9px;bottom:-9px;left:50%;width:7px;transform:translateX(-50%);background:repeating-linear-gradient(90deg,rgba(255,232,196,.12) 0 1px,rgba(56,30,12,.10) 1px 2px,transparent 2px 4px),linear-gradient(180deg,rgba(30,15,6,.28) 0,transparent 10px,transparent calc(100% - 10px),rgba(30,15,6,.28) 100%),linear-gradient(90deg,var(--wood-hi) 0%,var(--wood-mid) 32%,var(--wood-lo) 78%,var(--wood-deep) 100%);box-shadow:2px 0 6px rgba(24,12,4,.36),inset 1px 0 0 rgba(255,232,196,.28),inset -1px 0 0 rgba(36,18,8,.38)}
-  html[data-theme="dark"] .hero-window-frame{--frame-base:#6E4A2C;--frame-top:#845C39;--frame-left:#7B5434;--frame-right:#5A3920;--frame-bottom:#4E311B;--wood-hi:#8B6240;--wood-mid:#744E31;--wood-lo:#5E3D25;--wood-deep:#4B2F1B}
+  html[data-theme="dark"] .hero-window-frame{--frame-base:#865A36;--frame-top:#966842;--frame-left:#8C5F3A;--frame-right:#6E4A2C;--frame-bottom:#5C3B22;--wood-hi:#A6764C;--wood-mid:#8C5E39;--wood-lo:#754D2E;--wood-deep:#623E24}
   @media (prefers-color-scheme: dark){
-    :root:not([data-theme="light"]) .hero-window-frame{--frame-base:#6E4A2C;--frame-top:#845C39;--frame-left:#7B5434;--frame-right:#5A3920;--frame-bottom:#4E311B;--wood-hi:#8B6240;--wood-mid:#744E31;--wood-lo:#5E3D25;--wood-deep:#4B2F1B}
+    :root:not([data-theme="light"]) .hero-window-frame{--frame-base:#865A36;--frame-top:#966842;--frame-left:#8C5F3A;--frame-right:#6E4A2C;--frame-bottom:#5C3B22;--wood-hi:#A6764C;--wood-mid:#8C5E39;--wood-lo:#754D2E;--wood-deep:#623E24}
   }
   .hero-art.is-framed .hero-window-frame{opacity:1}
+  /* 쉬는 글 창문: 시간대 스포트라이트 · 18% 계절 효과 · 창틀 눈 쌓임 (순수 CSS, 0KB) */
+  .hero-light{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .6s ease;mix-blend-mode:screen}
+  .hero-art.is-framed[data-light="morning"] .hero-light{opacity:1;background:radial-gradient(ellipse 85% 75% at 86% 4%,rgba(255,224,150,.24),rgba(255,214,130,.10) 38%,transparent 72%)}
+  .hero-art.is-framed[data-light="noon"] .hero-light{opacity:1;background:radial-gradient(ellipse 95% 70% at 50% -6%,rgba(255,252,240,.14),rgba(255,252,240,.05) 45%,transparent 70%)}
+  .hero-art.is-framed[data-light="evening"] .hero-light{opacity:1;background:radial-gradient(ellipse 85% 85% at 10% 12%,rgba(255,168,108,.28),rgba(255,168,108,.11) 42%,transparent 72%)}
+  .hero-art.is-framed[data-light="night"] .hero-light{opacity:1;background:radial-gradient(ellipse 85% 75% at 78% 4%,rgba(155,188,240,.22),rgba(155,188,240,.08) 44%,transparent 74%),linear-gradient(180deg,rgba(110,140,205,.07),transparent 55%)}
+  .hero-fx{--fh:260px;position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .35s ease}
+  .hero-fx i{position:absolute;top:-10%;left:var(--x);display:block;pointer-events:none;opacity:var(--o)}
+  .hero-fx[data-fx="snow"] i{width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,rgba(255,255,255,.82) 60%,rgba(235,244,255,.7));box-shadow:0 0 3px rgba(255,255,255,.55);animation:hero-snow var(--dur) linear var(--dl) infinite}
+  .hero-fx[data-fx="petal"] i{width:var(--s);height:calc(var(--s) * .72);border-radius:70% 15% 70% 15%;background:linear-gradient(135deg,rgba(255,236,242,.92),rgba(255,214,224,.82));animation:hero-petal var(--dur) linear var(--dl) infinite}
+  .hero-fx[data-fx="firefly"] i{top:var(--y);width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle,rgba(250,242,160,.95),rgba(245,235,140,.55) 50%,transparent 72%);box-shadow:0 0 9px 2px rgba(245,235,140,.45);animation:hero-firefly var(--dur) ease-in-out var(--dl) infinite}
+  .hero-fx[data-fx="rain"] i{width:1px;height:var(--h);border-radius:1px;background:linear-gradient(180deg,transparent,rgba(220,235,250,.45) 35%,rgba(220,235,250,.6));animation:hero-rain var(--dur) linear var(--dl) infinite}
+  .hero-fx[data-fx="leaf"] i{width:var(--s);height:calc(var(--s) * .68);border-radius:65% 10% 65% 10%;background:linear-gradient(135deg,rgba(236,170,78,.86),var(--c));animation:hero-leaf var(--dur) linear var(--dl) infinite}
+  .hero-art:not(.is-framed) .hero-fx i{animation-play-state:paused}
+  .hero-art.is-framed .hero-fx{opacity:1}
+  .hero-art.is-framed .hero-fx i{animation-play-state:running}
+  @keyframes hero-snow{0%{transform:translate3d(0,calc(var(--fh) * -.14),0)}20%{transform:translate3d(9px,calc(var(--fh) * .16),0)}40%{transform:translate3d(-8px,calc(var(--fh) * .42),0)}60%{transform:translate3d(9px,calc(var(--fh) * .66),0)}80%{transform:translate3d(-6px,calc(var(--fh) * .88),0)}100%{transform:translate3d(0,calc(var(--fh) * 1.16),0)}}
+  @keyframes hero-petal{0%{transform:translate3d(0,calc(var(--fh) * -.14),0) rotate(0deg)}25%{transform:translate3d(-16px,calc(var(--fh) * .24),0) rotate(120deg)}50%{transform:translate3d(12px,calc(var(--fh) * .52),0) rotate(240deg)}75%{transform:translate3d(-14px,calc(var(--fh) * .78),0) rotate(330deg)}100%{transform:translate3d(9px,calc(var(--fh) * 1.16),0) rotate(440deg)}}
+  @keyframes hero-leaf{0%{transform:translate3d(0,calc(var(--fh) * -.14),0) rotate(0deg)}20%{transform:translate3d(15px,calc(var(--fh) * .18),0) rotate(70deg)}45%{transform:translate3d(-11px,calc(var(--fh) * .46),0) rotate(160deg)}70%{transform:translate3d(13px,calc(var(--fh) * .74),0) rotate(245deg)}100%{transform:translate3d(-6px,calc(var(--fh) * 1.16),0) rotate(330deg)}}
+  @keyframes hero-rain{0%{transform:translate3d(16px,calc(var(--fh) * -.18),0) rotate(12deg)}100%{transform:translate3d(-10px,calc(var(--fh) * 1.18),0) rotate(12deg)}}
+  @keyframes hero-firefly{0%,100%{opacity:.12;transform:translate3d(0,0,0) scale(.85)}50%{opacity:.92;transform:translate3d(5px,-7px,0) scale(1.15)}}
+  .hero-window-snow{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;transition:opacity .35s ease}
+  .hero-window-snow::before,.hero-window-snow::after{content:"";position:absolute}
+  .hero-window-snow::before{left:-9px;right:-9px;top:calc(50% - 6px);height:6px;background:radial-gradient(ellipse 20px 5px at 8% 70%,rgba(255,255,255,.94),rgba(244,249,255,.86) 58%,transparent 100%),radial-gradient(ellipse 14px 4px at 18% 80%,rgba(255,255,255,.88),transparent 100%),radial-gradient(ellipse 22px 5px at 30% 65%,rgba(255,255,255,.94),rgba(244,249,255,.84) 58%,transparent 100%),radial-gradient(ellipse 13px 4px at 40% 82%,rgba(255,255,255,.86),transparent 100%),radial-gradient(ellipse 20px 5px at 60% 82%,rgba(255,255,255,.92),rgba(244,249,255,.84) 58%,transparent 100%),radial-gradient(ellipse 15px 4px at 70% 66%,rgba(255,255,255,.9),transparent 100%),radial-gradient(ellipse 22px 5px at 82% 72%,rgba(255,255,255,.94),rgba(244,249,255,.86) 58%,transparent 100%),radial-gradient(ellipse 14px 4px at 92% 84%,rgba(255,255,255,.86),transparent 100%)}
+  .hero-window-snow::after{left:-9px;right:-9px;bottom:-6px;height:7px;background:radial-gradient(ellipse 40px 6px at 4% 60%,rgba(255,255,255,.95),rgba(244,249,255,.86) 58%,transparent 100%),radial-gradient(ellipse 24px 5px at 20% 74%,rgba(255,255,255,.88),transparent 100%),radial-gradient(ellipse 37px 6px at 96% 60%,rgba(255,255,255,.94),rgba(244,249,255,.86) 58%,transparent 100%),radial-gradient(ellipse 22px 5px at 80% 76%,rgba(255,255,255,.86),transparent 100%)}
+  .hero-art.is-framed[data-season="winter"] .hero-window-snow{opacity:1}
+  @media (prefers-reduced-motion: reduce){
+    .hero-light{transition:none}
+    .hero-fx i{animation:none !important;opacity:0 !important}
+  }
   .hero-meta{
-    position:absolute;left:16px;top:14px;right:16px;display:flex;align-items:center;gap:8px;z-index:4
+    position:absolute;left:16px;top:14px;right:16px;display:flex;align-items:center;gap:8px;z-index:5
   }
   .seal{
     font-size:11.5px;letter-spacing:.12em;padding:4px 10px;border-radius:999px;background:rgba(255,253,249,.93);
@@ -3122,7 +3152,8 @@ function openExternalBrowser(info){
     <article class="card hero" id="hero">
       <div class="hero-art">
         <img id="heroImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="오늘의 글 그림" decoding="async" fetchpriority="high">
-        <div class="hero-window-frame" aria-hidden="true"></div>
+        <div class="hero-light" aria-hidden="true"></div>
+        <div class="hero-window-frame" aria-hidden="true"><div class="hero-window-snow"></div></div>
         <div class="hero-meta">
           <span class="seal" id="heroSlot">아침</span>
           <span class="date mono" id="heroDate"></span>
@@ -4166,7 +4197,7 @@ function openExternalBrowser(info){
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261225-1044a</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261225-1050a</p>
   </footer>
 </div>
 
@@ -19980,6 +20011,59 @@ function ggDelete(k, id){
     const on = art.classList.toggle('is-framed');
     try { localStorage.setItem(KEY, on ? '1' : '0'); } catch(e){}
   });
+})();
+
+/* ---------- 쉬는 글 대표 그림: 시간대 빛·18% 계절 효과·창틀 눈 쌓임 (순수 CSS + 초경량 JS, 0KB) ---------- */
+(function(){
+  const art = document.querySelector('.hero-art');
+  if (!art) return;
+  const P = 0.18;
+  const lightOf = h => (h >= 5 && h <= 9) ? 'morning' : (h >= 10 && h <= 15) ? 'noon' : (h >= 16 && h <= 18) ? 'evening' : 'night';
+  const seasonOf = m => (m === 12 || m === 1 || m === 2) ? 'winter' : (m >= 3 && m <= 5) ? 'spring' : (m >= 6 && m <= 8) ? 'summer' : 'autumn';
+  const kindOf = (season, light) => season === 'winter' ? 'snow' : season === 'spring' ? 'petal' : season === 'summer' ? (light === 'night' ? 'firefly' : 'rain') : 'leaf';
+  const NUM = { snow: 9, petal: 7, firefly: 6, rain: 10, leaf: 7 };
+  const LEAF = ['rgba(218,128,62,.85)','rgba(196,96,44,.85)','rgba(232,164,72,.82)','rgba(170,84,40,.82)'];
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const buildFx = kind => {
+    const n = NUM[kind];
+    const fx = document.createElement('div');
+    fx.className = 'hero-fx';
+    fx.setAttribute('data-fx', kind);
+    fx.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < n; i++){
+      const p = document.createElement('i'), s = p.style;
+      const x = kind === 'firefly' ? rnd(8, 90) : (i + rnd(0.2, 0.8)) * (100 / n);
+      s.setProperty('--x', x.toFixed(1) + '%');
+      if (kind === 'firefly'){ s.setProperty('--y', rnd(18, 82).toFixed(1) + '%'); s.setProperty('--s', rnd(3, 5.5).toFixed(1) + 'px'); s.setProperty('--dur', rnd(3.2, 6.2).toFixed(2) + 's'); s.setProperty('--dl', '-' + rnd(0, 6.2).toFixed(2) + 's'); }
+      else if (kind === 'rain'){ s.setProperty('--h', rnd(11, 22).toFixed(1) + 'px'); s.setProperty('--o', rnd(.22, .42).toFixed(2)); s.setProperty('--dur', rnd(.85, 1.5).toFixed(2) + 's'); s.setProperty('--dl', '-' + rnd(0, 1.5).toFixed(2) + 's'); }
+      else if (kind === 'snow'){ s.setProperty('--s', rnd(2.5, 5.5).toFixed(1) + 'px'); s.setProperty('--o', rnd(.55, .88).toFixed(2)); s.setProperty('--dur', rnd(7, 13).toFixed(2) + 's'); s.setProperty('--dl', '-' + rnd(0, 13).toFixed(2) + 's'); }
+      else if (kind === 'petal'){ s.setProperty('--s', rnd(4.5, 7.5).toFixed(1) + 'px'); s.setProperty('--o', rnd(.62, .86).toFixed(2)); s.setProperty('--dur', rnd(8, 13).toFixed(2) + 's'); s.setProperty('--dl', '-' + rnd(0, 13).toFixed(2) + 's'); }
+      else { s.setProperty('--s', rnd(5, 8.5).toFixed(1) + 'px'); s.setProperty('--o', rnd(.62, .86).toFixed(2)); s.setProperty('--c', LEAF[i % LEAF.length]); s.setProperty('--dur', rnd(9, 14).toFixed(2) + 's'); s.setProperty('--dl', '-' + rnd(0, 14).toFixed(2) + 's'); }
+      fx.appendChild(p);
+    }
+    const setH = () => fx.style.setProperty('--fh', (art.clientHeight || 220) + 'px');
+    setH();
+    if (window.addEventListener) window.addEventListener('resize', setH, { passive: true });
+    return fx;
+  };
+  const apply = (hour, month, rand) => {
+    const light = lightOf(hour), season = seasonOf(month);
+    art.setAttribute('data-light', light);
+    let kind = null;
+    if (rand < P){
+      kind = kindOf(season, light);
+      art.setAttribute('data-season', season);
+      art.appendChild(buildFx(kind));
+    }
+    return { light, season, kind };
+  };
+  window.__heroAtmos = { P, lightOf, seasonOf, kindOf, NUM, apply };
+  let h = 0, mo = 1;
+  try {
+    const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Seoul', hour: 'numeric', hour12: false, month: 'numeric' }).formatToParts(new Date());
+    for (const p of parts){ if (p.type === 'hour') h = parseInt(p.value, 10) % 24; else if (p.type === 'month') mo = parseInt(p.value, 10); }
+  } catch(e){ const d = new Date(); h = d.getHours(); mo = d.getMonth() + 1; }
+  apply(h, mo, Math.random());
 })();
 
 /* ---------- 쉬는 글 대표 그림: 폰 기울기 시차 창문 (120% · ±9.6% · tanh 감질곡선) ---------- */
