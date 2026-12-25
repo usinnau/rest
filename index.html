@@ -358,11 +358,11 @@
   .hero-snow-img{opacity:0;transition:opacity .85s ease}
   .hero-art.is-framed .hero-window-frame{opacity:1}
   /* 쉬는 글 창문: 시간대 스포트라이트 · 18% 계절 효과 · 창틀 눈 쌓임 (순수 CSS, 0KB) */
-  .hero-light{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .6s ease;mix-blend-mode:screen}
-  .hero-art[data-light="morning"] .hero-light{opacity:1;background:radial-gradient(ellipse 85% 75% at 86% 4%,rgba(255,224,150,.24),rgba(255,214,130,.10) 38%,transparent 72%)}
-  .hero-art[data-light="noon"] .hero-light{opacity:1;background:radial-gradient(ellipse 95% 70% at 50% -6%,rgba(255,252,240,.14),rgba(255,252,240,.05) 45%,transparent 70%)}
-  .hero-art[data-light="evening"] .hero-light{opacity:1;background:radial-gradient(ellipse 85% 85% at 10% 12%,rgba(255,168,108,.28),rgba(255,168,108,.11) 42%,transparent 72%)}
-  .hero-art[data-light="night"] .hero-light{opacity:1;background:radial-gradient(ellipse 85% 75% at 78% 4%,rgba(155,188,240,.22),rgba(155,188,240,.08) 44%,transparent 74%),linear-gradient(180deg,rgba(110,140,205,.07),transparent 55%)}
+  .hero-light{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .6s ease;mix-blend-mode:normal}
+  .hero-art[data-light="morning"] .hero-light{opacity:1;background:radial-gradient(ellipse 85% 80% at 86% 6%, rgba(255,202,102,.38) 0%, rgba(255,190,88,.18) 38%, transparent 72%), linear-gradient(135deg, rgba(46,62,92,.14) 0%, transparent 50%, rgba(255,208,120,.14) 100%)}
+  .hero-art[data-light="noon"] .hero-light{opacity:1;background:radial-gradient(ellipse 90% 65% at 50% -4%, rgba(255,255,255,.16) 0%, transparent 65%)}
+  .hero-art[data-light="evening"] .hero-light{opacity:1;background:radial-gradient(ellipse 80% 78% at 14% 16%, rgba(255,148,76,.44) 0%, rgba(255,126,72,.22) 40%, transparent 74%), linear-gradient(135deg, rgba(255,138,72,.26) 0%, rgba(214,104,84,.18) 52%, rgba(72,44,72,.26) 100%)}
+  .hero-art[data-light="night"] .hero-light{opacity:1;background:radial-gradient(ellipse 68% 66% at 80% 10%, rgba(196,220,255,.32) 0%, rgba(155,188,240,.14) 38%, transparent 70%), linear-gradient(180deg, rgba(16,28,58,.48) 0%, rgba(24,40,76,.38) 100%)}
   /* TEST_LIGHT_CYCLE 임시 배지 */
   .hero-test-num{position:absolute;right:10px;bottom:10px;z-index:6;pointer-events:none;background:rgba(0,0,0,.45);color:#fff;font-size:11px;line-height:1;padding:4px 7px;border-radius:999px;letter-spacing:.02em}
   .hero-fx{--fh:260px;position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .85s ease}
@@ -4200,7 +4200,7 @@ function openExternalBrowser(info){
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261225-1159a</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261225-1202a</p>
   </footer>
 </div>
 
