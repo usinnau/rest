@@ -61,7 +61,9 @@ const NIKAYA_CSS = `  .nikaya-card{position:relative;overflow:hidden;padding:18p
   .nk-dict-search-inp::-webkit-search-cancel-button{display:none}
   .nk-dict-search-clr{flex:none;width:26px;height:26px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--ink-faint);font:inherit;font-size:15px;line-height:1;cursor:pointer}
   .nk-dict-search-clr[hidden]{display:none}
-  .nk-dict-head{display:flex;gap:4px;margin-bottom:8px}
+  .nk-dict-head{display:flex;gap:4px;margin-bottom:8px;touch-action:none;-webkit-user-select:none;user-select:none}
+  .nk-dict-cho-bubble{position:fixed;z-index:10001;min-width:62px;padding:8px 14px 10px;border-radius:18px;border:1.5px solid #d89b38;background:var(--card);color:var(--ink);font-size:36px;font-weight:800;line-height:1.15;text-align:center;box-shadow:0 10px 28px rgba(0,0,0,.28);pointer-events:none;transform:translate(-50%,-100%)}
+  .nk-dict-cho-bubble[hidden]{display:none}
   .nk-dict-cho{flex:1 1 0;min-width:0;padding:6px 0;border-radius:999px;border:1px solid rgba(216,155,56,.55);background:transparent;color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
   .nk-dict-cho[aria-pressed="true"]{background:rgba(216,155,56,.32)}
   .nk-dict-items{display:flex;flex-wrap:wrap;gap:7px}
@@ -1132,16 +1134,56 @@ async function nkToggleDict(){
       items.appendChild(it);
     });
   };
+  const pickCho = cho => {
+    if (cho === nkDictCho && !nkDictQuery) return;
+    nkDictCho = cho; nkDictQuery = ''; searchInp.value = ''; searchClr.hidden = true;
+    syncCho(); renderItems();
+  };
   chos.forEach(cho => {
     const cb = document.createElement('button');
     cb.type = 'button'; cb.className = 'nk-dict-cho'; cb.textContent = cho;
     cb.setAttribute('aria-pressed', cho === nkDictCho ? 'true' : 'false');
-    cb.addEventListener('click', () => {
-      nkDictCho = cho; nkDictQuery = ''; searchInp.value = ''; searchClr.hidden = true;
-      syncCho(); renderItems();
-    });
+    cb.addEventListener('click', () => pickCho(cho));
     head.appendChild(cb);
   });
+  /* 자음 줄을 누른 채 긁으면 손가락 아래 자음이 바로 선택되고,
+     손에 가리지 않게 누른 자리 위에 큰 자음 말풍선이 뜹니다. */
+  const choBubble = document.createElement('div');
+  choBubble.className = 'nk-dict-cho-bubble'; choBubble.hidden = true; choBubble.setAttribute('aria-hidden','true');
+  box.appendChild(choBubble);
+  let choScrubbing = false, choSuppressClick = false;
+  const choAtX = x => {
+    let best = null, bestDist = Infinity;
+    head.querySelectorAll('.nk-dict-cho').forEach(b => {
+      if (b.style.display === 'none') return;
+      const r = b.getBoundingClientRect();
+      const d = x < r.left ? r.left - x : (x > r.right ? x - r.right : 0);
+      if (d < bestDist){ bestDist = d; best = b; }
+    });
+    return best;
+  };
+  const choScrubTo = e => {
+    const b = choAtX(e.clientX); if (!b) return;
+    pickCho(b.textContent);
+    choBubble.textContent = b.textContent;
+    choBubble.hidden = false;
+    const x = Math.max(44, Math.min(window.innerWidth - 44, e.clientX));
+    choBubble.style.left = x + 'px';
+    choBubble.style.top = Math.max(84, e.clientY - 26) + 'px';
+  };
+  head.addEventListener('pointerdown', e => {
+    choScrubbing = true; choSuppressClick = true;
+    try { head.setPointerCapture(e.pointerId); } catch (err){}
+    choScrubTo(e);
+  });
+  head.addEventListener('pointermove', e => { if (choScrubbing) choScrubTo(e); });
+  const choScrubEnd = () => { choScrubbing = false; choBubble.hidden = true; };
+  head.addEventListener('pointerup', choScrubEnd);
+  head.addEventListener('pointercancel', choScrubEnd);
+  head.addEventListener('click', e => {
+    if (!choSuppressClick) return;
+    choSuppressClick = false; e.preventDefault(); e.stopPropagation();
+  }, true);
   searchInp.addEventListener('input', () => {
     nkDictQuery = searchInp.value.trim(); searchClr.hidden = !nkDictQuery;
     syncCho(); renderItems();
