@@ -1998,7 +1998,11 @@ function initSagyeong(){
   return {
     open(){
       sgOpen = true;
-      initSagyeong();
+      try { initSagyeong(); } catch(e){
+        const cv = $('#sgCanvas'); if (cv) delete cv.dataset.sgInit;
+        console.warn('[쉼터] 사경 초기화를 다시 시도합니다', e);
+        initSagyeong();
+      }
       sgMeasureStage();
       sgRender();
       requestAnimationFrame(sgSavedMarquee);
