@@ -1238,7 +1238,7 @@ function openExternalBrowser(info){
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261225-1802b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261225-1807b</p>
   </footer>
 </div>
 
@@ -1735,7 +1735,7 @@ function bumpWithActive(d, field){
 }
 
 /* ---------- 분리 페이지 공통 로더 표 (두 번째 분리부터 등록, 다이어그램 기존 방식 유지) ---------- */
-const PAGE_VER = 'v261225-1802b';
+const PAGE_VER = 'v261225-1807b';
 const PAGE_LOADERS = {
   candle: {
     panelId: 'panel-candle',
@@ -4740,7 +4740,8 @@ radioBuild();
 radioResumeOnReload();
 
 async function _bootRun(){
-  const todayApi = await openLoadedPage('today').catch(()=>null);
+  /* 쉼터가 첫 화면일 때만 바로 불러오고, 아니면 딜레이 뒤 미리 받기로 넘깁니다 */
+  const todayApi = initialTab === 'today' ? await openLoadedPage('today').catch(()=>null) : null;
   if (!IS_ADMIN_URL){
     refreshSharedWhenSignedIn();
     /* 부처님법 답장 동기화는 달력을 열 때 합니다 */
@@ -4790,9 +4791,15 @@ async function _bootRun(){
     if (!(conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || '')))){
       const idle = window.requestIdleCallback ? cb => requestIdleCallback(cb, { timeout: 4000 }) : cb => setTimeout(cb, 1500);
       idle(async () => {
-        for (const name of ['breath','lantern','cal']){
+        for (const name of ['today','breath','lantern','cal']){
           if (state.tab === name) continue;
-          try { await openLoadedPage(name); } catch(e){}
+          try {
+            const api = await openLoadedPage(name);
+            if (name === 'today' && api){
+              try { api.boot(JSON.parse(localStorage.getItem('shimteo.hero.cache.v1') || 'null')); } catch(e){}
+              await api.loadPosts();
+            }
+          } catch(e){}
         }
       });
     }
