@@ -474,8 +474,8 @@ for _fp in files:
                 if _prev is not None and _prev != _norm and not _pali.strip().startswith("Ahaṁ kho"):
                     fail(f"seq {_item['seq']}: repeated pali translated differently: {_pali.strip()[:60]!r}")
                 _pali_kor[_pali.strip()] = _norm
-# 한문 사전 대조: 본문 한문 괄호는 index.html 뜻 사전에 있어야 한다
-_index_path = os.path.join(os.path.dirname(base), "index.html")
+# 한문 사전 대조: 본문 한문 괄호는 nikaya.js 뜻 사전에 있어야 한다
+_index_path = os.path.join(os.path.dirname(base), "nikaya.js")
 if os.path.exists(_index_path):
     with open(_index_path, "r", encoding="utf-8") as _f:
         _dict_keys = set(re.findall(r'"([一-鿿]+)":', _f.read()))
