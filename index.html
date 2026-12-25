@@ -446,6 +446,8 @@
   footer .qr-save:hover{border-color:rgba(76,107,83,.38);color:var(--sage);background:var(--sage-soft)}
   footer .qr-save:focus-visible{outline:2px solid var(--sage);outline-offset:2px}
   /* ---------- footer 3 menu / bow ---------- */
+  footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line-soft);color:var(--ink-faint);font-size:12px;line-height:1.9;text-align:center}
+  footer .fm{font-family:var(--serif);letter-spacing:.16em;font-size:13px;color:var(--ink-soft);margin-bottom:6px}
   .foot-menu3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:min(94%,370px);margin:14px auto 12px}
   .foot-menu3 button{min-width:0;overflow:hidden;box-sizing:border-box;padding:7px 1px 6px;border:1px solid var(--line-soft);border-radius:14px;background:var(--card);color:var(--ink-soft);font-family:var(--sans);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:var(--shadow)}
   .foot-menu3 svg{width:17px;height:17px;flex:none;color:var(--sage)}
@@ -1236,7 +1238,7 @@ function openExternalBrowser(info){
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261225-1726a</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261225-1727b</p>
   </footer>
 </div>
 
@@ -1733,7 +1735,7 @@ function bumpWithActive(d, field){
 }
 
 /* ---------- 분리 페이지 공통 로더 표 (두 번째 분리부터 등록, 다이어그램 기존 방식 유지) ---------- */
-const PAGE_VER = 'v261225-1726a';
+const PAGE_VER = 'v261225-1727b';
 const PAGE_LOADERS = {
   candle: {
     panelId: 'panel-candle',
@@ -1765,7 +1767,7 @@ const PAGE_LOADERS = {
         daysInMonth: jaeLunarDaysInMonth, leapMonthOfYear: jaeLunarLeapMonthOfYear,
         curYear: jaeLunarCurYear, maxYear: jaeLunarMaxYear, minYear: JAE_LUNAR_MIN_YEAR
       },
-      syncSmartNotifyHint
+      syncSmartNotifyHint: syncJaeSmartNotifyHint
     })
   },
   bow: {
@@ -1855,7 +1857,6 @@ const PAGE_LOADERS = {
     load: () => import('./today.js?v=' + PAGE_VER),
     mount: (m, panelEl) => m.mountToday(panelEl, {
       toast, showTab, renderPills, bumpWithActive, day, pad, buildPager, pageCount,
-      menuBadgeSet, menuBadgePost, menuBadgePostSeen, menuBadgeNikaya,
       notifyShimteo, pauseNikayaTts: () => { if (nikayaApi) nikayaApi.pauseNikayaTts(); }, hasSpeech,
       getToday: () => TODAY, getState: () => state, save,
       startQuickBreath,
@@ -4040,6 +4041,8 @@ if (siteShareBtn) siteShareBtn.addEventListener('click', async () => {
   } catch(e){}
   toast(url);
 });
+const KOREAN_SURNAMES = new Set('김이박최정강조윤장임한오서신권황안송전홍유고문양손배백허남심노하곽성차주우구신임나민진엄채원천방공현함변염여추도소석선설마길연위표명기반왕금옥육인맹제탁국어은편용'.split(''));
+const MASK_NAME_EXCLUSIONS = /(기도|도반|스님|보살|거사|처사|불자|쉼터|등불|연꽃|마음|평안|행복|산책|바다|하늘|달빛|햇살|새벽|저녁|아침|소원|천도|발원|연꽃길|길벗|연화|청풍|송림|자비|무량|공덕|원력|선심|청정|조상|부처|여래|천왕|관세음|아미타불|아미타|석가모니불|석가모니|약사여래불|약사여래|지장|제석천|재석천|제석|재석|신중|문수|보현|미륵|비로자나|대세지|관음|산신|칠성|독성|용왕|조왕|신장|성중|어머님|아버님|할머님|할아버님|어머니|아버지|선생님|선생|고객님|고객|기사님|기사|강사님|강사|원장님|원장|선배님|선배|후배님|후배|하느님|하나님|손주님|손주|은사님|은사|도련님|도련|이웃님|이웃|고모님|이모님|삼촌님|오빠님|누나님|언니님|형님|아우님|작성자)$/;
 /* ---------- 연등 본채 서비스 (목록·마스킹·날짜·배경 값은 관리자·도반방·촛불과 공유해 본채에 남김) ---------- */
 let lanternList = null;
 const LANTERN_BG_VALUES = ['default','sakyamuni','amitabha','bhaisajya','avalokitesvara','ksitigarbha','jeseok','sinjung','starry'];

@@ -728,6 +728,7 @@ export function mountJae(panelEl, ctx){
   const $ = s => document.querySelector(s);
   const $$ = s => Array.from(document.querySelectorAll(s));
   const { toast, showTab, parseKey, keyOf, prettyDate, pad, addJaeDaysKey } = ctx;
+  const syncJaeSmartNotifyHint = ctx.syncSmartNotifyHint;
   const todayKey = () => ctx.getToday();
   const setTodayKey = ctx.setTodayKey;
   const loadJaeList = ctx.jaeStore.load;

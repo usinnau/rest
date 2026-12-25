@@ -499,8 +499,6 @@ const CAL_CSS = `  /* note */
   .note-item p .dmark{width:15px;height:15px;margin-right:4px;vertical-align:-2px}
   .pop .dd-note-text .dmark{width:17px;height:17px;font-size:16px;margin-right:4px;vertical-align:-3px}
 
-  footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line-soft);color:var(--ink-faint);font-size:12px;line-height:1.9;text-align:center}
-  footer .fm{font-family:var(--serif);letter-spacing:.16em;font-size:13px;color:var(--ink-soft);margin-bottom:6px}
 
   /* ---------- 달력 탭 : 공과격(功過格 · 하루 돌아보기) ---------- */
   .gg-bar{position:relative;display:flex;align-items:center;gap:7px;padding:13px 15px}

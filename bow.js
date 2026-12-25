@@ -532,7 +532,7 @@ function hideBowGuideNudge(){
 function showBowGuideNudge(){
   const btn=$('#bowRealPinBtn'), panel=$('#panel-bow-real');
   if(!btn || !panel || panel.hidden) return;
-  const today=keyOf(new Date());
+  const _d=new Date(); const today=`${_d.getFullYear()}-${String(_d.getMonth()+1).padStart(2,'0')}-${String(_d.getDate()).padStart(2,'0')}`;
   try{
     if(localStorage.getItem('shimteo.bow.guideNudge')===today) return;
     localStorage.setItem('shimteo.bow.guideNudge',today);
