@@ -1,4 +1,4 @@
-/* voice.js v261226-1941b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261226-1942b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -121,9 +121,7 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px}
   .vc-lyric.is-none{font-size:13.5px;color:var(--ink-soft)}
   .vc-now{display:none;flex:1;min-width:0;overflow:hidden;white-space:nowrap;font-weight:600;color:var(--ink)}
   .vc-flow{display:inline-block;white-space:nowrap;will-change:transform}
-  .vc-flow.go{animation:vcFlow var(--flow-dur,8s) ease-in-out infinite alternate}
-  @keyframes vcFlow{0%,18%{transform:translateX(0)}82%,100%{transform:translateX(calc(-1 * var(--flow-dist,0px)))}}
-  @media (prefers-reduced-motion:reduce){.vc-flow.go{animation:none}}
+  @media (prefers-reduced-motion:reduce){.vc-flow{transform:none!important}}
   .vc-row.has-line .vc-m>*:not(.vc-now){display:none}
   .vc-row.has-line .vc-now{display:block}
   .vc-cue{display:block;padding:1px 6px;margin:0 -6px;border-radius:6px;transition:opacity .35s,background .35s}
@@ -547,19 +545,49 @@ export function mountVoice(panelEl, ctx){
     try { localStorage.setItem('shimteo.voice.loop', loop ? '1' : '0'); } catch(e){}
     syncUI();
   }
-  function setFlow(el, text){
-    if (!el || el.dataset.flowText === text) return;
-    el.dataset.flowText = text; el.textContent = '';
-    if (!text) return;
-    const sp = document.createElement('span'); sp.className = 'vc-flow'; sp.textContent = text; el.appendChild(sp);
-    requestAnimationFrame(() => {
-      const dist = sp.scrollWidth - el.clientWidth;
-      if (dist > 8){
-        sp.style.setProperty('--flow-dist', dist + 'px');
-        sp.style.setProperty('--flow-dur', Math.max(5, dist / 32 + 3).toFixed(1) + 's');
-        sp.classList.add('go');
-      }
-    });
+  // 긴 줄은 그 줄이 나오는 시간(시작~다음 줄)에 맞춰 흘립니다. 일시정지하면 함께 멈춥니다.
+  function setFlow(el, text, start, end){
+    if (!el) return;
+    const key = text + '|' + start + '|' + end;
+    if (el.dataset.flowKey !== key){
+      el.dataset.flowKey = key; el.textContent = '';
+      if (el._flowAnim){ try { el._flowAnim.cancel(); } catch(e){} el._flowAnim = null; }
+      if (!text) return;
+      const sp = document.createElement('span'); sp.className = 'vc-flow'; sp.textContent = text; el.appendChild(sp);
+      el._flowSpan = sp;
+      requestAnimationFrame(() => {
+        if (el.dataset.flowKey !== key) return;
+        const dist = sp.scrollWidth - el.clientWidth;
+        const dur = Math.max(0.5, (end || 0) - (start || 0));
+        if (dist > 8 && sp.animate){
+          el._flowAnim = sp.animate(
+            [{ transform:'translateX(0px)', offset:0 },
+             { transform:'translateX(0px)', offset:0.08 },
+             { transform:'translateX(' + (-dist) + 'px)', offset:0.92 },
+             { transform:'translateX(' + (-dist) + 'px)', offset:1 }],
+            { duration: dur * 1000, fill:'both', easing:'linear' });
+          syncFlow(el, start);
+        }
+      });
+      return;
+    }
+    syncFlow(el, start);
+  }
+  function syncFlow(el, start){
+    const anim = el._flowAnim; if (!anim) return;
+    const want = Math.max(0, ((audio.currentTime || 0) - (start || 0)) * 1000);
+    if (Math.abs((anim.currentTime || 0) - want) > 350){ try { anim.currentTime = want; } catch(e){} }
+    if (audio.paused || audio.ended){ try { anim.pause(); } catch(e){} }
+    else if (anim.playState !== 'running'){ try { anim.play(); } catch(e){} }
+  }
+  function cueAt(t){
+    if (!t || !Array.isArray(t.cues) || !t.cues.length || audio.ended) return null;
+    const pos = audio.currentTime || 0; let idx = -1;
+    t.cues.forEach((c, i) => { if (pos >= (+c[0] || 0)) idx = i; });
+    if (idx < 0) return null;
+    const start = +t.cues[idx][0] || 0;
+    const end = idx + 1 < t.cues.length ? (+t.cues[idx + 1][0] || start + 4) : (t.duration || start + 6);
+    return { line: t.cues[idx][1] || '', start: start, end: Math.max(end, start + 0.5) };
   }
   let cueIdx = -1;
   function paintCues(){
@@ -567,13 +595,9 @@ export function mountVoice(panelEl, ctx){
     const ct = tracks.find(x => x.id === curId);
     panelEl.querySelectorAll('.vc-row').forEach(r => {
       const now = r.querySelector('.vc-now'); if (!now) return;
-      let line = '';
-      if (ct && r.dataset.id === curId && Array.isArray(ct.cues) && ct.cues.length && !audio.ended){
-        const pos = audio.currentTime || 0;
-        ct.cues.forEach(c => { if (pos >= (+c[0] || 0)) line = c[1] || ''; });
-      }
-      r.classList.toggle('has-line', !!line);
-      setFlow(now, line);
+      const cue = (ct && r.dataset.id === curId) ? cueAt(ct) : null;
+      r.classList.toggle('has-line', !!(cue && cue.line));
+      setFlow(now, cue ? cue.line : '', cue ? cue.start : 0, cue ? cue.end : 0);
     });
     const ly = $('#vcLyric'); if (!ly) return;
     const spans = ly.querySelectorAll('.vc-cue'); if (!spans.length) return;
@@ -642,14 +666,10 @@ export function mountVoice(panelEl, ctx){
     const show = !!t && !miniClosed && !inVoice;
     if (show){
       const title = t.title || '무제';
-      let line = '';
-      if (Array.isArray(t.cues) && t.cues.length && !audio.ended){
-        const pos = audio.currentTime || 0;
-        t.cues.forEach(c => { if (pos >= (+c[0] || 0)) line = c[1] || ''; });
-      }
-      const label = line || title;
+      const cue = cueAt(t);
+      const label = (cue && cue.line) || title;
       if (mini.hidden){ mini.hidden = false; document.body.classList.add('vc-mini-on'); }
-      setFlow(miniTitle, label);
+      setFlow(miniTitle, label, cue ? cue.start : 0, cue ? cue.end : 0);
       miniMain.setAttribute('aria-label', title + ' · 음성공양으로 돌아가기');
       miniPause.innerHTML = playing ? VC_ICO.pause : VC_ICO.play;
       miniPause.setAttribute('aria-label', playing ? '일시정지' : '재생');
