@@ -1,4 +1,4 @@
-/* voice.js v261226-2005b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261226-2007b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -502,7 +502,7 @@ export function mountVoice(panelEl, ctx){
       ck.innerHTML = VC_ICO.checkMark;
       ck.addEventListener('click', () => {
         if (selSet.has(t.id)) selSet.delete(t.id); else selSet.add(t.id);
-        saveSel(); paintSel();
+        saveSel(); paintSel(); applyLoop();
       });
       bar.append(cur, seek, tot, lp, ck);
       row.append(pb, main, makeLike(t.id), bar);
@@ -570,12 +570,16 @@ export function mountVoice(panelEl, ctx){
     try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch(e){}
     try { document.querySelectorAll('audio').forEach(a => { if (a !== audio && !a.paused) a.pause(); }); } catch(e){}
   }
+  const selQueue = () => tracks.filter(t => !t.hidden && selSet.has(t.id));
+  /* 반복 듣기: 선택곡 1곡이면 그 곡만 계속, 2곡 이상이면 마지막 곡 뒤 처음 곡부터 다시 */
+  function applyLoop(){ audio.loop = loop && !(queueOn && selQueue().length >= 2); }
   function playQueue(fromId){
-    const q = tracks.filter(t => !t.hidden && selSet.has(t.id));
+    const q = selQueue();
     if (!q.length) return false;
     const idx = fromId ? q.findIndex(t => t.id === fromId) : -1;
-    const next = q[idx + 1];
-    if (!next){ queueOn = false; return false; }
+    let next = q[idx + 1];
+    if (!next && loop && q.length >= 2) next = q[0];
+    if (!next){ queueOn = false; applyLoop(); return false; }
     queueOn = true; playTrack(next.id, true); return true;
   }
   function playTrack(id, fromQueue){
@@ -587,13 +591,13 @@ export function mountVoice(panelEl, ctx){
       return;
     }
     curId = id; miniClosed = false; stopOtherSound();
-    audio.src = t.src; audio.loop = loop;
+    audio.src = t.src; applyLoop();
     try { audio.currentTime = 0; } catch(e){}
     const p = audio.play(); if (p && p.catch) p.catch(() => { syncUI(); });
     syncUI();
   }
   function toggleLoop(){
-    loop = !loop; audio.loop = loop;
+    loop = !loop; applyLoop();
     try { localStorage.setItem('shimteo.voice.loop', loop ? '1' : '0'); } catch(e){}
     syncUI();
   }
