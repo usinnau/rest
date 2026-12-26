@@ -1189,6 +1189,7 @@ async function sgDownloadImage(sutra, lang, strokesMap, savedAt, nk){
   const when = savedAt ? new Date(savedAt) : new Date();
   sgSaveBlob(sgZipStore(files, when), '사경_' + stamp + '.zip');
 }
+const sgThumbCache = new Map();
 function sgThumbUrl(cv){
   if (!cv) return '';
   const tw = 480, th = Math.max(1, Math.round(cv.height * tw / cv.width));
@@ -1586,7 +1587,9 @@ function sgRenderSaved(){
     tile.setAttribute('aria-label', sgTitleOf(item.sutra, item.lang, item.nk) + ' ' + sgDateTxt(item.savedAt) + ' ' + (item.written || 0) + '자 쓴 사경 크게 보기');
     const img = document.createElement('img');
     img.alt = '';
-    img.src = sgThumbUrl(sgMakeImage(item.sutra, item.lang, item.strokes, item.savedAt, { nk: item.nk }));
+    const _tk = item.id + '|' + item.savedAt + '|' + (item.written || 0);
+    if (!sgThumbCache.has(_tk)) sgThumbCache.set(_tk, sgThumbUrl(sgMakeImage(item.sutra, item.lang, item.strokes, item.savedAt, { nk: item.nk })));
+    img.src = sgThumbCache.get(_tk);
     const b = document.createElement('b');
     const isPost = item.sutra === 'post' || (item.sutra === 'nikaya' && item.nk && item.nk.src === 'post');
     if (isPost) b.textContent = sgNkTitleOf(item.nk, 'post');
@@ -1957,13 +1960,21 @@ function initSagyeong(){
   const sgMoreBtn = $('#sgSavedMoreBtn');
   if (sgMoreBtn) sgMoreBtn.addEventListener('click', () => { sgSavedShown += SG_SAVED_PAGE; sgRenderSaved(); });
   try { sgRenderSaved(); } catch(e){ console.warn('[쉼터] 사경 보관함을 그리지 못했습니다', e); }
-  try { sgLoadPublic(); } catch(e){ console.warn('[쉼터] 사경 공개 목록을 불러오지 못했습니다', e); }
+  try {
+    const anchor = $('#sgSavedWrap') || $('#sgPublicWrap');
+    if (anchor && typeof IntersectionObserver === 'function') {
+      const io = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { io.disconnect(); sgLoadPublic(); } }, { rootMargin:'600px' });
+      io.observe(anchor);
+    } else sgLoadPublic();
+  } catch(e){ console.warn('[쉼터] 사경 공개 목록을 불러오지 못했습니다', e); }
+  let cvRect = null;
   const pt = e => {
-    const r = cv.getBoundingClientRect();
+    const r = cvRect || cv.getBoundingClientRect();
     return [Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)),
             Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))];
   };
   cv.addEventListener('pointerdown', e => {
+    cvRect = cv.getBoundingClientRect();
     sgCancelAuto();
     e.preventDefault();
     try { cv.setPointerCapture(e.pointerId); } catch(err){}
@@ -1979,7 +1990,13 @@ function initSagyeong(){
     if (Math.hypot(p[0] - last[0], p[1] - last[1]) < 0.004) return;
     sgState.cur.p.push(p);
     sgVibMove(p);
-    sgDrawCanvas();
+    const c2 = cv.getContext('2d'), dpr2 = Math.min(window.devicePixelRatio || 1, 2);
+    c2.setTransform(dpr2, 0, 0, dpr2, 0, 0);
+    c2.lineCap = 'round'; c2.lineJoin = 'round';
+    c2.lineWidth = Math.max(6, sgStageW * 0.026);
+    const dark2 = document.documentElement.dataset.theme === 'dark' || (!getTheme() && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    c2.strokeStyle = sgStrokeColor(sgState.cur, dark2 ? 'dark' : 'light');
+    c2.beginPath(); c2.moveTo(last[0] * sgStageW, last[1] * sgStageH); c2.lineTo(p[0] * sgStageW, p[1] * sgStageH); c2.stroke();
   });
   const end = e => {
     if (!sgState.drawing) return;
@@ -2029,6 +2046,7 @@ function initSagyeong(){
       sgCancelAuto();
       if (sgPosSaveTimer) { clearTimeout(sgPosSaveTimer); sgPosSaveTimer = 0; }
       const modal = $('#sgPreviewModal'); if (modal) modal.hidden = true;
+      sgZoomReset(); sgHideSwipeCoach(true);
       const pop = $('#sgColorPop'); if (pop) pop.hidden = true;
     },
     isOpen(){ return sgOpen; },
