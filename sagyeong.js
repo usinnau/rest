@@ -1841,6 +1841,13 @@ function initSagyeong(){
   });
   $('#sgViewBtn').addEventListener('click', () => sgOpenPreview(null));
   $('#sgPreviewClose').addEventListener('click', sgClosePreview);
+  $('#sgPreviewClose').addEventListener('pointerup', e => {
+    e.preventDefault();
+    const block = ev => { ev.stopPropagation(); ev.preventDefault(); };
+    document.addEventListener('click', block, { capture:true, once:true });
+    setTimeout(() => document.removeEventListener('click', block, { capture:true }), 500);
+    sgClosePreview();
+  });
   $('#sgPreviewModal').addEventListener('click', e => { if (e.target === e.currentTarget) sgClosePreview(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') sgClosePreview(); });
   /* 저장본 크게 보기 좌우 슬라이딩 (니까야와 같은 방향: 왼쪽=다음, 오른쪽=이전).
