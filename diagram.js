@@ -16,6 +16,8 @@
      원 크기는 데이터의 count + 자손 수에서 자동 비례(sqrt 곡선), 법 원에는
      그 아래 가르침 총수(자손 수)를 늘 표시한다. 설명 카드 제목 옆에는 전통
      한자 용어(term, 예: 바른 말 · 정어(正語))를 붙인다
+   · 2026-12-26 밤: 상단 '돌아가기·다이어그램 제목' 줄을 빼고 연못·검색을 바로 맨 위에 둔다
+     (닫기는 Escape·하단 메뉴로, onClose는 그대로)
    · 2026-12-26 밤: '법'을 보고 누르지 않은 채 다시 오면(새로고침·재방문) '법'의
      2차(일곱 기둥: 사성제·12연기·37조도품·삼학·삼법인·12처·18계)를 저절로 펼쳐
      보여 주는 기기 전용 표시(localStorage dg_dhamma_state 하나뿐, 서버 전송 없음),
@@ -37,7 +39,7 @@ const SPR = {
 };
 
 /* 데이터 파일 주소의 ?v= — PAGE_VERS.diagram 과 함께 올린다 */
-const DATA_V = 'v261226-1545a';
+const DATA_V = 'v261226-1550a';
 
 /* '법' 2차 펼침 기억 — 이 기기의 localStorage에만 남는 작은 표시 하나(서버 전송 없음).
    · null    : 처음 → 고요한 연못의 '법' 하나를 보여 주고 'seen'으로 적는다
@@ -249,13 +251,7 @@ html[data-theme="dark"] #diagramPanel{color-scheme:dark}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #diagramPanel{color-scheme:dark}}
 .dg-svg,.dg-sheet,.dg-node{forced-color-adjust:none}
 #diagramPanel .dg-page{width:100%;max-width:560px;margin:0 auto;padding:2px 0 26px;color:var(--dg-ink);text-align:left}
-.dg-top{display:flex;align-items:center;gap:8px;margin-bottom:2px}
-.dg-back{flex:none;display:inline-flex;align-items:center;gap:4px;height:36px;padding:0 14px 0 11px;border-radius:999px;border:1px solid var(--dg-border);background:var(--dg-btn);color:var(--dg-ink);font:inherit;font-size:13.5px;font-weight:600;line-height:1;cursor:pointer;white-space:nowrap;transition:transform .12s ease,background .15s ease}
-.dg-back:active{background:var(--dg-gold-soft);transform:scale(.96)}
-.dg-top-mid{flex:1;min-width:0;text-align:center;padding-right:76px}
-.dg-page-title{margin:0;font-family:var(--serif);font-size:19px;font-weight:700;letter-spacing:.05em;color:var(--dg-ink);line-height:1.3}
-.dg-sub{margin:1px 0 0;font-size:11.5px;color:var(--dg-muted);letter-spacing:.02em}
-.dg-trail{display:flex;align-items:center;gap:3px;margin:6px 0 0;padding:2px 2px 4px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;white-space:nowrap}
+.dg-trail{display:flex;align-items:center;gap:3px;margin:0 0 4px;padding:2px 2px 4px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;white-space:nowrap}
 .dg-trail::-webkit-scrollbar{display:none}
 .dg-trail[hidden]{display:none!important}
 .dg-trail-chip{flex:none;padding:4px 10px;border-radius:999px;border:1px solid var(--dg-border);background:var(--dg-trail);color:var(--dg-ink);font:inherit;font-size:11.5px;font-weight:600;line-height:1.5;letter-spacing:.01em;cursor:pointer;white-space:nowrap;transition:transform .12s ease,background .15s ease}
@@ -269,8 +265,8 @@ html[data-theme="dark"] #diagramPanel{color-scheme:dark}
 #dgSearch:focus{border-color:var(--dg-sel-stroke);box-shadow:0 0 0 2px var(--dg-gold-soft)}
 .dg-search-clear{position:absolute;right:5px;width:30px;height:30px;border:0;border-radius:50%;background:transparent;color:var(--dg-muted);font-size:14px;line-height:1;cursor:pointer;display:grid;place-items:center}
 .dg-search-clear[hidden]{display:none!important}
-.dg-tools{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:2px}
-.dg-chip{padding:7px 13px;border-radius:999px;border:1px solid var(--dg-border);background:var(--dg-btn);color:var(--dg-ink);font:inherit;font-size:12.5px;line-height:1.4;cursor:pointer;white-space:nowrap;transition:transform .12s ease,background .15s ease}
+.dg-tools{display:flex;flex-wrap:nowrap;gap:8px;margin:0 0 2px}
+.dg-chip{flex:1 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;padding:7px 10px;border-radius:999px;border:1px solid var(--dg-border);background:var(--dg-btn);color:var(--dg-ink);font:inherit;font-size:12.5px;line-height:1.4;cursor:pointer;white-space:nowrap;transition:transform .12s ease,background .15s ease}
 .dg-chip:active{background:var(--dg-gold-soft);transform:scale(.96)}
 .dg-stage{position:relative;width:100%;max-width:460px;margin:2px auto 0;aspect-ratio:1/1}
 .dg-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;display:block;touch-action:pan-y;-webkit-user-drag:none}
@@ -348,7 +344,7 @@ html[data-theme="dark"] #diagramPanel{color-scheme:dark}
 .dg-note-word{font-size:12.8px;font-weight:700;line-height:1.4;color:var(--dg-ink);letter-spacing:.01em}
 .dg-note-seq{font-size:11px;font-weight:600;line-height:1.45;padding:0 7px;border-radius:999px;border:1px solid var(--dg-border);background:var(--dg-sheet);color:var(--dg-muted);letter-spacing:.02em;white-space:nowrap}
 .dg-note-text{margin:0;font-size:13.2px;line-height:1.62;color:var(--dg-ink);word-break:keep-all}
-@media (max-width:344px){.dg-back{padding:0 11px 0 8px;font-size:12.5px}.dg-top-mid{padding-right:64px}.dg-page-title{font-size:17px}.dg-sheet h3{font-size:16.5px}.dg-desc{font-size:13.6px}.dg-chip{font-size:12px;padding:6px 11px}.dg-note-text{font-size:12.6px}}
+@media (max-width:344px){.dg-sheet h3{font-size:16.5px}.dg-desc{font-size:13.6px}.dg-tools{gap:6px}.dg-chip{font-size:12px;padding:6px 8px}.dg-note-text{font-size:12.6px}}
 @media (prefers-reduced-motion: reduce){
   .dg-sheet{transition:none}
 }
@@ -390,16 +386,6 @@ export function mountDiagram(panelEl, opts) {
   };
   panelEl.textContent = '';
   const root = mk('div', 'dg-page');
-
-  const top = mk('div', 'dg-top');
-  const backBtn = mk('button', 'dg-back', 'dgBack', '← 돌아가기');
-  backBtn.type = 'button';
-  backBtn.setAttribute('aria-label', '다이어그램 닫고 이전 화면으로 돌아가기');
-  const topMid = mk('div', 'dg-top-mid');
-  const headTitle = mk('h2', 'dg-page-title', 'dgHeadTitle', '다이어그램');
-  const subEl = mk('p', 'dg-sub', '', '연꽃 연못 위에 떠 있는 가르침 지도');
-  topMid.appendChild(headTitle); topMid.appendChild(subEl);
-  top.appendChild(backBtn); top.appendChild(topMid);
 
   const trailEl = mk('div', 'dg-trail', 'dgTrail');
   trailEl.setAttribute('aria-label', '살펴본 길');
@@ -474,7 +460,7 @@ export function mountDiagram(panelEl, opts) {
   info.appendChild(crumbEl); info.appendChild(titleEl); info.appendChild(descEl);
   info.appendChild(verseEl); info.appendChild(backHintEl); info.appendChild(linkRow); info.appendChild(notesEl);
 
-  root.appendChild(top); root.appendChild(trailEl); root.appendChild(searchRow); root.appendChild(tools);
+  root.appendChild(trailEl); root.appendChild(searchRow); root.appendChild(tools);
   root.appendChild(stage); root.appendChild(info);
   panelEl.appendChild(root);
 
@@ -1411,14 +1397,12 @@ export function mountDiagram(panelEl, opts) {
     panelEl.hidden = false;
     if (!dataReady) {
       ensureData();
-      try { backBtn.focus({ preventScroll: true }); } catch (e) {}
       return;
     }
     rollLabels();
     showInitial();
     renderTrail();
     ensureLoop();
-    try { backBtn.focus({ preventScroll: true }); } catch (e) {}
   }
   function close() {
     if (!S.open) return;
@@ -1437,7 +1421,6 @@ export function mountDiagram(panelEl, opts) {
     onClose();
   }
 
-  backBtn.addEventListener('click', requestClose);
   sheetClose.addEventListener('click', hideSheet);
   document.addEventListener('click', e => {
     if (!S.open || !S.sheet) return;
