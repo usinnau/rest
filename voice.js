@@ -1,4 +1,4 @@
-/* voice.js v261226-1858b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261226-1901b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -214,8 +214,8 @@ const VC_HTML = `
         </div>
         <label class="vc-lbl" for="vcKind">종류</label>
         <select class="vc-in vc-sel" id="vcKind">
-          <option value="narration">1. 입력하신 글로 낭독</option>
-          <option value="song" selected>2. 입력하신 글로 노래</option>
+          <option value="narration" selected>1. 입력하신 글로 낭독</option>
+          <option value="song">2. 입력하신 글로 노래</option>
         </select>
         <div class="vc-lbl" id="vcVocalLbl">보컬</div>
         <div class="vc-radios" role="radiogroup" aria-labelledby="vcVocalLbl">
