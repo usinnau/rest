@@ -46,7 +46,7 @@ const SPR = {
 };
 
 /* 데이터 파일 주소의 ?v= — PAGE_VERS.diagram 과 함께 올린다 */
-const DATA_V = 'v261226-1630a';
+const DATA_V = 'v261226-1642a';
 
 /* '법' 2차 펼침·탐험가 되돌아옴 기억 — 이 기기의 localStorage에만 남는 작은 표시(서버 전송 없음).
    · dg_dhamma_state
@@ -346,9 +346,9 @@ html[data-theme="dark"] #diagramPanel{color-scheme:dark}
 .dg-sheet{position:relative;width:100%;max-width:520px;margin:12px auto 0;padding:18px 17px 16px;border-radius:18px;border:1px solid var(--dg-border);background:var(--dg-sheet);color:var(--dg-ink);box-shadow:var(--dg-sheet-shadow);opacity:0;transform:translateY(8px);transition:opacity .24s ease,transform .3s cubic-bezier(.22,.9,.28,1)}
 .dg-sheet.is-open{opacity:1;transform:translateY(0)}
 .dg-sheet[hidden]{display:none!important}
-/* 법(法) 설명 카드에만 석가모니부처님 배경 — 글은 언제나 가장 위에 또렷하게 */
+/* 법(法) 설명 카드에만 석가모니부처님 배경 — 글은 언제나 가장 위에 또렷하게. 부처님은 오른쪽 끝으로: 너비 112%·왼쪽 아래 기준이라 몸 오른쪽 끝(가로 86.7%)이 카드 오른쪽 2.9% 안쪽에 닿고, 오른쪽 빈 여백(13.3%)은 잘려 나간다 */
 .dg-sheet.is-dhamma{position:relative;overflow:hidden;background-color:var(--dg-sheet)}
-.dg-sheet.is-dhamma::before{content:'';position:absolute;inset:0;background:url('./images/dhamma-buddha-bg.jpg') right bottom / cover no-repeat;pointer-events:none;z-index:0;opacity:.42}
+.dg-sheet.is-dhamma::before{content:'';position:absolute;inset:0;background:url('./images/dhamma-buddha-bg.jpg') left bottom / 112% auto no-repeat;pointer-events:none;z-index:0;opacity:.42}
 .dg-sheet.is-dhamma::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;background:linear-gradient(90deg,rgba(252,250,245,.88) 0%,rgba(252,250,245,.66) 54%,rgba(252,250,245,.28) 100%)}
 .dg-sheet.is-dhamma>*{position:relative;z-index:1}
 .dg-sheet.is-dhamma>.dg-sheet-close{position:absolute;z-index:2}
