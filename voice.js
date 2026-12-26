@@ -1,4 +1,4 @@
-/* voice.js v261226-1706a — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261226-1712a — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -158,7 +158,7 @@ const VC_HTML = `
         </select>
         <label class="vc-lbl" for="vcInTitle">제목 <span>비워 두셔도 괜찮아요</span></label>
         <input class="vc-in" id="vcInTitle" type="text" maxlength="40" autocomplete="off" placeholder="예) 새벽의 고요">
-        <label class="vc-lbl" for="vcInAuthor">법명 / 이름 <span>비워 두시면 익명</span></label>
+        <label class="vc-lbl" for="vcInAuthor">법명 / 이름 <span>비워 두시면 익명 · 이름·번호는 가려서 저장해요</span></label>
         <input class="vc-in" id="vcInAuthor" type="text" maxlength="20" autocomplete="off" placeholder="익명">
         <div id="vcUpBox">
           <div class="vc-lbl">음악 파일 <span>MP3 · M4A · OGG · 5MB 이하</span></div>
@@ -242,6 +242,9 @@ export function mountVoice(panelEl, ctx){
 
   const fmt = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   const clip = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
+  /* 이름·글 가림은 본채(maskAddressInText·maskPersonName) 규칙을 그대로 씁니다 */
+  const maskText = v => { try { return ctx.mask ? ctx.mask.text(v) : v; } catch(e){ return v; } };
+  const maskName = v => { try { return ctx.mask ? ctx.mask.name(v) : v; } catch(e){ return v; } };
 
   /* ---------- 분위기 칩 ---------- */
   const moodWrap = $('#vcMoods');
@@ -461,9 +464,9 @@ export function mountVoice(panelEl, ctx){
     const btn = $('#vcSubmit'), old = btn.textContent;
     btn.disabled = true; btn.textContent = '마음을 올리는 중…';
     msgEl.hidden = true;
-    const titleIn = clip($('#vcInTitle').value, VC_MAX.title);
-    const authorIn = clip($('#vcInAuthor').value, VC_MAX.author);
-    const lyrics = instrumental ? '' : clip(lyrEl.value, VC_MAX.lyrics);
+    const titleIn = clip(maskText($('#vcInTitle').value), VC_MAX.title);
+    const authorIn = clip(maskName($('#vcInAuthor').value), VC_MAX.author);
+    const lyrics = instrumental ? '' : clip(maskText(lyrEl.value), VC_MAX.lyrics);
     const title = titleIn || (instrumental ? '고요한 멜로디' : '무제');
     const author = authorIn || '익명';
     try {
