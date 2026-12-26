@@ -1,4 +1,4 @@
-/* voice.js v261226-2120b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261226-2122b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -610,13 +610,18 @@ export function mountVoice(panelEl, ctx){
     if (!el) return;
     const key = text + '|' + start + '|' + end + '|' + (flowOut ? 1 : 0);
     if (el.dataset.flowKey !== key){
-      el.dataset.flowKey = key; el.textContent = '';
+      el.dataset.flowKey = key;
       if (el._flowAnim){ try { el._flowAnim.cancel(); } catch(e){} el._flowAnim = null; }
-      if (!text) return;
-      const sp = document.createElement('span'); sp.className = 'vc-flow'; sp.textContent = text;
+      if (!text){ el.textContent = ''; el._flowSpan = null; return; }
+      /* 글자 상자를 재사용해 전 대목이 잔상으로 다시 뜨지 않게 합니다 */
+      let sp = el._flowSpan;
+      if (!sp || sp.parentNode !== el){
+        el.textContent = '';
+        sp = document.createElement('span'); sp.className = 'vc-flow';
+        el.appendChild(sp); el._flowSpan = sp;
+      }
+      sp.textContent = text;
       sp.style.transform = 'translateX(24px)';
-      el.appendChild(sp);
-      el._flowSpan = sp;
       /* 다음 프레임까지 기다리지 않고 바로 재어 붙입니다. 대목이 바뀔 때 떨림이 생기지 않습니다 */
       const dist = Math.round(sp.getBoundingClientRect().width) - el.clientWidth;
       const span = Math.max(0.5, (end || 0) - (start || 0));
