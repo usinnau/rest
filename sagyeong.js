@@ -1208,7 +1208,7 @@ function sgHideSwipeCoach(now){
 }
 
 let sgZoom = { scale:1, x:0, y:0 };
-function sgZoomApply(){ const img = document.querySelector('#sgPreviewImg'); if (img) img.style.transform = 'translate(' + sgZoom.x + 'px,' + sgZoom.y + 'px) scale(' + sgZoom.scale + ')'; const m = document.querySelector('#sgPreviewModal'); if (m) m.classList.toggle('is-zoomed', sgZoom.scale > 1); }
+function sgZoomApply(){ const img = document.querySelector('#sgPreviewImg'); if (img) { img.style.transition = 'none'; img.style.transform = 'translate3d(' + sgZoom.x + 'px,' + sgZoom.y + 'px,0) scale(' + sgZoom.scale + ')'; } const m = document.querySelector('#sgPreviewModal'); if (m) m.classList.toggle('is-zoomed', sgZoom.scale > 1); }
 function sgZoomReset(){ sgZoom = { scale:1, x:0, y:0 }; sgZoomApply(); }
 function sgInitZoom(){
   const img = document.querySelector('.sg-modal-box'); if (!img || img.dataset.zoomInit) return;
