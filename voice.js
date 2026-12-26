@@ -1,4 +1,4 @@
-/* voice.js v261226-1914b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261226-1916b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -77,7 +77,9 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px}
   .vc-like[aria-pressed="true"]{border-color:#d98a9e;background:#fbeef1;color:#b23a5e}
   .vc-like[aria-pressed="true"] svg path{fill:#d94f70;stroke:#d94f70}
   html[data-theme="dark"] .vc-like[aria-pressed="true"]{background:rgba(217,79,112,.16);border-color:rgba(217,138,158,.55);color:#F2A9BC}
-  .vc-dhead .vc-like{margin-top:9px}
+  .vc-dtrow{display:flex;align-items:flex-start;gap:10px}
+  .vc-dtrow .vc-dtitle{flex:1;min-width:0}
+  .vc-dtrow .vc-like{margin-top:8px;flex:none}
   .vc-rtitle{margin:12px 0 2px;font-family:var(--serif);font-size:18px;font-weight:700;color:var(--ink)}
   .vc-lbl{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin:12px 0 5px;font-size:13px;font-weight:600;color:var(--ink)}
   .vc-lbl span{font-weight:400;font-size:11.5px;color:var(--ink-faint)}
@@ -112,7 +114,7 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px}
   .vc-dmeta{font-size:12px;color:var(--ink-faint)}
   .vc-lyric-card{padding:18px 16px;border-radius:18px;border:1px solid var(--line-soft);background:linear-gradient(180deg,#FCF8EF,#F6EFE0);box-shadow:var(--shadow)}
   html[data-theme="dark"] .vc-lyric-card{background:linear-gradient(180deg,#23201A,#1B1813);border-color:var(--line)}
-  .vc-lyric-lbl{margin:0 0 10px;font-family:var(--serif);font-size:11.5px;letter-spacing:.08em;color:var(--gold)}
+  .vc-lyric-lbl{margin:14px 0 10px;font-family:var(--serif);font-size:11.5px;letter-spacing:.08em;color:var(--gold)}
   .vc-lyric{margin:0;font-family:var(--serif);font-size:15.5px;line-height:2.05;color:var(--ink);white-space:pre-wrap;word-break:break-word}
   .vc-lyric.is-none{font-size:13.5px;color:var(--ink-soft)}
   .vc-player{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:2px 12px;padding:12px 14px;border-radius:16px;border:1px solid var(--line-soft);background:var(--card);box-shadow:var(--shadow)}
@@ -473,13 +475,13 @@ export function mountVoice(panelEl, ctx){
     const wrap = document.createElement('div'); wrap.className = 'vc-detail';
     const back = document.createElement('button'); back.type = 'button'; back.className = 'vc-btn sm'; back.style.justifySelf = 'start';
     back.innerHTML = VC_ICO.back + ' 목록'; back.addEventListener('click', () => { view = 'list'; showView(); syncUI(); });
-    const head = document.createElement('div'); head.className = 'vc-dhead';
-    if (t.mood){ const g = document.createElement('span'); g.className = 'vc-tag'; g.textContent = t.mood; head.appendChild(g); }
-    const h = document.createElement('h3'); h.className = 'vc-dtitle'; h.textContent = t.title || '무제'; head.appendChild(h);
-    const meta = document.createElement('div'); meta.className = 'vc-dmeta';
-    meta.textContent = (t.author || '익명') + (t.date ? ' · ' + t.date : ''); head.appendChild(meta);
-    head.appendChild(makeLike(t.id));
     const lc = document.createElement('div'); lc.className = 'vc-lyric-card';
+    if (t.mood){ const g = document.createElement('span'); g.className = 'vc-tag'; g.textContent = t.mood; lc.appendChild(g); }
+    const trow = document.createElement('div'); trow.className = 'vc-dtrow';
+    const h = document.createElement('h3'); h.className = 'vc-dtitle'; h.textContent = t.title || '무제'; trow.appendChild(h);
+    trow.appendChild(makeLike(t.id)); lc.appendChild(trow);
+    const meta = document.createElement('div'); meta.className = 'vc-dmeta';
+    meta.textContent = (t.author || '익명') + (t.date ? ' · ' + t.date : ''); lc.appendChild(meta);
     const ll = document.createElement('p'); ll.className = 'vc-lyric-lbl'; ll.textContent = t.kind === 'narration' ? '쓴 글 · 낭독' : '쓴 글 · 가사'; lc.appendChild(ll);
     const ly = document.createElement('p'); ly.className = 'vc-lyric';
     if (String(t.lyrics || '').trim()) ly.textContent = t.lyrics;
@@ -498,7 +500,7 @@ export function mountVoice(panelEl, ctx){
     lp.addEventListener('click', toggleLoop);
     bg.append(cur, ds, tot, lp);
     pl.append(pb, bg);
-    wrap.append(back, head, lc, pl);
+    wrap.append(back, lc, pl);
     d.appendChild(wrap);
     showView(); syncUI(); paintLikes(); scrollTop();
   }
