@@ -1,4 +1,4 @@
-/* voice.js v261226-1906b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261226-1910b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -224,8 +224,7 @@ const VC_HTML = `
         </div>
         <div class="vc-lbl" id="vcMoodLbl">분위기 <span>안 고르셔도 고요한 사찰로 빚어 드려요</span></div>
         <div class="vc-chips" id="vcMoods" role="group" aria-labelledby="vcMoodLbl"></div>
-        <label class="vc-lbl" for="vcInLyrics">직접 쓴 글(가사) <span>1,000자까지 · 두어 줄이면 충분해요</span></label>
-        <textarea class="vc-in vc-ta" id="vcInLyrics" rows="6" maxlength="1000" placeholder="마음에 담긴 짧은 시나 기도문을 적어 주세요."></textarea>
+        <textarea class="vc-in vc-ta" id="vcInLyrics" rows="6" maxlength="1000" style="margin-top:12px" aria-label="글 적는 칸" placeholder="마음에 담긴 시나 기도문을 적어 주세요. 잔잔한 반주 위에 낭독으로 읽어 드립니다."></textarea>
         <div class="vc-count" id="vcCount">0 / 1,000자</div>
         <div class="vc-msg" id="vcReqMsg" role="status" aria-live="polite" hidden></div>
         <button type="button" class="vc-btn pri vc-submit" id="vcSubmit">신청하기</button>
@@ -395,8 +394,14 @@ export function mountVoice(panelEl, ctx){
       moodWrap.appendChild(b);
     });
   }
-  paintMoods();
-  if ($('#vcKind')) $('#vcKind').addEventListener('change', paintMoods);
+  function paintKindText(){
+    const kind = ($('#vcKind') && $('#vcKind').value === 'narration') ? 'narration' : 'song';
+    lyrEl.placeholder = kind === 'narration'
+      ? '마음에 담긴 시나 기도문을 적어 주세요. 잔잔한 반주 위에 낭독으로 읽어 드립니다.'
+      : '직접 쓰신 글을 적어 주세요. 쓰신 글 그대로 노래에 음성을 입혀 드립니다.';
+  }
+  paintMoods(); paintKindText();
+  if ($('#vcKind')) $('#vcKind').addEventListener('change', () => { paintMoods(); paintKindText(); });
   const paintCount = () => { cntEl.textContent = lyrEl.value.length.toLocaleString('ko-KR') + ' / 1,000자'; };
   lyrEl.addEventListener('input', paintCount);
 
