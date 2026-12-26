@@ -1,4 +1,4 @@
-/* voice.js v261226-2221b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261226-2240b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -784,7 +784,7 @@ export function mountVoice(panelEl, ctx){
     const t = tracks.find(x => x.id === curId);
     const playing = !!t && !audio.paused && !audio.ended;
     const inVoice = vcOpen || !panelEl.hidden;
-    const show = !!t && !miniClosed && !inVoice;
+    const show = !!t && !miniClosed && !inVoice && (playing || resumeRestored);
     if (show){
       const title = t.title || '무제';
       const cue = cueAt(t);
