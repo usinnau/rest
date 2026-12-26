@@ -1,5 +1,5 @@
 {
-  "rev": 2,
+  "rev": 3,
   "updated": "2026-12-26",
   "tracks": [
     {
@@ -15,6 +15,21 @@
       "likes": 0,
       "hidden": false,
       "source": "user"
+    },
+    {
+      "id": "vc-20261226-002",
+      "title": "고통의 소멸",
+      "author": "수행자",
+      "mood": "고요한 사찰",
+      "lyrics": "그동안 고통 속에서  살았습니다  너무 아프고 괴로웠습니다  부처님  이제는  고통에서 벗어난  삶을  살기위해 불법을 제대로  공부하겠습니다     마음쉼터 부처님  감사합니다  _(())_",
+      "instrumental": false,
+      "src": "audio/voice/2026-12-26-gotong-ui-somyeol.m4a",
+      "date": "2026-12-26",
+      "duration": 76,
+      "likes": 0,
+      "hidden": false,
+      "source": "user",
+      "reqId": "KW8uLt4SGjF1ExJ3B0uP"
     }
   ]
 }
