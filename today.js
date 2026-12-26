@@ -110,6 +110,14 @@ const TODAY_CSS = `  /* ---------- panel: today ---------- */
   .archive{margin-top:10px;display:grid;gap:9px}
   .archive.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
   @media (min-width:640px){.archive.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}}
+  .pager{display:flex;justify-content:center;align-items:center;gap:5px;margin:16px 0 6px;flex-wrap:wrap}
+  .pager[hidden]{display:none}
+  .pager button{min-width:30px;height:32px;padding:0 7px;border-radius:10px;border:1px solid var(--line-soft);background:var(--card);
+    color:var(--ink-soft);font-family:var(--mono);font-size:12.5px;transition:.18s ease}
+  .pager button:hover{background:var(--card-2);color:var(--ink);transform:translateY(-1px)}
+  .pager button[aria-current="page"]{background:linear-gradient(180deg,var(--sage),#3F5A45);border-color:transparent;color:#fff;cursor:default}
+  html[data-theme="dark"] .pager button[aria-current="page"]{background:linear-gradient(180deg,#7FA287,#5E7F66);color:#10130F}
+  .pager .gap{color:var(--ink-faint);font-size:12px;padding:0 2px}
   .arc-item{
     display:flex;align-items:center;gap:13px;padding:12px 14px;border-radius:14px;text-align:left;width:100%;
     border:1px solid var(--line-soft);background:var(--card);box-shadow:var(--shadow);transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease
