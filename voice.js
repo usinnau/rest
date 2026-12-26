@@ -1,4 +1,4 @@
-/* voice.js v261226-2322b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261227-0722b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -29,6 +29,19 @@
  * 5) python3 check_site.py → SITE_CHECK_PASS 확인 → voice-data.json·audio/voice/ 만 commit & push (origin main).
  * 6) Firestore 삭제 불필요: 화면이 reqId 로 자동 완료 처리하므로 그대로 두면 대기 목록에서 사라짐.
  * 7) 이 작업 중 voice.js·index.html·#siteVer·voice_likes·voice_requests create/update/delete 규칙·다른 모듈은 건드리지 않음.
+ *
+ * [노래 cues 싱크 — 도반 담당, 핑퐁 금지]
+ * 원칙: 노래를 만든 쪽이 cues까지 완성해 음원과 같은 커밋으로 한 번에 올린다. 싱크만 따로 넘기지 않는다.
+ * 다시 만들면 시간·사용량이 누적되므로, 처음 만들 때 맞추기 쉽게 만드는 것이 핵심이다.
+ * 1) 구조: 가사는 한 번만 부르게 한다(반복하면 cues도 반복만큼 늘고 싱크가 흐려짐). 줄마다 짧은 쉼을 두어 경계를 분명히 하고, 곡은 60~90초로 짧게 유지한다.
+ * 2) 측정: 둥글게 잡은 정수 초(예: 14·22·28)는 금지 — 실제 노래와 어긋난다. 강제 정렬(forced alignment, Whisper 단어 타임스탬프 등)로 단어별 시작 시간을 뽑거나,
+ *    파형에서 보컬 시작 지점을 읽는다(보컬은 좌우 중앙에 있으니 중앙 채널만 분리하면 반주와 구분이 쉽다).
+ *    각 줄 첫 단어의 첫 소리가 cues 시작 초이며 소수점 둘째 자리까지 적는다(예: 13.72).
+ *    상세 형광펜은 소리보다 0.5초 먼저 넘어가도록 돼 있으니 cues는 실제 소리 시작에 맞추고 미리 당기지 않는다.
+ * 3) 검증: 올리기 전 처음·중간·마지막 줄 세 곳을 직접 재생해 형광펜이 소리와 함께 넘어가는지 확인한다.
+ *    한 줄이라도 1초 이상 어긋나면 다시 잰다. 음원을 다시 만들 필요는 없고 cues 숫자만 고친다.
+ * 4) 등록: cues 없는 노래는 미완성이다. voice-data.json rev +1, kind:'song', source:'doban', reqId 포함, m4a 96kbps · 5MB 이하.
+ * 5) 기존 곡 cues가 어긋나면 음원은 다시 만들지 말고 cues만 다시 재어 rev를 올려 반영한다. 반복 구간이 있으면 cues에 반복 줄을 추가한다.
  */
 const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px}
   .vc-banner{margin:0;padding:9px 13px;border-radius:12px;border:1px solid var(--line-soft);background:var(--card-2);color:var(--ink-soft);font-size:12.5px;text-align:center;line-height:1.5}
