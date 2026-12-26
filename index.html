@@ -124,8 +124,7 @@
   .bar{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap}
   .brand{display:flex;align-items:center;gap:12px;min-width:0}
   .brand .mark{width:38px;height:38px;flex:0 0 auto}
-  .brand .mark .load-ring{transform:rotate(-90deg);transform-origin:20px 20px;stroke-dasharray:119.4;stroke-dashoffset:119.4;opacity:0}
-  .brand .mark.is-loading .load-ring{opacity:1}
+  .brand .mark .pillar{transform-box:view-box;transform-origin:20px 30px}
   .brand .mark.is-loading .wing-l,.brand .mark.is-loading .wing-r{transform-box:view-box;transform-origin:20px 30px}
   .brand .mark.is-loading .wing-l{animation:lotusWingL 2.4s ease-in-out infinite}
   .brand .mark.is-loading .wing-r{animation:lotusWingR 2.4s ease-in-out infinite}
@@ -989,10 +988,10 @@ function openExternalBrowser(info){
     <div class="bar">
       <div class="brand">
         <svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
-          <circle cx="20" cy="20" r="19" fill="none" stroke="rgba(200,155,75,.5)"/><circle class="load-ring" cx="20" cy="20" r="19" fill="none" stroke="#C89B4B" stroke-width="1.2" stroke-linecap="round"/>
+          <circle cx="20" cy="20" r="19" fill="none" stroke="rgba(200,155,75,.5)"/>
           <g class="wing-l"><ellipse cx="13.2" cy="24.4" rx="4.1" ry="9" transform="rotate(-40 13.2 24.4)" fill="#4C6B53" opacity=".78"/></g>
           <g class="wing-r"><ellipse cx="26.8" cy="24.4" rx="4.1" ry="9" transform="rotate(40 26.8 24.4)" fill="#4C6B53" opacity=".78"/></g>
-          <ellipse cx="20" cy="21.6" rx="4.6" ry="10.4" fill="#C4765C"/>
+          <g class="pillar"><ellipse cx="20" cy="21.6" rx="4.6" ry="10.4" fill="#C4765C"/></g>
           <circle cx="20" cy="29.6" r="2.4" fill="#C89B4B" opacity=".92"/>
         </svg>
         <div>
@@ -1246,7 +1245,7 @@ function openExternalBrowser(info){
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261226-1026b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261226-1030b</p>
   </footer>
 </div>
 
@@ -1743,7 +1742,7 @@ function bumpWithActive(d, field){
 }
 
 /* ---------- 분리 페이지 공통 로더 표 (두 번째 분리부터 등록, 다이어그램 기존 방식 유지) ---------- */
-const PAGE_VER = 'v261226-1026b';
+const PAGE_VER = 'v261226-1030b';
 const PAGE_LOADERS = {
   candle: {
     panelId: 'panel-candle',
@@ -2028,7 +2027,7 @@ function showTab(name, opts={}){
 $$('nav.tabs .seg [role=tab]').forEach(b => b.addEventListener('click', ()=> showTab(b.dataset.tab)));
 
 /* ---------- 살아있는 연꽃 다이어그램 (전용 페이지 · 버튼을 누를 때만 diagram.js를 불러옵니다) ---------- */
-const DG_VER = 'v261226-1026b';
+const DG_VER = 'v261226-1030b';
 let dgApi = null, dgLoadPromise = null, dgPrevTab = 'today';
 const dgPageEl = $('#diagramPanel');
 function dgLoad(){
@@ -4822,11 +4821,12 @@ async function _bootRun(){
     const conn = navigator.connection;
     if (!(conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || '')))){
       const lotusMark = document.querySelector('.brand .mark'); if (lotusMark) lotusMark.classList.add('is-loading');
-      const loadRing = lotusMark ? lotusMark.querySelector('.load-ring') : null;
+      const pillar = lotusMark ? lotusMark.querySelector('.pillar') : null;
       const loadStart = Date.now();
-      const loadTimer = loadRing ? setInterval(() => {
+      if (pillar) pillar.style.transform = 'scale(0.7)';
+      const loadTimer = pillar ? setInterval(() => {
         const ratio = Math.min(0.92, (Date.now() - loadStart) / 4000);
-        loadRing.style.strokeDashoffset = String(119.4 * (1 - ratio));
+        pillar.style.transform = 'scale(' + (0.7 + 0.3 * ratio) + ')';
       }, 100) : null;
       const idle = cb => setTimeout(cb, 3000);
       idle(async () => {
@@ -4837,8 +4837,8 @@ async function _bootRun(){
           } catch(e){}
         }
         if (loadTimer) clearInterval(loadTimer);
-        if (loadRing){ loadRing.style.transition = 'stroke-dashoffset .35s ease'; loadRing.style.strokeDashoffset = '0'; }
-        setTimeout(() => { if (lotusMark) lotusMark.classList.remove('is-loading'); if (loadRing){ loadRing.style.transition = ''; loadRing.style.strokeDashoffset = '119.4'; } }, 400);
+        if (pillar){ pillar.style.transition = 'transform .35s ease'; pillar.style.transform = 'scale(1)'; }
+        setTimeout(() => { if (lotusMark) lotusMark.classList.remove('is-loading'); if (pillar){ pillar.style.transition = ''; pillar.style.transform = ''; } }, 400);
       });
     }
   } catch(e){}
