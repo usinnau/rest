@@ -1,4 +1,4 @@
-/* voice.js v261226-1733a — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261226-1759a — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -124,11 +124,32 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px}
   .vc-pend{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;border-radius:10px;border:1px solid var(--line-soft);background:var(--card)}
   .vc-pend-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-soft)}
   .vc-adm-note{margin:2px 0 0;font-size:11px;color:var(--ink-faint)}
+  /* ---------- 맨 하단 미니 플레이어 (재생 중 다른 탭에 있을 때만, body 에 붙어 탭을 따라다님) ---------- */
+  .vc-mini{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,520px);z-index:70;display:block;padding:0 0 env(safe-area-inset-bottom,0px);border:1px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0;background:linear-gradient(180deg,var(--card),var(--card-2));box-shadow:0 -10px 28px -18px rgba(36,33,29,.5);color:var(--ink);font-family:var(--sans);forced-color-adjust:none;-webkit-print-color-adjust:exact}
+  html[data-theme="dark"] .vc-mini{background:linear-gradient(180deg,#221F18,#1A1712);border-color:var(--line);box-shadow:0 -10px 28px -16px rgba(0,0,0,.8)}
+  .vc-mini[hidden]{display:none!important}
+  .vc-mini-row{display:flex;align-items:center;gap:3px;max-width:520px;margin:0 auto;padding:4px 6px 4px 10px;min-height:46px}
+  .vc-mini-main{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px;min-height:38px;padding:2px 4px 2px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .vc-mini-ico{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--sage-soft);color:var(--sage)}
+  .vc-mini-ico svg{width:15px;height:15px}
+  .vc-mini-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--serif);font-size:14px;font-weight:600;line-height:1.35;letter-spacing:.01em;color:var(--ink)}
+  .vc-mini-btn{flex:none;width:36px;height:36px;padding:0;border-radius:50%;border:1px solid transparent;background:transparent;color:var(--ink-soft);display:grid;place-items:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .vc-mini-btn svg{width:17px;height:17px}
+  .vc-mini-btn:active{background:var(--card-2)}
+  .vc-mini-btn.vc-mini-pause{color:var(--sage);border-color:var(--line-soft);background:var(--card-2)}
+  .vc-mini-btn[aria-pressed="true"]{color:#8C6A2C;background:var(--gold-soft);border-color:rgba(200,155,75,.45)}
+  html[data-theme="dark"] .vc-mini-btn[aria-pressed="true"]{color:var(--gold);border-color:rgba(217,183,111,.5)}
+  .vc-mini-prog{display:block;height:2px;background:var(--line-soft);overflow:hidden;pointer-events:none}
+  .vc-mini-prog span{display:block;height:100%;width:0;background:var(--gold);border-radius:0 2px 2px 0;transition:width .25s linear}
+  body.vc-mini-on .shell{padding-bottom:calc(72px + 52px + env(safe-area-inset-bottom,0px))}
   @media (max-width:345px){
     .vc-card,.vc-head{padding:15px 12px 13px}
     .vc-title{font-size:19px}
     .vc-dtitle{font-size:18px}
     .vc-lyric{font-size:14.5px}
+    .vc-mini-row{padding:4px 4px 4px 8px;gap:1px}
+    .vc-mini-btn{width:34px;height:34px}
+    .vc-mini-t{font-size:13.5px}
   }`;
 const VC_ICO = {
   note: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg>',
@@ -139,7 +160,8 @@ const VC_ICO = {
   pen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3l4 4L9 19l-5 1 1-5Z"/><path d="M14.5 5.5l4 4"/></svg>',
   copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h9"/></svg>',
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.7 2.7L16 9.5"/></svg>',
-  like: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5C7 16.5 3.5 13.2 3.5 9.3 3.5 6.4 5.7 4.5 8.2 4.5c1.6 0 3 .8 3.8 2.1.8-1.3 2.2-2.1 3.8-2.1 2.5 0 4.7 1.9 4.7 4.8 0 3.9-3.5 7.2-8.5 11.2Z"/></svg>'
+  like: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5C7 16.5 3.5 13.2 3.5 9.3 3.5 6.4 5.7 4.5 8.2 4.5c1.6 0 3 .8 3.8 2.1.8-1.3 2.2-2.1 3.8-2.1 2.5 0 4.7 1.9 4.7 4.8 0 3.9-3.5 7.2-8.5 11.2Z"/></svg>',
+  stop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5 17.5 17.5M17.5 6.5 6.5 17.5"/></svg>'
 };
 const VC_HTML = `
   <div class="vc-wrap">
@@ -227,6 +249,17 @@ const VC_ADM_HTML = `
     </div>
   </details>
 `;
+const VC_MINI_HTML = `
+  <div id="vcMiniPlayer" class="vc-mini" hidden role="region" aria-label="음성공양 미니 플레이어">
+    <div class="vc-mini-row">
+      <button type="button" class="vc-mini-main" id="vcMiniMain" aria-label="음성공양으로 돌아가기"><span class="vc-mini-ico">${VC_ICO.note}</span><span class="vc-mini-t" id="vcMiniTitle"></span></button>
+      <button type="button" class="vc-mini-btn" id="vcMiniLoop" aria-pressed="false" aria-label="반복 재생">${VC_ICO.loop}</button>
+      <button type="button" class="vc-mini-btn vc-mini-pause" id="vcMiniPause" aria-label="일시정지">${VC_ICO.pause}</button>
+      <button type="button" class="vc-mini-btn" id="vcMiniStop" aria-label="재생 정지">${VC_ICO.stop}</button>
+    </div>
+    <span class="vc-mini-prog" aria-hidden="true"><span id="vcMiniProg"></span></span>
+  </div>
+`;
 const VC_MOODS = ['고요한 사찰', '잔잔한 피아노', '목탁·염불', '은은한 국악', '어쿠스틱'];
 const VC_MAX = { title: 40, author: 20, lyrics: 1000 };
 
@@ -243,6 +276,17 @@ export function mountVoice(panelEl, ctx){
   let tracks = [], loadP = null, loaded = false, view = 'list', curId = '', detailId = '', busy = false, vcOpen = false, loop = false, moodSel = VC_MOODS[0];
   try { loop = localStorage.getItem('shimteo.voice.loop') === '1'; } catch(e){}
   audio.loop = loop;
+
+  /* ---------- 맨 하단 미니 플레이어 (document.body 에 붙어 모든 탭 위에 남습니다) ---------- */
+  const oldMini = document.getElementById('vcMiniPlayer');
+  if (oldMini) oldMini.remove();
+  const miniHost = document.createElement('div');
+  miniHost.innerHTML = VC_MINI_HTML;
+  const mini = miniHost.firstElementChild;
+  document.body.appendChild(mini);
+  const miniMain = mini.querySelector('#vcMiniMain'), miniTitle = mini.querySelector('#vcMiniTitle'),
+    miniLoop = mini.querySelector('#vcMiniLoop'), miniPause = mini.querySelector('#vcMiniPause'),
+    miniStop = mini.querySelector('#vcMiniStop'), miniProg = mini.querySelector('#vcMiniProg');
 
   const fmt = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   const clip = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
@@ -455,6 +499,7 @@ export function mountVoice(panelEl, ctx){
       const c = $('#vcDCur'); if (c) c.textContent = fmt(pos);
       const o = $('#vcDTot'); if (o) o.textContent = fmt(dur);
     }
+    paintMiniProgress();
   }
   function syncUI(){
     const playing = !audio.paused && !audio.ended;
@@ -476,8 +521,51 @@ export function mountVoice(panelEl, ctx){
       dp.setAttribute('aria-label', (dt.title || '무제') + (p2 ? ' 일시정지' : ' 재생'));
     }
     const dl = $('#vcDLoop'); if (dl) dl.setAttribute('aria-pressed', String(loop));
-    syncTime();
+    miniLoop.setAttribute('aria-pressed', String(loop));
+    syncTime(); updateMini();
   }
+  /* 미니 플레이어: 재생 중이고 ‘음성공양간’ 밖에 있을 때만 보입니다.
+     탭을 옮기면 index.html 이 그 탭을 먼저 숨기고 close() 를 부르지만,
+     혹시 close() 를 거치지 않고 패널이 여닫혀도 hidden 속성 변화를 지켜 바로 따라갑니다. */
+  function paintMiniProgress(){
+    if (mini.hidden) return;
+    const t = tracks.find(x => x.id === curId);
+    const dur = (isFinite(audio.duration) && audio.duration > 0) ? audio.duration : (t && t.duration ? t.duration : 0);
+    const pos = audio.currentTime || 0;
+    const pct = dur > 0 ? Math.max(0, Math.min(100, pos / dur * 100)) : 0;
+    miniProg.style.width = pct.toFixed(2) + '%';
+  }
+  function updateMini(){
+    const t = tracks.find(x => x.id === curId);
+    const playing = !!t && !audio.paused && !audio.ended;
+    const inVoice = vcOpen || !panelEl.hidden;
+    const show = playing && !inVoice;
+    if (show){
+      const title = t.title || '무제';
+      if (miniTitle.textContent !== title) miniTitle.textContent = title;
+      miniMain.setAttribute('aria-label', title + ' · 음성공양으로 돌아가기');
+      miniLoop.setAttribute('aria-pressed', String(loop));
+      if (mini.hidden){ mini.hidden = false; document.body.classList.add('vc-mini-on'); }
+      paintMiniProgress();
+    } else if (!mini.hidden){
+      mini.hidden = true;
+      document.body.classList.remove('vc-mini-on');
+    }
+  }
+  miniMain.addEventListener('click', () => {
+    const openBtn = document.getElementById('openVoiceTabBtn');
+    if (openBtn) openBtn.click();
+    if (curId && tracks.some(x => x.id === curId)) openDetail(curId);
+    updateMini();
+  });
+  miniLoop.addEventListener('click', () => { toggleLoop(); });
+  miniPause.addEventListener('click', () => { try { audio.pause(); } catch(e){} syncUI(); updateMini(); });
+  miniStop.addEventListener('click', () => { try { audio.pause(); audio.currentTime = 0; } catch(e){} syncUI(); updateMini(); });
+  if (window.MutationObserver) new MutationObserver(updateMini).observe(panelEl, { attributes: true, attributeFilter: ['hidden'] });
+  document.addEventListener('click', e => {
+    const el = e.target && e.target.closest ? e.target.closest('[role="tab"], #openVoiceTabBtn, #vcMiniPlayer') : null;
+    if (el) setTimeout(updateMini, 0);
+  }, true);
   audio.addEventListener('timeupdate', syncTime);
   audio.addEventListener('loadedmetadata', syncTime);
   audio.addEventListener('durationchange', syncTime);
@@ -645,7 +733,7 @@ export function mountVoice(panelEl, ctx){
       renderList(); loadTracks(); syncUI(); loadMine(); loadLikes();
     },
     /* 다른 메뉴로 옮겨도 노래는 조용히 이어집니다. 라디오·글 듣기가 시작될 때만 멈춥니다. */
-    close(){ vcOpen = false; $('#vcAskBg').hidden = true; },
+    close(){ vcOpen = false; $('#vcAskBg').hidden = true; updateMini(); },
     isOpen(){ return vcOpen; },
     refresh(){ loadP = null; loadTracks(); }
   };
