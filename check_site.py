@@ -241,6 +241,31 @@ def main():
         fail("패널 중복 검사 실패: " + ", ".join(dup))
     out(f"      OK: 패널 {len(panel_ids)}개 각 1개")
 
+    # 중복 id 전체, 열기 버튼 존재, 모듈 버전 일치 검사
+    all_ids = Counter()
+    module_texts = {}
+    for fname in [INDEX_NAME] + sorted(str(x) for x in Path(".").glob("*.js")):
+        try:
+            txt = Path(fname).read_text(encoding="utf-8")
+        except Exception:
+            continue
+        module_texts[fname] = txt
+        for i in re.findall(r'id="([^"${}]+)"', txt):
+            all_ids[i] += 1
+    dup_ids = [f"{k} {v}개" for k, v in all_ids.items() if v > 1]
+    if dup_ids:
+        fail("중복 id 검사 실패: " + ", ".join(dup_ids[:20]))
+    for btn in re.findall(r"openBtnId:\s*'([^']+)'", cur_text):
+        if all_ids.get(btn, 0) != 1:
+            fail(f"열기 버튼 #{btn} 이(가) {all_ids.get(btn, 0)}개입니다.")
+    m_page = re.search(r"const PAGE_VER = '([^']+)'", cur_text)
+    if m_page and m_page.group(1) != cur_ver:
+        fail(f"PAGE_VER({m_page.group(1)})와 #siteVer({cur_ver})가 다릅니다.")
+    for fname in re.findall(r"import\('\./([a-z]+\.js)\?v=' \+ PAGE_VER\)", cur_text):
+        if not Path(fname).exists():
+            fail(f"모듈 파일 {fname} 이(가) 없습니다.")
+    out(f"      OK: 중복 id 0건, 열기 버튼·모듈 버전 일치")
+
     out("SITE_CHECK_PASS")
     sys.exit(0)
 
