@@ -536,6 +536,7 @@ function prayToggleListen(){
     praySpeaking = true;
     b.classList.add('playing'); b.setAttribute('aria-pressed','true');
     const tx = $('#prayListenTxt'); if (tx) tx.textContent = '중지';
+    try { document.dispatchEvent(new CustomEvent('shimteo-tts-start')); } catch(e){}
     window.speechSynthesis.speak(u);
   } catch(e){
     praySpeaking = false; b.classList.remove('playing'); b.setAttribute('aria-pressed','false');

@@ -1,4 +1,4 @@
-/* voice.js v261226-2300b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261226-2316b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -857,6 +857,8 @@ export function mountVoice(panelEl, ctx){
   audio.addEventListener('error', () => { if (curId && audio.error){ toast('이 소리를 불러오지 못했어요'); curId = ''; syncUI(); } });
   /* 라디오·글 듣기 같은 다른 소리가 시작되면 음성공양은 조용히 멈춥니다 */
   document.addEventListener('play', e => { if (e.target !== audio && curId && !audio.paused){ try { audio.pause(); } catch(_){} } }, true);
+  /* 쉬는글·오늘의 발원·니까야 듣기(TTS)가 시작되면 음성공양은 멈추되 미니 플레이어 창은 그대로 둡니다 */
+  document.addEventListener('shimteo-tts-start', () => { if (curId && !audio.paused){ try { audio.pause(); } catch(_){} } });
 
   /* ---------- 신청(만들어주기) ---------- */
   function say(text){ msgEl.textContent = text; msgEl.hidden = false; }
