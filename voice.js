@@ -1,4 +1,4 @@
-/* voice.js v261226-1901b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261226-1904b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -196,7 +196,7 @@ const VC_HTML = `
         <div class="vc-mine-h">나의 대기 중인 음성공양</div>
         <div class="vc-mine-list" id="vcMineList"></div>
       </div>
-      <div class="vc-cta-row">
+      <div class="vc-cta-row" style="justify-content:flex-end">
         <button type="button" class="vc-btn pri" id="vcOpenReq">${VC_ICO.pen} 음성공양 신청하기</button>
       </div>
     </div>
@@ -208,15 +208,15 @@ const VC_HTML = `
         <button type="button" class="vc-btn sm" id="vcReqBack">${VC_ICO.back} 목록</button>
         <h3 class="vc-rtitle">음성공양 신청</h3>
         <p class="vc-sub">마음을 글로 남기시면 새벽에 노래로 빚어 드려요.</p>
-        <div class="vc-row2">
-          <div class="vc-f1"><label class="vc-lbl" for="vcInTitle">제목</label><input class="vc-in" id="vcInTitle" type="text" maxlength="40" autocomplete="off" placeholder="예) 새벽의 고요"></div>
-          <div class="vc-f2"><label class="vc-lbl" for="vcInAuthor">이름</label><input class="vc-in" id="vcInAuthor" type="text" maxlength="20" autocomplete="off" placeholder="법명/이름"></div>
-        </div>
         <label class="vc-lbl" for="vcKind">종류</label>
         <select class="vc-in vc-sel" id="vcKind">
           <option value="narration" selected>1. 입력하신 글로 낭독</option>
           <option value="song">2. 입력하신 글로 노래</option>
         </select>
+        <div class="vc-row2">
+          <div class="vc-f1"><label class="vc-lbl" for="vcInTitle">제목</label><input class="vc-in" id="vcInTitle" type="text" maxlength="40" autocomplete="off" placeholder="예) 새벽의 고요"></div>
+          <div class="vc-f2"><label class="vc-lbl" for="vcInAuthor">이름</label><input class="vc-in" id="vcInAuthor" type="text" maxlength="20" autocomplete="off" placeholder="법명/이름"></div>
+        </div>
         <div class="vc-lbl" id="vcVocalLbl">보컬</div>
         <div class="vc-radios" role="radiogroup" aria-labelledby="vcVocalLbl">
           <label class="vc-radio"><input type="radio" name="vcVocal" value="female" checked> 여성</label>
