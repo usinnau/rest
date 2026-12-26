@@ -1,4 +1,4 @@
-/* voice.js v261226-2032b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261226-2050b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -162,7 +162,8 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px}
   .vc-pend-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-soft)}
   .vc-adm-note{margin:2px 0 0;font-size:11px;color:var(--ink-faint)}
   /* ---------- 맨 하단 미니 플레이어 (재생 중 다른 탭에 있을 때만, body 에 붙어 탭을 따라다님) ---------- */
-  .vc-mini{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,520px);z-index:70;display:block;padding:0 0 env(safe-area-inset-bottom,0px);border:1px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0;background:linear-gradient(180deg,var(--card),var(--card-2));box-shadow:0 -10px 28px -18px rgba(36,33,29,.5);color:var(--ink);font-family:var(--sans);forced-color-adjust:none;-webkit-print-color-adjust:exact}
+  .vc-mini{position:fixed;left:50%;bottom:0;transform:translateX(-50%);transition:transform .45s ease,opacity .45s ease;width:min(100%,520px);z-index:70;display:block;padding:0 0 env(safe-area-inset-bottom,0px);border:1px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0;background:linear-gradient(180deg,var(--card),var(--card-2));box-shadow:0 -10px 28px -18px rgba(36,33,29,.5);color:var(--ink);font-family:var(--sans);forced-color-adjust:none;-webkit-print-color-adjust:exact}
+  .vc-mini.leaving{transform:translate(-50%,110%);opacity:0}
   html[data-theme="dark"] .vc-mini{background:linear-gradient(180deg,#221F18,#1A1712);border-color:var(--line);box-shadow:0 -10px 28px -16px rgba(0,0,0,.8)}
   .vc-mini[hidden]{display:none!important}
   .vc-mini-row{display:flex;align-items:center;gap:3px;max-width:520px;margin:0 auto;padding:4px 6px 4px 10px;min-height:46px}
@@ -323,7 +324,7 @@ export function mountVoice(panelEl, ctx){
   const lyrEl = $('#vcInLyrics'), cntEl = $('#vcCount'), msgEl = $('#vcReqMsg');
   let tracks = [], loadP = null, loaded = false, view = 'list', curId = '', detailId = '', busy = false, vcOpen = false, loop = false, moodSel = VC_MOODS[0];
   try { loop = localStorage.getItem('shimteo.voice.loop') === '1'; } catch(e){}
-  let selSet = new Set(), queueOn = false;
+  let selSet = new Set(), queueOn = false, queueStartId = '', miniLeaving = false;
   try { selSet = new Set(JSON.parse(localStorage.getItem('shimteo.voice.sel') || '[]')); } catch(e){}
   const saveSel = () => { try { localStorage.setItem('shimteo.voice.sel', JSON.stringify([...selSet])); } catch(e){} };
   audio.loop = loop;
@@ -517,7 +518,7 @@ export function mountVoice(panelEl, ctx){
       const ck = row.querySelector('.vc-check'); if (ck) ck.setAttribute('aria-pressed', String(on));
     });
     const qb = $('#vcQueuePlay');
-    const n = tracks.filter(t => !t.hidden && selSet.has(t.id)).length;
+    const n = [...selSet].filter(id => tracks.some(t => t.id === id && !t.hidden)).length;
     qb.hidden = !n; qb.textContent = '선택곡 연속 듣기 (' + n + ')';
   }
 
@@ -570,7 +571,7 @@ export function mountVoice(panelEl, ctx){
     try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch(e){}
     try { document.querySelectorAll('audio').forEach(a => { if (a !== audio && !a.paused) a.pause(); }); } catch(e){}
   }
-  const selQueue = () => tracks.filter(t => !t.hidden && selSet.has(t.id));
+  const selQueue = () => [...selSet].map(id => tracks.find(t => t.id === id && !t.hidden)).filter(Boolean);
   /* 반복 듣기: 선택곡 1곡이면 그 곡만 계속, 2곡 이상이면 마지막 곡 뒤 처음 곡부터 다시 */
   function applyLoop(){ audio.loop = loop && !(queueOn && selQueue().length >= 2); }
   function playQueue(fromId){
@@ -578,12 +579,15 @@ export function mountVoice(panelEl, ctx){
     if (!q.length) return false;
     const idx = fromId ? q.findIndex(t => t.id === fromId) : -1;
     let next = q[idx + 1];
-    if (!next && loop && q.length >= 2) next = q[0];
-    if (!next){ queueOn = false; applyLoop(); return false; }
+    if (!next && (loop && q.length >= 2 || queueStartId)) next = q[0];
+    if (!next || (queueStartId && next.id === queueStartId && !loop)){ queueOn = false; queueStartId = ''; applyLoop(); return false; }
     queueOn = true; playTrack(next.id, true); return true;
   }
   function playTrack(id, fromQueue){
-    if (!fromQueue) queueOn = false;
+    if (!fromQueue){
+      if (selSet.has(id) && curId !== id){ queueOn = true; queueStartId = id; }
+      else if (curId !== id){ queueOn = false; queueStartId = ''; }
+    }
     const t = tracks.find(x => x.id === id); if (!t) return;
     if (curId === id){
       if (audio.paused){ stopOtherSound(); const p = audio.play(); if (p && p.catch) p.catch(() => {}); }
@@ -617,12 +621,11 @@ export function mountVoice(panelEl, ctx){
         const dur = Math.max(0.5, (end || 0) - (start || 0));
         if (dist > 8 && sp.animate){
           el._flowAnim = sp.animate(
-            [{ transform:'translateX(0px)', offset:0 },
-             { transform:'translateX(0px)', offset:0.08 },
-             { transform:'translateX(' + (-dist) + 'px)', offset:0.92 },
-             { transform:'translateX(' + (-dist) + 'px)', offset:1 }],
+            [{ transform:'translateX(0px)' }, { transform:'translateX(' + (-dist) + 'px)' }],
             { duration: dur * 1000, fill:'both', easing:'linear' });
           syncFlow(el, start);
+        } else if (dist < -8){
+          sp.style.transform = 'translateX(' + Math.round(-dist / 2) + 'px)';
         }
       });
       return;
@@ -632,7 +635,7 @@ export function mountVoice(panelEl, ctx){
   function syncFlow(el, start){
     const anim = el._flowAnim; if (!anim) return;
     const want = Math.max(0, ((audio.currentTime || 0) - (start || 0)) * 1000);
-    if (Math.abs((anim.currentTime || 0) - want) > 350){ try { anim.currentTime = want; } catch(e){} }
+    if (Math.abs((anim.currentTime || 0) - want) > 120){ try { anim.currentTime = want; } catch(e){} }
     if (audio.paused || audio.ended){ try { anim.pause(); } catch(e){} }
     else if (anim.playState !== 'running'){ try { anim.play(); } catch(e){} }
   }
@@ -741,6 +744,7 @@ export function mountVoice(panelEl, ctx){
   }
   let miniClosed = false;
   function updateMini(){
+    if (miniLeaving) return;
     const t = tracks.find(x => x.id === curId);
     const playing = !!t && !audio.paused && !audio.ended;
     const inVoice = vcOpen || !panelEl.hidden;
@@ -793,7 +797,15 @@ export function mountVoice(panelEl, ctx){
   audio.addEventListener('pause', () => { saveResume(true); syncUI(); });
   audio.addEventListener('ended', () => {
     if (queueOn && playQueue(curId)){ syncUI(); return; }
-    if (!loop) clearResume(); syncUI();
+    if (!loop) clearResume();
+    if (!mini.hidden && !vcOpen && panelEl.hidden){
+      miniLeaving = true; mini.classList.add('leaving');
+      setTimeout(() => {
+        miniLeaving = false; mini.classList.remove('leaving');
+        miniClosed = true; curId = ''; syncUI();
+      }, 480);
+    }
+    syncUI();
   });
   audio.addEventListener('error', () => { if (curId && audio.error){ toast('이 소리를 불러오지 못했어요'); curId = ''; syncUI(); } });
   /* 라디오·글 듣기 같은 다른 소리가 시작되면 음성공양은 조용히 멈춥니다 */
@@ -842,7 +854,7 @@ export function mountVoice(panelEl, ctx){
       busy = false; btn.disabled = false; btn.textContent = old;
     }
   }
-  $('#vcQueuePlay').addEventListener('click', () => { playQueue(''); });
+  $('#vcQueuePlay').addEventListener('click', () => { queueStartId = ''; playQueue(''); });
   $('#vcOpenReq').addEventListener('click', openReq);
   $('#vcReqBack').addEventListener('click', backToList);
   $('#vcDoneBack').addEventListener('click', backToList);
