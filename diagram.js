@@ -139,6 +139,19 @@ const AMB = {
 };
 const AMBIENT_IDS = Object.keys(AMB);
 
+/* 평소 '전체 둥둥 보기' 연꽃 별자리 — 서로 겹치지 않는 세 겹 배치
+   (가운데 사성제 · 안쪽 꽃잎 6 · 바깥 꽃잎 6, 온 별자리가 아주 느리게 함께 돈다) */
+const POND_CENTER = 'four-noble-truths';
+const POND_LAYERS = [
+  { r: 110, a0: -90, ids: ['truth-dukkha', 'truth-origin', 'truth-cessation', 'truth-path', 'three-trainings', 'three-marks'] },
+  { r: 158, a0: -60, ids: ['training-virtue', 'training-mind', 'training-wisdom', 'mark-impermanence', 'mark-dukkha', 'mark-notself'] }
+];
+const POND_SLOT = {};
+POND_LAYERS.forEach((L, li) => L.ids.forEach((id, i) => {
+  POND_SLOT[id] = { r: L.r, a0: L.a0 + i * 60, ph: i * 1.7 + li * 0.9 };
+}));
+POND_SLOT[POND_CENTER] = { r: 0, a0: 0, ph: 0 };
+
 const CSS = `
 #diagramPanel{
   --dg-pond-a:#F9F4E9;--dg-pond-b:#F2EADA;--dg-pond-c:#E9DFCB;
@@ -593,11 +606,23 @@ export function mountDiagram(panelEl, opts) {
     return pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
   }
   function orbitPos(id) {
-    const a = AMB[id];
-    if (!a) return [C, C];
-    const ang = a[0] * Math.PI / 180 + (reduce ? 0 : S.t * a[2]);
-    const wob = reduce ? 0 : 6 * Math.sin(S.t * 0.33 + a[0] * 0.07);
-    return [C + (a[1] + wob) * Math.cos(ang), C + (a[1] + wob) * Math.sin(ang)];
+    if (id === POND_CENTER) {
+      const w = reduce ? 0 : 1;
+      return [C + w * 1.8 * Math.cos(S.t * 0.24), C + w * 1.8 * Math.sin(S.t * 0.24)];
+    }
+    const sl = POND_SLOT[id];
+    if (!sl) {
+      const a = AMB[id];
+      if (!a) return [C, C];
+      const ang = a[0] * Math.PI / 180 + (reduce ? 0 : S.t * a[2]);
+      return [C + a[1] * Math.cos(ang), C + a[1] * Math.sin(ang)];
+    }
+    const drift = reduce ? 0 : S.t * 0.011;                       /* 약 9~10분에 한 바퀴 */
+    const wobA = reduce ? 0 : (1.0 * Math.PI / 180) * Math.sin(S.t * 0.31 + sl.ph * 1.9);
+    const wobR = reduce ? 0 : 1.5 * Math.sin(S.t * 0.43 + sl.ph);
+    const ang = sl.a0 * Math.PI / 180 + drift + wobA;
+    const rr = sl.r + wobR;
+    return [C + rr * Math.cos(ang), C + rr * Math.sin(ang)];
   }
 
   /* ---------- 꽃잎 배치 ---------- */
@@ -867,14 +892,16 @@ export function mountDiagram(panelEl, opts) {
       L.glow.setAttribute('x1', x1); L.glow.setAttribute('y1', y1); L.glow.setAttribute('x2', x2); L.glow.setAttribute('y2', y2);
       L.el.setAttribute('x1', x1); L.el.setAttribute('y1', y1); L.el.setAttribute('x2', x2); L.el.setAttribute('y2', y2);
     }
-    if (c && c.visible) {
+    const hi = S.centerId || (S.mode === 'pond' ? POND_CENTER : null);
+    const hc = hi && NODE[hi];
+    if (hc && hc.visible) {
       haloG.style.display = '';
-      haloG.setAttribute('transform', 'translate(' + c.x.toFixed(2) + ' ' + c.y.toFixed(2) + ')');
+      haloG.setAttribute('transform', 'translate(' + hc.x.toFixed(2) + ' ' + hc.y.toFixed(2) + ')');
       const pulse = reduce ? 0 : Math.sin(S.t * 2.0);
       const breathe = reduce ? 0 : Math.sin(S.t * 1.15);
-      haloSoft.setAttribute('r', (c.baseR * 2.1 + 24 + 5 * breathe).toFixed(1));
-      haloSoft.setAttribute('opacity', (0.82 + 0.14 * pulse).toFixed(3));
-      haloSpin.setAttribute('r', (c.baseR + 13 + 2.2 * pulse).toFixed(1));
+      haloSoft.setAttribute('r', (hc.baseR * 2.1 + 24 + 5 * breathe).toFixed(1));
+      haloSoft.setAttribute('opacity', (S.mode === 'pond' ? 0.62 + 0.12 * pulse : 0.82 + 0.14 * pulse).toFixed(3));
+      haloSpin.setAttribute('r', (hc.baseR + 13 + 2.2 * pulse).toFixed(1));
     } else haloG.style.display = 'none';
     for (const id of S.ghostIds) {
       const n = NODE[id];
