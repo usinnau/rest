@@ -81,6 +81,8 @@ const SG_CSS = `  .sagyeong-card{position:relative;overflow:hidden;padding:12px 
   #sgPreviewImg{touch-action:none}
   .sg-modal-box{touch-action:none}
   #sgPreviewImg{transform-origin:center center;will-change:transform}
+  .sg-modal.is-zoomed .sg-modal-scroll{overflow:visible}
+  .sg-modal.is-zoomed #sgPreviewImg{position:relative;z-index:5}
   .sg-modal-scroll{flex:1;min-width:0;overflow-y:auto;overflow-x:hidden;border:1px solid var(--line-soft);border-radius:12px;background:#faf6ed;touch-action:pan-y pinch-zoom}
   .sg-modal-scroll img{display:block;width:100%;height:auto;-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
   .sg-swipe-coach{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.96);z-index:2;width:118px;height:118px;border-radius:50%;border:1.5px solid rgba(216,155,56,.58);background:radial-gradient(circle at 38% 30%,rgba(255,250,238,.94),rgba(244,236,216,.92));box-shadow:0 12px 30px rgba(0,0,0,.20),inset 0 0 18px rgba(216,155,56,.14);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:12px;box-sizing:border-box;color:#2c251c;opacity:0;pointer-events:none;transition:opacity .48s ease,transform .48s ease}
@@ -1206,7 +1208,7 @@ function sgHideSwipeCoach(now){
 }
 
 let sgZoom = { scale:1, x:0, y:0 };
-function sgZoomApply(){ const img = document.querySelector('#sgPreviewImg'); if (img) img.style.transform = 'translate(' + sgZoom.x + 'px,' + sgZoom.y + 'px) scale(' + sgZoom.scale + ')'; }
+function sgZoomApply(){ const img = document.querySelector('#sgPreviewImg'); if (img) img.style.transform = 'translate(' + sgZoom.x + 'px,' + sgZoom.y + 'px) scale(' + sgZoom.scale + ')'; const m = document.querySelector('#sgPreviewModal'); if (m) m.classList.toggle('is-zoomed', sgZoom.scale > 1); }
 function sgZoomReset(){ sgZoom = { scale:1, x:0, y:0 }; sgZoomApply(); }
 function sgInitZoom(){
   const img = document.querySelector('.sg-modal-box'); if (!img || img.dataset.zoomInit) return;
