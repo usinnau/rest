@@ -1,4 +1,4 @@
-/* voice.js v261226-1919b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261226-1934b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -118,10 +118,11 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px}
   .vc-lyric-lbl{margin:14px 0 10px;font-family:var(--serif);font-size:11.5px;letter-spacing:.08em;color:var(--gold)}
   .vc-lyric{margin:0;font-family:var(--serif);font-size:15.5px;line-height:2.05;color:var(--ink);white-space:pre-wrap;word-break:break-word}
   .vc-lyric.is-none{font-size:13.5px;color:var(--ink-soft)}
-  .vc-cue{display:block;transition:opacity .35s}
+  .vc-cue{display:block;padding:1px 6px;margin:0 -6px;border-radius:6px;transition:opacity .35s,background .35s}
   .vc-lyric.sync .vc-cue{opacity:.42}
   .vc-cue.done{opacity:.72}
-  .vc-cue.on{opacity:1;font-weight:700}
+  .vc-cue.on{opacity:1;font-weight:700;background:linear-gradient(transparent 55%,rgba(232,197,110,.55) 55%);text-decoration:underline;text-decoration-color:#C49A3F;text-decoration-thickness:2px;text-underline-offset:5px}
+  html[data-theme="dark"] .vc-cue.on{background:linear-gradient(transparent 55%,rgba(212,175,55,.38) 55%);text-decoration-color:#D4AF37}
   .vc-player{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:2px 12px;padding:12px 14px;border-radius:16px;border:1px solid var(--line-soft);background:var(--card);box-shadow:var(--shadow)}
   .vc-player .vc-play{width:48px;height:48px}
   .vc-player .vc-play svg{width:20px;height:20px}
