@@ -4,18 +4,17 @@
    · 인라인 SVG만 사용 (외부 라이브러리·이미지 0KB)
    · 보기 전용 — 아무것도 저장하지 않음 (저장소·요청·전송 없음)
    · 2026-12-26: 누르면 스프링으로 탱글하게 가운데로 오는 꽃잎 별자리
-     (감쇠 스프링 카메라·젤리 스쿼시, 연못 물결, 꽃잎 배치, 흐르는 점선,
-      흔적 칩, 끌기·핀치 확대, 밤 사찰 다크 팔레트)
+     (감쇠 스프링 꽃잎 자리·젤리 스쿼시, 연못 물결, 꽃잎 배치, 흐르는 점선,
+      흔적 칩, 밤 사찰 다크 팔레트)
+   · 2026-12-26 저녁: 손가락 핀치·끌기·휠 확대를 없애고 큰 연못 원은
+     viewBox 0 0 400 400에 고정 (연못은 가만히, 꽃잎 원들만 탱글하게 움직임)
    ============================================================ */
 const NS = 'http://www.w3.org/2000/svg';
 const C = 200, POND_R = 186;
-const VB_BASE = 400;       /* 평소 1.0× */
-const VB_MIN = 258;        /* 가장 가까이 */
-const W_MIN = 140, W_MAX = 480;
 
-/* 감쇠 스프링 상수 (k: 되돌리는 힘, c: 감쇠) */
+/* 감쇠 스프링 상수 (k: 되돌리는 힘, c: 감쇠) — 큰 연못 원은 늘 0 0 400 400 고정,
+   카메라 확대·이동 없이 원들의 자리와 크기만 탱글하게 움직인다 */
 const SPR = {
-  camK: 46, camC: 10.5,     /* 카메라 — 살짝 넘었다가 고요히 멎음 */
   posK: 105, posC: 12,      /* 원의 자리 — 탱글하게 한 번 넘침 */
   scK: 190, scC: 17,        /* 선택된 원의 크기 */
   jK: 330, jC: 11           /* 젤리 — 누를 때 찌그러졌다가 통통 */
@@ -230,8 +229,7 @@ html[data-theme="dark"] #diagramPanel{color-scheme:dark}
 .dg-chip{padding:7px 13px;border-radius:999px;border:1px solid var(--dg-border);background:var(--dg-btn);color:var(--dg-ink);font:inherit;font-size:12.5px;line-height:1.4;cursor:pointer;white-space:nowrap;transition:transform .12s ease,background .15s ease}
 .dg-chip:active{background:var(--dg-gold-soft);transform:scale(.96)}
 .dg-stage{position:relative;width:100%;max-width:460px;margin:2px auto 0;aspect-ratio:1/1}
-.dg-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;display:block;touch-action:pan-y pinch-zoom;cursor:grab;-webkit-user-drag:none}
-.dg-svg.is-dragging{cursor:grabbing}
+.dg-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;display:block;touch-action:pan-y;-webkit-user-drag:none}
 .dg-pond-edge{fill:none;stroke:var(--dg-line);stroke-width:1.4;stroke-dasharray:1.5 7;stroke-linecap:round}
 .dg-pond-orbit{fill:none;stroke:var(--dg-pond-orbit);stroke-width:1;stroke-dasharray:1 7;stroke-linecap:round}
 .dg-petal{fill:none;stroke:var(--dg-pond-line);stroke-width:.8;stroke-linejoin:round}
@@ -300,13 +298,6 @@ html[data-theme="dark"] #diagramPanel{color-scheme:dark}
 `;
 
 const fmt = v => String(Math.round(v * 100) / 100);
-const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
-function rubber(v, lo, hi) {
-  const soft = e => 48 * Math.tanh(e * 0.32 / 48);
-  if (v < lo) return lo - soft(lo - v);
-  if (v > hi) return hi + soft(v - hi);
-  return v;
-}
 function hashStr(s) {
   let h = 2166136261;
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
@@ -557,13 +548,11 @@ export function mountDiagram(panelEl, opts) {
     }
     g.addEventListener('click', ev => {
       ev.stopPropagation();
-      if (performance.now() < suppressClickUntil) return;
       onNodeTap(n.id);
     });
     g.addEventListener('keydown', e => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        if (performance.now() < suppressClickUntil) return;
         onNodeTap(n.id);
       }
     });
@@ -575,14 +564,8 @@ export function mountDiagram(panelEl, opts) {
   const S = {
     open: false, sheet: false, mode: 'pond', focus: null, sel: null, anchor: null,
     q: '', matches: [], visible: [], ghostIds: [], links: [], ripples: [], trail: [],
-    centerId: null, t: 0, last: 0, raf: 0,
-    autoCam: { w: VB_BASE }, camTgt: { cx: C, cy: C, w: VB_BASE },
-    mag: 1, panX: 0, panY: 0
+    centerId: null, t: 0, last: 0, raf: 0
   };
-  const cam = { cx: C, cy: C, w: VB_BASE, vx: 0, vy: 0, vw: 0 };
-  let suppressClickUntil = 0;
-  const ptrs = new Map();
-  let dragging = false, dragAnchor = null, pinch = null;
 
   /* ---------- 관계·검색 ---------- */
   function neighborsOrdered(id) {
@@ -742,55 +725,10 @@ export function mountDiagram(panelEl, opts) {
     return { placed: placed, matchIds: matchIds };
   }
 
-  /* ---------- 카메라 ---------- */
-  function setView(cx, cy, w) {
-    svg.setAttribute('viewBox', fmt(cx - w / 2) + ' ' + fmt(cy - w / 2) + ' ' + fmt(w) + ' ' + fmt(w));
-  }
-  function computeAutoCam() {
-    if (S.mode === 'pond' || !S.visible.length) { S.autoCam = { w: VB_BASE }; return; }
-    let R = 0;
-    for (const n of S.visible) {
-      const d = Math.hypot(n.tx - C, n.ty - C) + n.baseR;
-      if (d > R) R = d;
-    }
-    S.autoCam = { w: Math.max(VB_MIN, Math.min(VB_BASE, 2 * R + 34)) };
-  }
-  function panBounds(w) {
-    const h = w / 2, m = 26;
-    let lo = h - m, hi = 400 - h + m;
-    if (lo > hi) { lo = hi = C; }
-    return { x0: lo - C, x1: hi - C, y0: lo - C, y1: hi - C };
-  }
-  function updateCamTarget() {
-    const w = clamp(S.autoCam.w / S.mag, W_MIN, W_MAX);
-    S.camTgt.cx = C + S.panX;
-    S.camTgt.cy = C + S.panY;
-    S.camTgt.w = w;
-  }
-  function snapCamToTarget() {
-    cam.cx = S.camTgt.cx; cam.cy = S.camTgt.cy; cam.w = S.camTgt.w;
-    cam.vx = 0; cam.vy = 0; cam.vw = 0;
-    setView(cam.cx, cam.cy, cam.w);
-  }
-  function syncTransformToCam() {
-    S.mag = S.autoCam.w / cam.w;
-    S.panX = cam.cx - C; S.panY = cam.cy - C;
-  }
-  function stepCam(dt) {
-    const t = S.camTgt;
-    const n = Math.min(3, Math.max(1, Math.ceil(dt / 0.0166)));
-    const h = dt / n;
-    for (let i = 0; i < n; i++) {
-      cam.vx += ((t.cx - cam.cx) * SPR.camK - cam.vx * SPR.camC) * h; cam.cx += cam.vx * h;
-      cam.vy += ((t.cy - cam.cy) * SPR.camK - cam.vy * SPR.camC) * h; cam.cy += cam.vy * h;
-      cam.vw += ((t.w - cam.w) * SPR.camK - cam.vw * SPR.camC) * h; cam.w += cam.vw * h;
-    }
-    if (Math.abs(t.cx - cam.cx) < 0.03 && Math.abs(t.cy - cam.cy) < 0.03 && Math.abs(t.w - cam.w) < 0.05 &&
-        Math.abs(cam.vx) + Math.abs(cam.vy) + Math.abs(cam.vw) < 0.12) {
-      cam.cx = t.cx; cam.cy = t.cy; cam.w = t.w; cam.vx = 0; cam.vy = 0; cam.vw = 0;
-    }
-    setView(cam.cx, cam.cy, cam.w);
-  }
+  /* ---------- 큰 연못 원 고정 ----------
+     카메라 확대·이동 없음 — viewBox는 처음부터 끝까지 0 0 400 400 그대로다.
+     큰 원(연못)은 가만히 있고, 그 안의 꽃잎 원들만 스프링으로 자리를 옮긴다 */
+  function lockView() { svg.setAttribute('viewBox', '0 0 400 400'); }
 
   /* ---------- 물결 ---------- */
   function spawnRipple(n, strength) {
@@ -871,10 +809,8 @@ export function mountDiagram(panelEl, opts) {
         if (snapNow) { n.x = n.tx; n.y = n.ty; }
       }
     }
-    computeAutoCam();
-    updateCamTarget();
-    if (snapNow) { snapCamToTarget(); paint(0, true); }
-    else paint(0, false);
+    lockView();
+    paint(0, !!snapNow);
   }
 
   function paint(dt, snap) {
@@ -945,7 +881,6 @@ export function mountDiagram(panelEl, opts) {
     if (dt < 0) dt = 0; if (dt > 0.08) dt = 0.08;
     S.t += dt;
     paint(dt, false);
-    stepCam(dt);
     S.raf = requestAnimationFrame(loop);
   }
   function ensureLoop() {
@@ -958,7 +893,7 @@ export function mountDiagram(panelEl, opts) {
     S.last = 0;
   }
   function renderSnap() {
-    updateCamTarget(); snapCamToTarget(); paint(0, true);
+    lockView(); paint(0, true);
   }
 
   /* ---------- 아래 설명 시트 ---------- */
@@ -1084,7 +1019,6 @@ export function mountDiagram(panelEl, opts) {
     }
     resetSearchFields();
     S.mode = 'focus'; S.focus = id; S.sel = id;
-    S.mag = 1; S.panX = 0; S.panY = 0;
     applyLayout(!!instant);
     showCard(id);
     showSheet();
@@ -1097,7 +1031,6 @@ export function mountDiagram(panelEl, opts) {
     resetSearchFields();
     S.mode = 'pond'; S.focus = null; S.sel = null; S.anchor = null;
     S.trail = [];
-    S.mag = 1; S.panX = 0; S.panY = 0;
     applyLayout(false);
     hideSheet();
     renderTrail();
@@ -1114,7 +1047,6 @@ export function mountDiagram(panelEl, opts) {
     S.matches = searchMatches(q);
     S.anchor = S.matches.length ? S.matches[0].id : null;
     S.sel = S.anchor;
-    S.mag = 1; S.panX = 0; S.panY = 0;
     applyLayout(false);
     showCard(S.anchor);
     showSheet();
@@ -1127,7 +1059,6 @@ export function mountDiagram(panelEl, opts) {
     if (id) selectNode(id, false);
   }
   function onNodeTap(id) {
-    if (performance.now() < suppressClickUntil) return;
     if (S.mode === 'focus' && S.focus === id) {
       popNode(id, 0.2);
       if (!reduce) spawnRipple(NODE[id], 1);
@@ -1137,119 +1068,9 @@ export function mountDiagram(panelEl, opts) {
     selectNode(id, false);
   }
 
-  /* ---------- 끌기·핀치 확대·휠 ---------- */
-  function endGesture() {
-    const w = clamp(S.autoCam.w / S.mag, W_MIN, W_MAX);
-    const b = panBounds(w);
-    S.panX = clamp(S.panX, b.x0, b.x1);
-    S.panY = clamp(S.panY, b.y0, b.y1);
-    updateCamTarget();
-    if (reduce) renderSnap();
-  }
-  svg.addEventListener('pointerdown', e => {
-    if (!S.open) return;
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-    /* 터치는 한 손가락으로 화면을 끌지 않는다 — 손가락이 연못 원 위에 있어도 페이지 세로 스크롤이 그대로 살아 있게.
-       탭은 클릭으로 노드를 고르고, 두 손가락 핀치만 확대·축소로 받는다 */
-    const isTouch = e.pointerType === 'touch';
-    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, touch: isTouch });
-    if (ptrs.size === 1) {
-      dragging = false; pinch = null;
-      dragAnchor = isTouch ? null : { x: e.clientX, y: e.clientY };
-    } else if (ptrs.size === 2) {
-      const arr = Array.from(ptrs.values());
-      syncTransformToCam();
-      const r = svg.getBoundingClientRect();
-      const mx = (arr[0].x + arr[1].x) / 2, my = (arr[0].y + arr[1].y) / 2;
-      const wx = cam.cx + (mx - r.left - r.width / 2) * cam.w / Math.max(1, r.width);
-      const wy = cam.cy + (my - r.top - r.height / 2) * cam.w / Math.max(1, r.height);
-      pinch = { d0: Math.max(10, Math.hypot(arr[0].x - arr[1].x, arr[0].y - arr[1].y)), wx: wx, wy: wy };
-      dragging = true; dragAnchor = null;
-      suppressClickUntil = performance.now() + 420;
-      svg.classList.add('is-dragging');
-      try { svg.setPointerCapture(e.pointerId); } catch (err) {}
-    }
-  });
-  svg.addEventListener('pointermove', e => {
-    const p = ptrs.get(e.pointerId);
-    if (!p) return;
-    p.x = e.clientX; p.y = e.clientY;
-    if (ptrs.size >= 2 && pinch) {
-      const arr = Array.from(ptrs.values()).slice(0, 2);
-      const d = Math.max(10, Math.hypot(arr[0].x - arr[1].x, arr[0].y - arr[1].y));
-      const mx = (arr[0].x + arr[1].x) / 2, my = (arr[0].y + arr[1].y) / 2;
-      const r = svg.getBoundingClientRect();
-      const w = clamp(S.autoCam.w / (S.mag * (d / pinch.d0)), W_MIN, W_MAX);
-      const cx = pinch.wx - (mx - r.left - r.width / 2) * w / Math.max(1, r.width);
-      const cy = pinch.wy - (my - r.top - r.height / 2) * w / Math.max(1, r.height);
-      const b = panBounds(w);
-      S.mag = S.autoCam.w / w;
-      S.panX = rubber(cx - C, b.x0, b.x1);
-      S.panY = rubber(cy - C, b.y0, b.y1);
-      updateCamTarget(); snapCamToTarget();
-      if (reduce) paint(0, true);
-      e.preventDefault();
-      return;
-    }
-    if (ptrs.size === 1 && dragAnchor) {
-      const dx = e.clientX - dragAnchor.x, dy = e.clientY - dragAnchor.y;
-      if (!dragging) {
-        if (Math.hypot(dx, dy) < 6) return;
-        dragging = true;
-        suppressClickUntil = performance.now() + 420;
-        svg.classList.add('is-dragging');
-        try { svg.setPointerCapture(e.pointerId); } catch (err) {}
-        syncTransformToCam();
-        dragAnchor = { x: e.clientX, y: e.clientY, panX: S.panX, panY: S.panY, w: cam.w };
-        return;
-      }
-      const r = svg.getBoundingClientRect();
-      const sc = dragAnchor.w / Math.max(1, r.width);
-      const b = panBounds(dragAnchor.w);
-      S.panX = rubber(dragAnchor.panX - dx * sc, b.x0, b.x1);
-      S.panY = rubber(dragAnchor.panY - dy * sc, b.y0, b.y1);
-      updateCamTarget(); snapCamToTarget();
-      if (reduce) paint(0, true);
-      e.preventDefault();
-    }
-  });
-  function endPointer(e) {
-    if (!ptrs.has(e.pointerId)) return;
-    ptrs.delete(e.pointerId);
-    if (ptrs.size === 0) {
-      const was = dragging || !!pinch;
-      dragging = false; dragAnchor = null; pinch = null;
-      svg.classList.remove('is-dragging');
-      if (was) endGesture();
-    } else if (ptrs.size === 1) {
-      const rest = Array.from(ptrs.values())[0];
-      pinch = null; dragging = false;
-      dragAnchor = rest.touch ? null : { x: rest.x, y: rest.y };
-      svg.classList.remove('is-dragging');
-      // 한 손가락이 남았으니 탄성 복귀를 한 번 정리
-      endGesture();
-    }
-  }
-  svg.addEventListener('pointerup', endPointer);
-  svg.addEventListener('pointercancel', endPointer);
-  svg.addEventListener('wheel', e => {
-    if (!S.open) return;
-    e.preventDefault();
-    syncTransformToCam();
-    const r = svg.getBoundingClientRect();
-    const wx = cam.cx + (e.clientX - r.left - r.width / 2) * cam.w / Math.max(1, r.width);
-    const wy = cam.cy + (e.clientY - r.top - r.height / 2) * cam.w / Math.max(1, r.height);
-    const factor = Math.exp(-e.deltaY * 0.0012);
-    const w = clamp(S.autoCam.w / (S.mag * factor), W_MIN, W_MAX);
-    const cx = wx - (e.clientX - r.left - r.width / 2) * w / Math.max(1, r.width);
-    const cy = wy - (e.clientY - r.top - r.height / 2) * w / Math.max(1, r.height);
-    const b = panBounds(w);
-    S.mag = S.autoCam.w / w;
-    S.panX = clamp(cx - C, b.x0, b.x1);
-    S.panY = clamp(cy - C, b.y0, b.y1);
-    updateCamTarget();
-    if (reduce) renderSnap();
-  }, { passive: false });
+  /* ---------- 끌기·핀치·휠 없음 ----------
+     손가락 확대·끌기·휠 확대를 두지 않는다. 연못 위에서는 페이지 세로 스크롤과
+     원 탭(click)만 받는다 — 확대가 없으니 큰 원과 작은 원들이 함께 확 커지지 않는다 */
 
   /* ---------- 열기·닫기 ---------- */
   function open() {
@@ -1258,7 +1079,6 @@ export function mountDiagram(panelEl, opts) {
     syncGradColors();
     resetSearchFields();
     S.trail = []; S.mode = 'pond'; S.focus = null; S.sel = null; S.anchor = null;
-    S.mag = 1; S.panX = 0; S.panY = 0;
     panelEl.hidden = false;
     applyLayout(true);
     hideSheet();
@@ -1272,8 +1092,6 @@ export function mountDiagram(panelEl, opts) {
     hideSheet();
     stopLoop();
     clearRipples();
-    ptrs.clear(); dragging = false; dragAnchor = null; pinch = null;
-    svg.classList.remove('is-dragging');
     panelEl.hidden = true;
     const opener = document.getElementById('openDiagramBtn');
     if (opener && opener.focus) { try { opener.focus({ preventScroll: true }); } catch (e) {} }
@@ -1288,7 +1106,6 @@ export function mountDiagram(panelEl, opts) {
   sheetClose.addEventListener('click', hideSheet);
   document.addEventListener('click', e => {
     if (!S.open || !S.sheet) return;
-    if (performance.now() < suppressClickUntil) return;
     const t = e.target;
     if (t && t.closest && (t.closest('.dg-sheet') || t.closest('.dg-node') || t.closest('button,input,a'))) return;
     hideSheet();
