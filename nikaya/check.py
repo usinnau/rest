@@ -199,6 +199,11 @@ for fp in files:
         if re.search(r"원문의\s*반복\s*생략|생략\s*부호|반복\s*생략\s*부호", item["body"]):
             fail(f"seq {seq}: meta explanation inserted in body (keep …pe… as-is, no explanatory note)")
         body_no_p = re.sub(r"\[P\].*?\[/P\]", "", item["body"], flags=re.S)
+        for _hm in re.finditer(r"([가-힣]+)\(([一-鿿]+)\)", body_no_p):
+            if _hm.group(0) in ("끄샤뜨리야(刹帝利)",):
+                continue
+            if len(_hm.group(1)) != len(_hm.group(2)):
+                fail(f"seq {seq}: hanja reading length mismatch {_hm.group(0)!r}")
         dup = re.search(r"([가-힣]{2,})\s+\1\b", body_no_p)
         if dup:
             # 원전 자체의 반복(예: sādhu sādhu 찬탄)은 허용한다
