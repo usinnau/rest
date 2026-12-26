@@ -1,4 +1,4 @@
-/* voice.js v261226-2219b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261226-2221b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -530,7 +530,7 @@ export function mountVoice(panelEl, ctx){
   }
 
   /* ---------- 상세(가사) 보기 ---------- */
-  function openDetail(id){
+  function openDetail(id, keepScroll){
     const t = tracks.find(x => x.id === id); if (!t) return;
     detailId = id; navView('detail');
     const d = $('#vcDetail'); d.textContent = '';
@@ -569,7 +569,7 @@ export function mountVoice(panelEl, ctx){
     pl.append(pb, bg);
     wrap.append(back, lc, pl);
     d.appendChild(wrap);
-    showView(); syncUI(); paintLikes(); scrollTop();
+    showView(); syncUI(); paintLikes(); if (!keepScroll) scrollTop();
   }
 
   /* ---------- 소리 재생 (한 개의 <audio> 를 함께 씁니다) ---------- */
@@ -833,7 +833,11 @@ export function mountVoice(panelEl, ctx){
   audio.addEventListener('play', () => { resumeRestored = false; syncUI(); });
   audio.addEventListener('pause', () => { saveResume(true); syncUI(); });
   audio.addEventListener('ended', () => {
-    if (queueOn && playQueue(curId)){ syncUI(); return; }
+    if (queueOn && playQueue(curId)){
+      /* 내용보기 중이면 새 곡 내용으로만 옮기고, 화면 위치는 움직이지 않습니다 */
+      if (view === 'detail' && vcOpen) openDetail(curId, true);
+      syncUI(); return;
+    }
     if (!loop) clearResume();
     if (!mini.hidden && !vcOpen && panelEl.hidden){
       miniLeaving = true; mini.classList.add('leaving');
