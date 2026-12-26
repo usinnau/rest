@@ -1,5 +1,20 @@
 {
-  "rev": 1,
+  "rev": 2,
   "updated": "2026-12-26",
-  "tracks": []
+  "tracks": [
+    {
+      "id": "vc-20261226-001",
+      "title": "덕*화보살님의 청법가",
+      "author": "수행자",
+      "mood": "고요한 사찰",
+      "lyrics": "1절\n덕 높으신 스승님 사자좌에 오르사\n사자후를 합소서 감로법을 주소서\n옛 인연을 이어서(잊도록) 새 인연을 맺도록\n대자비를 베푸사 법을 설하옵소서",
+      "instrumental": false,
+      "src": "audio/voice/2026-12-26-cheongbeopga.m4a",
+      "date": "2026-12-26",
+      "duration": 57,
+      "likes": 0,
+      "hidden": false,
+      "source": "user"
+    }
+  ]
 }
