@@ -8,6 +8,9 @@
       흔적 칩, 밤 사찰 다크 팔레트)
    · 2026-12-26 저녁: 손가락 핀치·끌기·휠 확대를 없애고 큰 연못 원은
      viewBox 0 0 400 400에 고정 (연못은 가만히, 꽃잎 원들만 탱글하게 움직임)
+   · 2026-12-26 데이터 분리: 노드 43개(30개 + 12연기 13개)·연못 배치는
+     diagram-data.json, 니까야 각주 연결은 diagram-links.json 에서 첫 열기 때
+     한 번만 읽어 메모리에 둔다(localStorage 저장 없음). 이 파일은 그리는 일만 한다
    ============================================================ */
 const NS = 'http://www.w3.org/2000/svg';
 const C = 200, POND_R = 186;
@@ -20,136 +23,37 @@ const SPR = {
   jK: 330, jC: 11           /* 젤리 — 누를 때 찌그러졌다가 통통 */
 };
 
-const DEFS = [
-  {id:'four-noble-truths', title:'사성제', count:4,
-   desc:'부처님께서 처음 설하신 네 가지 거룩한 진리. 괴로움을 있는 그대로 알고, 그 원인을 끊고, 소멸을 이루고, 길을 닦아 갑니다. 치우침 없는 중도(中道)의 가르침이 사성제와 팔정도로 펼쳐집니다.',
-   verse:'괴로움을 알고, 그 원인을 끊고, 소멸을 이루며, 길을 닦는 네 가지 진리 — 중도의 가르침입니다.',
-   children:['truth-dukkha','truth-origin','truth-cessation','truth-path'], links:['three-trainings','three-marks']},
-  {id:'truth-dukkha', title:'고(괴로움)', count:5,
-   desc:'살아 있음에 따라붙는 불만족과 짐. 나고·늙고·병들고·죽는 것, 좋아하는 것과 헤어지고 싫은 것과 만나는 것이 모두 괴로움입니다. 오온(색·수·상·행·식)을 나라 여겨 집착(취)하면 탐진치(탐욕·성냄·어리석음)와 번뇌가 따라옵니다.',
-   verse:'괴로움은 있는 그대로 알아야 할 진리입니다.',
-   children:['khandha-form','khandha-feeling','khandha-perception','khandha-formation','khandha-consciousness'], links:['mark-dukkha']},
-  {id:'truth-origin', title:'집(원인)', count:3,
-   desc:'괴로움이 일어나는 까닭은 갈애(목마른 갈망). 욕애(감각적 욕망), 유애(존재하려는 바람), 무유애(존재하지 않으려는 바람)의 세 갈래입니다. 연기(12연기: 무명·행·식·명색·육입·촉·수·애·취·유·생·노사)의 고리에서 갈애와 집착(취)이 괴로움을 이어 갑니다.',
-   verse:'괴로움의 원인은 갈애와 집착(취)이며, 이것을 끊어야 할 진리입니다.',
-   children:['craving-sensual','craving-being','craving-nonbeing'], links:['truth-cessation']},
-  {id:'truth-cessation', title:'멸(소멸)', count:1,
-   desc:'갈애가 남김없이 사라진 고요한 자리, 열반. 거기에는 괴로움도, 그것을 낳던 갈망도, 번뇌의 불길도 함께 꺼져 해탈이라 부릅니다.',
-   verse:'괴로움의 소멸인 열반은 이루어야 할 진리입니다.',
-   children:['nibbana'], links:['truth-origin','training-mind']},
-  {id:'truth-path', title:'도(길)', count:8,
-   desc:'열반에 이르는 여덟 갈래의 바른 길, 팔정도. 중도이며, 계율·선정·지혜 삼학(三學)으로 묶어 닦습니다. 여덟 갈래가 서로 받쳐 주어 한 몸처럼 자랍니다.',
-   verse:'괴로움의 소멸로 가는 팔정도는 삼학으로 묶어 닦는 진리입니다.',
-   children:['path-view','path-thought','path-speech','path-action','path-livelihood','path-effort','path-mindfulness','path-concentration'], links:['three-trainings']},
-  {id:'khandha-form', title:'색', count:0,
-   desc:'몸과 물질, 그리고 감각 기관에 닿는 모든 형상. 오온 가운데 물질의 무리입니다.',
-   verse:'색은 몸과 물질의 무리입니다.', children:[], links:['mark-notself']},
-  {id:'khandha-feeling', title:'수', count:0,
-   desc:'느낌. 즐겁고, 괴롭고, 즐겁지도 괴롭지도 않은 느낌으로 받아들입니다.',
-   verse:'수는 받아들이는 느낌의 무리입니다.', children:[], links:['mark-notself']},
-  {id:'khandha-perception', title:'상', count:0,
-   desc:'알아차리고 이름 붙이는 것. 보고 들은 것을 빨강, 소리처럼 분별해 냅니다.',
-   verse:'상은 알아차려 이름 짓는 무리입니다.', children:[], links:['mark-notself']},
-  {id:'khandha-formation', title:'행', count:0,
-   desc:'마음이 지어 내는 뜻과 습관. 의지하고 결정하고 쌓아 가는 무리입니다.',
-   verse:'행은 마음이 지어 내는 무리입니다.', children:[], links:['mark-notself']},
-  {id:'khandha-consciousness', title:'식', count:0,
-   desc:'무엇을 알아차리는 마음(알아차림의 바탕). 눈으로 보고 귀로 듣는 그 자리의 앎입니다.',
-   verse:'식은 알아차리는 마음의 무리입니다.', children:[], links:['mark-notself']},
-  {id:'craving-sensual', title:'감각적 욕망', count:0,
-   desc:'눈·귀·코·혀·몸의 감각을 좇는 갈망, 욕애(欲愛). 보고 듣고 맛보고자 하는 가려움입니다.',
-   verse:'감각적 욕망은 감각을 좇는 갈애입니다.', children:[], links:['truth-cessation']},
-  {id:'craving-being', title:'존재', count:0,
-   desc:'있고 싶은 바람, 유애(有愛). 내가 있게 되리라 하며 존재를 붙잡는 갈망입니다.',
-   verse:'존재의 갈애는 있고자 하는 바람입니다.', children:[], links:['truth-cessation']},
-  {id:'craving-nonbeing', title:'비존재', count:0,
-   desc:'없어지고 싶은 바람, 무유애(無有愛). 내가 없게 되리라 하며 사라지려는 갈망입니다.',
-   verse:'비존재의 갈애는 없어지고자 하는 바람입니다.', children:[], links:['truth-cessation']},
-  {id:'nibbana', title:'열반', count:0,
-   desc:'탐·진·치가 완전히 꺼진 고요한 평화, 열반. 나고 죽음의 굴레를 벗어난 해탈의 자리이며, 부처님께서 가리키신 끝자락입니다.',
-   verse:'열반은 고요하고 꺼지지 않는 해탈의 평화입니다.', children:[], links:['truth-cessation','training-wisdom']},
-  {id:'path-view', title:'바른 견해', count:0,
-   desc:'사성제를 있는 그대로 보는 바른 앎(지혜). 괴로움과 그 길을 바르게 봅니다.',
-   verse:'바른 견해는 사성제를 바르게 보는 앎입니다.', children:[], links:['training-wisdom']},
-  {id:'path-thought', title:'바른 사유', count:0,
-   desc:'집착과 악의와 해침을 떠난 생각. 벗어나려는 생각, 자애와 비해(자비)의 생각입니다.',
-   verse:'바른 사유는 집착과 해침을 떠난 생각입니다.', children:[], links:['training-wisdom']},
-  {id:'path-speech', title:'바른 말', count:0,
-   desc:'거짓말·이간질·욕설·쓸데없는 말을 삼가는 바른 말입니다.',
-   verse:'바른 말은 네 가지 그릇된 말을 삼가는 것입니다.', children:[], links:['training-virtue']},
-  {id:'path-action', title:'바른 행위', count:0,
-   desc:'생명을 죽이지 않고, 훔치지 않고, 그릇된 성행위를 하지 않는 바른 몸가짐입니다.',
-   verse:'바른 행위는 몸으로 짓는 세 가지 그릇됨을 삼가는 것입니다.', children:[], links:['training-virtue']},
-  {id:'path-livelihood', title:'바른 생계', count:0,
-   desc:'그릇된 벌이를 떠나 정직하게 목숨을 잇는 바른 생활입니다.',
-   verse:'바른 생계는 그릇된 벌이를 떠난 정직한 삶입니다.', children:[], links:['training-virtue']},
-  {id:'path-effort', title:'바른 정진', count:0,
-   desc:'아직 일어나지 않은 나쁜 것을 막고, 이미 일어난 것을 쉬게 하며, 좋은 것을 일으키고 지키는 힘입니다.',
-   verse:'바른 정진은 게으름을 쫓고 선을 키우는 힘입니다.', children:[], links:['training-mind']},
-  {id:'path-mindfulness', title:'바른 마음챙김', count:0,
-   desc:'몸·느낌·마음·법의 사념처(신·수·심·법)를 지금 여기에서 또렷이 살피는 알아차림, 마음챙김입니다.',
-   verse:'바른 마음챙김은 사념처(신·수·심·법)를 또렷이 알아차리는 것입니다.', children:[], links:['training-mind']},
-  {id:'path-concentration', title:'바른 삼매', count:0,
-   desc:'마음이 한곳에 흔들리지 않고 가라앉아 고요해지는 바른 삼매(선정)입니다.',
-   verse:'바른 삼매는 마음이 흔들림 없이 가라앉는 것입니다.', children:[], links:['training-mind']},
-  {id:'three-trainings', title:'삼학', count:3,
-   desc:'부처님의 길을 이루는 세 가지 배움 — 계율, 선정, 지혜. 팔정도도 이 셋으로 나누어 살펴볼 수 있습니다.',
-   verse:'계율과 선정과 지혜, 세 배움이 함께 자라야 합니다.',
-   children:['training-virtue','training-mind','training-wisdom'], links:['truth-path']},
-  {id:'training-virtue', title:'계율', count:0,
-   desc:'몸과 말을 바르게 지키는 계율(지계). 팔정도의 바른 말·바른 행위·바른 생계가 여기에 들며, 보시와 함께 자비를 실천하는 바탕이 됩니다.',
-   verse:'계율(지계)은 몸과 말을 바르게 지키고 보시로 베푸는 배움입니다.', children:[], links:['path-speech','path-action','path-livelihood']},
-  {id:'training-mind', title:'선정', count:0,
-   desc:'마음을 고요히 가라앉히는 선정(삼매)의 배움. 자·비·희·사의 사무량심을 닦는 자리이기도 하며, 팔정도의 바른 정진·바른 마음챙김·바른 삼매가 여기에 듭니다.',
-   verse:'선정은 사무량심(자·비·희·사)과 함께 마음을 가라앉히는 배움입니다.', children:[], links:['path-effort','path-mindfulness','path-concentration']},
-  {id:'training-wisdom', title:'지혜', count:0,
-   desc:'있는 그대로 꿰뚫어 보는 지혜. 팔정도의 바른 견해·바른 사유가 여기에 들며, 번뇌를 끊고 해탈로 이끕니다.',
-   verse:'지혜는 있는 그대로 꿰뚫어 보고 해탈로 이끄는 배움입니다.', children:[], links:['path-view','path-thought','nibbana']},
-  {id:'three-marks', title:'삼법인', count:3,
-   desc:'모든 지어진 것에 함께하는 세 가지 표식 — 무상, 고, 무아. 업과 인과로 지어진 것이므로 변하고, 붙잡으면 괴롭고, 어디에도 변치 않는 내가 없습니다. 이것을 보면 집착이 가벼워집니다.',
-   verse:'무상하고, 변하는 것에 기대면 괴롭고, 어디에도 변치 않는 내가 없습니다.',
-   children:['mark-impermanence','mark-dukkha','mark-notself'], links:['four-noble-truths']},
-  {id:'mark-impermanence', title:'무상', count:0,
-   desc:'업과 인과로 지어진 모든 것은 변하고 흘러간다. 머무는 것 같아도 한순간도 그대로인 것이 없습니다.',
-   verse:'일체의 지어진 것은 덧없이 변합니다.', children:[], links:['four-noble-truths']},
-  {id:'mark-dukkha', title:'고(삼법인)', count:0,
-   desc:'변하는 것에 기대면 괴로움이 따른다. 무상한 것을 붙잡으려는 집착의 자리에 괴로움과 번뇌가 있습니다.',
-   verse:'변하는 것에 기댄 자리에 괴로움이 있습니다.', children:[], links:['truth-dukkha']},
-  {id:'mark-notself', title:'무아', count:0,
-   desc:'오온(색·수·상·행·식) 어디에도 변하지 않는 나라 할 만한 것이 없다. 몸도 느낌도 마음도 지어진 무리일 뿐입니다.',
-   verse:'모든 법에는 변치 않는 내가 없습니다.', children:[], links:['khandha-consciousness','khandha-form']}
-];
+/* 데이터 파일 주소의 ?v= — PAGE_VERS.diagram 과 함께 올린다 */
+const DATA_V = 'v261226-1356a';
 
-/* 평소 '전체 둥둥 보기' 연못에 뜨는 노드: [시작 각도(°), 궤도 반지름, 각속도(rad/s)] */
-const AMB = {
-  'four-noble-truths': [240, 58, 0.012],
-  'truth-dukkha': [155, 124, -0.017],
-  'truth-origin': [192, 134, 0.019],
-  'truth-cessation': [228, 118, -0.021],
-  'truth-path': [120, 126, 0.015],
-  'three-trainings': [62, 100, -0.013],
-  'training-virtue': [22, 142, 0.018],
-  'training-mind': [56, 150, -0.016],
-  'training-wisdom': [96, 142, 0.020],
-  'three-marks': [300, 100, 0.014],
-  'mark-impermanence': [265, 142, -0.019],
-  'mark-dukkha': [300, 144, 0.017],
-  'mark-notself': [336, 142, -0.018]
+/* 데이터·각주 연결은 첫 열기 때 한 번만 내려받아 세션 메모리에 둔다(저장소 저장 없음).
+   실패하면 다음 열기 때 다시 시도할 수 있게 약속을 비운다 */
+let diagramDataPromise = null;
+function loadDiagramData() {
+  if (diagramDataPromise) return diagramDataPromise;
+  diagramDataPromise = Promise.all([
+    fetch('./diagram-data.json?v=' + encodeURIComponent(DATA_V), { cache: 'no-cache' }),
+    fetch('./diagram-links.json?v=' + encodeURIComponent(DATA_V), { cache: 'no-cache' }).catch(function () { return null; })
+  ]).then(function (rs) {
+    const r1 = rs[0], r2 = rs[1];
+    if (!r1 || !r1.ok) { diagramDataPromise = null; throw new Error('diagram-data ' + (r1 ? r1.status : 'failed')); }
+    const pData = r1.json();
+    const pLinks = (r2 && r2.ok) ? r2.json().catch(function () { return null; }) : Promise.resolve(null);
+    return Promise.all([pData, pLinks]).then(function (out) {
+      return { data: out[0], links: out[1] || { nodes: {} } };
+    }, function (err) { diagramDataPromise = null; throw err; });
+  }, function (err) { diagramDataPromise = null; throw err; });
+  return diagramDataPromise;
+}
+
+const shortTitle = t => { const i = t.indexOf('('); return i > 0 ? t.slice(0, i) : t; };
+const wrapTitle = t => {
+  const s = shortTitle(t), sp = s.indexOf(' ');
+  return sp > 0 ? [s.slice(0, sp), s.slice(sp + 1)] : [s];
 };
-const AMBIENT_IDS = Object.keys(AMB);
-
-/* 평소 '전체 둥둥 보기' 연꽃 별자리 — 서로 겹치지 않는 세 겹 배치
-   (가운데 사성제 · 안쪽 꽃잎 6 · 바깥 꽃잎 6, 온 별자리가 아주 느리게 함께 돈다) */
-const POND_CENTER = 'four-noble-truths';
-const POND_LAYERS = [
-  { r: 110, a0: -90, ids: ['truth-dukkha', 'truth-origin', 'truth-cessation', 'truth-path', 'three-trainings', 'three-marks'] },
-  { r: 158, a0: -60, ids: ['training-virtue', 'training-mind', 'training-wisdom', 'mark-impermanence', 'mark-dukkha', 'mark-notself'] }
-];
-const POND_SLOT = {};
-POND_LAYERS.forEach((L, li) => L.ids.forEach((id, i) => {
-  POND_SLOT[id] = { r: L.r, a0: L.a0 + i * 60, ph: i * 1.7 + li * 0.9 };
-}));
-POND_SLOT[POND_CENTER] = { r: 0, a0: 0, ph: 0 };
+const titleFontSize = n => n.depth === 0 ? Math.max(14.5, Math.min(16, n.baseR * 0.44))
+  : n.count > 0 ? Math.max(12.5, Math.min(13.5, n.baseR * 0.41))
+  : Math.max(11.8, Math.min(12.6, n.baseR * 0.505));
 
 const CSS = `
 #diagramPanel{
@@ -289,7 +193,16 @@ html[data-theme="dark"] #diagramPanel{color-scheme:dark}
 .dg-jump::after{content:" →";color:var(--dg-count)}
 .dg-jump.is-link{border-color:var(--dg-sel-stroke)}
 .dg-jump:active{background:var(--dg-gold-soft);transform:scale(.96)}
-@media (max-width:344px){.dg-back{padding:0 11px 0 8px;font-size:12.5px}.dg-top-mid{padding-right:64px}.dg-page-title{font-size:17px}.dg-sheet h3{font-size:16.5px}.dg-desc{font-size:13.6px}.dg-chip{font-size:12px;padding:6px 11px}}
+.dg-notes{margin-top:12px;padding-top:11px;border-top:1px solid var(--dg-border)}
+.dg-notes[hidden]{display:none!important}
+.dg-notes-cap{font-size:11.5px;letter-spacing:.03em;color:var(--dg-muted);margin-bottom:6px}
+.dg-note{padding:8px 10px;border-radius:10px;border:1px solid var(--dg-border);background:var(--dg-btn)}
+.dg-note+.dg-note{margin-top:6px}
+.dg-note-head{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:3px}
+.dg-note-word{font-size:12.8px;font-weight:700;line-height:1.4;color:var(--dg-ink);letter-spacing:.01em}
+.dg-note-seq{font-size:11px;font-weight:600;line-height:1.45;padding:0 7px;border-radius:999px;border:1px solid var(--dg-border);background:var(--dg-sheet);color:var(--dg-muted);letter-spacing:.02em;white-space:nowrap}
+.dg-note-text{margin:0;font-size:13.2px;line-height:1.62;color:var(--dg-ink);word-break:keep-all}
+@media (max-width:344px){.dg-back{padding:0 11px 0 8px;font-size:12.5px}.dg-top-mid{padding-right:64px}.dg-page-title{font-size:17px}.dg-sheet h3{font-size:16.5px}.dg-desc{font-size:13.6px}.dg-chip{font-size:12px;padding:6px 11px}.dg-note-text{font-size:12.6px}}
 @media (prefers-reduced-motion: reduce){
   .dg-sheet{transition:none}
 }
@@ -407,9 +320,11 @@ export function mountDiagram(panelEl, opts) {
   const verseEl = mk('p', 'dg-verse', 'dgVerse', '');
   const linkRow = mk('div', 'dg-links-row', 'dgLinkRow', '');
   linkRow.hidden = true;
+  const notesEl = mk('div', 'dg-notes', 'dgNotes', '');
+  notesEl.hidden = true;
   info.appendChild(sheetClose);
   info.appendChild(crumbEl); info.appendChild(titleEl); info.appendChild(descEl);
-  info.appendChild(verseEl); info.appendChild(linkRow);
+  info.appendChild(verseEl); info.appendChild(linkRow); info.appendChild(notesEl);
 
   root.appendChild(top); root.appendChild(trailEl); root.appendChild(searchRow); root.appendChild(tools);
   root.appendChild(stage); root.appendChild(info);
@@ -474,86 +389,89 @@ export function mountDiagram(panelEl, opts) {
     stars.push({ el: el, ph: rnd() * 6.28, sp: 0.5 + rnd() * 1.3, baseOp: 0.55 + rnd() * 0.45 });
   }
 
-  /* ---------- 노드 데이터 ---------- */
-  const NODE = {}, ALL = [];
-  for (const d of DEFS) {
-    const n = {
-      id: d.id, title: d.title, count: d.count, desc: d.desc, verse: d.verse,
-      children: d.children.slice(), links: d.links.slice(),
-      parent: null, depth: 0, baseR: Math.min(48, 24 + 3 * d.count),
-      x: C, y: C, vx: 0, vy: 0, tx: C, ty: C,
-      sc: 1, scv: 0, scT: 1, js: 0, jv: 0,
-      visible: false, el: null, gEl: null
-    };
-    NODE[d.id] = n; ALL.push(n);
-  }
-  for (const n of ALL) for (const cid of n.children) { const c = NODE[cid]; if (c) c.parent = n.id; }
-  for (const n of ALL) { let p = n.parent; while (p) { n.depth++; p = NODE[p].parent; } }
-  for (const n of ALL) {
-    const h = hashStr(n.id);
-    n.ghost = {
-      ang: (h % 360) * Math.PI / 180,
-      rad: 164 + (h % 15),
-      sp: (h % 2 ? 1 : -1) * (0.005 + (h % 4) * 0.0015),
-      size: n.count > 0 ? 4.2 : 3.0
-    };
-    const ge = svgEl('circle', { r: n.ghost.size.toFixed(1), 'class': 'dg-ghost' });
-    ge.style.display = 'none';
-    ghostLayer.appendChild(ge);
-    n.gEl = ge;
-  }
+  /* ---------- 노드 데이터 ----------
+     diagram-data.json 을 첫 열기 때 한 번만 읽어 메모리에 둔다(localStorage 저장 없음).
+     nodes 43개(원래 30개 + 12연기 13개), 연못 배치는 pond.{center,layers,ambient,slots} */
+  let NODE = {}, ALL = [], POND_CENTER = '', POND_SLOT = {}, AMB = {}, AMBIENT_IDS = [], NOTES = {};
+  let dataReady = false, loadingPromise = null;
 
-  const shortTitle = t => { const i = t.indexOf('('); return i > 0 ? t.slice(0, i) : t; };
-  const wrapTitle = t => {
-    const s = shortTitle(t), sp = s.indexOf(' ');
-    return sp > 0 ? [s.slice(0, sp), s.slice(sp + 1)] : [s];
-  };
-  const titleFontSize = n => n.depth === 0 ? Math.max(14.5, Math.min(16, n.baseR * 0.44))
-    : n.count > 0 ? Math.max(12.5, Math.min(13.5, n.baseR * 0.41))
-    : Math.max(11.8, Math.min(12.6, n.baseR * 0.505));
-
-  for (const n of ALL) {
-    const g = svgEl('g', { 'class': 'dg-node depth-' + n.depth, 'data-id': n.id, transform: 'translate(200 200)', tabindex: '0', role: 'button' });
-    g.setAttribute('aria-label', n.title + (n.count > 0 ? ' · ' + n.count + '개 연결' : ''));
-    g.style.display = 'none';
-    const tip = svgEl('title');
-    tip.textContent = n.title + ' — ' + n.verse;
-    g.appendChild(tip);
-    const hit = svgEl('circle', { 'class': 'dg-hit', r: (n.baseR + 11).toFixed(1) });
-    g.appendChild(hit);
-    const ring = svgEl('circle', { 'class': 'dg-ring', r: (n.baseR + 5).toFixed(1) });
-    g.appendChild(ring);
-    const c = svgEl('circle', { 'class': 'dg-c', r: n.baseR.toFixed(1) });
-    g.appendChild(c);
-    const fs = titleFontSize(n);
-    const lines = wrapTitle(n.title);
-    const txt = svgEl('text', { 'font-size': fs.toFixed(1), 'dominant-baseline': 'central', 'aria-hidden': 'true' });
-    const y0 = lines.length > 1 ? -fs * 0.55 : (n.count > 0 ? -fs * 0.4 : 0);
-    lines.forEach((ln, i) => {
-      const ts = svgEl('tspan', { x: '0', y: (y0 + i * fs * 1.08).toFixed(1) });
-      ts.textContent = ln;
-      txt.appendChild(ts);
-    });
-    g.appendChild(txt);
-    let cnt = null;
-    if (n.count > 0) {
-      const dfs = Math.max(11.2, Math.min(12, fs * 0.84));
-      cnt = svgEl('text', { 'class': 'dg-count', 'font-size': dfs.toFixed(1), x: '0', y: (fs * 0.66).toFixed(1), 'dominant-baseline': 'central', 'aria-hidden': 'true' });
-      cnt.textContent = String(n.count);
-      g.appendChild(cnt);
+  function buildNodes(data) {
+    const POND = (data && data.pond) || {};
+    POND_CENTER = POND.center || 'four-noble-truths';
+    POND_SLOT = POND.slots || {};
+    AMB = POND.ambient || {};
+    AMBIENT_IDS = Object.keys(AMB);
+    NODE = {}; ALL.length = 0;
+    for (const d of ((data && data.nodes) || [])) {
+      const n = {
+        id: d.id, title: d.title, count: d.count, desc: d.desc, verse: d.verse,
+        children: (d.children || []).slice(), links: (d.links || []).slice(),
+        parent: null, depth: 0, baseR: Math.min(48, 24 + 3 * d.count),
+        x: C, y: C, vx: 0, vy: 0, tx: C, ty: C,
+        sc: 1, scv: 0, scT: 1, js: 0, jv: 0,
+        visible: false, el: null, gEl: null
+      };
+      NODE[d.id] = n; ALL.push(n);
     }
-    g.addEventListener('click', ev => {
-      ev.stopPropagation();
-      onNodeTap(n.id);
-    });
-    g.addEventListener('keydown', e => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        onNodeTap(n.id);
+    for (const n of ALL) for (const cid of n.children) { const c = NODE[cid]; if (c) c.parent = n.id; }
+    for (const n of ALL) { let p = n.parent; while (p) { n.depth++; p = NODE[p].parent; } }
+    for (const n of ALL) {
+      const h = hashStr(n.id);
+      n.ghost = {
+        ang: (h % 360) * Math.PI / 180,
+        rad: 164 + (h % 15),
+        sp: (h % 2 ? 1 : -1) * (0.005 + (h % 4) * 0.0015),
+        size: n.count > 0 ? 4.2 : 3.0
+      };
+      const ge = svgEl('circle', { r: n.ghost.size.toFixed(1), 'class': 'dg-ghost' });
+      ge.style.display = 'none';
+      ghostLayer.appendChild(ge);
+      n.gEl = ge;
+    }
+    for (const n of ALL) {
+      const g = svgEl('g', { 'class': 'dg-node depth-' + n.depth, 'data-id': n.id, transform: 'translate(200 200)', tabindex: '0', role: 'button' });
+      g.setAttribute('aria-label', n.title + (n.count > 0 ? ' · ' + n.count + '개 연결' : ''));
+      g.style.display = 'none';
+      const tip = svgEl('title');
+      tip.textContent = n.title + ' — ' + n.verse;
+      g.appendChild(tip);
+      const hit = svgEl('circle', { 'class': 'dg-hit', r: (n.baseR + 11).toFixed(1) });
+      g.appendChild(hit);
+      const ring = svgEl('circle', { 'class': 'dg-ring', r: (n.baseR + 5).toFixed(1) });
+      g.appendChild(ring);
+      const c = svgEl('circle', { 'class': 'dg-c', r: n.baseR.toFixed(1) });
+      g.appendChild(c);
+      const fs = titleFontSize(n);
+      const lines = wrapTitle(n.title);
+      const txt = svgEl('text', { 'font-size': fs.toFixed(1), 'dominant-baseline': 'central', 'aria-hidden': 'true' });
+      const y0 = lines.length > 1 ? -fs * 0.55 : (n.count > 0 ? -fs * 0.4 : 0);
+      lines.forEach((ln, i) => {
+        const ts = svgEl('tspan', { x: '0', y: (y0 + i * fs * 1.08).toFixed(1) });
+        ts.textContent = ln;
+        txt.appendChild(ts);
+      });
+      g.appendChild(txt);
+      let cnt = null;
+      if (n.count > 0) {
+        const dfs = Math.max(11.2, Math.min(12, fs * 0.84));
+        cnt = svgEl('text', { 'class': 'dg-count', 'font-size': dfs.toFixed(1), x: '0', y: (fs * 0.66).toFixed(1), 'dominant-baseline': 'central', 'aria-hidden': 'true' });
+        cnt.textContent = String(n.count);
+        g.appendChild(cnt);
       }
-    });
-    nodesLayer.appendChild(g);
-    n.el = g;
+      g.addEventListener('click', ev => {
+        ev.stopPropagation();
+        onNodeTap(n.id);
+      });
+      g.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onNodeTap(n.id);
+        }
+      });
+      nodesLayer.appendChild(g);
+      n.el = g;
+    }
+    dataReady = true;
   }
 
   /* ---------- 상태 ---------- */
@@ -655,7 +573,7 @@ export function mountDiagram(panelEl, opts) {
       const r = NODE[nbIds[i]].baseR;
       if (i % 2 === 0) maxO = Math.max(maxO, r); else maxI = Math.max(maxI, r);
     }
-    const rO = Math.min(130, POND_R - maxO - 5);
+    const rO = Math.min(cnt >= 10 ? 140 : 130, POND_R - maxO - 5);
     let rI = Math.max(rO * 0.67, center.baseR + maxI + 14);
     rI = Math.min(rI, rO - 14);
     const step = 360 / cnt;
@@ -701,6 +619,12 @@ export function mountDiagram(panelEl, opts) {
         let nb;
         if (S.mode === 'focus') {
           nb = neighborsOrdered(cid);
+          /* 꽃잎이 12개를 넘으면('12연기'처럼 사슬 자식이 많은 노드) 아이들·부모만 고리에 앉히고
+             곁가지 연결은 아래 카드의 '이어진 가르침' 칩으로 남긴다 — 꽃잎이 겹치지 않게 */
+          if (nb.length > 12) {
+            const hier = nb.filter(x => x === NODE[cid].parent || NODE[cid].children.indexOf(x) >= 0);
+            if (hier.length && hier.length <= 12) nb = hier;
+          }
         } else {
           const seen = {}; seen[cid] = 1; nb = [];
           for (const m of S.matches) if (!seen[m.id]) { seen[m.id] = 1; nb.push(m.id); }
@@ -904,6 +828,7 @@ export function mountDiagram(panelEl, opts) {
       verseEl.hidden = true;
       linkRow.textContent = '';
       linkRow.hidden = true;
+      renderNotes(null);
       return;
     }
     S.sel = id;
@@ -935,6 +860,36 @@ export function mountDiagram(panelEl, opts) {
         linkRow.appendChild(b);
       }
     } else linkRow.hidden = true;
+    renderNotes(NOTES[n.id] || null);
+  }
+  /* 니까야 각주 연결 — diagram-links.json 에서 맞은 각주만 조용히 보여 준다.
+     편수(seq)는 글자 배지로만 두고 니까야로 가는 링크는 아직 달지 않는다 */
+  function renderNotes(rows) {
+    notesEl.textContent = '';
+    if (!rows || !rows.length) { notesEl.hidden = true; return; }
+    notesEl.hidden = false;
+    const cap = document.createElement('div');
+    cap.className = 'dg-notes-cap';
+    cap.textContent = '니까야 각주 연결';
+    notesEl.appendChild(cap);
+    for (const r of rows) {
+      const box = document.createElement('div');
+      box.className = 'dg-note';
+      const head = document.createElement('div');
+      head.className = 'dg-note-head';
+      const w = document.createElement('span');
+      w.className = 'dg-note-word';
+      w.textContent = r.word;
+      const sq = document.createElement('span');
+      sq.className = 'dg-note-seq';
+      sq.textContent = r.seq + '편';
+      head.appendChild(w); head.appendChild(sq);
+      const p = document.createElement('p');
+      p.className = 'dg-note-text';
+      p.textContent = r.text;
+      box.appendChild(head); box.appendChild(p);
+      notesEl.appendChild(box);
+    }
   }
   /* 설명 카드는 연못 원 바로 아래 보통 흐름에 놓인다.
      페이지 스크롤을 저절로 움직이지 않는다(위쪽 머리글이 제자리에 있게) */
@@ -1023,6 +978,7 @@ export function mountDiagram(panelEl, opts) {
   }
   function jumpTo(id) { selectNode(id, false); }
   function backToPond() {
+    if (!dataReady) return;
     resetSearchFields();
     S.mode = 'pond'; S.focus = null; S.sel = null; S.anchor = null;
     S.trail = [];
@@ -1032,6 +988,7 @@ export function mountDiagram(panelEl, opts) {
     ensureLoop();
   }
   function runSearch() {
+    if (!dataReady) return;
     const q = searchInput.value.trim();
     clearBtn.hidden = q.length === 0;
     if (!q) {
@@ -1049,6 +1006,7 @@ export function mountDiagram(panelEl, opts) {
     ensureLoop();
   }
   function randomOther() {
+    if (!dataReady) return;
     const cur = S.mode === 'focus' ? S.focus : S.sel;
     const id = pickRandom(ALL.map(n => n.id), cur);
     if (id) selectNode(id, false);
@@ -1067,6 +1025,32 @@ export function mountDiagram(panelEl, opts) {
      손가락 확대·끌기·휠 확대를 두지 않는다. 연못 위에서는 페이지 세로 스크롤과
      원 탭(click)만 받는다 — 확대가 없으니 큰 원과 작은 원들이 함께 확 커지지 않는다 */
 
+  /* ---------- 첫 열기 데이터 읽기 ---------- */
+  function ensureData() {
+    if (dataReady || loadingPromise) return;
+    emptyEl.hidden = false;
+    emptyEl.textContent = '가르침 지도를 불러오는 중…';
+    loadingPromise = loadDiagramData().then(function (res) {
+      loadingPromise = null;
+      if (!res || !res.data || !res.data.nodes) throw new Error('empty diagram data');
+      NOTES = (res.links && res.links.nodes) || {};
+      buildNodes(res.data);
+      emptyEl.hidden = true;
+      if (!S.open) return;
+      resetSearchFields();
+      S.trail = []; S.mode = 'pond'; S.focus = null; S.sel = null; S.anchor = null;
+      applyLayout(true);
+      hideSheet();
+      renderTrail();
+      ensureLoop();
+    }).catch(function () {
+      loadingPromise = null;
+      if (!S.open) return;
+      emptyEl.hidden = false;
+      emptyEl.textContent = '가르침 지도를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요';
+    });
+  }
+
   /* ---------- 열기·닫기 ---------- */
   function open() {
     if (S.open) return;
@@ -1075,6 +1059,11 @@ export function mountDiagram(panelEl, opts) {
     resetSearchFields();
     S.trail = []; S.mode = 'pond'; S.focus = null; S.sel = null; S.anchor = null;
     panelEl.hidden = false;
+    if (!dataReady) {
+      ensureData();
+      try { backBtn.focus({ preventScroll: true }); } catch (e) {}
+      return;
+    }
     applyLayout(true);
     hideSheet();
     renderTrail();
