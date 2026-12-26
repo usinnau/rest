@@ -1,5 +1,5 @@
-/* voice.js v261226-1948b — 음성공양 전용 페이지 (열 때만 불러옵니다)
-   약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh }
+/* voice.js v261226-1950b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+   약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
    voice-data.json : { rev, updated, tracks:[ { id, title, author, mood, lyrics, instrumental, src, date, duration, reqId } ] }
@@ -426,6 +426,19 @@ export function mountVoice(panelEl, ctx){
     $('#vcReq').hidden = view !== 'request';
     $('#vcDone').hidden = view !== 'done';
   }
+  /* 폰 뒤로 가기: 상세·신청으로 들어갈 때 기록을 쌓아, 뒤로 가면 목록으로 돌아옵니다 */
+  function navView(v, replace){
+    if (view === v){ showView(); return; }
+    view = v; showView();
+    try {
+      if (replace) history.replaceState({ tab:'voice', voiceView:v }, '');
+      else history.pushState({ tab:'voice', voiceView:v }, '');
+    } catch(e){}
+  }
+  function backToList(){
+    if (history.state && history.state.tab === 'voice' && history.state.voiceView && history.state.voiceView !== 'list') history.back();
+    else { view = 'list'; showView(); syncUI(); }
+  }
   function scrollTop(){
     const y = panelEl.getBoundingClientRect().top + window.scrollY - 70;
     window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
@@ -484,11 +497,11 @@ export function mountVoice(panelEl, ctx){
   /* ---------- 상세(가사) 보기 ---------- */
   function openDetail(id){
     const t = tracks.find(x => x.id === id); if (!t) return;
-    detailId = id; view = 'detail';
+    detailId = id; navView('detail');
     const d = $('#vcDetail'); d.textContent = '';
     const wrap = document.createElement('div'); wrap.className = 'vc-detail';
     const back = document.createElement('button'); back.type = 'button'; back.className = 'vc-btn sm'; back.style.justifySelf = 'start';
-    back.innerHTML = VC_ICO.back + ' 목록'; back.addEventListener('click', () => { view = 'list'; showView(); syncUI(); });
+    back.innerHTML = VC_ICO.back + ' 목록'; back.addEventListener('click', backToList);
     const lc = document.createElement('div'); lc.className = 'vc-lyric-card';
     const trow = document.createElement('div'); trow.className = 'vc-dtrow';
     const h = document.createElement('h3'); h.className = 'vc-dtitle'; h.textContent = t.title || '무제'; trow.appendChild(h);
@@ -721,7 +734,7 @@ export function mountVoice(panelEl, ctx){
   /* ---------- 신청(만들어주기) ---------- */
   function say(text){ msgEl.textContent = text; msgEl.hidden = false; }
   function openReq(){
-    view = 'request'; showView(); msgEl.hidden = true;
+    navView('request'); msgEl.hidden = true;
     try { const n = $('#vcInAuthor'); if (!n.value && ctx.nick) n.value = clip(ctx.nick.get(), VC_MAX.author); } catch(e){}
     try { $('#vcInTitle').focus({ preventScroll: true }); } catch(e){}
     scrollTop();
@@ -752,7 +765,7 @@ export function mountVoice(panelEl, ctx){
       });
       if (rawAuthor && ctx.nick){ try { ctx.nick.save(rawAuthor); } catch(e){} }
       $('#vcInTitle').value = ''; $('#vcInAuthor').value = ''; lyrEl.value = ''; paintCount();
-      view = 'done'; showView(); scrollTop(); loadMine();
+      navView('done', true); scrollTop(); loadMine();
     } catch (e) {
       const s = String((e && e.code) || '') + ' ' + String((e && e.message) || '');
       if (/permission-denied|unauthenticated|permission/i.test(s)) say('아직 신청을 받아 두는 곳이 준비 중이어서 글이 저장되지 않았어요. 조금 뒤에 다시 올려 주세요.');
@@ -762,8 +775,8 @@ export function mountVoice(panelEl, ctx){
     }
   }
   $('#vcOpenReq').addEventListener('click', openReq);
-  $('#vcReqBack').addEventListener('click', () => { view = 'list'; showView(); syncUI(); });
-  $('#vcDoneBack').addEventListener('click', () => { view = 'list'; showView(); syncUI(); });
+  $('#vcReqBack').addEventListener('click', backToList);
+  $('#vcDoneBack').addEventListener('click', backToList);
   $('#vcSubmit').addEventListener('click', () => {
     if (busy) return;
     if (!clip(lyrEl.value, VC_MAX.lyrics)){ $('#vcAskBg').hidden = false; return; }
@@ -890,6 +903,13 @@ export function mountVoice(panelEl, ctx){
     /* 다른 메뉴로 옮겨도 노래는 조용히 이어집니다. 라디오·글 듣기가 시작될 때만 멈춥니다. */
     close(){ vcOpen = false; $('#vcAskBg').hidden = true; updateMini(); },
     isOpen(){ return vcOpen; },
+    handlePopState(){
+      if (!vcOpen || view === 'list') return false;
+      const st = history.state;
+      view = (st && st.tab === 'voice' && st.voiceView) ? st.voiceView : 'list';
+      showView(); syncUI(); scrollTop();
+      return true;
+    },
     refresh(){ loadP = null; loadTracks(); }
   };
 }
