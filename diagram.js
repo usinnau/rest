@@ -262,7 +262,7 @@ html[data-theme="dark"] #diagramPanel{
 .dg-ring{fill:none;stroke:var(--dg-sel-stroke);stroke-width:1.3;opacity:0}
 .dg-node.is-match .dg-ring{opacity:.85;stroke-dasharray:3 5}
 .dg-node.is-sel .dg-ring{opacity:.72;stroke-dasharray:none}
-.dg-node text{fill:var(--dg-node-ink);font-family:var(--sans);font-weight:600;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:var(--dg-text-halo);stroke-width:2.8px;stroke-linejoin:round;stroke-linecap:round}
+.dg-node text{fill:var(--dg-node-ink);font-family:var(--sans);font-weight:600;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:var(--dg-text-halo);stroke-width:2.6px;stroke-linejoin:round;stroke-linecap:round}
 .dg-node.depth-0 text{font-weight:700}
 .dg-node.is-sel text{fill:var(--dg-sel-ink);stroke:var(--dg-sel)}
 .dg-node .dg-count{fill:var(--dg-node-count);font-weight:700}
@@ -472,7 +472,7 @@ export function mountDiagram(panelEl, opts) {
     const n = {
       id: d.id, title: d.title, count: d.count, desc: d.desc, verse: d.verse,
       children: d.children.slice(), links: d.links.slice(),
-      parent: null, depth: 0, baseR: Math.min(48, 22.5 + 3.2 * d.count),
+      parent: null, depth: 0, baseR: Math.min(48, 24 + 3 * d.count),
       x: C, y: C, vx: 0, vy: 0, tx: C, ty: C,
       sc: 1, scv: 0, scT: 1, js: 0, jv: 0,
       visible: false, el: null, gEl: null
@@ -500,9 +500,9 @@ export function mountDiagram(panelEl, opts) {
     const s = shortTitle(t), sp = s.indexOf(' ');
     return sp > 0 ? [s.slice(0, sp), s.slice(sp + 1)] : [s];
   };
-  const titleFontSize = n => n.depth === 0 ? Math.max(13.5, Math.min(15, n.baseR * 0.42))
-    : n.count > 0 ? Math.max(12, Math.min(13, n.baseR * 0.4))
-    : Math.max(11, Math.min(12, n.baseR * 0.5));
+  const titleFontSize = n => n.depth === 0 ? Math.max(14.5, Math.min(16, n.baseR * 0.44))
+    : n.count > 0 ? Math.max(12.5, Math.min(13.5, n.baseR * 0.41))
+    : Math.max(11.8, Math.min(12.6, n.baseR * 0.505));
 
   for (const n of ALL) {
     const g = svgEl('g', { 'class': 'dg-node depth-' + n.depth, 'data-id': n.id, transform: 'translate(200 200)', tabindex: '0', role: 'button' });
@@ -529,7 +529,7 @@ export function mountDiagram(panelEl, opts) {
     g.appendChild(txt);
     let cnt = null;
     if (n.count > 0) {
-      const dfs = Math.max(11, Math.min(11.5, fs * 0.82));
+      const dfs = Math.max(11.2, Math.min(12, fs * 0.84));
       cnt = svgEl('text', { 'class': 'dg-count', 'font-size': dfs.toFixed(1), x: '0', y: (fs * 0.66).toFixed(1), 'dominant-baseline': 'central', 'aria-hidden': 'true' });
       cnt.textContent = String(n.count);
       g.appendChild(cnt);
@@ -634,7 +634,7 @@ export function mountDiagram(panelEl, opts) {
     if (cnt <= 8) {
       let maxR = 0;
       for (const id of nbIds) maxR = Math.max(maxR, NODE[id].baseR);
-      let baseR = cnt <= 1 ? 110 : cnt <= 3 ? 114 : cnt <= 4 ? 124 : cnt <= 5 ? 118 : 128;
+      let baseR = cnt <= 1 ? 108 : cnt <= 3 ? 112 : cnt <= 4 ? 120 : cnt <= 5 ? 114 : cnt === 6 ? 118 : 122;
       baseR = Math.min(baseR, POND_R - maxR - 6);
       const step = 360 / cnt;
       const start = iP >= 0 ? (90 - iP * step) : -90;
@@ -655,7 +655,7 @@ export function mountDiagram(panelEl, opts) {
       const r = NODE[nbIds[i]].baseR;
       if (i % 2 === 0) maxO = Math.max(maxO, r); else maxI = Math.max(maxI, r);
     }
-    const rO = Math.min(138, POND_R - maxO - 5);
+    const rO = Math.min(130, POND_R - maxO - 5);
     let rI = Math.max(rO * 0.67, center.baseR + maxI + 14);
     rI = Math.min(rI, rO - 14);
     const step = 360 / cnt;
@@ -985,10 +985,26 @@ export function mountDiagram(panelEl, opts) {
     } else linkRow.hidden = true;
     info.scrollTop = 0;
   }
+  function keepFocusAboveSheet() {
+    if (!S.open || !S.sheet) return;
+    if (typeof window.scrollBy !== 'function') return;
+    const sh = info.offsetHeight || 0;
+    const avail = (window.innerHeight || 800) - sh;
+    if (avail < 220) return;
+    const r = stage.getBoundingClientRect();
+    const cy = r.top + r.height / 2;
+    const target = avail * 0.5 + 12;
+    const d = cy - target;
+    if (d > 24) {
+      try { window.scrollBy({ top: d, behavior: reduce ? 'auto' : 'smooth' }); }
+      catch (e) { try { window.scrollBy(0, d); } catch (e2) {} }
+    }
+  }
   function showSheet() {
     S.sheet = true;
     info.classList.add('is-open');
     info.setAttribute('aria-hidden', 'false');
+    requestAnimationFrame(keepFocusAboveSheet);
   }
   function hideSheet() {
     S.sheet = false;
