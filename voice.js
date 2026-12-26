@@ -1,4 +1,4 @@
-/* voice.js v261226-1916b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261226-1919b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -10,7 +10,7 @@
  * - 구성: voice.js(화면/로직) · voice-data.json(곡 목록) · audio/voice/(음원, m4a 96kbps 기본)
  * - Firestore: voice_requests(신청 대기함, 공개 읽기·create/update/delete 잠금) · voice_likes(공유 좋아요, 모두 읽기·본인 uid ±1·삭제 금지)
  * - 곡 추가: audio/voice/{YYYY-MM-DD}-{slug}.m4a + voice-data.json(rev +1, 신청곡은 "reqId": "<docId>" 포함, no-cache 자동 반영)
- * - track 키: id, title, author(가림/익명), mood(5종), lyrics(원문 그대로), instrumental, src, date, duration(초), likes, hidden, source(user|doban|gilbeot), reqId(신청곡만), kind(narration|song, 신청곡은 신청 종류 그대로 — 상세 글 이름표 구분용)
+ * - track 키: id, title, author(가림/익명), mood(5종), lyrics(원문 그대로), instrumental, src, date, duration(초), likes, hidden, source(user|doban|gilbeot), reqId(신청곡만), kind(narration|song, 신청곡은 신청 종류 그대로 — 상세 글 이름표 구분용), cues([[시작초,"줄"],...] 소리 따라 글 표시 시간표 — 글 있는 곡은 제작 때 반드시 함께 넣음)
  * - 곡 정리: source==='doban'||'gilbeot' → hidden:true 숨기기(파일 보존) / source==='user' → 목록 제거 + 파일 정리
  * - 고정 원칙: 만들어주기 전용(업로드 추가 금지, 종류 셀렉트바·보컬 라디오는 신청 폼 고정) · [제목][법명/이름] 한 행 + ctx.mask 가림 · 임시 배너 유지 · 탭 이동 후 재생 유지 & 라디오 자동 정지
  * - 배포: voice.js 수정 시에만 index.html PAGE_VERS.voice와 머리말 버전 동시 +1 (#siteVer 수동 수정 금지) · python3 check_site.py 통과 필수 · 다른 분리 페이지 및 firestore.rules 임의 수정 금지
@@ -23,7 +23,8 @@
  * 3) 담당 필터(필수): 길벗은 kind == 'narration' 건만 처리한다(lyrics 있으면 vocal 목소리로 낭독+반주, 비어 있으면 멜로디 연주곡).
  *    그 밖(kind == 'song' 등 나머지)은 도반 담당이므로 절대 건드리지 말고 건너뛴다. kind 없는 옛 신청도 도반 담당으로 본다.
  * 4) 제작·등록: mood 에 맞춰 60~120초, m4a 96kbps · 5MB 이하 → audio/voice/{YYYY-MM-DD}-{slug}.m4a
- *    voice-data.json: tracks 에 한 곡 추가(rev +1, id 새로, source:'gilbeot', hidden:false, likes:0, "reqId":"<docId>" 포함) · updated 오늘 날짜
+ *    voice-data.json: tracks 에 한 곡 추가(rev +1, id 새로, source:'gilbeot', hidden:false, likes:0, "reqId":"<docId>", kind:'narration' 포함) · updated 오늘 날짜
+ *    글 따라 표시 필수: 낭독 문장마다 시작 초를 재어 cues:[[초,"줄"],...] 시간표를 곡과 함께 등록한다(상세에서 지금 읽는 줄이 진하게 표시됨).
  * 5) python3 check_site.py → SITE_CHECK_PASS 확인 → voice-data.json·audio/voice/ 만 commit & push (origin main).
  * 6) Firestore 삭제 불필요: 화면이 reqId 로 자동 완료 처리하므로 그대로 두면 대기 목록에서 사라짐.
  * 7) 이 작업 중 voice.js·index.html·#siteVer·voice_likes·voice_requests create/update/delete 규칙·다른 모듈은 건드리지 않음.
@@ -117,6 +118,10 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px}
   .vc-lyric-lbl{margin:14px 0 10px;font-family:var(--serif);font-size:11.5px;letter-spacing:.08em;color:var(--gold)}
   .vc-lyric{margin:0;font-family:var(--serif);font-size:15.5px;line-height:2.05;color:var(--ink);white-space:pre-wrap;word-break:break-word}
   .vc-lyric.is-none{font-size:13.5px;color:var(--ink-soft)}
+  .vc-cue{display:block;transition:opacity .35s}
+  .vc-lyric.sync .vc-cue{opacity:.42}
+  .vc-cue.done{opacity:.72}
+  .vc-cue.on{opacity:1;font-weight:700}
   .vc-player{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:2px 12px;padding:12px 14px;border-radius:16px;border:1px solid var(--line-soft);background:var(--card);box-shadow:var(--shadow)}
   .vc-player .vc-play{width:48px;height:48px}
   .vc-player .vc-play svg{width:20px;height:20px}
@@ -483,8 +488,11 @@ export function mountVoice(panelEl, ctx){
     const meta = document.createElement('div'); meta.className = 'vc-dmeta';
     meta.textContent = (t.author || '익명') + (t.date ? ' · ' + t.date : ''); lc.appendChild(meta);
     const ll = document.createElement('p'); ll.className = 'vc-lyric-lbl'; ll.textContent = t.kind === 'narration' ? '쓴 글 · 낭독' : '쓴 글 · 가사'; lc.appendChild(ll);
-    const ly = document.createElement('p'); ly.className = 'vc-lyric';
-    if (String(t.lyrics || '').trim()) ly.textContent = t.lyrics;
+    const ly = document.createElement('p'); ly.className = 'vc-lyric'; ly.id = 'vcLyric';
+    if (Array.isArray(t.cues) && t.cues.length){
+      t.cues.forEach(c => { const sp = document.createElement('span'); sp.className = 'vc-cue'; sp.dataset.t = +c[0] || 0; sp.textContent = c[1] || ''; ly.appendChild(sp); });
+    }
+    else if (String(t.lyrics || '').trim()) ly.textContent = t.lyrics;
     else { ly.classList.add('is-none'); ly.textContent = '가사 없이 조용한 멜로디로 빚은 곡입니다.'; }
     lc.appendChild(ly);
     const pl = document.createElement('div'); pl.className = 'vc-player';
@@ -529,6 +537,17 @@ export function mountVoice(panelEl, ctx){
     try { localStorage.setItem('shimteo.voice.loop', loop ? '1' : '0'); } catch(e){}
     syncUI();
   }
+  let cueIdx = -1;
+  function paintCues(){
+    const ly = $('#vcLyric'); if (!ly) return;
+    const spans = ly.querySelectorAll('.vc-cue'); if (!spans.length) return;
+    const pos = (view === 'detail' && detailId === curId) ? (audio.currentTime || 0) : -1;
+    ly.classList.toggle('sync', pos >= 0);
+    let idx = -1;
+    spans.forEach((sp, i) => { if (pos >= (+sp.dataset.t || 0)) idx = i; });
+    spans.forEach((sp, i) => { sp.classList.toggle('on', i === idx); sp.classList.toggle('done', idx > i); });
+    if (idx !== cueIdx){ cueIdx = idx; if (idx >= 0 && !audio.paused) spans[idx].scrollIntoView({ block:'nearest', behavior:'smooth' }); }
+  }
   function syncTime(){
     const t = tracks.find(x => x.id === curId); if (!t) return;
     const dur = (isFinite(audio.duration) && audio.duration > 0) ? audio.duration : (t.duration || 0);
@@ -543,7 +562,7 @@ export function mountVoice(panelEl, ctx){
       const c = $('#vcDCur'); if (c) c.textContent = fmt(pos);
       const o = $('#vcDTot'); if (o) o.textContent = fmt(dur);
     }
-    paintMiniProgress();
+    paintMiniProgress(); paintCues();
   }
   function syncUI(){
     const playing = !audio.paused && !audio.ended;
@@ -566,7 +585,7 @@ export function mountVoice(panelEl, ctx){
     }
     const dl = $('#vcDLoop'); if (dl) dl.setAttribute('aria-pressed', String(loop));
     miniLoop.setAttribute('aria-pressed', String(loop));
-    syncTime(); updateMini();
+    syncTime(); paintCues(); updateMini();
   }
   /* 미니 플레이어: 재생 중이고 ‘음성공양간’ 밖에 있을 때만 보입니다.
      탭을 옮기면 index.html 이 그 탭을 먼저 숨기고 close() 를 부르지만,
