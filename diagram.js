@@ -39,7 +39,7 @@ const SPR = {
 };
 
 /* 데이터 파일 주소의 ?v= — PAGE_VERS.diagram 과 함께 올린다 */
-const DATA_V = 'v261226-1556a';
+const DATA_V = 'v261226-1558a';
 
 /* '법' 2차 펼침 기억 — 이 기기의 localStorage에만 남는 작은 표시 하나(서버 전송 없음).
    · null    : 처음 → 고요한 연못의 '법' 하나를 보여 주고 'seen'으로 적는다
@@ -259,14 +259,15 @@ html[data-theme="dark"] #diagramPanel{color-scheme:dark}
 .dg-trail-chip.dg-trail-home{color:var(--dg-count)}
 .dg-trail-chip.is-cur{border-color:var(--dg-sel-stroke);background:var(--dg-gold-soft);color:var(--dg-ink);cursor:default}
 .dg-trail-sep{flex:none;color:var(--dg-muted);font-size:11px;opacity:.7;padding:0 1px}
-.dg-search-row{position:relative;display:flex;align-items:center;margin:10px 0 8px}
-#dgSearch{flex:1;min-width:0;width:100%;padding:10px 38px 10px 15px;border:1px solid var(--dg-border);border-radius:999px;background:var(--dg-btn);color:var(--dg-ink);font:inherit;font-size:13.5px;line-height:1.35;outline:none;-webkit-appearance:none;appearance:none;caret-color:var(--dg-sel-stroke)}
+.dg-search-row{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;margin:10px 0 0}
+.dg-search-box{position:relative;flex:1 1 auto;min-width:0;display:flex;align-items:center}
+#dgSearch{flex:1 1 auto;min-width:0;width:100%;height:38px;padding:0 34px 0 13px;border:1px solid var(--dg-border);border-radius:999px;background:var(--dg-btn);color:var(--dg-ink);font:inherit;font-size:13.5px;line-height:1.35;outline:none;-webkit-appearance:none;appearance:none;caret-color:var(--dg-sel-stroke)}
 #dgSearch::placeholder{color:var(--dg-muted);opacity:.9}
 #dgSearch:focus{border-color:var(--dg-sel-stroke);box-shadow:0 0 0 2px var(--dg-gold-soft)}
-.dg-search-clear{position:absolute;right:5px;width:30px;height:30px;border:0;border-radius:50%;background:transparent;color:var(--dg-muted);font-size:14px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.dg-search-clear{position:absolute;top:50%;right:3px;transform:translateY(-50%);width:28px;height:28px;border:0;border-radius:50%;background:transparent;color:var(--dg-muted);font-size:13px;line-height:1;cursor:pointer;display:grid;place-items:center}
 .dg-search-clear[hidden]{display:none!important}
-.dg-tools{display:flex;flex-wrap:nowrap;gap:8px;margin:0 0 2px}
-.dg-chip{flex:1 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;padding:7px 10px;border-radius:999px;border:1px solid var(--dg-border);background:var(--dg-btn);color:var(--dg-ink);font:inherit;font-size:12.5px;line-height:1.4;cursor:pointer;white-space:nowrap;transition:transform .12s ease,background .15s ease}
+.dg-tools{display:flex;flex-wrap:nowrap;gap:6px;flex:none}
+.dg-chip{flex:none;min-width:0;display:inline-flex;align-items:center;justify-content:center;height:38px;padding:0 12px;border-radius:999px;border:1px solid var(--dg-border);background:var(--dg-btn);color:var(--dg-ink);font:inherit;font-size:12.5px;line-height:1;cursor:pointer;white-space:nowrap;transition:transform .12s ease,background .15s ease}
 .dg-chip:active{background:var(--dg-gold-soft);transform:scale(.96)}
 .dg-stage{position:relative;width:100%;max-width:460px;margin:14px auto 0;aspect-ratio:1/1}
 .dg-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;display:block;touch-action:pan-y;-webkit-user-drag:none}
@@ -344,7 +345,7 @@ html[data-theme="dark"] #diagramPanel{color-scheme:dark}
 .dg-note-word{font-size:12.8px;font-weight:700;line-height:1.4;color:var(--dg-ink);letter-spacing:.01em}
 .dg-note-seq{font-size:11px;font-weight:600;line-height:1.45;padding:0 7px;border-radius:999px;border:1px solid var(--dg-border);background:var(--dg-sheet);color:var(--dg-muted);letter-spacing:.02em;white-space:nowrap}
 .dg-note-text{margin:0;font-size:13.2px;line-height:1.62;color:var(--dg-ink);word-break:keep-all}
-@media (max-width:344px){.dg-sheet h3{font-size:16.5px}.dg-desc{font-size:13.6px}.dg-tools{gap:6px}.dg-chip{font-size:12px;padding:6px 8px}.dg-note-text{font-size:12.6px}}
+@media (max-width:344px){.dg-sheet h3{font-size:16.5px}.dg-desc{font-size:13.6px}.dg-search-row{gap:5px}.dg-tools{gap:5px}.dg-chip{font-size:12px;padding:0 9px}#dgSearch{font-size:13px;padding-left:12px;padding-right:32px}.dg-note-text{font-size:12.6px}}
 @media (prefers-reduced-motion: reduce){
   .dg-sheet{transition:none}
 }
@@ -392,6 +393,7 @@ export function mountDiagram(panelEl, opts) {
   trailEl.hidden = true;
 
   const searchRow = mk('div', 'dg-search-row');
+  const searchBox = mk('div', 'dg-search-box');
   const searchInput = mk('input', '', 'dgSearch');
   searchInput.type = 'text';
   searchInput.value = '';
@@ -399,20 +401,24 @@ export function mountDiagram(panelEl, opts) {
   searchInput.setAttribute('enterkeyhint', 'search');
   searchInput.setAttribute('autocomplete', 'off');
   searchInput.setAttribute('spellcheck', 'false');
-  searchInput.setAttribute('placeholder', '키워드 검색 (예: 갈애, 팔정도)');
+  searchInput.setAttribute('placeholder', '검색 (예: 갈애, 팔정도)');
   searchInput.setAttribute('aria-label', '다이어그램에서 가르침 빠른 검색');
   const clearBtn = mk('button', 'dg-search-clear', 'dgSearchClear', '✕');
   clearBtn.type = 'button';
   clearBtn.hidden = true;
   clearBtn.setAttribute('aria-label', '검색어 지우기');
-  searchRow.appendChild(searchInput); searchRow.appendChild(clearBtn);
+  searchBox.appendChild(searchInput); searchBox.appendChild(clearBtn);
+  searchRow.appendChild(searchBox);
 
   const tools = mk('div', 'dg-tools');
-  const pondBtn = mk('button', 'dg-chip', 'dgPondBtn', '전체 둥둥 보기');
+  const pondBtn = mk('button', 'dg-chip', 'dgPondBtn', '전체');
   pondBtn.type = 'button';
-  const randomBtn = mk('button', 'dg-chip', 'dgRandomBtn', '다른 곳 랜덤');
+  pondBtn.setAttribute('aria-label', '전체 둥둥 보기');
+  const randomBtn = mk('button', 'dg-chip', 'dgRandomBtn', '랜덤');
   randomBtn.type = 'button';
+  randomBtn.setAttribute('aria-label', '다른 곳 랜덤');
   tools.appendChild(pondBtn); tools.appendChild(randomBtn);
+  searchRow.appendChild(tools);
 
   const stage = mk('div', 'dg-stage');
   const svg = svgEl('svg', {
@@ -460,8 +466,8 @@ export function mountDiagram(panelEl, opts) {
   info.appendChild(crumbEl); info.appendChild(titleEl); info.appendChild(descEl);
   info.appendChild(verseEl); info.appendChild(backHintEl); info.appendChild(linkRow); info.appendChild(notesEl);
 
-  /* 위에서 아래로: 검색어 → 버튼 둘 → 살펴본 길(흔적) → 연못 → 설명 카드 */
-  root.appendChild(searchRow); root.appendChild(tools); root.appendChild(trailEl);
+  /* 위에서 아래로: 검색창+버튼 둘 한 줄 → 살펴본 길(흔적) → (14px) → 연못 → 설명 카드 */
+  root.appendChild(searchRow); root.appendChild(trailEl);
   root.appendChild(stage); root.appendChild(info);
   panelEl.appendChild(root);
 
