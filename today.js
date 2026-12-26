@@ -1466,7 +1466,7 @@ async function refreshPostsIfStale(){
          때만 띄우고, 이미 그 새 글을 보고 있으면 띄우지 않습니다 */
       const prevLatestId = storedLatestPostId();
       const showNewPostToast = !!prevLatestId && prevLatestId !== list[0].id &&
-        (ctx.getState().tab !== 'today' || currentPostId !== list[0].id);
+        ctx.getState().tab !== 'today';
       posts = list;
       menuBadgePost();
       if (ttsSavedMode && ttsSavedIds.length) {
@@ -1518,7 +1518,7 @@ async function loadPosts(){
        처음 방문(기록 없음)이거나 이미 그 새 글을 보고 있으면 띄우지 않습니다 */
     const prevLatestId = storedLatestPostId();
     const showNewPostToast = !!prevLatestId && prevLatestId !== posts[0].id &&
-      (ctx.getState().tab !== 'today' || currentPostId !== posts[0].id);
+      ctx.getState().tab !== 'today';
     rememberLatestPostId(posts[0].id);
     armReadSentinel();
     if (showNewPostToast) notifyShimteo('새 쉼터 소식이 도착했습니다 🪷', 'all');
