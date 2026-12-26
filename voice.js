@@ -1,4 +1,4 @@
-/* voice.js v261226-2246b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261226-2256b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -21,7 +21,7 @@
  *    → documents[] 의 name 마지막 조각이 docId. fields: title·author·mood·lyrics·kind·vocal(stringValue), instrumental(booleanValue), status, createdAt(timestampValue).
  *    kind: 'narration'(1. 입력하신 글로 낭독) | 'song'(2. 입력하신 글로 노래), vocal: 'female'(여성) | 'male'(남성). 종류는 앞으로 추가될 수 있음.
  * 2) 이미 만든 신청은 제외: voice-data.json tracks[].reqId 와 같은 docId.
- * 3) 담당 필터(필수): 길벗은 kind == 'narration' 건만 처리한다(lyrics 있으면 vocal 목소리로 낭독+반주, 비어 있으면 멜로디 연주곡).
+ * 3) 담당 필터(필수): 길벗은 kind == 'narration' 건만 처리한다(vocal 목소리로 낭독+반주). 글이 비어 있는 신청은 받지 않는다(멜로디 연주곡 지원 없음).
  *    그 밖(kind == 'song' 등 나머지)은 도반 담당이므로 절대 건드리지 말고 건너뛴다. kind 없는 옛 신청도 도반 담당으로 본다.
  * 4) 제작·등록: mood 에 맞춰 60~120초, m4a 96kbps · 5MB 이하 → audio/voice/{YYYY-MM-DD}-{slug}.m4a
  *    voice-data.json: tracks 에 한 곡 추가(rev +1, id 새로, source:'gilbeot', hidden:false, likes:0, "reqId":"<docId>", kind:'narration' 포함) · updated 오늘 날짜
@@ -111,6 +111,14 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px}
   .vc-msg[hidden]{display:none}
   .vc-submit{width:100%}
   .vc-note{margin:11px 0 0;font-size:11.5px;line-height:1.7;color:var(--ink-faint)}
+  .vc-confirm-bg{position:fixed;inset:0;z-index:1250;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(20,18,14,.52)}
+  .vc-confirm-bg[hidden]{display:none}
+  .vc-confirm{width:100%;max-width:360px;max-height:82vh;overflow:auto;padding:22px 20px 18px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);box-shadow:0 16px 40px rgba(0,0,0,.24)}
+  .vc-confirm h3{margin:0 0 8px;font-family:var(--serif);font-size:16.5px;line-height:1.5;text-align:center}
+  .vc-confirm p{margin:0 0 12px;font-size:13px;line-height:1.7;color:var(--ink-soft);text-align:center}
+  .vc-confirm-body{margin:0 0 16px;padding:12px 14px;border-radius:12px;background:var(--card-2);font-size:14px;line-height:1.8;white-space:pre-wrap;word-break:break-word}
+  .vc-confirm-acts{display:flex;justify-content:center;gap:10px}
+  .vc-confirm-acts .vc-btn{min-width:96px}
   .vc-chips{display:flex;flex-wrap:wrap;gap:6px}
   .vc-chip{padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card-2);color:var(--ink-soft);font-family:var(--sans);font-size:12.5px;cursor:pointer}
   .vc-chip[aria-pressed="true"]{background:var(--sage-soft);border-color:rgba(76,107,83,.45);color:var(--sage);font-weight:600}
@@ -143,13 +151,6 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px}
   .vc-done-ico svg{width:42px;height:42px}
   .vc-done h3{margin:6px 0 6px;font-family:var(--serif);font-size:17px;color:var(--ink)}
   .vc-done p{margin:0;font-size:13px;line-height:1.75;color:var(--ink-soft)}
-  .vc-ask-bg{position:fixed;inset:0;z-index:1250;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(20,18,14,.52)}
-  .vc-ask-bg[hidden]{display:none}
-  .vc-ask{width:100%;max-width:340px;padding:22px 20px 18px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);box-shadow:0 16px 40px rgba(0,0,0,.24);text-align:center}
-  .vc-ask h3{margin:0 0 8px;font-family:var(--serif);font-size:16.5px;line-height:1.5;color:var(--ink)}
-  .vc-ask p{margin:0 0 16px;font-size:13px;line-height:1.7;color:var(--ink-soft)}
-  .vc-ask-acts{display:flex;justify-content:center;gap:10px}
-  .vc-ask-acts .vc-btn{min-width:96px}
   .vc-adm{padding:10px 12px;border-radius:14px;border:1px dashed var(--line);background:var(--card-2);font-size:12.5px;color:var(--ink-soft)}
   .vc-adm summary{display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;color:var(--ink-soft);list-style:none}
   .vc-adm summary::-webkit-details-marker{display:none}
@@ -275,13 +276,15 @@ const VC_HTML = `
     <div id="vcAdmSlot"></div>
   </div>
 
-  <div class="vc-ask-bg" id="vcAskBg" hidden>
-    <div class="vc-ask" role="dialog" aria-modal="true" aria-labelledby="vcAskTitle">
-      <h3 id="vcAskTitle">가사 없는 조용한 멜로디로 만들어 드릴까요?</h3>
-      <p>쓰신 글이 없어도 괜찮습니다. 고르신 분위기에 맞춰 가사 없는 잔잔한 연주곡으로 빚어 드릴게요.</p>
-      <div class="vc-ask-acts">
-        <button type="button" class="vc-btn pri" id="vcAskYes">예</button>
-        <button type="button" class="vc-btn" id="vcAskNo">아니오</button>
+
+  <div class="vc-confirm-bg" id="vcConfirmBg" hidden>
+    <div class="vc-confirm" role="dialog" aria-modal="true" aria-labelledby="vcConfirmTitle">
+      <h3 id="vcConfirmTitle">이렇게 신청할까요?</h3>
+      <p>한 번 신청하면 수정할 수 없습니다.<br>오타가 없는지 살펴봐 주세요.</p>
+      <div class="vc-confirm-body" id="vcConfirmBody"></div>
+      <div class="vc-confirm-acts">
+        <button type="button" class="vc-btn pri" id="vcConfirmYes">예</button>
+        <button type="button" class="vc-btn" id="vcConfirmNo">아니오</button>
       </div>
     </div>
   </div>
@@ -863,7 +866,7 @@ export function mountVoice(panelEl, ctx){
     try { $('#vcInTitle').focus({ preventScroll: true }); } catch(e){}
     scrollTop();
   }
-  async function doSubmit(instrumental){
+  async function doSubmit(){
     if (busy) return;
     busy = true;
     const btn = $('#vcSubmit'), old = btn.textContent;
@@ -872,8 +875,8 @@ export function mountVoice(panelEl, ctx){
     const titleIn = clip(maskText($('#vcInTitle').value), VC_MAX.title);
     const rawAuthor = clip($('#vcInAuthor').value, VC_MAX.author);
     const authorIn = clip(maskName(rawAuthor), VC_MAX.author);
-    const lyrics = instrumental ? '' : clip(maskText(lyrEl.value), VC_MAX.lyrics);
-    const title = titleIn || (instrumental ? '고요한 멜로디' : '무제');
+    const lyrics = clip(maskText(lyrEl.value), VC_MAX.lyrics);
+    const title = titleIn || '무제';
     const author = authorIn || '익명';
     try {
       const f = await ctx.readyForWrite();
@@ -885,7 +888,7 @@ export function mountVoice(panelEl, ctx){
       await f.addDoc(f.collection(f.db, 'voice_requests'), {
         uid: uid, title: title, author: author, mood: moodSel, lyrics: lyrics,
         kind: kindIn, vocal: vocalIn,
-        instrumental: !!instrumental, status: 'waiting', createdAt: f.serverTimestamp()
+        instrumental: false, status: 'waiting', createdAt: f.serverTimestamp()
       });
       if (rawAuthor && ctx.nick){ try { ctx.nick.save(rawAuthor); } catch(e){} }
       $('#vcInTitle').value = ''; $('#vcInAuthor').value = ''; lyrEl.value = ''; paintCount();
@@ -904,13 +907,22 @@ export function mountVoice(panelEl, ctx){
   $('#vcDoneBack').addEventListener('click', backToList);
   $('#vcSubmit').addEventListener('click', () => {
     if (busy) return;
-    if (!clip(lyrEl.value, VC_MAX.lyrics)){ $('#vcAskBg').hidden = false; return; }
-    doSubmit(false);
+    if (!clip(lyrEl.value, VC_MAX.lyrics)){
+      say('글을 적어 주세요.');
+      try { lyrEl.focus(); lyrEl.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch(e){}
+      return;
+    }
+    const kindLbl2 = ($('#vcKind') && $('#vcKind').value === 'narration') ? '낭독' : '노래';
+    const vocalLbl = (panelEl.querySelector('input[name="vcVocal"]:checked') || {}).value === 'male' ? '남성' : '여성';
+    const title2 = clip(maskText($('#vcInTitle').value), VC_MAX.title) || '무제';
+    const author2 = clip(maskName(clip($('#vcInAuthor').value, VC_MAX.author)), VC_MAX.author) || '익명';
+    $('#vcConfirmBody').textContent = title2 + ' · ' + author2 + '\n' + kindLbl2 + ' · ' + vocalLbl + ' · ' + moodSel + '\n\n' + clip(maskText(lyrEl.value), VC_MAX.lyrics);
+    $('#vcConfirmBg').hidden = false;
   });
-  $('#vcAskYes').addEventListener('click', () => { $('#vcAskBg').hidden = true; doSubmit(true); });
-  $('#vcAskNo').addEventListener('click', () => {
-    $('#vcAskBg').hidden = true;
-    try { lyrEl.focus(); lyrEl.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch(e){}
+  $('#vcConfirmYes').addEventListener('click', () => { $('#vcConfirmBg').hidden = true; doSubmit(); });
+  $('#vcConfirmNo').addEventListener('click', () => {
+    $('#vcConfirmBg').hidden = true;
+    try { lyrEl.focus(); } catch(e){}
   });
 
   /* ---------- ?lotus 관리자 전용 : 간편 제작 ---------- */
@@ -1029,7 +1041,7 @@ export function mountVoice(panelEl, ctx){
       renderList(); loadTracks(); syncUI(); loadMine(); loadLikes();
     },
     /* 다른 메뉴로 옮겨도 노래는 조용히 이어집니다. 라디오·글 듣기가 시작될 때만 멈춥니다. */
-    close(){ vcOpen = false; $('#vcAskBg').hidden = true; updateMini(); },
+    close(){ vcOpen = false; const cb = $('#vcConfirmBg'); if (cb) cb.hidden = true; updateMini(); },
     isOpen(){ return vcOpen; },
     handlePopState(){
       if (!vcOpen || view === 'list') return false;
