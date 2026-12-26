@@ -1221,7 +1221,10 @@ function sgInitZoom(){
     else if (e.touches.length === 1) {
       mode = 'pan'; sx = e.touches[0].clientX; sy = e.touches[0].clientY; ox = sgZoom.x; oy = sgZoom.y;
       const now = Date.now();
-      if (now - lastTap < 300) { if (sgZoom.scale > 1) sgZoomReset(); else { sgZoom.scale = 2; sgZoomApply(); } }
+      if (now - lastTap < 300) { if (sgZoom.scale > 1) sgZoomReset(); else { sgZoom.scale = 2; sgZoomApply(); }
+        const block = ev => { ev.stopPropagation(); ev.preventDefault(); };
+        document.addEventListener('click', block, { capture:true, once:true });
+        setTimeout(() => document.removeEventListener('click', block, { capture:true }), 500); }
       lastTap = now;
     }
   }, { passive:true });
