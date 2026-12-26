@@ -1,4 +1,4 @@
-/* voice.js v261226-1713a — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261226-1714a — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -32,7 +32,7 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px}
   .vc-empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:24px 16px;border-radius:var(--radius);border:1px dashed var(--line);background:var(--card-2);color:var(--ink-soft);font-size:13.5px;line-height:1.8;text-align:center}
   .vc-empty svg{width:32px;height:32px;color:var(--sage);opacity:.85}
   .vc-empty p{margin:0}
-  .vc-row{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:2px 10px;padding:12px 12px 9px;border-radius:16px;border:1px solid var(--line-soft);background:var(--card);box-shadow:var(--shadow)}
+  .vc-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:2px 10px;padding:12px 12px 9px;border-radius:16px;border:1px solid var(--line-soft);background:var(--card);box-shadow:var(--shadow)}
   .vc-row.on{border-color:rgba(76,107,83,.45);background:linear-gradient(180deg,var(--card),var(--sage-soft))}
   .vc-play{width:42px;height:42px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--card-2);color:var(--sage);display:grid;place-items:center;flex:none;cursor:pointer}
   .vc-play svg{width:18px;height:18px}
@@ -49,6 +49,12 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px}
   .vc-loop{width:32px;height:32px;padding:0;flex:none;border-radius:50%;border:1px solid var(--line-soft);background:transparent;color:var(--ink-faint);display:grid;place-items:center;cursor:pointer}
   .vc-loop svg{width:16px;height:16px}
   .vc-loop[aria-pressed="true"]{color:var(--sage);border-color:rgba(76,107,83,.45);background:var(--sage-soft)}
+  .vc-like{display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:3px 9px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink-soft);font-family:var(--sans);font-size:12px;font-weight:600;line-height:1;cursor:pointer;align-self:center;touch-action:manipulation}
+  .vc-like svg{width:15px;height:15px;flex:none}
+  .vc-like[aria-pressed="true"]{border-color:#d98a9e;background:#fbeef1;color:#b23a5e}
+  .vc-like[aria-pressed="true"] svg path{fill:#d94f70;stroke:#d94f70}
+  html[data-theme="dark"] .vc-like[aria-pressed="true"]{background:rgba(217,79,112,.16);border-color:rgba(217,138,158,.55);color:#F2A9BC}
+  .vc-dhead .vc-like{margin-top:9px}
   .vc-rtitle{margin:12px 0 2px;font-family:var(--serif);font-size:18px;font-weight:700;color:var(--ink)}
   .vc-lbl{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin:12px 0 5px;font-size:13px;font-weight:600;color:var(--ink)}
   .vc-lbl span{font-weight:400;font-size:11.5px;color:var(--ink-faint)}
@@ -126,7 +132,8 @@ const VC_ICO = {
   back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></svg>',
   pen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3l4 4L9 19l-5 1 1-5Z"/><path d="M14.5 5.5l4 4"/></svg>',
   copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h9"/></svg>',
-  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.7 2.7L16 9.5"/></svg>'
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.7 2.7L16 9.5"/></svg>',
+  like: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5C7 16.5 3.5 13.2 3.5 9.3 3.5 6.4 5.7 4.5 8.2 4.5c1.6 0 3 .8 3.8 2.1.8-1.3 2.2-2.1 3.8-2.1 2.5 0 4.7 1.9 4.7 4.8 0 3.9-3.5 7.2-8.5 11.2Z"/></svg>'
 };
 const VC_HTML = `
   <div class="vc-wrap">
@@ -250,6 +257,64 @@ export function mountVoice(panelEl, ctx){
   const maskText = v => { try { return ctx.mask ? ctx.mask.text(v) : v; } catch(e){ return v; } };
   const maskName = v => { try { return ctx.mask ? ctx.mask.name(v) : v; } catch(e){ return v; } };
 
+  /* ---------- 좋아요 (사경과 같은 하트·토글. 기기에 먼저 남기고, 서버 voice_likes 가 열려 있으면 함께 셉니다) ---------- */
+  const LIKE_LS = 'shimteo.voice.likes.v1';
+  let likeStore = {}, likeDoc = {};
+  try { const o = JSON.parse(localStorage.getItem(LIKE_LS) || 'null'); if (o && typeof o === 'object') likeStore = o; } catch(e){}
+  const saveLikes = () => { try { localStorage.setItem(LIKE_LS, JSON.stringify(likeStore)); } catch(e){} };
+  const uidNow = () => (ctx.getUid ? ctx.getUid() : '');
+  const serverLiked = id => { const d = likeDoc[id]; const u = uidNow(); return !!(d && u && Array.isArray(d.likedBy) && d.likedBy.includes(u)); };
+  const likeOn = id => serverLiked(id) || !!likeStore[id];
+  const likeCount = id => {
+    const t = tracks.find(x => x.id === id) || {};
+    const d = likeDoc[id];
+    const base = (d && typeof d.likes === 'number') ? d.likes : (t.likes || 0);
+    return Math.max(0, base + ((likeStore[id] && !serverLiked(id)) ? 1 : 0));
+  };
+  function paintLikes(){
+    panelEl.querySelectorAll('.vc-like').forEach(b => {
+      const id = b.dataset.id, on = likeOn(id), n = likeCount(id);
+      b.setAttribute('aria-pressed', String(on));
+      b.setAttribute('aria-label', (on ? '좋아요 취소, 지금 ' : '좋아요, 지금 ') + n + '개');
+      b.innerHTML = VC_ICO.like + '<span>' + n + '</span>';
+    });
+  }
+  function makeLike(id){
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'vc-like'; b.dataset.id = id;
+    b.addEventListener('click', () => toggleLike(id));
+    return b;
+  }
+  async function toggleLike(id){
+    const wasOn = likeOn(id);
+    if (wasOn) delete likeStore[id]; else likeStore[id] = 1;
+    saveLikes(); paintLikes();
+    try {
+      if (!uidNow()) await ctx.readyForWrite();
+      const uid = uidNow();
+      const f = await ctx.readyForWrite();
+      if (!f || !uid) throw new Error('no auth');
+      const cur = likeDoc[id] || { likes: (tracks.find(x => x.id === id) || {}).likes || 0, likedBy: [] };
+      if (wasOn){
+        await f.setDoc(f.doc(f.db, 'voice_likes', id), { likedBy: f.arrayRemove(uid), likes: f.increment(-1) }, { merge: true });
+        likeDoc[id] = { likes: Math.max(0, (cur.likes || 0) - 1), likedBy: (cur.likedBy || []).filter(u => u !== uid) };
+      } else {
+        await f.setDoc(f.doc(f.db, 'voice_likes', id), { likedBy: f.arrayUnion(uid), likes: f.increment(1) }, { merge: true });
+        likeDoc[id] = { likes: (cur.likes || 0) + 1, likedBy: (cur.likedBy || []).concat([uid]) };
+        delete likeStore[id]; saveLikes();
+      }
+    } catch(e){ /* 서버 규칙·연결이 없으면 기기에만 남기고 조용히 넘어갑니다 */ }
+    paintLikes();
+  }
+  async function loadLikes(){
+    try {
+      const f = await ctx.readyFirebase();
+      if (!f) return;
+      const snap = await f.getDocs(f.collection(f.db, 'voice_likes'));
+      snap.forEach(d => { likeDoc[d.id] = d.data() || {}; });
+      paintLikes();
+    } catch(e){}
+  }
+
   /* ---------- 분위기 칩 ---------- */
   const moodWrap = $('#vcMoods');
   VC_MOODS.forEach(m => {
@@ -342,9 +407,10 @@ export function mountVoice(panelEl, ctx){
       const lp = document.createElement('button'); lp.type = 'button'; lp.className = 'vc-loop'; lp.setAttribute('aria-pressed', String(loop)); lp.setAttribute('aria-label', '반복 재생'); lp.innerHTML = VC_ICO.loop;
       lp.addEventListener('click', toggleLoop);
       bar.append(cur, seek, tot, lp);
-      row.append(pb, main, bar);
+      row.append(pb, main, makeLike(t.id), bar);
       box.appendChild(row);
     });
+    paintLikes();
   }
 
   /* ---------- 상세(가사) 보기 ---------- */
@@ -360,6 +426,7 @@ export function mountVoice(panelEl, ctx){
     const h = document.createElement('h3'); h.className = 'vc-dtitle'; h.textContent = t.title || '무제'; head.appendChild(h);
     const meta = document.createElement('div'); meta.className = 'vc-dmeta';
     meta.textContent = (t.author || '익명') + (t.date ? ' · ' + t.date : ''); head.appendChild(meta);
+    head.appendChild(makeLike(t.id));
     const lc = document.createElement('div'); lc.className = 'vc-lyric-card';
     const ll = document.createElement('p'); ll.className = 'vc-lyric-lbl'; ll.textContent = '쓴 글 · 가사'; lc.appendChild(ll);
     const ly = document.createElement('p'); ly.className = 'vc-lyric';
@@ -381,7 +448,7 @@ export function mountVoice(panelEl, ctx){
     pl.append(pb, bg);
     wrap.append(back, head, lc, pl);
     d.appendChild(wrap);
-    showView(); syncUI(); scrollTop();
+    showView(); syncUI(); paintLikes(); scrollTop();
   }
 
   /* ---------- 소리 재생 (한 개의 <audio> 를 함께 씁니다) ---------- */
@@ -617,7 +684,7 @@ export function mountVoice(panelEl, ctx){
     open(){
       vcOpen = true; showView();
       if (!loaded) loaded = true;
-      renderList(); loadTracks(); syncUI(); loadMine();
+      renderList(); loadTracks(); syncUI(); loadMine(); loadLikes();
     },
     /* 다른 메뉴로 옮겨도 노래는 조용히 이어집니다. 라디오·글 듣기가 시작될 때만 멈춥니다. */
     close(){ vcOpen = false; $('#vcAskBg').hidden = true; },
