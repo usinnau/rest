@@ -1,4 +1,4 @@
-/* voice.js v261226-1712a — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261226-1713a — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -62,6 +62,10 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px}
   .vc-file{display:flex;align-items:center;gap:8px;padding:11px 13px;border-radius:12px;border:1px dashed var(--line);background:var(--card-2);color:var(--ink-soft);font-size:13px;cursor:pointer}
   .vc-file svg{width:17px;height:17px;color:var(--sage);flex:none}
   .vc-file-txt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .vc-row2{display:flex;gap:8px;flex-wrap:nowrap;align-items:flex-end}
+  .vc-row2>div{min-width:0}
+  .vc-f1{flex:1.5}
+  .vc-f2{flex:1}
   .vc-count{margin:5px 2px 12px;text-align:right;font-family:var(--mono);font-size:11px;color:var(--ink-faint)}
   .vc-msg{margin:0 0 10px;padding:10px 12px;border-radius:12px;border:1px solid rgba(200,155,75,.45);background:var(--gold-soft);color:#7A5A1E;font-size:12.5px;line-height:1.65}
   html[data-theme="dark"] .vc-msg{color:var(--gold)}
@@ -156,10 +160,10 @@ const VC_HTML = `
           <option value="upload" selected>직접 업로드 (음악 파일 5MB 이하)</option>
           <option value="make">만들어주기 (글로 새벽 노래 제작)</option>
         </select>
-        <label class="vc-lbl" for="vcInTitle">제목 <span>비워 두셔도 괜찮아요</span></label>
-        <input class="vc-in" id="vcInTitle" type="text" maxlength="40" autocomplete="off" placeholder="예) 새벽의 고요">
-        <label class="vc-lbl" for="vcInAuthor">법명 / 이름 <span>비워 두시면 익명 · 이름·번호는 가려서 저장해요</span></label>
-        <input class="vc-in" id="vcInAuthor" type="text" maxlength="20" autocomplete="off" placeholder="익명">
+        <div class="vc-row2">
+          <div class="vc-f1"><label class="vc-lbl" for="vcInTitle">제목</label><input class="vc-in" id="vcInTitle" type="text" maxlength="40" autocomplete="off" placeholder="예) 새벽의 고요"></div>
+          <div class="vc-f2"><label class="vc-lbl" for="vcInAuthor">이름</label><input class="vc-in" id="vcInAuthor" type="text" maxlength="20" autocomplete="off" placeholder="법명/이름"></div>
+        </div>
         <div id="vcUpBox">
           <div class="vc-lbl">음악 파일 <span>MP3 · M4A · OGG · 5MB 이하</span></div>
           <label class="vc-file" for="vcInFile">${VC_ICO.note}<span class="vc-file-txt" id="vcFileTxt">노래 파일 고르기</span><input class="sr" id="vcInFile" type="file" accept="audio/mpeg,audio/mp4,audio/ogg,.mp3,.m4a,.ogg" aria-label="음악 파일 고르기"></label>
@@ -175,7 +179,7 @@ const VC_HTML = `
         <div class="vc-count" id="vcCount">0 / 1,000자</div>
         <div class="vc-msg" id="vcReqMsg" role="status" aria-live="polite" hidden></div>
         <button type="button" class="vc-btn pri vc-submit" id="vcSubmit">음성공양 올리기</button>
-        <p class="vc-note">글 1,000자 · 음악 파일 5MB 이하(MP3·M4A·OGG) · 올려 주신 글은 새벽에 노래로 빚어져 <b>음성공양</b> 목록에 올라갑니다. 실명·주소·전화번호처럼 함께 알려지고 싶지 않은 내용은 적지 말아 주세요.</p>
+        <p class="vc-note">글 1,000자 · 음악 파일 5MB 이하(MP3·M4A·OGG) · 이름을 비워 두시면 익명으로 남고, 이름·번호는 가려서 저장해요. 올려 주신 글은 새벽에 노래로 빚어져 <b>음성공양</b> 목록에 올라갑니다.</p>
       </div>
     </div>
 
@@ -455,6 +459,7 @@ export function mountVoice(panelEl, ctx){
   function say(text){ msgEl.textContent = text; msgEl.hidden = false; }
   function openReq(){
     view = 'request'; showView(); setMode(modeSel.value);
+    try { const n = $('#vcInAuthor'); if (!n.value && ctx.nick) n.value = clip(ctx.nick.get(), VC_MAX.author); } catch(e){}
     try { $('#vcInTitle').focus({ preventScroll: true }); } catch(e){}
     scrollTop();
   }
@@ -465,7 +470,8 @@ export function mountVoice(panelEl, ctx){
     btn.disabled = true; btn.textContent = '마음을 올리는 중…';
     msgEl.hidden = true;
     const titleIn = clip(maskText($('#vcInTitle').value), VC_MAX.title);
-    const authorIn = clip(maskName($('#vcInAuthor').value), VC_MAX.author);
+    const rawAuthor = clip($('#vcInAuthor').value, VC_MAX.author);
+    const authorIn = clip(maskName(rawAuthor), VC_MAX.author);
     const lyrics = instrumental ? '' : clip(maskText(lyrEl.value), VC_MAX.lyrics);
     const title = titleIn || (instrumental ? '고요한 멜로디' : '무제');
     const author = authorIn || '익명';
@@ -477,6 +483,7 @@ export function mountVoice(panelEl, ctx){
         uid: uid, title: title, author: author, mood: moodSel, lyrics: lyrics,
         instrumental: !!instrumental, status: 'waiting', createdAt: f.serverTimestamp()
       });
+      if (rawAuthor && ctx.nick){ try { ctx.nick.save(rawAuthor); } catch(e){} }
       $('#vcInTitle').value = ''; $('#vcInAuthor').value = ''; lyrEl.value = ''; paintCount();
       try { fileIn.value = ''; fileTxt.textContent = '노래 파일 고르기'; } catch(_){}
       view = 'done'; showView(); scrollTop(); loadMine();
