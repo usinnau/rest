@@ -1,5 +1,5 @@
 {
-  "rev": 3,
+  "rev": 4,
   "updated": "2026-12-26",
   "tracks": [
     {
@@ -25,10 +25,10 @@
       "instrumental": false,
       "src": "audio/voice/2026-12-26-gotong-ui-somyeol.m4a",
       "date": "2026-12-26",
-      "duration": 76,
+      "duration": 90,
       "likes": 0,
       "hidden": false,
-      "source": "user",
+      "source": "doban",
       "reqId": "KW8uLt4SGjF1ExJ3B0uP"
     }
   ]
