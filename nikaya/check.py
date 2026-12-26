@@ -199,6 +199,9 @@ for fp in files:
         if re.search(r"원문의\s*반복\s*생략|생략\s*부호|반복\s*생략\s*부호", item["body"]):
             fail(f"seq {seq}: meta explanation inserted in body (keep …pe… as-is, no explanatory note)")
         body_no_p = re.sub(r"\[P\].*?\[/P\]", "", item["body"], flags=re.S)
+        for _hm in re.finditer(r"([가-힣]+) ?\(([一-鿿]+)\)", item["title"]+" "+item["sub"]):
+            if _hm.group(0) in ("마하수다사나경 (大善見王經)",): continue
+            if len(_hm.group(1)) != len(_hm.group(2)): fail(f"seq {seq}: title hanja mismatch {_hm.group(0)!r}")
         if re.search(r"(제자은|승가은|부처은|아난다은)", body_no_p):
             fail(f"seq {seq}: particle error")
         for _hm in re.finditer(r"([가-힣]+)\(([一-鿿]+)\)", body_no_p):
