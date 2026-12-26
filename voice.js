@@ -1,4 +1,4 @@
-/* voice.js — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261226-1710a — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -6,6 +6,14 @@
    신청은 Firestore voice_requests 에 익명 열쇠(uid)와 함께 저장합니다(글만, 소리 파일 아님).
    ?lotus 관리자 모드에서만 아래쪽에 작은 '간편 제작' 상자가 보입니다. */
 const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px}
+  .vc-banner{margin:0;padding:9px 13px;border-radius:12px;border:1px solid var(--line-soft);background:var(--card-2);color:var(--ink-soft);font-size:12.5px;text-align:center;line-height:1.5}
+  .vc-mine{margin-top:12px;padding:10px 12px;border-radius:14px;border:1px solid var(--line-soft);background:var(--card-2)}
+  .vc-mine-h{margin-bottom:6px;font-family:var(--serif);font-size:12.5px;color:var(--ink-soft)}
+  .vc-mine-list{display:grid;gap:5px}
+  .vc-mine-item{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--ink-soft)}
+  .vc-mine-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .vc-wait{flex:none;padding:1px 8px;border-radius:999px;background:var(--gold-soft);color:#8C6A2C;font-size:11px;white-space:nowrap}
+  html[data-theme="dark"] .vc-wait{color:var(--gold)}
   .vc-head,.vc-card{padding:18px 16px 16px;border-radius:var(--radius);border:1px solid var(--line-soft);background:linear-gradient(180deg,var(--card),var(--card-2));box-shadow:var(--shadow)}
   html[data-theme="dark"] .vc-head,html[data-theme="dark"] .vc-card{background:linear-gradient(180deg,#201d17,#191712)}
   .vc-card{padding:16px 14px 15px}
@@ -113,6 +121,7 @@ const VC_ICO = {
 };
 const VC_HTML = `
   <div class="vc-wrap">
+    <p class="vc-banner">여기는 임시로 운영하는 음성공양간입니다.</p>
     <div class="vc-head">
       <span class="vc-eyebrow">${VC_ICO.note} 음성공양 · 音聲供養</span>
       <h2 class="vc-title">새벽에 빚은 노래</h2>
@@ -124,6 +133,10 @@ const VC_HTML = `
 
     <div id="vcListWrap">
       <div class="vc-list" id="vcList"><div class="vc-empty">음성공양을 불러오는 중…</div></div>
+      <div class="vc-mine" id="vcMine" hidden>
+        <div class="vc-mine-h">나의 대기 중인 음성공양</div>
+        <div class="vc-mine-list" id="vcMineList"></div>
+      </div>
     </div>
 
     <div id="vcDetail" hidden></div>
@@ -187,6 +200,7 @@ const VC_ADM_HTML = `
         <button type="button" class="vc-btn sm" id="vcAdList">신청함 새로고침</button>
       </div>
       <div class="vc-adm-pend" id="vcAdPend">신청함을 불러오려면 ‘신청함 새로고침’을 눌러 주세요.</div>
+      <div class="vc-adm-pend" id="vcAdTracks"></div>
       <p class="vc-adm-note">음악 파일은 5MB 이하(MP3·M4A·OGG)로 올려 주세요.</p>
     </div>
   </details>
@@ -241,18 +255,19 @@ export function mountVoice(panelEl, ctx){
       .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(d => { tracks = (Array.isArray(d && d.tracks) ? d.tracks : []).filter(t => t && t.src).map((t, i) => Object.assign({}, t, { id: String(t.id || ('t' + (i + 1))) })); })
       .catch(() => { tracks = []; loadP = null; })
-      .then(() => { if (view === 'list') { renderList(); syncUI(); } });
+      .then(() => { if (view === 'list') { renderList(); syncUI(); } if (ctx.isAdminUrl) renderAdmTracks(); });
     return loadP;
   }
   function renderList(){
     const box = $('#vcList'); box.textContent = '';
-    if (!tracks.length){
+    const shown = tracks.filter(t => !t.hidden);
+    if (!shown.length){
       const e = document.createElement('div'); e.className = 'vc-empty';
       e.innerHTML = VC_ICO.note;
       const p = document.createElement('p'); p.textContent = '아직 첫 음성공양이 기다리고 있어요. 여러분의 마음을 글로 올려 주시면 새벽에 노래로 빚어 드릴게요.';
       e.appendChild(p); box.appendChild(e); return;
     }
-    tracks.forEach(t => {
+    shown.forEach(t => {
       const row = document.createElement('div'); row.className = 'vc-row'; row.dataset.id = t.id;
       const pb = document.createElement('button'); pb.type = 'button'; pb.className = 'vc-play'; pb.innerHTML = VC_ICO.play;
       pb.setAttribute('aria-label', (t.title || '무제') + ' 재생');
@@ -321,6 +336,7 @@ export function mountVoice(panelEl, ctx){
   function stopOtherSound(){
     try { ctx.radio.stop(); } catch(e){}
     try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch(e){}
+    try { document.querySelectorAll('audio').forEach(a => { if (a !== audio && !a.paused) a.pause(); }); } catch(e){}
   }
   function playTrack(id){
     const t = tracks.find(x => x.id === id); if (!t) return;
@@ -414,7 +430,7 @@ export function mountVoice(panelEl, ctx){
         instrumental: !!instrumental, status: 'waiting', createdAt: f.serverTimestamp()
       });
       $('#vcInTitle').value = ''; $('#vcInAuthor').value = ''; lyrEl.value = ''; paintCount();
-      view = 'done'; showView(); scrollTop();
+      view = 'done'; showView(); scrollTop(); loadMine();
     } catch (e) {
       const s = String((e && e.code) || '') + ' ' + String((e && e.message) || '');
       if (/permission-denied|unauthenticated|permission/i.test(s)) say('아직 신청을 받아 두는 곳이 준비 중이어서 글이 저장되지 않았어요. 조금 뒤에 다시 올려 주세요.');
@@ -453,10 +469,60 @@ export function mountVoice(panelEl, ctx){
     L.push('→ 위 분위기와 글을 살려 한국어 찬불가·게송 노래 한 곡을 빚어 주세요. ' + (inst ? '가사 없이 ' : '가사는 고치지 말고 쓴 그대로 부르며, ') + '빠르게 결을 읽어 어울리는 리듬·박자로 60~120초, 음악 파일은 5MB 이하 MP3(64~96kbps 모노)로 audio/voice/ 에 저장하고 voice-data.json 에 한 곡 추가해 주세요.');
     return L.join('\n');
   };
+  /* ---------- 나의 대기 중인 음성공양 (신청한 본인만) ---------- */
+  const vcMs = v => (v && typeof v.toMillis === 'function') ? v.toMillis() : (typeof v === 'number' ? v : 0);
+  async function loadMine(){
+    const host = $('#vcMine'), box = $('#vcMineList');
+    if (ctx.isAdminUrl){ host.hidden = true; return; }
+    try {
+      const f = await ctx.readyForWrite();
+      const uid = ctx.getUid ? ctx.getUid() : '';
+      if (!f || !uid){ host.hidden = true; return; }
+      const snap = await f.getDocs(f.query(f.collection(f.db, 'voice_requests'), f.where('uid', '==', uid), f.limit(20)));
+      const items = []; snap.forEach(d => items.push(Object.assign({ id: d.id }, d.data())));
+      items.sort((a, b) => vcMs(b.createdAt) - vcMs(a.createdAt));
+      box.textContent = '';
+      if (!items.length){ host.hidden = true; return; }
+      items.slice(0, 5).forEach(it => {
+        const row = document.createElement('div'); row.className = 'vc-mine-item';
+        const tx = document.createElement('span'); tx.className = 'vc-mine-t';
+        tx.textContent = (it.title || '고요한 멜로디') + ' · ' + (it.mood || '') + ((it.instrumental || !String(it.lyrics || '').trim()) ? ' · 연주곡' : '');
+        const bd = document.createElement('span'); bd.className = 'vc-wait'; bd.textContent = '대기 중';
+        row.append(tx, bd); box.appendChild(row);
+      });
+      host.hidden = false;
+    } catch (e) { host.hidden = true; }
+  }
+
+  /* ---------- 관리자 : 올라간 곡 정리(빚은 곡은 숨기기, 올린 곡은 삭제) ---------- */
+  function renderAdmTracks(){
+    const box = $('#vcAdTracks'); if (!box) return;
+    box.textContent = '';
+    if (!tracks.length){ box.textContent = '목록에 올라간 곡이 아직 없어요.'; return; }
+    tracks.forEach(t => {
+      const ai = t.source === 'doban' || t.source === 'gilbeot';
+      const row = document.createElement('div'); row.className = 'vc-pend';
+      const tx = document.createElement('div'); tx.className = 'vc-pend-t';
+      tx.textContent = (t.title || '무제') + ' · ' + (t.author || '익명') + (ai ? ' · 빚은 곡' : ' · 올린 곡') + (t.hidden ? ' · 숨김' : '');
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'vc-btn sm';
+      b.textContent = ai ? (t.hidden ? '다시 보이기' : '숨기기') : '삭제';
+      b.addEventListener('click', async () => {
+        const what = '"' + (t.title || '무제') + '" (id: ' + t.id + ')';
+        const msg = ai
+          ? '[음성공양 정리] ' + what + ' — voice-data.json 에서 ' + (t.hidden ? 'hidden 표시를 지워 다시 목록에 보이게 해 주세요.' : 'hidden: true 로 숨겨 주세요. 소리 파일은 그대로 보존합니다.')
+          : '[음성공양 정리] ' + what + ' — voice-data.json 목록에서 빼고 ' + (t.src || '') + ' 소리 파일도 함께 정리해 주세요.';
+        const ok = await copyText(msg);
+        toast(ok ? '정리 지시문을 복사했어요' : '복사가 잘 안 되었어요');
+      });
+      row.append(tx, b); box.appendChild(row);
+    });
+  }
+
   if (ctx.isAdminUrl){
     $('#vcAdmSlot').innerHTML = VC_ADM_HTML;
     const adMood = $('#vcAdMood');
     VC_MOODS.forEach(m => { const o = document.createElement('option'); o.value = m; o.textContent = m; adMood.appendChild(o); });
+    renderAdmTracks();
     const loadPend = async () => {
       const box = $('#vcAdPend'); box.textContent = '신청함을 살펴보는 중…';
       try {
@@ -488,9 +554,10 @@ export function mountVoice(panelEl, ctx){
     open(){
       vcOpen = true; showView();
       if (!loaded) loaded = true;
-      renderList(); loadTracks(); syncUI();
+      renderList(); loadTracks(); syncUI(); loadMine();
     },
-    close(){ vcOpen = false; try { audio.pause(); } catch(e){} $('#vcAskBg').hidden = true; },
+    /* 다른 메뉴로 옮겨도 노래는 조용히 이어집니다. 라디오·글 듣기가 시작될 때만 멈춥니다. */
+    close(){ vcOpen = false; $('#vcAskBg').hidden = true; },
     isOpen(){ return vcOpen; },
     refresh(){ loadP = null; loadTracks(); }
   };
