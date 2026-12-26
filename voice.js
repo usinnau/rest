@@ -1,4 +1,4 @@
-/* voice.js v261226-1818a — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261226-1845b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -183,9 +183,6 @@ const VC_HTML = `
       <span class="vc-eyebrow">${VC_ICO.note} 음성공양 · 音聲供養</span>
       <h2 class="vc-title">새벽에 빚은 노래</h2>
       <p class="vc-sub">글로 올린 마음을 새벽에 노래로 빚어 함께 듣습니다</p>
-      <div class="vc-cta-row">
-        <button type="button" class="vc-btn pri" id="vcOpenReq">${VC_ICO.pen} 음성공양 신청하기</button>
-      </div>
     </div>
 
     <div id="vcListWrap">
@@ -193,6 +190,9 @@ const VC_HTML = `
       <div class="vc-mine" id="vcMine" hidden>
         <div class="vc-mine-h">나의 대기 중인 음성공양</div>
         <div class="vc-mine-list" id="vcMineList"></div>
+      </div>
+      <div class="vc-cta-row">
+        <button type="button" class="vc-btn pri" id="vcOpenReq">${VC_ICO.pen} 음성공양 신청하기</button>
       </div>
     </div>
 
