@@ -429,6 +429,13 @@ for _n in _notes_doc["notes"]:
         fail(f"notes.json seq {_seq} word {_word!r}: by must be doban/gilbeot/user")
     if not isinstance(_n["text"], str) or (_n["status"] == "done" and not _n["text"].strip()):
         fail(f"notes.json seq {_seq} word {_word!r}: done note needs text")
+    if re.search(r"[一-鿿]", _word):
+        fail(f"notes.json seq {_seq} word {_word!r}: hanja in note word")
+    _hm = re.match(r"^([가-힣]+)\(([一-鿿]+)\)", _n["text"])
+    if _hm and len(_hm.group(1)) != len(_hm.group(2)):
+        fail(f"notes.json seq {_seq}: hanja reading length mismatch {_hm.group(0)!r}")
+    if re.match(r"^[가-힣]+\([一-鿿]+\)\s", _n["text"]):
+        fail(f"notes.json seq {_seq}: missing particle after hanja at note start")
     _grp = "user" if _n["by"] == "user" else "translator"
     _key = (_seq, _grp)
     _note_count_by_seq[_key] = _note_count_by_seq.get(_key, 0) + 1
