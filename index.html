@@ -124,11 +124,11 @@
   .bar{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap}
   .brand{display:flex;align-items:center;gap:12px;min-width:0}
   .brand .mark{width:38px;height:38px;flex:0 0 auto}
-  .brand .mark.is-loading ellipse{transform-box:fill-box}
-  .brand .mark.is-loading ellipse:nth-of-type(1){transform-origin:100% 100%;animation:lotusWingL 2.6s ease-in-out infinite}
-  .brand .mark.is-loading ellipse:nth-of-type(2){transform-origin:0% 100%;animation:lotusWingR 2.6s ease-in-out infinite}
-  @keyframes lotusWingL{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-9deg)}}
-  @keyframes lotusWingR{0%,100%{transform:rotate(0deg)}50%{transform:rotate(9deg)}}
+  .brand .mark.is-loading ellipse:nth-of-type(1),.brand .mark.is-loading ellipse:nth-of-type(2){transform-box:view-box;transform-origin:20px 31px}
+  .brand .mark.is-loading ellipse:nth-of-type(1){animation:lotusWingL 3.2s ease-in-out infinite}
+  .brand .mark.is-loading ellipse:nth-of-type(2){animation:lotusWingR 3.2s ease-in-out infinite}
+  @keyframes lotusWingL{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-5deg)}}
+  @keyframes lotusWingR{0%,100%{transform:rotate(0deg)}50%{transform:rotate(5deg)}}
   .brand .nm{font-family:var(--serif);font-weight:600;font-size:22px;letter-spacing:.07em;line-height:1.1}
   .brand .tag{display:block;font-size:11.5px;letter-spacing:.02em;color:var(--ink-faint);font-weight:400;font-family:var(--sans);margin-top:2px}
   /* 성탄절 반짝이 트리 : 지우거나 .xmas-tree-icon{display:none} 으로 숨김 */
@@ -1244,7 +1244,7 @@ function openExternalBrowser(info){
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261226-1013b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261226-1016b</p>
   </footer>
 </div>
 
@@ -1741,7 +1741,7 @@ function bumpWithActive(d, field){
 }
 
 /* ---------- 분리 페이지 공통 로더 표 (두 번째 분리부터 등록, 다이어그램 기존 방식 유지) ---------- */
-const PAGE_VER = 'v261226-1013b';
+const PAGE_VER = 'v261226-1016b';
 const PAGE_LOADERS = {
   candle: {
     panelId: 'panel-candle',
@@ -2026,7 +2026,7 @@ function showTab(name, opts={}){
 $$('nav.tabs .seg [role=tab]').forEach(b => b.addEventListener('click', ()=> showTab(b.dataset.tab)));
 
 /* ---------- 살아있는 연꽃 다이어그램 (전용 페이지 · 버튼을 누를 때만 diagram.js를 불러옵니다) ---------- */
-const DG_VER = 'v261226-1013b';
+const DG_VER = 'v261226-1016b';
 let dgApi = null, dgLoadPromise = null, dgPrevTab = 'today';
 const dgPageEl = $('#diagramPanel');
 function dgLoad(){
