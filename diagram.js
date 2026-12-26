@@ -24,8 +24,8 @@
      그리고 열 때마다 원 글씨를 제목 또는 한자 용어(정어(正語)·도제(道諦)·팔정도(八正道)…)로
      무작위로 바꿔 보여 준다(법은 늘 '법')
    · 2026-12-26 저녁: 원을 눌러 본 탐험가가 다시 오면 — 지난 방문에 눌렀으면 한 번 봐주기로
-     고요한 연못, 누르지 않고 나갔거나 그대로 두었으면 '법' 아닌 가르침 하나를 무작위로
-     펼쳐 보여 준다(localStorage dg_dhamma_state·dg_moved_in_last_visit·dg_last_node)
+     마지막에 보던 원(dg_last_node)을 그대로 이어 열고, 누르지 않고 나갔거나 그대로 두었으면
+     '법' 아닌 가르침 하나를 무작위로 펼쳐 보여 준다(localStorage dg_dhamma_state·dg_moved_in_last_visit·dg_last_node)
    ============================================================ */
 const NS = 'http://www.w3.org/2000/svg';
 const C = 200, POND_R = 186;
@@ -42,7 +42,7 @@ const SPR = {
 };
 
 /* 데이터 파일 주소의 ?v= — PAGE_VERS.diagram 과 함께 올린다 */
-const DATA_V = 'v261226-1600a';
+const DATA_V = 'v261226-1603a';
 
 /* '법' 2차 펼침·탐험가 되돌아옴 기억 — 이 기기의 localStorage에만 남는 작은 표시(서버 전송 없음).
    · dg_dhamma_state
@@ -51,8 +51,8 @@ const DATA_V = 'v261226-1600a';
        'tapped': 원을 한 번이라도 누른 탐험가 — 아래 두 표시로 다음 첫 화면을 고른다
    · dg_moved_in_last_visit ('1'/'0')
        이번 방문에 원을 눌렀거나 검색으로 골랐으면 '1'. 다음 방문에 '1'이면 한 번 봐주기로
-       고요한 연못을 보여 주고 곧바로 '0'으로 되돌린다. '0'이면(누르지 않고 나갔거나
-       가만히 두었으면) '법'이 아닌 가르침 하나를 무작위로 펼쳐 보여 준다
+       마지막에 보던 원(dg_last_node)을 그대로 이어 열고 곧바로 '0'으로 되돌린다. '0'이면
+       (누르지 않고 나갔거나 가만히 두었으면) '법'이 아닌 가르침 하나를 무작위로 펼쳐 보여 준다
    · dg_last_node
        마지막으로 머문 원의 id. 무작위로 고를 때 이 원만은 피한다
    저장이 막힌 기기에서는 읽기가 늘 null이라 그냥 연못만 보여 준다(안전) */
@@ -1357,7 +1357,8 @@ export function mountDiagram(panelEl, opts) {
      ① 처음: 고요한 연못의 '법' 하나(→ 'seen')
      ② '법'만 보고 나갔던 사람('seen'): '법'의 2차(일곱 기둥)를 저절로 펼친다('seen' 유지)
      ③ 탐험가('tapped'):
-        · 지난 방문에 눌렀으면('1') 한 번 봐주기 — 고요한 연못, 곧바로 '0'으로 되돌린다
+        · 지난 방문에 눌렀으면('1') 한 번 봐주기 — 마지막에 보던 원(dg_last_node)을 그대로
+          이어 열고 곧바로 '0'으로 되돌린다(그 원이 없으면 고요한 연못)
         · 지난 방문에 누르지 않고 나갔거나 그대로 두었으면('0') '법'이 아닌 가르침 하나를
           무작위로(가능하면 지난 마지막 원과 다른 곳) 펼쳐 보여 준다 */
   function showInitial() {
@@ -1366,7 +1367,14 @@ export function mountDiagram(panelEl, opts) {
       const movedLast = readMovedLast();
       writeMovedLast(false);
       visitStartId = '';
-      if (!movedLast) {
+      if (movedLast) {
+        const lastId = readLastNode();
+        if (lastId && NODE[lastId]) {
+          visitStartId = lastId;
+          selectNode(lastId, true, false, true);
+          return;
+        }
+      } else {
         const randId = pickRandom(ALL.filter(n => n.id !== POND_CENTER).map(n => n.id), readLastNode());
         if (randId) {
           visitStartId = randId;
