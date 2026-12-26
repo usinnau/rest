@@ -1,4 +1,4 @@
-/* voice.js v261226-1935b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261226-1937b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -119,6 +119,9 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px}
   .vc-lyric-lbl{margin:14px 0 10px;font-family:var(--serif);font-size:11.5px;letter-spacing:.08em;color:var(--gold)}
   .vc-lyric{margin:0;font-family:var(--serif);font-size:15.5px;line-height:2.05;color:var(--ink);white-space:pre-wrap;word-break:break-word}
   .vc-lyric.is-none{font-size:13.5px;color:var(--ink-soft)}
+  .vc-now{display:none;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;color:var(--ink)}
+  .vc-row.has-line .vc-m>*:not(.vc-now){display:none}
+  .vc-row.has-line .vc-now{display:block}
   .vc-cue{display:block;padding:1px 6px;margin:0 -6px;border-radius:6px;transition:opacity .35s,background .35s}
   .vc-lyric.sync .vc-cue{opacity:.42}
   .vc-cue.done{opacity:.72}
@@ -457,6 +460,7 @@ export function mountVoice(panelEl, ctx){
       const au = document.createElement('span'); au.textContent = t.author || '익명'; mm.appendChild(au);
       if (t.mood){ const g = document.createElement('span'); g.className = 'vc-tag'; g.textContent = t.mood; mm.appendChild(g); }
       if (t.instrumental || !String(t.lyrics || '').trim()){ const g = document.createElement('span'); g.className = 'vc-tag'; g.textContent = '연주곡'; mm.appendChild(g); }
+      const now = document.createElement('span'); now.className = 'vc-now'; mm.appendChild(now);
       main.append(tt, mm);
       main.addEventListener('click', () => openDetail(t.id));
       const bar = document.createElement('div'); bar.className = 'vc-bar-grid';
@@ -541,6 +545,18 @@ export function mountVoice(panelEl, ctx){
   }
   let cueIdx = -1;
   function paintCues(){
+    // 목록: 재생 중인 곡의 지금 줄을 올린이·분위기 자리에 표시
+    const ct = tracks.find(x => x.id === curId);
+    panelEl.querySelectorAll('.vc-row').forEach(r => {
+      const now = r.querySelector('.vc-now'); if (!now) return;
+      let line = '';
+      if (ct && r.dataset.id === curId && Array.isArray(ct.cues) && ct.cues.length && !audio.ended){
+        const pos = audio.currentTime || 0;
+        ct.cues.forEach(c => { if (pos >= (+c[0] || 0)) line = c[1] || ''; });
+      }
+      if (now.textContent !== line) now.textContent = line;
+      r.classList.toggle('has-line', !!line);
+    });
     const ly = $('#vcLyric'); if (!ly) return;
     const spans = ly.querySelectorAll('.vc-cue'); if (!spans.length) return;
     const pos = (view === 'detail' && detailId === curId) ? (audio.currentTime || 0) : -1;
