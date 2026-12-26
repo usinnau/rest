@@ -1,0 +1,497 @@
+/* voice.js — 음성공양 전용 페이지 (열 때만 불러옵니다)
+   약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh }
+   ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
+   곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
+   voice-data.json : { rev, updated, tracks:[ { id, title, author, mood, lyrics, instrumental, src, date, duration } ] }
+   신청은 Firestore voice_requests 에 익명 열쇠(uid)와 함께 저장합니다(글만, 소리 파일 아님).
+   ?lotus 관리자 모드에서만 아래쪽에 작은 '간편 제작' 상자가 보입니다. */
+const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px}
+  .vc-head,.vc-card{padding:18px 16px 16px;border-radius:var(--radius);border:1px solid var(--line-soft);background:linear-gradient(180deg,var(--card),var(--card-2));box-shadow:var(--shadow)}
+  html[data-theme="dark"] .vc-head,html[data-theme="dark"] .vc-card{background:linear-gradient(180deg,#201d17,#191712)}
+  .vc-card{padding:16px 14px 15px}
+  .vc-eyebrow{display:inline-flex;align-items:center;gap:6px;font-family:var(--serif);font-size:12px;letter-spacing:.06em;color:var(--sage)}
+  .vc-eyebrow svg{width:16px;height:16px}
+  .vc-title{margin:5px 0 3px;font-family:var(--serif);font-size:21px;font-weight:700;letter-spacing:.01em;color:var(--ink)}
+  .vc-sub{margin:0;font-size:13px;color:var(--ink-soft);line-height:1.65}
+  .vc-cta-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+  .vc-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink-soft);font-family:var(--sans);font-size:13.5px;font-weight:600;line-height:1.3;cursor:pointer}
+  .vc-btn svg{width:16px;height:16px;flex:none}
+  .vc-btn.pri{background:linear-gradient(180deg,var(--sage),#405B47);border-color:transparent;color:#fff;box-shadow:0 10px 24px -14px rgba(76,107,83,.9)}
+  html[data-theme="dark"] .vc-btn.pri{background:linear-gradient(180deg,#7FA287,#5E7F66);color:#10130F}
+  .vc-btn.sm{min-height:34px;padding:5px 11px;font-size:12.5px;font-weight:500}
+  .vc-btn[disabled]{opacity:.55;cursor:default}
+  .vc-list{display:grid;gap:10px}
+  .vc-empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:24px 16px;border-radius:var(--radius);border:1px dashed var(--line);background:var(--card-2);color:var(--ink-soft);font-size:13.5px;line-height:1.8;text-align:center}
+  .vc-empty svg{width:32px;height:32px;color:var(--sage);opacity:.85}
+  .vc-empty p{margin:0}
+  .vc-row{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:2px 10px;padding:12px 12px 9px;border-radius:16px;border:1px solid var(--line-soft);background:var(--card);box-shadow:var(--shadow)}
+  .vc-row.on{border-color:rgba(76,107,83,.45);background:linear-gradient(180deg,var(--card),var(--sage-soft))}
+  .vc-play{width:42px;height:42px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--card-2);color:var(--sage);display:grid;place-items:center;flex:none;cursor:pointer}
+  .vc-play svg{width:18px;height:18px}
+  .vc-row.on .vc-play{background:var(--sage);border-color:transparent;color:#fff}
+  html[data-theme="dark"] .vc-row.on .vc-play{background:#7FA287;color:#10130F}
+  .vc-main{display:block;width:100%;min-width:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+  .vc-t{display:block;font-family:var(--serif);font-size:15.5px;font-weight:600;line-height:1.4;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .vc-m{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:2px;font-size:11.5px;color:var(--ink-faint)}
+  .vc-tag{padding:1px 8px;border-radius:999px;background:var(--gold-soft);color:#8C6A2C;font-size:11px;white-space:nowrap}
+  html[data-theme="dark"] .vc-tag{color:var(--gold)}
+  .vc-bar-grid{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin-top:2px}
+  .vc-time{min-width:32px;text-align:center;font-family:var(--mono);font-size:11px;color:var(--ink-faint);letter-spacing:-.02em}
+  .vc-seek{flex:1;min-width:0;height:22px;margin:0;accent-color:var(--sage);cursor:pointer}
+  .vc-loop{width:32px;height:32px;padding:0;flex:none;border-radius:50%;border:1px solid var(--line-soft);background:transparent;color:var(--ink-faint);display:grid;place-items:center;cursor:pointer}
+  .vc-loop svg{width:16px;height:16px}
+  .vc-loop[aria-pressed="true"]{color:var(--sage);border-color:rgba(76,107,83,.45);background:var(--sage-soft)}
+  .vc-rtitle{margin:12px 0 2px;font-family:var(--serif);font-size:18px;font-weight:700;color:var(--ink)}
+  .vc-lbl{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin:12px 0 5px;font-size:13px;font-weight:600;color:var(--ink)}
+  .vc-lbl span{font-weight:400;font-size:11.5px;color:var(--ink-faint)}
+  .vc-in{display:block;width:100%;padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:14.5px;line-height:1.6;outline:none}
+  .vc-in:focus{border-color:var(--sage);box-shadow:0 0 0 3px var(--sage-soft)}
+  .vc-in::placeholder{color:var(--ink-faint);opacity:.85}
+  .vc-ta{min-height:132px;resize:vertical;font-family:var(--serif);font-size:15px;line-height:1.95}
+  .vc-in-sm{padding:8px 10px;font-size:13px;border-radius:10px}
+  .vc-count{margin:5px 2px 12px;text-align:right;font-family:var(--mono);font-size:11px;color:var(--ink-faint)}
+  .vc-msg{margin:0 0 10px;padding:10px 12px;border-radius:12px;border:1px solid rgba(200,155,75,.45);background:var(--gold-soft);color:#7A5A1E;font-size:12.5px;line-height:1.65}
+  html[data-theme="dark"] .vc-msg{color:var(--gold)}
+  .vc-msg[hidden]{display:none}
+  .vc-submit{width:100%}
+  .vc-note{margin:11px 0 0;font-size:11.5px;line-height:1.7;color:var(--ink-faint)}
+  .vc-chips{display:flex;flex-wrap:wrap;gap:6px}
+  .vc-chip{padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card-2);color:var(--ink-soft);font-family:var(--sans);font-size:12.5px;cursor:pointer}
+  .vc-chip[aria-pressed="true"]{background:var(--sage-soft);border-color:rgba(76,107,83,.45);color:var(--sage);font-weight:600}
+  html[data-theme="dark"] .vc-chip[aria-pressed="true"]{color:#B7D4BC;border-color:rgba(147,179,152,.5)}
+  .vc-detail{display:grid;gap:12px}
+  .vc-dhead{padding:16px 14px 14px;border-radius:var(--radius);border:1px solid var(--line-soft);background:var(--card);box-shadow:var(--shadow)}
+  .vc-dtitle{margin:6px 0 4px;font-family:var(--serif);font-size:20px;font-weight:700;line-height:1.4;color:var(--ink);word-break:break-word}
+  .vc-dmeta{font-size:12px;color:var(--ink-faint)}
+  .vc-lyric-card{padding:18px 16px;border-radius:18px;border:1px solid var(--line-soft);background:linear-gradient(180deg,#FCF8EF,#F6EFE0);box-shadow:var(--shadow)}
+  html[data-theme="dark"] .vc-lyric-card{background:linear-gradient(180deg,#23201A,#1B1813);border-color:var(--line)}
+  .vc-lyric-lbl{margin:0 0 10px;font-family:var(--serif);font-size:11.5px;letter-spacing:.08em;color:var(--gold)}
+  .vc-lyric{margin:0;font-family:var(--serif);font-size:15.5px;line-height:2.05;color:var(--ink);white-space:pre-wrap;word-break:break-word}
+  .vc-lyric.is-none{font-size:13.5px;color:var(--ink-soft)}
+  .vc-player{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:2px 12px;padding:12px 14px;border-radius:16px;border:1px solid var(--line-soft);background:var(--card);box-shadow:var(--shadow)}
+  .vc-player .vc-play{width:48px;height:48px}
+  .vc-player .vc-play svg{width:20px;height:20px}
+  .vc-player .vc-bar-grid{margin-top:0}
+  .vc-done{text-align:center}
+  .vc-done-ico{display:inline-flex;color:var(--sage)}
+  .vc-done-ico svg{width:42px;height:42px}
+  .vc-done h3{margin:6px 0 6px;font-family:var(--serif);font-size:17px;color:var(--ink)}
+  .vc-done p{margin:0;font-size:13px;line-height:1.75;color:var(--ink-soft)}
+  .vc-ask-bg{position:fixed;inset:0;z-index:1250;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(20,18,14,.52)}
+  .vc-ask-bg[hidden]{display:none}
+  .vc-ask{width:100%;max-width:340px;padding:22px 20px 18px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);box-shadow:0 16px 40px rgba(0,0,0,.24);text-align:center}
+  .vc-ask h3{margin:0 0 8px;font-family:var(--serif);font-size:16.5px;line-height:1.5;color:var(--ink)}
+  .vc-ask p{margin:0 0 16px;font-size:13px;line-height:1.7;color:var(--ink-soft)}
+  .vc-ask-acts{display:flex;justify-content:center;gap:10px}
+  .vc-ask-acts .vc-btn{min-width:96px}
+  .vc-adm{padding:10px 12px;border-radius:14px;border:1px dashed var(--line);background:var(--card-2);font-size:12.5px;color:var(--ink-soft)}
+  .vc-adm summary{display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;color:var(--ink-soft);list-style:none}
+  .vc-adm summary::-webkit-details-marker{display:none}
+  .vc-adm summary svg{width:15px;height:15px;color:var(--sage)}
+  .vc-adm summary span{font-weight:400;font-size:11px;color:var(--ink-faint)}
+  .vc-adm-b{display:grid;gap:6px;margin-top:10px}
+  .vc-adm-acts{display:flex;flex-wrap:wrap;gap:6px}
+  .vc-adm-pend{display:grid;gap:6px;font-size:12px;line-height:1.6;color:var(--ink-faint)}
+  .vc-pend{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;border-radius:10px;border:1px solid var(--line-soft);background:var(--card)}
+  .vc-pend-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-soft)}
+  .vc-adm-note{margin:2px 0 0;font-size:11px;color:var(--ink-faint)}
+  @media (max-width:345px){
+    .vc-card,.vc-head{padding:15px 12px 13px}
+    .vc-title{font-size:19px}
+    .vc-dtitle{font-size:18px}
+    .vc-lyric{font-size:14.5px}
+  }`;
+const VC_ICO = {
+  note: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg>',
+  play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.4v13.2L19 12z" fill="currentColor"/></svg>',
+  pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="3.6" height="14" rx="1.3" fill="currentColor"/><rect x="13.4" y="5" width="3.6" height="14" rx="1.3" fill="currentColor"/></svg>',
+  loop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2.5 20.5 6 17 9.5"/><path d="M3.5 12V9.5A3.5 3.5 0 0 1 7 6h13.5"/><path d="M7 21.5 3.5 18 7 14.5"/><path d="M20.5 12v2.5A3.5 3.5 0 0 1 17 18H3.5"/></svg>',
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></svg>',
+  pen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3l4 4L9 19l-5 1 1-5Z"/><path d="M14.5 5.5l4 4"/></svg>',
+  copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h9"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.7 2.7L16 9.5"/></svg>'
+};
+const VC_HTML = `
+  <div class="vc-wrap">
+    <div class="vc-head">
+      <span class="vc-eyebrow">${VC_ICO.note} 음성공양 · 音聲供養</span>
+      <h2 class="vc-title">새벽에 빚은 노래</h2>
+      <p class="vc-sub">글로 올린 마음을 새벽에 노래로 빚어 함께 듣습니다</p>
+      <div class="vc-cta-row">
+        <button type="button" class="vc-btn pri" id="vcOpenReq">${VC_ICO.pen} 음성공양 신청하기</button>
+      </div>
+    </div>
+
+    <div id="vcListWrap">
+      <div class="vc-list" id="vcList"><div class="vc-empty">음성공양을 불러오는 중…</div></div>
+    </div>
+
+    <div id="vcDetail" hidden></div>
+
+    <div id="vcReq" hidden>
+      <div class="vc-card">
+        <button type="button" class="vc-btn sm" id="vcReqBack">${VC_ICO.back} 목록</button>
+        <h3 class="vc-rtitle">음성공양 신청</h3>
+        <p class="vc-sub">마음을 글로 남겨 주시면 새벽에 조용히 노래로 빚어 드립니다.</p>
+        <label class="vc-lbl" for="vcInTitle">제목 <span>비워 두셔도 괜찮아요</span></label>
+        <input class="vc-in" id="vcInTitle" type="text" maxlength="40" autocomplete="off" placeholder="예) 새벽의 고요">
+        <label class="vc-lbl" for="vcInAuthor">법명 / 이름 <span>비워 두시면 익명</span></label>
+        <input class="vc-in" id="vcInAuthor" type="text" maxlength="20" autocomplete="off" placeholder="익명">
+        <div class="vc-lbl" id="vcMoodLbl">분위기 <span>안 고르셔도 고요한 사찰로 빚어 드려요</span></div>
+        <div class="vc-chips" id="vcMoods" role="group" aria-labelledby="vcMoodLbl"></div>
+        <label class="vc-lbl" for="vcInLyrics">직접 쓴 글(가사) <span>두어 줄이면 충분해요</span></label>
+        <textarea class="vc-in vc-ta" id="vcInLyrics" rows="6" maxlength="1000" placeholder="마음에 담긴 짧은 시나 기도문을 적어 주세요."></textarea>
+        <div class="vc-count" id="vcCount">0 / 1,000자</div>
+        <div class="vc-msg" id="vcReqMsg" role="status" aria-live="polite" hidden></div>
+        <button type="button" class="vc-btn pri vc-submit" id="vcSubmit">음성공양 올리기</button>
+        <p class="vc-note">글은 1,000자까지 · 올려 주신 글은 새벽에 노래로 빚어져 <b>음성공양</b> 목록에 올라갑니다. 실명·주소·전화번호처럼 함께 알려지고 싶지 않은 내용은 적지 말아 주세요.</p>
+      </div>
+    </div>
+
+    <div id="vcDone" hidden>
+      <div class="vc-card vc-done">
+        <span class="vc-done-ico">${VC_ICO.check}</span>
+        <h3>마음을 올려 주셔서 고맙습니다</h3>
+        <p>새벽에 조용히 노래로 빚어 <b>음성공양</b>에 한 곡으로 올려 드리겠습니다.</p>
+        <div class="vc-cta-row" style="justify-content:center">
+          <button type="button" class="vc-btn" id="vcDoneBack">목록으로 돌아가기</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="vcAdmSlot"></div>
+  </div>
+
+  <div class="vc-ask-bg" id="vcAskBg" hidden>
+    <div class="vc-ask" role="dialog" aria-modal="true" aria-labelledby="vcAskTitle">
+      <h3 id="vcAskTitle">가사 없는 조용한 멜로디로 만들어 드릴까요?</h3>
+      <p>쓰신 글이 없어도 괜찮습니다. 고르신 분위기에 맞춰 가사 없는 잔잔한 연주곡으로 빚어 드릴게요.</p>
+      <div class="vc-ask-acts">
+        <button type="button" class="vc-btn pri" id="vcAskYes">예</button>
+        <button type="button" class="vc-btn" id="vcAskNo">아니오</button>
+      </div>
+    </div>
+  </div>
+
+  <audio id="vcAudio" preload="metadata" playsinline></audio>
+`;
+const VC_ADM_HTML = `
+  <details class="vc-adm" id="vcAdm">
+    <summary>${VC_ICO.pen} 간편 제작 <span>관리자</span></summary>
+    <div class="vc-adm-b">
+      <input class="vc-in vc-in-sm" id="vcAdTitle" type="text" maxlength="40" placeholder="제목" aria-label="제목">
+      <select class="vc-in vc-in-sm" id="vcAdMood" aria-label="분위기"></select>
+      <textarea class="vc-in vc-in-sm" id="vcAdLyrics" rows="3" maxlength="1000" placeholder="가사 (비우면 연주곡)" aria-label="가사"></textarea>
+      <div class="vc-adm-acts">
+        <button type="button" class="vc-btn pri sm" id="vcAdCopy">${VC_ICO.copy} 제작 지시문 복사</button>
+        <button type="button" class="vc-btn sm" id="vcAdList">신청함 새로고침</button>
+      </div>
+      <div class="vc-adm-pend" id="vcAdPend">신청함을 불러오려면 ‘신청함 새로고침’을 눌러 주세요.</div>
+      <p class="vc-adm-note">음악 파일은 5MB 이하(MP3·M4A·OGG)로 올려 주세요.</p>
+    </div>
+  </details>
+`;
+const VC_MOODS = ['고요한 사찰', '잔잔한 피아노', '목탁·염불', '은은한 국악', '어쿠스틱'];
+const VC_MAX = { title: 40, author: 20, lyrics: 1000 };
+
+export function mountVoice(panelEl, ctx){
+  if (!document.getElementById('voice-page-style')){
+    const st = document.createElement('style'); st.id = 'voice-page-style'; st.textContent = VC_CSS;
+    document.head.appendChild(st);
+  }
+  panelEl.innerHTML = VC_HTML;
+  const $ = s => panelEl.querySelector(s);
+  const { toast } = ctx;
+  const audio = $('#vcAudio');
+  const lyrEl = $('#vcInLyrics'), cntEl = $('#vcCount'), msgEl = $('#vcReqMsg');
+  let tracks = [], loadP = null, loaded = false, view = 'list', curId = '', detailId = '', busy = false, vcOpen = false, loop = false, moodSel = VC_MOODS[0];
+  try { loop = localStorage.getItem('shimteo.voice.loop') === '1'; } catch(e){}
+  audio.loop = loop;
+
+  const fmt = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  const clip = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
+
+  /* ---------- 분위기 칩 ---------- */
+  const moodWrap = $('#vcMoods');
+  VC_MOODS.forEach(m => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'vc-chip'; b.textContent = m;
+    b.setAttribute('aria-pressed', String(m === moodSel));
+    b.addEventListener('click', () => { moodSel = m; moodWrap.querySelectorAll('.vc-chip').forEach(x => x.setAttribute('aria-pressed', String(x === b))); });
+    moodWrap.appendChild(b);
+  });
+  const paintCount = () => { cntEl.textContent = lyrEl.value.length.toLocaleString('ko-KR') + ' / 1,000자'; };
+  lyrEl.addEventListener('input', paintCount);
+
+  /* ---------- 보기 전환 ---------- */
+  function showView(){
+    $('#vcListWrap').hidden = view !== 'list';
+    $('#vcDetail').hidden = view !== 'detail';
+    $('#vcReq').hidden = view !== 'request';
+    $('#vcDone').hidden = view !== 'done';
+  }
+  function scrollTop(){
+    const y = panelEl.getBoundingClientRect().top + window.scrollY - 70;
+    window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+  }
+
+  /* ---------- 곡 목록 ---------- */
+  function loadTracks(){
+    if (loadP) return loadP;
+    loadP = fetch('./voice-data.json', { cache: 'no-cache' })
+      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(d => { tracks = (Array.isArray(d && d.tracks) ? d.tracks : []).filter(t => t && t.src).map((t, i) => Object.assign({}, t, { id: String(t.id || ('t' + (i + 1))) })); })
+      .catch(() => { tracks = []; loadP = null; })
+      .then(() => { if (view === 'list') { renderList(); syncUI(); } });
+    return loadP;
+  }
+  function renderList(){
+    const box = $('#vcList'); box.textContent = '';
+    if (!tracks.length){
+      const e = document.createElement('div'); e.className = 'vc-empty';
+      e.innerHTML = VC_ICO.note;
+      const p = document.createElement('p'); p.textContent = '아직 첫 음성공양이 기다리고 있어요. 여러분의 마음을 글로 올려 주시면 새벽에 노래로 빚어 드릴게요.';
+      e.appendChild(p); box.appendChild(e); return;
+    }
+    tracks.forEach(t => {
+      const row = document.createElement('div'); row.className = 'vc-row'; row.dataset.id = t.id;
+      const pb = document.createElement('button'); pb.type = 'button'; pb.className = 'vc-play'; pb.innerHTML = VC_ICO.play;
+      pb.setAttribute('aria-label', (t.title || '무제') + ' 재생');
+      pb.addEventListener('click', () => playTrack(t.id));
+      const main = document.createElement('button'); main.type = 'button'; main.className = 'vc-main';
+      main.setAttribute('aria-label', (t.title || '무제') + ' 가사 보기');
+      const tt = document.createElement('span'); tt.className = 'vc-t'; tt.textContent = t.title || '무제';
+      const mm = document.createElement('span'); mm.className = 'vc-m';
+      const au = document.createElement('span'); au.textContent = t.author || '익명'; mm.appendChild(au);
+      if (t.mood){ const g = document.createElement('span'); g.className = 'vc-tag'; g.textContent = t.mood; mm.appendChild(g); }
+      if (t.instrumental || !String(t.lyrics || '').trim()){ const g = document.createElement('span'); g.className = 'vc-tag'; g.textContent = '연주곡'; mm.appendChild(g); }
+      main.append(tt, mm);
+      main.addEventListener('click', () => openDetail(t.id));
+      const bar = document.createElement('div'); bar.className = 'vc-bar-grid';
+      const cur = document.createElement('span'); cur.className = 'vc-time'; cur.textContent = '0:00';
+      const seek = document.createElement('input'); seek.type = 'range'; seek.className = 'vc-seek'; seek.min = 0; seek.max = t.duration || 1; seek.step = 0.1; seek.value = 0;
+      seek.setAttribute('aria-label', (t.title || '무제') + ' 재생 위치');
+      seek.addEventListener('input', () => { if (t.id === curId) audio.currentTime = +seek.value || 0; else seek.value = 0; });
+      const tot = document.createElement('span'); tot.className = 'vc-time'; tot.textContent = t.duration ? fmt(t.duration) : '0:00';
+      const lp = document.createElement('button'); lp.type = 'button'; lp.className = 'vc-loop'; lp.setAttribute('aria-pressed', String(loop)); lp.setAttribute('aria-label', '반복 재생'); lp.innerHTML = VC_ICO.loop;
+      lp.addEventListener('click', toggleLoop);
+      bar.append(cur, seek, tot, lp);
+      row.append(pb, main, bar);
+      box.appendChild(row);
+    });
+  }
+
+  /* ---------- 상세(가사) 보기 ---------- */
+  function openDetail(id){
+    const t = tracks.find(x => x.id === id); if (!t) return;
+    detailId = id; view = 'detail';
+    const d = $('#vcDetail'); d.textContent = '';
+    const wrap = document.createElement('div'); wrap.className = 'vc-detail';
+    const back = document.createElement('button'); back.type = 'button'; back.className = 'vc-btn sm'; back.style.justifySelf = 'start';
+    back.innerHTML = VC_ICO.back + ' 목록'; back.addEventListener('click', () => { view = 'list'; showView(); syncUI(); });
+    const head = document.createElement('div'); head.className = 'vc-dhead';
+    if (t.mood){ const g = document.createElement('span'); g.className = 'vc-tag'; g.textContent = t.mood; head.appendChild(g); }
+    const h = document.createElement('h3'); h.className = 'vc-dtitle'; h.textContent = t.title || '무제'; head.appendChild(h);
+    const meta = document.createElement('div'); meta.className = 'vc-dmeta';
+    meta.textContent = (t.author || '익명') + (t.date ? ' · ' + t.date : ''); head.appendChild(meta);
+    const lc = document.createElement('div'); lc.className = 'vc-lyric-card';
+    const ll = document.createElement('p'); ll.className = 'vc-lyric-lbl'; ll.textContent = '쓴 글 · 가사'; lc.appendChild(ll);
+    const ly = document.createElement('p'); ly.className = 'vc-lyric';
+    if (String(t.lyrics || '').trim()) ly.textContent = t.lyrics;
+    else { ly.classList.add('is-none'); ly.textContent = '가사 없이 조용한 멜로디로 빚은 곡입니다.'; }
+    lc.appendChild(ly);
+    const pl = document.createElement('div'); pl.className = 'vc-player';
+    const pb = document.createElement('button'); pb.type = 'button'; pb.className = 'vc-play'; pb.id = 'vcDPlay'; pb.innerHTML = VC_ICO.play;
+    pb.setAttribute('aria-label', (t.title || '무제') + ' 재생'); pb.addEventListener('click', () => playTrack(detailId));
+    const bg = document.createElement('div'); bg.className = 'vc-bar-grid';
+    const cur = document.createElement('span'); cur.className = 'vc-time'; cur.id = 'vcDCur'; cur.textContent = '0:00';
+    const ds = document.createElement('input'); ds.type = 'range'; ds.className = 'vc-seek'; ds.id = 'vcDSeek'; ds.min = 0; ds.max = t.duration || 1; ds.step = 0.1; ds.value = 0;
+    ds.setAttribute('aria-label', '재생 위치');
+    ds.addEventListener('input', () => { if (curId === detailId) audio.currentTime = +ds.value || 0; else ds.value = 0; });
+    const tot = document.createElement('span'); tot.className = 'vc-time'; tot.id = 'vcDTot'; tot.textContent = t.duration ? fmt(t.duration) : '0:00';
+    const lp = document.createElement('button'); lp.type = 'button'; lp.className = 'vc-loop'; lp.id = 'vcDLoop'; lp.setAttribute('aria-pressed', String(loop)); lp.setAttribute('aria-label', '반복 재생'); lp.innerHTML = VC_ICO.loop;
+    lp.addEventListener('click', toggleLoop);
+    bg.append(cur, ds, tot, lp);
+    pl.append(pb, bg);
+    wrap.append(back, head, lc, pl);
+    d.appendChild(wrap);
+    showView(); syncUI(); scrollTop();
+  }
+
+  /* ---------- 소리 재생 (한 개의 <audio> 를 함께 씁니다) ---------- */
+  function stopOtherSound(){
+    try { ctx.radio.stop(); } catch(e){}
+    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch(e){}
+  }
+  function playTrack(id){
+    const t = tracks.find(x => x.id === id); if (!t) return;
+    if (curId === id){
+      if (audio.paused){ stopOtherSound(); const p = audio.play(); if (p && p.catch) p.catch(() => {}); }
+      else audio.pause();
+      return;
+    }
+    curId = id; stopOtherSound();
+    audio.src = t.src; audio.loop = loop;
+    try { audio.currentTime = 0; } catch(e){}
+    const p = audio.play(); if (p && p.catch) p.catch(() => { syncUI(); });
+    syncUI();
+  }
+  function toggleLoop(){
+    loop = !loop; audio.loop = loop;
+    try { localStorage.setItem('shimteo.voice.loop', loop ? '1' : '0'); } catch(e){}
+    syncUI();
+  }
+  function syncTime(){
+    const t = tracks.find(x => x.id === curId); if (!t) return;
+    const dur = (isFinite(audio.duration) && audio.duration > 0) ? audio.duration : (t.duration || 0);
+    const pos = audio.currentTime || 0;
+    const row = panelEl.querySelector('.vc-row.on');
+    if (row){
+      const s = row.querySelector('.vc-seek'); s.max = dur || 1; s.value = pos;
+      const ts = row.querySelectorAll('.vc-time'); ts[0].textContent = fmt(pos); ts[1].textContent = fmt(dur);
+    }
+    if (view === 'detail' && detailId === curId){
+      const s = $('#vcDSeek'); if (s){ s.max = dur || 1; s.value = pos; }
+      const c = $('#vcDCur'); if (c) c.textContent = fmt(pos);
+      const o = $('#vcDTot'); if (o) o.textContent = fmt(dur);
+    }
+  }
+  function syncUI(){
+    const playing = !audio.paused && !audio.ended;
+    panelEl.querySelectorAll('.vc-row').forEach(r => {
+      const on = r.dataset.id === curId;
+      r.classList.toggle('on', on);
+      const t = tracks.find(x => x.id === r.dataset.id) || {};
+      const pb = r.querySelector('.vc-play');
+      pb.innerHTML = (on && playing) ? VC_ICO.pause : VC_ICO.play;
+      pb.setAttribute('aria-label', (t.title || '무제') + ((on && playing) ? ' 일시정지' : ' 재생'));
+      r.querySelector('.vc-loop').setAttribute('aria-pressed', String(loop));
+      if (!on){ r.querySelector('.vc-seek').value = 0; r.querySelector('.vc-time').textContent = '0:00'; }
+    });
+    const dp = $('#vcDPlay');
+    if (dp){
+      const p2 = curId === detailId && playing;
+      dp.innerHTML = p2 ? VC_ICO.pause : VC_ICO.play;
+      const dt = tracks.find(x => x.id === detailId) || {};
+      dp.setAttribute('aria-label', (dt.title || '무제') + (p2 ? ' 일시정지' : ' 재생'));
+    }
+    const dl = $('#vcDLoop'); if (dl) dl.setAttribute('aria-pressed', String(loop));
+    syncTime();
+  }
+  audio.addEventListener('timeupdate', syncTime);
+  audio.addEventListener('loadedmetadata', syncTime);
+  audio.addEventListener('durationchange', syncTime);
+  audio.addEventListener('play', syncUI);
+  audio.addEventListener('pause', syncUI);
+  audio.addEventListener('ended', syncUI);
+  audio.addEventListener('error', () => { if (curId && audio.error){ toast('이 소리를 불러오지 못했어요'); curId = ''; syncUI(); } });
+  /* 라디오·글 듣기 같은 다른 소리가 시작되면 음성공양은 조용히 멈춥니다 */
+  document.addEventListener('play', e => { if (e.target !== audio && curId && !audio.paused){ try { audio.pause(); } catch(_){} } }, true);
+
+  /* ---------- 신청(만들어주기) ---------- */
+  function say(text){ msgEl.textContent = text; msgEl.hidden = false; }
+  function openReq(){
+    view = 'request'; showView(); msgEl.hidden = true;
+    try { $('#vcInTitle').focus({ preventScroll: true }); } catch(e){}
+    scrollTop();
+  }
+  async function doSubmit(instrumental){
+    if (busy) return;
+    busy = true;
+    const btn = $('#vcSubmit'), old = btn.textContent;
+    btn.disabled = true; btn.textContent = '마음을 올리는 중…';
+    msgEl.hidden = true;
+    const titleIn = clip($('#vcInTitle').value, VC_MAX.title);
+    const authorIn = clip($('#vcInAuthor').value, VC_MAX.author);
+    const lyrics = instrumental ? '' : clip(lyrEl.value, VC_MAX.lyrics);
+    const title = titleIn || (instrumental ? '고요한 멜로디' : '무제');
+    const author = authorIn || '익명';
+    try {
+      const f = await ctx.readyForWrite();
+      const uid = ctx.getUid ? ctx.getUid() : '';
+      if (!f || !uid){ say('지금은 잠시 연결이 닿지 않았어요. 조금 뒤에 다시 올려 주세요.'); return; }
+      await f.addDoc(f.collection(f.db, 'voice_requests'), {
+        uid: uid, title: title, author: author, mood: moodSel, lyrics: lyrics,
+        instrumental: !!instrumental, status: 'waiting', createdAt: f.serverTimestamp()
+      });
+      $('#vcInTitle').value = ''; $('#vcInAuthor').value = ''; lyrEl.value = ''; paintCount();
+      view = 'done'; showView(); scrollTop();
+    } catch (e) {
+      const s = String((e && e.code) || '') + ' ' + String((e && e.message) || '');
+      if (/permission-denied|unauthenticated|permission/i.test(s)) say('아직 신청을 받아 두는 곳이 준비 중이어서 글이 저장되지 않았어요. 조금 뒤에 다시 올려 주세요.');
+      else say('연결이 잠시 흔들렸어요. 인터넷을 살펴보고 다시 한 번 눌러 주세요.');
+    } finally {
+      busy = false; btn.disabled = false; btn.textContent = old;
+    }
+  }
+  $('#vcOpenReq').addEventListener('click', openReq);
+  $('#vcReqBack').addEventListener('click', () => { view = 'list'; showView(); syncUI(); });
+  $('#vcDoneBack').addEventListener('click', () => { view = 'list'; showView(); syncUI(); });
+  $('#vcSubmit').addEventListener('click', () => {
+    if (busy) return;
+    if (!clip(lyrEl.value, VC_MAX.lyrics)){ $('#vcAskBg').hidden = false; return; }
+    doSubmit(false);
+  });
+  $('#vcAskYes').addEventListener('click', () => { $('#vcAskBg').hidden = true; doSubmit(true); });
+  $('#vcAskNo').addEventListener('click', () => {
+    $('#vcAskBg').hidden = true;
+    try { lyrEl.focus(); lyrEl.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch(e){}
+  });
+
+  /* ---------- ?lotus 관리자 전용 : 간편 제작 ---------- */
+  const copyText = t => new Promise(res => {
+    const fb = () => { let ok = false; try { const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:-1000px;left:0;opacity:0'; document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove(); } catch(e){} res(ok); };
+    try { if (navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(t).then(() => res(true), fb); return; } } catch(e){}
+    fb();
+  });
+  const promptFor = o => {
+    const inst = !!(o.instrumental || !String(o.lyrics || '').trim());
+    const L = ['[음성공양 제작 요청]', '제목: ' + (o.title || '고요한 멜로디')];
+    if (o.author) L.push('올린 이: ' + o.author);
+    L.push('분위기: ' + (o.mood || '고요한 사찰'));
+    if (inst) L.push('가사: 없음 — 가사 없는 조용한 연주곡으로');
+    else L.push('가사 (쓴 그대로 노래로):', String(o.lyrics).trim());
+    L.push('→ 위 분위기와 글을 살려 한국어 찬불가·게송 노래 한 곡을 빚어 주세요. ' + (inst ? '가사 없이 ' : '가사는 고치지 말고 쓴 그대로 부르며, ') + '빠르게 결을 읽어 어울리는 리듬·박자로 60~120초, 음악 파일은 5MB 이하 MP3(64~96kbps 모노)로 audio/voice/ 에 저장하고 voice-data.json 에 한 곡 추가해 주세요.');
+    return L.join('\n');
+  };
+  if (ctx.isAdminUrl){
+    $('#vcAdmSlot').innerHTML = VC_ADM_HTML;
+    const adMood = $('#vcAdMood');
+    VC_MOODS.forEach(m => { const o = document.createElement('option'); o.value = m; o.textContent = m; adMood.appendChild(o); });
+    const loadPend = async () => {
+      const box = $('#vcAdPend'); box.textContent = '신청함을 살펴보는 중…';
+      try {
+        const f = await ctx.readyFirebase();
+        const snap = await f.getDocs(f.query(f.collection(f.db, 'voice_requests'), f.orderBy('createdAt', 'desc'), f.limit(20)));
+        const items = []; snap.forEach(d => items.push(Object.assign({ id: d.id }, d.data())));
+        if (!items.length){ box.textContent = '아직 새 신청이 없어요.'; return; }
+        box.textContent = '';
+        items.forEach(it => {
+          const row = document.createElement('div'); row.className = 'vc-pend';
+          const t = document.createElement('div'); t.className = 'vc-pend-t';
+          t.textContent = (it.title || '고요한 멜로디') + ' · ' + (it.author || '익명') + ' · ' + (it.mood || '') + ((it.instrumental || !String(it.lyrics || '').trim()) ? ' · 연주곡' : '');
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'vc-btn sm'; b.textContent = '복사';
+          b.addEventListener('click', async () => { const ok = await copyText(promptFor(it)); toast(ok ? '제작 지시문을 복사했어요' : '복사가 잘 안 되었어요'); });
+          row.append(t, b); box.appendChild(row);
+        });
+      } catch (e) { box.textContent = '신청함은 아직 읽을 수 없어요. (voice_requests 규칙이 게시되면 여기에 보입니다)'; }
+    };
+    $('#vcAdCopy').addEventListener('click', async () => {
+      const lyr = clip($('#vcAdLyrics').value, VC_MAX.lyrics);
+      const ok = await copyText(promptFor({ title: clip($('#vcAdTitle').value, VC_MAX.title), mood: adMood.value, lyrics: lyr, instrumental: !lyr }));
+      toast(ok ? '제작 지시문을 복사했어요' : '복사가 잘 안 되었어요');
+    });
+    $('#vcAdList').addEventListener('click', loadPend);
+    $('#vcAdm').addEventListener('toggle', () => { if ($('#vcAdm').open) loadPend(); });
+  }
+
+  return {
+    open(){
+      vcOpen = true; showView();
+      if (!loaded) loaded = true;
+      renderList(); loadTracks(); syncUI();
+    },
+    close(){ vcOpen = false; try { audio.pause(); } catch(e){} $('#vcAskBg').hidden = true; },
+    isOpen(){ return vcOpen; },
+    refresh(){ loadP = null; loadTracks(); }
+  };
+}

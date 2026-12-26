@@ -458,6 +458,11 @@ try{var _sv=JSON.parse(localStorage.getItem('shimteo.tts.saved')||'null');if(doc
   .foot-menu3 svg{width:17px;height:17px;flex:none;color:var(--sage)}
   .foot-menu3 b{width:100%;max-width:100%;text-align:center;font-size:clamp(10px,2.85vw,11.5px);line-height:1.25;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .foot-menu3 span{width:100%;max-width:100%;text-align:center;font-size:clamp(7px,2.15vw,8.5px);letter-spacing:-.06em;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink-faint)}
+  /* 음성공양: 6개 타일 아래 한 줄 전체를 쓰는 가로 버튼 */
+  .foot-menu3 .fm-wide{grid-column:1/-1;flex-direction:row;justify-content:center;gap:8px;padding:9px 14px}
+  .foot-menu3 .fm-wide b{width:auto;flex:0 0 auto}
+  .foot-menu3 .fm-wide span{width:auto;flex:0 1 auto;font-size:clamp(9.5px,2.5vw,11px);letter-spacing:-.01em}
+  @media (max-width:344px){.foot-menu3 .fm-wide span{font-size:9px;letter-spacing:-.03em}}
   /* ---------- 사경 ---------- */
   .foot-menu3{width:min(96%,390px)}
   @media (max-width:344px){.foot-menu3{gap:6px;width:98%}.foot-menu3 button{padding:6px 0 5px;border-radius:12px}.foot-menu3 b{font-size:10px;letter-spacing:-.04em}.foot-menu3 span{font-size:7px;letter-spacing:-.1em}}
@@ -1158,6 +1163,8 @@ function openExternalBrowser(info){
   <section id="panel-nikaya" class="panel" hidden></section>
   <section id="panel-sagyeong" class="panel" hidden></section>
   <section id="diagramPanel" class="panel" hidden></section>
+  <!-- ======================= PANEL: 음성공양 (voice.js가 열 때 채웁니다) ======================= -->
+  <section id="panel-voice" class="panel" role="tabpanel" hidden></section>
 
   <footer>
     <div class="foot-menu3">
@@ -1167,6 +1174,7 @@ function openExternalBrowser(info){
       <button id="openCandleTabBtn" type="button" aria-label="소원촛불 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1.8 2 2.7 3.6 2.7 5.2a2.7 2.7 0 1 1-5.4 0C9.3 6.6 10.2 5 12 3Z"/><path d="M8 13h8v7a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1Z"/><path d="M5 21h14"/></svg><b>소원</b><span>매일 초 밝히기</span></button>
       <button id="openJaeTabBtn" type="button" aria-label="영가 49재 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 21V9l5-5 5 5v12"/><path d="M4 21h16"/><path d="M12 10v6M9.5 13h5"/></svg><b>재</b><span>위패·영가 모시기</span></button>
       <button id="openNikayaTabBtn" type="button" aria-label="초기경전 니까야 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><b>니까야</b><span>초기경전 읽기</span><i class="menu-new-badge" id="nikayaMenuBadge" aria-hidden="true" hidden></i></button>
+      <button id="openVoiceTabBtn" type="button" class="fm-wide" aria-label="음성공양 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg><b>음성공양</b><span>글로 올린 마음 · 새벽 노래</span></button>
     </div>
     <div class="fm">쉼터 · 休</div>
     <p>매일 아침·점심·저녁, 짧은 글 한 편과 함께.<br>
@@ -1741,7 +1749,7 @@ function bumpWithActive(d, field){
 
 /* ---------- 분리 페이지 공통 로더 표 (두 번째 분리부터 등록, 다이어그램 기존 방식 유지) ---------- */
 /* 파일별 버전: 수정한 파일의 버전만 올립니다. 하단 표시는 본채·페이지 중 가장 최신을 자동으로 골라 보여주므로 따로 기입하지 않습니다. */
-const PAGE_VERS = { candle:'v261226-1302b', jae:'v261226-1302b', bow:'v261226-1302b', sagyeong:'v261226-1440b', lantern:'v261226-1302b', breath:'v261226-1302b', cal:'v261226-1302b', today:'v261226-1302b', nikaya:'v261226-1302b', diagram:'v261226-1642a' };
+const PAGE_VERS = { candle:'v261226-1302b', jae:'v261226-1302b', bow:'v261226-1302b', sagyeong:'v261226-1440b', lantern:'v261226-1302b', breath:'v261226-1302b', cal:'v261226-1302b', today:'v261226-1302b', nikaya:'v261226-1302b', diagram:'v261226-1642a', voice:'v261226-1651a' };
 const PAGE_LOADERS = {
   candle: {
     panelId: 'panel-candle',
@@ -1905,6 +1913,17 @@ const PAGE_LOADERS = {
     scrollToPanel: true,
     load: () => import('./diagram.js?v=' + PAGE_VERS.diagram),
     mount: (m, panelEl) => m.mountDiagram(panelEl, { onClose: () => showTab(dgPrevTab || 'today', { keepScroll: true, skipHistory: true }) })
+  },
+  voice: {
+    panelId: 'panel-voice',
+    label: '음성공양',
+    openBtnId: 'openVoiceTabBtn',
+    scrollToPanel: true,
+    load: () => import('./voice.js?v=' + PAGE_VERS.voice),
+    mount: (m, panelEl) => m.mountVoice(panelEl, {
+      toast, readyForWrite, readyFirebase: initFirebase, getUid: () => myUid,
+      radio: { stop: () => radioStop({ keep: true }) }, isAdminUrl: IS_ADMIN_URL
+    })
   }
 };
 let nikayaApi = null;
@@ -2012,7 +2031,7 @@ Object.entries(PAGE_LOADERS).forEach(([name, cfg]) => {
    ============================================================ */
 function showTab(name, opts={}){
   if (name === 'bowReal') name = 'bow';
-  const map = { today:'panel-today', breath:'panel-breath', cal:'panel-cal', lantern:'panel-lantern', candle:'panel-candle', jae:'panel-jae', bow:'panel-bow-real', nikaya:'panel-nikaya', sagyeong:'panel-sagyeong', diagram:'diagramPanel' };
+  const map = { today:'panel-today', breath:'panel-breath', cal:'panel-cal', lantern:'panel-lantern', candle:'panel-candle', jae:'panel-jae', bow:'panel-bow-real', nikaya:'panel-nikaya', sagyeong:'panel-sagyeong', diagram:'diagramPanel', voice:'panel-voice' };
   if (!map[name]) name = 'today';
   if (name === 'today'){ const hi = $('#heroImg'); if (hi) hi.loading = 'eager'; }
   const prevTab = state.tab;
