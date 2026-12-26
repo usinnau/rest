@@ -1841,12 +1841,14 @@ function initSagyeong(){
   });
   $('#sgViewBtn').addEventListener('click', () => sgOpenPreview(null));
   $('#sgPreviewClose').addEventListener('click', sgClosePreview);
-  $('#sgPreviewClose').addEventListener('pointerup', e => {
-    e.preventDefault();
-    const block = ev => { ev.stopPropagation(); ev.preventDefault(); };
-    document.addEventListener('click', block, { capture:true, once:true });
-    setTimeout(() => document.removeEventListener('click', block, { capture:true }), 500);
-    sgClosePreview();
+  document.querySelectorAll('.sg-modal-btns button').forEach(btn => {
+    btn.addEventListener('pointerup', e => {
+      e.preventDefault();
+      const block = ev => { ev.stopPropagation(); ev.preventDefault(); };
+      document.addEventListener('click', block, { capture:true, once:true });
+      setTimeout(() => document.removeEventListener('click', block, { capture:true }), 500);
+      btn.click();
+    });
   });
   $('#sgPreviewModal').addEventListener('click', e => { if (e.target === e.currentTarget) sgClosePreview(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') sgClosePreview(); });
