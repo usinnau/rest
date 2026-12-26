@@ -46,7 +46,7 @@ const SPR = {
 };
 
 /* 데이터 파일 주소의 ?v= — PAGE_VERS.diagram 과 함께 올린다 */
-const DATA_V = 'v261226-1627a';
+const DATA_V = 'v261226-1630a';
 
 /* '법' 2차 펼침·탐험가 되돌아옴 기억 — 이 기기의 localStorage에만 남는 작은 표시(서버 전송 없음).
    · dg_dhamma_state
@@ -346,6 +346,18 @@ html[data-theme="dark"] #diagramPanel{color-scheme:dark}
 .dg-sheet{position:relative;width:100%;max-width:520px;margin:12px auto 0;padding:18px 17px 16px;border-radius:18px;border:1px solid var(--dg-border);background:var(--dg-sheet);color:var(--dg-ink);box-shadow:var(--dg-sheet-shadow);opacity:0;transform:translateY(8px);transition:opacity .24s ease,transform .3s cubic-bezier(.22,.9,.28,1)}
 .dg-sheet.is-open{opacity:1;transform:translateY(0)}
 .dg-sheet[hidden]{display:none!important}
+/* 법(法) 설명 카드에만 석가모니부처님 배경 — 글은 언제나 가장 위에 또렷하게 */
+.dg-sheet.is-dhamma{position:relative;overflow:hidden;background-color:var(--dg-sheet)}
+.dg-sheet.is-dhamma::before{content:'';position:absolute;inset:0;background:url('./images/dhamma-buddha-bg.jpg') right bottom / cover no-repeat;pointer-events:none;z-index:0;opacity:.42}
+.dg-sheet.is-dhamma::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;background:linear-gradient(90deg,rgba(252,250,245,.88) 0%,rgba(252,250,245,.66) 54%,rgba(252,250,245,.28) 100%)}
+.dg-sheet.is-dhamma>*{position:relative;z-index:1}
+.dg-sheet.is-dhamma>.dg-sheet-close{position:absolute;z-index:2}
+html[data-theme="dark"] .dg-sheet.is-dhamma::before{opacity:.26;filter:brightness(.78) saturate(.82)}
+html[data-theme="dark"] .dg-sheet.is-dhamma::after{background:linear-gradient(90deg,rgba(29,33,28,.88) 0%,rgba(29,33,28,.66) 56%,rgba(29,33,28,.38) 100%)}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .dg-sheet.is-dhamma::before{opacity:.26;filter:brightness(.78) saturate(.82)}
+  :root:not([data-theme="light"]) .dg-sheet.is-dhamma::after{background:linear-gradient(90deg,rgba(29,33,28,.88) 0%,rgba(29,33,28,.66) 56%,rgba(29,33,28,.38) 100%)}
+}
 .dg-sheet-close{position:absolute;top:8px;right:8px;width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:var(--dg-muted);font:inherit;font-size:21px;line-height:1;cursor:pointer;display:grid;place-items:center}
 .dg-sheet-close:active{background:var(--dg-gold-soft)}
 .dg-crumb{font-size:11.5px;letter-spacing:.04em;color:var(--dg-muted);margin-bottom:3px;padding-right:40px}
@@ -1127,6 +1139,7 @@ export function mountDiagram(panelEl, opts) {
   /* ---------- 아래 설명 시트 ---------- */
   function showCard(id) {
     const n = id && NODE[id];
+    info.classList.toggle('is-dhamma', id === 'dhamma');
     for (const x of ALL) {
       const sel = S.mode !== 'pond' && x.id === id;
       x.el.classList.toggle('is-sel', sel);
