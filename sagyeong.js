@@ -1213,6 +1213,7 @@ function sgInitZoom(){
   let mode = '', startDist = 0, startScale = 1, sx = 0, sy = 0, ox = 0, oy = 0, lastTap = 0;
   const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
   img.addEventListener('touchstart', e => {
+    if (e.target.closest('button')) { mode = ''; return; }
     if (e.touches.length === 2) { mode = 'pinch'; startDist = dist(e.touches); startScale = sgZoom.scale; }
     else if (e.touches.length === 1) {
       mode = 'pan'; sx = e.touches[0].clientX; sy = e.touches[0].clientY; ox = sgZoom.x; oy = sgZoom.y;
@@ -1222,6 +1223,7 @@ function sgInitZoom(){
     }
   }, { passive:true });
   img.addEventListener('touchmove', e => {
+    if (e.target.closest('button')) return;
     if (mode === 'pinch' && e.touches.length === 2) {
       e.preventDefault();
       sgZoom.scale = Math.min(4, Math.max(1, startScale * dist(e.touches) / (startDist || 1)));
@@ -1839,6 +1841,7 @@ function initSagyeong(){
   });
   $('#sgViewBtn').addEventListener('click', () => sgOpenPreview(null));
   $('#sgPreviewClose').addEventListener('click', sgClosePreview);
+  $('#sgPreviewClose').addEventListener('pointerup', e => { e.preventDefault(); sgClosePreview(); });
   $('#sgPreviewModal').addEventListener('click', e => { if (e.target === e.currentTarget) sgClosePreview(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') sgClosePreview(); });
   /* 저장본 크게 보기 좌우 슬라이딩 (니까야와 같은 방향: 왼쪽=다음, 오른쪽=이전).
