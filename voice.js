@@ -1,4 +1,4 @@
-/* voice.js v261226-2214b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261226-2219b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -137,7 +137,7 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px}
   .vc-player{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:2px 12px;padding:12px 14px;border-radius:16px;border:1px solid var(--line-soft);background:var(--card);box-shadow:var(--shadow)}
   .vc-player .vc-play{width:48px;height:48px}
   .vc-player .vc-play svg{width:20px;height:20px}
-  .vc-player .vc-bar-grid{margin-top:0}
+  .vc-player .vc-bar-grid{grid-column:auto;min-width:0;margin-top:0}
   .vc-done{text-align:center}
   .vc-done-ico{display:inline-flex;color:var(--sage)}
   .vc-done-ico svg{width:42px;height:42px}
