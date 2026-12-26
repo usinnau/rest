@@ -1,4 +1,4 @@
-/* voice.js v261226-2141b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261226-2147b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -257,6 +257,7 @@ const VC_HTML = `
         <div class="vc-msg" id="vcReqMsg" role="status" aria-live="polite" hidden></div>
         <button type="button" class="vc-btn pri vc-submit" id="vcSubmit">신청하기</button>
         <p class="vc-note">글 500자 · 이름을 비워 두시면 익명으로 남고, 이름은 가려서 저장해요. 신청하신 글은 새벽에 노래로 빚어져 <b>음성공양</b> 목록에 올라갑니다.</p>
+        <p class="vc-note">마음쉼터의 뜻과 맞지 않는 글은 조용히 정리될 수 있습니다.</p>
       </div>
     </div>
 
