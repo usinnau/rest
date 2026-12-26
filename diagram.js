@@ -164,7 +164,7 @@ const CSS = `
   --dg-halo:rgba(214,167,84,.46);--dg-halo-0:rgba(214,167,84,0);
   --dg-ripple:rgba(192,145,63,.55);--dg-ghost:rgba(76,107,83,.22);--dg-star:rgba(192,145,63,.55);
   --dg-sheet:#F7F1E6;--dg-border:rgba(36,33,29,.13);--dg-btn:#F3EDE2;--dg-trail:#F3EDE2;
-  --dg-sheet-shadow:0 -12px 34px rgba(36,33,29,.18);--dg-shadow:0 12px 32px rgba(36,33,29,.20);
+  --dg-sheet-shadow:0 8px 24px rgba(36,33,29,.10);--dg-shadow:0 12px 32px rgba(36,33,29,.20);
   forced-color-adjust:none;-webkit-user-select:none;user-select:none;color:var(--dg-ink);
   -webkit-tap-highlight-color:transparent
 }
@@ -180,7 +180,7 @@ html[data-theme="dark"] #diagramPanel{
   --dg-halo:rgba(210,173,104,.32);--dg-halo-0:rgba(210,173,104,0);
   --dg-ripple:rgba(210,173,104,.46);--dg-ghost:rgba(143,169,143,.24);--dg-star:rgba(210,173,104,.42);
   --dg-sheet:#1d211c;--dg-border:#3a4339;--dg-btn:#262c25;--dg-trail:#262c25;
-  --dg-sheet-shadow:0 -14px 38px rgba(0,0,0,.58);--dg-shadow:0 12px 32px rgba(0,0,0,.55)
+  --dg-sheet-shadow:0 10px 28px rgba(0,0,0,.42);--dg-shadow:0 12px 32px rgba(0,0,0,.55)
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]) #diagramPanel{
@@ -195,7 +195,7 @@ html[data-theme="dark"] #diagramPanel{
     --dg-halo:rgba(210,173,104,.32);--dg-halo-0:rgba(210,173,104,0);
     --dg-ripple:rgba(210,173,104,.46);--dg-ghost:rgba(143,169,143,.24);--dg-star:rgba(210,173,104,.42);
     --dg-sheet:#1d211c;--dg-border:#3a4339;--dg-btn:#262c25;--dg-trail:#262c25;
-    --dg-sheet-shadow:0 -14px 38px rgba(0,0,0,.58);--dg-shadow:0 12px 32px rgba(0,0,0,.55)
+    --dg-sheet-shadow:0 10px 28px rgba(0,0,0,.42);--dg-shadow:0 12px 32px rgba(0,0,0,.55)
   }
 }
 #diagramPanel[hidden]{display:none!important}
@@ -273,10 +273,9 @@ html[data-theme="dark"] #diagramPanel{color-scheme:dark}
 .dg-pond-bg{fill:var(--dg-pond-b)}
 .dg-empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;font-size:14px;color:var(--dg-muted);line-height:1.6;pointer-events:none}
 .dg-empty[hidden]{display:none!important}
-.dg-sheet{position:fixed;left:50%;bottom:0;width:min(calc(100% - 16px),520px);max-height:40vh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;z-index:45;padding:18px 17px calc(16px + env(safe-area-inset-bottom,0px));border-radius:22px 22px 0 0;border:1px solid var(--dg-border);border-bottom:0;background:var(--dg-sheet);color:var(--dg-ink);box-shadow:var(--dg-sheet-shadow);opacity:0;visibility:hidden;pointer-events:none;transform:translate(-50%,106%);transition:transform .34s cubic-bezier(.22,.9,.28,1),opacity .24s ease,visibility 0s linear .34s}
-.dg-sheet.is-open{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0);transition:transform .34s cubic-bezier(.22,.9,.28,1),opacity .24s ease,visibility 0s}
+.dg-sheet{position:relative;width:100%;max-width:520px;margin:12px auto 0;padding:18px 17px 16px;border-radius:18px;border:1px solid var(--dg-border);background:var(--dg-sheet);color:var(--dg-ink);box-shadow:var(--dg-sheet-shadow);opacity:0;transform:translateY(8px);transition:opacity .24s ease,transform .3s cubic-bezier(.22,.9,.28,1)}
+.dg-sheet.is-open{opacity:1;transform:translateY(0)}
 .dg-sheet[hidden]{display:none!important}
-.dg-grab{width:38px;height:4px;border-radius:999px;background:var(--dg-border);margin:-8px auto 8px}
 .dg-sheet-close{position:absolute;top:8px;right:8px;width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:var(--dg-muted);font:inherit;font-size:21px;line-height:1;cursor:pointer;display:grid;place-items:center}
 .dg-sheet-close:active{background:var(--dg-gold-soft)}
 .dg-crumb{font-size:11.5px;letter-spacing:.04em;color:var(--dg-muted);margin-bottom:3px;padding-right:40px}
@@ -292,8 +291,7 @@ html[data-theme="dark"] #diagramPanel{color-scheme:dark}
 .dg-jump:active{background:var(--dg-gold-soft);transform:scale(.96)}
 @media (max-width:344px){.dg-back{padding:0 11px 0 8px;font-size:12.5px}.dg-top-mid{padding-right:64px}.dg-page-title{font-size:17px}.dg-sheet h3{font-size:16.5px}.dg-desc{font-size:13.6px}.dg-chip{font-size:12px;padding:6px 11px}}
 @media (prefers-reduced-motion: reduce){
-  .dg-sheet{transition:opacity .12s linear,visibility 0s}
-  .dg-sheet.is-open{transition:opacity .12s linear,visibility 0s}
+  .dg-sheet{transition:none}
 }
 `;
 
@@ -399,8 +397,7 @@ export function mountDiagram(panelEl, opts) {
   info.setAttribute('role', 'region');
   info.setAttribute('aria-live', 'polite');
   info.setAttribute('aria-hidden', 'true');
-  const grab = mk('div', 'dg-grab');
-  grab.setAttribute('aria-hidden', 'true');
+  info.hidden = true;
   const sheetClose = mk('button', 'dg-sheet-close', 'dgSheetClose', '×');
   sheetClose.type = 'button';
   sheetClose.setAttribute('aria-label', '설명 닫기');
@@ -410,7 +407,6 @@ export function mountDiagram(panelEl, opts) {
   const verseEl = mk('p', 'dg-verse', 'dgVerse', '');
   const linkRow = mk('div', 'dg-links-row', 'dgLinkRow', '');
   linkRow.hidden = true;
-  info.appendChild(grab);
   info.appendChild(sheetClose);
   info.appendChild(crumbEl); info.appendChild(titleEl); info.appendChild(descEl);
   info.appendChild(verseEl); info.appendChild(linkRow);
@@ -939,33 +935,32 @@ export function mountDiagram(panelEl, opts) {
         linkRow.appendChild(b);
       }
     } else linkRow.hidden = true;
-    info.scrollTop = 0;
   }
-  function keepFocusAboveSheet() {
-    if (!S.open || !S.sheet) return;
-    if (typeof window.scrollBy !== 'function') return;
-    const sh = info.offsetHeight || 0;
-    const avail = (window.innerHeight || 800) - sh;
-    if (avail < 220) return;
-    const r = stage.getBoundingClientRect();
-    const cy = r.top + r.height / 2;
-    const target = avail * 0.5 + 12;
-    const d = cy - target;
-    if (d > 24) {
-      try { window.scrollBy({ top: d, behavior: reduce ? 'auto' : 'smooth' }); }
-      catch (e) { try { window.scrollBy(0, d); } catch (e2) {} }
-    }
-  }
+  /* 설명 카드는 연못 원 바로 아래 보통 흐름에 놓인다.
+     페이지 스크롤을 저절로 움직이지 않는다(위쪽 머리글이 제자리에 있게) */
+  let sheetHideTimer = 0;
   function showSheet() {
-    S.sheet = true;
-    info.classList.add('is-open');
+    if (sheetHideTimer) { clearTimeout(sheetHideTimer); sheetHideTimer = 0; }
     info.setAttribute('aria-hidden', 'false');
-    requestAnimationFrame(keepFocusAboveSheet);
+    if (S.sheet) return;
+    S.sheet = true;
+    if (info.hidden) {
+      info.hidden = false;
+      if (!reduce) void info.offsetWidth;
+    }
+    info.classList.add('is-open');
   }
   function hideSheet() {
     S.sheet = false;
-    info.classList.remove('is-open');
     info.setAttribute('aria-hidden', 'true');
+    info.classList.remove('is-open');
+    if (sheetHideTimer) { clearTimeout(sheetHideTimer); sheetHideTimer = 0; }
+    if (info.hidden) return;
+    if (reduce) { info.hidden = true; return; }
+    sheetHideTimer = setTimeout(() => {
+      sheetHideTimer = 0;
+      if (!S.sheet) info.hidden = true;
+    }, 240);
   }
 
   /* ---------- 상단 흔적 칩 ---------- */
