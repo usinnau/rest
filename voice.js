@@ -1,4 +1,4 @@
-/* voice.js v261226-2102b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261226-2105b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -606,9 +606,9 @@ export function mountVoice(panelEl, ctx){
     syncUI();
   }
   // 긴 줄은 그 줄이 나오는 시간(시작~다음 줄)에 맞춰 흘립니다. 일시정지하면 함께 멈춥니다.
-  function setFlow(el, text, start, end){
+  function setFlow(el, text, start, end, flowOut){
     if (!el) return;
-    const key = text + '|' + start + '|' + end;
+    const key = text + '|' + start + '|' + end + '|' + (flowOut ? 1 : 0);
     if (el.dataset.flowKey !== key){
       el.dataset.flowKey = key; el.textContent = '';
       if (el._flowAnim){ try { el._flowAnim.cancel(); } catch(e){} el._flowAnim = null; }
@@ -622,15 +622,16 @@ export function mountVoice(panelEl, ctx){
       const span = Math.max(0.5, (end || 0) - (start || 0));
       /* 긴 대목일수록 조금 빨리 지나가고, 뒷부분이 가운데 쪽으로 오도록 더 밀어 줍니다 */
       const perChar = text.length > 34 ? 0.16 : 0.20;
-      const dur = Math.min(span * 0.88, Math.max(1.6, text.length * perChar));
-      if (dist > 8 && sp.animate){
-        const extra = Math.min(90, Math.round(dist * 0.3));
+      /* 마지막 대목은 멈추지 않고 끝까지 흘러 사라집니다 */
+      const dur = flowOut ? Math.max(span, text.length * perChar + 1.2)
+                          : Math.min(span * 0.88, Math.max(1.6, text.length * perChar));
+      if ((dist > 8 || flowOut) && sp.animate){
+        const extra = flowOut ? Math.round(sp.getBoundingClientRect().width) + 24
+                              : Math.min(90, Math.round(dist * 0.3));
+        const elapsed = Math.max(0, (audio.currentTime || 0) - (start || 0));
         el._flowAnim = sp.animate(
           [{ transform:'translateX(24px)' }, { transform:'translateX(' + (-dist - extra) + 'px)' }],
-          { duration: dur * 1000, fill:'both', easing:'linear' });
-        const elapsed = Math.max(0, (audio.currentTime || 0) - (start || 0));
-        try { el._flowAnim.currentTime = Math.min(elapsed * 1000, dur * 1000); } catch(e){}
-        syncFlow(el, start);
+          { duration: dur * 1000, delay: -Math.min(elapsed, dur) * 1000, fill:'both', easing:'linear' });
       } else if (dist < -8){
         sp.style.transform = 'translateX(' + Math.round(-dist / 2) + 'px)';
       }
@@ -652,7 +653,7 @@ export function mountVoice(panelEl, ctx){
     if (idx < 0) return null;
     const start = +t.cues[idx][0] || 0;
     const end = idx + 1 < t.cues.length ? (+t.cues[idx + 1][0] || start + 4) : (t.duration || start + 6);
-    return { line: t.cues[idx][1] || '', start: start, end: Math.max(end, start + 0.5) };
+    return { line: t.cues[idx][1] || '', start: start, end: Math.max(end, start + 0.5), last: idx === t.cues.length - 1 };
   }
   let cueIdx = -1;
   function paintCues(){
@@ -662,7 +663,7 @@ export function mountVoice(panelEl, ctx){
       const now = r.querySelector('.vc-now'); if (!now) return;
       const cue = (ct && r.dataset.id === curId) ? cueAt(ct) : null;
       r.classList.toggle('has-line', !!(cue && cue.line));
-      setFlow(now, cue ? cue.line : '', cue ? cue.start : 0, cue ? cue.end : 0);
+      setFlow(now, cue ? cue.line : '', cue ? cue.start : 0, cue ? cue.end : 0, !!(cue && cue.last));
     });
     const ly = $('#vcLyric'); if (!ly) return;
     const spans = ly.querySelectorAll('.vc-cue'); if (!spans.length) return;
@@ -760,7 +761,7 @@ export function mountVoice(panelEl, ctx){
       const cue = cueAt(t);
       const label = (cue && cue.line) || title;
       if (mini.hidden){ mini.hidden = false; document.body.classList.add('vc-mini-on'); }
-      setFlow(miniTitle, label, cue ? cue.start : 0, cue ? cue.end : 0);
+      setFlow(miniTitle, label, cue ? cue.start : 0, cue ? cue.end : 0, !!(cue && cue.last));
       miniMain.setAttribute('aria-label', title + ' · 음성공양으로 돌아가기');
       miniPause.innerHTML = playing ? VC_ICO.pause : VC_ICO.play;
       miniPause.setAttribute('aria-label', playing ? '일시정지' : '재생');
