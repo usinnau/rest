@@ -8,7 +8,7 @@
       흔적 칩, 밤 사찰 다크 팔레트)
    · 2026-12-26 저녁: 손가락 핀치·끌기·휠 확대를 없애고 큰 연못 원은
      viewBox 0 0 400 400에 고정 (연못은 가만히, 꽃잎 원들만 탱글하게 움직임)
-   · 2026-12-26 데이터 분리: 노드 61개(법 + 60)·연못 배치는
+   · 2026-12-26 데이터 분리: 노드 64개(법 + 63)·연못 배치는
      diagram-data.json, 니까야 각주 연결은 diagram-links.json 에서 첫 열기 때
      한 번만 읽어 메모리에 둔다(localStorage 저장 없음). 이 파일은 그리는 일만 한다
    · 2026-12-26 저녁: 연못에는 '법'(dhamma) 원 하나만 고요히 떠 있고, 누르면
@@ -42,7 +42,7 @@ const SPR = {
 };
 
 /* 데이터 파일 주소의 ?v= — PAGE_VERS.diagram 과 함께 올린다 */
-const DATA_V = 'v261226-1603a';
+const DATA_V = 'v261226-1606a';
 
 /* '법' 2차 펼침·탐험가 되돌아옴 기억 — 이 기기의 localStorage에만 남는 작은 표시(서버 전송 없음).
    · dg_dhamma_state
@@ -546,7 +546,7 @@ export function mountDiagram(panelEl, opts) {
 
   /* ---------- 노드 데이터 ----------
      diagram-data.json 을 첫 열기 때 한 번만 읽어 메모리에 둔다(localStorage 저장 없음).
-     nodes 61개(법 + 60), 연못 배치는 pond.{center,ambient,slots} */
+     nodes 64개(법 + 63), 연못 배치는 pond.{center,ambient,slots} */
   let NODE = {}, ALL = [], POND_CENTER = '', POND_SLOT = {}, AMB = {}, AMBIENT_IDS = [], NOTES = {};
   let dataReady = false, loadingPromise = null;
 
