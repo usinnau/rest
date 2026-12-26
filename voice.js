@@ -1,4 +1,4 @@
-/* voice.js v261226-2115b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261226-2117b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -615,8 +615,6 @@ export function mountVoice(panelEl, ctx){
       if (!text) return;
       const sp = document.createElement('span'); sp.className = 'vc-flow'; sp.textContent = text;
       sp.style.transform = 'translateX(24px)';
-      sp.style.opacity = '0'; sp.style.transition = 'opacity .18s ease';
-      requestAnimationFrame(() => { sp.style.opacity = '1'; });
       el.appendChild(sp);
       el._flowSpan = sp;
       /* 다음 프레임까지 기다리지 않고 바로 재어 붙입니다. 대목이 바뀔 때 떨림이 생기지 않습니다 */
