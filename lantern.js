@@ -828,6 +828,12 @@ $('#lanternWriteSave')?.addEventListener('click', async ()=>{
   }
 });
 
+  try {
+    const savedBg = JSON.parse(localStorage.getItem(LANTERN_BG_LS) || 'null');
+    const bgSrc = savedBg && LANTERN_BG_IMAGES[savedBg.bg];
+    if (bgSrc){ const im = new Image(); im.src = bgSrc; }
+  } catch(e){}
+
   return {
     open(){
       lanternOpen = true;

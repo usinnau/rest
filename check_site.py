@@ -23,6 +23,7 @@
 import argparse
 import os
 import re
+from pathlib import Path
 import subprocess
 import sys
 
@@ -223,6 +224,22 @@ def main():
         else:
             out(f"      OK: #siteVer={cur_ver} (이전 기준에 siteVer 없음)")
         out(f"      OK: module script {module_count}개, 태그 짝 맞음")
+
+    # 패널 공간은 본채와 분리 파일 전체에서 정확히 1개씩이어야 합니다.
+    # 중복되면 실제 패널이 숨겨져 메뉴 먹통·겹침이 됩니다.
+    from collections import Counter
+    panel_ids = Counter()
+    for fname in [INDEX_NAME] + sorted(str(x) for x in Path(".").glob("*.js")):
+        try:
+            txt = Path(fname).read_text(encoding="utf-8")
+        except Exception:
+            continue
+        for pid in re.findall(r'id="(panel-[^"]+|diagramPanel)"', txt):
+            panel_ids[pid] += 1
+    dup = [f"{k} {v}개" for k, v in panel_ids.items() if v != 1]
+    if dup:
+        fail("패널 중복 검사 실패: " + ", ".join(dup))
+    out(f"      OK: 패널 {len(panel_ids)}개 각 1개")
 
     out("SITE_CHECK_PASS")
     sys.exit(0)
