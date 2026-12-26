@@ -1,4 +1,4 @@
-/* voice.js v261226-2122b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261226-2123b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -609,6 +609,9 @@ export function mountVoice(panelEl, ctx){
   function setFlow(el, text, start, end, flowOut){
     if (!el) return;
     const key = text + '|' + start + '|' + end + '|' + (flowOut ? 1 : 0);
+    /* 지난 대목이 뒤늦게 다시 들어오면 무시합니다 (되감은 경우만 허용) */
+    if (text && el._flowStart != null && start < el._flowStart && (audio.currentTime || 0) >= el._flowStart - 1) return;
+    if (text) el._flowStart = start;
     if (el.dataset.flowKey !== key){
       el.dataset.flowKey = key;
       if (el._flowAnim){ try { el._flowAnim.cancel(); } catch(e){} el._flowAnim = null; }
