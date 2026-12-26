@@ -1,4 +1,4 @@
-/* voice.js v261226-2240b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261226-2243b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -778,13 +778,16 @@ export function mountVoice(panelEl, ctx){
     const pct = dur > 0 ? Math.max(0, Math.min(100, pos / dur * 100)) : 0;
     miniProg.style.width = pct.toFixed(2) + '%';
   }
-  let miniClosed = false;
+  let miniClosed = false, miniShown = false;
   function updateMini(){
     if (miniLeaving) return;
     const t = tracks.find(x => x.id === curId);
     const playing = !!t && !audio.paused && !audio.ended;
     const inVoice = vcOpen || !panelEl.hidden;
-    const show = !!t && !miniClosed && !inVoice && (playing || resumeRestored);
+    if (inVoice) miniShown = false;
+    /* 뜨는 조건은 재생 중(또는 이어듣기), 한 번 뜨면 일시정지해도 남아 있습니다 */
+    const show = !!t && !miniClosed && !inVoice && (playing || resumeRestored || miniShown);
+    if (show) miniShown = true;
     if (show){
       const title = t.title || '무제';
       const cue = cueAt(t);
