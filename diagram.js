@@ -171,31 +171,31 @@ const CSS = `
 }
 html[data-theme="dark"] #diagramPanel{
   --dg-pond-a:#1c211b;--dg-pond-b:#151814;--dg-pond-c:#0f1210;
-  --dg-node:#262c25;--dg-node-2:#20251f;--dg-sel:#3a3422;--dg-sel-2:#2c2719;
-  --dg-node-ink:#e6e0d2;--dg-text-halo:#232822;--dg-node-count:#d2ad68;--dg-sel-ink:#f5ecd6;--dg-sel-count:#e7cb8b;
-  --dg-ink:#e6e0d2;--dg-muted:#b6af9e;
+  --dg-node:#1e231d;--dg-node-2:#181c17;--dg-sel:#342d1a;--dg-sel-2:#2a2414;
+  --dg-node-ink:#f4efe4;--dg-text-halo:#1e231d;--dg-node-count:#e8c273;--dg-sel-ink:#fff4d4;--dg-sel-count:#f5d88f;
+  --dg-ink:#f4efe4;--dg-muted:#c2bba9;
   --dg-line:#3a4339;--dg-pond-line:rgba(210,173,104,.11);--dg-pond-orbit:rgba(210,173,104,.10);--dg-petal-fill:rgba(210,173,104,.03);
   --dg-node-stroke:#8fa98f;--dg-node-stroke-2:rgba(143,169,143,.45);--dg-sel-stroke:#d2ad68;
   --dg-link:#d2ad68;--dg-link-parent:#8aa88c;--dg-link-glow:rgba(210,173,104,.22);--dg-link-parent-glow:rgba(143,169,143,.16);
   --dg-count:#d2ad68;--dg-gold-soft:rgba(210,173,104,.14);
   --dg-halo:rgba(210,173,104,.32);--dg-halo-0:rgba(210,173,104,0);
   --dg-ripple:rgba(210,173,104,.46);--dg-ghost:rgba(143,169,143,.24);--dg-star:rgba(210,173,104,.42);
-  --dg-sheet:#232822;--dg-border:#3a4339;--dg-btn:#262c25;--dg-trail:#262c25;
+  --dg-sheet:#1d211c;--dg-border:#3a4339;--dg-btn:#262c25;--dg-trail:#262c25;
   --dg-sheet-shadow:0 -14px 38px rgba(0,0,0,.58);--dg-shadow:0 12px 32px rgba(0,0,0,.55)
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]) #diagramPanel{
     --dg-pond-a:#1c211b;--dg-pond-b:#151814;--dg-pond-c:#0f1210;
-    --dg-node:#262c25;--dg-node-2:#20251f;--dg-sel:#3a3422;--dg-sel-2:#2c2719;
-    --dg-node-ink:#e6e0d2;--dg-text-halo:#232822;--dg-node-count:#d2ad68;--dg-sel-ink:#f5ecd6;--dg-sel-count:#e7cb8b;
-    --dg-ink:#e6e0d2;--dg-muted:#b6af9e;
+    --dg-node:#1e231d;--dg-node-2:#181c17;--dg-sel:#342d1a;--dg-sel-2:#2a2414;
+    --dg-node-ink:#f4efe4;--dg-text-halo:#1e231d;--dg-node-count:#e8c273;--dg-sel-ink:#fff4d4;--dg-sel-count:#f5d88f;
+    --dg-ink:#f4efe4;--dg-muted:#c2bba9;
     --dg-line:#3a4339;--dg-pond-line:rgba(210,173,104,.11);--dg-pond-orbit:rgba(210,173,104,.10);--dg-petal-fill:rgba(210,173,104,.03);
     --dg-node-stroke:#8fa98f;--dg-node-stroke-2:rgba(143,169,143,.45);--dg-sel-stroke:#d2ad68;
     --dg-link:#d2ad68;--dg-link-parent:#8aa88c;--dg-link-glow:rgba(210,173,104,.22);--dg-link-parent-glow:rgba(143,169,143,.16);
     --dg-count:#d2ad68;--dg-gold-soft:rgba(210,173,104,.14);
     --dg-halo:rgba(210,173,104,.32);--dg-halo-0:rgba(210,173,104,0);
     --dg-ripple:rgba(210,173,104,.46);--dg-ghost:rgba(143,169,143,.24);--dg-star:rgba(210,173,104,.42);
-    --dg-sheet:#232822;--dg-border:#3a4339;--dg-btn:#262c25;--dg-trail:#262c25;
+    --dg-sheet:#1d211c;--dg-border:#3a4339;--dg-btn:#262c25;--dg-trail:#262c25;
     --dg-sheet-shadow:0 -14px 38px rgba(0,0,0,.58);--dg-shadow:0 12px 32px rgba(0,0,0,.55)
   }
 }
@@ -230,7 +230,7 @@ html[data-theme="dark"] #diagramPanel{color-scheme:dark}
 .dg-chip{padding:7px 13px;border-radius:999px;border:1px solid var(--dg-border);background:var(--dg-btn);color:var(--dg-ink);font:inherit;font-size:12.5px;line-height:1.4;cursor:pointer;white-space:nowrap;transition:transform .12s ease,background .15s ease}
 .dg-chip:active{background:var(--dg-gold-soft);transform:scale(.96)}
 .dg-stage{position:relative;width:100%;max-width:460px;margin:2px auto 0;aspect-ratio:1/1}
-.dg-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;display:block;touch-action:none;cursor:grab;-webkit-user-drag:none}
+.dg-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;display:block;touch-action:pan-y pinch-zoom;cursor:grab;-webkit-user-drag:none}
 .dg-svg.is-dragging{cursor:grabbing}
 .dg-pond-edge{fill:none;stroke:var(--dg-line);stroke-width:1.4;stroke-dasharray:1.5 7;stroke-linecap:round}
 .dg-pond-orbit{fill:none;stroke:var(--dg-pond-orbit);stroke-width:1;stroke-dasharray:1 7;stroke-linecap:round}
@@ -267,9 +267,9 @@ html[data-theme="dark"] #diagramPanel{color-scheme:dark}
 .dg-ring{fill:none;stroke:var(--dg-sel-stroke);stroke-width:1.3;opacity:0}
 .dg-node.is-match .dg-ring{opacity:.85;stroke-dasharray:3 5}
 .dg-node.is-sel .dg-ring{opacity:.72;stroke-dasharray:none}
-.dg-node text{fill:var(--dg-node-ink);font-family:var(--sans);font-weight:600;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:var(--dg-text-halo);stroke-width:2.6px;stroke-linejoin:round;stroke-linecap:round}
+.dg-node text{fill:var(--dg-node-ink);font-family:var(--sans);font-weight:700;text-anchor:middle;pointer-events:none;stroke:none;text-rendering:geometricPrecision}
 .dg-node.depth-0 text{font-weight:700}
-.dg-node.is-sel text{fill:var(--dg-sel-ink);stroke:var(--dg-sel)}
+.dg-node.is-sel text{fill:var(--dg-sel-ink);stroke:none}
 .dg-node .dg-count{fill:var(--dg-node-count);font-weight:700}
 .dg-node.is-sel .dg-count{fill:var(--dg-sel-count)}
 .dg-pond-bg{fill:var(--dg-pond-b)}
@@ -1149,10 +1149,13 @@ export function mountDiagram(panelEl, opts) {
   svg.addEventListener('pointerdown', e => {
     if (!S.open) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
-    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    /* 터치는 한 손가락으로 화면을 끌지 않는다 — 손가락이 연못 원 위에 있어도 페이지 세로 스크롤이 그대로 살아 있게.
+       탭은 클릭으로 노드를 고르고, 두 손가락 핀치만 확대·축소로 받는다 */
+    const isTouch = e.pointerType === 'touch';
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, touch: isTouch });
     if (ptrs.size === 1) {
       dragging = false; pinch = null;
-      dragAnchor = { x: e.clientX, y: e.clientY };
+      dragAnchor = isTouch ? null : { x: e.clientX, y: e.clientY };
     } else if (ptrs.size === 2) {
       const arr = Array.from(ptrs.values());
       syncTransformToCam();
@@ -1221,7 +1224,7 @@ export function mountDiagram(panelEl, opts) {
     } else if (ptrs.size === 1) {
       const rest = Array.from(ptrs.values())[0];
       pinch = null; dragging = false;
-      dragAnchor = { x: rest.x, y: rest.y };
+      dragAnchor = rest.touch ? null : { x: rest.x, y: rest.y };
       svg.classList.remove('is-dragging');
       // 한 손가락이 남았으니 탄성 복귀를 한 번 정리
       endGesture();
