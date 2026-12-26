@@ -1,4 +1,4 @@
-/* voice.js v261226-1934b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261226-1935b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -10,6 +10,7 @@
  * - 구성: voice.js(화면/로직) · voice-data.json(곡 목록) · audio/voice/(음원, m4a 96kbps 기본)
  * - Firestore: voice_requests(신청 대기함, 공개 읽기·create/update/delete 잠금) · voice_likes(공유 좋아요, 모두 읽기·본인 uid ±1·삭제 금지)
  * - 곡 추가: audio/voice/{YYYY-MM-DD}-{slug}.m4a + voice-data.json(rev +1, 신청곡은 "reqId": "<docId>" 포함, no-cache 자동 반영)
+ * - 글 따라 표시(도반·길벗 공통 필수): 낭독이든 노래든 글 있는 곡을 만들 때는 소리에 맞춰 줄마다 시작 초를 재어 cues:[[초,"줄"],...] 시간표를 곡과 함께 등록한다. 노래는 완성 음원을 분석해 가사 줄 시작을 맞춘다. cues 없는 곡은 상세에서 따라 표시가 안 되므로 빠뜨리지 않는다.
  * - track 키: id, title, author(가림/익명), mood(5종), lyrics(원문 그대로), instrumental, src, date, duration(초), likes, hidden, source(user|doban|gilbeot), reqId(신청곡만), kind(narration|song, 신청곡은 신청 종류 그대로 — 상세 글 이름표 구분용), cues([[시작초,"줄"],...] 소리 따라 글 표시 시간표 — 글 있는 곡은 제작 때 반드시 함께 넣음)
  * - 곡 정리: source==='doban'||'gilbeot' → hidden:true 숨기기(파일 보존) / source==='user' → 목록 제거 + 파일 정리
  * - 고정 원칙: 만들어주기 전용(업로드 추가 금지, 종류 셀렉트바·보컬 라디오는 신청 폼 고정) · [제목][법명/이름] 한 행 + ctx.mask 가림 · 임시 배너 유지 · 탭 이동 후 재생 유지 & 라디오 자동 정지
