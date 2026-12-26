@@ -1344,7 +1344,9 @@ function expectedLatestPostId(){
 }
 function filterVisiblePosts(list){
   const now = Date.now();
-  return list.filter(p => !p.publishAt || new Date(p.publishAt).getTime() <= now);
+  const slotEn = { '아침':'morning', '점심':'lunch', '저녁':'evening' };
+  return list.filter(p => !p.publishAt || new Date(p.publishAt).getTime() <= now)
+    .map(p => p.id ? p : Object.assign({}, p, { id: p.date + '-' + (slotEn[p.slot] || p.slot || '') }));
 }
 /* ---------- 메뉴 바로 위 new +N 자동 배지 (쉬는 글 · 니까야) ----------
    posts.json · nikaya/catalog.json 만 보고 스스로 셉니다. 탭/메뉴를 누르면 본 것으로 저장해 숨김. */
