@@ -1,4 +1,4 @@
-/* voice.js v261226-2012b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261226-2014b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
