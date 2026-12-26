@@ -1,4 +1,4 @@
-/* voice.js v261226-2108b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261226-2111b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -630,10 +630,12 @@ export function mountVoice(panelEl, ctx){
       if ((dist > 8 || flowOut) && sp.animate){
         const extra = flowOut ? Math.round(sp.getBoundingClientRect().width) + 24
                               : Math.min(90, Math.round(dist * 0.3));
-        const elapsed = Math.max(0, (audio.currentTime || 0) - (start || 0));
+        /* 대목이 바뀌면 잠깐 가만히 있다가, 가사가 맞을 때부터 흘러갑니다 */
         el._flowAnim = sp.animate(
-          [{ transform:'translateX(24px)' }, { transform:'translateX(' + (-dist - extra) + 'px)' }],
-          { duration: dur * 1000, delay: -Math.min(elapsed, dur) * 1000, fill:'both', easing:'linear' });
+          [{ transform:'translateX(24px)', offset:0 },
+           { transform:'translateX(24px)', offset:0.12 },
+           { transform:'translateX(' + (-dist - extra) + 'px)', offset:1 }],
+          { duration: dur * 1000, fill:'both', easing:'linear' });
       } else if (dist < -8){
         sp.style.transform = 'translateX(' + Math.round(-dist / 2) + 'px)';
       }
@@ -643,8 +645,6 @@ export function mountVoice(panelEl, ctx){
   }
   function syncFlow(el, start){
     const anim = el._flowAnim; if (!anim) return;
-    const want = Math.max(0, ((audio.currentTime || 0) - (start || 0)) * 1000);
-    if (Math.abs((anim.currentTime || 0) - want) > 600){ try { anim.currentTime = want; } catch(e){} }
     if (audio.paused || audio.ended){ try { anim.pause(); } catch(e){} }
     else if (anim.playState !== 'running'){ try { anim.play(); } catch(e){} }
   }
