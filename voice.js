@@ -1,4 +1,4 @@
-/* voice.js v261227-0722b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261227-0757b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -37,7 +37,7 @@
  * 2) 측정: 둥글게 잡은 정수 초(예: 14·22·28)는 금지 — 실제 노래와 어긋난다. 강제 정렬(forced alignment, Whisper 단어 타임스탬프 등)로 단어별 시작 시간을 뽑거나,
  *    파형에서 보컬 시작 지점을 읽는다(보컬은 좌우 중앙에 있으니 중앙 채널만 분리하면 반주와 구분이 쉽다).
  *    각 줄 첫 단어의 첫 소리가 cues 시작 초이며 소수점 둘째 자리까지 적는다(예: 13.72).
- *    상세 형광펜은 소리보다 0.5초 먼저 넘어가도록 돼 있으니 cues는 실제 소리 시작에 맞추고 미리 당기지 않는다.
+ *    상세 형광펜 앞당김(0.5초)·목록/미니 앞당김(0.6초)은 낭독(kind:narration)에만 적용된다. 노래(kind:song)는 앞당김이 없으니 도반이 cues를 실제 소리에 직접 맞춘다.
  * 3) 검증: 올리기 전 처음·중간·마지막 줄 세 곳을 직접 재생해 형광펜이 소리와 함께 넘어가는지 확인한다.
  *    한 줄이라도 1초 이상 어긋나면 다시 잰다. 음원을 다시 만들 필요는 없고 cues 숫자만 고친다.
  * 4) 등록: cues 없는 노래는 미완성이다. voice-data.json rev +1, kind:'song', source:'doban', reqId 포함, m4a 96kbps · 5MB 이하.
@@ -689,7 +689,7 @@ export function mountVoice(panelEl, ctx){
   let cueGuard = { id:'', idx:-1, pos:0 };
   function cueAt(t){
     if (!t || !Array.isArray(t.cues) || !t.cues.length || audio.ended) return null;
-    const pos = (audio.currentTime || 0) + 0.6; let idx = -1; /* 다음 대목은 소리보다 살짝 먼저 보여 줍니다 */
+    const pos = (audio.currentTime || 0) + (t.kind === 'narration' ? 0.6 : 0); let idx = -1; /* 낭독만 다음 대목을 소리보다 살짝 먼저, 노래는 도반이 직접 맞춘 cues 그대로 */
     t.cues.forEach((c, i) => { if (pos >= (+c[0] || 0)) idx = i; });
     /* 경계에서 지난 대목이 한 번 더 뜨지 않게, 되감기가 아니면 대목은 앞으로만 갑니다 */
     if (cueGuard.id === t.id && pos >= cueGuard.pos - 0.5 && idx < cueGuard.idx) idx = cueGuard.idx;
@@ -711,7 +711,8 @@ export function mountVoice(panelEl, ctx){
     });
     const ly = $('#vcLyric'); if (!ly) return;
     const spans = ly.querySelectorAll('.vc-cue'); if (!spans.length) return;
-    const pos = (view === 'detail' && detailId === curId) ? (audio.currentTime || 0) + 0.5 : -1; /* 형광펜은 소리보다 0.5초 먼저 */
+    const dt = tracks.find(x => x.id === detailId);
+    const pos = (view === 'detail' && detailId === curId) ? (audio.currentTime || 0) + (dt && dt.kind === 'narration' ? 0.5 : 0) : -1; /* 형광펜 앞당김은 낭독만 0.5초, 노래는 없음 */
     ly.classList.toggle('sync', pos >= 0);
     let idx = -1;
     spans.forEach((sp, i) => { if (pos >= (+sp.dataset.t || 0)) idx = i; });
