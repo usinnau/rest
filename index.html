@@ -23,12 +23,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
-<link rel="preload" as="fetch" href="posts.json" crossorigin>
-<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js">
-<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js">
-<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js">
-<link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
-<script>try{var _s=JSON.parse(localStorage.getItem('shimteo.v1')||'{}');if(_s&&_s.tab&&_s.tab!=='today'){document.documentElement.dataset.bootTab=_s.tab;}else{document.documentElement.dataset.bootHero='1';}setTimeout(function(){delete document.documentElement.dataset.bootTab;delete document.documentElement.dataset.bootHero;},1500);}catch(e){}</script>
+<link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<script>try{var _s=JSON.parse(localStorage.getItem('shimteo.v1')||'{}');if(_s&&_s.tab&&_s.tab!=='today'){document.documentElement.dataset.bootTab=_s.tab;}else{document.documentElement.dataset.bootHero='1';}setTimeout(function(){delete document.documentElement.dataset.bootTab;delete document.documentElement.dataset.bootHero;},1500);
+try{var _sv=JSON.parse(localStorage.getItem('shimteo.tts.saved')||'null');if(document.documentElement.dataset.bootHero&&!(_sv&&_sv.ids&&_sv.ids.length)){var _n=new Date(Date.now()+9*3600000),_h=_n.getUTCHours(),_slot=_h<12?'morning':(_h<17?'lunch':'evening'),_d=_n.toISOString().slice(0,10),_l=document.createElement('link');_l.rel='preload';_l.as='image';_l.fetchPriority='high';_l.href='images/'+_d+'-'+_slot+'.jpg';document.head.appendChild(_l);}}catch(e){}
+}catch(e){}</script>
 <style>
   html[data-boot-tab] #panel-today{display:none!important}
   html[data-boot-tab] .tabs, html[data-boot-tab] main{opacity:0}
@@ -1245,7 +1243,7 @@ function openExternalBrowser(info){
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261226-1040b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261226-1050b</p>
   </footer>
 </div>
 
@@ -4795,7 +4793,7 @@ async function _bootRun(){
     const t = (e.state && e.state.tab) ? e.state.tab : 'today';
     showTab(t, { fromPop: true, keepScroll: true });
   });
-  subscribeToday();
+  setTimeout(() => { try { subscribeToday(); } catch(e){} }, 1500);
   /* 첫 화면이 뜬 뒤 한가할 때 상단 메뉴(호흡·연등·달력)를 미리 받아 둡니다. 화면은 열지 않습니다. */
   try {
     const conn = navigator.connection;
@@ -4810,7 +4808,7 @@ async function _bootRun(){
       }, 100) : null;
       const idle = cb => setTimeout(cb, 3000);
       idle(async () => {
-        for (const name of ['breath','lantern','cal','nikaya']){
+        for (const name of ['breath','lantern']){
           if (state.tab === name) continue;
           try {
             await Promise.race([PAGE_LOADERS[name].load(), new Promise((_, rej) => setTimeout(() => rej(new Error('preload timeout')), 8000))]);
@@ -4819,6 +4817,12 @@ async function _bootRun(){
         if (loadTimer) clearInterval(loadTimer);
         if (pillar){ pillar.style.transition = 'transform .35s ease'; pillar.style.transform = 'scale(1)'; }
         setTimeout(() => { if (lotusMark) lotusMark.classList.remove('is-loading'); if (pillar){ pillar.style.transition = ''; pillar.style.transform = ''; } }, 400);
+        setTimeout(async () => {
+          for (const name of ['cal','nikaya']){
+            if (state.tab === name) continue;
+            try { await Promise.race([PAGE_LOADERS[name].load(), new Promise((_, rej) => setTimeout(() => rej(new Error('preload timeout')), 8000))]); } catch(e){}
+          }
+        }, 4000);
       });
     }
   } catch(e){}
