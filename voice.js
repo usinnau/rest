@@ -1,4 +1,4 @@
-/* voice.js v261226-2058b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261226-2102b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -613,23 +613,27 @@ export function mountVoice(panelEl, ctx){
       el.dataset.flowKey = key; el.textContent = '';
       if (el._flowAnim){ try { el._flowAnim.cancel(); } catch(e){} el._flowAnim = null; }
       if (!text) return;
-      const sp = document.createElement('span'); sp.className = 'vc-flow'; sp.textContent = text; el.appendChild(sp);
+      const sp = document.createElement('span'); sp.className = 'vc-flow'; sp.textContent = text;
+      sp.style.transform = 'translateX(24px)';
+      el.appendChild(sp);
       el._flowSpan = sp;
-      requestAnimationFrame(() => {
-        if (el.dataset.flowKey !== key) return;
-        const dist = Math.round(sp.getBoundingClientRect().width) - el.clientWidth;
-        const span = Math.max(0.5, (end || 0) - (start || 0));
-        /* 소리는 다음 줄 전까지 쉬는 틈이 있어, 글 흐름은 글자 수만큼의 읽는 시간에 맞춰 먼저 마칩니다 */
-        const dur = Math.min(span * 0.88, Math.max(1.6, text.length * 0.20));
-        if (dist > 8 && sp.animate){
-          el._flowAnim = sp.animate(
-            [{ transform:'translateX(24px)' }, { transform:'translateX(' + (-dist) + 'px)' }],
-            { duration: dur * 1000, fill:'both', easing:'linear' });
-          syncFlow(el, start);
-        } else if (dist < -8){
-          sp.style.transform = 'translateX(' + Math.round(-dist / 2) + 'px)';
-        }
-      });
+      /* 다음 프레임까지 기다리지 않고 바로 재어 붙입니다. 대목이 바뀔 때 떨림이 생기지 않습니다 */
+      const dist = Math.round(sp.getBoundingClientRect().width) - el.clientWidth;
+      const span = Math.max(0.5, (end || 0) - (start || 0));
+      /* 긴 대목일수록 조금 빨리 지나가고, 뒷부분이 가운데 쪽으로 오도록 더 밀어 줍니다 */
+      const perChar = text.length > 34 ? 0.16 : 0.20;
+      const dur = Math.min(span * 0.88, Math.max(1.6, text.length * perChar));
+      if (dist > 8 && sp.animate){
+        const extra = Math.min(90, Math.round(dist * 0.3));
+        el._flowAnim = sp.animate(
+          [{ transform:'translateX(24px)' }, { transform:'translateX(' + (-dist - extra) + 'px)' }],
+          { duration: dur * 1000, fill:'both', easing:'linear' });
+        const elapsed = Math.max(0, (audio.currentTime || 0) - (start || 0));
+        try { el._flowAnim.currentTime = Math.min(elapsed * 1000, dur * 1000); } catch(e){}
+        syncFlow(el, start);
+      } else if (dist < -8){
+        sp.style.transform = 'translateX(' + Math.round(-dist / 2) + 'px)';
+      }
       return;
     }
     syncFlow(el, start);
