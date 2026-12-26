@@ -1,4 +1,4 @@
-/* voice.js v261226-2243b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261226-2246b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -168,7 +168,7 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px}
   .vc-mini-arrow{position:absolute;bottom:100%;left:50%;width:20px;height:20px;margin-bottom:2px;color:var(--gold);pointer-events:none;animation:vcArrowBounce 1s ease-in-out 3,vcArrowGone .3s ease 3s forwards}
   .vc-mini-arrow svg{width:20px;height:20px;display:block}
   @keyframes vcArrowBounce{0%,100%{transform:translate(-50%,0);opacity:1}50%{transform:translate(-50%,-6px);opacity:1}}
-  @keyframes vcArrowGone{to{opacity:0}}
+  @keyframes vcArrowGone{from{transform:translate(-50%,0);opacity:1}to{transform:translate(-50%,8px);opacity:0}}
   @media (prefers-reduced-motion:reduce){.vc-mini-arrow{animation:none}}
   html[data-theme="dark"] .vc-mini{background:linear-gradient(180deg,#221F18,#1A1712);border-color:var(--line);box-shadow:0 -10px 28px -16px rgba(0,0,0,.8)}
   .vc-mini[hidden]{display:none!important}
