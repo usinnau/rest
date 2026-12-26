@@ -46,7 +46,7 @@ const SPR = {
 };
 
 /* 데이터 파일 주소의 ?v= — PAGE_VERS.diagram 과 함께 올린다 */
-const DATA_V = 'v261226-1642a';
+const DATA_V = 'v261226-1719a';
 
 /* '법' 2차 펼침·탐험가 되돌아옴 기억 — 이 기기의 localStorage에만 남는 작은 표시(서버 전송 없음).
    · dg_dhamma_state
