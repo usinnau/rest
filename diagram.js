@@ -20,9 +20,12 @@
      (닫기는 Escape·하단 메뉴로, onClose는 그대로)
    · 2026-12-26 밤: '법'을 보고 누르지 않은 채 다시 오면(새로고침·재방문) '법'의
      2차(일곱 기둥: 사성제·12연기·37조도품·삼학·삼법인·12처·18계)를 저절로 펼쳐
-     보여 주는 기기 전용 표시(localStorage dg_dhamma_state 하나뿐, 서버 전송 없음),
+     보여 주는 기기 전용 표시(localStorage 작은 표시만, 서버 전송 없음),
      그리고 열 때마다 원 글씨를 제목 또는 한자 용어(정어(正語)·도제(道諦)·팔정도(八正道)…)로
      무작위로 바꿔 보여 준다(법은 늘 '법')
+   · 2026-12-26 저녁: 원을 눌러 본 탐험가가 다시 오면 — 지난 방문에 눌렀으면 한 번 봐주기로
+     고요한 연못, 누르지 않고 나갔거나 그대로 두었으면 '법' 아닌 가르침 하나를 무작위로
+     펼쳐 보여 준다(localStorage dg_dhamma_state·dg_moved_in_last_visit·dg_last_node)
    ============================================================ */
 const NS = 'http://www.w3.org/2000/svg';
 const C = 200, POND_R = 186;
@@ -39,20 +42,31 @@ const SPR = {
 };
 
 /* 데이터 파일 주소의 ?v= — PAGE_VERS.diagram 과 함께 올린다 */
-const DATA_V = 'v261226-1558a';
+const DATA_V = 'v261226-1600a';
 
-/* '법' 2차 펼침 기억 — 이 기기의 localStorage에만 남는 작은 표시 하나(서버 전송 없음).
-   · null    : 처음 → 고요한 연못의 '법' 하나를 보여 주고 'seen'으로 적는다
-   · 'seen'  : '법'을 누르지 않은 채 다시 오면(새로고침·재방문) '법'의 2차(일곱 기둥)를 저절로 펼친다
-   · 'tapped': '법'을 직접 누른 뒤로는 늘 연못부터 시작한다
+/* '법' 2차 펼침·탐험가 되돌아옴 기억 — 이 기기의 localStorage에만 남는 작은 표시(서버 전송 없음).
+   · dg_dhamma_state
+       null    : 처음 → 고요한 연못의 '법' 하나를 보여 주고 'seen'으로 적는다
+       'seen'  : '법'을 누르지 않은 채 다시 오면(새로고침·재방문) '법'의 2차(일곱 기둥)를 저절로 펼친다
+       'tapped': 원을 한 번이라도 누른 탐험가 — 아래 두 표시로 다음 첫 화면을 고른다
+   · dg_moved_in_last_visit ('1'/'0')
+       이번 방문에 원을 눌렀거나 검색으로 골랐으면 '1'. 다음 방문에 '1'이면 한 번 봐주기로
+       고요한 연못을 보여 주고 곧바로 '0'으로 되돌린다. '0'이면(누르지 않고 나갔거나
+       가만히 두었으면) '법'이 아닌 가르침 하나를 무작위로 펼쳐 보여 준다
+   · dg_last_node
+       마지막으로 머문 원의 id. 무작위로 고를 때 이 원만은 피한다
    저장이 막힌 기기에서는 읽기가 늘 null이라 그냥 연못만 보여 준다(안전) */
 const DHAMMA_STATE_KEY = 'dg_dhamma_state';
-function readDhammaState() {
-  try { return window.localStorage.getItem(DHAMMA_STATE_KEY); } catch (e) { return null; }
-}
-function writeDhammaState(v) {
-  try { window.localStorage.setItem(DHAMMA_STATE_KEY, v); } catch (e) {}
-}
+const DHAMMA_MOVED_KEY = 'dg_moved_in_last_visit';
+const DHAMMA_LAST_KEY = 'dg_last_node';
+function lsRead(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
+function lsWrite(k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} }
+function readDhammaState() { return lsRead(DHAMMA_STATE_KEY); }
+function writeDhammaState(v) { lsWrite(DHAMMA_STATE_KEY, v); }
+function readMovedLast() { return lsRead(DHAMMA_MOVED_KEY) === '1'; }
+function writeMovedLast(v) { lsWrite(DHAMMA_MOVED_KEY, v ? '1' : '0'); }
+function readLastNode() { return lsRead(DHAMMA_LAST_KEY) || ''; }
+function writeLastNode(id) { lsWrite(DHAMMA_LAST_KEY, id || ''); }
 
 /* 데이터·각주 연결은 첫 열기 때 한 번만 내려받아 세션 메모리에 둔다(저장소 저장 없음).
    실패하면 다음 열기 때 다시 시도할 수 있게 약속을 비운다 */
@@ -251,9 +265,9 @@ html[data-theme="dark"] #diagramPanel{color-scheme:dark}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #diagramPanel{color-scheme:dark}}
 .dg-svg,.dg-sheet,.dg-node{forced-color-adjust:none}
 #diagramPanel .dg-page{width:100%;max-width:560px;margin:0 auto;padding:2px 0 26px;color:var(--dg-ink);text-align:left}
-.dg-trail{display:flex;align-items:center;gap:3px;margin:4px 0 0;padding:2px 2px 4px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;white-space:nowrap}
+.dg-trail{display:flex;align-items:center;gap:3px;margin:4px 0 0;padding:0 2px;height:34px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;white-space:nowrap}
 .dg-trail::-webkit-scrollbar{display:none}
-.dg-trail[hidden]{display:none!important}
+.dg-trail.is-empty{visibility:hidden}
 .dg-trail-chip{flex:none;padding:4px 10px;border-radius:999px;border:1px solid var(--dg-border);background:var(--dg-trail);color:var(--dg-ink);font:inherit;font-size:11.5px;font-weight:600;line-height:1.5;letter-spacing:.01em;cursor:pointer;white-space:nowrap;transition:transform .12s ease,background .15s ease}
 .dg-trail-chip:active{transform:scale(.95);background:var(--dg-gold-soft)}
 .dg-trail-chip.dg-trail-home{color:var(--dg-count)}
@@ -388,9 +402,9 @@ export function mountDiagram(panelEl, opts) {
   panelEl.textContent = '';
   const root = mk('div', 'dg-page');
 
-  const trailEl = mk('div', 'dg-trail', 'dgTrail');
+  /* 살펴본 길(흔적) 칸은 늘 자리를 차지한다 — 원을 눌러도 연못이 아래로 밀리지 않게 */
+  const trailEl = mk('div', 'dg-trail is-empty', 'dgTrail');
   trailEl.setAttribute('aria-label', '살펴본 길');
-  trailEl.hidden = true;
 
   const searchRow = mk('div', 'dg-search-row');
   const searchBox = mk('div', 'dg-search-box');
@@ -655,6 +669,8 @@ export function mountDiagram(panelEl, opts) {
     q: '', matches: [], visible: [], ghostIds: [], links: [], ripples: [], trail: [],
     centerId: null, t: 0, last: 0, raf: 0, nextRipple: 0
   };
+  /* 이번 방문이 시작될 때 보여 준 원(연못이면 ''). 사용자가 다른 원을 누를 때만 lastNode로 적는다 */
+  let visitStartId = '';
 
   /* ---------- 관계·검색 ---------- */
   function neighborsOrdered(id) {
@@ -1167,7 +1183,7 @@ export function mountDiagram(panelEl, opts) {
   /* ---------- 상단 흔적 칩 ---------- */
   function renderTrail() {
     const show = S.mode === 'focus' && S.trail.length > 0;
-    trailEl.hidden = !show;
+    trailEl.classList.toggle('is-empty', !show);
     trailEl.textContent = '';
     if (!show) return;
     const home = mk('button', 'dg-trail-chip dg-trail-home', '', '연못');
@@ -1203,9 +1219,10 @@ export function mountDiagram(panelEl, opts) {
     if (!n) return;
     n.js = -amt; n.jv = 0;
   }
-  function selectNode(id, instant, keepTrail) {
+  function selectNode(id, instant, keepTrail, fromAuto) {
     const n = NODE[id];
     if (!n) return;
+    if (!fromAuto) markNodeVisitedByUser(id);
     cancelPendingBack();
     if (!reduce) spawnRipple(n, 1);
     if (!keepTrail) {
@@ -1325,19 +1342,51 @@ export function mountDiagram(panelEl, opts) {
       applyLabel(n, lay);
     }
   }
-  /* '법'을 직접 눌렀으면 'tapped' — 다음부터는 늘 연못부터 시작한다 */
-  function markDhammaTapped() {
+  /* 사용자가 실제로 원을 눌렀거나 검색으로 골랐을 때 — 이제 탐험가다.
+     state='tapped', 이번 방문에 눌렀음='1', 마지막 원=누른 원(처음 보여 준 원과 다를 때만) */
+  function markNodeVisitedByUser(id) {
     if (readDhammaState() !== 'tapped') writeDhammaState('tapped');
+    writeMovedLast(true);
+    if (id && id !== visitStartId) writeLastNode(id);
   }
-  /* 첫 화면 결정 — 처음(또는 '법'을 누른 뒤)은 고요한 연못의 '법' 하나,
-     '법'을 본 적이 있고 누르지 않은 채 다시 오면 '법'의 2차(기둥들)를 저절로 펼친다 */
+  /* '법'을 직접 눌렀을 때(가운데 원 한 번 탭 = 이전/연못으로)도 누른 것으로 적는다 */
+  function markDhammaTapped() {
+    markNodeVisitedByUser(POND_CENTER);
+  }
+  /* 첫 화면 결정 — 기기 전용 localStorage 표시만 보고 고른다.
+     ① 처음: 고요한 연못의 '법' 하나(→ 'seen')
+     ② '법'만 보고 나갔던 사람('seen'): '법'의 2차(일곱 기둥)를 저절로 펼친다('seen' 유지)
+     ③ 탐험가('tapped'):
+        · 지난 방문에 눌렀으면('1') 한 번 봐주기 — 고요한 연못, 곧바로 '0'으로 되돌린다
+        · 지난 방문에 누르지 않고 나갔거나 그대로 두었으면('0') '법'이 아닌 가르침 하나를
+          무작위로(가능하면 지난 마지막 원과 다른 곳) 펼쳐 보여 준다 */
   function showInitial() {
     const st = readDhammaState();
-    if (st === 'seen' && NODE[POND_CENTER]) {
-      selectNode(POND_CENTER, false);
+    if (st === 'tapped') {
+      const movedLast = readMovedLast();
+      writeMovedLast(false);
+      visitStartId = '';
+      if (!movedLast) {
+        const randId = pickRandom(ALL.filter(n => n.id !== POND_CENTER).map(n => n.id), readLastNode());
+        if (randId) {
+          visitStartId = randId;
+          writeLastNode(randId);
+          selectNode(randId, false, false, true);
+          return;
+        }
+      }
+      startPondBloom();
+      hideSheet();
       return;
     }
-    if (st !== 'seen' && st !== 'tapped') writeDhammaState('seen');
+    if (st === 'seen' && NODE[POND_CENTER]) {
+      visitStartId = POND_CENTER;
+      selectNode(POND_CENTER, false, false, true);
+      return;
+    }
+    writeDhammaState('seen');
+    writeMovedLast(false);
+    visitStartId = '';
     startPondBloom();
     hideSheet();
   }
