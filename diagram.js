@@ -24,7 +24,7 @@ const SPR = {
 };
 
 /* 데이터 파일 주소의 ?v= — PAGE_VERS.diagram 과 함께 올린다 */
-const DATA_V = 'v261226-1451a';
+const DATA_V = 'v261226-1454a';
 
 /* 데이터·각주 연결은 첫 열기 때 한 번만 내려받아 세션 메모리에 둔다(저장소 저장 없음).
    실패하면 다음 열기 때 다시 시도할 수 있게 약속을 비운다 */
@@ -186,6 +186,8 @@ html[data-theme="dark"] #diagramPanel{color-scheme:dark}
 .dg-sheet h3{margin:0 0 6px;padding-right:40px;font-family:var(--serif);font-size:18px;font-weight:700;color:var(--dg-ink);letter-spacing:.02em}
 .dg-desc{margin:0;font-size:14.4px;line-height:1.64;color:var(--dg-ink);word-break:keep-all}
 .dg-verse{margin:9px 0 0;padding-left:11px;border-left:2px solid var(--dg-sel-stroke);font-size:13.5px;line-height:1.62;color:var(--dg-ink);word-break:keep-all}
+.dg-backhint{margin:8px 0 0;font-size:11.5px;line-height:1.45;letter-spacing:.02em;color:var(--dg-muted);opacity:.88}
+.dg-backhint[hidden]{display:none!important}
 .dg-links-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:11px}
 .dg-links-row[hidden]{display:none!important}
 .dg-links-cap{width:100%;font-size:11.5px;color:var(--dg-muted);letter-spacing:.03em;margin-bottom:-1px}
@@ -318,13 +320,15 @@ export function mountDiagram(panelEl, opts) {
   const titleEl = mk('h3', '', 'dgTitle', '');
   const descEl = mk('p', 'dg-desc', 'dgDesc', '');
   const verseEl = mk('p', 'dg-verse', 'dgVerse', '');
+  const backHintEl = mk('p', 'dg-backhint', 'dgBackHint', '가운데 원을 다시 누르면 이전으로');
+  backHintEl.hidden = true;
   const linkRow = mk('div', 'dg-links-row', 'dgLinkRow', '');
   linkRow.hidden = true;
   const notesEl = mk('div', 'dg-notes', 'dgNotes', '');
   notesEl.hidden = true;
   info.appendChild(sheetClose);
   info.appendChild(crumbEl); info.appendChild(titleEl); info.appendChild(descEl);
-  info.appendChild(verseEl); info.appendChild(linkRow); info.appendChild(notesEl);
+  info.appendChild(verseEl); info.appendChild(backHintEl); info.appendChild(linkRow); info.appendChild(notesEl);
 
   root.appendChild(top); root.appendChild(trailEl); root.appendChild(searchRow); root.appendChild(tools);
   root.appendChild(stage); root.appendChild(info);
@@ -462,6 +466,10 @@ export function mountDiagram(panelEl, opts) {
         ev.stopPropagation();
         onNodeTap(n.id);
       });
+      g.addEventListener('dblclick', ev => {
+        ev.preventDefault(); ev.stopPropagation();
+        if (S.mode === 'focus' && S.focus === n.id) stepBackFromCenter(n.id);
+      });
       g.addEventListener('keydown', e => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
@@ -595,6 +603,7 @@ export function mountDiagram(panelEl, opts) {
       n.el.setAttribute('aria-hidden', 'true');
       n.el.setAttribute('tabindex', '-1');
       n.el.classList.remove('is-sel', 'is-match');
+      n.el.setAttribute('aria-label', n.title + (n.count > 0 ? ' · ' + n.count + '개 연결' : ''));
       if (n.gEl) n.gEl.style.display = 'none';
       n.bloomAt = 0;
     }
@@ -828,7 +837,13 @@ export function mountDiagram(panelEl, opts) {
   /* ---------- 아래 설명 시트 ---------- */
   function showCard(id) {
     const n = id && NODE[id];
-    for (const x of ALL) x.el.classList.toggle('is-sel', S.mode !== 'pond' && x.id === id);
+    for (const x of ALL) {
+      const sel = S.mode !== 'pond' && x.id === id;
+      x.el.classList.toggle('is-sel', sel);
+      const base = x.title + (x.count > 0 ? ' · ' + x.count + '개 연결' : '');
+      x.el.setAttribute('aria-label', sel && S.mode === 'focus' ? base + ' · 다시 누르면 이전으로' : base);
+    }
+    backHintEl.hidden = !(n && S.mode === 'focus');
     if (!n) {
       crumbEl.textContent = '';
       titleEl.textContent = '찾는 가르침이 없어요';
@@ -1020,13 +1035,29 @@ export function mountDiagram(panelEl, opts) {
     const id = pickRandom(ALL.map(n => n.id), cur);
     if (id) selectNode(id, false);
   }
-  function onNodeTap(id) {
-    if (S.mode === 'focus' && S.focus === id) {
-      popNode(id, 0.2);
-      if (!reduce) spawnRipple(NODE[id], 1);
-      if (!S.sheet) showSheet();
-      return;
+  /* 가운데 원 탭(또는 두 번 탭) = 한 단계 이전으로.
+     trail에 이전 원이 있으면 그 원으로(trail 중복 없이), 없으면 연못으로.
+     빠른 두 번 탭으로 두 단계씩 넘어가지 않게 320ms 동안 같은 원의 되짚기는 한 번만 받는다 */
+  let lastBackId = '', lastBackAt = 0, lastOpenId = '', lastOpenAt = 0;
+  function nowMs() { return (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now(); }
+  function stepBackFromCenter(id) {
+    const now = nowMs();
+    if (id === lastBackId && now - lastBackAt < 320) return;
+    if (id === lastOpenId && now - lastOpenAt < 320) return;
+    lastBackId = id; lastBackAt = now;
+    if (S.trail.length >= 2) {
+      const prevId = S.trail[S.trail.length - 2];
+      S.trail = S.trail.slice(0, S.trail.length - 1);
+      selectNode(prevId, false, true);
+    } else {
+      backToPond();
     }
+  }
+  function onNodeTap(id) {
+    const now = nowMs();
+    if (id === lastBackId && now - lastBackAt < 320) return;
+    if (S.mode === 'focus' && S.focus === id) { stepBackFromCenter(id); return; }
+    lastOpenId = id; lastOpenAt = now;
     selectNode(id, false);
   }
 
