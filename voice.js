@@ -1,4 +1,4 @@
-/* voice.js v261226-1942b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261226-1948b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -460,8 +460,9 @@ export function mountVoice(panelEl, ctx){
       const tt = document.createElement('span'); tt.className = 'vc-t'; tt.textContent = t.title || '무제';
       const mm = document.createElement('span'); mm.className = 'vc-m';
       const au = document.createElement('span'); au.textContent = t.author || '익명'; mm.appendChild(au);
-      if (t.mood){ const g = document.createElement('span'); g.className = 'vc-tag'; g.textContent = t.mood; mm.appendChild(g); }
-      if (t.instrumental || !String(t.lyrics || '').trim()){ const g = document.createElement('span'); g.className = 'vc-tag'; g.textContent = '연주곡'; mm.appendChild(g); }
+      { const g = document.createElement('span'); g.className = 'vc-tag';
+        g.textContent = (t.instrumental || !String(t.lyrics || '').trim()) ? '연주곡' : (t.kind === 'narration' ? '낭독' : '노래');
+        mm.appendChild(g); }
       const now = document.createElement('span'); now.className = 'vc-now'; mm.appendChild(now);
       main.append(tt, mm);
       main.addEventListener('click', () => openDetail(t.id));
@@ -489,13 +490,15 @@ export function mountVoice(panelEl, ctx){
     const back = document.createElement('button'); back.type = 'button'; back.className = 'vc-btn sm'; back.style.justifySelf = 'start';
     back.innerHTML = VC_ICO.back + ' 목록'; back.addEventListener('click', () => { view = 'list'; showView(); syncUI(); });
     const lc = document.createElement('div'); lc.className = 'vc-lyric-card';
-    if (t.mood){ const g = document.createElement('span'); g.className = 'vc-tag'; g.textContent = t.mood; lc.appendChild(g); }
     const trow = document.createElement('div'); trow.className = 'vc-dtrow';
     const h = document.createElement('h3'); h.className = 'vc-dtitle'; h.textContent = t.title || '무제'; trow.appendChild(h);
     trow.appendChild(makeLike(t.id)); lc.appendChild(trow);
     const meta = document.createElement('div'); meta.className = 'vc-dmeta';
     meta.textContent = (t.author || '익명') + (t.date ? ' · ' + t.date : ''); lc.appendChild(meta);
-    const ll = document.createElement('p'); ll.className = 'vc-lyric-lbl'; ll.textContent = t.kind === 'narration' ? '쓴 글 · 낭독' : '쓴 글 · 가사'; lc.appendChild(ll);
+    const ll = document.createElement('p'); ll.className = 'vc-lyric-lbl';
+    ll.textContent = t.kind === 'narration' ? '쓴 글 · 낭독' : '쓴 글 · 가사';
+    if (t.mood){ const g = document.createElement('span'); g.className = 'vc-tag'; g.style.marginLeft = '8px'; g.style.letterSpacing = '0'; g.textContent = t.mood; ll.appendChild(g); }
+    lc.appendChild(ll);
     const ly = document.createElement('p'); ly.className = 'vc-lyric'; ly.id = 'vcLyric';
     if (Array.isArray(t.cues) && t.cues.length){
       t.cues.forEach(c => { const sp = document.createElement('span'); sp.className = 'vc-cue'; sp.dataset.t = +c[0] || 0; sp.textContent = c[1] || ''; ly.appendChild(sp); });
