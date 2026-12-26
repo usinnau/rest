@@ -1,4 +1,4 @@
-/* voice.js v261226-2125b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261226-2129b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -164,6 +164,11 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px}
   /* ---------- 맨 하단 미니 플레이어 (재생 중 다른 탭에 있을 때만, body 에 붙어 탭을 따라다님) ---------- */
   .vc-mini{position:fixed;left:50%;bottom:0;transform:translateX(-50%);transition:transform .45s ease,opacity .45s ease;width:min(100%,520px);z-index:70;display:block;padding:0 0 env(safe-area-inset-bottom,0px);border:1px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0;background:linear-gradient(180deg,var(--card),var(--card-2));box-shadow:0 -10px 28px -18px rgba(36,33,29,.5);color:var(--ink);font-family:var(--sans);forced-color-adjust:none;-webkit-print-color-adjust:exact}
   .vc-mini.leaving{transform:translate(-50%,110%);opacity:0}
+  .vc-mini-pause-wrap{position:relative;flex:none;display:grid;place-items:center}
+  .vc-mini-arrow{position:absolute;bottom:100%;left:50%;width:20px;height:20px;margin-bottom:2px;color:var(--gold);pointer-events:none;animation:vcArrowBounce 1s ease-in-out infinite}
+  .vc-mini-arrow svg{width:20px;height:20px;display:block}
+  @keyframes vcArrowBounce{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-6px)}}
+  @media (prefers-reduced-motion:reduce){.vc-mini-arrow{animation:none}}
   html[data-theme="dark"] .vc-mini{background:linear-gradient(180deg,#221F18,#1A1712);border-color:var(--line);box-shadow:0 -10px 28px -16px rgba(0,0,0,.8)}
   .vc-mini[hidden]{display:none!important}
   .vc-mini-row{display:flex;align-items:center;gap:3px;max-width:520px;margin:0 auto;padding:4px 6px 4px 10px;min-height:46px}
@@ -303,7 +308,7 @@ const VC_MINI_HTML = `
     <div class="vc-mini-row">
       <button type="button" class="vc-mini-main" id="vcMiniMain" aria-label="음성공양으로 돌아가기"><span class="vc-mini-ico">${VC_ICO.note}</span><span class="vc-mini-t" id="vcMiniTitle"></span></button>
       <button type="button" class="vc-mini-btn" id="vcMiniLoop" aria-pressed="false" aria-label="반복 재생">${VC_ICO.loop}</button>
-      <button type="button" class="vc-mini-btn vc-mini-pause" id="vcMiniPause" aria-label="일시정지">${VC_ICO.pause}</button>
+      <span class="vc-mini-pause-wrap"><span class="vc-mini-arrow" id="vcMiniArrow" hidden aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13"/><path d="m6 11 6 6 6-6"/></svg></span><button type="button" class="vc-mini-btn vc-mini-pause" id="vcMiniPause" aria-label="일시정지">${VC_ICO.pause}</button></span>
       <button type="button" class="vc-mini-btn" id="vcMiniStop" aria-label="미니 플레이어 닫기">${VC_ICO.stop}</button>
     </div>
     <span class="vc-mini-prog" aria-hidden="true"><span id="vcMiniProg"></span></span>
@@ -324,7 +329,7 @@ export function mountVoice(panelEl, ctx){
   const lyrEl = $('#vcInLyrics'), cntEl = $('#vcCount'), msgEl = $('#vcReqMsg');
   let tracks = [], loadP = null, loaded = false, view = 'list', curId = '', detailId = '', busy = false, vcOpen = false, loop = false, moodSel = VC_MOODS[0];
   try { loop = localStorage.getItem('shimteo.voice.loop') === '1'; } catch(e){}
-  let selSet = new Set(), queueOn = false, queueStartId = '', miniLeaving = false;
+  let selSet = new Set(), queueOn = false, queueStartId = '', miniLeaving = false, resumeRestored = false;
   try { selSet = new Set(JSON.parse(localStorage.getItem('shimteo.voice.sel') || '[]')); } catch(e){}
   const saveSel = () => { try { localStorage.setItem('shimteo.voice.sel', JSON.stringify([...selSet])); } catch(e){} };
   audio.loop = loop;
@@ -703,7 +708,7 @@ export function mountVoice(panelEl, ctx){
     loadTracks().then(() => {
       if (curId) return;
       const t = tracks.find(x => x.id === r.id && !x.hidden); if (!t){ clearResume(); return; }
-      curId = t.id; miniClosed = false;
+      curId = t.id; miniClosed = false; resumeRestored = true;
       audio.preload = 'metadata'; audio.src = t.src; audio.loop = loop;
       const seek = () => { try { audio.currentTime = Math.min(r.pos || 0, Math.max(0, (audio.duration || t.duration || 0) - 1)); } catch(e){} syncUI(); updateMini(); };
       if (audio.readyState >= 1) seek();
@@ -776,6 +781,7 @@ export function mountVoice(panelEl, ctx){
       setFlow(miniTitle, label, cue ? cue.start : 0, cue ? cue.end : 0, !!(cue && cue.last));
       miniMain.setAttribute('aria-label', title + ' · 음성공양으로 돌아가기');
       miniPause.innerHTML = playing ? VC_ICO.pause : VC_ICO.play;
+      const ar = mini.querySelector('#vcMiniArrow'); if (ar) ar.hidden = !(resumeRestored && !playing);
       miniPause.setAttribute('aria-label', playing ? '일시정지' : '재생');
       miniLoop.setAttribute('aria-pressed', String(loop));
       if (mini.hidden){ mini.hidden = false; document.body.classList.add('vc-mini-on'); }
@@ -812,7 +818,7 @@ export function mountVoice(panelEl, ctx){
   audio.addEventListener('timeupdate', syncTime);
   audio.addEventListener('loadedmetadata', syncTime);
   audio.addEventListener('durationchange', syncTime);
-  audio.addEventListener('play', syncUI);
+  audio.addEventListener('play', () => { resumeRestored = false; syncUI(); });
   audio.addEventListener('pause', () => { saveResume(true); syncUI(); });
   audio.addEventListener('ended', () => {
     if (queueOn && playQueue(curId)){ syncUI(); return; }
