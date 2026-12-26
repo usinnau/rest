@@ -24,7 +24,7 @@ const SPR = {
 };
 
 /* 데이터 파일 주소의 ?v= — PAGE_VERS.diagram 과 함께 올린다 */
-const DATA_V = 'v261226-1448a';
+const DATA_V = 'v261226-1451a';
 
 /* 데이터·각주 연결은 첫 열기 때 한 번만 내려받아 세션 메모리에 둔다(저장소 저장 없음).
    실패하면 다음 열기 때 다시 시도할 수 있게 약속을 비운다 */
@@ -596,6 +596,7 @@ export function mountDiagram(panelEl, opts) {
       n.el.setAttribute('tabindex', '-1');
       n.el.classList.remove('is-sel', 'is-match');
       if (n.gEl) n.gEl.style.display = 'none';
+      n.bloomAt = 0;
     }
     linkLayer.textContent = '';
     S.links = []; S.visible = []; S.ghostIds = []; S.centerId = null;
@@ -735,7 +736,15 @@ export function mountDiagram(panelEl, opts) {
 
   function paint(dt, snap) {
     if (S.mode === 'pond') {
-      for (const n of S.visible) { const p = orbitPos(n.id); n.tx = p[0]; n.ty = p[1]; }
+      for (const n of S.visible) {
+        /* 꽃피우기: 차례가 되기 전에는 모여 있던 자리에 작게 머문다 */
+        if (n.bloomAt) {
+          if (S.t < n.bloomAt) { n.tx = n.x; n.ty = n.y; n.sc = 0.45; n.scv = 0; n.scT = 0.45; continue; }
+          n.scT = 1;
+          if (S.t > n.bloomAt + 1.4) n.bloomAt = 0;
+        }
+        const p = orbitPos(n.id); n.tx = p[0]; n.ty = p[1];
+      }
     }
     if (snap) {
       for (const n of S.visible) {
@@ -1039,7 +1048,7 @@ export function mountDiagram(panelEl, opts) {
       if (!S.open) return;
       resetSearchFields();
       S.trail = []; S.mode = 'pond'; S.focus = null; S.sel = null; S.anchor = null;
-      applyLayout(true);
+      startPondBloom();
       hideSheet();
       renderTrail();
       ensureLoop();
@@ -1049,6 +1058,30 @@ export function mountDiagram(panelEl, opts) {
       emptyEl.hidden = false;
       emptyEl.textContent = '가르침 지도를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요';
     });
+  }
+
+  /* ---------- 처음 열 때 꽃피듯 퍼지기 ----------
+     연못의 원들을 가운데 (200,200) 둘레에 살짝 흩어 모아 두었다가
+     안쪽 고리부터 조금씩 늦춰 제자리로 스프링처럼 피어나게 한다.
+     모션 줄이기(prefers-reduced-motion)면 곧바로 제자리에 둔다 */
+  function startPondBloom() {
+    if (reduce) { applyLayout(true); return; }
+    applyLayout(false);
+    const order = S.visible.slice().sort(function (a, b) {
+      const ra = (POND_SLOT[a.id] && POND_SLOT[a.id].r) || 0;
+      const rb = (POND_SLOT[b.id] && POND_SLOT[b.id].r) || 0;
+      return ra - rb;
+    });
+    let k = 0;
+    for (const n of order) {
+      const a = Math.random() * Math.PI * 2;
+      const rad = 4 + Math.random() * 22;
+      n.x = C + rad * Math.cos(a); n.y = C + rad * Math.sin(a);
+      n.vx = 0; n.vy = 0; n.sc = 0.45; n.scv = 0; n.scT = 0.45; n.js = 0; n.jv = 0;
+      n.bloomAt = S.t + 0.08 + k * 0.035 + Math.random() * 0.03;
+      k++;
+    }
+    paint(0, false);
   }
 
   /* ---------- 열기·닫기 ---------- */
@@ -1064,7 +1097,7 @@ export function mountDiagram(panelEl, opts) {
       try { backBtn.focus({ preventScroll: true }); } catch (e) {}
       return;
     }
-    applyLayout(true);
+    startPondBloom();
     hideSheet();
     renderTrail();
     ensureLoop();
