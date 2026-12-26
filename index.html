@@ -1243,7 +1243,7 @@ function openExternalBrowser(info){
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261226-1416b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261226-1419b</p>
   </footer>
 </div>
 
@@ -1741,7 +1741,7 @@ function bumpWithActive(d, field){
 
 /* ---------- 분리 페이지 공통 로더 표 (두 번째 분리부터 등록, 다이어그램 기존 방식 유지) ---------- */
 /* 파일별 버전: 수정한 파일의 버전만 올립니다. 하단 표시는 본채·페이지 중 가장 최신을 자동으로 골라 보여주므로 따로 기입하지 않습니다. */
-const PAGE_VERS = { candle:'v261226-1302b', jae:'v261226-1302b', bow:'v261226-1302b', sagyeong:'v261226-1416b', lantern:'v261226-1302b', breath:'v261226-1302b', cal:'v261226-1302b', today:'v261226-1302b', nikaya:'v261226-1302b', diagram:'v261226-1356a' };
+const PAGE_VERS = { candle:'v261226-1302b', jae:'v261226-1302b', bow:'v261226-1302b', sagyeong:'v261226-1419b', lantern:'v261226-1302b', breath:'v261226-1302b', cal:'v261226-1302b', today:'v261226-1302b', nikaya:'v261226-1302b', diagram:'v261226-1356a' };
 const PAGE_LOADERS = {
   candle: {
     panelId: 'panel-candle',
@@ -2022,7 +2022,7 @@ function showTab(name, opts={}){
   }
   $$('nav.tabs .seg [role=tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
   const _sv = $('#siteVer');
-  if (_sv) _sv.textContent = ['v261226-1416b', ...Object.values(PAGE_VERS)].sort().pop();
+  if (_sv) _sv.textContent = ['v261226-1419b', ...Object.values(PAGE_VERS)].sort().pop();
   Object.entries(map).forEach(([k,id]) => { const el = $('#'+id); if (el) el.hidden = (k !== name); });
   if (name === 'diagram' && prevTab && prevTab !== 'diagram') dgPrevTab = prevTab;
   if (prevTab && prevTab !== name && PAGE_LOADERS[prevTab]) hideLoadedPage(prevTab);

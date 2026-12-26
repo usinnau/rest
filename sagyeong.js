@@ -1845,9 +1845,9 @@ function initSagyeong(){
     btn.addEventListener('pointerup', e => {
       e.preventDefault();
       const block = ev => { ev.stopPropagation(); ev.preventDefault(); };
+      btn.click();
       document.addEventListener('click', block, { capture:true, once:true });
       setTimeout(() => document.removeEventListener('click', block, { capture:true }), 500);
-      btn.click();
     });
   });
   $('#sgPreviewModal').addEventListener('click', e => { if (e.target === e.currentTarget) sgClosePreview(); });
