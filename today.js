@@ -908,7 +908,6 @@ function highlightTtsChunk(idx){
   });
 }
 const ttsBar = $('#ttsBar'), ttsPlayBtn = $('#ttsPlayBtn'), ttsCfgBtn = $('#ttsCfgBtn'), ttsPop = $('#ttsPop'), ttsResetBtn = $('#ttsResetBtn'), ttsContChk = $('#ttsContChk'), ttsContWrap = $('#ttsContWrap'), ttsContTxt = $('#ttsContTxt'), ttsRotaryPrev = $('#ttsRotaryPrev'), ttsRotaryPrev1 = $('#ttsRotaryPrev1'), ttsRotaryPrev2 = $('#ttsRotaryPrev2'), ttsRotaryNext = $('#ttsRotaryNext'), ttsRotaryNextTitle = $('#ttsRotaryNextTitle'), ttsSavedBtn = $('#ttsSavedBtn'), ttsBgAudio = $('#ttsBgAudio');
-const nikayaTtsCfgBtn = $('#nikayaTtsCfgBtn'), nikayaTtsPop = $('#nikayaTtsPop');
 function startTtsBg(){
   if (!ttsBgAudio) return;
   const src = TTS_BG_SRCS[ttsBgMode];
@@ -1721,7 +1720,7 @@ document.addEventListener('click', async e => {
 });
 
   ctx.sound.register({ stopRadioForTts, startTtsBg, stopTtsBg, acquireTtsWakeLock, releaseTtsWakeLock,
-    duckExistingRadioForTts, restoreExistingRadioForTts, pauseTts, menuBadgeNikaya, isPlaying: () => ttsPlaying });
+    duckExistingRadioForTts, restoreExistingRadioForTts, pauseTts, menuBadgeNikaya, syncTtsBgUi, isPlaying: () => ttsPlaying });
   return {
     open(){
       todayOpen = true;

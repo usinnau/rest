@@ -2124,7 +2124,7 @@ $$('nav.tabs .seg [role=tab]').forEach((b,i,arr)=>{
       return true;
     } });
   return {
-    open(){ nikayaOpen = true; loadNikayaCatalog(); },
+    open(){ nikayaOpen = true; const _ts = ctx.todaySound && ctx.todaySound(); if (_ts && _ts.syncTtsBgUi) _ts.syncTtsBgUi(); loadNikayaCatalog(); },
     close(){ nikayaOpen = false; pauseNikayaTts(); nkCloseNotePop(); },
     isOpen(){ return nikayaOpen; }
   };

@@ -286,7 +286,17 @@ def main():
         missing = sorted(u for u in used if u not in provided and u not in ("saved","sgStore","pager","radio","sound","bell","mask","nick","backup","lunar","reminders","jaeStore","candleStore","breathStore","lanternStore","lanternMine","gonggwaStore"))
         if missing:
             fail(f"{name}.js가 쓰는 ctx 이름이 로더 표에 없습니다: {', '.join(missing)}")
-    out(f"      OK: 중복 id 0건, 열기 버튼·파일별 모듈 버전·ctx 연결 일치")
+    # 다른 파일이 만드는 요소를 const로 붙잡으면, 그 페이지가 나중에 탑재될 때 null이 됩니다.
+    id_owner = {}
+    for fname, txt in module_texts.items():
+        for i in re.findall(r'id="([^"${}]+)"', txt):
+            id_owner.setdefault(i, fname)
+    for fname, txt in module_texts.items():
+        for var, i in re.findall(r"(?m)^const\s+(\w+)\s*=\s*\$\('#([\w-]+)'\)", txt):
+            owner = id_owner.get(i)
+            if owner and owner != fname and owner != INDEX_NAME and not i.startswith("panel-"):
+                fail(f"{fname}가 {owner}의 #{i}를 const로 붙잡고 있습니다. 나중에 탑재되면 null이 됩니다.")
+    out(f"      OK: 중복 id 0건, 열기 버튼·파일별 모듈 버전·ctx 연결·늦은 탑재 연결 일치")
 
     out("SITE_CHECK_PASS")
     sys.exit(0)
