@@ -39,7 +39,7 @@ const SPR = {
 };
 
 /* 데이터 파일 주소의 ?v= — PAGE_VERS.diagram 과 함께 올린다 */
-const DATA_V = 'v261226-1550a';
+const DATA_V = 'v261226-1552a';
 
 /* '법' 2차 펼침 기억 — 이 기기의 localStorage에만 남는 작은 표시 하나(서버 전송 없음).
    · null    : 처음 → 고요한 연못의 '법' 하나를 보여 주고 'seen'으로 적는다
@@ -268,7 +268,7 @@ html[data-theme="dark"] #diagramPanel{color-scheme:dark}
 .dg-tools{display:flex;flex-wrap:nowrap;gap:8px;margin:0 0 2px}
 .dg-chip{flex:1 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;padding:7px 10px;border-radius:999px;border:1px solid var(--dg-border);background:var(--dg-btn);color:var(--dg-ink);font:inherit;font-size:12.5px;line-height:1.4;cursor:pointer;white-space:nowrap;transition:transform .12s ease,background .15s ease}
 .dg-chip:active{background:var(--dg-gold-soft);transform:scale(.96)}
-.dg-stage{position:relative;width:100%;max-width:460px;margin:2px auto 0;aspect-ratio:1/1}
+.dg-stage{position:relative;width:100%;max-width:460px;margin:14px auto 0;aspect-ratio:1/1}
 .dg-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;display:block;touch-action:pan-y;-webkit-user-drag:none}
 .dg-pond-edge{fill:none;stroke:var(--dg-line);stroke-width:1.4;stroke-dasharray:1.5 7;stroke-linecap:round}
 .dg-pond-orbit{fill:none;stroke:var(--dg-pond-orbit);stroke-width:1;stroke-dasharray:1 7;stroke-linecap:round}
