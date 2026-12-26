@@ -24,7 +24,7 @@ const SPR = {
 };
 
 /* 데이터 파일 주소의 ?v= — PAGE_VERS.diagram 과 함께 올린다 */
-const DATA_V = 'v261226-1456a';
+const DATA_V = 'v261226-1457a';
 
 /* 데이터·각주 연결은 첫 열기 때 한 번만 내려받아 세션 메모리에 둔다(저장소 저장 없음).
    실패하면 다음 열기 때 다시 시도할 수 있게 약속을 비운다 */
@@ -320,7 +320,7 @@ export function mountDiagram(panelEl, opts) {
   const titleEl = mk('h3', '', 'dgTitle', '');
   const descEl = mk('p', 'dg-desc', 'dgDesc', '');
   const verseEl = mk('p', 'dg-verse', 'dgVerse', '');
-  const backHintEl = mk('p', 'dg-backhint', 'dgBackHint', '가운데 원을 다시 누르면 이전으로');
+  const backHintEl = mk('p', 'dg-backhint', 'dgBackHint', '가운데 원 · 한 번 누르면 이전으로, 두 번 누르면 처음으로');
   backHintEl.hidden = true;
   const linkRow = mk('div', 'dg-links-row', 'dgLinkRow', '');
   linkRow.hidden = true;
@@ -462,10 +462,15 @@ export function mountDiagram(panelEl, opts) {
         cnt.textContent = String(n.count);
         g.appendChild(cnt);
       }
-      /* 한 번 탭(click)만 받는다. 두 번 탭(dblclick)은 다른 용도를 위해 비워 둔다 */
+      /* 가운데 원 한 번 탭(click) = 이전 연결점으로, 두 번 탭(dblclick) = 처음(연못)으로.
+         두 탭이 겹칠 때 한 번 탭이 먼저 되돌리지 않도록 한 번 탭만 240ms 뒤에 움직인다 */
       g.addEventListener('click', ev => {
         ev.stopPropagation();
         onNodeTap(n.id);
+      });
+      g.addEventListener('dblclick', ev => {
+        ev.preventDefault(); ev.stopPropagation();
+        onNodeDblTap(n.id);
       });
       g.addEventListener('keydown', e => {
         if (e.key === 'Enter' || e.key === ' ') {
@@ -838,7 +843,7 @@ export function mountDiagram(panelEl, opts) {
       const sel = S.mode !== 'pond' && x.id === id;
       x.el.classList.toggle('is-sel', sel);
       const base = x.title + (x.count > 0 ? ' · ' + x.count + '개 연결' : '');
-      x.el.setAttribute('aria-label', sel && S.mode === 'focus' ? base + ' · 다시 누르면 이전으로' : base);
+      x.el.setAttribute('aria-label', sel && S.mode === 'focus' ? base + ' · 한 번 누르면 이전으로, 두 번 누르면 처음으로' : base);
     }
     backHintEl.hidden = !(n && S.mode === 'focus');
     if (!n) {
@@ -981,6 +986,7 @@ export function mountDiagram(panelEl, opts) {
   function selectNode(id, instant, keepTrail) {
     const n = NODE[id];
     if (!n) return;
+    cancelPendingBack();
     if (!reduce) spawnRipple(n, 1);
     if (!keepTrail) {
       if (S.trail[S.trail.length - 1] !== id) {
@@ -1000,6 +1006,7 @@ export function mountDiagram(panelEl, opts) {
   function jumpTo(id) { selectNode(id, false); }
   function backToPond() {
     if (!dataReady) return;
+    cancelPendingBack();
     resetSearchFields();
     S.mode = 'pond'; S.focus = null; S.sel = null; S.anchor = null;
     S.trail = [];
@@ -1032,17 +1039,21 @@ export function mountDiagram(panelEl, opts) {
     const id = pickRandom(ALL.map(n => n.id), cur);
     if (id) selectNode(id, false);
   }
-  /* 가운데 원 한 번 탭(click) = 한 단계 이전으로.
-     trail에 이전 원이 있으면 그 원으로(trail 중복 없이), 없으면 연못으로.
-     두 번 탭(dblclick)은 다른 용도를 위해 비워 둔다 — 다시 누를 때 두 단계씩 넘어가지 않게
-     280ms 동안 같은 원의 되짚기는 한 번만 받는다 */
-  const BACK_GUARD_MS = 280;
+  /* 가운데 원 한 번 탭(click) = 한 단계 이전 연결점으로 (trail에 이전 원이 없으면 연못으로).
+     두 번 탭(dblclick) = 처음(연못 전체 보기)으로.
+     두 탭이 겹칠 때 한 번 탭이 먼저 되돌리지 않도록, 가운데 원 한 번 탭만 240ms 쉬었다 움직이고
+     그 안에 dblclick이 오면 예약을 취소하고 곧바로 연못으로 돌아간다.
+     다른 원을 누를 때는 기다림 없이 바로 열린다 */
+  const SINGLE_TAP_MS = 240, BACK_GUARD_MS = 280;
   let lastBackId = '', lastBackAt = 0, lastOpenId = '', lastOpenAt = 0;
+  let pendingBackTimer = 0;
   function nowMs() { return (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now(); }
-  function stepBackFromCenter(id) {
+  function cancelPendingBack() {
+    if (pendingBackTimer) { clearTimeout(pendingBackTimer); pendingBackTimer = 0; }
+  }
+  function doStepBackFromCenter(id) {
     const now = nowMs();
     if (id === lastBackId && now - lastBackAt < BACK_GUARD_MS) return;
-    if (id === lastOpenId && now - lastOpenAt < BACK_GUARD_MS) return;
     lastBackId = id; lastBackAt = now;
     if (S.trail.length >= 2) {
       const prevId = S.trail[S.trail.length - 2];
@@ -1055,9 +1066,26 @@ export function mountDiagram(panelEl, opts) {
   function onNodeTap(id) {
     const now = nowMs();
     if (id === lastBackId && now - lastBackAt < BACK_GUARD_MS) return;
-    if (S.mode === 'focus' && S.focus === id) { stepBackFromCenter(id); return; }
+    if (S.mode === 'focus' && S.focus === id) {
+      if (pendingBackTimer) return;                 /* 두 번째 탭 — dblclick이 오면 예약을 취소하고 처음으로 */
+      if (id === lastOpenId && now - lastOpenAt < BACK_GUARD_MS) return;  /* 방금 연 원을 가운데로 여는 두 번째 탭 */
+      pendingBackTimer = setTimeout(() => {
+        pendingBackTimer = 0;
+        if (S.mode === 'focus' && S.focus === id) doStepBackFromCenter(id);
+      }, SINGLE_TAP_MS);
+      return;
+    }
+    cancelPendingBack();
     lastOpenId = id; lastOpenAt = now;
     selectNode(id, false);
+  }
+  function onNodeDblTap(id) {
+    if (!(S.mode === 'focus' && S.focus === id)) return;
+    const now = nowMs();
+    if (id === lastOpenId && now - lastOpenAt < BACK_GUARD_MS) return;   /* 다른 원을 두 번 빠르게 눌러 연 경우 */
+    cancelPendingBack();
+    lastBackId = id; lastBackAt = now;
+    backToPond();
   }
 
   /* ---------- 끌기·핀치·휠 없음 ----------
@@ -1117,6 +1145,7 @@ export function mountDiagram(panelEl, opts) {
   /* ---------- 열기·닫기 ---------- */
   function open() {
     if (S.open) return;
+    cancelPendingBack();
     S.open = true; S.t = 0; S.last = 0;
     syncGradColors();
     resetSearchFields();
@@ -1135,6 +1164,7 @@ export function mountDiagram(panelEl, opts) {
   }
   function close() {
     if (!S.open) return;
+    cancelPendingBack();
     S.open = false;
     hideSheet();
     stopLoop();
