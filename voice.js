@@ -1,4 +1,4 @@
-/* voice.js v261226-1714a — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261226-1733a — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -64,10 +64,6 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px}
   .vc-ta{min-height:132px;resize:vertical;font-family:var(--serif);font-size:15px;line-height:1.95}
   .vc-in-sm{padding:8px 10px;font-size:13px;border-radius:10px}
   .vc-wrap [hidden]{display:none!important}
-  .vc-sel{appearance:none;-webkit-appearance:none;padding-right:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238C8378' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;cursor:pointer}
-  .vc-file{display:flex;align-items:center;gap:8px;padding:11px 13px;border-radius:12px;border:1px dashed var(--line);background:var(--card-2);color:var(--ink-soft);font-size:13px;cursor:pointer}
-  .vc-file svg{width:17px;height:17px;color:var(--sage);flex:none}
-  .vc-file-txt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .vc-row2{display:flex;gap:8px;flex-wrap:nowrap;align-items:flex-end}
   .vc-row2>div{min-width:0}
   .vc-f1{flex:1.5}
@@ -161,32 +157,19 @@ const VC_HTML = `
       <div class="vc-card">
         <button type="button" class="vc-btn sm" id="vcReqBack">${VC_ICO.back} 목록</button>
         <h3 class="vc-rtitle">음성공양 신청</h3>
-        <p class="vc-sub">마음을 글로 남기거나, 직접 빚으신 노래 파일을 올려 주세요.</p>
-        <label class="vc-lbl" for="vcMode">올리는 방법</label>
-        <select class="vc-in vc-sel" id="vcMode">
-          <option value="upload" selected>직접 업로드 (음악 파일 5MB 이하)</option>
-          <option value="make">만들어주기 (글로 새벽 노래 제작)</option>
-        </select>
+        <p class="vc-sub">마음을 글로 남기시면 새벽에 노래로 빚어 드려요.</p>
         <div class="vc-row2">
           <div class="vc-f1"><label class="vc-lbl" for="vcInTitle">제목</label><input class="vc-in" id="vcInTitle" type="text" maxlength="40" autocomplete="off" placeholder="예) 새벽의 고요"></div>
           <div class="vc-f2"><label class="vc-lbl" for="vcInAuthor">이름</label><input class="vc-in" id="vcInAuthor" type="text" maxlength="20" autocomplete="off" placeholder="법명/이름"></div>
         </div>
-        <div id="vcUpBox">
-          <div class="vc-lbl">음악 파일 <span>MP3 · M4A · OGG · 5MB 이하</span></div>
-          <label class="vc-file" for="vcInFile">${VC_ICO.note}<span class="vc-file-txt" id="vcFileTxt">노래 파일 고르기</span><input class="sr" id="vcInFile" type="file" accept="audio/mpeg,audio/mp4,audio/ogg,.mp3,.m4a,.ogg" aria-label="음악 파일 고르기"></label>
-          <p class="vc-note">음악 파일은 5MB 이하(MP3·M4A·OGG)로 올려 주세요. 소리 파일 보관함은 아직 연결 전이라 지금은 파일이 보내지지 않아요.</p>
-        </div>
-        <div id="vcMakeBox" hidden>
-          <div class="vc-lbl" id="vcMoodLbl">분위기 <span>안 고르셔도 고요한 사찰로 빚어 드려요</span></div>
-          <div class="vc-chips" id="vcMoods" role="group" aria-labelledby="vcMoodLbl"></div>
-        </div>
-        <label class="vc-lbl" id="vcLyricsUp" for="vcInLyrics">가사 / 글 <span>선택 · 1,000자까지</span></label>
-        <label class="vc-lbl" id="vcLyricsMake" for="vcInLyrics" hidden>직접 쓴 글(가사) <span>두어 줄이면 충분해요</span></label>
-        <textarea class="vc-in vc-ta" id="vcInLyrics" rows="6" maxlength="1000" placeholder="가사를 함께 적어 주셔도 좋아요."></textarea>
+        <div class="vc-lbl" id="vcMoodLbl">분위기 <span>안 고르셔도 고요한 사찰로 빚어 드려요</span></div>
+        <div class="vc-chips" id="vcMoods" role="group" aria-labelledby="vcMoodLbl"></div>
+        <label class="vc-lbl" for="vcInLyrics">직접 쓴 글(가사) <span>1,000자까지 · 두어 줄이면 충분해요</span></label>
+        <textarea class="vc-in vc-ta" id="vcInLyrics" rows="6" maxlength="1000" placeholder="마음에 담긴 짧은 시나 기도문을 적어 주세요."></textarea>
         <div class="vc-count" id="vcCount">0 / 1,000자</div>
         <div class="vc-msg" id="vcReqMsg" role="status" aria-live="polite" hidden></div>
-        <button type="button" class="vc-btn pri vc-submit" id="vcSubmit">음성공양 올리기</button>
-        <p class="vc-note">글 1,000자 · 음악 파일 5MB 이하(MP3·M4A·OGG) · 이름을 비워 두시면 익명으로 남고, 이름·번호는 가려서 저장해요. 올려 주신 글은 새벽에 노래로 빚어져 <b>음성공양</b> 목록에 올라갑니다.</p>
+        <button type="button" class="vc-btn pri vc-submit" id="vcSubmit">신청하기</button>
+        <p class="vc-note">글 1,000자 · 이름을 비워 두시면 익명으로 남고, 이름·번호는 가려서 저장해요. 신청하신 글은 새벽에 노래로 빚어져 <b>음성공양</b> 목록에 올라갑니다.</p>
       </div>
     </div>
 
@@ -325,33 +308,6 @@ export function mountVoice(panelEl, ctx){
   });
   const paintCount = () => { cntEl.textContent = lyrEl.value.length.toLocaleString('ko-KR') + ' / 1,000자'; };
   lyrEl.addEventListener('input', paintCount);
-
-  /* ---------- 올리는 방법 : 직접 업로드(기본) / 만들어주기 ---------- */
-  const AUDIO_MAX = 5 * 1024 * 1024;
-  const modeSel = $('#vcMode'), fileIn = $('#vcInFile'), fileTxt = $('#vcFileTxt');
-  let mode = 'upload';
-  function setMode(m){
-    mode = m === 'make' ? 'make' : 'upload';
-    $('#vcUpBox').hidden = mode !== 'upload';
-    $('#vcMakeBox').hidden = mode !== 'make';
-    $('#vcLyricsUp').hidden = mode !== 'upload';
-    $('#vcLyricsMake').hidden = mode !== 'make';
-    lyrEl.placeholder = mode === 'make' ? '마음에 담긴 짧은 시나 기도문을 적어 주세요.' : '가사를 함께 적어 주셔도 좋아요.';
-    msgEl.hidden = true;
-  }
-  modeSel.addEventListener('change', () => setMode(modeSel.value));
-  fileIn.addEventListener('change', () => {
-    const f = fileIn.files && fileIn.files[0];
-    msgEl.hidden = true;
-    if (!f){ fileTxt.textContent = '노래 파일 고르기'; return; }
-    const okName = /\.(mp3|m4a|ogg)$/i.test(f.name || '');
-    const okType = !f.type || /^audio\/(mpeg|mp4|ogg|x-m4a|m4a)$/i.test(f.type);
-    if ((!okName && !okType) || f.size > AUDIO_MAX){
-      fileIn.value = ''; fileTxt.textContent = '노래 파일 고르기';
-      say('음악 파일은 5MB 이하(MP3·M4A·OGG)로 올려 주세요.'); return;
-    }
-    fileTxt.textContent = f.name + ' · ' + (f.size >= 1048576 ? (f.size / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(f.size / 1024)) + 'KB');
-  });
 
   /* ---------- 보기 전환 ---------- */
   function showView(){
@@ -525,7 +481,7 @@ export function mountVoice(panelEl, ctx){
   /* ---------- 신청(만들어주기) ---------- */
   function say(text){ msgEl.textContent = text; msgEl.hidden = false; }
   function openReq(){
-    view = 'request'; showView(); setMode(modeSel.value);
+    view = 'request'; showView(); msgEl.hidden = true;
     try { const n = $('#vcInAuthor'); if (!n.value && ctx.nick) n.value = clip(ctx.nick.get(), VC_MAX.author); } catch(e){}
     try { $('#vcInTitle').focus({ preventScroll: true }); } catch(e){}
     scrollTop();
@@ -552,7 +508,6 @@ export function mountVoice(panelEl, ctx){
       });
       if (rawAuthor && ctx.nick){ try { ctx.nick.save(rawAuthor); } catch(e){} }
       $('#vcInTitle').value = ''; $('#vcInAuthor').value = ''; lyrEl.value = ''; paintCount();
-      try { fileIn.value = ''; fileTxt.textContent = '노래 파일 고르기'; } catch(_){}
       view = 'done'; showView(); scrollTop(); loadMine();
     } catch (e) {
       const s = String((e && e.code) || '') + ' ' + String((e && e.message) || '');
@@ -567,13 +522,6 @@ export function mountVoice(panelEl, ctx){
   $('#vcDoneBack').addEventListener('click', () => { view = 'list'; showView(); syncUI(); });
   $('#vcSubmit').addEventListener('click', () => {
     if (busy) return;
-    if (mode === 'upload'){
-      const f = fileIn.files && fileIn.files[0];
-      if (!f){ say('노래 파일을 먼저 골라 주세요. (MP3 · M4A · OGG, 5MB 이하)'); return; }
-      if (f.size > AUDIO_MAX){ say('음악 파일은 5MB 이하(MP3·M4A·OGG)로 올려 주세요.'); return; }
-      say('아직 음악 파일을 보관할 곳이 연결되지 않아 파일을 올려 둘 수 없어요. 파일은 보내지 않았어요. 마음을 글로 남겨 새벽 노래로 빚어 받고 싶으시면 위에서 ‘만들어주기’를 골라 주세요.');
-      return;
-    }
     if (!clip(lyrEl.value, VC_MAX.lyrics)){ $('#vcAskBg').hidden = false; return; }
     doSubmit(false);
   });
