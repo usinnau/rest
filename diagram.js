@@ -8,12 +8,20 @@
       흔적 칩, 밤 사찰 다크 팔레트)
    · 2026-12-26 저녁: 손가락 핀치·끌기·휠 확대를 없애고 큰 연못 원은
      viewBox 0 0 400 400에 고정 (연못은 가만히, 꽃잎 원들만 탱글하게 움직임)
-   · 2026-12-26 데이터 분리: 노드 43개(30개 + 12연기 13개)·연못 배치는
+   · 2026-12-26 데이터 분리: 노드 51개(법 + 50)·연못 배치는
      diagram-data.json, 니까야 각주 연결은 diagram-links.json 에서 첫 열기 때
      한 번만 읽어 메모리에 둔다(localStorage 저장 없음). 이 파일은 그리는 일만 한다
+   · 2026-12-26 저녁: 연못에는 '법'(dhamma) 원 하나만 고요히 떠 있고, 누르면
+     사성제·12연기·37조도품·삼학·삼법인 다섯 기둥이 꽃잎처럼 펼쳐진다.
+     원 크기는 데이터의 count + 자손 수에서 자동 비례(sqrt 곡선), 법 원에는
+     그 아래 가르침 총수(자손 수)를 늘 표시한다. 설명 카드 제목 옆에는 전통
+     한자 용어(term, 예: 바른 말 · 정어(正語))를 붙인다
    ============================================================ */
 const NS = 'http://www.w3.org/2000/svg';
 const C = 200, POND_R = 186;
+/* 원 크기 자동 비례 — 연못 한가운데 우뚝 선 꼭대기(법)는 R_ROOT,
+   나머지 꽃잎은 데이터에서 계산한 무게의 제곱근 곡선으로 R_MIN~R_MAX */
+const R_MIN = 21, R_MAX = 42, R_ROOT = 46; const POND_LIMIT = 182;
 
 /* 감쇠 스프링 상수 (k: 되돌리는 힘, c: 감쇠) — 큰 연못 원은 늘 0 0 400 400 고정,
    카메라 확대·이동 없이 원들의 자리와 크기만 탱글하게 움직인다 */
@@ -24,7 +32,7 @@ const SPR = {
 };
 
 /* 데이터 파일 주소의 ?v= — PAGE_VERS.diagram 과 함께 올린다 */
-const DATA_V = 'v261226-1457a';
+const DATA_V = 'v261226-1512a';
 
 /* 데이터·각주 연결은 첫 열기 때 한 번만 내려받아 세션 메모리에 둔다(저장소 저장 없음).
    실패하면 다음 열기 때 다시 시도할 수 있게 약속을 비운다 */
@@ -51,9 +59,38 @@ const wrapTitle = t => {
   const s = shortTitle(t), sp = s.indexOf(' ');
   return sp > 0 ? [s.slice(0, sp), s.slice(sp + 1)] : [s];
 };
-const titleFontSize = n => n.depth === 0 ? Math.max(14.5, Math.min(16, n.baseR * 0.44))
-  : n.count > 0 ? Math.max(12.5, Math.min(13.5, n.baseR * 0.41))
-  : Math.max(11.8, Math.min(12.6, n.baseR * 0.505));
+/* 글자 폭 단위 — 한글 1칸, 숫자·영문 0.58칸 */
+const textUnits = s => { let u = 0; for (const ch of s) u += ch.charCodeAt(0) < 128 ? 0.58 : 1; return u; };
+/* 원 반지름에 맞춰 글자 크기를 부드럽게 — 가장 긴 줄이 원 밖으로 나가지 않을 때까지 줄인다 */
+function titleFontSize(n) {
+  const lines = wrapTitle(n.title);
+  const two = lines.length > 1;
+  const maxU = Math.max(1, ...lines.map(textUnits));
+  const hasCount = n.shownCount > 0;
+  const r = n.baseR;
+  if (n.isRoot) return Math.min(30, r * 0.60);
+  let fs = Math.min(17.5, r * (hasCount ? 0.47 : (two ? 0.52 : 0.56)));
+  for (let i = 0; i < 40; i++) {
+    const lineY = two ? fs * 0.55 : (hasCount ? fs * 0.40 : 0);
+    const chord = 2 * Math.sqrt(Math.max(1, r * r - lineY * lineY)) - 2.5;
+    if (maxU * fs <= chord || fs <= 9.6) break;
+    fs *= 0.97;
+  }
+  return Math.max(9.6, fs);
+}
+/* 설명 카드 제목 — 전통 한자 용어(term)를 제목 옆에 붙인다.
+   제목에 이미 한자가 있으면(예: '무명(無明)') 겹쳐 쓰지 않고,
+   제목 자체가 한글 음독이면(예: '법' → '법(法)') 용어만 보여 준다 */
+function cardTitle(n) {
+  const t = n.title || '', term = n.term || '';
+  if (!term) return t;
+  const han = (term.match(/\(([^)]+)\)/) || [])[1] || '';
+  if (/[\u3400-\u9fff]/.test(t)) return (han && t.indexOf(han) >= 0) ? t : t + ' · ' + term;
+  const cut = term.indexOf('(');
+  const base = cut > 0 ? term.slice(0, cut) : term;
+  if (base === t) return term;
+  return t + ' · ' + term;
+}
 
 const CSS = `
 #diagramPanel{
@@ -163,14 +200,17 @@ html[data-theme="dark"] #diagramPanel{color-scheme:dark}
 .dg-node:focus-visible .dg-c{stroke:var(--dg-sel-stroke);stroke-width:2.8}
 .dg-hit{fill:transparent;pointer-events:all}
 .dg-c{fill:var(--dg-node);stroke:var(--dg-node-stroke);stroke-width:1.7}
-.dg-node.depth-0 .dg-c{stroke-width:2}
-.dg-node.depth-2 .dg-c{stroke:var(--dg-node-stroke-2)}
+.dg-node.depth-0 .dg-c{stroke-width:2.4}
+.dg-node.depth-1 .dg-c{stroke-width:2}
+.dg-node.depth-2 .dg-c,.dg-node.depth-3 .dg-c{stroke:var(--dg-node-stroke-2)}
 .dg-node.is-sel .dg-c{fill:var(--dg-sel);stroke:var(--dg-sel-stroke);stroke-width:2.6}
 .dg-ring{fill:none;stroke:var(--dg-sel-stroke);stroke-width:1.3;opacity:0}
 .dg-node.is-match .dg-ring{opacity:.85;stroke-dasharray:3 5}
 .dg-node.is-sel .dg-ring{opacity:.72;stroke-dasharray:none}
 .dg-node text{fill:var(--dg-node-ink);font-family:var(--sans);font-weight:700;text-anchor:middle;pointer-events:none;stroke:none;text-rendering:geometricPrecision}
 .dg-node.depth-0 text{font-weight:700}
+.dg-node.is-root text{font-family:var(--serif)}
+.dg-node .dg-open-hint{fill:var(--dg-muted);font-weight:600;letter-spacing:.05em;opacity:.86}
 .dg-node.is-sel text{fill:var(--dg-sel-ink);stroke:none}
 .dg-node .dg-count{fill:var(--dg-node-count);font-weight:700}
 .dg-node.is-sel .dg-count{fill:var(--dg-sel-count)}
@@ -184,6 +224,7 @@ html[data-theme="dark"] #diagramPanel{color-scheme:dark}
 .dg-sheet-close:active{background:var(--dg-gold-soft)}
 .dg-crumb{font-size:11.5px;letter-spacing:.04em;color:var(--dg-muted);margin-bottom:3px;padding-right:40px}
 .dg-sheet h3{margin:0 0 6px;padding-right:40px;font-family:var(--serif);font-size:18px;font-weight:700;color:var(--dg-ink);letter-spacing:.02em}
+.dg-sheet h3 .dg-term{font-weight:600;font-size:.82em;color:var(--dg-muted);letter-spacing:.01em}
 .dg-desc{margin:0;font-size:14.4px;line-height:1.64;color:var(--dg-ink);word-break:keep-all}
 .dg-verse{margin:9px 0 0;padding-left:11px;border-left:2px solid var(--dg-sel-stroke);font-size:13.5px;line-height:1.62;color:var(--dg-ink);word-break:keep-all}
 .dg-backhint{margin:8px 0 0;font-size:11.5px;line-height:1.45;letter-spacing:.02em;color:var(--dg-muted);opacity:.88}
@@ -395,37 +436,61 @@ export function mountDiagram(panelEl, opts) {
 
   /* ---------- 노드 데이터 ----------
      diagram-data.json 을 첫 열기 때 한 번만 읽어 메모리에 둔다(localStorage 저장 없음).
-     nodes 43개(원래 30개 + 12연기 13개), 연못 배치는 pond.{center,layers,ambient,slots} */
+     nodes 51개(법 + 50), 연못 배치는 pond.{center,ambient,slots} */
   let NODE = {}, ALL = [], POND_CENTER = '', POND_SLOT = {}, AMB = {}, AMBIENT_IDS = [], NOTES = {};
   let dataReady = false, loadingPromise = null;
 
   function buildNodes(data) {
     const POND = (data && data.pond) || {};
-    POND_CENTER = POND.center || 'four-noble-truths';
+    POND_CENTER = POND.center || 'dhamma';
     POND_SLOT = POND.slots || {};
     AMB = POND.ambient || {};
     AMBIENT_IDS = Object.keys(AMB);
     NODE = {}; ALL.length = 0;
     for (const d of ((data && data.nodes) || [])) {
       const n = {
-        id: d.id, title: d.title, count: d.count, desc: d.desc, verse: d.verse,
-        children: (d.children || []).slice(), links: (d.links || []).slice(),
-        parent: null, depth: 0, baseR: Math.min(48, 24 + 3 * d.count),
+        id: d.id, title: d.title, count: d.count, term: d.term || '', desc: d.desc, verse: d.verse,
+        children: (d.children || []).slice(), links: (d.links || []).slice(), aliases: (d.aliases || []).slice(),
+        countDescendants: !!d.countDescendants,
+        parent: null, depth: 0, baseR: R_MIN, weight: 0, descTotal: 0, shownCount: 0, isRoot: false,
         x: C, y: C, vx: 0, vy: 0, tx: C, ty: C,
         sc: 1, scv: 0, scT: 1, js: 0, jv: 0,
-        visible: false, el: null, gEl: null
+        visible: false, el: null, gEl: null, hintEl: null
       };
       NODE[d.id] = n; ALL.push(n);
     }
     for (const n of ALL) for (const cid of n.children) { const c = NODE[cid]; if (c) c.parent = n.id; }
     for (const n of ALL) { let p = n.parent; while (p) { n.depth++; p = NODE[p].parent; } }
+    /* 자손 수는 데이터에 적지 않고 children 나무에서 그때그때 꺼내 센다 —
+       노드가 늘면 '법' 아래 총수(50…)도 저절로 늘어난다 */
+    const descCount = n => {
+      let c = 0;
+      for (const cid of n.children) { const ch = NODE[cid]; if (ch) c += 1 + descCount(ch); }
+      return c;
+    };
+    for (const n of ALL) n.descTotal = descCount(n);
+    const roots = ALL.filter(n => !n.parent);
+    const rootId = roots.length === 1 ? roots[0].id : null;
+    let wMax = 1;
+    for (const n of ALL) {
+      n.isRoot = n.id === rootId;
+      n.shownCount = n.countDescendants ? n.descTotal : Math.max(0, +n.count || 0);
+      /* 원 크기 비례 무게 = 스스로 헤아린 수(count) + 자손 수의 절반
+         (자손은 count 안에 이미 들어 있는 경우가 많아 두 번 세지 않도록 반 몫만 더한다) */
+      n.weight = n.isRoot ? 0 : Math.max(0, +n.count || 0) + 0.5 * n.descTotal;
+      if (!n.isRoot && n.weight > wMax) wMax = n.weight;
+    }
+    for (const n of ALL) {
+      n.baseR = n.isRoot ? R_ROOT
+        : Math.round((R_MIN + (R_MAX - R_MIN) * Math.sqrt(n.weight / wMax)) * 10) / 10;
+    }
     for (const n of ALL) {
       const h = hashStr(n.id);
       n.ghost = {
         ang: (h % 360) * Math.PI / 180,
         rad: 164 + (h % 15),
         sp: (h % 2 ? 1 : -1) * (0.005 + (h % 4) * 0.0015),
-        size: n.count > 0 ? 4.2 : 3.0
+        size: n.shownCount > 0 ? 4.2 : 3.0
       };
       const ge = svgEl('circle', { r: n.ghost.size.toFixed(1), 'class': 'dg-ghost' });
       ge.style.display = 'none';
@@ -433,8 +498,8 @@ export function mountDiagram(panelEl, opts) {
       n.gEl = ge;
     }
     for (const n of ALL) {
-      const g = svgEl('g', { 'class': 'dg-node depth-' + n.depth, 'data-id': n.id, transform: 'translate(200 200)', tabindex: '0', role: 'button' });
-      g.setAttribute('aria-label', n.title + (n.count > 0 ? ' · ' + n.count + '개 연결' : ''));
+      const g = svgEl('g', { 'class': 'dg-node depth-' + n.depth + (n.isRoot ? ' is-root' : ''), 'data-id': n.id, transform: 'translate(200 200)', tabindex: '0', role: 'button' });
+      g.setAttribute('aria-label', n.title + (n.shownCount > 0 ? ' · ' + n.shownCount + '개 연결' : ''));
       g.style.display = 'none';
       const tip = svgEl('title');
       tip.textContent = n.title + ' — ' + n.verse;
@@ -448,19 +513,28 @@ export function mountDiagram(panelEl, opts) {
       const fs = titleFontSize(n);
       const lines = wrapTitle(n.title);
       const txt = svgEl('text', { 'font-size': fs.toFixed(1), 'dominant-baseline': 'central', 'aria-hidden': 'true' });
-      const y0 = lines.length > 1 ? -fs * 0.55 : (n.count > 0 ? -fs * 0.4 : 0);
+      const y0 = n.isRoot ? (n.shownCount > 0 ? -fs * 0.32 : 0)
+        : lines.length > 1 ? -fs * 0.55 : (n.shownCount > 0 ? -fs * 0.4 : 0);
       lines.forEach((ln, i) => {
         const ts = svgEl('tspan', { x: '0', y: (y0 + i * fs * 1.08).toFixed(1) });
         ts.textContent = ln;
         txt.appendChild(ts);
       });
       g.appendChild(txt);
-      let cnt = null;
-      if (n.count > 0) {
-        const dfs = Math.max(11.2, Math.min(12, fs * 0.84));
-        cnt = svgEl('text', { 'class': 'dg-count', 'font-size': dfs.toFixed(1), x: '0', y: (fs * 0.66).toFixed(1), 'dominant-baseline': 'central', 'aria-hidden': 'true' });
-        cnt.textContent = String(n.count);
+      if (n.shownCount > 0) {
+        const dfs = n.isRoot ? Math.max(12, Math.min(15.5, fs * 0.56))
+          : Math.max(9.8, Math.min(12.5, fs * 0.82));
+        const cnt = svgEl('text', { 'class': 'dg-count', 'font-size': dfs.toFixed(1), x: '0', y: (n.isRoot ? fs * 0.56 : fs * 0.66).toFixed(1), 'dominant-baseline': 'central', 'aria-hidden': 'true' });
+        cnt.textContent = String(n.shownCount);
         g.appendChild(cnt);
+      }
+      if (n.isRoot) {
+        /* 고요한 연못의 '법' 원 안, 맨 아래 작은 안내 한 줄 (펼쳐지면 숨긴다) */
+        const hfs = Math.max(8.2, Math.min(9.4, n.baseR * 0.19));
+        const hint = svgEl('text', { 'class': 'dg-open-hint', 'font-size': hfs.toFixed(1), 'dominant-baseline': 'central', x: '0', y: (fs * 1.06).toFixed(1), 'aria-hidden': 'true' });
+        hint.textContent = '눌러서 펼치기';
+        g.appendChild(hint);
+        n.hintEl = hint;
       }
       /* 가운데 원 한 번 탭(click) = 이전 연결점으로, 두 번 탭(dblclick) = 처음(연못)으로.
          두 탭이 겹칠 때 한 번 탭이 먼저 되돌리지 않도록 한 번 탭만 240ms 뒤에 움직인다 */
@@ -488,7 +562,7 @@ export function mountDiagram(panelEl, opts) {
   const S = {
     open: false, sheet: false, mode: 'pond', focus: null, sel: null, anchor: null,
     q: '', matches: [], visible: [], ghostIds: [], links: [], ripples: [], trail: [],
-    centerId: null, t: 0, last: 0, raf: 0
+    centerId: null, t: 0, last: 0, raf: 0, nextRipple: 0
   };
 
   /* ---------- 관계·검색 ---------- */
@@ -518,7 +592,7 @@ export function mountDiagram(panelEl, opts) {
   function searchMatches(q) {
     const s = String(q || '').trim().toLowerCase();
     if (!s) return [];
-    return ALL.filter(n => (n.title + ' ' + n.desc + ' ' + n.verse).toLowerCase().indexOf(s) >= 0);
+    return ALL.filter(n => (n.title + ' ' + n.desc + ' ' + n.verse + ' ' + n.aliases.join(' ')).toLowerCase().indexOf(s) >= 0);
   }
   function searchVisible(matches) {
     const out = [], seen = {};
@@ -583,8 +657,9 @@ export function mountDiagram(panelEl, opts) {
       const r = NODE[nbIds[i]].baseR;
       if (i % 2 === 0) maxO = Math.max(maxO, r); else maxI = Math.max(maxI, r);
     }
-    const rO = Math.min(cnt >= 10 ? 140 : 130, POND_R - maxO - 5);
-    let rI = Math.max(rO * 0.67, center.baseR + maxI + 14);
+    const rO = Math.min(cnt >= 10 ? 140 : 130, POND_LIMIT - maxO - 0.5);
+    /* 안쪽 고리는 가운데 원(선택되면 1.12배)을 감싸고도 비켜선다 */
+    let rI = Math.max(rO * 0.67, center.baseR * 1.12 + maxI + 14);
     rI = Math.min(rI, rO - 14);
     const step = 360 / cnt;
     const start = iP >= 0 ? (90 - iP * step) : -90;
@@ -598,6 +673,49 @@ export function mountDiagram(panelEl, opts) {
     }
   }
 
+  /* 꽃잎 밀어내기 — 원이 서로 겹치면 겹친 만큼만 조용히 밀어 놓는다(우연성 없음).
+     보통 초점 배치는 넉넉해서 거의 제자리이고, 검색 결과가 빽빽할 때만 꽃잎이 비켜 선다 */
+  function settlePetals(centerId, placed) {
+    const items = placed.filter(p => p.n.id !== centerId).map(p => p.n);
+    if (!items.length) return;
+    const centerR = NODE[centerId].baseR * 1.12;
+    const GAP = 1.2, M = POND_LIMIT - 0.4;
+    for (let it = 0; it < 160; it++) {
+      let moved = 0;
+      for (let i = 0; i < items.length; i++) {
+        for (let j = i + 1; j < items.length; j++) {
+          const a = items[i], b = items[j];
+          let dx = b.tx - a.tx, dy = b.ty - a.ty, d = Math.sqrt(dx * dx + dy * dy);
+          const need = a.baseR + b.baseR + GAP;
+          if (d < need) {
+            if (d < 1e-6) { const ang = i * 2.399963; dx = Math.cos(ang); dy = Math.sin(ang); d = 1; }
+            const push = (need - d) * 0.5, ux = dx / d, uy = dy / d;
+            a.tx -= ux * push; a.ty -= uy * push;
+            b.tx += ux * push; b.ty += uy * push;
+            if (push > moved) moved = push;
+          }
+        }
+      }
+      for (const a of items) {
+        let dx = a.tx - C, dy = a.ty - C, d = Math.sqrt(dx * dx + dy * dy) || 1e-6;
+        const needC = centerR + a.baseR + GAP;
+        if (d < needC) {
+          const push = needC - d;
+          a.tx += dx / d * push; a.ty += dy / d * push;
+          if (push > moved) moved = push;
+          dx = a.tx - C; dy = a.ty - C; d += push;
+        }
+        const maxD = M - a.baseR;
+        if (d > maxD) {
+          const push = d - maxD;
+          a.tx -= dx / d * push; a.ty -= dy / d * push;
+          if (push > moved) moved = push;
+        }
+      }
+      if (moved < 0.01) break;
+    }
+  }
+
   function layoutTargets() {
     for (const n of ALL) {
       n.visible = false;
@@ -605,7 +723,7 @@ export function mountDiagram(panelEl, opts) {
       n.el.setAttribute('aria-hidden', 'true');
       n.el.setAttribute('tabindex', '-1');
       n.el.classList.remove('is-sel', 'is-match');
-      n.el.setAttribute('aria-label', n.title + (n.count > 0 ? ' · ' + n.count + '개 연결' : ''));
+      n.el.setAttribute('aria-label', n.title + (n.shownCount > 0 ? ' · ' + n.shownCount + '개 연결' : ''));
       if (n.gEl) n.gEl.style.display = 'none';
       n.bloomAt = 0;
     }
@@ -632,10 +750,11 @@ export function mountDiagram(panelEl, opts) {
         if (S.mode === 'focus') {
           nb = neighborsOrdered(cid);
           /* 꽃잎이 12개를 넘으면('12연기'처럼 사슬 자식이 많은 노드) 아이들·부모만 고리에 앉히고
-             곁가지 연결은 아래 카드의 '이어진 가르침' 칩으로 남긴다 — 꽃잎이 겹치지 않게 */
+             곁가지 연결은 아래 카드의 '이어진 가르침' 칩으로 남긴다 — 꽃잎이 겹치지 않게.
+             '12연기'는 자식 12 + 부모 '법' = 13개까지 고리에 앉힌다 */
           if (nb.length > 12) {
             const hier = nb.filter(x => x === NODE[cid].parent || NODE[cid].children.indexOf(x) >= 0);
-            if (hier.length && hier.length <= 12) nb = hier;
+            if (hier.length && hier.length <= 13) nb = hier;
           }
         } else {
           const seen = {}; seen[cid] = 1; nb = [];
@@ -644,6 +763,7 @@ export function mountDiagram(panelEl, opts) {
           if (nb.length > 16) nb = nb.slice(0, 16);
         }
         placeRing(cid, nb, placed);
+        settlePetals(cid, placed);
       }
     }
     const placedSet = {};
@@ -668,11 +788,13 @@ export function mountDiagram(panelEl, opts) {
     const x = (n && n.visible) ? n.x : C;
     const y = (n && n.visible) ? n.y : C;
     const r0 = (n ? n.baseR : 30) * 0.9;
+    const soft = strength < 1;                    /* 고요한 연못의 잔물결 — 작고 엷게 */
     const count = strength >= 1 ? 3 : 2;
     for (let i = 0; i < count; i++) {
       const el = svgEl('circle', { 'class': 'dg-ripple', cx: fmt(x), cy: fmt(y), r: fmt(r0 + i * 2), opacity: '0' });
       rippleLayer.appendChild(el);
-      S.ripples.push({ el: el, r0: r0 + i * 2, grow: 72 + i * 46, delay: i * 0.09, age: 0, dur: 0.82 + i * 0.26 });
+      S.ripples.push({ el: el, r0: r0 + i * 2, grow: soft ? 34 + i * 30 : 72 + i * 46, delay: i * 0.09, age: 0,
+        dur: soft ? 1.5 + i * 0.35 : 0.82 + i * 0.26, op: soft ? 0.42 : 0.85 });
     }
   }
   function stepRipples(dt) {
@@ -685,7 +807,7 @@ export function mountDiagram(panelEl, opts) {
       if (p >= 1) { if (rp.el.parentNode) rp.el.parentNode.removeChild(rp.el); S.ripples.splice(i, 1); continue; }
       const e = 1 - Math.pow(1 - p, 2.2);
       rp.el.setAttribute('r', fmt(rp.r0 + rp.grow * e));
-      rp.el.setAttribute('opacity', (0.85 * Math.pow(1 - p, 1.5)).toFixed(3));
+      rp.el.setAttribute('opacity', (rp.op * Math.pow(1 - p, 1.5)).toFixed(3));
     }
   }
   function clearRipples() {
@@ -719,6 +841,7 @@ export function mountDiagram(panelEl, opts) {
       const isSel = S.mode !== 'pond' && S.sel === n.id;
       if (isSel) n.el.classList.add('is-sel');
       if (matchIds[n.id]) n.el.classList.add('is-match');
+      if (n.hintEl) n.hintEl.style.display = (S.mode === 'pond') ? '' : 'none';
       n.scT = isSel ? 1.12 : 1;
       if (snapNow) {
         n.x = n.tx; n.y = n.ty; n.vx = 0; n.vy = 0;
@@ -820,6 +943,12 @@ export function mountDiagram(panelEl, opts) {
     S.last = ts;
     if (dt < 0) dt = 0; if (dt > 0.08) dt = 0.08;
     S.t += dt;
+    /* 고요한 연못에만 이는 잔물결 — 몇 초에 한 번 '법' 원 둘레로 엷게 퍼진다 */
+    if (S.mode === 'pond' && S.t >= S.nextRipple) {
+      const pc = NODE[POND_CENTER];
+      if (pc && pc.visible) spawnRipple(pc, 0.5);
+      S.nextRipple = S.t + 4.8;
+    }
     paint(dt, false);
     S.raf = requestAnimationFrame(loop);
   }
@@ -842,7 +971,7 @@ export function mountDiagram(panelEl, opts) {
     for (const x of ALL) {
       const sel = S.mode !== 'pond' && x.id === id;
       x.el.classList.toggle('is-sel', sel);
-      const base = x.title + (x.count > 0 ? ' · ' + x.count + '개 연결' : '');
+      const base = x.title + (x.shownCount > 0 ? ' · ' + x.shownCount + '개 연결' : '');
       x.el.setAttribute('aria-label', sel && S.mode === 'focus' ? base + ' · 한 번 누르면 이전으로, 두 번 누르면 처음으로' : base);
     }
     backHintEl.hidden = !(n && S.mode === 'focus');
@@ -864,7 +993,7 @@ export function mountDiagram(panelEl, opts) {
     let crumb = path.length ? ('길 · ' + path.join(' › ')) : '연못 위에 떠 있는 가르침';
     if (S.mode === 'search' && S.matches.length > 1) crumb = '검색 결과 ' + S.matches.length + '곳 · ' + crumb;
     crumbEl.textContent = crumb;
-    titleEl.textContent = n.title;
+    titleEl.textContent = cardTitle(n);
     descEl.textContent = n.desc;
     verseEl.textContent = n.verse;
     verseEl.hidden = false;
@@ -1010,6 +1139,7 @@ export function mountDiagram(panelEl, opts) {
     resetSearchFields();
     S.mode = 'pond'; S.focus = null; S.sel = null; S.anchor = null;
     S.trail = [];
+    S.nextRipple = S.t + 1.6;
     applyLayout(false);
     hideSheet();
     renderTrail();
@@ -1125,6 +1255,7 @@ export function mountDiagram(panelEl, opts) {
   function startPondBloom() {
     if (reduce) { applyLayout(true); return; }
     applyLayout(false);
+    S.nextRipple = S.t + 1.6;
     const order = S.visible.slice().sort(function (a, b) {
       const ra = (POND_SLOT[a.id] && POND_SLOT[a.id].r) || 0;
       const rb = (POND_SLOT[b.id] && POND_SLOT[b.id].r) || 0;
