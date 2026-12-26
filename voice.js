@@ -5,6 +5,16 @@
    voice-data.json : { rev, updated, tracks:[ { id, title, author, mood, lyrics, instrumental, src, date, duration } ] }
    신청은 Firestore voice_requests 에 익명 열쇠(uid)와 함께 저장합니다(글만, 소리 파일 아님).
    ?lotus 관리자 모드에서만 아래쪽에 작은 '간편 제작' 상자가 보입니다. */
+/*
+ * [음성공양간(voice.js) 협업 규칙]
+ * - 구성: voice.js(화면/로직) · voice-data.json(곡 목록) · audio/voice/(음원, 5MB 이하 권장)
+ * - Firestore: voice_requests(신청 대기함, 본인/관리자 읽기) · voice_likes(공유 좋아요, 모두 읽기·본인 uid ±1·삭제 금지)
+ * - 곡 추가: audio/voice/{YYYY-MM-DD}-{slug}.{mp3|m4a|ogg} + voice-data.json(rev +1, no-cache 자동 반영)
+ * - track 키: id, title, author(가림/익명), mood(5종), lyrics(원문 그대로), instrumental, src, date, duration(초), likes, hidden, source(user|doban|gilbeot)
+ * - 곡 정리: source==='doban'||'gilbeot' → hidden:true 숨기기(파일 보존) / source==='user' → 목록 제거 + 파일 정리
+ * - 고정 원칙: 만들어주기 전용(업로드·셀렉트바 추가 금지) · [제목][법명/이름] 한 행 + ctx.mask 가림 · 임시 배너 유지 · 탭 이동 후 재생 유지 & 라디오 자동 정지
+ * - 배포: voice.js 수정 시에만 index.html PAGE_VERS.voice와 머리말 버전 동시 +1 (#siteVer 수동 수정 금지) · python3 check_site.py 통과 필수 · 다른 분리 페이지 및 firestore.rules 임의 수정 금지
+ */
 const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px}
   .vc-banner{margin:0;padding:9px 13px;border-radius:12px;border:1px solid var(--line-soft);background:var(--card-2);color:var(--ink-soft);font-size:12.5px;text-align:center;line-height:1.5}
   .vc-mine{margin-top:12px;padding:10px 12px;border-radius:14px;border:1px solid var(--line-soft);background:var(--card-2)}
