@@ -24,7 +24,7 @@ const SPR = {
 };
 
 /* 데이터 파일 주소의 ?v= — PAGE_VERS.diagram 과 함께 올린다 */
-const DATA_V = 'v261226-1454a';
+const DATA_V = 'v261226-1456a';
 
 /* 데이터·각주 연결은 첫 열기 때 한 번만 내려받아 세션 메모리에 둔다(저장소 저장 없음).
    실패하면 다음 열기 때 다시 시도할 수 있게 약속을 비운다 */
@@ -462,13 +462,10 @@ export function mountDiagram(panelEl, opts) {
         cnt.textContent = String(n.count);
         g.appendChild(cnt);
       }
+      /* 한 번 탭(click)만 받는다. 두 번 탭(dblclick)은 다른 용도를 위해 비워 둔다 */
       g.addEventListener('click', ev => {
         ev.stopPropagation();
         onNodeTap(n.id);
-      });
-      g.addEventListener('dblclick', ev => {
-        ev.preventDefault(); ev.stopPropagation();
-        if (S.mode === 'focus' && S.focus === n.id) stepBackFromCenter(n.id);
       });
       g.addEventListener('keydown', e => {
         if (e.key === 'Enter' || e.key === ' ') {
@@ -1035,15 +1032,17 @@ export function mountDiagram(panelEl, opts) {
     const id = pickRandom(ALL.map(n => n.id), cur);
     if (id) selectNode(id, false);
   }
-  /* 가운데 원 탭(또는 두 번 탭) = 한 단계 이전으로.
+  /* 가운데 원 한 번 탭(click) = 한 단계 이전으로.
      trail에 이전 원이 있으면 그 원으로(trail 중복 없이), 없으면 연못으로.
-     빠른 두 번 탭으로 두 단계씩 넘어가지 않게 320ms 동안 같은 원의 되짚기는 한 번만 받는다 */
+     두 번 탭(dblclick)은 다른 용도를 위해 비워 둔다 — 다시 누를 때 두 단계씩 넘어가지 않게
+     280ms 동안 같은 원의 되짚기는 한 번만 받는다 */
+  const BACK_GUARD_MS = 280;
   let lastBackId = '', lastBackAt = 0, lastOpenId = '', lastOpenAt = 0;
   function nowMs() { return (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now(); }
   function stepBackFromCenter(id) {
     const now = nowMs();
-    if (id === lastBackId && now - lastBackAt < 320) return;
-    if (id === lastOpenId && now - lastOpenAt < 320) return;
+    if (id === lastBackId && now - lastBackAt < BACK_GUARD_MS) return;
+    if (id === lastOpenId && now - lastOpenAt < BACK_GUARD_MS) return;
     lastBackId = id; lastBackAt = now;
     if (S.trail.length >= 2) {
       const prevId = S.trail[S.trail.length - 2];
@@ -1055,7 +1054,7 @@ export function mountDiagram(panelEl, opts) {
   }
   function onNodeTap(id) {
     const now = nowMs();
-    if (id === lastBackId && now - lastBackAt < 320) return;
+    if (id === lastBackId && now - lastBackAt < BACK_GUARD_MS) return;
     if (S.mode === 'focus' && S.focus === id) { stepBackFromCenter(id); return; }
     lastOpenId = id; lastOpenAt = now;
     selectNode(id, false);
