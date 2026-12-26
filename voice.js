@@ -1,4 +1,4 @@
-/* voice.js v261227-0757b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261227-0818b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -38,6 +38,7 @@
  *    파형에서 보컬 시작 지점을 읽는다(보컬은 좌우 중앙에 있으니 중앙 채널만 분리하면 반주와 구분이 쉽다).
  *    각 줄 첫 단어의 첫 소리가 cues 시작 초이며 소수점 둘째 자리까지 적는다(예: 13.72).
  *    상세 형광펜 앞당김(0.5초)·목록/미니 앞당김(0.6초)은 낭독(kind:narration)에만 적용된다. 노래(kind:song)는 앞당김이 없으니 도반이 cues를 실제 소리에 직접 맞춘다.
+ *    가사 흐름도 분리: setFlowNarration(길벗 낭독 전용, 글자 수 속도·멈춤 구간) / setFlowSong(도반 노래 전용, cues 구간 전체 흐름·멈춤 없음). 서로의 본을 고칠 때 상대 본은 건드리지 않는다.
  * 3) 검증: 올리기 전 처음·중간·마지막 줄 세 곳을 직접 재생해 형광펜이 소리와 함께 넘어가는지 확인한다.
  *    한 줄이라도 1초 이상 어긋나면 다시 잰다. 음원을 다시 만들 필요는 없고 cues 숫자만 고친다.
  * 4) 등록: cues 없는 노래는 미완성이다. voice-data.json rev +1, kind:'song', source:'doban', reqId 포함, m4a 96kbps · 5MB 이하.
@@ -637,8 +638,8 @@ export function mountVoice(panelEl, ctx){
     try { localStorage.setItem('shimteo.voice.loop', loop ? '1' : '0'); } catch(e){}
     syncUI();
   }
-  // 긴 줄은 그 줄이 나오는 시간(시작~다음 줄)에 맞춰 흘립니다. 일시정지하면 함께 멈춥니다.
-  function setFlow(el, text, start, end, flowOut){
+  // [낭독 전용] 긴 줄은 그 줄이 나오는 시간(시작~다음 줄)에 맞춰 흘립니다. 일시정지하면 함께 멈춥니다.
+  function setFlowNarration(el, text, start, end, flowOut){
     if (!el) return;
     const key = text + '|' + start + '|' + end + '|' + (flowOut ? 1 : 0);
     /* 지난 대목이 뒤늦게 다시 들어오면 무시합니다 (되감은 경우만 허용) */
@@ -681,6 +682,45 @@ export function mountVoice(panelEl, ctx){
     }
     syncFlow(el, start);
   }
+  // [노래 전용] 낭독 흐름을 복사한 본. 노래는 음을 길게 끌고 속도가 일정하지 않아 글자 수 계산이 어긋나므로, cues 구간 전체에 맞춰 처음부터 천천히 흘립니다. 앞당김·멈춤 구간 없음.
+  function setFlowSong(el, text, start, end, flowOut){
+    if (!el) return;
+    const key = text + '|' + start + '|' + end + '|' + (flowOut ? 1 : 0);
+    /* 지난 대목이 뒤늦게 다시 들어오면 무시합니다 (되감은 경우만 허용) */
+    if (text && el._flowStart != null && start < el._flowStart && (audio.currentTime || 0) >= el._flowStart - 1) return;
+    if (text) el._flowStart = start;
+    if (el.dataset.flowKey !== key){
+      el.dataset.flowKey = key;
+      if (el._flowAnim){ try { el._flowAnim.cancel(); } catch(e){} el._flowAnim = null; }
+      if (!text){ el.textContent = ''; el._flowSpan = null; return; }
+      /* 글자 상자를 재사용해 전 대목이 잔상으로 다시 뜨지 않게 합니다 */
+      let sp = el._flowSpan;
+      if (!sp || sp.parentNode !== el){
+        el.textContent = '';
+        sp = document.createElement('span'); sp.className = 'vc-flow';
+        el.appendChild(sp); el._flowSpan = sp;
+      }
+      sp.textContent = text;
+      sp.style.transform = 'translateX(24px)';
+      /* 다음 프레임까지 기다리지 않고 바로 재어 붙입니다. 대목이 바뀔 때 떨림이 생기지 않습니다 */
+      const dist = Math.round(sp.getBoundingClientRect().width) - el.clientWidth;
+      const span = Math.max(0.5, (end || 0) - (start || 0));
+      /* 노래는 cues 구간 전체를 흐름 시간으로 씁니다 */
+      const dur = Math.max(0.5, span);
+      if ((dist > 8 || flowOut) && sp.animate){
+        const extra = flowOut ? Math.round(sp.getBoundingClientRect().width) + 24
+                              : 0;
+        el._flowAnim = sp.animate(
+          [{ transform:'translateX(24px)', offset:0 },
+           { transform:'translateX(' + (-dist - extra) + 'px)', offset:1 }],
+          { duration: dur * 1000, fill:'both', easing:'linear' });
+      } else if (dist < -8){
+        sp.style.transform = 'translateX(' + Math.round(-dist / 2) + 'px)';
+      }
+      return;
+    }
+    syncFlow(el, start);
+  }
   function syncFlow(el, start){
     const anim = el._flowAnim; if (!anim) return;
     if (audio.paused || audio.ended){ try { anim.pause(); } catch(e){} }
@@ -707,7 +747,7 @@ export function mountVoice(panelEl, ctx){
       const now = r.querySelector('.vc-now'); if (!now) return;
       const cue = (ct && r.dataset.id === curId) ? cueAt(ct) : null;
       r.classList.toggle('has-line', !!(cue && cue.line));
-      setFlow(now, cue ? cue.line : '', cue ? cue.start : 0, cue ? cue.end : 0, !!(cue && cue.last));
+      (ct && ct.kind === 'narration' ? setFlowNarration : setFlowSong)(now, cue ? cue.line : '', cue ? cue.start : 0, cue ? cue.end : 0, !!(cue && cue.last));
     });
     const ly = $('#vcLyric'); if (!ly) return;
     const spans = ly.querySelectorAll('.vc-cue'); if (!spans.length) return;
@@ -810,7 +850,7 @@ export function mountVoice(panelEl, ctx){
       const cue = cueAt(t);
       const label = (cue && cue.line) || title;
       if (mini.hidden){ mini.hidden = false; document.body.classList.add('vc-mini-on'); }
-      setFlow(miniTitle, label, cue ? cue.start : 0, cue ? cue.end : 0, !!(cue && cue.last));
+      (t.kind === 'narration' ? setFlowNarration : setFlowSong)(miniTitle, label, cue ? cue.start : 0, cue ? cue.end : 0, !!(cue && cue.last));
       miniMain.setAttribute('aria-label', title + ' · 음성공양으로 돌아가기');
       miniPause.innerHTML = playing ? VC_ICO.pause : VC_ICO.play;
       const ar = mini.querySelector('#vcMiniArrow'); if (ar) ar.hidden = !(resumeRestored && !playing);
