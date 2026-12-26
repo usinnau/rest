@@ -1,4 +1,4 @@
-/* voice.js v261226-2129b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261226-2133b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -165,9 +165,9 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px}
   .vc-mini{position:fixed;left:50%;bottom:0;transform:translateX(-50%);transition:transform .45s ease,opacity .45s ease;width:min(100%,520px);z-index:70;display:block;padding:0 0 env(safe-area-inset-bottom,0px);border:1px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0;background:linear-gradient(180deg,var(--card),var(--card-2));box-shadow:0 -10px 28px -18px rgba(36,33,29,.5);color:var(--ink);font-family:var(--sans);forced-color-adjust:none;-webkit-print-color-adjust:exact}
   .vc-mini.leaving{transform:translate(-50%,110%);opacity:0}
   .vc-mini-pause-wrap{position:relative;flex:none;display:grid;place-items:center}
-  .vc-mini-arrow{position:absolute;bottom:100%;left:50%;width:20px;height:20px;margin-bottom:2px;color:var(--gold);pointer-events:none;animation:vcArrowBounce 1s ease-in-out infinite}
+  .vc-mini-arrow{position:absolute;bottom:100%;left:50%;width:20px;height:20px;margin-bottom:2px;color:var(--gold);pointer-events:none;animation:vcArrowBounce 1s ease-in-out 3 forwards}
   .vc-mini-arrow svg{width:20px;height:20px;display:block}
-  @keyframes vcArrowBounce{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-6px)}}
+  @keyframes vcArrowBounce{0%,100%{transform:translate(-50%,0);opacity:1}50%{transform:translate(-50%,-6px);opacity:1}}
   @media (prefers-reduced-motion:reduce){.vc-mini-arrow{animation:none}}
   html[data-theme="dark"] .vc-mini{background:linear-gradient(180deg,#221F18,#1A1712);border-color:var(--line);box-shadow:0 -10px 28px -16px rgba(0,0,0,.8)}
   .vc-mini[hidden]{display:none!important}
@@ -698,7 +698,7 @@ export function mountVoice(panelEl, ctx){
     const pos = audio.currentTime || 0;
     if (!force && Math.abs(pos - resumeSavedPos) < 2) return;
     resumeSavedPos = pos;
-    try { localStorage.setItem(RESUME_LS, JSON.stringify({ id: curId, pos: pos, ts: Date.now() })); } catch(e){}
+    try { localStorage.setItem(RESUME_LS, JSON.stringify({ id: curId, pos: pos, ts: Date.now(), queue: queueOn ? [...selSet] : [], queueStart: queueStartId })); } catch(e){}
   }
   function clearResume(){ try { localStorage.removeItem(RESUME_LS); } catch(e){} }
   function restoreResume(){
@@ -709,6 +709,7 @@ export function mountVoice(panelEl, ctx){
       if (curId) return;
       const t = tracks.find(x => x.id === r.id && !x.hidden); if (!t){ clearResume(); return; }
       curId = t.id; miniClosed = false; resumeRestored = true;
+      if (Array.isArray(r.queue) && r.queue.length){ selSet = new Set(r.queue); saveSel(); queueOn = true; queueStartId = r.queueStart || ''; }
       audio.preload = 'metadata'; audio.src = t.src; audio.loop = loop;
       const seek = () => { try { audio.currentTime = Math.min(r.pos || 0, Math.max(0, (audio.duration || t.duration || 0) - 1)); } catch(e){} syncUI(); updateMini(); };
       if (audio.readyState >= 1) seek();
