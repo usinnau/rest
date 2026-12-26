@@ -930,7 +930,7 @@ function stopTtsBg(){
 }
 function syncTtsBgUi(){
   /* 쉬는 글·니까야 배경음 선택은 같은 상태를 공유해 양쪽 표기를 함께 맞춥니다 */
-  [ttsCfgBtn, nikayaTtsCfgBtn].forEach(btn => {
+  $$('#ttsCfgBtn, #nikayaTtsCfgBtn').forEach(btn => {
     if (btn) btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg><span>' + (TTS_BG_SHORT[ttsBgMode] || '끄기') + ' ▾</span>';
   });
   $$('#ttsPop [data-tts-bg], #nikayaTtsPop [data-tts-bg]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ttsBg === ttsBgMode)));
@@ -1006,32 +1006,36 @@ if (ttsBar && hasSpeech) {
   /* 길게 눌러 로터리 열기는 아래 createSavedPicker 세트가 함께 붙입니다 */
   /* 쉬는 글·니까야 배경음 선택: 같은 상태를 공유하고, 어느 쪽에서 골라도
      지금 듣는 글(쉬는 글·니까야)에 바로 같은 규칙으로 적용합니다 */
-  const ttsBgPairs = [[ttsCfgBtn, ttsPop], [nikayaTtsCfgBtn, nikayaTtsPop]].filter(([b, pop]) => b && pop);
-  const closeTtsBgPops = ()=>ttsBgPairs.forEach(([b, pop])=>{ pop.hidden = true; b.setAttribute('aria-expanded', 'false'); });
-  ttsBgPairs.forEach(([cfgBtn, pop])=>{
-    cfgBtn.addEventListener('click', (e)=>{
+  /* 니까야 화면은 나중에 탑재되므로, 단추를 그때그때 찾아 처리합니다 */
+  const closeTtsBgPops = ()=>$$('#ttsPop, #nikayaTtsPop').forEach(pop=>{ pop.hidden = true; });
+  document.addEventListener('click', (e)=>{
+    const cfgBtn = e.target.closest('#ttsCfgBtn, #nikayaTtsCfgBtn');
+    if (cfgBtn){
       e.stopPropagation();
+      const pop = cfgBtn.id === 'ttsCfgBtn' ? $('#ttsPop') : $('#nikayaTtsPop');
+      if (!pop) return;
       const open = !pop.hidden;
       closeTtsBgPops();
-      if (!open && pop === ttsPop) pop.style.left = Math.max(0, cfgBtn.offsetLeft) + 'px';
+      syncTtsBgUi();
+      if (!open && pop.id === 'ttsPop') pop.style.left = Math.max(0, cfgBtn.offsetLeft) + 'px';
       pop.hidden = open;
       cfgBtn.setAttribute('aria-expanded', String(!open));
-    });
-    pop.addEventListener('click', e => e.stopPropagation());
-  });
-  if (ttsBgPairs.length) document.addEventListener('click', closeTtsBgPops);
-  $$('#ttsPop [data-tts-bg], #nikayaTtsPop [data-tts-bg]').forEach(btn => {
-    btn.addEventListener('click', ()=>{
-      ttsBgMode = btn.dataset.ttsBg;
+      return;
+    }
+    const optBtn = e.target.closest('#ttsPop [data-tts-bg], #nikayaTtsPop [data-tts-bg]');
+    if (optBtn){
+      ttsBgMode = optBtn.dataset.ttsBg;
       try { localStorage.setItem(TTS_BG_LS, ttsBgMode); } catch(e){}
       syncTtsBgUi();
-      if (ttsPlaying || (typeof nikayaState !== 'undefined' && ctx.sound.nikayaTtsOn())) {
+      if (ttsPlaying || ctx.sound.nikayaTtsOn()) {
         if (ttsBgMode === 'keep') { stopTtsBg(); duckExistingRadioForTts(); }
         else if (ttsBgMode === 'off') { restoreExistingRadioForTts(); stopTtsBg(); stopRadioForTts(); }
         else { restoreExistingRadioForTts(); stopRadioForTts(); startTtsBg(); }
       }
       closeTtsBgPops();
-    });
+      return;
+    }
+    if (!e.target.closest('#ttsPop, #nikayaTtsPop')) closeTtsBgPops();
   });
 }
 async function acquireTtsWakeLock(){
