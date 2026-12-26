@@ -1,4 +1,4 @@
-/* voice.js v261226-2135b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261226-2141b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -252,11 +252,11 @@ const VC_HTML = `
         </div>
         <div class="vc-lbl" id="vcMoodLbl">분위기 <span>안 고르셔도 고요한 사찰로 빚어 드려요</span></div>
         <div class="vc-chips" id="vcMoods" role="group" aria-labelledby="vcMoodLbl"></div>
-        <textarea class="vc-in vc-ta" id="vcInLyrics" rows="6" maxlength="1000" style="margin-top:12px" aria-label="글 적는 칸" placeholder="마음에 담긴 시나 기도문을 적어 주세요. 잔잔한 반주 위에 낭독으로 읽어 드립니다."></textarea>
-        <div class="vc-count" id="vcCount">0 / 1,000자</div>
+        <textarea class="vc-in vc-ta" id="vcInLyrics" rows="6" maxlength="500" style="margin-top:12px" aria-label="글 적는 칸" placeholder="마음에 담긴 시나 기도문을 적어 주세요. 잔잔한 반주 위에 낭독으로 읽어 드립니다."></textarea>
+        <div class="vc-count" id="vcCount">0 / 500자</div>
         <div class="vc-msg" id="vcReqMsg" role="status" aria-live="polite" hidden></div>
         <button type="button" class="vc-btn pri vc-submit" id="vcSubmit">신청하기</button>
-        <p class="vc-note">글 1,000자 · 이름을 비워 두시면 익명으로 남고, 이름·번호는 가려서 저장해요. 신청하신 글은 새벽에 노래로 빚어져 <b>음성공양</b> 목록에 올라갑니다.</p>
+        <p class="vc-note">글 500자 · 이름을 비워 두시면 익명으로 남고, 이름은 가려서 저장해요. 신청하신 글은 새벽에 노래로 빚어져 <b>음성공양</b> 목록에 올라갑니다.</p>
       </div>
     </div>
 
@@ -316,7 +316,7 @@ const VC_MINI_HTML = `
   </div>
 `;
 const VC_MOODS = ['고요한 사찰', '잔잔한 피아노', '목탁·염불', '은은한 국악', '어쿠스틱'];
-const VC_MAX = { title: 40, author: 20, lyrics: 1000 };
+const VC_MAX = { title: 40, author: 20, lyrics: 500 };
 
 export function mountVoice(panelEl, ctx){
   if (!document.getElementById('voice-page-style')){
@@ -433,7 +433,7 @@ export function mountVoice(panelEl, ctx){
   }
   paintMoods(); paintKindText();
   if ($('#vcKind')) $('#vcKind').addEventListener('change', () => { paintMoods(); paintKindText(); });
-  const paintCount = () => { cntEl.textContent = lyrEl.value.length.toLocaleString('ko-KR') + ' / 1,000자'; };
+  const paintCount = () => { cntEl.textContent = lyrEl.value.length.toLocaleString('ko-KR') + ' / 500자'; };
   lyrEl.addEventListener('input', paintCount);
 
   /* ---------- 보기 전환 ---------- */
