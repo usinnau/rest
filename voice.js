@@ -1,4 +1,4 @@
-/* voice.js v261226-1937b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261226-1939b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -294,7 +294,7 @@ const VC_MINI_HTML = `
       <button type="button" class="vc-mini-main" id="vcMiniMain" aria-label="음성공양으로 돌아가기"><span class="vc-mini-ico">${VC_ICO.note}</span><span class="vc-mini-t" id="vcMiniTitle"></span></button>
       <button type="button" class="vc-mini-btn" id="vcMiniLoop" aria-pressed="false" aria-label="반복 재생">${VC_ICO.loop}</button>
       <button type="button" class="vc-mini-btn vc-mini-pause" id="vcMiniPause" aria-label="일시정지">${VC_ICO.pause}</button>
-      <button type="button" class="vc-mini-btn" id="vcMiniStop" aria-label="재생 정지">${VC_ICO.stop}</button>
+      <button type="button" class="vc-mini-btn" id="vcMiniStop" aria-label="미니 플레이어 닫기">${VC_ICO.stop}</button>
     </div>
     <span class="vc-mini-prog" aria-hidden="true"><span id="vcMiniProg"></span></span>
   </div>
@@ -532,7 +532,7 @@ export function mountVoice(panelEl, ctx){
       else audio.pause();
       return;
     }
-    curId = id; stopOtherSound();
+    curId = id; miniClosed = false; stopOtherSound();
     audio.src = t.src; audio.loop = loop;
     try { audio.currentTime = 0; } catch(e){}
     const p = audio.play(); if (p && p.catch) p.catch(() => { syncUI(); });
@@ -580,7 +580,7 @@ export function mountVoice(panelEl, ctx){
       const c = $('#vcDCur'); if (c) c.textContent = fmt(pos);
       const o = $('#vcDTot'); if (o) o.textContent = fmt(dur);
     }
-    paintMiniProgress(); paintCues();
+    paintMiniProgress(); paintCues(); if (!mini.hidden) updateMini();
   }
   function syncUI(){
     const playing = !audio.paused && !audio.ended;
@@ -616,15 +616,24 @@ export function mountVoice(panelEl, ctx){
     const pct = dur > 0 ? Math.max(0, Math.min(100, pos / dur * 100)) : 0;
     miniProg.style.width = pct.toFixed(2) + '%';
   }
+  let miniClosed = false;
   function updateMini(){
     const t = tracks.find(x => x.id === curId);
     const playing = !!t && !audio.paused && !audio.ended;
     const inVoice = vcOpen || !panelEl.hidden;
-    const show = playing && !inVoice;
+    const show = !!t && !miniClosed && !inVoice;
     if (show){
       const title = t.title || '무제';
-      if (miniTitle.textContent !== title) miniTitle.textContent = title;
+      let line = '';
+      if (Array.isArray(t.cues) && t.cues.length && !audio.ended){
+        const pos = audio.currentTime || 0;
+        t.cues.forEach(c => { if (pos >= (+c[0] || 0)) line = c[1] || ''; });
+      }
+      const label = line || title;
+      if (miniTitle.textContent !== label) miniTitle.textContent = label;
       miniMain.setAttribute('aria-label', title + ' · 음성공양으로 돌아가기');
+      miniPause.innerHTML = playing ? VC_ICO.pause : VC_ICO.play;
+      miniPause.setAttribute('aria-label', playing ? '일시정지' : '재생');
       miniLoop.setAttribute('aria-pressed', String(loop));
       if (mini.hidden){ mini.hidden = false; document.body.classList.add('vc-mini-on'); }
       paintMiniProgress();
@@ -640,8 +649,18 @@ export function mountVoice(panelEl, ctx){
     updateMini();
   });
   miniLoop.addEventListener('click', () => { toggleLoop(); });
-  miniPause.addEventListener('click', () => { try { audio.pause(); } catch(e){} syncUI(); updateMini(); });
-  miniStop.addEventListener('click', () => { try { audio.pause(); audio.currentTime = 0; } catch(e){} syncUI(); updateMini(); });
+  miniPause.addEventListener('click', () => {
+    try {
+      if (audio.paused){ stopOtherSound(); const p = audio.play(); if (p && p.catch) p.catch(() => {}); }
+      else audio.pause();
+    } catch(e){}
+    syncUI(); updateMini();
+  });
+  miniStop.addEventListener('click', () => {
+    miniClosed = true;
+    try { audio.pause(); audio.currentTime = 0; } catch(e){}
+    curId = ''; syncUI(); updateMini();
+  });
   if (window.MutationObserver) new MutationObserver(updateMini).observe(panelEl, { attributes: true, attributeFilter: ['hidden'] });
   document.addEventListener('click', e => {
     const el = e.target && e.target.closest ? e.target.closest('[role="tab"], #openVoiceTabBtn, #vcMiniPlayer') : null;
