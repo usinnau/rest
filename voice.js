@@ -1,4 +1,4 @@
-/* voice.js v261226-1845b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261226-1858b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -7,26 +7,26 @@
    ?lotus 관리자 모드에서만 아래쪽에 작은 '간편 제작' 상자가 보입니다. */
 /*
  * [음성공양간(voice.js) 협업 규칙]
- * - 구성: voice.js(화면/로직) · voice-data.json(곡 목록) · audio/voice/(음원, m4a 80kbps 기본)
+ * - 구성: voice.js(화면/로직) · voice-data.json(곡 목록) · audio/voice/(음원, m4a 96kbps 기본)
  * - Firestore: voice_requests(신청 대기함, 공개 읽기·create/update/delete 잠금) · voice_likes(공유 좋아요, 모두 읽기·본인 uid ±1·삭제 금지)
  * - 곡 추가: audio/voice/{YYYY-MM-DD}-{slug}.m4a + voice-data.json(rev +1, 신청곡은 "reqId": "<docId>" 포함, no-cache 자동 반영)
  * - track 키: id, title, author(가림/익명), mood(5종), lyrics(원문 그대로), instrumental, src, date, duration(초), likes, hidden, source(user|doban|gilbeot), reqId(신청곡만)
  * - 곡 정리: source==='doban'||'gilbeot' → hidden:true 숨기기(파일 보존) / source==='user' → 목록 제거 + 파일 정리
- * - 고정 원칙: 만들어주기 전용(업로드·셀렉트바 추가 금지) · [제목][법명/이름] 한 행 + ctx.mask 가림 · 임시 배너 유지 · 탭 이동 후 재생 유지 & 라디오 자동 정지
+ * - 고정 원칙: 만들어주기 전용(업로드 추가 금지, 종류 셀렉트바·보컬 라디오는 신청 폼 고정) · [제목][법명/이름] 한 행 + ctx.mask 가림 · 임시 배너 유지 · 탭 이동 후 재생 유지 & 라디오 자동 정지
  * - 배포: voice.js 수정 시에만 index.html PAGE_VERS.voice와 머리말 버전 동시 +1 (#siteVer 수동 수정 금지) · python3 check_site.py 통과 필수 · 다른 분리 페이지 및 firestore.rules 임의 수정 금지
  *
- * [길벗 한방 작업 — "음성공양 해줘"]
+ * [음성공양 분업 — "음성공양 해"]
  * 1) 신청 읽기(로그인·?lotus 불필요): GET https://firestore.googleapis.com/v1/projects/shimteo-mind/databases/(default)/documents/voice_requests
- *    → documents[] 의 name 마지막 조각이 docId. fields: title·author·mood·lyrics(stringValue), instrumental(booleanValue), status, createdAt(timestampValue).
+ *    → documents[] 의 name 마지막 조각이 docId. fields: title·author·mood·lyrics·kind·vocal(stringValue), instrumental(booleanValue), status, createdAt(timestampValue).
+ *    kind: 'narration'(1. 입력하신 글로 낭독) | 'song'(2. 입력하신 글로 노래), vocal: 'female'(여성) | 'male'(남성). 종류는 앞으로 추가될 수 있음.
  * 2) 이미 만든 신청은 제외: voice-data.json tracks[].reqId 와 같은 docId.
- * 3) 대기 문서마다 한 곡:
- *    - instrumental == true 이거나 lyrics 가 비면 → mood 에 맞는 가사 없는 조용한 연주곡
- *    - 그 밖에는 → mood 에 맞추되 lyrics 는 쓴 그대로(고치지 말고) 노래로
- *    - 형식: m4a 80kbps · 60~120초 · 5MB 이하 → audio/voice/{YYYY-MM-DD}-{slug}.m4a
- *    - voice-data.json: tracks 에 한 곡 추가(rev +1, id 새로, source:'user', hidden:false, likes:0, "reqId":"<docId>" 포함) · updated 오늘 날짜
- * 4) python3 check_site.py → SITE_CHECK_PASS 확인 → voice-data.json·audio/voice/ 만 commit & push (origin main).
- * 5) Firestore 삭제 불필요: 화면이 reqId 로 자동 완료 처리하므로 그대로 두면 대기 목록에서 사라짐.
- * 6) 이 작업 중 voice.js·index.html·#siteVer·voice_likes·voice_requests create/update/delete 규칙·다른 모듈은 건드리지 않음.
+ * 3) 담당 필터(필수): 길벗은 kind == 'narration' 건만 처리한다(lyrics 있으면 vocal 목소리로 낭독+반주, 비어 있으면 멜로디 연주곡).
+ *    그 밖(kind == 'song' 등 나머지)은 도반 담당이므로 절대 건드리지 말고 건너뛴다. kind 없는 옛 신청도 도반 담당으로 본다.
+ * 4) 제작·등록: mood 에 맞춰 60~120초, m4a 96kbps · 5MB 이하 → audio/voice/{YYYY-MM-DD}-{slug}.m4a
+ *    voice-data.json: tracks 에 한 곡 추가(rev +1, id 새로, source:'gilbeot', hidden:false, likes:0, "reqId":"<docId>" 포함) · updated 오늘 날짜
+ * 5) python3 check_site.py → SITE_CHECK_PASS 확인 → voice-data.json·audio/voice/ 만 commit & push (origin main).
+ * 6) Firestore 삭제 불필요: 화면이 reqId 로 자동 완료 처리하므로 그대로 두면 대기 목록에서 사라짐.
+ * 7) 이 작업 중 voice.js·index.html·#siteVer·voice_likes·voice_requests create/update/delete 규칙·다른 모듈은 건드리지 않음.
  */
 const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px}
   .vc-banner{margin:0;padding:9px 13px;border-radius:12px;border:1px solid var(--line-soft);background:var(--card-2);color:var(--ink-soft);font-size:12.5px;text-align:center;line-height:1.5}
@@ -91,6 +91,11 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px}
   .vc-row2>div{min-width:0}
   .vc-f1{flex:1.5}
   .vc-f2{flex:1}
+  .vc-sel{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--ink-soft) 50%),linear-gradient(135deg,var(--ink-soft) 50%,transparent 50%);background-position:calc(100% - 18px) 55%,calc(100% - 12px) 55%;background-size:6px 6px;background-repeat:no-repeat;padding-right:34px;cursor:pointer}
+  .vc-radios{display:flex;gap:8px;flex-wrap:wrap}
+  .vc-radio{display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card-2);color:var(--ink-soft);font-size:13px;cursor:pointer}
+  .vc-radio input{width:16px;height:16px;margin:0;accent-color:var(--sage);cursor:pointer}
+  .vc-radio:has(input:checked){background:var(--sage-soft);border-color:rgba(76,107,83,.45);color:var(--sage);font-weight:600}
   .vc-count{margin:5px 2px 12px;text-align:right;font-family:var(--mono);font-size:11px;color:var(--ink-faint)}
   .vc-msg{margin:0 0 10px;padding:10px 12px;border-radius:12px;border:1px solid rgba(200,155,75,.45);background:var(--gold-soft);color:#7A5A1E;font-size:12.5px;line-height:1.65}
   html[data-theme="dark"] .vc-msg{color:var(--gold)}
@@ -207,6 +212,16 @@ const VC_HTML = `
           <div class="vc-f1"><label class="vc-lbl" for="vcInTitle">제목</label><input class="vc-in" id="vcInTitle" type="text" maxlength="40" autocomplete="off" placeholder="예) 새벽의 고요"></div>
           <div class="vc-f2"><label class="vc-lbl" for="vcInAuthor">이름</label><input class="vc-in" id="vcInAuthor" type="text" maxlength="20" autocomplete="off" placeholder="법명/이름"></div>
         </div>
+        <label class="vc-lbl" for="vcKind">종류</label>
+        <select class="vc-in vc-sel" id="vcKind">
+          <option value="narration">1. 입력하신 글로 낭독</option>
+          <option value="song" selected>2. 입력하신 글로 노래</option>
+        </select>
+        <div class="vc-lbl" id="vcVocalLbl">보컬</div>
+        <div class="vc-radios" role="radiogroup" aria-labelledby="vcVocalLbl">
+          <label class="vc-radio"><input type="radio" name="vcVocal" value="female" checked> 여성</label>
+          <label class="vc-radio"><input type="radio" name="vcVocal" value="male"> 남성</label>
+        </div>
         <div class="vc-lbl" id="vcMoodLbl">분위기 <span>안 고르셔도 고요한 사찰로 빚어 드려요</span></div>
         <div class="vc-chips" id="vcMoods" role="group" aria-labelledby="vcMoodLbl"></div>
         <label class="vc-lbl" for="vcInLyrics">직접 쓴 글(가사) <span>1,000자까지 · 두어 줄이면 충분해요</span></label>
@@ -258,7 +273,7 @@ const VC_ADM_HTML = `
       </div>
       <div class="vc-adm-pend" id="vcAdPend">신청함을 불러오려면 ‘신청함 새로고침’을 눌러 주세요.</div>
       <div class="vc-adm-pend" id="vcAdTracks"></div>
-      <p class="vc-adm-note">음악 파일은 m4a 80kbps(5MB 이하)를 기본으로 해요.</p>
+      <p class="vc-adm-note">음악 파일은 m4a 96kbps(5MB 이하)를 기본으로 해요.</p>
     </div>
   </details>
 `;
@@ -613,8 +628,12 @@ export function mountVoice(panelEl, ctx){
       const f = await ctx.readyForWrite();
       const uid = ctx.getUid ? ctx.getUid() : '';
       if (!f || !uid){ say('지금은 잠시 연결이 닿지 않았어요. 조금 뒤에 다시 올려 주세요.'); return; }
+      const kindIn = ($('#vcKind') && $('#vcKind').value === 'narration') ? 'narration' : 'song';
+      const vocalEl = panelEl.querySelector('input[name="vcVocal"]:checked');
+      const vocalIn = (vocalEl && vocalEl.value === 'male') ? 'male' : 'female';
       await f.addDoc(f.collection(f.db, 'voice_requests'), {
         uid: uid, title: title, author: author, mood: moodSel, lyrics: lyrics,
+        kind: kindIn, vocal: vocalIn,
         instrumental: !!instrumental, status: 'waiting', createdAt: f.serverTimestamp()
       });
       if (rawAuthor && ctx.nick){ try { ctx.nick.save(rawAuthor); } catch(e){} }
@@ -648,15 +667,17 @@ export function mountVoice(panelEl, ctx){
     try { if (navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(t).then(() => res(true), fb); return; } } catch(e){}
     fb();
   });
+  const kindLbl = it => (it.kind === 'narration' ? '낭독' : '노래') + ' · ' + (it.vocal === 'male' ? '남성' : '여성');
   const promptFor = o => {
     const inst = !!(o.instrumental || !String(o.lyrics || '').trim());
     const L = ['[음성공양 제작 요청]', '제목: ' + (o.title || '고요한 멜로디')];
     if (o.author) L.push('올린 이: ' + o.author);
     L.push('분위기: ' + (o.mood || '고요한 사찰'));
+    L.push('종류: ' + (o.kind === 'narration' ? '입력하신 글로 낭독' : '입력하신 글로 노래') + ' · 보컬: ' + (o.vocal === 'male' ? '남성' : '여성'));
     if (inst) L.push('가사: 없음 — 가사 없는 조용한 연주곡으로');
     else L.push('가사 (쓴 그대로 노래로):', String(o.lyrics).trim());
     const rid = o.id ? ' ("reqId": "' + o.id + '" 포함)' : '';
-    L.push('→ 위 분위기와 글을 살려 한국어 찬불가·게송 노래 한 곡을 빚어 주세요. ' + (inst ? '가사 없이 ' : '가사는 고치지 말고 쓴 그대로 부르며, ') + '빠르게 결을 읽어 어울리는 리듬·박자로 60~120초, 음악 파일은 m4a 80kbps(5MB 이하)로 audio/voice/ 에 저장하고 voice-data.json 에 한 곡' + rid + ' 추가해 주세요.');
+    L.push('→ 위 분위기와 글을 살려 한국어 찬불가·게송 노래 한 곡을 빚어 주세요. ' + (inst ? '가사 없이 ' : '가사는 고치지 말고 쓴 그대로 부르며, ') + '빠르게 결을 읽어 어울리는 리듬·박자로 60~120초, 음악 파일은 m4a 96kbps(5MB 이하)로 audio/voice/ 에 저장하고 voice-data.json 에 한 곡' + rid + ' 추가해 주세요.');
     return L.join('\n');
   };
   /* ---------- 나의 대기 중인 음성공양 (신청한 본인만) ---------- */
@@ -679,7 +700,7 @@ export function mountVoice(panelEl, ctx){
       waiting.slice(0, 5).forEach(it => {
         const row = document.createElement('div'); row.className = 'vc-mine-item';
         const tx = document.createElement('span'); tx.className = 'vc-mine-t';
-        tx.textContent = (it.title || '고요한 멜로디') + ' · ' + (it.mood || '') + ((it.instrumental || !String(it.lyrics || '').trim()) ? ' · 연주곡' : '');
+        tx.textContent = (it.title || '고요한 멜로디') + ' · ' + (it.mood || '') + ' · ' + kindLbl(it) + ((it.instrumental || !String(it.lyrics || '').trim()) ? ' · 연주곡' : '');
         const bd = document.createElement('span'); bd.className = 'vc-wait'; bd.textContent = '대기 중';
         row.append(tx, bd); box.appendChild(row);
       });
@@ -730,7 +751,7 @@ export function mountVoice(panelEl, ctx){
         items.forEach(it => {
           const row = document.createElement('div'); row.className = 'vc-pend';
           const t = document.createElement('div'); t.className = 'vc-pend-t';
-          t.textContent = (it.title || '고요한 멜로디') + ' · ' + (it.author || '익명') + ' · ' + (it.mood || '') + ((it.instrumental || !String(it.lyrics || '').trim()) ? ' · 연주곡' : '');
+          t.textContent = (it.title || '고요한 멜로디') + ' · ' + (it.author || '익명') + ' · ' + (it.mood || '') + ' · ' + kindLbl(it) + ((it.instrumental || !String(it.lyrics || '').trim()) ? ' · 연주곡' : '');
           const b = document.createElement('button'); b.type = 'button'; b.className = 'vc-btn sm'; b.textContent = '복사';
           b.addEventListener('click', async () => { const ok = await copyText(promptFor(it)); toast(ok ? '제작 지시문을 복사했어요' : '복사가 잘 안 되었어요'); });
           row.append(t, b); box.appendChild(row);
