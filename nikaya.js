@@ -25,7 +25,7 @@ const NIKAYA_CSS = `  .nikaya-card{position:relative;overflow:hidden;padding:18p
   .nk-float-toc svg{width:15px;height:15px;flex:0 0 auto}
   .nk-float-toc[hidden]{display:none}
   .nk-float-toc{transition:bottom .25s ease}
-  body.vc-mini-on .nk-float-toc{bottom:calc(max(18px,env(safe-area-inset-bottom) + 14px) + 57px)}
+  body.vc-mini-on .nk-float-toc{bottom:calc(max(18px,env(safe-area-inset-bottom) + 14px) + 47px)}
   .nk-quick-pop[hidden]{display:none}
   .nk-quick-grp{padding:6px 6px 3px;font-size:11.5px;font-weight:700;color:var(--sage)}
   .nk-quick-opt{width:100%;text-align:left;border:none;background:transparent;color:var(--ink);font:inherit;font-size:12.5px;padding:7px 9px 7px 24px;border-radius:8px;cursor:pointer;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -2035,6 +2035,7 @@ if ($('#nikayaSelect')) $('#nikayaSelect').addEventListener('change', e=>{ stopN
   const syncFloatToc = () => {
     if (floatToc) floatToc.hidden = !!panel.hidden;
   };
+  syncFloatToc();
   if (floatToc) floatToc.addEventListener('click', e => {
     e.stopPropagation();
     if (typeof window._openNikayaCenterPop === 'function') window._openNikayaCenterPop();
