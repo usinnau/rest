@@ -1,4 +1,4 @@
-/* voice.js v261226-1950b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261226-1957b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -624,6 +624,31 @@ export function mountVoice(panelEl, ctx){
     spans.forEach((sp, i) => { sp.classList.toggle('on', i === idx); sp.classList.toggle('done', idx > i); });
     if (idx !== cueIdx){ cueIdx = idx; if (idx >= 0 && !audio.paused) spans[idx].scrollIntoView({ block:'nearest', behavior:'smooth' }); }
   }
+  const RESUME_LS = 'shimteo.voice.resume';
+  let resumeSavedPos = -10;
+  function saveResume(force){
+    if (!curId) return;
+    const pos = audio.currentTime || 0;
+    if (!force && Math.abs(pos - resumeSavedPos) < 2) return;
+    resumeSavedPos = pos;
+    try { localStorage.setItem(RESUME_LS, JSON.stringify({ id: curId, pos: pos, ts: Date.now() })); } catch(e){}
+  }
+  function clearResume(){ try { localStorage.removeItem(RESUME_LS); } catch(e){} }
+  function restoreResume(){
+    let r = null;
+    try { r = JSON.parse(localStorage.getItem(RESUME_LS) || 'null'); } catch(e){}
+    if (!r || !r.id || Date.now() - (r.ts || 0) > 7 * 24 * 3600 * 1000){ if (r) clearResume(); return; }
+    loadTracks().then(() => {
+      if (curId) return;
+      const t = tracks.find(x => x.id === r.id && !x.hidden); if (!t){ clearResume(); return; }
+      curId = t.id; miniClosed = false;
+      audio.preload = 'metadata'; audio.src = t.src; audio.loop = loop;
+      const seek = () => { try { audio.currentTime = Math.min(r.pos || 0, Math.max(0, (audio.duration || t.duration || 0) - 1)); } catch(e){} syncUI(); updateMini(); };
+      if (audio.readyState >= 1) seek();
+      else audio.addEventListener('loadedmetadata', seek, { once: true });
+      renderList(); syncUI(); updateMini();
+    });
+  }
   function syncTime(){
     const t = tracks.find(x => x.id === curId); if (!t) return;
     const dur = (isFinite(audio.duration) && audio.duration > 0) ? audio.duration : (t.duration || 0);
@@ -638,7 +663,7 @@ export function mountVoice(panelEl, ctx){
       const c = $('#vcDCur'); if (c) c.textContent = fmt(pos);
       const o = $('#vcDTot'); if (o) o.textContent = fmt(dur);
     }
-    paintMiniProgress(); paintCues(); if (!mini.hidden) updateMini();
+    paintMiniProgress(); paintCues(); saveResume(false); if (!mini.hidden) updateMini();
   }
   function syncUI(){
     const playing = !audio.paused && !audio.ended;
@@ -712,7 +737,7 @@ export function mountVoice(panelEl, ctx){
     syncUI(); updateMini();
   });
   miniStop.addEventListener('click', () => {
-    miniClosed = true;
+    miniClosed = true; clearResume();
     try { audio.pause(); audio.currentTime = 0; } catch(e){}
     curId = ''; syncUI(); updateMini();
   });
@@ -725,8 +750,8 @@ export function mountVoice(panelEl, ctx){
   audio.addEventListener('loadedmetadata', syncTime);
   audio.addEventListener('durationchange', syncTime);
   audio.addEventListener('play', syncUI);
-  audio.addEventListener('pause', syncUI);
-  audio.addEventListener('ended', syncUI);
+  audio.addEventListener('pause', () => { saveResume(true); syncUI(); });
+  audio.addEventListener('ended', () => { if (!loop) clearResume(); syncUI(); });
   audio.addEventListener('error', () => { if (curId && audio.error){ toast('이 소리를 불러오지 못했어요'); curId = ''; syncUI(); } });
   /* 라디오·글 듣기 같은 다른 소리가 시작되면 음성공양은 조용히 멈춥니다 */
   document.addEventListener('play', e => { if (e.target !== audio && curId && !audio.paused){ try { audio.pause(); } catch(_){} } }, true);
@@ -894,6 +919,7 @@ export function mountVoice(panelEl, ctx){
     $('#vcAdm').addEventListener('toggle', () => { if ($('#vcAdm').open) loadPend(); });
   }
 
+  restoreResume();
   return {
     open(){
       vcOpen = true; showView();
