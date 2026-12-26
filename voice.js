@@ -1,4 +1,4 @@
-/* voice.js v261226-1939b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261226-1941b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -119,7 +119,11 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px}
   .vc-lyric-lbl{margin:14px 0 10px;font-family:var(--serif);font-size:11.5px;letter-spacing:.08em;color:var(--gold)}
   .vc-lyric{margin:0;font-family:var(--serif);font-size:15.5px;line-height:2.05;color:var(--ink);white-space:pre-wrap;word-break:break-word}
   .vc-lyric.is-none{font-size:13.5px;color:var(--ink-soft)}
-  .vc-now{display:none;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;color:var(--ink)}
+  .vc-now{display:none;flex:1;min-width:0;overflow:hidden;white-space:nowrap;font-weight:600;color:var(--ink)}
+  .vc-flow{display:inline-block;white-space:nowrap;will-change:transform}
+  .vc-flow.go{animation:vcFlow var(--flow-dur,8s) ease-in-out infinite alternate}
+  @keyframes vcFlow{0%,18%{transform:translateX(0)}82%,100%{transform:translateX(calc(-1 * var(--flow-dist,0px)))}}
+  @media (prefers-reduced-motion:reduce){.vc-flow.go{animation:none}}
   .vc-row.has-line .vc-m>*:not(.vc-now){display:none}
   .vc-row.has-line .vc-now{display:block}
   .vc-cue{display:block;padding:1px 6px;margin:0 -6px;border-radius:6px;transition:opacity .35s,background .35s}
@@ -162,7 +166,7 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px}
   .vc-mini-main{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px;min-height:38px;padding:2px 4px 2px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   .vc-mini-ico{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--sage-soft);color:var(--sage)}
   .vc-mini-ico svg{width:15px;height:15px}
-  .vc-mini-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--serif);font-size:14px;font-weight:600;line-height:1.35;letter-spacing:.01em;color:var(--ink)}
+  .vc-mini-t{flex:1;min-width:0;overflow:hidden;white-space:nowrap;font-family:var(--serif);font-size:14px;font-weight:600;line-height:1.35;letter-spacing:.01em;color:var(--ink)}
   .vc-mini-btn{flex:none;width:36px;height:36px;padding:0;border-radius:50%;border:1px solid transparent;background:transparent;color:var(--ink-soft);display:grid;place-items:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   .vc-mini-btn svg{width:17px;height:17px}
   .vc-mini-btn:active{background:var(--card-2)}
@@ -543,6 +547,20 @@ export function mountVoice(panelEl, ctx){
     try { localStorage.setItem('shimteo.voice.loop', loop ? '1' : '0'); } catch(e){}
     syncUI();
   }
+  function setFlow(el, text){
+    if (!el || el.dataset.flowText === text) return;
+    el.dataset.flowText = text; el.textContent = '';
+    if (!text) return;
+    const sp = document.createElement('span'); sp.className = 'vc-flow'; sp.textContent = text; el.appendChild(sp);
+    requestAnimationFrame(() => {
+      const dist = sp.scrollWidth - el.clientWidth;
+      if (dist > 8){
+        sp.style.setProperty('--flow-dist', dist + 'px');
+        sp.style.setProperty('--flow-dur', Math.max(5, dist / 32 + 3).toFixed(1) + 's');
+        sp.classList.add('go');
+      }
+    });
+  }
   let cueIdx = -1;
   function paintCues(){
     // 목록: 재생 중인 곡의 지금 줄을 올린이·분위기 자리에 표시
@@ -554,8 +572,8 @@ export function mountVoice(panelEl, ctx){
         const pos = audio.currentTime || 0;
         ct.cues.forEach(c => { if (pos >= (+c[0] || 0)) line = c[1] || ''; });
       }
-      if (now.textContent !== line) now.textContent = line;
       r.classList.toggle('has-line', !!line);
+      setFlow(now, line);
     });
     const ly = $('#vcLyric'); if (!ly) return;
     const spans = ly.querySelectorAll('.vc-cue'); if (!spans.length) return;
@@ -630,7 +648,8 @@ export function mountVoice(panelEl, ctx){
         t.cues.forEach(c => { if (pos >= (+c[0] || 0)) line = c[1] || ''; });
       }
       const label = line || title;
-      if (miniTitle.textContent !== label) miniTitle.textContent = label;
+      if (mini.hidden){ mini.hidden = false; document.body.classList.add('vc-mini-on'); }
+      setFlow(miniTitle, label);
       miniMain.setAttribute('aria-label', title + ' · 음성공양으로 돌아가기');
       miniPause.innerHTML = playing ? VC_ICO.pause : VC_ICO.play;
       miniPause.setAttribute('aria-label', playing ? '일시정지' : '재생');
