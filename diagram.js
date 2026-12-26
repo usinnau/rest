@@ -8,7 +8,7 @@
       흔적 칩, 밤 사찰 다크 팔레트)
    · 2026-12-26 저녁: 손가락 핀치·끌기·휠 확대를 없애고 큰 연못 원은
      viewBox 0 0 400 400에 고정 (연못은 가만히, 꽃잎 원들만 탱글하게 움직임)
-   · 2026-12-26 데이터 분리: 노드 51개(법 + 50)·연못 배치는
+   · 2026-12-26 데이터 분리: 노드 61개(법 + 60)·연못 배치는
      diagram-data.json, 니까야 각주 연결은 diagram-links.json 에서 첫 열기 때
      한 번만 읽어 메모리에 둔다(localStorage 저장 없음). 이 파일은 그리는 일만 한다
    · 2026-12-26 저녁: 연못에는 '법'(dhamma) 원 하나만 고요히 떠 있고, 누르면
@@ -16,6 +16,11 @@
      원 크기는 데이터의 count + 자손 수에서 자동 비례(sqrt 곡선), 법 원에는
      그 아래 가르침 총수(자손 수)를 늘 표시한다. 설명 카드 제목 옆에는 전통
      한자 용어(term, 예: 바른 말 · 정어(正語))를 붙인다
+   · 2026-12-26 밤: '법'을 보고 누르지 않은 채 다시 오면(새로고침·재방문) '법'의
+     2차(일곱 기둥: 사성제·12연기·37조도품·삼학·삼법인·12처·18계)를 저절로 펼쳐
+     보여 주는 기기 전용 표시(localStorage dg_dhamma_state 하나뿐, 서버 전송 없음),
+     그리고 열 때마다 원 글씨를 제목 또는 한자 용어(정어(正語)·도제(道諦)·팔정도(八正道)…)로
+     무작위로 바꿔 보여 준다(법은 늘 '법')
    ============================================================ */
 const NS = 'http://www.w3.org/2000/svg';
 const C = 200, POND_R = 186;
@@ -32,7 +37,20 @@ const SPR = {
 };
 
 /* 데이터 파일 주소의 ?v= — PAGE_VERS.diagram 과 함께 올린다 */
-const DATA_V = 'v261226-1512a';
+const DATA_V = 'v261226-1545a';
+
+/* '법' 2차 펼침 기억 — 이 기기의 localStorage에만 남는 작은 표시 하나(서버 전송 없음).
+   · null    : 처음 → 고요한 연못의 '법' 하나를 보여 주고 'seen'으로 적는다
+   · 'seen'  : '법'을 누르지 않은 채 다시 오면(새로고침·재방문) '법'의 2차(일곱 기둥)를 저절로 펼친다
+   · 'tapped': '법'을 직접 누른 뒤로는 늘 연못부터 시작한다
+   저장이 막힌 기기에서는 읽기가 늘 null이라 그냥 연못만 보여 준다(안전) */
+const DHAMMA_STATE_KEY = 'dg_dhamma_state';
+function readDhammaState() {
+  try { return window.localStorage.getItem(DHAMMA_STATE_KEY); } catch (e) { return null; }
+}
+function writeDhammaState(v) {
+  try { window.localStorage.setItem(DHAMMA_STATE_KEY, v); } catch (e) {}
+}
 
 /* 데이터·각주 연결은 첫 열기 때 한 번만 내려받아 세션 메모리에 둔다(저장소 저장 없음).
    실패하면 다음 열기 때 다시 시도할 수 있게 약속을 비운다 */
@@ -59,37 +77,122 @@ const wrapTitle = t => {
   const s = shortTitle(t), sp = s.indexOf(' ');
   return sp > 0 ? [s.slice(0, sp), s.slice(sp + 1)] : [s];
 };
-/* 글자 폭 단위 — 한글 1칸, 숫자·영문 0.58칸 */
+/* 글자 폭 단위 — 한글·한자 1칸, 숫자·영문 0.58칸 */
 const textUnits = s => { let u = 0; for (const ch of s) u += ch.charCodeAt(0) < 128 ? 0.58 : 1; return u; };
-/* 원 반지름에 맞춰 글자 크기를 부드럽게 — 가장 긴 줄이 원 밖으로 나가지 않을 때까지 줄인다 */
-function titleFontSize(n) {
-  const lines = wrapTitle(n.title);
-  const two = lines.length > 1;
-  const maxU = Math.max(1, ...lines.map(textUnits));
-  const hasCount = n.shownCount > 0;
-  const r = n.baseR;
-  if (n.isRoot) return Math.min(30, r * 0.60);
-  let fs = Math.min(17.5, r * (hasCount ? 0.47 : (two ? 0.52 : 0.56)));
-  for (let i = 0; i < 40; i++) {
-    const lineY = two ? fs * 0.55 : (hasCount ? fs * 0.40 : 0);
-    const chord = 2 * Math.sqrt(Math.max(1, r * r - lineY * lineY)) - 2.5;
-    if (maxU * fs <= chord || fs <= 9.6) break;
+
+/* 별칭 한자 용어 — 데이터 파일(diagram-data.json)은 그대로 두고 여기서만 덧붙인다.
+   도(道)는 도제(道諦)라고도, 팔정도(八正道)라고도 부른다 */
+const EXTRA_TERMS = { 'truth-path': ['팔정도(八正道)'] };
+
+/* 원 안 글줄 맞춤 — 줄마다 그 높이의 원 현(chord) 안에 들어가는 가장 큰 글씨를 찾는다.
+   count(아래 작은 수)가 있으면 줄 밑에 함께 쌓는다. 반환: { lines, fs, ys, dfs, cy } */
+function fitLabel(n, lines) {
+  const r = n.baseR, L = lines.length, hasCount = n.shownCount > 0;
+  const units = lines.map(textUnits);
+  const tryFs = fs => {
+    const pitch = fs * (hasCount ? 1.04 : 1.06);
+    const dfs = hasCount ? Math.max(9.8, Math.min(12.5, fs * 0.82)) : 0;
+    let ys = lines.map((_, i) => (i - (L - 1) / 2) * pitch), cy = 0;
+    if (hasCount) {
+      const top = -((L - 1) * pitch + fs + 0.12 * fs + dfs) / 2;
+      ys = lines.map((_, i) => top + fs * 0.5 + i * pitch);
+      cy = ys[L - 1] + fs * 0.5 + 0.12 * fs + dfs * 0.5;
+      if (Math.abs(top) > r * 0.98 || Math.abs(cy + dfs * 0.5) > r * 0.98) return null;
+    }
+    for (let i = 0; i < L; i++) {
+      const y = ys[i];
+      if (Math.abs(y) >= r) return null;
+      if (units[i] * fs > 2 * Math.sqrt(Math.max(1, r * r - y * y)) - 2.5) return null;
+    }
+    return { lines: lines.slice(), fs: fs, ys: ys, dfs: dfs, cy: cy };
+  };
+  let fs = Math.min(17.5, r * (hasCount ? 0.47 : (L > 1 ? 0.52 : 0.56)));
+  for (let i = 0; i < 90; i++) {
+    const out = tryFs(fs);
+    if (out) return out;
     fs *= 0.97;
   }
-  return Math.max(9.6, fs);
+  return { lines: lines.slice(), fs: 6, ys: lines.map((_, i) => (i - (L - 1) / 2) * 6 * 1.04), dfs: hasCount ? 9.8 : 0, cy: hasCount ? 6 * 0.66 : 0 };
 }
-/* 설명 카드 제목 — 전통 한자 용어(term)를 제목 옆에 붙인다.
+/* '법'(dhamma) 원 전용 — 늘 '법' 하나, 아래 가르침 총수 */
+function rootLabel(n) {
+  const fs = Math.min(30, n.baseR * 0.60);
+  const has = n.shownCount > 0;
+  return { lines: [shortTitle(n.title)], fs: fs, ys: [has ? -fs * 0.32 : 0],
+    dfs: has ? Math.max(12, Math.min(15.5, fs * 0.56)) : 0, cy: has ? fs * 0.56 : 0 };
+}
+/* 한자 용어를 원 안 글줄로 — '정어(正語)'는 ['정어','(正語)'] 두 줄.
+   두 줄로 글씨가 너무 작아지면(예: '정사유(正思惟)') 한자 꼬리를 반으로 나눠 세 줄,
+   그래도 작으면(예: '제행무상(諸行無常)') 한글 낱말도 반으로 나눠 네 줄로 — 가장 큰 글씨가 되는 줄 나눔을 고른다 */
+function termLayout(n, term) {
+  const m = String(term).match(/^(.+?)\((.+)\)$/);
+  if (!m) return fitLabel(n, [term]);
+  const base = m[1], han = m[2];
+  const cands = [[base, '(' + han + ')']];
+  const h = Math.ceil(han.length / 2);
+  if (han.length >= 3) cands.push([base, '(' + han.slice(0, h), han.slice(h) + ')']);
+  if (base.length >= 4 && han.length >= 3) {
+    const b = Math.ceil(base.length / 2);
+    cands.push([base.slice(0, b), base.slice(b), '(' + han.slice(0, h), han.slice(h) + ')']);
+  }
+  let best = null;
+  for (let i = 0; i < cands.length; i++) {
+    const lay = fitLabel(n, cands[i]);
+    if (lay.fs >= 9.6) return lay;
+    if (!best || lay.fs > best.fs + 0.05) best = lay;
+  }
+  return best;
+}
+/* 이 원에 무작위로 함께 보여 줄 한자 용어 글줄들 — '법'은 늘 '법',
+   제목에 이미 같은 한자가 있으면(무명(無明)) 겹쳐 쓰지 않는다 */
+function termChoices(n) {
+  const out = [], seen = {};
+  const add = t => {
+    t = String(t || '');
+    if (!t || t === n.title || seen[t]) return;
+    const han = (t.match(/\(([^)]+)\)/) || [])[1] || '';
+    if (han && n.title.indexOf(han) >= 0) return;
+    seen[t] = 1;
+    const lay = termLayout(n, t);
+    if (lay) out.push(lay);
+  };
+  if (!n.isRoot) { add(n.term); (EXTRA_TERMS[n.id] || []).forEach(add); }
+  return out;
+}
+/* 노드 원 글씨를 맞춤 정보대로 그린다 (줄·크기·count 위치) */
+function applyLabel(n, lay) {
+  if (!n.txtEl || !lay) return;
+  const txt = n.txtEl;
+  txt.setAttribute('font-size', lay.fs.toFixed(1));
+  while (txt.firstChild) txt.removeChild(txt.firstChild);
+  for (let i = 0; i < lay.lines.length; i++) {
+    const ts = document.createElementNS(NS, 'tspan');
+    ts.setAttribute('x', '0'); ts.setAttribute('y', lay.ys[i].toFixed(1));
+    ts.textContent = lay.lines[i];
+    txt.appendChild(ts);
+  }
+  if (n.cntEl && lay.dfs > 0) {
+    n.cntEl.setAttribute('font-size', lay.dfs.toFixed(1));
+    n.cntEl.setAttribute('y', lay.cy.toFixed(1));
+  }
+}
+/* 설명 카드 제목 — 전통 한자 용어(term)와 별칭 용어를 제목 옆에 붙인다.
    제목에 이미 한자가 있으면(예: '무명(無明)') 겹쳐 쓰지 않고,
    제목 자체가 한글 음독이면(예: '법' → '법(法)') 용어만 보여 준다 */
 function cardTitle(n) {
   const t = n.title || '', term = n.term || '';
-  if (!term) return t;
-  const han = (term.match(/\(([^)]+)\)/) || [])[1] || '';
-  if (/[\u3400-\u9fff]/.test(t)) return (han && t.indexOf(han) >= 0) ? t : t + ' · ' + term;
-  const cut = term.indexOf('(');
-  const base = cut > 0 ? term.slice(0, cut) : term;
-  if (base === t) return term;
-  return t + ' · ' + term;
+  let out = t;
+  if (term) {
+    const han = (term.match(/\(([^)]+)\)/) || [])[1] || '';
+    if (/[\u3400-\u9fff]/.test(t)) out = (han && t.indexOf(han) >= 0) ? t : t + ' · ' + term;
+    else {
+      const cut = term.indexOf('(');
+      const base = cut > 0 ? term.slice(0, cut) : term;
+      out = base === t ? term : t + ' · ' + term;
+    }
+  }
+  for (const x of (EXTRA_TERMS[n.id] || [])) if (x && x !== term) out += (out ? ' · ' : '') + x;
+  return out;
 }
 
 const CSS = `
@@ -436,7 +539,7 @@ export function mountDiagram(panelEl, opts) {
 
   /* ---------- 노드 데이터 ----------
      diagram-data.json 을 첫 열기 때 한 번만 읽어 메모리에 둔다(localStorage 저장 없음).
-     nodes 51개(법 + 50), 연못 배치는 pond.{center,ambient,slots} */
+     nodes 61개(법 + 60), 연못 배치는 pond.{center,ambient,slots} */
   let NODE = {}, ALL = [], POND_CENTER = '', POND_SLOT = {}, AMB = {}, AMBIENT_IDS = [], NOTES = {};
   let dataReady = false, loadingPromise = null;
 
@@ -462,7 +565,7 @@ export function mountDiagram(panelEl, opts) {
     for (const n of ALL) for (const cid of n.children) { const c = NODE[cid]; if (c) c.parent = n.id; }
     for (const n of ALL) { let p = n.parent; while (p) { n.depth++; p = NODE[p].parent; } }
     /* 자손 수는 데이터에 적지 않고 children 나무에서 그때그때 꺼내 센다 —
-       노드가 늘면 '법' 아래 총수(50…)도 저절로 늘어난다 */
+       노드가 늘면 '법' 아래 총수(60…)도 저절로 늘어난다 */
     const descCount = n => {
       let c = 0;
       for (const cid of n.children) { const ch = NODE[cid]; if (ch) c += 1 + descCount(ch); }
@@ -510,28 +613,23 @@ export function mountDiagram(panelEl, opts) {
       g.appendChild(ring);
       const c = svgEl('circle', { 'class': 'dg-c', r: n.baseR.toFixed(1) });
       g.appendChild(c);
-      const fs = titleFontSize(n);
-      const lines = wrapTitle(n.title);
-      const txt = svgEl('text', { 'font-size': fs.toFixed(1), 'dominant-baseline': 'central', 'aria-hidden': 'true' });
-      const y0 = n.isRoot ? (n.shownCount > 0 ? -fs * 0.32 : 0)
-        : lines.length > 1 ? -fs * 0.55 : (n.shownCount > 0 ? -fs * 0.4 : 0);
-      lines.forEach((ln, i) => {
-        const ts = svgEl('tspan', { x: '0', y: (y0 + i * fs * 1.08).toFixed(1) });
-        ts.textContent = ln;
-        txt.appendChild(ts);
-      });
+      n.titleLay = n.isRoot ? rootLabel(n) : fitLabel(n, wrapTitle(n.title));
+      n.labelChoices = [n.titleLay].concat(termChoices(n));
+      n.lay = n.titleLay;
+      const txt = svgEl('text', { 'dominant-baseline': 'central', 'aria-hidden': 'true' });
       g.appendChild(txt);
+      n.txtEl = txt;
       if (n.shownCount > 0) {
-        const dfs = n.isRoot ? Math.max(12, Math.min(15.5, fs * 0.56))
-          : Math.max(9.8, Math.min(12.5, fs * 0.82));
-        const cnt = svgEl('text', { 'class': 'dg-count', 'font-size': dfs.toFixed(1), x: '0', y: (n.isRoot ? fs * 0.56 : fs * 0.66).toFixed(1), 'dominant-baseline': 'central', 'aria-hidden': 'true' });
+        const cnt = svgEl('text', { 'class': 'dg-count', x: '0', 'dominant-baseline': 'central', 'aria-hidden': 'true' });
         cnt.textContent = String(n.shownCount);
         g.appendChild(cnt);
+        n.cntEl = cnt;
       }
+      applyLabel(n, n.titleLay);
       if (n.isRoot) {
         /* 고요한 연못의 '법' 원 안, 맨 아래 작은 안내 한 줄 (펼쳐지면 숨긴다) */
         const hfs = Math.max(8.2, Math.min(9.4, n.baseR * 0.19));
-        const hint = svgEl('text', { 'class': 'dg-open-hint', 'font-size': hfs.toFixed(1), 'dominant-baseline': 'central', x: '0', y: (fs * 1.06).toFixed(1), 'aria-hidden': 'true' });
+        const hint = svgEl('text', { 'class': 'dg-open-hint', 'font-size': hfs.toFixed(1), 'dominant-baseline': 'central', x: '0', y: (n.titleLay.fs * 1.06).toFixed(1), 'aria-hidden': 'true' });
         hint.textContent = '눌러서 펼치기';
         g.appendChild(hint);
         n.hintEl = hint;
@@ -592,7 +690,7 @@ export function mountDiagram(panelEl, opts) {
   function searchMatches(q) {
     const s = String(q || '').trim().toLowerCase();
     if (!s) return [];
-    return ALL.filter(n => (n.title + ' ' + n.desc + ' ' + n.verse + ' ' + n.aliases.join(' ')).toLowerCase().indexOf(s) >= 0);
+    return ALL.filter(n => (n.title + ' ' + n.term + ' ' + (EXTRA_TERMS[n.id] || []).join(' ') + ' ' + n.desc + ' ' + n.verse + ' ' + n.aliases.join(' ')).toLowerCase().indexOf(s) >= 0);
   }
   function searchVisible(matches) {
     const out = [], seen = {};
@@ -1194,6 +1292,7 @@ export function mountDiagram(panelEl, opts) {
     }
   }
   function onNodeTap(id) {
+    if (id === POND_CENTER) markDhammaTapped();
     const now = nowMs();
     if (id === lastBackId && now - lastBackAt < BACK_GUARD_MS) return;
     if (S.mode === 'focus' && S.focus === id) {
@@ -1222,6 +1321,34 @@ export function mountDiagram(panelEl, opts) {
      손가락 확대·끌기·휠 확대를 두지 않는다. 연못 위에서는 페이지 세로 스크롤과
      원 탭(click)만 받는다 — 확대가 없으니 큰 원과 작은 원들이 함께 확 커지지 않는다 */
 
+  /* ---------- 열 때마다 원 글씨 고르기 ----------
+     노드마다 '제목' 또는 '한자 용어(정어(正語) 등)'를 무작위로 고른다.
+     '법'은 고를 것이 '법' 하나뿐이라 늘 '법' 그대로다 */
+  function rollLabels() {
+    for (const n of ALL) {
+      const ch = n.labelChoices || [n.titleLay];
+      const lay = ch.length > 1 ? ch[Math.floor(Math.random() * ch.length)] : ch[0];
+      n.lay = lay;
+      applyLabel(n, lay);
+    }
+  }
+  /* '법'을 직접 눌렀으면 'tapped' — 다음부터는 늘 연못부터 시작한다 */
+  function markDhammaTapped() {
+    if (readDhammaState() !== 'tapped') writeDhammaState('tapped');
+  }
+  /* 첫 화면 결정 — 처음(또는 '법'을 누른 뒤)은 고요한 연못의 '법' 하나,
+     '법'을 본 적이 있고 누르지 않은 채 다시 오면 '법'의 2차(기둥들)를 저절로 펼친다 */
+  function showInitial() {
+    const st = readDhammaState();
+    if (st === 'seen' && NODE[POND_CENTER]) {
+      selectNode(POND_CENTER, false);
+      return;
+    }
+    if (st !== 'seen' && st !== 'tapped') writeDhammaState('seen');
+    startPondBloom();
+    hideSheet();
+  }
+
   /* ---------- 첫 열기 데이터 읽기 ---------- */
   function ensureData() {
     if (dataReady || loadingPromise) return;
@@ -1236,8 +1363,8 @@ export function mountDiagram(panelEl, opts) {
       if (!S.open) return;
       resetSearchFields();
       S.trail = []; S.mode = 'pond'; S.focus = null; S.sel = null; S.anchor = null;
-      startPondBloom();
-      hideSheet();
+      rollLabels();
+      showInitial();
       renderTrail();
       ensureLoop();
     }).catch(function () {
@@ -1287,8 +1414,8 @@ export function mountDiagram(panelEl, opts) {
       try { backBtn.focus({ preventScroll: true }); } catch (e) {}
       return;
     }
-    startPondBloom();
-    hideSheet();
+    rollLabels();
+    showInitial();
     renderTrail();
     ensureLoop();
     try { backBtn.focus({ preventScroll: true }); } catch (e) {}
