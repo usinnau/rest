@@ -1,4 +1,4 @@
-/* voice.js v261226-1904b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261226-1906b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -380,14 +380,23 @@ export function mountVoice(panelEl, ctx){
     } catch(e){}
   }
 
-  /* ---------- 분위기 칩 ---------- */
+  /* ---------- 분위기 칩 ----------
+     1. 낭독(길벗 담당)은 자신 있는 3개만, 2. 노래(도반 담당)는 5개 모두 보여줍니다. */
   const moodWrap = $('#vcMoods');
-  VC_MOODS.forEach(m => {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'vc-chip'; b.textContent = m;
-    b.setAttribute('aria-pressed', String(m === moodSel));
-    b.addEventListener('click', () => { moodSel = m; moodWrap.querySelectorAll('.vc-chip').forEach(x => x.setAttribute('aria-pressed', String(x === b))); });
-    moodWrap.appendChild(b);
-  });
+  function paintMoods(){
+    const kind = ($('#vcKind') && $('#vcKind').value === 'narration') ? 'narration' : 'song';
+    const list = kind === 'narration' ? VC_MOODS.slice(0, 3) : VC_MOODS;
+    if (!list.includes(moodSel)) moodSel = list[0];
+    moodWrap.textContent = '';
+    list.forEach(m => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'vc-chip'; b.textContent = m;
+      b.setAttribute('aria-pressed', String(m === moodSel));
+      b.addEventListener('click', () => { moodSel = m; moodWrap.querySelectorAll('.vc-chip').forEach(x => x.setAttribute('aria-pressed', String(x === b))); });
+      moodWrap.appendChild(b);
+    });
+  }
+  paintMoods();
+  if ($('#vcKind')) $('#vcKind').addEventListener('change', paintMoods);
   const paintCount = () => { cntEl.textContent = lyrEl.value.length.toLocaleString('ko-KR') + ' / 1,000자'; };
   lyrEl.addEventListener('input', paintCount);
 
