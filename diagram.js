@@ -39,7 +39,7 @@ const SPR = {
 };
 
 /* 데이터 파일 주소의 ?v= — PAGE_VERS.diagram 과 함께 올린다 */
-const DATA_V = 'v261226-1554a';
+const DATA_V = 'v261226-1556a';
 
 /* '법' 2차 펼침 기억 — 이 기기의 localStorage에만 남는 작은 표시 하나(서버 전송 없음).
    · null    : 처음 → 고요한 연못의 '법' 하나를 보여 주고 'seen'으로 적는다
@@ -251,7 +251,7 @@ html[data-theme="dark"] #diagramPanel{color-scheme:dark}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #diagramPanel{color-scheme:dark}}
 .dg-svg,.dg-sheet,.dg-node{forced-color-adjust:none}
 #diagramPanel .dg-page{width:100%;max-width:560px;margin:0 auto;padding:2px 0 26px;color:var(--dg-ink);text-align:left}
-.dg-trail{display:flex;align-items:center;gap:3px;margin:0 0 6px;padding:2px 2px 4px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;white-space:nowrap}
+.dg-trail{display:flex;align-items:center;gap:3px;margin:4px 0 0;padding:2px 2px 4px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;white-space:nowrap}
 .dg-trail::-webkit-scrollbar{display:none}
 .dg-trail[hidden]{display:none!important}
 .dg-trail-chip{flex:none;padding:4px 10px;border-radius:999px;border:1px solid var(--dg-border);background:var(--dg-trail);color:var(--dg-ink);font:inherit;font-size:11.5px;font-weight:600;line-height:1.5;letter-spacing:.01em;cursor:pointer;white-space:nowrap;transition:transform .12s ease,background .15s ease}
@@ -460,8 +460,8 @@ export function mountDiagram(panelEl, opts) {
   info.appendChild(crumbEl); info.appendChild(titleEl); info.appendChild(descEl);
   info.appendChild(verseEl); info.appendChild(backHintEl); info.appendChild(linkRow); info.appendChild(notesEl);
 
-  /* 위에서 아래로: 검색어 → 살펴본 길(흔적) → 버튼 둘 → 연못 → 설명 카드 */
-  root.appendChild(searchRow); root.appendChild(trailEl); root.appendChild(tools);
+  /* 위에서 아래로: 검색어 → 버튼 둘 → 살펴본 길(흔적) → 연못 → 설명 카드 */
+  root.appendChild(searchRow); root.appendChild(tools); root.appendChild(trailEl);
   root.appendChild(stage); root.appendChild(info);
   panelEl.appendChild(root);
 
