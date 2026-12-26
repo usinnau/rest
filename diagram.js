@@ -26,6 +26,10 @@
    · 2026-12-26 저녁: 원을 눌러 본 탐험가가 다시 오면 — 지난 방문에 눌렀으면 한 번 봐주기로
      마지막에 보던 원(dg_last_node)을 그대로 이어 열고, 누르지 않고 나갔거나 그대로 두었으면
      '법' 아닌 가르침 하나를 무작위로 펼쳐 보여 준다(localStorage dg_dhamma_state·dg_moved_in_last_visit·dg_last_node)
+   · 2026-12-26 저녁: 아직 노드에 매이지 않은 니까야 각주 낱말
+     (diagram-seeds.json, 씨앗 대기함)을 연못 바깥 둘레(r 187~194)에 작고 고요한
+     살아 있는 씨앗 점(최대 60개)으로 띄운다 — 천천히 숨 쉬듯 흔들릴 뿐 누를 수 없고,
+     파일이 없거나 실패해도 조용히 건너뛴다
    ============================================================ */
 const NS = 'http://www.w3.org/2000/svg';
 const C = 200, POND_R = 186;
@@ -42,7 +46,7 @@ const SPR = {
 };
 
 /* 데이터 파일 주소의 ?v= — PAGE_VERS.diagram 과 함께 올린다 */
-const DATA_V = 'v261226-1606a';
+const DATA_V = 'v261226-1627a';
 
 /* '법' 2차 펼침·탐험가 되돌아옴 기억 — 이 기기의 localStorage에만 남는 작은 표시(서버 전송 없음).
    · dg_dhamma_state
@@ -75,14 +79,16 @@ function loadDiagramData() {
   if (diagramDataPromise) return diagramDataPromise;
   diagramDataPromise = Promise.all([
     fetch('./diagram-data.json?v=' + encodeURIComponent(DATA_V), { cache: 'no-cache' }),
-    fetch('./diagram-links.json?v=' + encodeURIComponent(DATA_V), { cache: 'no-cache' }).catch(function () { return null; })
+    fetch('./diagram-links.json?v=' + encodeURIComponent(DATA_V), { cache: 'no-cache' }).catch(function () { return null; }),
+    fetch('./diagram-seeds.json?v=' + encodeURIComponent(DATA_V), { cache: 'no-cache' }).catch(function () { return null; })
   ]).then(function (rs) {
-    const r1 = rs[0], r2 = rs[1];
+    const r1 = rs[0], r2 = rs[1], r3 = rs[2];
     if (!r1 || !r1.ok) { diagramDataPromise = null; throw new Error('diagram-data ' + (r1 ? r1.status : 'failed')); }
     const pData = r1.json();
     const pLinks = (r2 && r2.ok) ? r2.json().catch(function () { return null; }) : Promise.resolve(null);
-    return Promise.all([pData, pLinks]).then(function (out) {
-      return { data: out[0], links: out[1] || { nodes: {} } };
+    const pSeeds = (r3 && r3.ok) ? r3.json().catch(function () { return null; }) : Promise.resolve(null);
+    return Promise.all([pData, pLinks, pSeeds]).then(function (out) {
+      return { data: out[0], links: out[1] || { nodes: {} }, seeds: out[2] || null };
     }, function (err) { diagramDataPromise = null; throw err; });
   }, function (err) { diagramDataPromise = null; throw err; });
   return diagramDataPromise;
@@ -223,6 +229,7 @@ const CSS = `
   --dg-count:#B98A3A;--dg-gold-soft:rgba(200,155,75,.16);
   --dg-halo:rgba(214,167,84,.46);--dg-halo-0:rgba(214,167,84,0);
   --dg-ripple:rgba(192,145,63,.55);--dg-ghost:rgba(76,107,83,.22);--dg-star:rgba(192,145,63,.55);
+  --dg-seed-a:rgb(200,155,75);--dg-seed-b:rgb(91,124,98);
   --dg-sheet:#F7F1E6;--dg-border:rgba(36,33,29,.13);--dg-btn:#F3EDE2;--dg-trail:#F3EDE2;
   --dg-sheet-shadow:0 8px 24px rgba(36,33,29,.10);--dg-shadow:0 12px 32px rgba(36,33,29,.20);
   forced-color-adjust:none;-webkit-user-select:none;user-select:none;color:var(--dg-ink);
@@ -239,6 +246,7 @@ html[data-theme="dark"] #diagramPanel{
   --dg-count:#d2ad68;--dg-gold-soft:rgba(210,173,104,.14);
   --dg-halo:rgba(210,173,104,.32);--dg-halo-0:rgba(210,173,104,0);
   --dg-ripple:rgba(210,173,104,.46);--dg-ghost:rgba(143,169,143,.24);--dg-star:rgba(210,173,104,.42);
+  --dg-seed-a:rgb(210,173,104);--dg-seed-b:rgb(143,169,143);
   --dg-sheet:#1d211c;--dg-border:#3a4339;--dg-btn:#262c25;--dg-trail:#262c25;
   --dg-sheet-shadow:0 10px 28px rgba(0,0,0,.42);--dg-shadow:0 12px 32px rgba(0,0,0,.55)
 }
@@ -254,6 +262,7 @@ html[data-theme="dark"] #diagramPanel{
     --dg-count:#d2ad68;--dg-gold-soft:rgba(210,173,104,.14);
     --dg-halo:rgba(210,173,104,.32);--dg-halo-0:rgba(210,173,104,0);
     --dg-ripple:rgba(210,173,104,.46);--dg-ghost:rgba(143,169,143,.24);--dg-star:rgba(210,173,104,.42);
+    --dg-seed-a:rgb(210,173,104);--dg-seed-b:rgb(143,169,143);
     --dg-sheet:#1d211c;--dg-border:#3a4339;--dg-btn:#262c25;--dg-trail:#262c25;
     --dg-sheet-shadow:0 10px 28px rgba(0,0,0,.42);--dg-shadow:0 12px 32px rgba(0,0,0,.55)
   }
@@ -290,6 +299,9 @@ html[data-theme="dark"] #diagramPanel{color-scheme:dark}
 .dg-petal{fill:none;stroke:var(--dg-pond-line);stroke-width:.8;stroke-linejoin:round}
 .dg-petal.is-alt{fill:var(--dg-petal-fill)}
 .dg-star{fill:var(--dg-star)}
+.dg-seeds{pointer-events:none}
+.dg-seed{fill:var(--dg-seed-a)}
+.dg-seed.is-sage{fill:var(--dg-seed-b)}
 .dg-ghost{fill:var(--dg-ghost);pointer-events:none}
 .dg-ripple{fill:none;stroke:var(--dg-ripple);stroke-width:1.8;stroke-linecap:round}
 .dg-links{pointer-events:none}
@@ -441,6 +453,7 @@ export function mountDiagram(panelEl, opts) {
   });
   const defs = svgEl('defs');
   const pondLayer = svgEl('g', { 'class': 'dg-pond-layer', 'aria-hidden': 'true' });
+  const seedLayer = svgEl('g', { id: 'dgSeeds', 'class': 'dg-seeds' });
   const ghostLayer = svgEl('g', { 'class': 'dg-ghost-layer', 'aria-hidden': 'true' });
   const rippleLayer = svgEl('g', { 'class': 'dg-ripple-layer', 'aria-hidden': 'true' });
   const linkLayer = svgEl('g', { id: 'dgLinks', 'class': 'dg-links', 'aria-hidden': 'true' });
@@ -451,7 +464,7 @@ export function mountDiagram(panelEl, opts) {
   const haloSpin = svgEl('circle', { cx: '0', cy: '0', r: '60', 'class': 'dg-halo-spin' });
   haloG.appendChild(haloSoft); haloG.appendChild(haloSpin); haloLayer.appendChild(haloG);
   const nodesLayer = svgEl('g', { id: 'dgNodes' });
-  svg.appendChild(defs); svg.appendChild(pondLayer); svg.appendChild(ghostLayer);
+  svg.appendChild(defs); svg.appendChild(pondLayer); svg.appendChild(seedLayer); svg.appendChild(ghostLayer);
   svg.appendChild(rippleLayer); svg.appendChild(linkLayer); svg.appendChild(haloLayer); svg.appendChild(nodesLayer);
 
   const emptyEl = mk('p', 'dg-empty', 'dgEmpty', '일치하는 가르침이 없어요');
@@ -542,6 +555,41 @@ export function mountDiagram(panelEl, opts) {
     const el = svgEl('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: rr.toFixed(2), 'class': 'dg-star', opacity: '0.3' });
     pondLayer.appendChild(el);
     stars.push({ el: el, ph: rnd() * 6.28, sp: 0.5 + rnd() * 1.3, baseOp: 0.55 + rnd() * 0.45 });
+  }
+
+  /* ---------- 살아 있는 씨앗 점 (diagram-seeds.json) ----------
+     아직 노드에 매이지 않은 각주 낱말들을 연못 바깥 둘레(r 187~194)에 고른 간격으로
+     최대 60개만 작게 띄운다. 많이 나오는 낱말일수록 점이 조금 크고 밝다.
+     누를 수 없고, 파일이 없거나 실패하면 조용히 아무것도 그리지 않는다 */
+  let SEED_DOTS = [];
+  function buildSeedDots(seedsDoc) {
+    for (const d of SEED_DOTS) if (d.el && d.el.parentNode) d.el.parentNode.removeChild(d.el);
+    SEED_DOTS = [];
+    const list = (seedsDoc && Array.isArray(seedsDoc.seeds)) ? seedsDoc.seeds : [];
+    if (!list.length) return;
+    const N = Math.min(60, list.length);
+    seedLayer.setAttribute('role', 'img');
+    seedLayer.setAttribute('aria-label', '니까야 각주 씨앗 ' + list.length + '개 대기 중');
+    let maxCount = 1;
+    for (let i = 0; i < N; i++) maxCount = Math.max(maxCount, +list[i].count || 0);
+    for (let i = 0; i < N; i++) {
+      const s = list[i];
+      const ang = (-Math.PI / 2) + (i / N) * Math.PI * 2;
+      const rad = (i % 2 === 0) ? 187.4 : 192.6;
+      const w = Math.min(1, Math.max(0, (+s.count || 1) / maxCount));
+      const rr = 1.2 + w * 1.0;
+      const peak = 0.36 + w * 0.19;
+      const el = svgEl('circle', {
+        cx: (C + rad * Math.cos(ang)).toFixed(1),
+        cy: (C + rad * Math.sin(ang)).toFixed(1),
+        r: rr.toFixed(2),
+        'class': 'dg-seed' + (i % 3 === 2 ? ' is-sage' : ''),
+        opacity: (0.28 + (peak - 0.28) * 0.7).toFixed(3)
+      });
+      seedLayer.appendChild(el);
+      const h = hashStr(String(s.word || i));
+      SEED_DOTS.push({ el: el, peak: peak, ph: (h % 628) / 100, sp: 0.45 + (h % 7) * 0.07 });
+    }
   }
 
   /* ---------- 노드 데이터 ----------
@@ -1040,6 +1088,10 @@ export function mountDiagram(panelEl, opts) {
       const tw = reduce ? 0.6 : 0.45 + 0.35 * Math.sin(S.t * st.sp + st.ph);
       st.el.setAttribute('opacity', (st.baseOp * tw).toFixed(3));
     }
+    for (const sd of SEED_DOTS) {
+      const sh = reduce ? 0.7 : 0.7 + 0.3 * Math.sin(S.t * sd.sp + sd.ph);
+      sd.el.setAttribute('opacity', (0.28 + (sd.peak - 0.28) * sh).toFixed(3));
+    }
     if (!snap && !reduce) stepRipples(dt);
   }
 
@@ -1408,6 +1460,7 @@ export function mountDiagram(panelEl, opts) {
       loadingPromise = null;
       if (!res || !res.data || !res.data.nodes) throw new Error('empty diagram data');
       NOTES = (res.links && res.links.nodes) || {};
+      buildSeedDots(res.seeds);
       buildNodes(res.data);
       emptyEl.hidden = true;
       if (!S.open) return;
