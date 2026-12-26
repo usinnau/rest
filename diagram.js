@@ -200,6 +200,11 @@ html[data-theme="dark"] #diagramPanel{
   }
 }
 #diagramPanel[hidden]{display:none!important}
+/* 삼성 인터넷 강제 다크모드 호환 : 테마에 맞는 색을 이미 쓰고 있으니 브라우저가 색을 뒤집지 않게 한다 */
+#diagramPanel{color-scheme:light}
+html[data-theme="dark"] #diagramPanel{color-scheme:dark}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #diagramPanel{color-scheme:dark}}
+.dg-svg,.dg-sheet,.dg-node{forced-color-adjust:none}
 #diagramPanel .dg-page{width:100%;max-width:560px;margin:0 auto;padding:2px 0 26px;color:var(--dg-ink);text-align:left}
 .dg-top{display:flex;align-items:center;gap:8px;margin-bottom:2px}
 .dg-back{flex:none;display:inline-flex;align-items:center;gap:4px;height:36px;padding:0 14px 0 11px;border-radius:999px;border:1px solid var(--dg-border);background:var(--dg-btn);color:var(--dg-ink);font:inherit;font-size:13.5px;font-weight:600;line-height:1;cursor:pointer;white-space:nowrap;transition:transform .12s ease,background .15s ease}
@@ -255,10 +260,10 @@ html[data-theme="dark"] #diagramPanel{
 .dg-node{cursor:pointer;outline:none}
 .dg-node:focus-visible .dg-c{stroke:var(--dg-sel-stroke);stroke-width:2.8}
 .dg-hit{fill:transparent;pointer-events:all}
-.dg-c{fill:url(#dgNodeGrad);stroke:var(--dg-node-stroke);stroke-width:1.7}
+.dg-c{fill:var(--dg-node);stroke:var(--dg-node-stroke);stroke-width:1.7}
 .dg-node.depth-0 .dg-c{stroke-width:2}
 .dg-node.depth-2 .dg-c{stroke:var(--dg-node-stroke-2)}
-.dg-node.is-sel .dg-c{fill:url(#dgSelGrad);stroke:var(--dg-sel-stroke);stroke-width:2.6}
+.dg-node.is-sel .dg-c{fill:var(--dg-sel);stroke:var(--dg-sel-stroke);stroke-width:2.6}
 .dg-ring{fill:none;stroke:var(--dg-sel-stroke);stroke-width:1.3;opacity:0}
 .dg-node.is-match .dg-ring{opacity:.85;stroke-dasharray:3 5}
 .dg-node.is-sel .dg-ring{opacity:.72;stroke-dasharray:none}
@@ -267,10 +272,7 @@ html[data-theme="dark"] #diagramPanel{
 .dg-node.is-sel text{fill:var(--dg-sel-ink);stroke:var(--dg-sel)}
 .dg-node .dg-count{fill:var(--dg-node-count);font-weight:700}
 .dg-node.is-sel .dg-count{fill:var(--dg-sel-count)}
-.dg-st-pond-a{stop-color:var(--dg-pond-a)}.dg-st-pond-b{stop-color:var(--dg-pond-b)}.dg-st-pond-c{stop-color:var(--dg-pond-c)}
-.dg-st-halo-a{stop-color:var(--dg-halo)}.dg-st-halo-b{stop-color:var(--dg-halo);stop-opacity:.42}.dg-st-halo-c{stop-color:var(--dg-halo-0)}
-.dg-st-node-hi{stop-color:var(--dg-node)}.dg-st-node-lo{stop-color:var(--dg-node-2)}
-.dg-st-sel-hi{stop-color:var(--dg-sel)}.dg-st-sel-lo{stop-color:var(--dg-sel-2)}
+.dg-pond-bg{fill:var(--dg-pond-b)}
 .dg-empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;font-size:14px;color:var(--dg-muted);line-height:1.6;pointer-events:none}
 .dg-empty[hidden]{display:none!important}
 .dg-sheet{position:fixed;left:50%;bottom:0;width:min(calc(100% - 16px),520px);max-height:40vh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;z-index:45;padding:18px 17px calc(16px + env(safe-area-inset-bottom,0px));border-radius:22px 22px 0 0;border:1px solid var(--dg-border);border-bottom:0;background:var(--dg-sheet);color:var(--dg-ink);box-shadow:var(--dg-sheet-shadow);opacity:0;visibility:hidden;pointer-events:none;transform:translate(-50%,106%);transition:transform .34s cubic-bezier(.22,.9,.28,1),opacity .24s ease,visibility 0s linear .34s}
@@ -426,22 +428,41 @@ export function mountDiagram(panelEl, opts) {
   root.appendChild(stage); root.appendChild(info);
   panelEl.appendChild(root);
 
-  /* ---------- 그라디언트·연못 ---------- */
+  /* ---------- 그라디언트·연못 ----------
+     삼성 인터넷 강제 다크모드는 SVG <stop> 안 CSS 변수 var(--...)를 읽지 못해
+     원이 하얗게 뒤집힌다. 원 채우기는 단색 var(--dg-node)로 하고,
+     연못·후광 그라디언트는 실제 색값(stop-color 속성)을 테마에 맞춰 직접 넣는다 */
+  const DG_COLOR = {
+    light: { pondA: '#F9F4E9', pondB: '#F2EADA', pondC: '#E9DFCB', halo: '#D6A754', haloOp: [0.46, 0.19, 0] },
+    dark:  { pondA: '#1c211b', pondB: '#151814', pondC: '#0f1210', halo: '#D2AD68', haloOp: [0.32, 0.134, 0] }
+  };
   const addGrad = (id, attrs, stops) => {
     const g = svgEl('radialGradient', attrs);
     g.setAttribute('id', id);
-    for (const s of stops) {
-      const st = svgEl('stop', { offset: s[0], 'class': s[1] });
-      if (s[2] != null) st.setAttribute('stop-opacity', s[2]);
-      g.appendChild(st);
-    }
+    for (const s of stops) g.appendChild(svgEl('stop', { offset: s[0], 'data-k': s[1], 'data-i': String(s[2] || 0) }));
     defs.appendChild(g);
   };
-  addGrad('dgPondGrad', { cx: '50%', cy: '42%', r: '64%' }, [['0%', 'dg-st-pond-a'], ['58%', 'dg-st-pond-b'], ['100%', 'dg-st-pond-c']]);
-  addGrad('dgHaloGrad', { cx: '50%', cy: '50%', r: '50%' }, [['0%', 'dg-st-halo-a'], ['42%', 'dg-st-halo-b'], ['100%', 'dg-st-halo-c']]);
-  addGrad('dgNodeGrad', { cx: '36%', cy: '30%', r: '82%' }, [['0%', 'dg-st-node-hi'], ['100%', 'dg-st-node-lo']]);
-  addGrad('dgSelGrad', { cx: '36%', cy: '30%', r: '82%' }, [['0%', 'dg-st-sel-hi'], ['100%', 'dg-st-sel-lo']]);
+  addGrad('dgPondGrad', { cx: '50%', cy: '42%', r: '64%' }, [['0%', 'pondA'], ['58%', 'pondB'], ['100%', 'pondC']]);
+  addGrad('dgHaloGrad', { cx: '50%', cy: '50%', r: '50%' }, [['0%', 'halo', 0], ['42%', 'halo', 1], ['100%', 'halo', 2]]);
+  function syncGradColors() {
+    const t = document.documentElement.getAttribute('data-theme');
+    const dm = (typeof window !== 'undefined' && window.matchMedia) ? window.matchMedia('(prefers-color-scheme: dark)').matches : false;
+    const dark = t === 'dark' || (t !== 'light' && dm);
+    const c = dark ? DG_COLOR.dark : DG_COLOR.light;
+    const stops = defs.querySelectorAll('stop');
+    for (const st of stops) {
+      const k = st.getAttribute('data-k');
+      st.setAttribute('stop-color', c[k]);
+      if (k === 'halo') st.setAttribute('stop-opacity', String(c.haloOp[+st.getAttribute('data-i')] || 0));
+    }
+  }
+  syncGradColors();
+  const themeMO = (typeof MutationObserver !== 'undefined') ? new MutationObserver(syncGradColors) : null;
+  if (themeMO) themeMO.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  const DM = (typeof window !== 'undefined' && window.matchMedia) ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  if (DM) { if (DM.addEventListener) DM.addEventListener('change', syncGradColors); else if (DM.addListener) DM.addListener(syncGradColors); }
 
+  pondLayer.appendChild(svgEl('circle', { cx: C, cy: C, r: '189', 'class': 'dg-pond-bg' }));
   pondLayer.appendChild(svgEl('circle', { cx: C, cy: C, r: '189', fill: 'url(#dgPondGrad)' }));
   for (let i = 0; i < 12; i++) {
     pondLayer.appendChild(svgEl('path', {
@@ -1231,6 +1252,7 @@ export function mountDiagram(panelEl, opts) {
   function open() {
     if (S.open) return;
     S.open = true; S.t = 0; S.last = 0;
+    syncGradColors();
     resetSearchFields();
     S.trail = []; S.mode = 'pond'; S.focus = null; S.sel = null; S.anchor = null;
     S.mag = 1; S.panX = 0; S.panY = 0;
