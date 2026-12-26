@@ -41,10 +41,26 @@ self.addEventListener('notificationclick', e => {
 });
 
 /* ---------- 오프라인 안전망 (network-first · 최신 배포를 막지 않음) ---------- */
-const SHELL_CACHE = 'shimteo-shell-v1';
+const SHELL_CACHE = 'shimteo-shell-v2';
 self.addEventListener('fetch', e => {
   const req = e.request;
-  if (req.mode !== 'navigate' || req.method !== 'GET') return;
+  if (req.method !== 'GET') return;
+  const reqUrl = new URL(req.url);
+  if (reqUrl.origin === self.location.origin && reqUrl.pathname.indexOf('/rest/') === 0 && /\.js$/.test(reqUrl.pathname)) {
+    e.respondWith((async () => {
+      try {
+        const res = await fetch(req);
+        if (res && res.ok) { const copy = res.clone(); caches.open(SHELL_CACHE).then(c => c.put(req, copy)).catch(()=>{}); }
+        return res;
+      } catch(_) {
+        const cached = await caches.match(req);
+        if (cached) return cached;
+        throw _;
+      }
+    })());
+    return;
+  }
+  if (req.mode !== 'navigate') return;
   const u = new URL(req.url);
   if (u.origin !== self.location.origin || u.pathname.indexOf('/rest/') !== 0) return;
   e.respondWith((async () => {

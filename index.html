@@ -1245,7 +1245,7 @@ function openExternalBrowser(info){
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261226-1030b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261226-1035b</p>
   </footer>
 </div>
 
@@ -1742,14 +1742,14 @@ function bumpWithActive(d, field){
 }
 
 /* ---------- 분리 페이지 공통 로더 표 (두 번째 분리부터 등록, 다이어그램 기존 방식 유지) ---------- */
-const PAGE_VER = 'v261226-1030b';
+const PAGE_VERS = { candle:'v261226-1030b', jae:'v261226-1030b', bow:'v261226-1030b', sagyeong:'v261226-1030b', lantern:'v261226-1030b', breath:'v261226-1030b', cal:'v261226-1035b', today:'v261226-1030b', nikaya:'v261226-1030b', diagram:'v261226-1030b' };
 const PAGE_LOADERS = {
   candle: {
     panelId: 'panel-candle',
     label: '소원촛불',
     openBtnId: 'openCandleTabBtn',
     scrollToPanel: true,
-    load: () => import('./candle.js?v=' + PAGE_VER),
+    load: () => import('./candle.js?v=' + PAGE_VERS.candle),
     mount: (m, panelEl) => m.mountCandle(panelEl, {
       toast, showTab, getToday: () => TODAY, addDaysStr, prettyDateFull,
       candleStore: { load: loadCandleData, save: saveCandleData }
@@ -1760,7 +1760,7 @@ const PAGE_LOADERS = {
     label: '영가 49재',
     openBtnId: 'openJaeTabBtn',
     scrollToPanel: true,
-    load: () => import('./jae.js?v=' + PAGE_VER),
+    load: () => import('./jae.js?v=' + PAGE_VERS.jae),
     mount: (m, panelEl) => m.mountJae(panelEl, {
       toast, showTab, getToday: () => TODAY, setTodayKey: v => { TODAY = v; }, parseKey, keyOf, prettyDate, pad, addJaeDaysKey,
       jaeStore: {
@@ -1784,7 +1784,7 @@ const PAGE_LOADERS = {
     label: '절하는 법',
     openBtnId: 'openBowTabBtn',
     scrollToPanel: true,
-    load: () => import('./bow.js?v=' + PAGE_VER),
+    load: () => import('./bow.js?v=' + PAGE_VERS.bow),
     mount: (m, panelEl) => m.mountBow(panelEl, {})
   },
   sagyeong: {
@@ -1792,7 +1792,7 @@ const PAGE_LOADERS = {
     label: '사경',
     openBtnId: 'openSagyeongTabBtn',
     scrollToPanel: true,
-    load: () => import('./sagyeong.js?v=' + PAGE_VER),
+    load: () => import('./sagyeong.js?v=' + PAGE_VERS.sagyeong),
     mount: (m, panelEl) => m.mountSagyeong(panelEl, {
       toast, showTab, getToday: () => TODAY,
       readyFirebase: initFirebase, readyForWrite, getUid: () => myUid,
@@ -1809,7 +1809,7 @@ const PAGE_LOADERS = {
   lantern: {
     panelId: 'panel-lantern',
     label: '연등',
-    load: () => import('./lantern.js?v=' + PAGE_VER),
+    load: () => import('./lantern.js?v=' + PAGE_VERS.lantern),
     mount: (m, panelEl) => m.mountLantern(panelEl, {
       toast, getToday: () => TODAY, getUid: () => myUid,
       readyFirebase: initFirebase, ensureUid: ensureUidOrInit, isOffline,
@@ -1824,7 +1824,7 @@ const PAGE_LOADERS = {
   breath: {
     panelId: 'panel-breath',
     label: '호흡',
-    load: () => import('./breath.js?v=' + PAGE_VER),
+    load: () => import('./breath.js?v=' + PAGE_VERS.breath),
     mount: (m, panelEl) => m.mountBreath(panelEl, {
       toast,
       breathStore: {
@@ -1845,7 +1845,7 @@ const PAGE_LOADERS = {
   cal: {
     panelId: 'panel-cal',
     label: '달력',
-    load: () => import('./cal.js?v=' + PAGE_VER),
+    load: () => import('./cal.js?v=' + PAGE_VERS.cal),
     mount: (m, panelEl) => m.mountCal(panelEl, {
       toast, showTab, renderPills, bumpWithActive, isOffline, notifyShimteo, maybeTipFirstRecord, isDenied, refreshSharedWhenSignedIn, nickLs: NICK_LS,
       getToday: () => TODAY, pad, keyOf, parseKey, prettyDate, prettyDateFull,
@@ -1865,7 +1865,7 @@ const PAGE_LOADERS = {
   today: {
     panelId: 'panel-today',
     label: '오늘의 글',
-    load: () => import('./today.js?v=' + PAGE_VER),
+    load: () => import('./today.js?v=' + PAGE_VERS.today),
     mount: (m, panelEl) => m.mountToday(panelEl, {
       toast, showTab, renderPills, bumpWithActive, day, pad, buildPager, pageCount, refreshLoadedPage,
       notifyShimteo, nikayaNewBase: (total, cat) => (nikayaApi && nikayaApi.newBase) ? nikayaApi.newBase(total, cat) : openLoadedPage('nikaya').then(() => nikayaApi.newBase(total, cat)).catch(() => total),
@@ -1886,7 +1886,7 @@ const PAGE_LOADERS = {
     panelId: 'panel-nikaya',
     label: '니까야',
     openBtnId: 'openNikayaTabBtn',
-    load: () => import('./nikaya.js?v=' + PAGE_VER),
+    load: () => import('./nikaya.js?v=' + PAGE_VERS.nikaya),
     mount: (m, panelEl) => m.mountNikaya(panelEl, {
       toast, showTab, hasSpeech, menuBadgeNikaya,
       getToday: () => TODAY, getState: () => state,
@@ -1899,6 +1899,14 @@ const PAGE_LOADERS = {
         savedPickerRotateTo, savedPickerSentenceChunks, savedPickerShortTitle, savedPickerToggleSaved,
         savedTtsAudioStart, savedTtsAudioStop, savedTtsCancelSpeech, speakSavedChunk, updateSavedRotaryTitles }
     })
+  },
+  diagram: {
+    panelId: 'diagramPanel',
+    label: '다이어그램',
+    openBtnId: 'openDiagramBtn',
+    scrollToPanel: true,
+    load: () => import('./diagram.js?v=' + PAGE_VERS.diagram),
+    mount: (m, panelEl) => m.mountDiagram(panelEl, { onClose: () => showTab(dgPrevTab || 'today', { keepScroll: true, skipHistory: true }) })
   }
 };
 let nikayaApi = null;
@@ -1950,7 +1958,8 @@ function openLoadedPage(name){
   const rec = loadedPages[name] || (loadedPages[name] = { api: null, promise: null });
   if (!rec.promise){
     rec.promise = cfg.load().then(m => {
-      rec.api = cfg.mount(m, $('#' + cfg.panelId));
+      try { rec.api = cfg.mount(m, $('#' + cfg.panelId)); }
+      catch(err){ const el = $('#' + cfg.panelId); if (el) el.innerHTML = ''; throw err; }
       return rec.api;
     }).catch(err => { rec.promise = null; throw err; });
   }
@@ -2015,10 +2024,9 @@ function showTab(name, opts={}){
   }
   $$('nav.tabs .seg [role=tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
   Object.entries(map).forEach(([k,id]) => { const el = $('#'+id); if (el) el.hidden = (k !== name); });
-  if (name === 'diagram') { if (window.__dgShow) window.__dgShow(prevTab); }
-  else if (prevTab === 'diagram' && window.__dgHide) window.__dgHide();
+  if (name === 'diagram' && prevTab && prevTab !== 'diagram') dgPrevTab = prevTab;
   if (prevTab && prevTab !== name && PAGE_LOADERS[prevTab]) hideLoadedPage(prevTab);
-  if (PAGE_LOADERS[name]) showLoadedPage(name, prevTab);
+  if (PAGE_LOADERS[name] && !(prevTab === name && loadedPages[name] && loadedPages[name].api && loadedPages[name].api.isOpen && loadedPages[name].api.isOpen())) showLoadedPage(name, prevTab);
   /* 같은 세션에서 탭만 옮기면 읽던 위치를 남겨 돌아와 이어 들을 수 있게
      멈추기만 합니다. 새로고침·재실행 때는 메모리 상태가 사라져 처음부터입니다. */
   if (name !== 'nikaya'){ const nf = $('#nkSelFloat'), ns = $('#nkSgFloat'), nn = $('#nkNoteFloat'), np = $('#nkNotePop'), nc = $('#nkNoteConfirm'); if (nf) nf.hidden = true; if (ns) ns.hidden = true; if (nn) nn.hidden = true; if (np) np.hidden = true; if (nc) nc.hidden = true; }
@@ -2026,34 +2034,7 @@ function showTab(name, opts={}){
 }
 $$('nav.tabs .seg [role=tab]').forEach(b => b.addEventListener('click', ()=> showTab(b.dataset.tab)));
 
-/* ---------- 살아있는 연꽃 다이어그램 (전용 페이지 · 버튼을 누를 때만 diagram.js를 불러옵니다) ---------- */
-const DG_VER = 'v261226-1030b';
-let dgApi = null, dgLoadPromise = null, dgPrevTab = 'today';
-const dgPageEl = $('#diagramPanel');
-function dgLoad(){
-  if (!dgLoadPromise){
-    dgLoadPromise = import('./diagram.js?v=' + DG_VER).then(m => {
-      dgApi = m.mountDiagram(dgPageEl, { onClose: () => showTab(dgPrevTab || 'today', { keepScroll: true, skipHistory: true }) });
-      return dgApi;
-    }).catch(err => { dgLoadPromise = null; throw err; });
-  }
-  return dgLoadPromise;
-}
-window.__dgShow = function(prev){
-  if (prev && prev !== 'diagram') dgPrevTab = prev;
-  dgLoad().then(api => { if (state.tab === 'diagram') api.open(); }).catch(e => {
-    console.warn('[쉼터] 다이어그램을 불러오지 못했습니다', e);
-    if (typeof toast === 'function') toast('다이어그램을 불러오지 못했어요');
-    showTab(dgPrevTab || 'today', { keepScroll: true, skipHistory: true });
-  });
-};
-window.__dgHide = function(){ if (dgApi) dgApi.close(); };
-const openDiagramTabBtn = $('#openDiagramBtn');
-if (openDiagramTabBtn) openDiagramTabBtn.addEventListener('click', () => {
-  showTab('diagram', { skipHistory: true, keepScroll: true });
-  scrollToPanelWhenReady('diagramPanel');
-});
-
+let dgPrevTab = 'today';
 /* ---------- 초기경전 니까야 (5편 묶음 자동 책 넘김 + TTS) ---------- */
 const openNikayaTabBtn = $('#openNikayaTabBtn');
 if (openNikayaTabBtn) openNikayaTabBtn.addEventListener('click', ()=>{ const _nkLast = nikayaApi && nikayaApi.menuLastSeq ? nikayaApi.menuLastSeq() : 0; if (_nkLast) menuBadgeNikaya(_nkLast, true); showTab('nikaya'); window.scrollTo({top:0,behavior:'smooth'}); });
@@ -4833,7 +4814,7 @@ async function _bootRun(){
         for (const name of ['breath','lantern','cal','nikaya']){
           if (state.tab === name) continue;
           try {
-            await openLoadedPage(name);
+            await Promise.race([PAGE_LOADERS[name].load(), new Promise((_, rej) => setTimeout(() => rej(new Error('preload timeout')), 8000))]);
           } catch(e){}
         }
         if (loadTimer) clearInterval(loadTimer);

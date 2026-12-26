@@ -258,13 +258,35 @@ def main():
     for btn in re.findall(r"openBtnId:\s*'([^']+)'", cur_text):
         if all_ids.get(btn, 0) != 1:
             fail(f"열기 버튼 #{btn} 이(가) {all_ids.get(btn, 0)}개입니다.")
-    m_page = re.search(r"const PAGE_VER = '([^']+)'", cur_text)
-    if m_page and m_page.group(1) != cur_ver:
-        fail(f"PAGE_VER({m_page.group(1)})와 #siteVer({cur_ver})가 다릅니다.")
-    for fname in re.findall(r"import\('\./([a-z]+\.js)\?v=' \+ PAGE_VER\)", cur_text):
-        if not Path(fname).exists():
-            fail(f"모듈 파일 {fname} 이(가) 없습니다.")
-    out(f"      OK: 중복 id 0건, 열기 버튼·모듈 버전 일치")
+    m_vers = re.search(r"const PAGE_VERS = \{([^}]+)\}", cur_text)
+    if not m_vers:
+        fail("PAGE_VERS(파일별 버전 표)가 없습니다.")
+    page_vers = dict(re.findall(r"(\w+):'([^']+)'", m_vers.group(1)))
+    for name, ver in page_vers.items():
+        if not re.fullmatch(r"v\d{6}-\d{4}[ab]", ver):
+            fail(f"PAGE_VERS.{name} 버전 형식 오류: {ver}")
+        if not Path(f"{name}.js").exists():
+            fail(f"모듈 파일 {name}.js 이(가) 없습니다.")
+    for name in re.findall(r"import\('\./([a-z]+)\.js\?v=' \+ PAGE_VERS\.(\w+)\)", cur_text):
+        if name[0] != name[1] or name[0] not in page_vers:
+            fail(f"모듈 {name[0]}.js 버전 연결이 PAGE_VERS와 맞지 않습니다.")
+    # 모듈이 쓰는 ctx 이름이 로더 표에 있는지 검사 (이름 변경으로 조용히 깨지는 것 방지)
+    for name in page_vers:
+        txt = module_texts.get(f"{name}.js", "")
+        used = set(re.findall(r"\bctx\.(\w+)", txt))
+        for grp in re.findall(r"const \{([^}]+)\} = ctx;", txt):
+            used |= {x.strip().split(":")[0].strip() for x in grp.split(",") if x.strip()}
+        # 오디오·캔버스 ctx는 모듈 내부 변수라 제외
+        used -= {"arc","beginPath","clearRect","close","createBiquadFilter","createBuffer","createBufferSource","createGain","createOscillator","currentTime","destination","drawImage","ellipse","fill","fillRect","fillStyle","fillText","font","getImageData","imageSmoothingEnabled","imageSmoothingQuality","lineCap","lineJoin","lineTo","lineWidth","measureText","moveTo","putImageData","restore","sampleRate","save","scale","setTransform","stroke","strokeRect","strokeStyle","textAlign","textBaseline","translate"}
+        if name == "diagram":
+            provided = {"onClose"}
+        else:
+            block = cur_text[cur_text.find("const PAGE_LOADERS"):cur_text.find("let nikayaApi")]
+            provided = set(re.findall(r"\b(\w+)\b", block))
+        missing = sorted(u for u in used if u not in provided and u not in ("saved","sgStore","pager","radio","sound","bell","mask","nick","backup","lunar","reminders","jaeStore","candleStore","breathStore","lanternStore","lanternMine","gonggwaStore"))
+        if missing:
+            fail(f"{name}.js가 쓰는 ctx 이름이 로더 표에 없습니다: {', '.join(missing)}")
+    out(f"      OK: 중복 id 0건, 열기 버튼·파일별 모듈 버전·ctx 연결 일치")
 
     out("SITE_CHECK_PASS")
     sys.exit(0)

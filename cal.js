@@ -4023,6 +4023,7 @@ function ggDelete(k, id){
     },
     close(){
       calOpen = false;
+      if (ddAltTimer){ clearInterval(ddAltTimer); ddAltTimer = null; }
       if (!notePop.hidden) closePop();
       const gm = document.getElementById('ggHelpModal');
       if (gm && !gm.hidden) gm.hidden = true;
