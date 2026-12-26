@@ -1,4 +1,4 @@
-/* voice.js v261226-2008b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261226-2012b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -963,6 +963,8 @@ export function mountVoice(panelEl, ctx){
     $('#vcAdm').addEventListener('toggle', () => { if ($('#vcAdm').open) loadPend(); });
   }
 
+  /* 음성공양 페이지에 있는 채로 새로고침하거나 앱을 나가면 X를 누른 것처럼 이어듣기를 비웁니다 */
+  window.addEventListener('pagehide', () => { if (vcOpen) clearResume(); });
   restoreResume();
   return {
     open(){
