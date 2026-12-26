@@ -1,4 +1,4 @@
-/* voice.js v261226-2256b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261226-2300b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -860,6 +860,7 @@ export function mountVoice(panelEl, ctx){
 
   /* ---------- 신청(만들어주기) ---------- */
   function say(text){ msgEl.textContent = text; msgEl.hidden = false; }
+  const titleFromLyrics = v => clip(String(v || '').split('\n').map(x => x.trim()).find(Boolean) || '무제', VC_MAX.title);
   function openReq(){
     navView('request'); msgEl.hidden = true;
     try { const n = $('#vcInAuthor'); if (!n.value && ctx.nick) n.value = clip(ctx.nick.get(), VC_MAX.author); } catch(e){}
@@ -876,7 +877,7 @@ export function mountVoice(panelEl, ctx){
     const rawAuthor = clip($('#vcInAuthor').value, VC_MAX.author);
     const authorIn = clip(maskName(rawAuthor), VC_MAX.author);
     const lyrics = clip(maskText(lyrEl.value), VC_MAX.lyrics);
-    const title = titleIn || '무제';
+    const title = titleIn || titleFromLyrics(lyrics);
     const author = authorIn || '익명';
     try {
       const f = await ctx.readyForWrite();
@@ -907,14 +908,14 @@ export function mountVoice(panelEl, ctx){
   $('#vcDoneBack').addEventListener('click', backToList);
   $('#vcSubmit').addEventListener('click', () => {
     if (busy) return;
-    if (!clip(lyrEl.value, VC_MAX.lyrics)){
-      say('글을 적어 주세요.');
+    if (lyrEl.value.replace(/\s/g, '').length < 20){
+      say('글을 20자 이상 적어 주세요.');
       try { lyrEl.focus(); lyrEl.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch(e){}
       return;
     }
     const kindLbl2 = ($('#vcKind') && $('#vcKind').value === 'narration') ? '낭독' : '노래';
     const vocalLbl = (panelEl.querySelector('input[name="vcVocal"]:checked') || {}).value === 'male' ? '남성' : '여성';
-    const title2 = clip(maskText($('#vcInTitle').value), VC_MAX.title) || '무제';
+    const title2 = clip(maskText($('#vcInTitle').value), VC_MAX.title) || titleFromLyrics(clip(maskText(lyrEl.value), VC_MAX.lyrics));
     const author2 = clip(maskName(clip($('#vcInAuthor').value, VC_MAX.author)), VC_MAX.author) || '익명';
     $('#vcConfirmBody').textContent = title2 + ' · ' + author2 + '\n' + kindLbl2 + ' · ' + vocalLbl + ' · ' + moodSel + '\n\n' + clip(maskText(lyrEl.value), VC_MAX.lyrics);
     $('#vcConfirmBg').hidden = false;
