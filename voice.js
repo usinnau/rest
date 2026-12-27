@@ -1,4 +1,4 @@
-/* voice.js v261227-2120b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261227-2124b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -71,7 +71,7 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px;min-width:0;max-
   .vc-now-t{flex:1;min-width:0;font-family:var(--serif);font-size:15px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden}
   .vc-now-t-in{display:inline-block;white-space:nowrap}
   .vc-now-t.marquee .vc-now-t-in{animation:vcTitleFlow 7s linear infinite}
-  .vc-next{flex:none;max-width:38%;padding:2px 4px;border:0;background:none;font-family:var(--sans);font-size:11.5px;color:var(--ink-faint);opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+  .vc-next{flex:none;max-width:30%;padding:2px 4px;border:0;background:none;font-family:var(--sans);font-size:11.5px;color:var(--ink-faint);opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
   .vc-cta-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
   .vc-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink-soft);font-family:var(--sans);font-size:13.5px;font-weight:600;line-height:1.3;cursor:pointer}
   .vc-btn svg{width:16px;height:16px;flex:none}
@@ -267,7 +267,7 @@ const VC_HTML = `
       <h2 class="vc-title">새벽에 빚은 노래</h2>
       <p class="vc-sub">글로 올린 마음을 새벽에 노래로 빚어 함께 듣습니다</p>
       <div class="vc-now" id="vcNow" hidden>
-        <div class="vc-now-row"><span class="vc-wave" aria-hidden="true"><i></i><i></i><i></i></span><span class="vc-now-t" id="vcNowT"><span class="vc-now-t-in" id="vcNowTIn"></span></span><button type="button" class="vc-next" id="vcNext" hidden></button></div>
+        <div class="vc-now-row"><span class="vc-wave" aria-hidden="true"><i></i><i></i><i></i></span><span class="vc-now-t" id="vcNowT"><span class="vc-now-t-in" id="vcNowTIn"></span></span><button type="button" class="vc-next" id="vcPrev" hidden></button><button type="button" class="vc-next" id="vcNext" hidden></button></div>
       </div>
     </div>
 
@@ -397,6 +397,7 @@ export function mountVoice(panelEl, ctx){
   let shelfSort = { '낭독':'random', '노래':'random' };
   let tracks = [], loadP = null, loaded = false, view = 'list', curId = '', detailId = '', busy = false, vcOpen = false, loop = false, moodSel = VC_MOODS[0], listShown = 7, sortMode = 'new', randSeed = Math.random();
   try { loop = localStorage.getItem('shimteo.voice.loop') === '1'; } catch(e){}
+  let playHist = [];
   let selSet = new Set(), queueOn = false, queueStartId = '', miniLeaving = false, resumeRestored = false;
   try { selSet = new Set(JSON.parse(localStorage.getItem('shimteo.voice.sel') || '[]')); } catch(e){}
   const saveSel = () => { try { localStorage.setItem('shimteo.voice.sel', JSON.stringify([...selSet])); } catch(e){} };
@@ -709,6 +710,7 @@ export function mountVoice(panelEl, ctx){
       else audio.pause();
       return;
     }
+    if (curId && curId !== id) playHist.push(curId);
     curId = id; miniClosed = false; stopOtherSound();
     audio.src = t.src; applyLoop();
     try { audio.currentTime = 0; } catch(e){}
@@ -891,6 +893,13 @@ export function mountVoice(panelEl, ctx){
     const over = tin.scrollWidth - tt.clientWidth;
     tt.classList.toggle('marquee', over > 4);
     if (over > 4) tt.style.setProperty('--vc-flow-x', (-over) + 'px');
+    const pv = $('#vcPrev');
+    let prev = null;
+    for (let i = playHist.length - 1; i >= 0; i--){ if (playHist[i] !== curId){ prev = tracks.find(x => x.id === playHist[i] && !x.hidden) || null; break; } }
+    pv.hidden = !prev;
+    pv.dataset.id = prev ? prev.id : '';
+    if (prev){ pv.textContent = '이전 · ' + (prev.title || '무제'); pv.setAttribute('aria-label', '이전 곡 ' + (prev.title || '무제') + ' 재생'); }
+    if (!pv._bound){ pv._bound = true; pv.addEventListener('click', () => { if (pv.dataset.id) playTrack(pv.dataset.id, true); }); }
     const nx = $('#vcNext');
     let next = null;
     if (queueOn){
