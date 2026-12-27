@@ -915,8 +915,9 @@ function renderHeroBodyTts(post, basePost){
     kBtn.addEventListener('click', () => {
       heroViewKakao = !heroViewKakao;
       renderHero(orig, { keepKakao: true, keepSavedCont: true, skipCache: true });
-      const top = $('#heroTitle');
-      try { if (top && top.scrollIntoView) top.scrollIntoView({ behavior: 'smooth', block: 'start' }); else window.scrollTo({ top: 0, behavior: 'smooth' }); } catch(e){ window.scrollTo(0, 0); }
+      requestAnimationFrame(() => {
+        try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch(e){ window.scrollTo(0, 0); }
+      });
     });
     shareRow.append(kBtn);
   }
