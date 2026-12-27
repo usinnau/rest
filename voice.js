@@ -1,4 +1,4 @@
-/* voice.js v261227-0818b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261227-0917b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -526,8 +526,9 @@ export function mountVoice(panelEl, ctx){
       ck.setAttribute('aria-pressed', String(selSet.has(t.id))); ck.setAttribute('aria-label', (t.title || '무제') + ' 선택곡에 넣기');
       ck.innerHTML = VC_ICO.checkMark;
       ck.addEventListener('click', () => {
-        if (selSet.has(t.id)) selSet.delete(t.id); else selSet.add(t.id);
-        saveSel(); paintSel(); applyLoop();
+        if (selSet.has(t.id)){ selSet.delete(t.id); if (t.id === curId){ queueOn = false; queueStartId = ''; } }
+        else { selSet.add(t.id); if (t.id === curId){ queueOn = true; queueStartId = t.id; } }
+        saveSel(); paintSel(); applyLoop(); saveResume(true);
       });
       bar.append(cur, seek, tot, lp, ck);
       row.append(pb, main, makeLike(t.id), bar);
