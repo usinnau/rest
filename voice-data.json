@@ -1,5 +1,5 @@
 {
-  "rev": 29,
+  "rev": 30,
   "updated": "2026-12-27",
   "tracks": [
     {
@@ -941,6 +941,53 @@
       ],
       "source": "gemini",
       "src": "audio/voice/2026-12-28-evening-bell-quietly.m4a",
+      "instrumental": false,
+      "hidden": false,
+      "likes": 0
+    },
+    {
+      "id": "vc-20261228-gem15",
+      "reqId": "rlLBXmnaimyxW5b0NzNK",
+      "date": "2026-12-28",
+      "title": "일어나고 사라질 뿐",
+      "author": "도반",
+      "kind": "song",
+      "vocal": "female",
+      "mood": "잔잔한 피아노",
+      "lyrics": "소리가 들리면 들리는 줄 알고\n생각이 뜨면 뜨는 줄 압니다\n잡지도 말고 밀어내지도 마라\n그저 일어나고 사라질 뿐이다\n파도가 바다를 떠나지 않듯\n흔들리는 마음도 이내 가라앉는다\n지금 이 숨 하나에 고요히 머물러라",
+      "duration": 69.38,
+      "cues": [
+        {
+          "t": 9.52,
+          "text": "소리가 들리면 들리는 줄 알고"
+        },
+        {
+          "t": 14.52,
+          "text": "생각이 뜨면 뜨는 줄 압니다"
+        },
+        {
+          "t": 22.62,
+          "text": "잡지도 말고 밀어내지도 마라"
+        },
+        {
+          "t": 33.62,
+          "text": "그저 일어나고 사라질 뿐이다"
+        },
+        {
+          "t": 41.62,
+          "text": "파도가 바다를 떠나지 않듯"
+        },
+        {
+          "t": 49.02,
+          "text": "흔들리는 마음도 이내 가라앉는다"
+        },
+        {
+          "t": 54.72,
+          "text": "지금 이 숨 하나에 고요히 머물러라"
+        }
+      ],
+      "source": "gemini",
+      "src": "audio/voice/2026-12-28-just-arise-and-fade.m4a",
       "instrumental": false,
       "hidden": false,
       "likes": 0
