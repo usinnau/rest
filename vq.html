@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>음성공양 신청 목록</title>
+<title>음성공양 대기</title>
 <style>
   :root {
     --bg: #f6f3ed;
@@ -11,10 +11,8 @@
     --line: #e2dad0;
     --text: #2e2924;
     --muted: #6f655a;
-    --accent: #6c4f3d;
     --song: #3d6352;
     --narr: #5a4e73;
-    --done: #8a837a;
   }
   * { box-sizing: border-box; }
   body {
@@ -25,67 +23,45 @@
     font-family: -apple-system, BlinkMacSystemFont, "Noto Sans KR", sans-serif;
     line-height: 1.55;
   }
-  .wrap { max-width: 720px; margin: 0 auto; }
-  h1 { margin: 0 0 6px; font-size: 20px; font-weight: 700; }
-  .summary { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
-  .bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-  .btn {
-    display: inline-flex; align-items: center; justify-content: center;
-    padding: 7px 12px; border-radius: 8px; border: 1px solid var(--line);
-    background: var(--card); color: var(--text); font-size: 13px; font-weight: 600;
-    cursor: pointer; text-decoration: none;
-  }
-  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
-  .btn.active { background: var(--text); color: #fff; border-color: var(--text); }
+  .wrap { max-width: 680px; margin: 0 auto; }
+  h1 { margin: 0 0 4px; font-size: 20px; font-weight: 700; }
+  .summary { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
   .card {
     background: var(--card); border: 1px solid var(--line); border-radius: 12px;
     padding: 14px; margin-bottom: 12px;
   }
-  .card.is-done { opacity: .62; }
-  .head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; }
-  .badge {
-    font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 99px; color: #fff;
-  }
+  .title { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12.5px; color: var(--muted); margin-bottom: 10px; }
+  .badge { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 99px; color: #fff; }
   .b-song { background: var(--song); }
   .b-narr { background: var(--narr); }
-  .b-done { background: var(--done); }
-  .title { font-size: 16px; font-weight: 700; }
-  .meta { font-size: 12.5px; color: var(--muted); margin-bottom: 8px; word-break: break-all; }
   pre.lyrics {
-    margin: 0 0 10px; padding: 10px 12px; background: #f2ede5;
+    margin: 0 0 12px; padding: 10px 12px; background: #f2ede5;
     border-radius: 8px; font-family: inherit; font-size: 14px;
     white-space: pre-wrap; word-break: break-word;
   }
-  .actions { display: flex; flex-wrap: wrap; gap: 6px; }
-  .empty { text-align: center; color: var(--muted); padding: 36px 12px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
-  .toast {
-    position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%);
-    background: #2e2924; color: #fff; padding: 8px 14px; border-radius: 99px;
-    font-size: 13px; display: none; z-index: 99;
+  .uploads { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 9px 10px; border-radius: 8px; border: 1px solid var(--line);
+    background: #fff; color: var(--text); font-size: 13px; font-weight: 600;
+    text-decoration: none;
   }
+  .empty { text-align: center; color: var(--muted); padding: 36px 12px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>음성공양 신청 목록</h1>
+  <h1>음성공양 대기</h1>
   <div id="summary" class="summary">불러오는 중...</div>
-  <div class="bar">
-    <button id="reloadBtn" class="btn" type="button">새로고침</button>
-    <a class="btn" href="https://github.com/usinnau/rest/upload/main/audio/voice" target="_blank" rel="noopener">음원 업로드</a>
-    <a class="btn" href="https://github.com/usinnau/rest/edit/main/voice-data.json" target="_blank" rel="noopener">voice-data.json</a>
-  </div>
   <div id="list"></div>
 </div>
-<div id="toast" class="toast">복사했어요</div>
 
 <script>
 const VR_URL = "https://firestore.googleapis.com/v1/projects/shimteo-mind/databases/(default)/documents/voice_requests?pageSize=100";
 const VD_URL = "./voice-data.json";
 const GH_UPLOAD = "https://github.com/usinnau/rest/upload/main/audio/voice";
 const GH_EDIT = "https://github.com/usinnau/rest/edit/main/voice-data.json";
-
-let items = [];
-let showAll = false;
 
 function fv(fields, key) {
   const v = fields && fields[key];
@@ -94,137 +70,11 @@ function fv(fields, key) {
   if ("timestampValue" in v) return String(v.timestampValue);
   return "";
 }
-
-function showToast(msg) {
-  const el = document.getElementById("toast");
-  el.textContent = msg;
-  el.style.display = "block";
-  clearTimeout(showToast._t);
-  showToast._t = setTimeout(() => { el.style.display = "none"; }, 1800);
-}
-
-const MOOD_DESC = {
-  "고요한 사찰": "잔잔한 싱잉볼·풍경·고요한 산사 공간감 배경",
-  "잔잔한 피아노": "부드럽고 느린 솔로 피아노 반주 배경",
-  "목탁·염불": "차분하고 일정한 목탁 박자와 은은한 염불 울림 배경",
-  "은은한 국악": "가야금·대금 중심의 담담한 국악 반주 배경",
-  "어쿠스틱": "따뜻하고 잔잔한 어쿠스틱 기타 아르페지오 배경"
-};
-
-function makeSlugFile(it) {
-  const today = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
-  const tail = (it.reqId || "item").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 8) || "item";
-  return `${today}-${tail}.m4a`;
-}
-
-function makePrompt(it) {
-  const isNarr = it.kind === "narration";
-  const kindLabel = isNarr ? "낭독 (kind: \"narration\")" : "노래 (kind: \"song\")";
-  const vocalLabel = it.vocal === "male" ? "남성 목소리 (male)" : "여성 목소리 (female)";
-  const mood = it.mood || "고요한 사찰";
-  const moodDesc = MOOD_DESC[mood] || "차분하고 고요한 배경음";
-  const file = makeSlugFile(it);
-  const lines = it.lyrics.split("\n").filter(Boolean);
-  return [
-    `[음성공양 제작 — 아래 조건 그대로]`,
-    `- reqId: ${it.reqId}`,
-    `- 종류: ${kindLabel}`,
-    `- 제목: ${it.title}`,
-    `- 작성자: ${it.author}`,
-    `- 목소리: ${vocalLabel}`,
-    `- 배경 분위기: ${mood} (${moodDesc})`,
-    `- 저장 파일명: audio/voice/${file} (m4a 96kbps · 5MB 이하)`,
-    `- 필수 규칙:`,
-    `  1) 제목·작성자·원문(${lines.length}줄)은 띄어쓰기·기호까지 한 글자도 바꾸거나 줄을 추가하지 말 것`,
-    `  2) 목소리 성별과 배경 분위기를 실제 음원에 정확히 반영할 것 (또박또박한 표준 한국어, 끝음 선명하게)`,
-    `  3) voice-data.json 키 이름은 반드시 src (audio 금지), rev는 기존 값에서 +1`,
-    `  4) cues는 [[시작초,"줄"],...] 형식 (정수·일정 간격 추측 금지, 실제 음성에 맞춰 소수점 둘째 자리까지)`,
-    `- 원문 (${lines.length}줄):`,
-    it.lyrics
-  ].join("\n");
-}
-
-function makeJsonStub(it) {
-  const today = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
-  const idTail = (it.reqId || "001").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 6) || "001";
-  const file = makeSlugFile(it);
-  const cues = it.lyrics.split("\n").filter(Boolean).map(line => [0.00, line]);
-  return JSON.stringify({
-    id: `vc-${today.replaceAll("-", "")}-${idTail}`,
-    reqId: it.reqId,
-    date: today,
-    title: it.title,
-    author: it.author,
-    kind: it.kind || "song",
-    vocal: it.vocal || "female",
-    mood: it.mood || "고요한 사찰",
-    lyrics: it.lyrics,
-    instrumental: false,
-    src: `audio/voice/${file}`,
-    duration: 0,
-    likes: 0,
-    hidden: false,
-    cues,
-    source: "gemini"
-  }, null, 2);
-}
-
-async function copyText(txt, okMsg) {
-  try {
-    await navigator.clipboard.writeText(txt);
-    showToast(okMsg);
-  } catch {
-    const ta = document.createElement("textarea");
-    ta.value = txt;
-    document.body.appendChild(ta);
-    ta.select();
-    document.execCommand("copy");
-    ta.remove();
-    showToast(okMsg);
-  }
-}
-
 function esc(s) {
   return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 }
 
-function render() {
-  const waiting = items.filter(x => !x.done);
-  document.getElementById("summary").textContent = `대기 ${waiting.length}건`;
-
-  const wrap = document.getElementById("list");
-  if (!waiting.length) {
-    wrap.innerHTML = `<div class="empty">대기 중인 신청이 없습니다.</div>`;
-    return;
-  }
-  wrap.innerHTML = "";
-  waiting.forEach((it) => {
-    const card = document.createElement("div");
-    card.className = "card";
-    const isNarr = it.kind === "narration";
-    const vocalKo = it.vocal === "male" ? "남성" : (it.vocal === "female" ? "여성" : "기본");
-    card.innerHTML = `
-      <div class="head">
-        <span class="badge ${isNarr ? "b-narr" : "b-song"}">${isNarr ? "낭독" : "노래"}</span>
-        <span class="title">${esc(it.title)}</span>
-      </div>
-      <div class="meta">작성자: ${esc(it.author)} · ${vocalKo} · ${esc(it.mood || "-")} · reqId: ${esc(it.reqId)}</div>
-      <pre class="lyrics">${esc(it.lyrics)}</pre>
-      <div class="actions">
-        <button class="btn primary" type="button" data-act="prompt">지시문 복사</button>
-        <button class="btn" type="button" data-act="json">JSON 틀 복사</button>
-        <a class="btn" href="${GH_UPLOAD}" target="_blank" rel="noopener">음원 업로드</a>
-        <a class="btn" href="${GH_EDIT}" target="_blank" rel="noopener">JSON 편집</a>
-      </div>
-    `;
-    card.querySelector('[data-act="prompt"]').onclick = () => copyText(makePrompt(it), "지시문 복사 완료");
-    card.querySelector('[data-act="json"]').onclick = () => copyText(makeJsonStub(it), "JSON 틀 복사 완료");
-    wrap.appendChild(card);
-  });
-}
-
 async function load() {
-  document.getElementById("summary").textContent = "불러오는 중...";
   try {
     const [vdRes, vrRes] = await Promise.all([
       fetch(`${VD_URL}?t=${Date.now()}`, { cache: "no-store" }),
@@ -233,7 +83,7 @@ async function load() {
     const vd = await vdRes.json();
     const vr = await vrRes.json();
     const doneIds = new Set((vd.tracks || []).map(t => t.reqId).filter(Boolean));
-    items = (vr.documents || []).map(d => {
+    const waiting = (vr.documents || []).map(d => {
       const f = d.fields || {};
       const name = String(d.name || "");
       const reqId = name.includes("/") ? name.slice(name.lastIndexOf("/") + 1) : name;
@@ -241,21 +91,43 @@ async function load() {
         reqId,
         kind: fv(f, "kind") || "song",
         title: fv(f, "title"),
-        author: fv(f, "author"),
         vocal: fv(f, "vocal"),
         mood: fv(f, "mood"),
         lyrics: fv(f, "lyrics"),
-        createdAt: fv(f, "createdAt") || String(d.createTime || ""),
-        done: doneIds.has(reqId)
+        createdAt: fv(f, "createdAt") || String(d.createTime || "")
       };
-    }).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
-    render();
+    }).filter(x => x.reqId && !doneIds.has(x.reqId))
+      .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+
+    document.getElementById("summary").textContent = `대기 ${waiting.length}건`;
+    const wrap = document.getElementById("list");
+    if (!waiting.length) {
+      wrap.innerHTML = `<div class="empty">대기 중인 신청이 없습니다.</div>`;
+      return;
+    }
+    wrap.innerHTML = waiting.map(it => {
+      const isNarr = it.kind === "narration";
+      const vocalKo = it.vocal === "male" ? "남성" : (it.vocal === "female" ? "여성" : "기본");
+      return `
+        <div class="card" data-req="${esc(it.reqId)}">
+          <div class="title">${esc(it.title)}</div>
+          <div class="meta">
+            <span class="badge ${isNarr ? "b-narr" : "b-song"}">${isNarr ? "낭독" : "노래"}</span>
+            <span>성별: ${vocalKo}</span>
+            <span>· 분위기: ${esc(it.mood || "-")}</span>
+          </div>
+          <pre class="lyrics">${esc(it.lyrics)}</pre>
+          <div class="uploads">
+            <a class="btn" href="${GH_UPLOAD}" target="_blank" rel="noopener">음원 업로드</a>
+            <a class="btn" href="${GH_EDIT}" target="_blank" rel="noopener">JSON 업로드</a>
+          </div>
+        </div>
+      `;
+    }).join("");
   } catch (e) {
     document.getElementById("summary").textContent = "불러오기 실패: " + e.message;
   }
 }
-
-document.getElementById("reloadBtn").onclick = load;
 load();
 </script>
 </body>
