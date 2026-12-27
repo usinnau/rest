@@ -1,4 +1,4 @@
-/* voice.js v261228-0828b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261228-0833b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -68,7 +68,7 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px;min-width:0;max-
   .vc-now-row{display:flex;align-items:center;gap:8px;min-width:0}
   .vc-now .vc-wave{display:inline-flex;flex:none}
   .vc-now.paused .vc-wave i{animation-play-state:paused}
-  .vc-now-t{flex:1;min-width:0;font-family:var(--serif);font-size:15px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden}
+  .vc-now-t{cursor:pointer;flex:1;min-width:0;font-family:var(--serif);font-size:15px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden}
   .vc-now-t-in{display:inline-block;white-space:nowrap}
   .vc-now-t.marquee .vc-now-t-in{animation:vcTitleFlow 7s linear infinite}
   .vc-pn{display:flex;flex-direction:column;align-items:flex-end;gap:1px;flex:none;max-width:42%}
@@ -908,6 +908,7 @@ export function mountVoice(panelEl, ctx){
     box.hidden = false;
     box.classList.toggle('paused', audio.paused);
     const tin = $('#vcNowTIn'), tt = $('#vcNowT');
+    if (!tt._bound){ tt._bound = true; tt.addEventListener('click', () => { if (curId) openDetail(curId); }); }
     if (tin.textContent !== (t.title || '무제')) tin.textContent = t.title || '무제';
     const over = tin.scrollWidth - tt.clientWidth;
     tt.classList.toggle('marquee', over > 4);
