@@ -136,8 +136,11 @@ function makeJsonStub(it) {
     vocal: it.vocal || "female",
     mood: it.mood || "고요한 사찰",
     lyrics: it.lyrics,
-    audio: `audio/voice/${today}-slug.m4a`,
+    instrumental: false,
+    src: `audio/voice/${today}-slug.m4a`,
     duration: 60,
+    likes: 0,
+    hidden: false,
     cues,
     source: "gemini"
   }, null, 2);
