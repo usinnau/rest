@@ -1251,7 +1251,7 @@ function openExternalBrowser(info){
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br>원전·신청 글 등 제3자 자료는 각 권리자 소유<br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261226-1440b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261227-2134b</p>
   </footer>
 </div>
 
@@ -2042,7 +2042,7 @@ function showTab(name, opts={}){
   }
   $$('nav.tabs .seg [role=tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
   const _sv = $('#siteVer');
-  if (_sv) _sv.textContent = ['v261226-1440b', ...Object.values(PAGE_VERS)].sort().pop();
+  if (_sv) _sv.textContent = ['v261227-2134b', ...Object.values(PAGE_VERS)].sort().pop();
   Object.entries(map).forEach(([k,id]) => { const el = $('#'+id); if (el) el.hidden = (k !== name); });
   if (name === 'diagram' && prevTab && prevTab !== 'diagram') dgPrevTab = prevTab;
   if (prevTab && prevTab !== name && PAGE_LOADERS[prevTab]) hideLoadedPage(prevTab);
@@ -4702,6 +4702,39 @@ function radioBuild(){
     sel.value = radioByName(saved) ? saved : '';
   });
   radioState('idle', null);
+  radioAddVoiceTop();
+}
+/* 음성공양 좋아요 상위 3곡을 기존 채널 아래에 붙입니다 (제목 뒤 하트 개수) */
+let radioVoiceAdded = false;
+async function radioAddVoiceTop(){
+  if (radioVoiceAdded) return; radioVoiceAdded = true;
+  try {
+    const [d, likes] = await Promise.all([
+      fetch('./voice-data.json', { cache:'no-cache' }).then(r => r.json()),
+      fetch('https://firestore.googleapis.com/v1/projects/shimteo-mind/databases/(default)/documents/voice_likes?pageSize=200').then(r => r.json()).catch(() => ({}))
+    ]);
+    const likeMap = {};
+    (likes.documents || []).forEach(doc => {
+      const id = doc.name.split('/').pop();
+      const n = doc.fields && doc.fields.likes && (doc.fields.likes.integerValue || doc.fields.likes.doubleValue);
+      likeMap[id] = Number(n) || 0;
+    });
+    const top = (d.tracks || []).filter(t => t && t.src && !t.hidden)
+      .map(t => ({ t, n: likeMap[t.id] || t.likes || 0 }))
+      .filter(x => x.n > 0)
+      .sort((a, b) => b.n - a.n)
+      .slice(0, 3);
+    top.forEach(({ t, n }) => {
+      const name = 'vc:' + t.id;
+      if (radioByName(name)) return;
+      RADIO_CHANNELS.push({ name, label: (t.title || '무제') + ' ♥' + n, hls:false, tracks:[t.src] });
+      radioSelects.forEach(sel => {
+        const o = document.createElement('option');
+        o.value = name; o.textContent = (t.title || '무제') + ' ♥' + n;
+        sel.insertBefore(o, sel.querySelector('option[value="__pick__"]'));
+      });
+    });
+  } catch(e){}
 }
 /* 새로고침으로 이 페이지를 다시 열었고, 닫기 전에 듣고 있었다면 마지막 채널로 조용히 이어 듭니다.
    (탭·브라우저를 닫았다 열면 표시가 비어 있어 ‘라디오’ · 정지 상태로 시작합니다) */
