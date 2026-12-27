@@ -1,7 +1,54 @@
 {
-  "rev": 24,
+  "rev": 25,
   "updated": "2026-12-27",
   "tracks": [
+    {
+      "id": "vc-20261227-gem05",
+      "reqId": "InK2KfIrRUQRLicIYgQ7",
+      "date": "2026-12-27",
+      "title": "내려놓아도 괜찮은 오후",
+      "author": "도반",
+      "kind": "narration",
+      "vocal": "female",
+      "mood": "잔잔한 피아노",
+      "lyrics": "다 하지 못한 일들이\n마음에 걸리는 오후입니다\n하지만 세상은 오늘 하루쯤\n조금 느리게 걸어도 괜찮습니다\n들숨에 고단함을 바라보고\n날숨에 그 무게를 놓아 보세요\n지금 이대로도 충분합니다",
+      "instrumental": false,
+      "src": "audio/voice/2026-12-27-2026-12-27-afternoon-to-let-go.m4a",
+      "duration": 30,
+      "likes": 0,
+      "hidden": false,
+      "cues": [
+        [
+          1.5,
+          "다 하지 못한 일들이"
+        ],
+        [
+          3.45,
+          "마음에 걸리는 오후입니다"
+        ],
+        [
+          7.63,
+          "하지만 세상은 오늘 하루쯤"
+        ],
+        [
+          9.73,
+          "조금 느리게 걸어도 괜찮습니다"
+        ],
+        [
+          15.34,
+          "들숨에 고단함을 바라보고"
+        ],
+        [
+          18.73,
+          "날숨에 그 무게를 놓아 보세요"
+        ],
+        [
+          23.08,
+          "지금 이대로도 충분합니다"
+        ]
+      ],
+      "source": "gemini"
+    },
     {
       "id": "vc-20261227-gem04",
       "reqId": "04Bjv4DwoSCK1AB4oc2f",
@@ -94,24 +141,6 @@
           "오늘도 평안하게 머물다 갑니다"
         ]
       ],
-      "source": "gemini"
-    },
-    {
-      "id": "vc-20261227-gem05",
-      "reqId": "InK2KfIrRUQRLicIYgQ7",
-      "date": "2026-12-27",
-      "title": "내려놓아도 괜찮은 오후",
-      "author": "도반",
-      "kind": "narration",
-      "vocal": "female",
-      "mood": "잔잔한 피아노",
-      "lyrics": "다 하지 못한 일들이\n마음에 걸리는 오후입니다\n하지만 세상은 오늘 하루쯤\n조금 느리게 걸어도 괜찮습니다\n들숨에 고단함을 바라보고\n날숨에 그 무게를 놓아 보세요\n지금 이대로도 충분합니다",
-      "instrumental": false,
-      "src": "audio/voice/2026-12-27-2026-12-27-afternoon-to-let-go.m4a",
-      "duration": 30,
-      "likes": 0,
-      "hidden": false,
-      "cues": [],
       "source": "gemini"
     },
     {
