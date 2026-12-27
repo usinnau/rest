@@ -1,4 +1,4 @@
-/* voice.js v261227-2129b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261227-2130b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -909,6 +909,7 @@ export function mountVoice(panelEl, ctx){
       if (next && next.id === queueStartId && !loop) next = null;
     } else if (loop) next = null; /* 한 곡 반복은 다음 곡으로 표시하지 않습니다 */
     if (next && next.id === curId) next = null;
+    if (prev && next && prev.id === next.id){ pv.hidden = true; pv.dataset.id = ''; }
     nx.hidden = !next;
     nx.dataset.id = next ? next.id : '';
     if (next){ nx.textContent = '다음 · ' + (next.title || '무제'); nx.setAttribute('aria-label', '다음 곡 ' + (next.title || '무제') + ' 재생'); }
