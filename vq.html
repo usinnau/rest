@@ -46,16 +46,9 @@
     border-radius: 8px; font-family: inherit; font-size: 14px;
     white-space: pre-wrap; word-break: break-word;
   }
-  .box { margin-bottom: 10px; }
-  .label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
   input[type="file"] {
-    width: 100%; padding: 8px; border: 1px dashed var(--line); border-radius: 8px;
-    background: #fff; font-size: 13px; color: var(--text);
-  }
-  textarea {
-    width: 100%; min-height: 82px; padding: 8px 10px; border: 1px solid var(--line);
-    border-radius: 8px; background: #fff; font-family: ui-monospace, monospace;
-    font-size: 12px; color: var(--text); resize: vertical;
+    width: 100%; padding: 9px; border: 1px dashed var(--line); border-radius: 8px;
+    background: #fff; font-size: 13px; color: var(--text); margin-bottom: 10px;
   }
   .submit-btn {
     width: 100%; padding: 10px 12px; border: 0; border-radius: 8px;
@@ -82,7 +75,7 @@ const FS_BASE = "https://firestore.googleapis.com/v1/projects/shimteo-mind/datab
 const VR_URL = `${FS_BASE}/voice_requests?pageSize=100`;
 const VU_URL = `${FS_BASE}/voice_uploads?pageSize=100`;
 const VD_URL = "./voice-data.json";
-const CHUNK_BYTES = 450 * 1024; // base64 ~600KB <= 700KB rule limit
+const CHUNK_BYTES = 450 * 1024;
 const MAX_BYTES = 5 * 1024 * 1024;
 
 let authCache = null;
@@ -120,62 +113,16 @@ function bytesToBase64(uint8) {
   return btoa(bin);
 }
 
-function normalizeCuesInput(raw, fallbackLines) {
-  if (!raw || !raw.trim()) {
-    return { cues: [], duration: 0, source: "gemini" };
-  }
-  let parsed;
-  try {
-    parsed = JSON.parse(raw);
-  } catch (e) {
-    throw new Error("JSON 형식이 올바르지 않아요: " + e.message);
-  }
-  let rawCues = [];
-  let duration = 0;
-  let source = "gemini";
-  if (Array.isArray(parsed)) {
-    rawCues = parsed;
-  } else if (parsed && typeof parsed === "object") {
-    rawCues = Array.isArray(parsed.cues) ? parsed.cues : [];
-    if (typeof parsed.duration === "number" && isFinite(parsed.duration) && parsed.duration >= 0) {
-      duration = Math.min(600, parsed.duration);
-    }
-    if (typeof parsed.source === "string" && parsed.source.trim()) {
-      source = parsed.source.trim().slice(0, 20);
-    }
-  }
-  const cues = rawCues.map((c) => {
-    if (Array.isArray(c) && c.length >= 2) {
-      const t = Number(c[0]);
-      return [isFinite(t) ? +t.toFixed(2) : 0, String(c[1])];
-    }
-    if (c && typeof c === "object" && ("time" in c || "text" in c)) {
-      const t = Number(c.time);
-      return [isFinite(t) ? +t.toFixed(2) : 0, String(c.text || "")];
-    }
-    return null;
-  }).filter(Boolean);
-  return { cues, duration, source };
-}
-
-async function uploadItem(it, card, fileInput, jsonInput, btn, msgEl) {
+async function uploadZip(it, card, fileInput, btn, msgEl) {
   const file = fileInput.files && fileInput.files[0];
   if (!file) {
     msgEl.className = "msg err";
-    msgEl.textContent = "음원 파일(.m4a/.mp3)을 선택해 주세요.";
+    msgEl.textContent = "zip 파일(.m4a + .json/.js)을 선택해 주세요.";
     return;
   }
   if (file.size <= 0 || file.size > MAX_BYTES) {
     msgEl.className = "msg err";
     msgEl.textContent = `파일 크기는 5MB 이하만 가능합니다. (현재 ${(file.size / 1024 / 1024).toFixed(2)}MB)`;
-    return;
-  }
-  let metaInfo;
-  try {
-    metaInfo = normalizeCuesInput(jsonInput.value, it.lyrics.split("\n"));
-  } catch (e) {
-    msgEl.className = "msg err";
-    msgEl.textContent = e.message;
     return;
   }
 
@@ -188,7 +135,7 @@ async function uploadItem(it, card, fileInput, jsonInput, btn, msgEl) {
     if (chunkCount > 16) throw new Error("파일이 너무 큽니다.");
 
     for (let i = 0; i < chunkCount; i++) {
-      msgEl.textContent = `음원 올리는 중... (${i + 1}/${chunkCount})`;
+      msgEl.textContent = `업로드 중... (${i + 1}/${chunkCount})`;
       const part = buf.subarray(i * CHUNK_BYTES, Math.min(buf.length, (i + 1) * CHUNK_BYTES));
       const b64 = bytesToBase64(part);
       const res = await fetch(`${FS_BASE}/voice_uploads/${encodeURIComponent(it.reqId)}/chunks?documentId=${i}`, {
@@ -208,7 +155,7 @@ async function uploadItem(it, card, fileInput, jsonInput, btn, msgEl) {
       if (!res.ok) throw new Error(`조각 저장 실패 (${res.status})`);
     }
 
-    msgEl.textContent = "마무리 저장 중...";
+    msgEl.textContent = "저장 마무리 중...";
     const metaRes = await fetch(`${FS_BASE}/voice_uploads?documentId=${encodeURIComponent(it.reqId)}`, {
       method: "POST",
       headers: {
@@ -225,13 +172,13 @@ async function uploadItem(it, card, fileInput, jsonInput, btn, msgEl) {
           vocal: { stringValue: ["male", "female"].includes(it.vocal) ? it.vocal : "" },
           mood: { stringValue: (it.mood || "").slice(0, 30) },
           lyrics: { stringValue: it.lyrics.slice(0, 1500) },
-          filename: { stringValue: (file.name || "audio.m4a").slice(0, 120) },
-          mime: { stringValue: (file.type || "audio/mp4").slice(0, 60) },
+          filename: { stringValue: (file.name || "bundle.zip").slice(0, 120) },
+          mime: { stringValue: "application/zip" },
           chunkCount: { integerValue: String(chunkCount) },
           totalBytes: { integerValue: String(buf.length) },
-          cuesJson: { stringValue: JSON.stringify(metaInfo.cues).slice(0, 20000) },
-          duration: { doubleValue: metaInfo.duration },
-          source: { stringValue: metaInfo.source },
+          cuesJson: { stringValue: "[]" },
+          duration: { doubleValue: 0 },
+          source: { stringValue: "gemini" },
           status: { stringValue: "uploaded" },
           createdAt: { timestampValue: new Date().toISOString() }
         }
@@ -308,22 +255,14 @@ async function load() {
           <span>· 분위기: ${esc(it.mood || "-")}</span>
         </div>
         <pre class="lyrics">${esc(it.lyrics)}</pre>
-        <div class="box">
-          <label class="label">1. 음원 파일 업로드 (.m4a / .mp3 · 5MB 이하)</label>
-          <input type="file" accept=".m4a,.mp3,audio/*">
-        </div>
-        <div class="box">
-          <label class="label">2. JSON (가사 싱크 cues · 선택)</label>
-          <textarea placeholder='{"cues": [[0.00, "첫 줄"], ...]} 또는 배열 붙여넣기'></textarea>
-        </div>
+        <input type="file" accept=".zip,application/zip" aria-label="zip 파일 업로드 (m4a + json/js)">
         <button class="submit-btn" type="button">올리기</button>
         <div class="msg"></div>
       `;
       const fileInput = card.querySelector('input[type="file"]');
-      const jsonInput = card.querySelector("textarea");
       const btn = card.querySelector(".submit-btn");
       const msgEl = card.querySelector(".msg");
-      btn.onclick = () => uploadItem(it, card, fileInput, jsonInput, btn, msgEl);
+      btn.onclick = () => uploadZip(it, card, fileInput, btn, msgEl);
       wrap.appendChild(card);
     });
   } catch (e) {
