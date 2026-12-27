@@ -1,4 +1,4 @@
-/* voice.js v261227-2236b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261227-2238b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -398,7 +398,7 @@ export function mountVoice(panelEl, ctx){
   let shelfSort = { '낭독':'random', '노래':'random' };
   let tracks = [], loadP = null, loaded = false, view = 'list', curId = '', detailId = '', busy = false, vcOpen = false, loop = false, moodSel = VC_MOODS[0], listShown = 7, sortMode = 'new', randSeed = Math.random();
   try { loop = localStorage.getItem('shimteo.voice.loop') === '1'; } catch(e){}
-  let playHist = [];
+  let playHist = [], histIdx = -1;
   let selSet = new Set(), queueOn = false, queueStartId = '', miniLeaving = false, resumeRestored = false;
   try { selSet = new Set(JSON.parse(localStorage.getItem('shimteo.voice.sel') || '[]')); } catch(e){}
   const saveSel = () => { try { localStorage.setItem('shimteo.voice.sel', JSON.stringify([...selSet])); } catch(e){} };
@@ -700,7 +700,7 @@ export function mountVoice(panelEl, ctx){
     if (!next || (queueStartId && next.id === queueStartId && !loop)){ queueOn = false; queueStartId = ''; applyLoop(); return false; }
     queueOn = true; playTrack(next.id, true); return true;
   }
-  function playTrack(id, fromQueue){
+  function playTrack(id, fromQueue, nav){
     if (!fromQueue){
       if (selSet.has(id) && curId !== id){ queueOn = true; queueStartId = id; }
       else if (curId !== id){ queueOn = false; queueStartId = ''; }
@@ -711,7 +711,14 @@ export function mountVoice(panelEl, ctx){
       else audio.pause();
       return;
     }
-    if (curId && curId !== id && playHist[playHist.length - 1] !== curId){ playHist.push(curId); if (playHist.length > 50) playHist.shift(); }
+    if (nav === 'prev'){ histIdx = Math.max(0, histIdx - 1); }
+    else if (nav === 'next' && playHist[histIdx + 1] === id){ histIdx++; }
+    else {
+      playHist = playHist.slice(0, histIdx + 1);
+      if (playHist[playHist.length - 1] !== id) playHist.push(id);
+      histIdx = playHist.length - 1;
+      if (playHist.length > 50){ playHist.shift(); histIdx--; }
+    }
     curId = id; miniClosed = false; stopOtherSound();
     audio.src = t.src; applyLoop();
     try { audio.currentTime = 0; } catch(e){}
@@ -895,15 +902,14 @@ export function mountVoice(panelEl, ctx){
     tt.classList.toggle('marquee', over > 4);
     if (over > 4) tt.style.setProperty('--vc-flow-x', (-over) + 'px');
     const pv = $('#vcPrev');
-    let prev = null;
-    for (let i = playHist.length - 1; i >= 0; i--){ if (playHist[i] !== curId){ prev = tracks.find(x => x.id === playHist[i] && !x.hidden) || null; break; } }
+    const prev = histIdx > 0 ? (tracks.find(x => x.id === playHist[histIdx - 1] && !x.hidden) || null) : null;
     pv.hidden = !prev;
     pv.dataset.id = prev ? prev.id : '';
     if (prev){ pv.textContent = '이전 · ' + (prev.title || '무제'); pv.setAttribute('aria-label', '이전 곡 ' + (prev.title || '무제') + ' 재생'); }
-    if (!pv._bound){ pv._bound = true; pv.addEventListener('click', () => { if (pv.dataset.id){ playTrack(pv.dataset.id, true); if (view === 'detail') openDetail(pv.dataset.id); } }); }
+    if (!pv._bound){ pv._bound = true; pv.addEventListener('click', () => { if (pv.dataset.id){ playTrack(pv.dataset.id, true, 'prev'); if (view === 'detail') openDetail(pv.dataset.id); } }); }
     const nx = $('#vcNext');
-    let next = null;
-    if (queueOn){
+    let next = histIdx < playHist.length - 1 ? (tracks.find(x => x.id === playHist[histIdx + 1] && !x.hidden) || null) : null;
+    if (!next && queueOn){
       const q = selQueue(); const idx = q.findIndex(x => x.id === curId);
       next = q[idx + 1] || ((loop && q.length >= 2) ? q[0] : null);
       if (next && next.id === queueStartId && !loop) next = null;
@@ -913,7 +919,7 @@ export function mountVoice(panelEl, ctx){
     nx.hidden = !next;
     nx.dataset.id = next ? next.id : '';
     if (next){ nx.textContent = '다음 · ' + (next.title || '무제'); nx.setAttribute('aria-label', '다음 곡 ' + (next.title || '무제') + ' 재생'); }
-    if (!nx._bound){ nx._bound = true; nx.addEventListener('click', () => { if (nx.dataset.id){ playTrack(nx.dataset.id, true); if (view === 'detail') openDetail(nx.dataset.id); } }); }
+    if (!nx._bound){ nx._bound = true; nx.addEventListener('click', () => { if (nx.dataset.id){ playTrack(nx.dataset.id, true, 'next'); if (view === 'detail') openDetail(nx.dataset.id); } }); }
   }
   function syncUI(){
     const playing = !audio.paused && !audio.ended;
