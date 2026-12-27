@@ -1,4 +1,4 @@
-/* voice.js v261227-2252b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261227-2256b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -398,7 +398,7 @@ export function mountVoice(panelEl, ctx){
   let shelfSort = { '낭독':'random', '노래':'random' };
   let tracks = [], loadP = null, loaded = false, view = 'list', curId = '', detailId = '', busy = false, vcOpen = false, loop = false, moodSel = VC_MOODS[0], listShown = 7, sortMode = 'new', randSeed = Math.random();
   try { loop = localStorage.getItem('shimteo.voice.loop') === '1'; } catch(e){}
-  let playHist = [], histIdx = -1;
+  let playTable = [], tableIdx = -1; /* 전용 재생 테이블: 이전·현재·다음·이어가기가 이것 하나만 봅니다 */
   let selSet = new Set(), queueOn = false, queueStartId = '', miniLeaving = false, resumeRestored = false;
   try { selSet = new Set(JSON.parse(localStorage.getItem('shimteo.voice.sel') || '[]')); } catch(e){}
   const saveSel = () => { try { localStorage.setItem('shimteo.voice.sel', JSON.stringify([...selSet])); } catch(e){} };
@@ -692,18 +692,19 @@ export function mountVoice(panelEl, ctx){
   /* 반복 듣기: 선택곡 1곡이면 그 곡만 계속, 2곡 이상이면 마지막 곡 뒤 처음 곡부터 다시 */
   function applyLoop(){ audio.loop = loop && !(queueOn && selQueue().length >= 2); }
   function playQueue(fromId){
-    const q = selQueue();
-    if (!q.length) return false;
-    const idx = fromId ? q.findIndex(t => t.id === fromId) : -1;
-    let next = q[idx + 1];
-    if (!next && (loop && q.length >= 2 || queueStartId)) next = q[0];
-    if (!next || (queueStartId && next.id === queueStartId && !loop)){ queueOn = false; queueStartId = ''; applyLoop(); return false; }
-    queueOn = true; playTrack(next.id, true); return true;
+    if (!playTable.length && selSet.size) playTable = [...selSet];
+    if (!playTable.length) return false;
+    let ni = tableIdx + 1;
+    if (ni >= playTable.length){ if (!loop && fromId) return false; ni = 0; }
+    playTrack(playTable[ni], true); return true;
   }
   function playTrack(id, fromQueue, nav){
-    if (!fromQueue){
-      if (selSet.has(id) && curId !== id){ queueOn = true; queueStartId = id; }
-      else if (curId !== id){ queueOn = false; queueStartId = ''; }
+    if (!fromQueue && curId !== id){
+      if (!playTable.length && selSet.size) playTable = [...selSet];
+      const ti = playTable.indexOf(id);
+      if (ti >= 0) tableIdx = ti; /* 테이블에 있으면 그 자리로 회전 */
+      else { playTable.splice(tableIdx + 1, 0, id); tableIdx++; } /* 없으면 현재 다음 자리에 끼워 넣음 */
+      queueOn = playTable.length >= 2; queueStartId = '';
     }
     const t = tracks.find(x => x.id === id); if (!t) return;
     if (curId === id){
@@ -711,13 +712,12 @@ export function mountVoice(panelEl, ctx){
       else audio.pause();
       return;
     }
-    if (nav === 'prev'){ histIdx = Math.max(0, histIdx - 1); }
-    else if (nav === 'next' && playHist[histIdx + 1] === id){ histIdx++; }
-    else {
-      playHist = playHist.slice(0, histIdx + 1);
-      if (playHist[playHist.length - 1] !== id) playHist.push(id);
-      histIdx = playHist.length - 1;
-      if (playHist.length > 50){ playHist.shift(); histIdx--; }
+    if (fromQueue && curId !== id){
+      if (!playTable.length && selSet.size) playTable = [...selSet];
+      const ti = playTable.indexOf(id);
+      if (ti >= 0) tableIdx = ti;
+      else { playTable.splice(tableIdx + 1, 0, id); tableIdx++; }
+      queueOn = playTable.length >= 2;
     }
     curId = id; miniClosed = false; stopOtherSound();
     audio.src = t.src; applyLoop();
@@ -903,8 +903,8 @@ export function mountVoice(panelEl, ctx){
     if (over > 4) tt.style.setProperty('--vc-flow-x', (-over) + 'px');
     const pv = $('#vcPrev');
     /* 기준 목록 하나로 이전·다음을 정합니다: 선택곡 연속이면 선택 순서, 아니면 최신 순서 */
-    const basis = queueOn ? selQueue() : tracks.filter(x => !x.hidden).sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
-    const bi = basis.findIndex(x => x.id === curId);
+    const basis = playTable.map(id => tracks.find(x => x.id === id && !x.hidden)).filter(Boolean);
+    const bi = tableIdx;
     let prev = null, next = null;
     if (bi >= 0 && basis.length >= 2){
       prev = basis[bi - 1] || (loop ? basis[basis.length - 1] : null);
