@@ -1054,7 +1054,7 @@ function openExternalBrowser(info){
   <!-- ============ PANEL 3 : 나의 달력 ============ -->
   <section class="panel" id="panel-cal" role="tabpanel" aria-labelledby="tab-cal" tabindex="0" hidden></section>
 
-  <audio id="radioAudio" preload="none" playsinline loop></audio>
+  <audio id="radioAudio" preload="none" playsinline></audio>
 
   <section id="adminPanel" class="adm-wrap" hidden>
     <div class="adm-card">
@@ -1229,7 +1229,7 @@ function openExternalBrowser(info){
             <li><b>연꽃 피우기</b>: 오늘의 글 읽기, 호흡, 마음 적기 세 가지를 다 하시면 달력에 연꽃이 한 장씩 핍니다. <button type="button" class="guide-demo-btn" data-guide-demo="lotus" aria-label="연꽃 피우기 화면 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6" fill="currentColor" stroke="none"/><path d="m5 17 4.5-4 3 2.5L16 12l3 3"/></svg>화면 보기</button></li>
             <li><b>부처님법 답장(🙏)</b>: 마음 글에 ‘부처님법 답변받기’를 눌러 두시면, 다음 날 새벽·아침에 나만 볼 수 있는 답장이 도착합니다. <button type="button" class="guide-demo-btn" data-guide-demo="dharma" aria-label="부처님법 답장 화면 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6" fill="currentColor" stroke="none"/><path d="m5 17 4.5-4 3 2.5L16 12l3 3"/></svg>화면 보기</button></li>
             <li><b>내 기록 보관</b>: <b>시크릿(비밀) 모드</b>에서는 창을 닫으면 기록과 답장 열쇠가 사라지니, 일반 브라우저로 열어 주세요. <button type="button" class="guide-demo-btn" data-guide-demo="record" aria-label="내 기록 보관 화면 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6" fill="currentColor" stroke="none"/><path d="m5 17 4.5-4 3 2.5L16 12l3 3"/></svg>화면 보기</button></li>
-            <li><b>잔잔한 라디오</b>: 맨 위 라디오에서 채널을 고르거나 ▶ 버튼을 누르시면 불교방송이나 자연의 소리가 바로 나옵니다. <button type="button" class="guide-demo-btn" data-guide-demo="radio" aria-label="라디오 화면 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6" fill="currentColor" stroke="none"/><path d="m5 17 4.5-4 3 2.5L16 12l3 3"/></svg>화면 보기</button></li>
+            <li><b>오늘의 글 듣기</b>: 글 듣기를 누르시면 차분한 목소리로 읽어 드립니다.</li>
           </ul>
         </div>
         <div class="guide-sec">
@@ -1749,7 +1749,7 @@ function bumpWithActive(d, field){
 
 /* ---------- 분리 페이지 공통 로더 표 (두 번째 분리부터 등록, 다이어그램 기존 방식 유지) ---------- */
 /* 파일별 버전: 수정한 파일의 버전만 올립니다. 하단 표시는 본채·페이지 중 가장 최신을 자동으로 골라 보여주므로 따로 기입하지 않습니다. */
-const PAGE_VERS = { candle:'v261226-1302b', jae:'v261226-1302b', bow:'v261226-1302b', sagyeong:'v261226-1440b', lantern:'v261226-1302b', breath:'v261226-2316b', cal:'v261226-1302b', today:'v261227-1203a', nikaya:'v261227-1034b', diagram:'v261227-0852a', voice:'v261227-1017a' };
+const PAGE_VERS = { candle:'v261226-1302b', jae:'v261226-1302b', bow:'v261226-1302b', sagyeong:'v261226-1440b', lantern:'v261226-1302b', breath:'v261226-2316b', cal:'v261226-1302b', today:'v261227-1213a', nikaya:'v261227-1034b', diagram:'v261227-0852a', voice:'v261227-1017a' };
 const PAGE_LOADERS = {
   candle: {
     panelId: 'panel-candle',
@@ -4230,7 +4230,7 @@ const GUIDE_DEMOS = {
   lotus:{tab:'cal',target:['#calGrid .cell.today','#calGrid'],title:'연꽃 피우기',note:'글 읽기, 호흡, 마음 적기를 모두 마치면 그날 달력에 연꽃이 한 장 핍니다.',scene:`<div class="guide-phone"><div class="guide-steps"><b>글 읽기 ✓</b><em>+</em><b>호흡 ✓</b><em>+</em><b>마음 적기 ✓</b></div><div class="guide-bigicon">🪷</div><div class="gp-title">오늘 연꽃이 피었어요</div></div>`},
   dharma:{tab:'cal',target:['#dharmaRow','#calGrid .cell.today','#calGrid'],title:'부처님법 답장',note:'마음 글을 적을 때 답변받기를 눌러 두면, 다음 날 새벽·아침에 나만 볼 수 있는 답장이 도착합니다.',scene:`<div class="guide-phone"><div class="guide-notebox"><b>오늘의 마음</b><br>걱정이 많아 잠이 오지 않습니다.<div class="guide-chiprow" style="justify-content:flex-start"><span class="guide-chip on">☑ 부처님법 답변받기</span><span class="guide-chip">부드러운 존댓말</span></div></div><div class="guide-bigicon">🙏</div><div class="gp-title">다음 날 답장이 도착해요</div></div>`},
   record:{tab:'cal',target:['#dataTools','#backupBtn'],title:'내 기록 보관',note:'기록은 이 기기에 남습니다. 시크릿 모드에서는 창을 닫으면 사라질 수 있으니 일반 브라우저로 열어 주세요.',scene:`<div class="guide-phone"><div class="guide-steps"><b>일반 브라우저</b><em>→</em><b>기록이 남아요</b></div><div class="guide-bigicon">🗂️</div><div class="guide-notebox">시크릿(비밀) 모드에서는 기록과 답장 열쇠가 사라질 수 있어요.</div></div>`},
-  radio:{tab:'today',target:'.radio-mini',title:'잔잔한 라디오',note:'맨 위에서 채널을 고르거나 재생 단추를 누르면 소리가 나옵니다. 다시 누르면 멈출 수 있어요.',scene:`<div class="guide-phone"><div class="gp-kicker">맨 위 라디오</div><div class="guide-select"><span>자연의 소리⌄</span><span class="guide-play">▶</span></div><div class="guide-chiprow"><span class="guide-chip on">자연의 소리</span><span class="guide-chip">명상 음악</span><span class="guide-chip">BBS 불교방송</span></div></div>`},
+  /* radio demo removed */
   shortcut:{target:'#appInstallBtn',goToBtn:true,hiddenMsg:'지금은 바로가기 앱 단추가 보이지 않아요. 이미 바로가기 앱으로 열고 계시면 바탕화면 아이콘으로 들어오세요.',title:'바로가기 앱',note:'바탕화면에 바로가기를 두시면 주소창 없이 앱처럼 한 번에 열려, 글 읽기와 니까야가 더 편합니다. 가서보기를 누르면 맨 아래 ‘바로가기 앱’ 단추를 알려드립니다.',scene:`<div class="guide-phone"><div class="gp-kicker">바탕화면</div><div class="guide-bigicon">🪷</div><div class="gp-title">마음 쉼터</div><div class="guide-faint">주소창 없이 앱처럼 한 번에 열려요</div><div class="guide-chiprow"><span class="guide-chip on">글 읽기</span><span class="guide-chip">니까야</span></div></div>`},
   notify:{target:'#pushToggleBtn',goToBtn:true,hiddenMsg:'이 기기에서는 알림 단추가 보이지 않아요. 바로가기 앱으로 열면 알림을 켤 수 있어요.',title:'알림',note:'알림을 켜 두시면 아침·점심·저녁 새 글, 니까야 새 말씀, 예약한 재의 전날 저녁·당일 아침(막재·백일재·칠일불공 마지막 날 포함)을 조용히 알려 드립니다. 누르시면 해당 화면이 바로 열립니다. 가서보기를 누르면 맨 아래 ‘알림 받기’ 단추를 알려드립니다.',scene:`<div class="guide-phone"><div class="gp-kicker">알림</div><div class="guide-notebox"><b>아침·점심·저녁 새 글</b><br><b>니까야 새 말씀</b><br><b>예약한 재</b> 전날 저녁 · 당일 아침<div class="guide-faint" style="margin-top:4px">누르시면 그 화면이 바로 열립니다.</div></div></div>`}
 };
@@ -4520,11 +4520,18 @@ document.addEventListener('visibilitychange', ()=>{ if (!document.hidden) syncJa
    · <audio> 는 탭 패널 바깥에 있어 탭을 옮겨도 소리가 끊기지 않습니다
    ============================================================ */
 const RADIO_CHANNELS = [
-  { name:'자연의 소리 1', src:'audio/radio/nature1.m4a', hls:false },
-  { name:'자연의 소리 2', src:'audio/radio/nature2.m4a', hls:false },
-  { name:'명상 음악 1', src:'audio/radio/meditation1.m4a', hls:false },
-  { name:'명상 음악 2', src:'audio/radio/meditation2.m4a', hls:false }
+  { name:'자연의 소리', hls:false, tracks:['audio/radio/nature1.m4a','audio/radio/nature2.m4a','audio/radio/nature3.m4a','audio/radio/nature4.m4a','audio/radio/nature5.m4a'] },
+  { name:'명상 음악', hls:false, tracks:['audio/radio/meditation1.m4a','audio/radio/meditation2.m4a','audio/radio/meditation3.m4a','audio/radio/meditation4.m4a','audio/radio/meditation5.m4a'] }
 ];
+let radioLastSrc = '';
+function radioPickTrack(ch){
+  const list = (ch && ch.tracks && ch.tracks.length) ? ch.tracks : [];
+  if (!list.length) return ch ? (ch.src || '') : '';
+  const pool = list.length > 1 ? list.filter(u => u !== radioLastSrc) : list;
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  radioLastSrc = pick;
+  return pick;
+}
 const RADIO_SESSION = 'shimteo.radio.session';  // 새로고침해도 이어 들을 채널 (탭을 닫으면 비워집니다)
 const RADIO_LS = 'shimteo.radio.channel';       // 나갔다 들어와도 고른 채널 기억 (정지 상태 유지)
 const RADIO_HLS_JS = 'https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js';
@@ -4646,7 +4653,9 @@ async function radioStart(ch, opts){
       });
       if (my !== radioSeq) return;
     } else {
-      radioAudio.src = ch.src;
+      const src = radioPickTrack(ch);
+      if (!src) throw new Error('재생할 음원이 없습니다');
+      radioAudio.src = src;
     }
     await radioAudio.play();
     if (my !== radioSeq) return;
@@ -4754,6 +4763,7 @@ radioSelects.forEach(sel => {
   });
 });
 radioAudio.addEventListener('error', () => { if (radioCur && radioPlayBtn.dataset.state !== 'idle') radioFail(); });
+radioAudio.addEventListener('ended', () => { if (radioCur && radioPlayBtn.dataset.state === 'playing') radioStart(radioCur); });
 radioAudio.addEventListener('playing', () => {
   if (!radioCur) return;
   radioMarkPlaying(true, radioCur.name);

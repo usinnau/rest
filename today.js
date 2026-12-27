@@ -844,9 +844,18 @@ function armReadSentinel(){
 /* ---------- 글 듣기 (브라우저 기본 TTS + 화면 꺼짐 방지 + 자동 읽음/이어 듣기) ---------- */
 const TTS_CONT_LS = 'shimteo.tts.cont', TTS_BG_LS = 'shimteo.tts.bg';
 const TTS_BG_SRCS = {
-  meditation: 'audio/radio/meditation1.m4a',
-  nature: 'audio/radio/nature1.m4a'
+  meditation: ['audio/radio/meditation1.m4a','audio/radio/meditation2.m4a','audio/radio/meditation3.m4a','audio/radio/meditation4.m4a','audio/radio/meditation5.m4a'],
+  nature: ['audio/radio/nature1.m4a','audio/radio/nature2.m4a','audio/radio/nature3.m4a','audio/radio/nature4.m4a','audio/radio/nature5.m4a']
 };
+let ttsBgLastSrc = '';
+function pickTtsBgSrc(mode){
+  const list = TTS_BG_SRCS[mode];
+  if (!Array.isArray(list) || !list.length) return '';
+  const pool = list.length > 1 ? list.filter(u => u !== ttsBgLastSrc) : list;
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  ttsBgLastSrc = pick;
+  return pick;
+}
 const TTS_BG_LABELS = { off: '라디오 끄기', meditation: '라디오 명상 (글 끝나면 꺼짐)', nature: '라디오 자연 (글 끝나면 꺼짐)', keep: '기존 라디오 계속 듣기' };
 const TTS_BG_SHORT = { off: '끄기', meditation: '명상', nature: '자연', keep: '계속' };
 let ttsPlaying = false, ttsPaused = false, ttsQueue = [], ttsIdx = 0, ttsGen = 0, ttsWakeLock = null, ttsNextTimer = null, ttsHeardIds = new Set(), ttsLineEls = [], ttsBgMode = 'off';
@@ -948,7 +957,7 @@ function highlightTtsChunk(idx){
 const ttsBar = $('#ttsBar'), ttsPlayBtn = $('#ttsPlayBtn'), ttsCfgBtn = $('#ttsCfgBtn'), ttsPop = $('#ttsPop'), ttsResetBtn = $('#ttsResetBtn'), ttsContChk = $('#ttsContChk'), ttsContWrap = $('#ttsContWrap'), ttsContTxt = $('#ttsContTxt'), ttsRotaryPrev = $('#ttsRotaryPrev'), ttsRotaryPrev1 = $('#ttsRotaryPrev1'), ttsRotaryPrev2 = $('#ttsRotaryPrev2'), ttsRotaryNext = $('#ttsRotaryNext'), ttsRotaryNextTitle = $('#ttsRotaryNextTitle'), ttsSavedBtn = $('#ttsSavedBtn'), ttsBgAudio = $('#ttsBgAudio');
 function startTtsBg(){
   if (!ttsBgAudio) return;
-  const src = TTS_BG_SRCS[ttsBgMode];
+  const src = pickTtsBgSrc(ttsBgMode);
   if (!src) { stopTtsBg(); return; }
   try {
     ttsBgAudio.volume = 0.15;
@@ -957,7 +966,12 @@ function startTtsBg(){
       toast('이 기기에서는 배경음 볼륨 조절이 제한되어 목소리만 들려드려요');
       return;
     }
-    ttsBgAudio.loop = true;
+    ttsBgAudio.loop = false;
+    ttsBgAudio.onended = () => {
+      if (!ttsPlaying || ttsPaused) return;
+      const nxt = pickTtsBgSrc(ttsBgMode);
+      if (nxt){ ttsBgAudio.src = nxt; ttsBgAudio.play().catch(()=>{}); }
+    };
     if (ttsBgAudio.getAttribute('src') !== src) ttsBgAudio.src = src;
     ttsBgAudio.play().catch(()=>{});
   } catch(e){}
