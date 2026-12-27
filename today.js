@@ -77,6 +77,7 @@ const TODAY_CSS = `  /* ---------- panel: today ---------- */
   }
   .hero-src{font-size:12.5px;color:var(--ink-faint);margin:0 0 14px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
   .hero-src .tick{width:16px;height:1px;background:var(--coral);display:inline-block}
+  .hero-src .alt-toggle{margin-left:auto;padding:3px 9px;font-size:12px;line-height:1.35}
   .story{font-family:var(--serif);font-size:16.5px;line-height:2.02;color:var(--ink);white-space:pre-line;letter-spacing:.005em}
   .story .tts-line{transition:background .3s ease,color .3s ease;border-radius:4px;padding:2px 3px;margin:0 -3px}
   .story .tts-line.active{background:#F6DF78;color:#1A1A1A;border-bottom:2px solid #C89B4B;box-decoration-break:clone;-webkit-box-decoration-break:clone}
@@ -211,7 +212,7 @@ const TODAY_HTML = `    <article class="card hero" id="hero">
       </div>
       <div class="hero-body">
         <h1 class="hero-title" id="heroTitle">오늘의 글을 불러오는 중…</h1>
-        <p class="hero-src"><span class="tick"></span><span id="heroSrc"></span></p>
+        <p class="hero-src"><span class="tick"></span><span id="heroSrc"></span><button class="story-share alt-toggle" id="heroKakaoBtn" type="button" hidden aria-pressed="false" aria-label="같은 그림의 또 한 편 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="12" height="16" rx="2"/><path d="M8 8h4M8 12h4"/><path d="M16 7h2a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9"/></svg><span>또 한 편</span></button></p>
         <div class="tts-wrap" id="ttsBar" hidden>
           <div class="tts-bar">
             <button class="tts-btn" id="ttsPlayBtn" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19z" fill="currentColor" stroke="none"/><path d="M15 9.5a4 4 0 0 1 0 5"/><path d="M17.5 7a7.5 7.5 0 0 1 0 10"/></svg><span>글 듣기</span></button>
@@ -659,6 +660,24 @@ function renderHero(p, opts){
   $('#heroDate').textContent = p.date.replace(/-/g,'.').replace(' ', ' · ');
   $('#heroTitle').textContent = viewPost.title;
   $('#heroSrc').textContent = p.sourceDetail || p.source;
+  const kBtn = $('#heroKakaoBtn');
+  if (kBtn){
+    const hasK = !!(p && String(p.kBody || '').trim());
+    kBtn.hidden = !hasK;
+    if (hasK){
+      const sp = kBtn.querySelector('span');
+      if (sp) sp.textContent = heroViewKakao ? '본 글' : '또 한 편';
+      kBtn.classList.toggle('is-on', heroViewKakao);
+      kBtn.setAttribute('aria-pressed', heroViewKakao ? 'true' : 'false');
+      kBtn.setAttribute('aria-label', heroViewKakao ? '본 글로 돌아가기' : '같은 그림의 또 한 편 보기');
+      kBtn.onclick = () => {
+        heroViewKakao = !heroViewKakao;
+        renderHero(p, { keepKakao: true, keepSavedCont: true, skipCache: true });
+      };
+    } else {
+      kBtn.onclick = null;
+    }
+  }
   if (typeof renderHeroBodyTts === 'function') renderHeroBodyTts(viewPost, p);
   else $('#heroBody').textContent = viewPost.body;
   renderArchive();
@@ -908,22 +927,6 @@ function renderHeroBodyTts(post, basePost){
   while (box.lastChild && box.lastChild.nodeType === 3 && !box.lastChild.textContent.trim()) box.removeChild(box.lastChild);
   const shareRow = document.createElement('span');
   shareRow.className = 'story-share-row';
-  if (hasK){
-    const kBtn = document.createElement('button');
-    kBtn.className = 'story-share' + (heroViewKakao ? ' is-on' : '');
-    kBtn.id = 'heroKakaoBtn'; kBtn.type = 'button';
-    kBtn.setAttribute('aria-pressed', heroViewKakao ? 'true' : 'false');
-    kBtn.setAttribute('aria-label', heroViewKakao ? '쉼글로 돌아가기' : '카톡 소식 보기');
-    kBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9.1 8.4 8.6 8.6 0 0 1-3.8-.9L3 20.5l1.6-4.7A8.4 8.4 0 1 1 21 11.5Z"/></svg><span>' + (heroViewKakao ? '쉼글' : '소식') + '</span>';
-    kBtn.addEventListener('click', () => {
-      heroViewKakao = !heroViewKakao;
-      renderHero(orig, { keepKakao: true, keepSavedCont: true, skipCache: true });
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch(e){ window.scrollTo(0, 0); }
-      }));
-    });
-    shareRow.append(kBtn);
-  }
   const shareBtn = document.createElement('button');
   shareBtn.className = 'story-share'; shareBtn.id = 'heroShareBtn'; shareBtn.type = 'button';
   shareBtn.setAttribute('aria-label', '이 글 공유');
