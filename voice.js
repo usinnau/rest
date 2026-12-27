@@ -1,4 +1,4 @@
-/* voice.js v261227-0943b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261227-1926b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -70,24 +70,25 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px}
   html[data-theme="dark"] .vc-btn.pri{background:linear-gradient(180deg,#7FA287,#5E7F66);color:#10130F}
   .vc-btn.sm{min-height:34px;padding:5px 11px;font-size:12.5px;font-weight:500}
   .vc-btn[disabled]{opacity:.55;cursor:default}
-  .vc-list{display:grid;gap:10px}
+  .vc-list{display:grid;gap:8px}
   .vc-empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:24px 16px;border-radius:var(--radius);border:1px dashed var(--line);background:var(--card-2);color:var(--ink-soft);font-size:13.5px;line-height:1.8;text-align:center}
   .vc-empty svg{width:32px;height:32px;color:var(--sage);opacity:.85}
   .vc-empty p{margin:0}
-  .vc-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:2px 10px;padding:12px 12px 9px;border-radius:16px;border:1px solid var(--line-soft);background:var(--card);box-shadow:var(--shadow)}
+  .vc-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:2px 10px;padding:8px 12px 6px;border-radius:16px;border:1px solid var(--line-soft);background:var(--card);box-shadow:var(--shadow)}
   .vc-row.on{border-color:rgba(76,107,83,.45);background:linear-gradient(180deg,var(--card),var(--sage-soft))}
-  .vc-play{width:42px;height:42px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--card-2);color:var(--sage);display:grid;place-items:center;flex:none;cursor:pointer}
+  .vc-play{width:38px;height:38px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--card-2);color:var(--sage);display:grid;place-items:center;flex:none;cursor:pointer}
   .vc-play svg{width:18px;height:18px}
   .vc-row.on .vc-play{background:var(--sage);border-color:transparent;color:#fff}
   html[data-theme="dark"] .vc-row.on .vc-play{background:#7FA287;color:#10130F}
   .vc-main{display:block;width:100%;min-width:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
-  .vc-t{display:block;font-family:var(--serif);font-size:15.5px;font-weight:600;line-height:1.4;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .vc-m{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:2px;font-size:11.5px;color:var(--ink-faint)}
+  .vc-t{display:block;font-family:var(--serif);font-size:15.5px;font-weight:600;line-height:1.3;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .vc-m{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:1px;font-size:11.5px;color:var(--ink-faint)}
   .vc-tag{padding:1px 8px;border-radius:999px;background:var(--gold-soft);color:#8C6A2C;font-size:11px;white-space:nowrap}
   html[data-theme="dark"] .vc-tag{color:var(--gold)}
-  .vc-bar-grid{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin-top:2px}
+  .vc-bar-grid{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin-top:0}
+  .vc-more{width:100%;min-height:42px;border-radius:14px;border:1px solid var(--line);background:var(--card-2);color:var(--ink-soft);font-family:var(--sans);font-size:13.5px;font-weight:600;cursor:pointer}
   .vc-time{min-width:32px;text-align:center;font-family:var(--mono);font-size:11px;color:var(--ink-faint);letter-spacing:-.02em}
-  .vc-seek{flex:1;min-width:0;height:22px;margin:0;accent-color:var(--sage);cursor:pointer}
+  .vc-seek{flex:1;min-width:0;height:18px;margin:0;accent-color:var(--sage);cursor:pointer}
   .vc-loop{width:32px;height:32px;padding:0;flex:none;border-radius:50%;border:1px solid var(--line-soft);background:transparent;color:var(--ink-faint);display:grid;place-items:center;cursor:pointer}
   .vc-loop svg{width:16px;height:16px}
   .vc-loop[aria-pressed="true"]{color:var(--sage);border-color:rgba(76,107,83,.45);background:var(--sage-soft)}
@@ -357,7 +358,7 @@ export function mountVoice(panelEl, ctx){
   const { toast } = ctx;
   const audio = $('#vcAudio');
   const lyrEl = $('#vcInLyrics'), cntEl = $('#vcCount'), msgEl = $('#vcReqMsg');
-  let tracks = [], loadP = null, loaded = false, view = 'list', curId = '', detailId = '', busy = false, vcOpen = false, loop = false, moodSel = VC_MOODS[0];
+  let tracks = [], loadP = null, loaded = false, view = 'list', curId = '', detailId = '', busy = false, vcOpen = false, loop = false, moodSel = VC_MOODS[0], listShown = 10;
   try { loop = localStorage.getItem('shimteo.voice.loop') === '1'; } catch(e){}
   let selSet = new Set(), queueOn = false, queueStartId = '', miniLeaving = false, resumeRestored = false;
   try { selSet = new Set(JSON.parse(localStorage.getItem('shimteo.voice.sel') || '[]')); } catch(e){}
@@ -509,7 +510,9 @@ export function mountVoice(panelEl, ctx){
       const p = document.createElement('p'); p.textContent = '아직 첫 음성공양이 기다리고 있어요. 여러분의 마음을 글로 올려 주시면 새벽에 노래로 빚어 드릴게요.';
       e.appendChild(p); box.appendChild(e); return;
     }
-    shown.forEach(t => {
+    const curIdx = shown.findIndex(t => t.id === curId);
+    if (curIdx >= listShown) listShown = curIdx + 1;
+    shown.slice(0, listShown).forEach(t => {
       const row = document.createElement('div'); row.className = 'vc-row'; row.dataset.id = t.id;
       const pb = document.createElement('button'); pb.type = 'button'; pb.className = 'vc-play'; pb.innerHTML = VC_ICO.play;
       pb.setAttribute('aria-label', (t.title || '무제') + ' 재생');
@@ -545,6 +548,12 @@ export function mountVoice(panelEl, ctx){
       row.append(pb, main, makeLike(t.id), bar);
       box.appendChild(row);
     });
+    if (shown.length > listShown){
+      const more = document.createElement('button'); more.type = 'button'; more.className = 'vc-more';
+      more.textContent = '더 보기 (전체 ' + shown.length + '곡 중 ' + Math.min(5, shown.length - listShown) + '곡 더)';
+      more.addEventListener('click', () => { listShown += 5; renderList(); syncUI(); });
+      box.appendChild(more);
+    }
     paintLikes(); paintSel();
   }
   function paintSel(){
