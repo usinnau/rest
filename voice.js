@@ -1,4 +1,4 @@
-/* voice.js v261227-2045b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261227-2050b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -1010,7 +1010,14 @@ export function mountVoice(panelEl, ctx){
     navView('request'); msgEl.hidden = true;
     try { const n = $('#vcInAuthor'); if (!n.value && ctx.nick) n.value = clip(ctx.nick.get(), VC_MAX.author); } catch(e){}
     try { $('#vcInTitle').focus({ preventScroll: true }); } catch(e){}
-    scrollTop();
+    /* 목록 버튼까지 보이게: 폼 맨 위(목록 버튼)가 상단 바 아래에 오도록 맞춥니다 */
+    const toFormTop = () => {
+      const b = $('#vcReqBack'); if (!b) return;
+      const y = b.getBoundingClientRect().top + window.scrollY - 76;
+      window.scrollTo({ top: Math.max(0, y), behavior: 'auto' });
+    };
+    requestAnimationFrame(toFormTop);
+    setTimeout(toFormTop, 350); /* 키보드가 올라온 뒤 한 번 더 맞춥니다 */
   }
   async function doSubmit(){
     if (busy) return;
