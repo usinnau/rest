@@ -1493,7 +1493,7 @@ async function refreshPostsIfStale(){
     if (!Array.isArray(raw) || !raw.length) return;
     const list = filterVisiblePosts(raw);
     if (!list.length) return;
-    if (!posts.length || posts[0].id !== list[0].id || posts.length !== list.length){
+    if (!posts.length || posts[0].id !== list[0].id || posts.length !== list.length || String(posts[0].kBody || '') !== String(list[0].kBody || '')){
       /* 새 글 안내는 기기에 기억한 최신 글 id와 현재 최신 글 id가 실제로
          달라졌을 때만 띄웁니다. 목록 개수 변화나 빈 목록만으로는 띄우지 않습니다.
          그 경우에도 다른 탭에 있거나, 쉼터 글에 그 새 글과 다른 글이 떠 있을
@@ -1535,8 +1535,8 @@ window.addEventListener('pageshow', () => {
 });
 async function loadPosts(){
   try {
-    const tag = expectedLatestPostId() || Math.floor(Date.now()/600000);
-    const r = await fetch(`posts.json?v=${tag}`, { cache: 'no-cache' });
+    const tag = (expectedLatestPostId() || Math.floor(Date.now()/600000)) + '-k1';
+    const r = await fetch(`posts.json?v=${tag}`, { cache: 'no-store' });
     lastPostsCheck = Date.now();
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const raw = await r.json();
