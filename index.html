@@ -1555,7 +1555,7 @@ function seasonIconKey(ymd){
   if ((mo === 3 && da === 1) || (mo === 8 && da === 15)) return 'taeguk';
   if (mo === 12 && (da === 21 || da === 22)) return 'dongji';
   if (mo === 12 && da >= 24 && da <= 26) return 'xmas';
-  return 'lotus';
+  return '';
 }
 function seasonKstToday(){
   try {
@@ -1572,6 +1572,13 @@ function renderSeasonIcon(){
   let q = '';
   try { q = (new URLSearchParams(location.search).get('icon') || '').trim(); } catch(e){}
   const key = SEASON_ICON_KEYS.test(q) ? q : seasonIconKey(seasonKstToday());
+  if (!key || !SEASON_ICONS[key]) {
+    host.innerHTML = '';
+    host.style.display = 'none';
+    host.dataset.season = '';
+    return;
+  }
+  host.style.display = '';
   host.innerHTML = SEASON_ICONS[key].svg;
   host.setAttribute('aria-label', SEASON_ICONS[key].label);
   host.dataset.season = key;
