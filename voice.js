@@ -1,4 +1,4 @@
-/* voice.js v261227-2032b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261227-2033b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -109,7 +109,7 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px;min-width:0;max-
   .vc-bar-grid{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px}
   .vc-side{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:3px}
   .vc-dur{display:flex;align-items:center;gap:5px;margin-top:1px;font-size:11px;color:var(--ink-faint);min-height:15px}
-  .vc-sortbtn{margin-left:auto;min-height:24px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink-soft);font-family:var(--sans);font-size:11.5px;font-weight:600;cursor:pointer}
+  .vc-sortbtn{margin-left:2px;min-height:24px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink-soft);font-family:var(--sans);font-size:11.5px;font-weight:600;cursor:pointer}
   .vc-more{width:100%;min-height:42px;border-radius:14px;border:1px solid var(--line);background:var(--card-2);color:var(--ink-soft);font-family:var(--sans);font-size:13.5px;font-weight:600;cursor:pointer}
   .vc-time{min-width:32px;text-align:center;font-family:var(--mono);font-size:11px;color:var(--ink-faint);letter-spacing:-.02em}
   .vc-seek{flex:1;min-width:0;height:18px;margin:0;accent-color:var(--sage);cursor:pointer}
@@ -583,7 +583,7 @@ export function mountVoice(panelEl, ctx){
         sb.textContent = { random:'랜덤', new:'최신', old:'옛순' }[shelfSort[name]];
         sb.setAttribute('aria-label', name + ' 정렬 바꾸기, 지금 ' + sb.textContent);
         sb.addEventListener('click', () => { shelfSort[name] = shelfSort[name] === 'random' ? 'new' : shelfSort[name] === 'new' ? 'old' : 'random'; renderList(); syncUI(); });
-        h.appendChild(sb);
+        h.insertBefore(sb, cnt);
       }
       const rail = document.createElement('div'); rail.className = 'vc-rail';
       items.forEach(x => rail.appendChild(makeCard(x.t)));
