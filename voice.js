@@ -1,4 +1,4 @@
-/* voice.js v261227-2036b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261227-2045b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -64,6 +64,14 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px;min-width:0;max-
   .vc-eyebrow svg{width:16px;height:16px}
   .vc-title{margin:5px 0 3px;font-family:var(--serif);font-size:21px;font-weight:700;letter-spacing:.01em;color:var(--ink)}
   .vc-sub{margin:0;font-size:13px;color:var(--ink-soft);line-height:1.65}
+  .vc-now{margin-top:10px;padding-top:9px;border-top:1px solid var(--line-soft)}
+  .vc-now-row{display:flex;align-items:center;gap:8px;min-width:0}
+  .vc-now .vc-wave{display:inline-flex;flex:none}
+  .vc-now.paused .vc-wave i{animation-play-state:paused}
+  .vc-now-t{flex:1;min-width:0;font-family:var(--serif);font-size:15px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden}
+  .vc-now-t-in{display:inline-block;white-space:nowrap}
+  .vc-now-t.marquee .vc-now-t-in{animation:vcTitleFlow 7s linear infinite}
+  .vc-next{margin-top:2px;padding-left:31px;font-size:11.5px;color:var(--ink-faint);opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .vc-cta-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
   .vc-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink-soft);font-family:var(--sans);font-size:13.5px;font-weight:600;line-height:1.3;cursor:pointer}
   .vc-btn svg{width:16px;height:16px;flex:none}
@@ -258,6 +266,10 @@ const VC_HTML = `
       <span class="vc-eyebrow">${VC_ICO.note} 음성공양 · 音聲供養</span>
       <h2 class="vc-title">새벽에 빚은 노래</h2>
       <p class="vc-sub">글로 올린 마음을 새벽에 노래로 빚어 함께 듣습니다</p>
+      <div class="vc-now" id="vcNow" hidden>
+        <div class="vc-now-row"><span class="vc-wave" aria-hidden="true"><i></i><i></i><i></i></span><span class="vc-now-t" id="vcNowT"><span class="vc-now-t-in" id="vcNowTIn"></span></span></div>
+        <div class="vc-next" id="vcNext" hidden></div>
+      </div>
     </div>
 
     <div id="vcListWrap">
@@ -859,8 +871,30 @@ export function mountVoice(panelEl, ctx){
     }
     paintMiniProgress(); paintCues(); saveResume(false); if (!mini.hidden) updateMini();
   }
+  function paintNow(){
+    const box = $('#vcNow'); if (!box) return;
+    const t = tracks.find(x => x.id === curId);
+    if (!t || audio.ended){ box.hidden = true; return; }
+    box.hidden = false;
+    box.classList.toggle('paused', audio.paused);
+    const tin = $('#vcNowTIn'), tt = $('#vcNowT');
+    if (tin.textContent !== (t.title || '무제')) tin.textContent = t.title || '무제';
+    const over = tin.scrollWidth - tt.clientWidth;
+    tt.classList.toggle('marquee', over > 4);
+    if (over > 4) tt.style.setProperty('--vc-flow-x', (-over) + 'px');
+    const nx = $('#vcNext');
+    let next = null;
+    if (queueOn){
+      const q = selQueue(); const idx = q.findIndex(x => x.id === curId);
+      next = q[idx + 1] || ((loop && q.length >= 2) ? q[0] : null);
+      if (next && next.id === queueStartId && !loop) next = null;
+    } else if (loop) next = t;
+    nx.hidden = !next;
+    if (next) nx.textContent = '다음 · ' + (next.title || '무제');
+  }
   function syncUI(){
     const playing = !audio.paused && !audio.ended;
+    paintNow();
     panelEl.querySelectorAll('.vc-row').forEach(r => {
       const on = r.dataset.id === curId;
       r.classList.toggle('on', on);
