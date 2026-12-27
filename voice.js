@@ -1,4 +1,4 @@
-/* voice.js v261228-0738b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261228-0744b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -82,7 +82,10 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px;min-width:0;max-
   .vc-btn[disabled]{opacity:.55;cursor:default}
   .vc-head{position:relative}
   .vc-random{position:absolute;top:16px;right:16px;width:64px;height:64px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
-  .vc-random svg{width:18px;height:18px}
+  .vc-random svg{width:22px;height:22px;transition:opacity .6s ease,transform .6s ease}
+  .vc-random .vc-r-txt{font-size:12px;line-height:1.25;letter-spacing:-.02em;transition:opacity .6s ease,transform .6s ease}
+  .vc-random.phase-txt svg{opacity:0;transform:translateY(6px);position:absolute}
+  .vc-random.phase-play .vc-r-txt{opacity:0;transform:translateY(-10px);position:absolute}
   .vc-random:active{transform:scale(.96)}
   .vc-head-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
   .vc-sort{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink-soft);font-family:var(--sans);font-size:12.5px;font-weight:600;cursor:pointer;flex:none}
@@ -268,7 +271,7 @@ const VC_ICO = {
 const VC_HTML = `
   <div class="vc-wrap">
     <div class="vc-head">
-      <span class="vc-eyebrow">${VC_ICO.note} 음성공양 · 音聲供養</span><button type="button" class="vc-random" id="vcRandom" aria-label="오늘의 마음 한 곡 재생"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.6 5.2v13.6L19.2 12z"/></svg><span style="font-size:11px;letter-spacing:-.02em">오늘의 마음</span></button>
+      <span class="vc-eyebrow">${VC_ICO.note} 음성공양 · 音聲供養</span><button type="button" class="vc-random phase-txt" id="vcRandom" aria-label="오늘의 마음 한 곡 재생"><span class="vc-r-txt">오늘의<br>마음</span><svg id="vcRandomIco" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.6 5.2v13.6L19.2 12z"/></svg></button>
       <h2 class="vc-title">새벽에 빚은 노래</h2>
       <p class="vc-sub">글로 올린 마음을 새벽에 노래로 빚어 함께 듣습니다</p>
       <div class="vc-now" id="vcNow" hidden>
@@ -1093,13 +1096,29 @@ export function mountVoice(panelEl, ctx){
     }
   }
   $('#vcQueuePlay').addEventListener('click', () => { queueStartId = ''; playQueue(''); });
-  $('#vcRandom').addEventListener('click', () => {
+  const vcRandomBtn = $('#vcRandom');
+  let vcRandomTimer = 0;
+  function vcRandomCycle(){
+    vcRandomBtn.classList.remove('phase-play'); vcRandomBtn.classList.add('phase-txt');
+    clearTimeout(vcRandomTimer);
+    vcRandomTimer = setTimeout(() => { vcRandomBtn.classList.remove('phase-txt'); vcRandomBtn.classList.add('phase-play'); }, 5000);
+  }
+  function vcRandomIcon(){
+    const playing = todayMindId && curId === todayMindId && !audio.paused;
+    $('#vcRandomIco').innerHTML = playing ? '<path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/>' : '<path d="M8.6 5.2v13.6L19.2 12z"/>';
+  }
+  vcRandomCycle();
+  audio.addEventListener('play', () => { if (curId !== todayMindId) vcRandomCycle(); vcRandomIcon(); });
+  audio.addEventListener('pause', vcRandomIcon);
+  vcRandomBtn.addEventListener('click', () => {
     /* 오늘의 마음: 새로 들어올 때 한 곡을 정해 두고, 탭을 오가도 그 곡 그대로입니다 */
     if (!todayMindId || !tracks.some(t => t.id === todayMindId && !t.hidden)){
       const pool = tracks.filter(t => !t.hidden);
       if (!pool.length) return;
       todayMindId = pool[Math.floor(Math.random() * pool.length)].id;
     }
+    if (curId === todayMindId && !audio.paused){ audio.pause(); return; }
+    if (curId === todayMindId && audio.paused){ audio.play().catch(() => {}); return; }
     playTrack(todayMindId);
   });
   $('#vcOpenReq').addEventListener('click', openReq);
