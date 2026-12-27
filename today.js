@@ -84,6 +84,7 @@ const TODAY_CSS = `  /* ---------- panel: today ---------- */
   .story::first-letter{font-size:1.06em}
   .story-share{display:inline-flex;align-items:center;gap:5px;margin-left:10px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card-2);color:var(--ink-soft);font-family:var(--sans);font-size:12.5px;font-weight:600;line-height:1.4;white-space:nowrap;vertical-align:middle;cursor:pointer;transition:.18s ease}
   .story-share:hover{border-color:var(--sage);color:var(--sage);background:var(--sage-soft)}
+  .story-share.is-on{border-color:var(--sage);color:var(--sage);background:var(--sage-soft)}
   .story-share svg{width:14px;height:14px;flex:0 0 auto}
   .story-share-row{display:inline-flex;align-items:center;gap:6px;margin-left:10px;vertical-align:middle;white-space:nowrap}
   .story-share-row .story-share{margin-left:0}
@@ -637,21 +638,26 @@ function slotKey(s){
   return c ? `seal ${c}` : 'seal';
 }
 
+let heroViewKakao = false;
 function renderHero(p, opts){
+  if (!(opts && opts.keepKakao)) heroViewKakao = false;
   if (!(opts && opts.keepSavedCont)) uncheckTtsSavedContForOther(p.id);
   if (!(opts && opts.keepTts) && typeof stopTts === 'function') stopTts();
   currentPostId = p.id;
   if (!(opts && opts.skipCache)){
     try { localStorage.setItem('shimteo.hero.cache.v1', JSON.stringify(p)); } catch(e){}
   }
+  const hasK = !!(p && String(p.kBody || '').trim());
+  const showK = hasK && heroViewKakao;
+  const viewPost = showK ? Object.assign({}, p, { title: p.kTitle || p.title, body: p.kBody }) : p;
   const img = $('#heroImg');
-  img.src = p.img; img.alt = `${p.title} 그림`;
+  img.src = p.img; img.alt = `${viewPost.title} 그림`;
   const sl = $('#heroSlot'); sl.textContent = p.slot; sl.className = slotKey(p.slot);
   $('#heroDate').textContent = p.date.replace(/-/g,'.').replace(' ', ' · ');
-  $('#heroTitle').textContent = p.title;
+  $('#heroTitle').textContent = viewPost.title;
   $('#heroSrc').textContent = p.sourceDetail || p.source;
-  if (typeof renderHeroBodyTts === 'function') renderHeroBodyTts(p);
-  else $('#heroBody').textContent = p.body;
+  if (typeof renderHeroBodyTts === 'function') renderHeroBodyTts(viewPost, p);
+  else $('#heroBody').textContent = viewPost.body;
   renderArchive();
   renderReadState();
   if (typeof updateTtsContLabel === 'function') updateTtsContLabel(p);
@@ -871,9 +877,11 @@ ttsScrollGuard = createSavedScrollGuard({
   isPlaying:()=>ttsPlaying,
   getLayer:()=>(typeof ttsSavedPicker !== 'undefined' && ttsSavedPicker) ? ttsSavedPicker.layer : null
 });
-function renderHeroBodyTts(post){
+function renderHeroBodyTts(post, basePost){
   const box = $('#heroBody');
   if (!box) return;
+  const orig = basePost || post;
+  const hasK = !!(orig && String(orig.kBody || '').trim());
   box.textContent = '';
   ttsLineEls = [];
   if (post && post.title) ttsLineEls.push($('#heroTitle'));
@@ -897,6 +905,19 @@ function renderHeroBodyTts(post){
   while (box.lastChild && box.lastChild.nodeType === 3 && !box.lastChild.textContent.trim()) box.removeChild(box.lastChild);
   const shareRow = document.createElement('span');
   shareRow.className = 'story-share-row';
+  if (hasK){
+    const kBtn = document.createElement('button');
+    kBtn.className = 'story-share' + (heroViewKakao ? ' is-on' : '');
+    kBtn.id = 'heroKakaoBtn'; kBtn.type = 'button';
+    kBtn.setAttribute('aria-pressed', heroViewKakao ? 'true' : 'false');
+    kBtn.setAttribute('aria-label', heroViewKakao ? '쉼글로 돌아가기' : '카톡 소식 보기');
+    kBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9.1 8.4 8.6 8.6 0 0 1-3.8-.9L3 20.5l1.6-4.7A8.4 8.4 0 1 1 21 11.5Z"/></svg><span>' + (heroViewKakao ? '쉼글' : '소식') + '</span>';
+    kBtn.addEventListener('click', () => {
+      heroViewKakao = !heroViewKakao;
+      renderHero(orig, { keepKakao: true, keepSavedCont: true, skipCache: true });
+    });
+    shareRow.append(kBtn);
+  }
   const shareBtn = document.createElement('button');
   shareBtn.className = 'story-share'; shareBtn.id = 'heroShareBtn'; shareBtn.type = 'button';
   shareBtn.setAttribute('aria-label', '이 글 공유');
