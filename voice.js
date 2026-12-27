@@ -1,4 +1,4 @@
-/* voice.js v261227-1931b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261227-1938b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -364,7 +364,7 @@ export function mountVoice(panelEl, ctx){
   const { toast } = ctx;
   const audio = $('#vcAudio');
   const lyrEl = $('#vcInLyrics'), cntEl = $('#vcCount'), msgEl = $('#vcReqMsg');
-  let tracks = [], loadP = null, loaded = false, view = 'list', curId = '', detailId = '', busy = false, vcOpen = false, loop = false, moodSel = VC_MOODS[0], listShown = 10, sortMode = 'new', randSeed = Math.random();
+  let tracks = [], loadP = null, loaded = false, view = 'list', curId = '', detailId = '', busy = false, vcOpen = false, loop = false, moodSel = VC_MOODS[0], listShown = 7, sortMode = 'mix', randSeed = Math.random();
   try { loop = localStorage.getItem('shimteo.voice.loop') === '1'; } catch(e){}
   let selSet = new Set(), queueOn = false, queueStartId = '', miniLeaving = false, resumeRestored = false;
   try { selSet = new Set(JSON.parse(localStorage.getItem('shimteo.voice.sel') || '[]')); } catch(e){}
@@ -512,10 +512,15 @@ export function mountVoice(panelEl, ctx){
     const shown = tracks.filter(t => !t.hidden).map((t, i) => ({ t, i }));
     const hash = s => { let h = 0; for (let k = 0; k < s.length; k++) h = (h * 31 + s.charCodeAt(k)) >>> 0; return h; };
     const todayKey = new Date().toDateString();
-    if (sortMode === 'new') shown.sort((a, b) => String(b.t.date || '').localeCompare(String(a.t.date || '')) || b.i - a.i);
+    const byNew = (a, b) => String(b.t.date || '').localeCompare(String(a.t.date || '')) || b.i - a.i;
+    if (sortMode === 'mix'){
+      const top = [...shown].sort((a, b) => likeCount(b.t.id) - likeCount(a.t.id) || byNew(a, b)).slice(0, 2);
+      const rest = shown.filter(x => !top.includes(x)).sort(byNew);
+      shown.length = 0; shown.push(...top, ...rest);
+    }
+    else if (sortMode === 'new') shown.sort(byNew);
     else if (sortMode === 'rand') shown.sort((a, b) => hash(a.t.id + randSeed) - hash(b.t.id + randSeed));
-    else if (sortMode === 'like') shown.sort((a, b) => likeCount(b.t.id) - likeCount(a.t.id) || b.i - a.i);
-    else shown.sort((a, b) => hash(a.t.id + todayKey) - hash(b.t.id + todayKey));
+    else shown.sort((a, b) => likeCount(b.t.id) - likeCount(a.t.id) || byNew(a, b));
     const shownT = shown.map(x => x.t);
     if (!shownT.length){
       const e = document.createElement('div'); e.className = 'vc-empty';
@@ -992,13 +997,13 @@ export function mountVoice(panelEl, ctx){
       busy = false; btn.disabled = false; btn.textContent = old;
     }
   }
-  const SORT_MODES = [['new', '최신', VC_ICO.sortNew], ['rand', '랜덤', VC_ICO.sortRand], ['like', '좋아요', VC_ICO.like], ['today', '오늘', VC_ICO.sortToday]];
+  const SORT_MODES = [['mix', '추천', VC_ICO.sortToday], ['new', '최신', VC_ICO.sortNew], ['rand', '랜덤', VC_ICO.sortRand], ['like', '좋아요', VC_ICO.like]];
   function paintSort(){ const m = SORT_MODES.find(x => x[0] === sortMode) || SORT_MODES[0]; $('#vcSort').innerHTML = m[2] + '<span>' + m[1] + '</span>'; }
   $('#vcSort').addEventListener('click', () => {
     const i = SORT_MODES.findIndex(x => x[0] === sortMode);
     sortMode = SORT_MODES[(i + 1) % SORT_MODES.length][0];
     if (sortMode === 'rand') randSeed = Math.random();
-    listShown = 10; paintSort(); renderList(); syncUI();
+    listShown = 7; paintSort(); renderList(); syncUI();
   });
   paintSort();
   $('#vcQueuePlay').addEventListener('click', () => { queueStartId = ''; playQueue(''); });
