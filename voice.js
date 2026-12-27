@@ -1,4 +1,4 @@
-/* voice.js v261227-2033b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261227-2036b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -109,6 +109,7 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px;min-width:0;max-
   .vc-bar-grid{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px}
   .vc-side{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:3px}
   .vc-dur{display:flex;align-items:center;gap:5px;margin-top:1px;font-size:11px;color:var(--ink-faint);min-height:15px}
+  .vc-like-empty{flex:0 0 min(62vw,182px);display:grid;place-items:center;min-height:52px;padding:8px 10px;border-radius:14px;border:1px dashed var(--line);background:var(--card-2);color:var(--ink-soft);font-size:12.5px;text-align:center;box-sizing:border-box}
   .vc-sortbtn{margin-left:2px;min-height:24px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink-soft);font-family:var(--sans);font-size:11.5px;font-weight:600;cursor:pointer}
   .vc-more{width:100%;min-height:42px;border-radius:14px;border:1px solid var(--line);background:var(--card-2);color:var(--ink-soft);font-family:var(--sans);font-size:13.5px;font-weight:600;cursor:pointer}
   .vc-time{min-width:32px;text-align:center;font-family:var(--mono);font-size:11px;color:var(--ink-faint);letter-spacing:-.02em}
@@ -573,7 +574,7 @@ export function mountVoice(panelEl, ctx){
       ['노래', sorted('노래', all.filter(isSong))],
     ];
     shelves.forEach(([name, items]) => {
-      if (!items.length) return;
+      if (!items.length && name !== '좋아요 많은 곡') return;
       const sec = document.createElement('section'); sec.className = 'vc-shelf';
       const h = document.createElement('h3'); h.className = 'vc-shelf-h';
       h.textContent = name;
@@ -586,6 +587,11 @@ export function mountVoice(panelEl, ctx){
         h.insertBefore(sb, cnt);
       }
       const rail = document.createElement('div'); rail.className = 'vc-rail';
+      if (!items.length){
+        const e = document.createElement('div'); e.className = 'vc-like-empty';
+        e.textContent = '마음에 드는 곡에 좋아요를 눌러 보세요';
+        rail.appendChild(e);
+      }
       items.forEach(x => rail.appendChild(makeCard(x.t)));
       sec.append(h, rail); box.appendChild(sec);
     });
