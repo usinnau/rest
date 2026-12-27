@@ -105,29 +105,54 @@ function showToast(msg) {
   showToast._t = setTimeout(() => { el.style.display = "none"; }, 1800);
 }
 
+const MOOD_DESC = {
+  "고요한 사찰": "잔잔한 싱잉볼·풍경·고요한 산사 공간감 배경",
+  "잔잔한 피아노": "부드럽고 느린 솔로 피아노 반주 배경",
+  "목탁·염불": "차분하고 일정한 목탁 박자와 은은한 염불 울림 배경",
+  "은은한 국악": "가야금·대금 중심의 담담한 국악 반주 배경",
+  "어쿠스틱": "따뜻하고 잔잔한 어쿠스틱 기타 아르페지오 배경"
+};
+
+function makeSlugFile(it) {
+  const today = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+  const tail = (it.reqId || "item").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 8) || "item";
+  return `${today}-${tail}.m4a`;
+}
+
 function makePrompt(it) {
-  const kindLabel = it.kind === "narration" ? "낭독 (kind: \"narration\")" : "노래 (kind: \"song\")";
-  const vocalLabel = it.vocal === "male" ? "남성 (male)" : "여성 (female)";
+  const isNarr = it.kind === "narration";
+  const kindLabel = isNarr ? "낭독 (kind: \"narration\")" : "노래 (kind: \"song\")";
+  const vocalLabel = it.vocal === "male" ? "남성 목소리 (male)" : "여성 목소리 (female)";
+  const mood = it.mood || "고요한 사찰";
+  const moodDesc = MOOD_DESC[mood] || "차분하고 고요한 배경음";
+  const file = makeSlugFile(it);
+  const lines = it.lyrics.split("\n").filter(Boolean);
   return [
-    `[음성공양 제작]`,
+    `[음성공양 제작 — 아래 조건 그대로]`,
     `- reqId: ${it.reqId}`,
     `- 종류: ${kindLabel}`,
     `- 제목: ${it.title}`,
     `- 작성자: ${it.author}`,
-    `- 성별: ${vocalLabel}`,
-    `- 분위기: ${it.mood || "고요한 사찰"}`,
-    `- 포맷: m4a 96kbps · 5MB 이하 · 영문 파일명(audio/voice/YYYY-MM-DD-slug.m4a)`,
-    `- 규칙: 제목·작성자·가사 원문은 띄어쓰기·기호까지 한 글자도 바꾸지 말 것. cues는 [[시작초,"줄"],...] 형식 소수점 둘째 자리까지.`,
-    `- 원문:`,
+    `- 목소리: ${vocalLabel}`,
+    `- 배경 분위기: ${mood} (${moodDesc})`,
+    `- 저장 파일명: audio/voice/${file} (m4a 96kbps · 5MB 이하)`,
+    `- 필수 규칙:`,
+    `  1) 제목·작성자·원문(${lines.length}줄)은 띄어쓰기·기호까지 한 글자도 바꾸거나 줄을 추가하지 말 것`,
+    `  2) 목소리 성별과 배경 분위기를 실제 음원에 정확히 반영할 것 (또박또박한 표준 한국어, 끝음 선명하게)`,
+    `  3) voice-data.json 키 이름은 반드시 src (audio 금지), rev는 기존 값에서 +1`,
+    `  4) cues는 [[시작초,"줄"],...] 형식 (정수·일정 간격 추측 금지, 실제 음성에 맞춰 소수점 둘째 자리까지)`,
+    `- 원문 (${lines.length}줄):`,
     it.lyrics
   ].join("\n");
 }
 
 function makeJsonStub(it) {
   const today = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
-  const cues = it.lyrics.split("\n").filter(Boolean).map((line, i) => [+(i * 4.5).toFixed(2), line]);
+  const idTail = (it.reqId || "001").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 6) || "001";
+  const file = makeSlugFile(it);
+  const cues = it.lyrics.split("\n").filter(Boolean).map(line => [0.00, line]);
   return JSON.stringify({
-    id: `vc-${today.replaceAll("-", "")}-001`,
+    id: `vc-${today.replaceAll("-", "")}-${idTail}`,
     reqId: it.reqId,
     date: today,
     title: it.title,
@@ -137,8 +162,8 @@ function makeJsonStub(it) {
     mood: it.mood || "고요한 사찰",
     lyrics: it.lyrics,
     instrumental: false,
-    src: `audio/voice/${today}-slug.m4a`,
-    duration: 60,
+    src: `audio/voice/${file}`,
+    duration: 0,
     likes: 0,
     hidden: false,
     cues,
