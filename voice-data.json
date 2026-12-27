@@ -1,5 +1,5 @@
 {
-  "rev": 20,
+  "rev": 21,
   "updated": "2026-12-27",
   "tracks": [
     {
@@ -12,7 +12,6 @@
       "vocal": "male",
       "mood": "고요한 사찰",
       "lyrics": "숨을 한 번 천천히 들이쉬고\n오늘 하루를 조용히 내려놓습니다\n잘한 일도 서툴렀던 일도\n모두 지나가는 구름 같았습니다\n이 밤 만큼은 애쓰지 말고\n마음의 등불 하나만 켜 두세요\n오늘 하루도 정말 고마웠습니다",
-      "audio": "audio/voice/2026-12-27-thankful-for-today.m4a",
       "duration": 32,
       "cues": [
         [
@@ -44,7 +43,11 @@
           "오늘 하루도 정말 고마웠습니다"
         ]
       ],
-      "source": "gemini"
+      "source": "gemini",
+      "src": "audio/voice/2026-12-27-thankful-for-today.m4a",
+      "instrumental": false,
+      "hidden": false,
+      "likes": 0
     },
     {
       "id": "vc-20261227-gem02",
@@ -56,7 +59,6 @@
       "vocal": "male",
       "mood": "어쿠스틱",
       "lyrics": "바쁜 걸음 조금 늦추고\n창밖 바람 한 번 들어 보세요\n어제의 걱정도 내일의 일도\n잠시만 여기 내려 두세요\n천천히 마신 차 한 잔처럼\n따뜻한 숨이 마음 채우면\n다시 걸을 힘이 조용히 돋아납니다",
-      "audio": "audio/voice/2026-12-27-rest-for-a-while.m4a",
       "duration": 63,
       "cues": [
         [
@@ -88,7 +90,11 @@
           "다시 걸을 힘이 조용히 돋아납니다"
         ]
       ],
-      "source": "gemini"
+      "source": "gemini",
+      "src": "audio/voice/2026-12-27-rest-for-a-while.m4a",
+      "instrumental": false,
+      "hidden": false,
+      "likes": 0
     },
     {
       "id": "vc-20261227-gem01",
@@ -100,7 +106,6 @@
       "vocal": "female",
       "mood": "고요한 사찰",
       "lyrics": "흔들리는 물결 위에도\n연꽃은 조용히 피어납니다\n바람이 불어와 잠시 젖어도\n맑은 향기 잃지 않네요\n어지러운 세상 한가운데서\n나는 오늘도 숨을 고릅니다\n고요한 마음 그대로 피어납니다",
-      "audio": "audio/voice/2026-12-27-quietly-like-a-lotus.m4a",
       "duration": 63,
       "cues": [
         [
@@ -132,7 +137,11 @@
           "고요한 마음 그대로 피어납니다"
         ]
       ],
-      "source": "gemini"
+      "source": "gemini",
+      "src": "audio/voice/2026-12-27-quietly-like-a-lotus.m4a",
+      "instrumental": false,
+      "hidden": false,
+      "likes": 0
     },
     {
       "id": "vc-20261226-001",
