@@ -1,4 +1,4 @@
-/* voice.js v261227-2330b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261228-0738b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -80,6 +80,10 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px;min-width:0;max-
   html[data-theme="dark"] .vc-btn.pri{background:linear-gradient(180deg,#7FA287,#5E7F66);color:#10130F}
   .vc-btn.sm{min-height:34px;padding:5px 11px;font-size:12.5px;font-weight:500}
   .vc-btn[disabled]{opacity:.55;cursor:default}
+  .vc-head{position:relative}
+  .vc-random{position:absolute;top:16px;right:16px;width:64px;height:64px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+  .vc-random svg{width:18px;height:18px}
+  .vc-random:active{transform:scale(.96)}
   .vc-head-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
   .vc-sort{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink-soft);font-family:var(--sans);font-size:12.5px;font-weight:600;cursor:pointer;flex:none}
   .vc-sort svg{width:15px;height:15px;flex:none}
@@ -264,7 +268,7 @@ const VC_ICO = {
 const VC_HTML = `
   <div class="vc-wrap">
     <div class="vc-head">
-      <span class="vc-eyebrow">${VC_ICO.note} 음성공양 · 音聲供養</span>
+      <span class="vc-eyebrow">${VC_ICO.note} 음성공양 · 音聲供養</span><button type="button" class="vc-random" id="vcRandom" aria-label="오늘의 마음 한 곡 재생"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.6 5.2v13.6L19.2 12z"/></svg><span style="font-size:11px;letter-spacing:-.02em">오늘의 마음</span></button>
       <h2 class="vc-title">새벽에 빚은 노래</h2>
       <p class="vc-sub">글로 올린 마음을 새벽에 노래로 빚어 함께 듣습니다</p>
       <div class="vc-now" id="vcNow" hidden>
@@ -398,7 +402,7 @@ export function mountVoice(panelEl, ctx){
   let shelfSort = { '낭독':'random', '노래':'random' };
   let tracks = [], loadP = null, loaded = false, view = 'list', curId = '', detailId = '', busy = false, vcOpen = false, loop = false, moodSel = VC_MOODS[0], listShown = 7, sortMode = 'new', randSeed = Math.random();
   try { loop = localStorage.getItem('shimteo.voice.loop') === '1'; } catch(e){}
-  let playTable = [], tableIdx = -1; /* 전용 재생 테이블: 이전·현재·다음·이어가기가 이것 하나만 봅니다 */
+  let playTable = [], tableIdx = -1, todayMindId = ''; /* 전용 재생 테이블: 이전·현재·다음·이어가기가 이것 하나만 봅니다 */
   let selSet = new Set(), queueOn = false, queueStartId = '', miniLeaving = false, resumeRestored = false;
   try { selSet = new Set(JSON.parse(localStorage.getItem('shimteo.voice.sel') || '[]')); } catch(e){}
   const saveSel = () => { try { localStorage.setItem('shimteo.voice.sel', JSON.stringify([...selSet])); } catch(e){} };
@@ -1089,6 +1093,15 @@ export function mountVoice(panelEl, ctx){
     }
   }
   $('#vcQueuePlay').addEventListener('click', () => { queueStartId = ''; playQueue(''); });
+  $('#vcRandom').addEventListener('click', () => {
+    /* 오늘의 마음: 새로 들어올 때 한 곡을 정해 두고, 탭을 오가도 그 곡 그대로입니다 */
+    if (!todayMindId || !tracks.some(t => t.id === todayMindId && !t.hidden)){
+      const pool = tracks.filter(t => !t.hidden);
+      if (!pool.length) return;
+      todayMindId = pool[Math.floor(Math.random() * pool.length)].id;
+    }
+    playTrack(todayMindId);
+  });
   $('#vcOpenReq').addEventListener('click', openReq);
   $('#vcReqBack').addEventListener('click', backToList);
   $('#vcDoneBack').addEventListener('click', backToList);
