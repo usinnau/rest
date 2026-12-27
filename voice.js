@@ -1,4 +1,4 @@
-/* voice.js v261227-2238b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261227-2242b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -911,11 +911,10 @@ export function mountVoice(panelEl, ctx){
     let next = histIdx < playHist.length - 1 ? (tracks.find(x => x.id === playHist[histIdx + 1] && !x.hidden) || null) : null;
     if (!next && queueOn){
       const q = selQueue(); const idx = q.findIndex(x => x.id === curId);
-      next = q[idx + 1] || ((loop && q.length >= 2) ? q[0] : null);
+      next = (idx >= 0 ? q[idx + 1] : null) || ((loop && q.length >= 2) ? (q.find(x => x.id !== curId) || q[0]) : null);
       if (next && next.id === queueStartId && !loop) next = null;
     } else if (loop) next = null; /* 한 곡 반복은 다음 곡으로 표시하지 않습니다 */
     if (next && next.id === curId) next = null;
-    if (prev && next && prev.id === next.id) next = null; /* 같으면 이전 곡을 남기고 다음 곡만 숨깁니다 */
     nx.hidden = !next;
     nx.dataset.id = next ? next.id : '';
     if (next){ nx.textContent = '다음 · ' + (next.title || '무제'); nx.setAttribute('aria-label', '다음 곡 ' + (next.title || '무제') + ' 재생'); }
