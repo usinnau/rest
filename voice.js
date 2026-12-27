@@ -1,4 +1,4 @@
-/* voice.js v261228-0852b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261228-0856b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -103,8 +103,10 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px;min-width:0;max-
   @keyframes vcWave{0%,100%{height:4px}50%{height:11px}}
   .vc-row.playing .vc-wave{display:inline-flex}
   @media (prefers-reduced-motion:reduce){.vc-wave i{animation:none;height:9px}}
-  #vcSelClear{position:fixed;left:calc(50% + 108px);bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:65;box-shadow:0 10px 24px -12px rgba(0,0,0,.45);white-space:nowrap;overflow:hidden;transition:max-width .6s ease,padding .6s ease}
-  #vcSelClear.shrunk{max-width:38px;padding-left:0;padding-right:0;text-align:center}
+  #vcSelClear{position:fixed;left:calc(50% + 92px);max-width:calc(50vw - 100px);bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:65;box-shadow:0 10px 24px -12px rgba(0,0,0,.45);white-space:nowrap;overflow:hidden;transition:max-width .6s ease,padding .6s ease}
+  #vcSelClear.shrunk{max-width:38px !important;padding-left:0;padding-right:0;text-align:center}
+  #vcSelClear .vc-clear-txt{transition:opacity .5s ease}
+  #vcSelClear.shrunk .vc-clear-txt{opacity:0}
   #vcQueuePlay{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:65;box-shadow:0 10px 24px -12px rgba(0,0,0,.45)}
   .vc-empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:24px 16px;border-radius:var(--radius);border:1px dashed var(--line);background:var(--card-2);color:var(--ink-soft);font-size:13.5px;line-height:1.8;text-align:center}
   .vc-empty svg{width:32px;height:32px;color:var(--sage);opacity:.85}
@@ -288,7 +290,7 @@ const VC_HTML = `
         <div class="vc-mine-list" id="vcMineList"></div>
       </div>
       <div class="vc-cta-row" style="justify-content:space-between">
-        <button type="button" class="vc-btn" id="vcQueuePlay" hidden>선택곡 연속 듣기</button><button type="button" class="vc-btn" id="vcSelClear" hidden aria-label="선택곡 모두 해제">× 선택곡 모두 해제</button>
+        <button type="button" class="vc-btn" id="vcQueuePlay" hidden>선택곡 연속 듣기</button><button type="button" class="vc-btn" id="vcSelClear" hidden aria-label="선택곡 모두 해제">×<span class="vc-clear-txt"> 선택곡 모두 해제</span></button>
         <button type="button" class="vc-btn pri" id="vcOpenReq" style="margin-left:auto">${VC_ICO.pen} 음성공양 신청하기</button>
       </div>
     </div>
