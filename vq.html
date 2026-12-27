@@ -70,8 +70,6 @@
   <h1>음성공양 신청 목록</h1>
   <div id="summary" class="summary">불러오는 중...</div>
   <div class="bar">
-    <button id="fWait" class="btn active" type="button">대기만</button>
-    <button id="fAll" class="btn" type="button">전체</button>
     <button id="reloadBtn" class="btn" type="button">새로고침</button>
     <a class="btn" href="https://github.com/usinnau/rest/upload/main/audio/voice" target="_blank" rel="noopener">음원 업로드</a>
     <a class="btn" href="https://github.com/usinnau/rest/edit/main/voice-data.json" target="_blank" rel="noopener">voice-data.json</a>
@@ -192,27 +190,22 @@ function esc(s) {
 
 function render() {
   const waiting = items.filter(x => !x.done);
-  const doneCnt = items.length - waiting.length;
-  document.getElementById("summary").textContent = `대기 ${waiting.length}건 · 완료 ${doneCnt}건 · 전체 ${items.length}건`;
-  document.getElementById("fWait").classList.toggle("active", !showAll);
-  document.getElementById("fAll").classList.toggle("active", showAll);
+  document.getElementById("summary").textContent = `대기 ${waiting.length}건`;
 
-  const list = showAll ? items : waiting;
   const wrap = document.getElementById("list");
-  if (!list.length) {
-    wrap.innerHTML = `<div class="empty">${showAll ? "신청 내역이 없습니다." : "대기 중인 신청이 없습니다."}</div>`;
+  if (!waiting.length) {
+    wrap.innerHTML = `<div class="empty">대기 중인 신청이 없습니다.</div>`;
     return;
   }
   wrap.innerHTML = "";
-  list.forEach((it, idx) => {
+  waiting.forEach((it) => {
     const card = document.createElement("div");
-    card.className = "card" + (it.done ? " is-done" : "");
+    card.className = "card";
     const isNarr = it.kind === "narration";
     const vocalKo = it.vocal === "male" ? "남성" : (it.vocal === "female" ? "여성" : "기본");
     card.innerHTML = `
       <div class="head">
         <span class="badge ${isNarr ? "b-narr" : "b-song"}">${isNarr ? "낭독" : "노래"}</span>
-        ${it.done ? `<span class="badge b-done">완료</span>` : ""}
         <span class="title">${esc(it.title)}</span>
       </div>
       <div class="meta">작성자: ${esc(it.author)} · ${vocalKo} · ${esc(it.mood || "-")} · reqId: ${esc(it.reqId)}</div>
@@ -262,8 +255,6 @@ async function load() {
   }
 }
 
-document.getElementById("fWait").onclick = () => { showAll = false; render(); };
-document.getElementById("fAll").onclick = () => { showAll = true; render(); };
 document.getElementById("reloadBtn").onclick = load;
 load();
 </script>
