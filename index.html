@@ -1749,7 +1749,7 @@ function bumpWithActive(d, field){
 
 /* ---------- 분리 페이지 공통 로더 표 (두 번째 분리부터 등록, 다이어그램 기존 방식 유지) ---------- */
 /* 파일별 버전: 수정한 파일의 버전만 올립니다. 하단 표시는 본채·페이지 중 가장 최신을 자동으로 골라 보여주므로 따로 기입하지 않습니다. */
-const PAGE_VERS = { candle:'v261226-1302b', jae:'v261226-1302b', bow:'v261226-1302b', sagyeong:'v261226-1440b', lantern:'v261226-1302b', breath:'v261226-2316b', cal:'v261226-1302b', today:'v261227-1213a', nikaya:'v261227-1034b', diagram:'v261227-0852a', voice:'v261227-1017a' };
+const PAGE_VERS = { candle:'v261226-1302b', jae:'v261226-1302b', bow:'v261226-1302b', sagyeong:'v261226-1440b', lantern:'v261226-1302b', breath:'v261226-2316b', cal:'v261226-1302b', today:'v261227-1219a', nikaya:'v261227-1034b', diagram:'v261227-0852a', voice:'v261227-1017a' };
 const PAGE_LOADERS = {
   candle: {
     panelId: 'panel-candle',
@@ -4520,8 +4520,8 @@ document.addEventListener('visibilitychange', ()=>{ if (!document.hidden) syncJa
    · <audio> 는 탭 패널 바깥에 있어 탭을 옮겨도 소리가 끊기지 않습니다
    ============================================================ */
 const RADIO_CHANNELS = [
-  { name:'자연의 소리', hls:false, tracks:['audio/radio/nature1.m4a','audio/radio/nature2.m4a','audio/radio/nature3.m4a','audio/radio/nature4.m4a','audio/radio/nature5.m4a'] },
-  { name:'명상 음악', hls:false, tracks:['audio/radio/meditation1.m4a','audio/radio/meditation2.m4a','audio/radio/meditation3.m4a','audio/radio/meditation4.m4a','audio/radio/meditation5.m4a'] }
+  { name:'자연의 소리', hls:false, tracks:['audio/radio/nature1.mp3','audio/radio/nature2.mp3','audio/radio/nature3.mp3','audio/radio/nature4.mp3','audio/radio/nature5.mp3'] },
+  { name:'명상 음악', hls:false, tracks:['audio/radio/meditation1.mp3','audio/radio/meditation2.mp3','audio/radio/meditation3.mp3','audio/radio/meditation4.mp3','audio/radio/meditation5.mp3'] }
 ];
 let radioLastSrc = '';
 function radioPickTrack(ch){

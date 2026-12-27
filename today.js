@@ -844,8 +844,8 @@ function armReadSentinel(){
 /* ---------- 글 듣기 (브라우저 기본 TTS + 화면 꺼짐 방지 + 자동 읽음/이어 듣기) ---------- */
 const TTS_CONT_LS = 'shimteo.tts.cont', TTS_BG_LS = 'shimteo.tts.bg';
 const TTS_BG_SRCS = {
-  meditation: ['audio/radio/meditation1.m4a','audio/radio/meditation2.m4a','audio/radio/meditation3.m4a','audio/radio/meditation4.m4a','audio/radio/meditation5.m4a'],
-  nature: ['audio/radio/nature1.m4a','audio/radio/nature2.m4a','audio/radio/nature3.m4a','audio/radio/nature4.m4a','audio/radio/nature5.m4a']
+  meditation: ['audio/radio/meditation1.mp3','audio/radio/meditation2.mp3','audio/radio/meditation3.mp3','audio/radio/meditation4.mp3','audio/radio/meditation5.mp3'],
+  nature: ['audio/radio/nature1.mp3','audio/radio/nature2.mp3','audio/radio/nature3.mp3','audio/radio/nature4.mp3','audio/radio/nature5.mp3']
 };
 let ttsBgLastSrc = '';
 function pickTtsBgSrc(mode){
