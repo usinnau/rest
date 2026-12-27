@@ -1,4 +1,4 @@
-/* voice.js v261227-2025b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261227-2032b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -107,7 +107,7 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px;min-width:0;max-
   .vc-tag{padding:0 6px;border-radius:999px;background:var(--gold-soft);color:#8C6A2C;font-size:11px;white-space:nowrap}
   html[data-theme="dark"] .vc-tag{color:var(--gold)}
   .vc-bar-grid{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px}
-  .vc-side{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+  .vc-side{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:3px}
   .vc-dur{display:flex;align-items:center;gap:5px;margin-top:1px;font-size:11px;color:var(--ink-faint);min-height:15px}
   .vc-sortbtn{margin-left:auto;min-height:24px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink-soft);font-family:var(--sans);font-size:11.5px;font-weight:600;cursor:pointer}
   .vc-more{width:100%;min-height:42px;border-radius:14px;border:1px solid var(--line);background:var(--card-2);color:var(--ink-soft);font-family:var(--sans);font-size:13.5px;font-weight:600;cursor:pointer}
@@ -116,13 +116,13 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px;min-width:0;max-
   .vc-loop{width:32px;height:32px;padding:0;flex:none;border-radius:50%;border:1px solid var(--line-soft);background:transparent;color:var(--ink-faint);display:grid;place-items:center;cursor:pointer}
   .vc-loop svg{width:16px;height:16px}
   .vc-loop[aria-pressed="true"]{color:var(--sage);border-color:rgba(76,107,83,.45);background:var(--sage-soft)}
-  .vc-check{width:26px;height:26px;padding:0;flex:none;border-radius:50%;border:2px solid var(--ink-soft);background:transparent;color:var(--ink-soft);display:grid;place-items:center;cursor:pointer}
-  .vc-check svg{width:13px;height:13px}
+  .vc-check{width:20px;height:20px;padding:0;flex:none;border-radius:50%;border:2px solid var(--ink-soft);background:transparent;color:var(--ink-soft);display:grid;place-items:center;cursor:pointer}
+  .vc-check svg{width:11px;height:11px}
   .vc-check[aria-pressed="true"]{background:var(--sage);border-color:transparent;color:#fff}
   html[data-theme="dark"] .vc-check[aria-pressed="true"]{background:#7FA287;color:#10130F}
   .vc-row.sel{border-color:rgba(76,107,83,.45)}
-  .vc-like{display:inline-flex;align-items:center;gap:3px;min-height:26px;padding:2px 7px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink-soft);font-family:var(--sans);font-size:12px;font-weight:600;line-height:1;cursor:pointer;align-self:center;touch-action:manipulation}
-  .vc-like svg{width:13px;height:13px;flex:none}
+  .vc-like{display:inline-flex;align-items:center;gap:2px;min-height:20px;padding:1px 6px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink-soft);font-family:var(--sans);font-size:11px;font-weight:600;line-height:1;cursor:pointer;align-self:center;touch-action:manipulation}
+  .vc-like svg{width:11px;height:11px;flex:none}
   .vc-like[aria-pressed="true"]{border-color:#d98a9e;background:#fbeef1;color:#b23a5e}
   .vc-like[aria-pressed="true"] svg path{fill:#d94f70;stroke:#d94f70}
   html[data-theme="dark"] .vc-like[aria-pressed="true"]{background:rgba(217,79,112,.16);border-color:rgba(217,138,158,.55);color:#F2A9BC}
