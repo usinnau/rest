@@ -1,4 +1,4 @@
-/* voice.js v261227-1952b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261227-1959b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -81,6 +81,19 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px;min-width:0;max-
   .vc-rail{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px;scrollbar-width:none;min-width:0;max-width:100%;box-sizing:border-box}
   .vc-rail::-webkit-scrollbar{display:none}
   .vc-rail .vc-row{flex:0 0 min(72vw,218px);scroll-snap-align:start;box-sizing:border-box}
+  .vc-cover{grid-column:1/-1;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.92);background:linear-gradient(135deg,#7FA287,#405B47)}
+  .vc-cover svg{width:22px;height:22px}
+  .vc-cover[data-mood="잔잔한 피아노"]{background:linear-gradient(135deg,#93A7C4,#4E6484)}
+  .vc-cover[data-mood="목탁·염불"]{background:linear-gradient(135deg,#C49A3F,#8C6A2C)}
+  .vc-cover[data-mood="은은한 국악"]{background:linear-gradient(135deg,#B07A5B,#7A4A34)}
+  .vc-cover[data-mood="어쿠스틱"]{background:linear-gradient(135deg,#C4A484,#8A6A4A)}
+  .vc-wave{display:none;align-items:flex-end;gap:2px;height:14px}
+  .vc-wave i{width:3px;border-radius:2px;background:var(--sage);animation:vcWave 1s ease-in-out infinite}
+  .vc-wave i:nth-child(2){animation-delay:.18s}.vc-wave i:nth-child(3){animation-delay:.36s}
+  @keyframes vcWave{0%,100%{height:5px}50%{height:14px}}
+  .vc-row.playing .vc-wave{display:inline-flex}
+  @media (prefers-reduced-motion:reduce){.vc-wave i{animation:none;height:9px}}
+  #vcQueuePlay{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:65;box-shadow:0 10px 24px -12px rgba(0,0,0,.45)}
   .vc-empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:24px 16px;border-radius:var(--radius);border:1px dashed var(--line);background:var(--card-2);color:var(--ink-soft);font-size:13.5px;line-height:1.8;text-align:center}
   .vc-empty svg{width:32px;height:32px;color:var(--sage);opacity:.85}
   .vc-empty p{margin:0}
@@ -95,7 +108,7 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px;min-width:0;max-
   .vc-m{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;margin-top:2px;font-size:11.5px;color:var(--ink-faint);min-height:20px;overflow:hidden}
   .vc-tag{padding:1px 8px;border-radius:999px;background:var(--gold-soft);color:#8C6A2C;font-size:11px;white-space:nowrap}
   html[data-theme="dark"] .vc-tag{color:var(--gold)}
-  .vc-bar-grid{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin-top:0}
+  .vc-bar-grid{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px}
   .vc-more{width:100%;min-height:42px;border-radius:14px;border:1px solid var(--line);background:var(--card-2);color:var(--ink-soft);font-family:var(--sans);font-size:13.5px;font-weight:600;cursor:pointer}
   .vc-time{min-width:32px;text-align:center;font-family:var(--mono);font-size:11px;color:var(--ink-faint);letter-spacing:-.02em}
   .vc-seek{flex:1;min-width:0;height:18px;margin:0;accent-color:var(--sage);cursor:pointer}
@@ -530,13 +543,7 @@ export function mountVoice(panelEl, ctx){
     main.append(tt, mm);
     main.addEventListener('click', () => openDetail(t.id));
     const bar = document.createElement('div'); bar.className = 'vc-bar-grid';
-    const cur = document.createElement('span'); cur.className = 'vc-time'; cur.textContent = '0:00';
-    const seek = document.createElement('input'); seek.type = 'range'; seek.className = 'vc-seek'; seek.min = 0; seek.max = t.duration || 1; seek.step = 0.1; seek.value = 0;
-    seek.setAttribute('aria-label', (t.title || '무제') + ' 재생 위치');
-    seek.addEventListener('input', () => { if (t.id === curId) audio.currentTime = +seek.value || 0; else seek.value = 0; });
-    const tot = document.createElement('span'); tot.className = 'vc-time'; tot.textContent = t.duration ? fmt(t.duration) : '0:00';
-    const lp = document.createElement('button'); lp.type = 'button'; lp.className = 'vc-loop'; lp.setAttribute('aria-pressed', String(loop)); lp.setAttribute('aria-label', '반복 재생'); lp.innerHTML = VC_ICO.loop;
-    lp.addEventListener('click', toggleLoop);
+    const dur = document.createElement('span'); dur.className = 'vc-time'; dur.textContent = t.duration ? fmt(t.duration) : '';
     const ck = document.createElement('button'); ck.type = 'button'; ck.className = 'vc-check';
     ck.setAttribute('aria-pressed', String(selSet.has(t.id))); ck.setAttribute('aria-label', (t.title || '무제') + ' 선택곡에 넣기');
     ck.innerHTML = VC_ICO.checkMark;
@@ -545,8 +552,11 @@ export function mountVoice(panelEl, ctx){
       else { selSet.add(t.id); if (t.id === curId){ queueOn = true; queueStartId = t.id; } }
       saveSel(); paintSel(); applyLoop(); saveResume(true);
     });
-    bar.append(cur, seek, tot, lp, ck);
-    row.append(pb, main, makeLike(t.id), bar);
+    bar.append(dur, ck);
+    const cover = document.createElement('div'); cover.className = 'vc-cover'; cover.dataset.mood = t.mood || ''; cover.innerHTML = VC_ICO.note;
+    const wave = document.createElement('span'); wave.className = 'vc-wave'; wave.innerHTML = '<i></i><i></i><i></i>';
+    bar.insertBefore(wave, bar.firstChild);
+    row.append(cover, pb, main, makeLike(t.id), bar);
     return row;
   }
   function renderList(){
@@ -833,10 +843,6 @@ export function mountVoice(panelEl, ctx){
     const t = tracks.find(x => x.id === curId); if (!t) return;
     const dur = (isFinite(audio.duration) && audio.duration > 0) ? audio.duration : (t.duration || 0);
     const pos = audio.currentTime || 0;
-    panelEl.querySelectorAll('.vc-row.on').forEach(row => {
-      const s = row.querySelector('.vc-seek'); s.max = dur || 1; s.value = pos;
-      const ts = row.querySelectorAll('.vc-time'); ts[0].textContent = fmt(pos); ts[1].textContent = fmt(dur);
-    });
     if (view === 'detail' && detailId === curId){
       const s = $('#vcDSeek'); if (s){ s.max = dur || 1; s.value = pos; }
       const c = $('#vcDCur'); if (c) c.textContent = fmt(pos);
@@ -849,12 +855,11 @@ export function mountVoice(panelEl, ctx){
     panelEl.querySelectorAll('.vc-row').forEach(r => {
       const on = r.dataset.id === curId;
       r.classList.toggle('on', on);
+      r.classList.toggle('playing', on && playing);
       const t = tracks.find(x => x.id === r.dataset.id) || {};
       const pb = r.querySelector('.vc-play');
       pb.innerHTML = (on && playing) ? VC_ICO.pause : VC_ICO.play;
       pb.setAttribute('aria-label', (t.title || '무제') + ((on && playing) ? ' 일시정지' : ' 재생'));
-      r.querySelector('.vc-loop').setAttribute('aria-pressed', String(loop));
-      if (!on){ r.querySelector('.vc-seek').value = 0; r.querySelector('.vc-time').textContent = '0:00'; }
     });
     const dp = $('#vcDPlay');
     if (dp){
@@ -883,10 +888,8 @@ export function mountVoice(panelEl, ctx){
     if (miniLeaving) return;
     const t = tracks.find(x => x.id === curId);
     const playing = !!t && !audio.paused && !audio.ended;
-    const inVoice = vcOpen || !panelEl.hidden;
-    if (inVoice) miniShown = false;
-    /* 뜨는 조건은 재생 중(또는 이어듣기), 한 번 뜨면 일시정지해도 남아 있습니다 */
-    const show = !!t && !miniClosed && !inVoice && (playing || resumeRestored || miniShown);
+    /* 뜨는 조건은 재생 중(또는 이어듣기), 음성공양 안 글쓰기 중에도 보이며 한 번 뜨면 일시정지해도 남아 있습니다 */
+    const show = !!t && !miniClosed && (playing || resumeRestored || miniShown);
     if (show) miniShown = true;
     if (show){
       const title = t.title || '무제';
