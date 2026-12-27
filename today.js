@@ -845,7 +845,7 @@ function armReadSentinel(){
 const TTS_CONT_LS = 'shimteo.tts.cont', TTS_BG_LS = 'shimteo.tts.bg';
 const TTS_BG_SRCS = {
   meditation: ['audio/radio/meditation1.mp3','audio/radio/meditation2.mp3','audio/radio/meditation3.mp3','audio/radio/meditation4.mp3','audio/radio/meditation5.mp3','audio/radio/meditation6.mp3','audio/radio/meditation7.mp3','audio/radio/meditation8.mp3','audio/radio/meditation9.mp3','audio/radio/meditation10.mp3','audio/radio/meditation11.mp3','audio/radio/meditation12.mp3','audio/radio/meditation13.mp3','audio/radio/meditation14.mp3','audio/radio/meditation15.mp3'],
-  nature: ['audio/radio/nature1.mp3','audio/radio/nature2.mp3','audio/radio/nature3.mp3','audio/radio/nature4.mp3','audio/radio/nature5.mp3','audio/radio/nature6.mp3','audio/radio/nature7.mp3','audio/radio/nature8.mp3','audio/radio/nature9.mp3','audio/radio/nature10.mp3','audio/radio/nature11.mp3','audio/radio/nature12.mp3','audio/radio/nature13.mp3','audio/radio/nature14.mp3','audio/radio/nature15.mp3']
+  nature: ['audio/radio/nature1.mp3','audio/radio/nature2.mp3','audio/radio/nature3.mp3','audio/radio/nature4.mp3','audio/radio/nature5.mp3','audio/radio/nature6.mp3','audio/radio/nature7.mp3','audio/radio/nature8.mp3','audio/radio/nature9.mp3','audio/radio/nature10.mp3','audio/radio/nature11.mp3','audio/radio/nature12.mp3','audio/radio/nature13.mp3','audio/radio/nature14.mp3']
 };
 let ttsBgLastSrc = '';
 function pickTtsBgSrc(mode){
