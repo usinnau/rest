@@ -1,4 +1,4 @@
-/* voice.js v261228-0804b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261228-0828b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -320,6 +320,7 @@ const VC_HTML = `
         <button type="button" class="vc-btn pri vc-submit" id="vcSubmit">신청하기</button>
         <p class="vc-note">글 500자 · 이름을 비워 두시면 익명으로 남고, 이름은 가려서 저장해요. 신청하신 글은 새벽에 노래로 빚어져 <b>음성공양</b> 목록에 올라갑니다.</p>
         <p class="vc-note">본인이 쓴 글이거나 사용 허락을 받은 글만 올려 주세요.</p>
+        <p class="vc-note">신청은 대기 중 최대 3건까지 올릴 수 있고, 하루에 한 건씩 차례로 빚어 드립니다. 한 건이 끝나면 자리가 비어 다시 신청하실 수 있습니다.</p>
         <p class="vc-note">마음쉼터의 뜻과 맞지 않는 글은 조용히 정리될 수 있습니다.</p>
       </div>
     </div>
@@ -1076,6 +1077,11 @@ export function mountVoice(panelEl, ctx){
       const f = await ctx.readyForWrite();
       const uid = ctx.getUid ? ctx.getUid() : '';
       if (!f || !uid){ say('지금은 잠시 연결이 닿지 않았어요. 조금 뒤에 다시 올려 주세요.'); return; }
+      /* 대기 중 최대 3건: 이미 빚어진 곡(reqId 등록)은 대기로 세지 않습니다 */
+      const mineSnap = await f.getDocs(f.query(f.collection(f.db, 'voice_requests'), f.where('uid', '==', uid), f.limit(20)));
+      const doneIds = new Set(tracks.map(t => t.reqId).filter(Boolean));
+      let waitingCount = 0; mineSnap.forEach(d => { if (!doneIds.has(d.id)) waitingCount++; });
+      if (waitingCount >= 3){ say('지금 대기 중인 신청이 3건이라 더 올릴 수 없어요. 하루에 한 건씩 차례로 빚어 드리니, 한 건이 끝나면 다시 신청해 주세요.'); return; }
       const kindIn = ($('#vcKind') && $('#vcKind').value === 'narration') ? 'narration' : 'song';
       const vocalEl = panelEl.querySelector('input[name="vcVocal"]:checked');
       const vocalIn = (vocalEl && vocalEl.value === 'male') ? 'male' : 'female';
