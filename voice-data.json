@@ -1,5 +1,5 @@
 {
-  "rev": 21,
+  "rev": 22,
   "updated": "2026-12-27",
   "tracks": [
     {
@@ -7,7 +7,7 @@
       "reqId": "x02cFrjqYGEPHsNXUnol",
       "date": "2026-12-27",
       "title": "오늘 하루도 고마웠습니다",
-      "author": "테스트도반",
+      "author": "도반",
       "kind": "narration",
       "vocal": "male",
       "mood": "고요한 사찰",
@@ -54,7 +54,7 @@
       "reqId": "CNS5W98mA7wJV3SuG2U8",
       "date": "2026-12-27",
       "title": "잠시 쉬어 가세요",
-      "author": "테스트도반",
+      "author": "도반",
       "kind": "song",
       "vocal": "male",
       "mood": "어쿠스틱",
@@ -101,7 +101,7 @@
       "reqId": "4o6hQzX8jrr7heAGrQw1",
       "date": "2026-12-27",
       "title": "연꽃처럼 조용히",
-      "author": "테스트도반",
+      "author": "도반",
       "kind": "song",
       "vocal": "female",
       "mood": "고요한 사찰",
