@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>음성공양 신청 목록</title>
+<style>
+  :root {
+    --bg: #f6f3ed;
+    --card: #fffdf9;
+    --line: #e2dad0;
+    --text: #2e2924;
+    --muted: #6f655a;
+    --accent: #6c4f3d;
+    --song: #3d6352;
+    --narr: #5a4e73;
+    --done: #8a837a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 16px 14px 48px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Noto Sans KR", sans-serif;
+    line-height: 1.55;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  h1 { margin: 0 0 6px; font-size: 20px; font-weight: 700; }
+  .summary { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 7px 12px; border-radius: 8px; border: 1px solid var(--line);
+    background: var(--card); color: var(--text); font-size: 13px; font-weight: 600;
+    cursor: pointer; text-decoration: none;
+  }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn.active { background: var(--text); color: #fff; border-color: var(--text); }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 14px; margin-bottom: 12px;
+  }
+  .card.is-done { opacity: .62; }
+  .head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; }
+  .badge {
+    font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 99px; color: #fff;
+  }
+  .b-song { background: var(--song); }
+  .b-narr { background: var(--narr); }
+  .b-done { background: var(--done); }
+  .title { font-size: 16px; font-weight: 700; }
+  .meta { font-size: 12.5px; color: var(--muted); margin-bottom: 8px; word-break: break-all; }
+  pre.lyrics {
+    margin: 0 0 10px; padding: 10px 12px; background: #f2ede5;
+    border-radius: 8px; font-family: inherit; font-size: 14px;
+    white-space: pre-wrap; word-break: break-word;
+  }
+  .actions { display: flex; flex-wrap: wrap; gap: 6px; }
+  .empty { text-align: center; color: var(--muted); padding: 36px 12px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+  .toast {
+    position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%);
+    background: #2e2924; color: #fff; padding: 8px 14px; border-radius: 99px;
+    font-size: 13px; display: none; z-index: 99;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>음성공양 신청 목록</h1>
+  <div id="summary" class="summary">불러오는 중...</div>
+  <div class="bar">
+    <button id="fWait" class="btn active" type="button">대기만</button>
+    <button id="fAll" class="btn" type="button">전체</button>
+    <button id="reloadBtn" class="btn" type="button">새로고침</button>
+    <a class="btn" href="https://github.com/usinnau/rest/upload/main/audio/voice" target="_blank" rel="noopener">음원 업로드</a>
+    <a class="btn" href="https://github.com/usinnau/rest/edit/main/voice-data.json" target="_blank" rel="noopener">voice-data.json</a>
+  </div>
+  <div id="list"></div>
+</div>
+<div id="toast" class="toast">복사했어요</div>
+
+<script>
+const VR_URL = "https://firestore.googleapis.com/v1/projects/shimteo-mind/databases/(default)/documents/voice_requests?pageSize=100";
+const VD_URL = "./voice-data.json";
+const GH_UPLOAD = "https://github.com/usinnau/rest/upload/main/audio/voice";
+const GH_EDIT = "https://github.com/usinnau/rest/edit/main/voice-data.json";
+
+let items = [];
+let showAll = false;
+
+function fv(fields, key) {
+  const v = fields && fields[key];
+  if (!v) return "";
+  if ("stringValue" in v) return String(v.stringValue);
+  if ("timestampValue" in v) return String(v.timestampValue);
+  return "";
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => { el.style.display = "none"; }, 1800);
+}
+
+function makePrompt(it) {
+  const kindLabel = it.kind === "narration" ? "낭독 (kind: \"narration\")" : "노래 (kind: \"song\")";
+  const vocalLabel = it.vocal === "male" ? "남성 (male)" : "여성 (female)";
+  return [
+    `[음성공양 제작]`,
+    `- reqId: ${it.reqId}`,
+    `- 종류: ${kindLabel}`,
+    `- 제목: ${it.title}`,
+    `- 작성자: ${it.author}`,
+    `- 성별: ${vocalLabel}`,
+    `- 분위기: ${it.mood || "고요한 사찰"}`,
+    `- 포맷: m4a 96kbps · 5MB 이하 · 영문 파일명(audio/voice/YYYY-MM-DD-slug.m4a)`,
+    `- 규칙: 제목·작성자·가사 원문은 띄어쓰기·기호까지 한 글자도 바꾸지 말 것. cues는 [[시작초,"줄"],...] 형식 소수점 둘째 자리까지.`,
+    `- 원문:`,
+    it.lyrics
+  ].join("\n");
+}
+
+function makeJsonStub(it) {
+  const today = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+  const cues = it.lyrics.split("\n").filter(Boolean).map((line, i) => [+(i * 4.5).toFixed(2), line]);
+  return JSON.stringify({
+    id: `vc-${today.replaceAll("-", "")}-001`,
+    reqId: it.reqId,
+    date: today,
+    title: it.title,
+    author: it.author,
+    kind: it.kind || "song",
+    vocal: it.vocal || "female",
+    mood: it.mood || "고요한 사찰",
+    lyrics: it.lyrics,
+    audio: `audio/voice/${today}-slug.m4a`,
+    duration: 60,
+    cues,
+    source: "gemini"
+  }, null, 2);
+}
+
+async function copyText(txt, okMsg) {
+  try {
+    await navigator.clipboard.writeText(txt);
+    showToast(okMsg);
+  } catch {
+    const ta = document.createElement("textarea");
+    ta.value = txt;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    ta.remove();
+    showToast(okMsg);
+  }
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+}
+
+function render() {
+  const waiting = items.filter(x => !x.done);
+  const doneCnt = items.length - waiting.length;
+  document.getElementById("summary").textContent = `대기 ${waiting.length}건 · 완료 ${doneCnt}건 · 전체 ${items.length}건`;
+  document.getElementById("fWait").classList.toggle("active", !showAll);
+  document.getElementById("fAll").classList.toggle("active", showAll);
+
+  const list = showAll ? items : waiting;
+  const wrap = document.getElementById("list");
+  if (!list.length) {
+    wrap.innerHTML = `<div class="empty">${showAll ? "신청 내역이 없습니다." : "대기 중인 신청이 없습니다."}</div>`;
+    return;
+  }
+  wrap.innerHTML = "";
+  list.forEach((it, idx) => {
+    const card = document.createElement("div");
+    card.className = "card" + (it.done ? " is-done" : "");
+    const isNarr = it.kind === "narration";
+    const vocalKo = it.vocal === "male" ? "남성" : (it.vocal === "female" ? "여성" : "기본");
+    card.innerHTML = `
+      <div class="head">
+        <span class="badge ${isNarr ? "b-narr" : "b-song"}">${isNarr ? "낭독" : "노래"}</span>
+        ${it.done ? `<span class="badge b-done">완료</span>` : ""}
+        <span class="title">${esc(it.title)}</span>
+      </div>
+      <div class="meta">작성자: ${esc(it.author)} · ${vocalKo} · ${esc(it.mood || "-")} · reqId: ${esc(it.reqId)}</div>
+      <pre class="lyrics">${esc(it.lyrics)}</pre>
+      <div class="actions">
+        <button class="btn primary" type="button" data-act="prompt">지시문 복사</button>
+        <button class="btn" type="button" data-act="json">JSON 틀 복사</button>
+        <a class="btn" href="${GH_UPLOAD}" target="_blank" rel="noopener">음원 업로드</a>
+        <a class="btn" href="${GH_EDIT}" target="_blank" rel="noopener">JSON 편집</a>
+      </div>
+    `;
+    card.querySelector('[data-act="prompt"]').onclick = () => copyText(makePrompt(it), "지시문 복사 완료");
+    card.querySelector('[data-act="json"]').onclick = () => copyText(makeJsonStub(it), "JSON 틀 복사 완료");
+    wrap.appendChild(card);
+  });
+}
+
+async function load() {
+  document.getElementById("summary").textContent = "불러오는 중...";
+  try {
+    const [vdRes, vrRes] = await Promise.all([
+      fetch(`${VD_URL}?t=${Date.now()}`, { cache: "no-store" }),
+      fetch(VR_URL, { cache: "no-store" })
+    ]);
+    const vd = await vdRes.json();
+    const vr = await vrRes.json();
+    const doneIds = new Set((vd.tracks || []).map(t => t.reqId).filter(Boolean));
+    items = (vr.documents || []).map(d => {
+      const f = d.fields || {};
+      const name = String(d.name || "");
+      const reqId = name.includes("/") ? name.slice(name.lastIndexOf("/") + 1) : name;
+      return {
+        reqId,
+        kind: fv(f, "kind") || "song",
+        title: fv(f, "title"),
+        author: fv(f, "author"),
+        vocal: fv(f, "vocal"),
+        mood: fv(f, "mood"),
+        lyrics: fv(f, "lyrics"),
+        createdAt: fv(f, "createdAt") || String(d.createTime || ""),
+        done: doneIds.has(reqId)
+      };
+    }).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+    render();
+  } catch (e) {
+    document.getElementById("summary").textContent = "불러오기 실패: " + e.message;
+  }
+}
+
+document.getElementById("fWait").onclick = () => { showAll = false; render(); };
+document.getElementById("fAll").onclick = () => { showAll = true; render(); };
+document.getElementById("reloadBtn").onclick = load;
+load();
+</script>
+</body>
+</html>
