@@ -1,4 +1,4 @@
-/* voice.js v261227-1926b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261227-1931b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -70,6 +70,9 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px}
   html[data-theme="dark"] .vc-btn.pri{background:linear-gradient(180deg,#7FA287,#5E7F66);color:#10130F}
   .vc-btn.sm{min-height:34px;padding:5px 11px;font-size:12.5px;font-weight:500}
   .vc-btn[disabled]{opacity:.55;cursor:default}
+  .vc-head-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .vc-sort{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink-soft);font-family:var(--sans);font-size:12.5px;font-weight:600;cursor:pointer;flex:none}
+  .vc-sort svg{width:15px;height:15px;flex:none}
   .vc-list{display:grid;gap:8px}
   .vc-empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:24px 16px;border-radius:var(--radius);border:1px dashed var(--line);background:var(--card-2);color:var(--ink-soft);font-size:13.5px;line-height:1.8;text-align:center}
   .vc-empty svg{width:32px;height:32px;color:var(--sage);opacity:.85}
@@ -225,13 +228,16 @@ const VC_ICO = {
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.7 2.7L16 9.5"/></svg>',
   like: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5C7 16.5 3.5 13.2 3.5 9.3 3.5 6.4 5.7 4.5 8.2 4.5c1.6 0 3 .8 3.8 2.1.8-1.3 2.2-2.1 3.8-2.1 2.5 0 4.7 1.9 4.7 4.8 0 3.9-3.5 7.2-8.5 11.2Z"/></svg>',
   checkMark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+  sortNew: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v13"/><path d="m6.5 12.5 5.5 5.5 5.5-5.5"/><path d="M5 20.5h14"/></svg>',
+  sortRand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h4l8 12h4"/><path d="m17 15 3 3-3 3"/><path d="M4 18h4l2.5-3.8"/><path d="M13.5 9.8 16 6h4"/><path d="m17 3 3 3-3 3"/></svg>',
+  sortToday: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg>',
   stop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5 17.5 17.5M17.5 6.5 6.5 17.5"/></svg>'
 };
 const VC_HTML = `
   <div class="vc-wrap">
     <p class="vc-banner">여기는 임시로 운영하는 음성공양간입니다.</p>
     <div class="vc-head">
-      <span class="vc-eyebrow">${VC_ICO.note} 음성공양 · 音聲供養</span>
+      <div class="vc-head-top"><span class="vc-eyebrow">${VC_ICO.note} 음성공양 · 音聲供養</span><button type="button" class="vc-sort" id="vcSort" aria-label="곡 순서 바꾸기"></button></div>
       <h2 class="vc-title">새벽에 빚은 노래</h2>
       <p class="vc-sub">글로 올린 마음을 새벽에 노래로 빚어 함께 듣습니다</p>
     </div>
@@ -358,7 +364,7 @@ export function mountVoice(panelEl, ctx){
   const { toast } = ctx;
   const audio = $('#vcAudio');
   const lyrEl = $('#vcInLyrics'), cntEl = $('#vcCount'), msgEl = $('#vcReqMsg');
-  let tracks = [], loadP = null, loaded = false, view = 'list', curId = '', detailId = '', busy = false, vcOpen = false, loop = false, moodSel = VC_MOODS[0], listShown = 10;
+  let tracks = [], loadP = null, loaded = false, view = 'list', curId = '', detailId = '', busy = false, vcOpen = false, loop = false, moodSel = VC_MOODS[0], listShown = 10, sortMode = 'new', randSeed = Math.random();
   try { loop = localStorage.getItem('shimteo.voice.loop') === '1'; } catch(e){}
   let selSet = new Set(), queueOn = false, queueStartId = '', miniLeaving = false, resumeRestored = false;
   try { selSet = new Set(JSON.parse(localStorage.getItem('shimteo.voice.sel') || '[]')); } catch(e){}
@@ -503,16 +509,23 @@ export function mountVoice(panelEl, ctx){
   }
   function renderList(){
     const box = $('#vcList'); box.textContent = '';
-    const shown = tracks.filter(t => !t.hidden);
-    if (!shown.length){
+    const shown = tracks.filter(t => !t.hidden).map((t, i) => ({ t, i }));
+    const hash = s => { let h = 0; for (let k = 0; k < s.length; k++) h = (h * 31 + s.charCodeAt(k)) >>> 0; return h; };
+    const todayKey = new Date().toDateString();
+    if (sortMode === 'new') shown.sort((a, b) => String(b.t.date || '').localeCompare(String(a.t.date || '')) || b.i - a.i);
+    else if (sortMode === 'rand') shown.sort((a, b) => hash(a.t.id + randSeed) - hash(b.t.id + randSeed));
+    else if (sortMode === 'like') shown.sort((a, b) => likeCount(b.t.id) - likeCount(a.t.id) || b.i - a.i);
+    else shown.sort((a, b) => hash(a.t.id + todayKey) - hash(b.t.id + todayKey));
+    const shownT = shown.map(x => x.t);
+    if (!shownT.length){
       const e = document.createElement('div'); e.className = 'vc-empty';
       e.innerHTML = VC_ICO.note;
       const p = document.createElement('p'); p.textContent = '아직 첫 음성공양이 기다리고 있어요. 여러분의 마음을 글로 올려 주시면 새벽에 노래로 빚어 드릴게요.';
       e.appendChild(p); box.appendChild(e); return;
     }
-    const curIdx = shown.findIndex(t => t.id === curId);
+    const curIdx = shownT.findIndex(t => t.id === curId);
     if (curIdx >= listShown) listShown = curIdx + 1;
-    shown.slice(0, listShown).forEach(t => {
+    shownT.slice(0, listShown).forEach(t => {
       const row = document.createElement('div'); row.className = 'vc-row'; row.dataset.id = t.id;
       const pb = document.createElement('button'); pb.type = 'button'; pb.className = 'vc-play'; pb.innerHTML = VC_ICO.play;
       pb.setAttribute('aria-label', (t.title || '무제') + ' 재생');
@@ -548,9 +561,9 @@ export function mountVoice(panelEl, ctx){
       row.append(pb, main, makeLike(t.id), bar);
       box.appendChild(row);
     });
-    if (shown.length > listShown){
+    if (shownT.length > listShown){
       const more = document.createElement('button'); more.type = 'button'; more.className = 'vc-more';
-      more.textContent = '더 보기 (전체 ' + shown.length + '곡 중 ' + Math.min(5, shown.length - listShown) + '곡 더)';
+      more.textContent = '더 보기 (전체 ' + shownT.length + '곡 중 ' + Math.min(5, shownT.length - listShown) + '곡 더)';
       more.addEventListener('click', () => { listShown += 5; renderList(); syncUI(); });
       box.appendChild(more);
     }
@@ -979,6 +992,15 @@ export function mountVoice(panelEl, ctx){
       busy = false; btn.disabled = false; btn.textContent = old;
     }
   }
+  const SORT_MODES = [['new', '최신', VC_ICO.sortNew], ['rand', '랜덤', VC_ICO.sortRand], ['like', '좋아요', VC_ICO.like], ['today', '오늘', VC_ICO.sortToday]];
+  function paintSort(){ const m = SORT_MODES.find(x => x[0] === sortMode) || SORT_MODES[0]; $('#vcSort').innerHTML = m[2] + '<span>' + m[1] + '</span>'; }
+  $('#vcSort').addEventListener('click', () => {
+    const i = SORT_MODES.findIndex(x => x[0] === sortMode);
+    sortMode = SORT_MODES[(i + 1) % SORT_MODES.length][0];
+    if (sortMode === 'rand') randSeed = Math.random();
+    listShown = 10; paintSort(); renderList(); syncUI();
+  });
+  paintSort();
   $('#vcQueuePlay').addEventListener('click', () => { queueStartId = ''; playQueue(''); });
   $('#vcOpenReq').addEventListener('click', openReq);
   $('#vcReqBack').addEventListener('click', backToList);
