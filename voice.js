@@ -1,4 +1,4 @@
-/* voice.js v261227-2055b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261227-2103b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -71,7 +71,7 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px;min-width:0;max-
   .vc-now-t{flex:1;min-width:0;font-family:var(--serif);font-size:15px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden}
   .vc-now-t-in{display:inline-block;white-space:nowrap}
   .vc-now-t.marquee .vc-now-t-in{animation:vcTitleFlow 7s linear infinite}
-  .vc-next{margin-top:2px;padding-left:31px;font-size:11.5px;color:var(--ink-faint);opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .vc-next{flex:none;max-width:38%;padding:2px 4px;border:0;background:none;font-family:var(--sans);font-size:11.5px;color:var(--ink-faint);opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
   .vc-cta-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
   .vc-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink-soft);font-family:var(--sans);font-size:13.5px;font-weight:600;line-height:1.3;cursor:pointer}
   .vc-btn svg{width:16px;height:16px;flex:none}
@@ -267,8 +267,7 @@ const VC_HTML = `
       <h2 class="vc-title">새벽에 빚은 노래</h2>
       <p class="vc-sub">글로 올린 마음을 새벽에 노래로 빚어 함께 듣습니다</p>
       <div class="vc-now" id="vcNow" hidden>
-        <div class="vc-now-row"><span class="vc-wave" aria-hidden="true"><i></i><i></i><i></i></span><span class="vc-now-t" id="vcNowT"><span class="vc-now-t-in" id="vcNowTIn"></span></span></div>
-        <div class="vc-next" id="vcNext" hidden></div>
+        <div class="vc-now-row"><span class="vc-wave" aria-hidden="true"><i></i><i></i><i></i></span><span class="vc-now-t" id="vcNowT"><span class="vc-now-t-in" id="vcNowTIn"></span></span><button type="button" class="vc-next" id="vcNext" hidden></button></div>
       </div>
     </div>
 
@@ -891,7 +890,9 @@ export function mountVoice(panelEl, ctx){
       if (next && next.id === queueStartId && !loop) next = null;
     } else if (loop) next = t;
     nx.hidden = !next;
-    if (next) nx.textContent = '다음 · ' + (next.title || '무제');
+    nx.dataset.id = next ? next.id : '';
+    if (next){ nx.textContent = '다음 · ' + (next.title || '무제'); nx.setAttribute('aria-label', '다음 곡 ' + (next.title || '무제') + ' 재생'); }
+    if (!nx._bound){ nx._bound = true; nx.addEventListener('click', () => { if (nx.dataset.id) playTrack(nx.dataset.id, true); }); }
   }
   function syncUI(){
     const playing = !audio.paused && !audio.ended;
