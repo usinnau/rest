@@ -1054,7 +1054,7 @@ function openExternalBrowser(info){
   <!-- ============ PANEL 3 : 나의 달력 ============ -->
   <section class="panel" id="panel-cal" role="tabpanel" aria-labelledby="tab-cal" tabindex="0" hidden></section>
 
-  <audio id="radioAudio" preload="none" playsinline></audio>
+  <audio id="radioAudio" preload="none" playsinline loop></audio>
 
   <section id="adminPanel" class="adm-wrap" hidden>
     <div class="adm-card">
@@ -1749,7 +1749,7 @@ function bumpWithActive(d, field){
 
 /* ---------- 분리 페이지 공통 로더 표 (두 번째 분리부터 등록, 다이어그램 기존 방식 유지) ---------- */
 /* 파일별 버전: 수정한 파일의 버전만 올립니다. 하단 표시는 본채·페이지 중 가장 최신을 자동으로 골라 보여주므로 따로 기입하지 않습니다. */
-const PAGE_VERS = { candle:'v261226-1302b', jae:'v261226-1302b', bow:'v261226-1302b', sagyeong:'v261226-1440b', lantern:'v261226-1302b', breath:'v261226-2316b', cal:'v261226-1302b', today:'v261227-1109a', nikaya:'v261227-1034b', diagram:'v261227-0852a', voice:'v261227-1017a' };
+const PAGE_VERS = { candle:'v261226-1302b', jae:'v261226-1302b', bow:'v261226-1302b', sagyeong:'v261226-1440b', lantern:'v261226-1302b', breath:'v261226-2316b', cal:'v261226-1302b', today:'v261227-1203a', nikaya:'v261227-1034b', diagram:'v261227-0852a', voice:'v261227-1017a' };
 const PAGE_LOADERS = {
   candle: {
     panelId: 'panel-candle',
@@ -4520,16 +4520,15 @@ document.addEventListener('visibilitychange', ()=>{ if (!document.hidden) syncJa
    · <audio> 는 탭 패널 바깥에 있어 탭을 옮겨도 소리가 끊기지 않습니다
    ============================================================ */
 const RADIO_CHANNELS = [
-  { name:'자연의 소리', src:'https://stream.zeno.fm/3ac97ysh6f0uv.aac', hls:false },
-  { name:'명상 음악', src:'https://az1.mediacp.eu/listen/natureradiosleep/radio.mp3', hls:false },
-  { name:'BBS 불교방송', src:'https://bbstv.clouducs.com/bbstv-live/livestream/playlist.m3u8', hls:true },
-  { name:'국악FM', src:'https://mgugaklive.nowcdn.co.kr/gugakradio/gugakradio.stream/playlist.m3u8', hls:true },
-  { name:'CBS 음악FM', src:'https://m-aac.cbs.co.kr/cbs939/_definst_/cbs939.stream/playlist.m3u8', hls:true }
+  { name:'자연의 소리 1', src:'audio/radio/nature1.m4a', hls:false },
+  { name:'자연의 소리 2', src:'audio/radio/nature2.m4a', hls:false },
+  { name:'명상 음악 1', src:'audio/radio/meditation1.m4a', hls:false },
+  { name:'명상 음악 2', src:'audio/radio/meditation2.m4a', hls:false }
 ];
 const RADIO_SESSION = 'shimteo.radio.session';  // 새로고침해도 이어 들을 채널 (탭을 닫으면 비워집니다)
 const RADIO_LS = 'shimteo.radio.channel';       // 나갔다 들어와도 고른 채널 기억 (정지 상태 유지)
 const RADIO_HLS_JS = 'https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js';
-const RADIO_FAIL_MSG = '지금은 방송 연결이 고르지 않습니다. 잠시 뒤 다시 눌러 주세요';
+const RADIO_FAIL_MSG = '음원을 준비하고 있습니다. 잠시 뒤 다시 눌러 주세요';
 const radioAudio = $('#radioAudio');
 const radioPlayBtn = $('#radioPlay');
 const radioSelect = $('#radioSelect');

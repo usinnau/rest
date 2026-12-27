@@ -844,8 +844,8 @@ function armReadSentinel(){
 /* ---------- 글 듣기 (브라우저 기본 TTS + 화면 꺼짐 방지 + 자동 읽음/이어 듣기) ---------- */
 const TTS_CONT_LS = 'shimteo.tts.cont', TTS_BG_LS = 'shimteo.tts.bg';
 const TTS_BG_SRCS = {
-  meditation: 'https://az1.mediacp.eu/listen/natureradiosleep/radio.mp3',
-  nature: 'https://stream.zeno.fm/3ac97ysh6f0uv.aac'
+  meditation: 'audio/radio/meditation1.m4a',
+  nature: 'audio/radio/nature1.m4a'
 };
 const TTS_BG_LABELS = { off: '라디오 끄기', meditation: '라디오 명상 (글 끝나면 꺼짐)', nature: '라디오 자연 (글 끝나면 꺼짐)', keep: '기존 라디오 계속 듣기' };
 const TTS_BG_SHORT = { off: '끄기', meditation: '명상', nature: '자연', keep: '계속' };
@@ -957,6 +957,7 @@ function startTtsBg(){
       toast('이 기기에서는 배경음 볼륨 조절이 제한되어 목소리만 들려드려요');
       return;
     }
+    ttsBgAudio.loop = true;
     if (ttsBgAudio.getAttribute('src') !== src) ttsBgAudio.src = src;
     ttsBgAudio.play().catch(()=>{});
   } catch(e){}
