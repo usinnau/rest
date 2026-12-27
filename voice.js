@@ -1,4 +1,4 @@
-/* voice.js v261227-2256b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261227-2303b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -701,9 +701,12 @@ export function mountVoice(panelEl, ctx){
   function playTrack(id, fromQueue, nav){
     if (!fromQueue && curId !== id){
       if (!playTable.length && selSet.size) playTable = [...selSet];
+      /* 핵심: 누른 곡이 테이블에 있으면 기존 자리를 지우고, 현재 곡 바로 뒤(이전 곡이 현재가 되는 자리)로 옮깁니다 */
       const ti = playTable.indexOf(id);
-      if (ti >= 0) tableIdx = ti; /* 테이블에 있으면 그 자리로 회전 */
-      else { playTable.splice(tableIdx + 1, 0, id); tableIdx++; } /* 없으면 현재 다음 자리에 끼워 넣음 */
+      if (ti >= 0) playTable.splice(ti, 1);
+      const ci = curId ? playTable.indexOf(curId) : -1;
+      if (ci >= 0){ playTable.splice(ci + 1, 0, id); tableIdx = ci + 1; }
+      else { playTable.push(id); tableIdx = playTable.length - 1; }
       queueOn = playTable.length >= 2; queueStartId = '';
     }
     const t = tracks.find(x => x.id === id); if (!t) return;
