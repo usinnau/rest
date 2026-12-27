@@ -75,7 +75,9 @@ const TODAY_CSS = `  /* ---------- panel: today ---------- */
     font-family:var(--serif);font-weight:600;font-size:clamp(22px,4.4vw,30px);line-height:1.42;
     margin:0 0 8px;letter-spacing:-.01em
   }
-  .hero-src{font-size:12.5px;color:var(--ink-faint);margin:0 0 14px;display:flex;align-items:center;gap:7px;flex-wrap:nowrap}
+  .hero-fade-in{animation:heroFadeIn .55s ease both}
+@keyframes heroFadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.hero-src{font-size:12.5px;color:var(--ink-faint);margin:0 0 14px;display:flex;align-items:center;gap:7px;flex-wrap:nowrap}
   #heroSrc{flex:1;min-width:0;white-space:nowrap;overflow:hidden}
   #heroSrcIn{display:inline-block;white-space:nowrap}
   #heroSrc.marquee #heroSrcIn{animation:heroSrcFlow 9s linear infinite}
@@ -685,9 +687,13 @@ function renderHero(p, opts){
       b1.classList.toggle('is-on', !heroViewKakao); b2.classList.toggle('is-on', heroViewKakao);
       b1.setAttribute('aria-pressed', String(!heroViewKakao)); b2.setAttribute('aria-pressed', String(heroViewKakao));
       b1.setAttribute('aria-label', slot + ' 1장 보기'); b2.setAttribute('aria-label', slot + ' 2장 보기');
-      b1.onclick = () => { if (heroViewKakao){ heroViewKakao = false; renderHero(p, { keepKakao: true, keepSavedCont: true, skipCache: true }); } };
-      b2.onclick = () => { if (!heroViewKakao){ heroViewKakao = true; renderHero(p, { keepKakao: true, keepSavedCont: true, skipCache: true }); } };
+      b1.onclick = () => { if (heroViewKakao){ heroViewKakao = false; renderHero(p, { keepKakao: true, keepSavedCont: true, skipCache: true, fade: true }); } };
+      b2.onclick = () => { if (!heroViewKakao){ heroViewKakao = true; renderHero(p, { keepKakao: true, keepSavedCont: true, skipCache: true, fade: true }); } };
     }
+  }
+  if (opts && opts.fade){
+    const hb = panelEl.querySelector('.hero-body');
+    if (hb){ hb.classList.remove('hero-fade-in'); void hb.offsetWidth; hb.classList.add('hero-fade-in'); }
   }
   if (typeof renderHeroBodyTts === 'function') renderHeroBodyTts(viewPost, p);
   else $('#heroBody').textContent = viewPost.body;
