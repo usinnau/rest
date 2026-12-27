@@ -312,9 +312,17 @@ const VC_ADM_HTML = `
   <details class="vc-adm" id="vcAdm">
     <summary>${VC_ICO.pen} 간편 제작 <span>관리자</span></summary>
     <div class="vc-adm-b">
+      <select class="vc-in vc-in-sm" id="vcAdKind" aria-label="종류">
+        <option value="narration" selected>1. 입력하신 글로 낭독</option>
+        <option value="song">2. 입력하신 글로 노래</option>
+      </select>
       <input class="vc-in vc-in-sm" id="vcAdTitle" type="text" maxlength="40" placeholder="제목" aria-label="제목">
+      <div class="vc-radios" role="radiogroup" aria-label="보컬" style="margin:2px 0">
+        <label class="vc-radio"><input type="radio" name="vcAdVocal" value="female" checked> 여성</label>
+        <label class="vc-radio"><input type="radio" name="vcAdVocal" value="male"> 남성</label>
+      </div>
       <select class="vc-in vc-in-sm" id="vcAdMood" aria-label="분위기"></select>
-      <textarea class="vc-in vc-in-sm" id="vcAdLyrics" rows="3" maxlength="1000" placeholder="가사 (비우면 연주곡)" aria-label="가사"></textarea>
+      <textarea class="vc-in vc-in-sm" id="vcAdLyrics" rows="3" maxlength="500" placeholder="글 500자 (비우면 연주곡)" aria-label="글 적는 칸"></textarea>
       <div class="vc-adm-acts">
         <button type="button" class="vc-btn pri sm" id="vcAdCopy">${VC_ICO.copy} 제작 지시문 복사</button>
         <button type="button" class="vc-btn sm" id="vcAdList">신청함 새로고침</button>
@@ -1059,8 +1067,17 @@ export function mountVoice(panelEl, ctx){
 
   if (ctx.isAdminUrl){
     $('#vcAdmSlot').innerHTML = VC_ADM_HTML;
-    const adMood = $('#vcAdMood');
-    VC_MOODS.forEach(m => { const o = document.createElement('option'); o.value = m; o.textContent = m; adMood.appendChild(o); });
+    const adKind = $('#vcAdKind'), adMood = $('#vcAdMood');
+    const syncAdMoods = () => {
+      const kind = adKind.value === 'narration' ? 'narration' : 'song';
+      const list = kind === 'narration' ? VC_MOODS.slice(0, 3) : VC_MOODS;
+      const prev = adMood.value;
+      adMood.textContent = '';
+      list.forEach(m => { const o = document.createElement('option'); o.value = m; o.textContent = m; adMood.appendChild(o); });
+      adMood.value = list.includes(prev) ? prev : list[0];
+    };
+    adKind.addEventListener('change', syncAdMoods);
+    syncAdMoods();
     renderAdmTracks();
     const loadPend = async () => {
       const box = $('#vcAdPend'); box.textContent = '신청함을 살펴보는 중…';
@@ -1085,7 +1102,9 @@ export function mountVoice(panelEl, ctx){
     };
     $('#vcAdCopy').addEventListener('click', async () => {
       const lyr = clip($('#vcAdLyrics').value, VC_MAX.lyrics);
-      const ok = await copyText(promptFor({ title: clip($('#vcAdTitle').value, VC_MAX.title), mood: adMood.value, lyrics: lyr, instrumental: !lyr }));
+      const kind = adKind.value === 'narration' ? 'narration' : 'song';
+      const vocal = ($('#vcAdmSlot').querySelector('input[name="vcAdVocal"]:checked') || {}).value === 'male' ? 'male' : 'female';
+      const ok = await copyText(promptFor({ title: clip($('#vcAdTitle').value, VC_MAX.title), mood: adMood.value, kind, vocal, lyrics: lyr, instrumental: !lyr }));
       toast(ok ? '제작 지시문을 복사했어요' : '복사가 잘 안 되었어요');
     });
     $('#vcAdList').addEventListener('click', loadPend);
