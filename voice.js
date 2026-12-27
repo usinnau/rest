@@ -1,4 +1,4 @@
-/* voice.js v261227-1950b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261227-1952b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -47,7 +47,8 @@
  * 4) 등록: cues 없는 노래는 미완성이다. voice-data.json rev +1, kind:'song', source:'doban', reqId 포함, m4a 96kbps · 5MB 이하.
  * 5) 기존 곡 cues가 어긋나면 음원은 다시 만들지 말고 cues만 다시 재어 rev를 올려 반영한다. 반복 구간이 있으면 cues에 반복 줄을 추가한다.
  */
-const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px}
+const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px;min-width:0;max-width:100%}
+  .vc-wrap>*{min-width:0;max-width:100%}
   .vc-banner{margin:0;padding:9px 13px;border-radius:12px;border:1px solid var(--line-soft);background:var(--card-2);color:var(--ink-soft);font-size:12.5px;text-align:center;line-height:1.5}
   .vc-mine{margin-top:12px;padding:10px 12px;border-radius:14px;border:1px solid var(--line-soft);background:var(--card-2)}
   .vc-mine-h{margin-bottom:6px;font-family:var(--serif);font-size:12.5px;color:var(--ink-soft)}
@@ -73,12 +74,13 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px}
   .vc-head-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
   .vc-sort{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink-soft);font-family:var(--sans);font-size:12.5px;font-weight:600;cursor:pointer;flex:none}
   .vc-sort svg{width:15px;height:15px;flex:none}
-  .vc-list{display:grid;gap:18px}
+  .vc-list{display:grid;gap:18px;min-width:0;max-width:100%}
+  .vc-shelf{min-width:0;max-width:100%}
   .vc-shelf-h{display:flex;align-items:baseline;gap:7px;margin:0 2px 8px;font-family:var(--serif);font-size:16px;font-weight:700;color:var(--ink)}
   .vc-shelf-h span{font-family:var(--sans);font-size:11.5px;font-weight:500;color:var(--ink-faint)}
-  .vc-rail{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px;scrollbar-width:none}
+  .vc-rail{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px;scrollbar-width:none;min-width:0;max-width:100%;box-sizing:border-box}
   .vc-rail::-webkit-scrollbar{display:none}
-  .vc-rail .vc-row{flex:0 0 218px;scroll-snap-align:start}
+  .vc-rail .vc-row{flex:0 0 min(72vw,218px);scroll-snap-align:start;box-sizing:border-box}
   .vc-empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:24px 16px;border-radius:var(--radius);border:1px dashed var(--line);background:var(--card-2);color:var(--ink-soft);font-size:13.5px;line-height:1.8;text-align:center}
   .vc-empty svg{width:32px;height:32px;color:var(--sage);opacity:.85}
   .vc-empty p{margin:0}
