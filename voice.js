@@ -1,4 +1,4 @@
-/* voice.js v261227-2110b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261227-2115b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -664,7 +664,16 @@ export function mountVoice(panelEl, ctx){
     const tot = document.createElement('span'); tot.className = 'vc-time'; tot.id = 'vcDTot'; tot.textContent = t.duration ? fmt(t.duration) : '0:00';
     const lp = document.createElement('button'); lp.type = 'button'; lp.className = 'vc-loop'; lp.id = 'vcDLoop'; lp.setAttribute('aria-pressed', String(loop)); lp.setAttribute('aria-label', '반복 재생'); lp.innerHTML = VC_ICO.loop;
     lp.addEventListener('click', toggleLoop);
-    bg.append(cur, ds, tot, lp);
+    const dck = document.createElement('button'); dck.type = 'button'; dck.className = 'vc-check'; dck.id = 'vcDCheck';
+    dck.style.width = '32px'; dck.style.height = '32px';
+    dck.setAttribute('aria-pressed', String(selSet.has(t.id))); dck.setAttribute('aria-label', (t.title || '무제') + ' 선택곡에 넣기');
+    dck.innerHTML = VC_ICO.checkMark;
+    dck.addEventListener('click', () => {
+      if (selSet.has(t.id)){ selSet.delete(t.id); if (t.id === curId){ queueOn = false; queueStartId = ''; } }
+      else { selSet.add(t.id); if (t.id === curId){ queueOn = true; queueStartId = t.id; } }
+      saveSel(); paintSel(); applyLoop(); saveResume(true); syncUI();
+    });
+    bg.append(cur, ds, tot, lp, dck);
     pl.append(pb, bg);
     wrap.append(back, lc, pl);
     d.appendChild(wrap);
@@ -914,6 +923,7 @@ export function mountVoice(panelEl, ctx){
       dp.setAttribute('aria-label', (dt.title || '무제') + (p2 ? ' 일시정지' : ' 재생'));
     }
     const dl = $('#vcDLoop'); if (dl) dl.setAttribute('aria-pressed', String(loop));
+    const dc = $('#vcDCheck'); if (dc) dc.setAttribute('aria-pressed', String(selSet.has(detailId)));
     miniLoop.setAttribute('aria-pressed', String(loop));
     syncTime(); paintCues(); updateMini();
   }
