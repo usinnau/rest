@@ -1,4 +1,4 @@
-/* voice.js v261227-2233b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261227-2236b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -711,7 +711,7 @@ export function mountVoice(panelEl, ctx){
       else audio.pause();
       return;
     }
-    if (curId && curId !== id) playHist.push(curId);
+    if (curId && curId !== id && playHist[playHist.length - 1] !== curId){ playHist.push(curId); if (playHist.length > 50) playHist.shift(); }
     curId = id; miniClosed = false; stopOtherSound();
     audio.src = t.src; applyLoop();
     try { audio.currentTime = 0; } catch(e){}
@@ -909,7 +909,7 @@ export function mountVoice(panelEl, ctx){
       if (next && next.id === queueStartId && !loop) next = null;
     } else if (loop) next = null; /* 한 곡 반복은 다음 곡으로 표시하지 않습니다 */
     if (next && next.id === curId) next = null;
-    if (prev && next && prev.id === next.id){ pv.hidden = true; pv.dataset.id = ''; }
+    if (prev && next && prev.id === next.id) next = null; /* 같으면 이전 곡을 남기고 다음 곡만 숨깁니다 */
     nx.hidden = !next;
     nx.dataset.id = next ? next.id : '';
     if (next){ nx.textContent = '다음 · ' + (next.title || '무제'); nx.setAttribute('aria-label', '다음 곡 ' + (next.title || '무제') + ' 재생'); }
