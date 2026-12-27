@@ -1,4 +1,4 @@
-/* voice.js v261227-1959b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261227-2006b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -80,33 +80,31 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px;min-width:0;max-
   .vc-shelf-h span{font-family:var(--sans);font-size:11.5px;font-weight:500;color:var(--ink-faint)}
   .vc-rail{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px;scrollbar-width:none;min-width:0;max-width:100%;box-sizing:border-box}
   .vc-rail::-webkit-scrollbar{display:none}
-  .vc-rail .vc-row{flex:0 0 min(72vw,218px);scroll-snap-align:start;box-sizing:border-box}
-  .vc-cover{grid-column:1/-1;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.92);background:linear-gradient(135deg,#7FA287,#405B47)}
-  .vc-cover svg{width:22px;height:22px}
-  .vc-cover[data-mood="잔잔한 피아노"]{background:linear-gradient(135deg,#93A7C4,#4E6484)}
-  .vc-cover[data-mood="목탁·염불"]{background:linear-gradient(135deg,#C49A3F,#8C6A2C)}
-  .vc-cover[data-mood="은은한 국악"]{background:linear-gradient(135deg,#B07A5B,#7A4A34)}
-  .vc-cover[data-mood="어쿠스틱"]{background:linear-gradient(135deg,#C4A484,#8A6A4A)}
-  .vc-wave{display:none;align-items:flex-end;gap:2px;height:14px}
+  .vc-rail .vc-row{flex:0 0 min(62vw,182px);scroll-snap-align:start;box-sizing:border-box}
+  .vc-wave{display:none;align-items:flex-end;gap:2px;height:11px}
   .vc-wave i{width:3px;border-radius:2px;background:var(--sage);animation:vcWave 1s ease-in-out infinite}
   .vc-wave i:nth-child(2){animation-delay:.18s}.vc-wave i:nth-child(3){animation-delay:.36s}
-  @keyframes vcWave{0%,100%{height:5px}50%{height:14px}}
+  @keyframes vcWave{0%,100%{height:4px}50%{height:11px}}
   .vc-row.playing .vc-wave{display:inline-flex}
   @media (prefers-reduced-motion:reduce){.vc-wave i{animation:none;height:9px}}
   #vcQueuePlay{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:65;box-shadow:0 10px 24px -12px rgba(0,0,0,.45)}
   .vc-empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:24px 16px;border-radius:var(--radius);border:1px dashed var(--line);background:var(--card-2);color:var(--ink-soft);font-size:13.5px;line-height:1.8;text-align:center}
   .vc-empty svg{width:32px;height:32px;color:var(--sage);opacity:.85}
   .vc-empty p{margin:0}
-  .vc-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:2px 10px;padding:8px 12px 6px;border-radius:16px;border:1px solid var(--line-soft);background:var(--card);box-shadow:var(--shadow)}
+  .vc-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:1px 8px;padding:7px 9px 5px;border-radius:14px;border:1px solid var(--line-soft);background:var(--card);box-shadow:var(--shadow)}
   .vc-row.on{border-color:rgba(76,107,83,.45);background:linear-gradient(180deg,var(--card),var(--sage-soft))}
-  .vc-play{width:38px;height:38px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--card-2);color:var(--sage);display:grid;place-items:center;flex:none;cursor:pointer}
-  .vc-play svg{width:18px;height:18px}
+  .vc-play{width:30px;height:30px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--card-2);color:var(--sage);display:grid;place-items:center;flex:none;cursor:pointer}
+  .vc-play svg{width:14px;height:14px}
   .vc-row.on .vc-play{background:var(--sage);border-color:transparent;color:#fff}
   html[data-theme="dark"] .vc-row.on .vc-play{background:#7FA287;color:#10130F}
   .vc-main{display:block;width:100%;min-width:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
-  .vc-t{display:-webkit-box;font-family:var(--serif);font-size:15.5px;font-weight:600;line-height:1.35;color:var(--ink);min-height:42px;overflow:hidden;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-  .vc-m{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;margin-top:2px;font-size:11.5px;color:var(--ink-faint);min-height:20px;overflow:hidden}
-  .vc-tag{padding:1px 8px;border-radius:999px;background:var(--gold-soft);color:#8C6A2C;font-size:11px;white-space:nowrap}
+  .vc-t{display:block;font-family:var(--serif);font-size:14.5px;font-weight:600;line-height:1.3;color:var(--ink);white-space:nowrap;overflow:hidden}
+  .vc-t-in{display:inline-block;white-space:nowrap}
+  .vc-t.marquee .vc-t-in{animation:vcTitleFlow 7s linear infinite}
+  @keyframes vcTitleFlow{0%,18%{transform:translateX(0)}82%,100%{transform:translateX(var(--vc-flow-x,0))}}
+  @media (prefers-reduced-motion:reduce){.vc-t.marquee .vc-t-in{animation:none}}
+  .vc-m{display:flex;align-items:center;gap:5px;flex-wrap:nowrap;margin-top:1px;font-size:11px;color:var(--ink-faint);min-height:17px;overflow:hidden;white-space:nowrap}
+  .vc-tag{padding:0 6px;border-radius:999px;background:var(--gold-soft);color:#8C6A2C;font-size:11px;white-space:nowrap}
   html[data-theme="dark"] .vc-tag{color:var(--gold)}
   .vc-bar-grid{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px}
   .vc-more{width:100%;min-height:42px;border-radius:14px;border:1px solid var(--line);background:var(--card-2);color:var(--ink-soft);font-family:var(--sans);font-size:13.5px;font-weight:600;cursor:pointer}
@@ -115,13 +113,13 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px;min-width:0;max-
   .vc-loop{width:32px;height:32px;padding:0;flex:none;border-radius:50%;border:1px solid var(--line-soft);background:transparent;color:var(--ink-faint);display:grid;place-items:center;cursor:pointer}
   .vc-loop svg{width:16px;height:16px}
   .vc-loop[aria-pressed="true"]{color:var(--sage);border-color:rgba(76,107,83,.45);background:var(--sage-soft)}
-  .vc-check{width:32px;height:32px;padding:0;flex:none;border-radius:50%;border:2px solid var(--ink-soft);background:transparent;color:var(--ink-soft);display:grid;place-items:center;cursor:pointer}
-  .vc-check svg{width:16px;height:16px}
+  .vc-check{width:26px;height:26px;padding:0;flex:none;border-radius:50%;border:2px solid var(--ink-soft);background:transparent;color:var(--ink-soft);display:grid;place-items:center;cursor:pointer}
+  .vc-check svg{width:13px;height:13px}
   .vc-check[aria-pressed="true"]{background:var(--sage);border-color:transparent;color:#fff}
   html[data-theme="dark"] .vc-check[aria-pressed="true"]{background:#7FA287;color:#10130F}
   .vc-row.sel{border-color:rgba(76,107,83,.45)}
-  .vc-like{display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:3px 9px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink-soft);font-family:var(--sans);font-size:12px;font-weight:600;line-height:1;cursor:pointer;align-self:center;touch-action:manipulation}
-  .vc-like svg{width:15px;height:15px;flex:none}
+  .vc-like{display:inline-flex;align-items:center;gap:3px;min-height:26px;padding:2px 7px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink-soft);font-family:var(--sans);font-size:12px;font-weight:600;line-height:1;cursor:pointer;align-self:center;touch-action:manipulation}
+  .vc-like svg{width:13px;height:13px;flex:none}
   .vc-like[aria-pressed="true"]{border-color:#d98a9e;background:#fbeef1;color:#b23a5e}
   .vc-like[aria-pressed="true"] svg path{fill:#d94f70;stroke:#d94f70}
   html[data-theme="dark"] .vc-like[aria-pressed="true"]{background:rgba(217,79,112,.16);border-color:rgba(217,138,158,.55);color:#F2A9BC}
@@ -173,19 +171,16 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px;min-width:0;max-
   .vc-lyric-lbl{margin:14px 0 10px;font-family:var(--serif);font-size:11.5px;letter-spacing:.08em;color:var(--gold)}
   .vc-lyric{margin:0;font-family:var(--serif);font-size:15.5px;line-height:2.05;color:var(--ink);white-space:pre-wrap;word-break:break-word}
   .vc-lyric.is-none{font-size:13.5px;color:var(--ink-soft)}
-  .vc-now{display:none;flex:1;min-width:0;overflow:hidden;white-space:nowrap;font-weight:600;color:var(--ink)}
   .vc-flow{display:inline-block;white-space:nowrap;will-change:transform}
   @media (prefers-reduced-motion:reduce){.vc-flow{transform:none!important}}
-  .vc-row.has-line .vc-m>*:not(.vc-now){display:none}
-  .vc-row.has-line .vc-now{display:block}
   .vc-cue{display:block;padding:1px 6px;margin:0 -6px;border-radius:6px;transition:opacity .35s,background .35s}
   .vc-lyric.sync .vc-cue{opacity:.42}
   .vc-cue.done{opacity:.72}
   .vc-cue.on{opacity:1;font-weight:700;background:linear-gradient(transparent 55%,rgba(232,197,110,.55) 55%);text-decoration:underline;text-decoration-color:#C49A3F;text-decoration-thickness:2px;text-underline-offset:5px}
   html[data-theme="dark"] .vc-cue.on{background:linear-gradient(transparent 55%,rgba(212,175,55,.38) 55%);text-decoration-color:#D4AF37}
   .vc-player{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:2px 12px;padding:12px 14px;border-radius:16px;border:1px solid var(--line-soft);background:var(--card);box-shadow:var(--shadow)}
-  .vc-player .vc-play{width:48px;height:48px}
-  .vc-player .vc-play svg{width:20px;height:20px}
+  .vc-player .vc-play{width:42px;height:42px}
+  .vc-player .vc-play svg{width:18px;height:18px}
   .vc-player .vc-bar-grid{grid-column:auto;min-width:0;margin-top:0}
   .vc-done{text-align:center}
   .vc-done-ico{display:inline-flex;color:var(--sage)}
@@ -533,13 +528,12 @@ export function mountVoice(panelEl, ctx){
     pb.addEventListener('click', () => playTrack(t.id));
     const main = document.createElement('button'); main.type = 'button'; main.className = 'vc-main';
     main.setAttribute('aria-label', (t.title || '무제') + ' 가사 보기');
-    const tt = document.createElement('span'); tt.className = 'vc-t'; tt.textContent = t.title || '무제';
+    const tt = document.createElement('span'); tt.className = 'vc-t'; const tin = document.createElement('span'); tin.className = 'vc-t-in'; tin.textContent = t.title || '무제'; tt.appendChild(tin);
     const mm = document.createElement('span'); mm.className = 'vc-m';
     const au = document.createElement('span'); au.textContent = t.author || '익명'; mm.appendChild(au);
     { const g = document.createElement('span'); g.className = 'vc-tag';
       g.textContent = (t.instrumental || !String(t.lyrics || '').trim()) ? '연주곡' : (t.kind === 'narration' ? '낭독' : '노래');
       mm.appendChild(g); }
-    const now = document.createElement('span'); now.className = 'vc-now'; mm.appendChild(now);
     main.append(tt, mm);
     main.addEventListener('click', () => openDetail(t.id));
     const bar = document.createElement('div'); bar.className = 'vc-bar-grid';
@@ -553,10 +547,9 @@ export function mountVoice(panelEl, ctx){
       saveSel(); paintSel(); applyLoop(); saveResume(true);
     });
     bar.append(dur, ck);
-    const cover = document.createElement('div'); cover.className = 'vc-cover'; cover.dataset.mood = t.mood || ''; cover.innerHTML = VC_ICO.note;
     const wave = document.createElement('span'); wave.className = 'vc-wave'; wave.innerHTML = '<i></i><i></i><i></i>';
     bar.insertBefore(wave, bar.firstChild);
-    row.append(cover, pb, main, makeLike(t.id), bar);
+    row.append(pb, main, makeLike(t.id), bar);
     return row;
   }
   function renderList(){
@@ -572,7 +565,7 @@ export function mountVoice(panelEl, ctx){
     const isNarr = x => x.t.kind === 'narration';
     const isSong = x => x.t.kind !== 'narration' && String(x.t.lyrics || '').trim() && !x.t.instrumental;
     const shelves = [
-      ['좋아요 많은 곡', [...all].sort((a, b) => likeCount(b.t.id) - likeCount(a.t.id) || byNew(a, b)).slice(0, 6)],
+      ['좋아요 많은 곡', all.filter(x => likeCount(x.t.id) > 0).sort((a, b) => likeCount(b.t.id) - likeCount(a.t.id) || byNew(a, b)).slice(0, 6)],
       ['최신 곡', [...all].sort(byNew)],
       ['낭독', all.filter(isNarr).sort(byNew)],
       ['노래', all.filter(isSong).sort(byNew)],
@@ -587,7 +580,15 @@ export function mountVoice(panelEl, ctx){
       items.forEach(x => rail.appendChild(makeCard(x.t)));
       sec.append(h, rail); box.appendChild(sec);
     });
-    paintLikes(); paintSel();
+    paintLikes(); paintSel(); paintTitles();
+  }
+  function paintTitles(){
+    panelEl.querySelectorAll('.vc-t').forEach(el => {
+      const inner = el.firstElementChild; if (!inner) return;
+      const over = inner.scrollWidth - el.clientWidth;
+      el.classList.toggle('marquee', over > 4);
+      if (over > 4) el.style.setProperty('--vc-flow-x', (-over) + 'px');
+    });
   }
   function paintSel(){
     panelEl.querySelectorAll('.vc-row').forEach(row => {
@@ -795,14 +796,7 @@ export function mountVoice(panelEl, ctx){
   }
   let cueIdx = -1;
   function paintCues(){
-    // 목록: 재생 중인 곡의 지금 줄을 올린이·분위기 자리에 표시
-    const ct = tracks.find(x => x.id === curId);
-    panelEl.querySelectorAll('.vc-row').forEach(r => {
-      const now = r.querySelector('.vc-now'); if (!now) return;
-      const cue = (ct && r.dataset.id === curId) ? cueAt(ct) : null;
-      r.classList.toggle('has-line', !!(cue && cue.line));
-      (ct && ct.kind === 'narration' ? setFlowNarration : setFlowSong)(now, cue ? cue.line : '', cue ? cue.start : 0, cue ? cue.end : 0, !!(cue && cue.last));
-    });
+    // 가사는 미니 플레이어와 상세에서만 표시합니다. 제목 카드는 리모콘 역할만 합니다.
     const ly = $('#vcLyric'); if (!ly) return;
     const spans = ly.querySelectorAll('.vc-cue'); if (!spans.length) return;
     const dt = tracks.find(x => x.id === detailId);
