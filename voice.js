@@ -1,4 +1,4 @@
-/* voice.js v261227-2245b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261227-2252b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -902,30 +902,25 @@ export function mountVoice(panelEl, ctx){
     tt.classList.toggle('marquee', over > 4);
     if (over > 4) tt.style.setProperty('--vc-flow-x', (-over) + 'px');
     const pv = $('#vcPrev');
-    const prev = histIdx > 0 ? (tracks.find(x => x.id === playHist[histIdx - 1] && !x.hidden) || null) : null;
+    /* 기준 목록 하나로 이전·다음을 정합니다: 선택곡 연속이면 선택 순서, 아니면 최신 순서 */
+    const basis = queueOn ? selQueue() : tracks.filter(x => !x.hidden).sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+    const bi = basis.findIndex(x => x.id === curId);
+    let prev = null, next = null;
+    if (bi >= 0 && basis.length >= 2){
+      prev = basis[bi - 1] || (loop ? basis[basis.length - 1] : null);
+      next = basis[bi + 1] || (loop ? basis[0] : null);
+      if (prev && prev.id === curId) prev = null;
+      if (next && next.id === curId) next = null;
+    }
     pv.hidden = !prev;
     pv.dataset.id = prev ? prev.id : '';
     if (prev){ pv.textContent = '이전 · ' + (prev.title || '무제'); pv.setAttribute('aria-label', '이전 곡 ' + (prev.title || '무제') + ' 재생'); }
-    if (!pv._bound){ pv._bound = true; pv.addEventListener('click', () => { if (pv.dataset.id){ playTrack(pv.dataset.id, true, 'prev'); if (view === 'detail') openDetail(pv.dataset.id); } }); }
+    if (!pv._bound){ pv._bound = true; pv.addEventListener('click', () => { if (pv.dataset.id){ playTrack(pv.dataset.id, true); if (view === 'detail') openDetail(pv.dataset.id); } }); }
     const nx = $('#vcNext');
-    let next = histIdx < playHist.length - 1 ? (tracks.find(x => x.id === playHist[histIdx + 1] && !x.hidden) || null) : null;
-    if (!next && queueOn){
-      const q = selQueue(); const idx = q.findIndex(x => x.id === curId);
-      next = (idx >= 0 ? q[idx + 1] : null) || ((loop && q.length >= 2) ? (q.find(x => x.id !== curId) || q[0]) : null);
-      if (next && next.id === queueStartId && !loop) next = null;
-    } else if (loop) next = null; /* 한 곡 반복은 다음 곡으로 표시하지 않습니다 */
-    if (next && next.id === curId) next = null;
-    if (prev && next && prev.id === next.id){
-      /* 이전과 다음이 같으면 그다음 곡을 다음으로 보여줍니다 */
-      let after = null;
-      if (queueOn){ const q = selQueue(); const qi = q.findIndex(x => x.id === next.id); after = q[qi + 1] || ((loop && q.length >= 2) ? q[0] : null); }
-      if (!after || after.id === curId) after = histIdx + 2 < playHist.length ? (tracks.find(x => x.id === playHist[histIdx + 2] && !x.hidden) || null) : null;
-      next = (after && after.id !== curId && after.id !== prev.id) ? after : next;
-    }
     nx.hidden = !next;
     nx.dataset.id = next ? next.id : '';
     if (next){ nx.textContent = '다음 · ' + (next.title || '무제'); nx.setAttribute('aria-label', '다음 곡 ' + (next.title || '무제') + ' 재생'); }
-    if (!nx._bound){ nx._bound = true; nx.addEventListener('click', () => { if (nx.dataset.id){ playTrack(nx.dataset.id, true, 'next'); if (view === 'detail') openDetail(nx.dataset.id); } }); }
+    if (!nx._bound){ nx._bound = true; nx.addEventListener('click', () => { if (nx.dataset.id){ playTrack(nx.dataset.id, true); if (view === 'detail') openDetail(nx.dataset.id); } }); }
   }
   function syncUI(){
     const playing = !audio.paused && !audio.ended;
