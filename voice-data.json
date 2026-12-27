@@ -1,7 +1,25 @@
 {
-  "rev": 22,
+  "rev": 23,
   "updated": "2026-12-27",
   "tracks": [
+    {
+      "id": "vc-20261227-2026-1",
+      "reqId": "",
+      "date": "2026-12-27",
+      "title": "",
+      "author": "도반",
+      "kind": "song",
+      "vocal": "",
+      "mood": "고요한 사찰",
+      "lyrics": "",
+      "instrumental": false,
+      "src": "audio/voice/2026-12-27-2026-12-27-where-the-wind-rests.m4a",
+      "duration": 67,
+      "likes": 0,
+      "hidden": false,
+      "cues": [],
+      "source": "gemini"
+    },
     {
       "id": "vc-20261227-gem03",
       "reqId": "x02cFrjqYGEPHsNXUnol",
