@@ -75,7 +75,12 @@ const TODAY_CSS = `  /* ---------- panel: today ---------- */
     font-family:var(--serif);font-weight:600;font-size:clamp(22px,4.4vw,30px);line-height:1.42;
     margin:0 0 8px;letter-spacing:-.01em
   }
-  .hero-src{font-size:12.5px;color:var(--ink-faint);margin:0 0 14px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .hero-src{font-size:12.5px;color:var(--ink-faint);margin:0 0 14px;display:flex;align-items:center;gap:7px;flex-wrap:nowrap}
+  #heroSrc{flex:1;min-width:0;white-space:nowrap;overflow:hidden}
+  #heroSrcIn{display:inline-block;white-space:nowrap}
+  #heroSrc.marquee #heroSrcIn{animation:heroSrcFlow 9s linear infinite}
+  @keyframes heroSrcFlow{0%,18%{transform:translateX(0)}82%,100%{transform:translateX(var(--hero-src-x,0))}}
+  @media (prefers-reduced-motion:reduce){#heroSrc.marquee #heroSrcIn{animation:none}}
   .hero-src .tick{width:16px;height:1px;background:var(--coral);display:inline-block}
   .hero-src .alt-toggle{margin-left:auto;padding:3px 9px;font-size:12px;line-height:1.35}
   .story{font-family:var(--serif);font-size:16.5px;line-height:2.02;color:var(--ink);white-space:pre-line;letter-spacing:.005em}
@@ -212,7 +217,7 @@ const TODAY_HTML = `    <article class="card hero" id="hero">
       </div>
       <div class="hero-body">
         <h1 class="hero-title" id="heroTitle">오늘의 글을 불러오는 중…</h1>
-        <p class="hero-src"><span class="tick"></span><span id="heroSrc"></span><button class="story-share alt-toggle" id="heroKakaoBtn" type="button" hidden aria-pressed="false" aria-label="같은 그림의 또 한 편 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="12" height="16" rx="2"/><path d="M8 8h4M8 12h4"/><path d="M16 7h2a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9"/></svg><span>또 한 편</span></button></p>
+        <p class="hero-src"><span class="tick"></span><span id="heroSrc"><span id="heroSrcIn"></span></span><button class="story-share alt-toggle" id="heroKakaoBtn" type="button" hidden aria-pressed="false" aria-label="같은 그림의 또 한 편 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="12" height="16" rx="2"/><path d="M8 8h4M8 12h4"/><path d="M16 7h2a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9"/></svg><span>또 한 편</span></button></p>
         <div class="tts-wrap" id="ttsBar" hidden>
           <div class="tts-bar">
             <button class="tts-btn" id="ttsPlayBtn" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19z" fill="currentColor" stroke="none"/><path d="M15 9.5a4 4 0 0 1 0 5"/><path d="M17.5 7a7.5 7.5 0 0 1 0 10"/></svg><span>글 듣기</span></button>
@@ -659,7 +664,14 @@ function renderHero(p, opts){
   const sl = $('#heroSlot'); sl.textContent = p.slot; sl.className = slotKey(p.slot);
   $('#heroDate').textContent = p.date.replace(/-/g,'.').replace(' ', ' · ');
   $('#heroTitle').textContent = viewPost.title;
-  $('#heroSrc').textContent = p.sourceDetail || p.source;
+  { const hs = $('#heroSrc'), hi = $('#heroSrcIn');
+    hi.textContent = p.sourceDetail || p.source || '';
+    requestAnimationFrame(() => {
+      const over = hi.scrollWidth - hs.clientWidth;
+      hs.classList.toggle('marquee', over > 4);
+      if (over > 4) hs.style.setProperty('--hero-src-x', (-over) + 'px');
+    });
+  }
   const kBtn = $('#heroKakaoBtn');
   if (kBtn){
     const hasK = !!(p && String(p.kBody || '').trim());
