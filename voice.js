@@ -1,4 +1,4 @@
-/* voice.js v261227-2108b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261227-2110b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -457,15 +457,15 @@ export function mountVoice(panelEl, ctx){
       if (!f || !uid) throw new Error('no auth');
       const cur = likeDoc[id] || { likes: (tracks.find(x => x.id === id) || {}).likes || 0, likedBy: [] };
       if (wasOn){
-        await f.setDoc(f.doc(f.db, 'voice_likes', id), { likedBy: f.arrayRemove(uid), likes: f.increment(-1), updatedAt: Date.now() }, { merge: true });
+        await f.setDoc(f.doc(f.db, 'voice_likes', id), { likedBy: f.arrayRemove(uid), likes: f.increment(-1) }, { merge: true });
         likeDoc[id] = { likes: Math.max(0, (cur.likes || 0) - 1), likedBy: (cur.likedBy || []).filter(u => u !== uid), updatedAt: Date.now() };
       } else {
-        await f.setDoc(f.doc(f.db, 'voice_likes', id), { likedBy: f.arrayUnion(uid), likes: f.increment(1), updatedAt: Date.now() }, { merge: true });
+        await f.setDoc(f.doc(f.db, 'voice_likes', id), { likedBy: f.arrayUnion(uid), likes: f.increment(1) }, { merge: true });
         likeDoc[id] = { likes: (cur.likes || 0) + 1, likedBy: (cur.likedBy || []).concat([uid]), updatedAt: Date.now() };
         delete likeStore[id]; saveLikes();
       }
     } catch(e){ /* 서버 규칙·연결이 없으면 기기에만 남기고 조용히 넘어갑니다 */ }
-    paintLikes();
+    if (view === 'list') renderList(); else paintLikes();
   }
   async function loadLikes(){
     try {
