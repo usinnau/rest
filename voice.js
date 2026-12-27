@@ -1,4 +1,4 @@
-/* voice.js v261227-2328b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261227-2330b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -705,14 +705,7 @@ export function mountVoice(panelEl, ctx){
       const ti = playTable.indexOf(id);
       if (ti >= 0) playTable.splice(ti, 1);
       const ci = curId ? playTable.indexOf(curId) : -1;
-      const heardEnough = !curId || (audio.currentTime || 0) >= 10 || audio.ended;
-      if (ci >= 0 && heardEnough){ playTable.splice(ci + 1, 0, id); tableIdx = ci + 1; }
-      else if (ci >= 0){
-        /* 10초 미만으로 들은 곡은 이전 곡으로 남기지 않고, 그 자리를 새 곡이 이어받습니다 */
-        const skipped = playTable[ci];
-        playTable[ci] = id; tableIdx = ci;
-        if (skipped && skipped !== id && !playTable.includes(skipped)) playTable.push(skipped);
-      }
+      if (ci >= 0){ playTable.splice(ci + 1, 0, id); tableIdx = ci + 1; }
       else { playTable.push(id); tableIdx = playTable.length - 1; }
       queueOn = playTable.length >= 2; queueStartId = '';
     }
