@@ -639,6 +639,11 @@ function slotKey(s){
 }
 
 let heroViewKakao = false;
+function heroViewPost(p){
+  return (heroViewKakao && p && String(p.kBody || '').trim())
+    ? Object.assign({}, p, { title: p.kTitle || p.title, body: p.kBody })
+    : p;
+}
 function renderHero(p, opts){
   if (!(opts && opts.keepKakao)) heroViewKakao = false;
   if (!(opts && opts.keepSavedCont)) uncheckTtsSavedContForOther(p.id);
@@ -647,9 +652,7 @@ function renderHero(p, opts){
   if (!(opts && opts.skipCache)){
     try { localStorage.setItem('shimteo.hero.cache.v1', JSON.stringify(p)); } catch(e){}
   }
-  const hasK = !!(p && String(p.kBody || '').trim());
-  const showK = hasK && heroViewKakao;
-  const viewPost = showK ? Object.assign({}, p, { title: p.kTitle || p.title, body: p.kBody }) : p;
+  const viewPost = heroViewPost(p);
   const img = $('#heroImg');
   img.src = p.img; img.alt = `${viewPost.title} 그림`;
   const sl = $('#heroSlot'); sl.textContent = p.slot; sl.className = slotKey(p.slot);
@@ -1199,8 +1202,9 @@ function speakNextChunk(){
 }
 function startTtsForCurrent(){
   uncheckTtsSavedContForOther(currentPostId);
-  const cur = posts.find(x => x.id === currentPostId);
-  if (!cur) { stopTts(); return; }
+  const curRaw = posts.find(x => x.id === currentPostId);
+  if (!curRaw) { stopTts(); return; }
+  const cur = heroViewPost(curRaw);
   ttsQueue = splitTtsChunks(cur); ttsIdx = 0;
   if (!ttsQueue.length) { stopTts(); return; }
   savedTtsCancelSpeech();
@@ -1727,14 +1731,15 @@ async function applyPushLink(link){
 document.addEventListener('click', async e => {
   const sgBtn = e.target && e.target.closest ? e.target.closest('#heroSgBtn') : null;
   if (sgBtn){
-    const sgPost = posts.find(x => x.id === currentPostId);
-    if (sgPost) ctx.openSagyeong(sgPost.body, sgPost.title);
+    const sgRaw = posts.find(x => x.id === currentPostId);
+    if (sgRaw) { const sgPost = heroViewPost(sgRaw); ctx.openSagyeong(sgPost.body, sgPost.title); }
     return;
   }
   const btn = e.target && e.target.closest ? e.target.closest('#heroShareBtn') : null;
   if (!btn) return;
-  const post = posts.find(x => x.id === currentPostId);
-  if (!post) return;
+  const rawPost = posts.find(x => x.id === currentPostId);
+  if (!rawPost) return;
+  const post = heroViewPost(rawPost);
   const url = 'https://usinnau.github.io/rest/';
   const text = `${String(post.title || '').trim()}\n\n${String(post.body || '').trim()}\n\n- 마음 쉼터\n${url}`;
   if (navigator.share){
