@@ -1,4 +1,4 @@
-/* voice.js v261227-2130b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261227-2233b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -900,7 +900,7 @@ export function mountVoice(panelEl, ctx){
     pv.hidden = !prev;
     pv.dataset.id = prev ? prev.id : '';
     if (prev){ pv.textContent = '이전 · ' + (prev.title || '무제'); pv.setAttribute('aria-label', '이전 곡 ' + (prev.title || '무제') + ' 재생'); }
-    if (!pv._bound){ pv._bound = true; pv.addEventListener('click', () => { if (pv.dataset.id) playTrack(pv.dataset.id, true); }); }
+    if (!pv._bound){ pv._bound = true; pv.addEventListener('click', () => { if (pv.dataset.id){ playTrack(pv.dataset.id, true); if (view === 'detail') openDetail(pv.dataset.id); } }); }
     const nx = $('#vcNext');
     let next = null;
     if (queueOn){
@@ -913,7 +913,7 @@ export function mountVoice(panelEl, ctx){
     nx.hidden = !next;
     nx.dataset.id = next ? next.id : '';
     if (next){ nx.textContent = '다음 · ' + (next.title || '무제'); nx.setAttribute('aria-label', '다음 곡 ' + (next.title || '무제') + ' 재생'); }
-    if (!nx._bound){ nx._bound = true; nx.addEventListener('click', () => { if (nx.dataset.id) playTrack(nx.dataset.id, true); }); }
+    if (!nx._bound){ nx._bound = true; nx.addEventListener('click', () => { if (nx.dataset.id){ playTrack(nx.dataset.id, true); if (view === 'detail') openDetail(nx.dataset.id); } }); }
   }
   function syncUI(){
     const playing = !audio.paused && !audio.ended;
