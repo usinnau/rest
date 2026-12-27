@@ -986,7 +986,7 @@ async function nkLoadMyNoteRequests(){
 async function nkLoadNotes(){
   if (nkNotesCache) return nkNotesCache;
   let server = [];
-  try { const r = await fetch('nikaya/notes.json?v=60'); if (r.ok){ const d = await r.json(); server = Array.isArray(d.notes) ? d.notes : []; } } catch(e){}
+  try { const r = await fetch('nikaya/notes.json?v=61'); if (r.ok){ const d = await r.json(); server = Array.isArray(d.notes) ? d.notes : []; } } catch(e){}
   nkNotesCache = server;
   return server;
 }
