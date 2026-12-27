@@ -1,4 +1,4 @@
-/* voice.js v261228-0744b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261228-0801b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -82,10 +82,13 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px;min-width:0;max-
   .vc-btn[disabled]{opacity:.55;cursor:default}
   .vc-head{position:relative}
   .vc-random{position:absolute;top:16px;right:16px;width:64px;height:64px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
-  .vc-random svg{width:22px;height:22px;transition:opacity .6s ease,transform .6s ease}
-  .vc-random .vc-r-txt{font-size:12px;line-height:1.25;letter-spacing:-.02em;transition:opacity .6s ease,transform .6s ease}
-  .vc-random.phase-txt svg{opacity:0;transform:translateY(6px);position:absolute}
-  .vc-random.phase-play .vc-r-txt{opacity:0;transform:translateY(-10px);position:absolute}
+  .vc-random svg{width:22px;height:22px;transition:opacity .7s ease,transform .7s cubic-bezier(.2,1.4,.4,1)}
+  .vc-random .vc-r-txt{font-size:12px;line-height:1.25;letter-spacing:-.02em;transition:opacity .7s ease,transform .7s ease}
+  .vc-random.phase-txt svg{opacity:0;transform:translateY(10px) scale(.6);position:absolute}
+  .vc-random.phase-play .vc-r-txt{opacity:0;transform:translateY(-14px);position:absolute}
+  .vc-random::after{content:'';position:absolute;inset:-1px;border-radius:50%;border:1px solid var(--accent,#b98a3c);opacity:0;pointer-events:none}
+  .vc-random.phase-play::after{animation:vcRandomPulse 2.4s ease-out infinite}
+  @keyframes vcRandomPulse{0%{transform:scale(1);opacity:.45}70%{transform:scale(1.28);opacity:0}100%{transform:scale(1.28);opacity:0}}
   .vc-random:active{transform:scale(.96)}
   .vc-head-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
   .vc-sort{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink-soft);font-family:var(--sans);font-size:12.5px;font-weight:600;cursor:pointer;flex:none}
