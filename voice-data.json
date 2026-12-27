@@ -1,5 +1,5 @@
 {
-  "rev": 16,
+  "rev": 17,
   "updated": "2026-12-27",
   "tracks": [
     {
@@ -216,7 +216,7 @@
       "date": "2026-12-27",
       "duration": 76,
       "likes": 0,
-      "hidden": false,
+      "hidden": true,
       "source": "gilbeot",
       "reqId": "GjJYjEwZDb05D2ZtACsl",
       "kind": "narration",
