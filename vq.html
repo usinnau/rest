@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>음성공양 대기</title>
 <style>
   :root {
@@ -11,8 +14,11 @@
     --line: #e2dad0;
     --text: #2e2924;
     --muted: #6f655a;
+    --accent: #5e4635;
     --song: #3d6352;
     --narr: #5a4e73;
+    --ok: #2e6b4f;
+    --err: #a4372d;
   }
   * { box-sizing: border-box; }
   body {
@@ -40,13 +46,26 @@
     border-radius: 8px; font-family: inherit; font-size: 14px;
     white-space: pre-wrap; word-break: break-word;
   }
-  .uploads { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .btn {
-    display: inline-flex; align-items: center; justify-content: center;
-    padding: 9px 10px; border-radius: 8px; border: 1px solid var(--line);
-    background: #fff; color: var(--text); font-size: 13px; font-weight: 600;
-    text-decoration: none;
+  .box { margin-bottom: 10px; }
+  .label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+  input[type="file"] {
+    width: 100%; padding: 8px; border: 1px dashed var(--line); border-radius: 8px;
+    background: #fff; font-size: 13px; color: var(--text);
   }
+  textarea {
+    width: 100%; min-height: 82px; padding: 8px 10px; border: 1px solid var(--line);
+    border-radius: 8px; background: #fff; font-family: ui-monospace, monospace;
+    font-size: 12px; color: var(--text); resize: vertical;
+  }
+  .submit-btn {
+    width: 100%; padding: 10px 12px; border: 0; border-radius: 8px;
+    background: var(--accent); color: #fff; font-size: 14px; font-weight: 700;
+    cursor: pointer;
+  }
+  .submit-btn:disabled { opacity: .55; cursor: wait; }
+  .msg { margin-top: 8px; font-size: 12.5px; min-height: 16px; }
+  .msg.ok { color: var(--ok); }
+  .msg.err { color: var(--err); }
   .empty { text-align: center; color: var(--muted); padding: 36px 12px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
 </style>
 </head>
@@ -58,10 +77,15 @@
 </div>
 
 <script>
-const VR_URL = "https://firestore.googleapis.com/v1/projects/shimteo-mind/databases/(default)/documents/voice_requests?pageSize=100";
+const API_KEY = "AIzaSyAhoQCVJlD1pYiA6SXsB9CX-XOfJYOlmco";
+const FS_BASE = "https://firestore.googleapis.com/v1/projects/shimteo-mind/databases/(default)/documents";
+const VR_URL = `${FS_BASE}/voice_requests?pageSize=100`;
+const VU_URL = `${FS_BASE}/voice_uploads?pageSize=100`;
 const VD_URL = "./voice-data.json";
-const GH_UPLOAD = "https://github.com/usinnau/rest/upload/main/audio/voice";
-const GH_EDIT = "https://github.com/usinnau/rest/edit/main/voice-data.json";
+const CHUNK_BYTES = 450 * 1024; // base64 ~600KB <= 700KB rule limit
+const MAX_BYTES = 5 * 1024 * 1024;
+
+let authCache = null;
 
 function fv(fields, key) {
   const v = fields && fields[key];
@@ -74,15 +98,178 @@ function esc(s) {
   return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 }
 
+async function getAnonAuth() {
+  if (authCache && Date.now() < authCache.exp) return authCache;
+  const r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${API_KEY}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ returnSecureToken: true })
+  });
+  if (!r.ok) throw new Error("인증 실패 (" + r.status + ")");
+  const d = await r.json();
+  authCache = { uid: d.localId, token: d.idToken, exp: Date.now() + 45 * 60 * 1000 };
+  return authCache;
+}
+
+function bytesToBase64(uint8) {
+  let bin = "";
+  const step = 0x8000;
+  for (let i = 0; i < uint8.length; i += step) {
+    bin += String.fromCharCode.apply(null, uint8.subarray(i, i + step));
+  }
+  return btoa(bin);
+}
+
+function normalizeCuesInput(raw, fallbackLines) {
+  if (!raw || !raw.trim()) {
+    return { cues: [], duration: 0, source: "gemini" };
+  }
+  let parsed;
+  try {
+    parsed = JSON.parse(raw);
+  } catch (e) {
+    throw new Error("JSON 형식이 올바르지 않아요: " + e.message);
+  }
+  let rawCues = [];
+  let duration = 0;
+  let source = "gemini";
+  if (Array.isArray(parsed)) {
+    rawCues = parsed;
+  } else if (parsed && typeof parsed === "object") {
+    rawCues = Array.isArray(parsed.cues) ? parsed.cues : [];
+    if (typeof parsed.duration === "number" && isFinite(parsed.duration) && parsed.duration >= 0) {
+      duration = Math.min(600, parsed.duration);
+    }
+    if (typeof parsed.source === "string" && parsed.source.trim()) {
+      source = parsed.source.trim().slice(0, 20);
+    }
+  }
+  const cues = rawCues.map((c) => {
+    if (Array.isArray(c) && c.length >= 2) {
+      const t = Number(c[0]);
+      return [isFinite(t) ? +t.toFixed(2) : 0, String(c[1])];
+    }
+    if (c && typeof c === "object" && ("time" in c || "text" in c)) {
+      const t = Number(c.time);
+      return [isFinite(t) ? +t.toFixed(2) : 0, String(c.text || "")];
+    }
+    return null;
+  }).filter(Boolean);
+  return { cues, duration, source };
+}
+
+async function uploadItem(it, card, fileInput, jsonInput, btn, msgEl) {
+  const file = fileInput.files && fileInput.files[0];
+  if (!file) {
+    msgEl.className = "msg err";
+    msgEl.textContent = "음원 파일(.m4a/.mp3)을 선택해 주세요.";
+    return;
+  }
+  if (file.size <= 0 || file.size > MAX_BYTES) {
+    msgEl.className = "msg err";
+    msgEl.textContent = `파일 크기는 5MB 이하만 가능합니다. (현재 ${(file.size / 1024 / 1024).toFixed(2)}MB)`;
+    return;
+  }
+  let metaInfo;
+  try {
+    metaInfo = normalizeCuesInput(jsonInput.value, it.lyrics.split("\n"));
+  } catch (e) {
+    msgEl.className = "msg err";
+    msgEl.textContent = e.message;
+    return;
+  }
+
+  btn.disabled = true;
+  msgEl.className = "msg";
+  try {
+    const auth = await getAnonAuth();
+    const buf = new Uint8Array(await file.arrayBuffer());
+    const chunkCount = Math.ceil(buf.length / CHUNK_BYTES);
+    if (chunkCount > 16) throw new Error("파일이 너무 큽니다.");
+
+    for (let i = 0; i < chunkCount; i++) {
+      msgEl.textContent = `음원 올리는 중... (${i + 1}/${chunkCount})`;
+      const part = buf.subarray(i * CHUNK_BYTES, Math.min(buf.length, (i + 1) * CHUNK_BYTES));
+      const b64 = bytesToBase64(part);
+      const res = await fetch(`${FS_BASE}/voice_uploads/${encodeURIComponent(it.reqId)}/chunks?documentId=${i}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${auth.token}`
+        },
+        body: JSON.stringify({
+          fields: {
+            uid: { stringValue: auth.uid },
+            idx: { integerValue: String(i) },
+            data: { stringValue: b64 }
+          }
+        })
+      });
+      if (!res.ok) throw new Error(`조각 저장 실패 (${res.status})`);
+    }
+
+    msgEl.textContent = "마무리 저장 중...";
+    const metaRes = await fetch(`${FS_BASE}/voice_uploads?documentId=${encodeURIComponent(it.reqId)}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${auth.token}`
+      },
+      body: JSON.stringify({
+        fields: {
+          uid: { stringValue: auth.uid },
+          reqId: { stringValue: it.reqId },
+          title: { stringValue: it.title.slice(0, 60) },
+          author: { stringValue: (it.author || "도반").slice(0, 30) },
+          kind: { stringValue: it.kind === "narration" ? "narration" : "song" },
+          vocal: { stringValue: ["male", "female"].includes(it.vocal) ? it.vocal : "" },
+          mood: { stringValue: (it.mood || "").slice(0, 30) },
+          lyrics: { stringValue: it.lyrics.slice(0, 1500) },
+          filename: { stringValue: (file.name || "audio.m4a").slice(0, 120) },
+          mime: { stringValue: (file.type || "audio/mp4").slice(0, 60) },
+          chunkCount: { integerValue: String(chunkCount) },
+          totalBytes: { integerValue: String(buf.length) },
+          cuesJson: { stringValue: JSON.stringify(metaInfo.cues).slice(0, 20000) },
+          duration: { doubleValue: metaInfo.duration },
+          source: { stringValue: metaInfo.source },
+          status: { stringValue: "uploaded" },
+          createdAt: { timestampValue: new Date().toISOString() }
+        }
+      })
+    });
+    if (!metaRes.ok) throw new Error(`정보 저장 실패 (${metaRes.status})`);
+
+    card.remove();
+    const left = document.querySelectorAll("#list .card").length;
+    document.getElementById("summary").textContent = `대기 ${left}건`;
+    if (left === 0) {
+      document.getElementById("list").innerHTML = `<div class="empty">대기 중인 신청이 없습니다.</div>`;
+    }
+  } catch (e) {
+    msgEl.className = "msg err";
+    msgEl.textContent = "업로드 실패: " + e.message;
+    btn.disabled = false;
+  }
+}
+
 async function load() {
   try {
-    const [vdRes, vrRes] = await Promise.all([
+    const [vdRes, vrRes, vuRes] = await Promise.all([
       fetch(`${VD_URL}?t=${Date.now()}`, { cache: "no-store" }),
-      fetch(VR_URL, { cache: "no-store" })
+      fetch(`${VR_URL}&t=${Date.now()}`, { cache: "no-store" }),
+      fetch(`${VU_URL}&t=${Date.now()}`, { cache: "no-store" })
     ]);
     const vd = await vdRes.json();
     const vr = await vrRes.json();
+    const vu = vuRes.ok ? await vuRes.json() : { documents: [] };
+
     const doneIds = new Set((vd.tracks || []).map(t => t.reqId).filter(Boolean));
+    for (const d of (vu.documents || [])) {
+      const name = String(d.name || "");
+      const rid = name.includes("/") ? name.slice(name.lastIndexOf("/") + 1) : name;
+      if (rid) doneIds.add(rid);
+    }
+
     const waiting = (vr.documents || []).map(d => {
       const f = d.fields || {};
       const name = String(d.name || "");
@@ -91,6 +278,7 @@ async function load() {
         reqId,
         kind: fv(f, "kind") || "song",
         title: fv(f, "title"),
+        author: fv(f, "author") || "도반",
         vocal: fv(f, "vocal"),
         mood: fv(f, "mood"),
         lyrics: fv(f, "lyrics"),
@@ -105,25 +293,39 @@ async function load() {
       wrap.innerHTML = `<div class="empty">대기 중인 신청이 없습니다.</div>`;
       return;
     }
-    wrap.innerHTML = waiting.map(it => {
+    wrap.innerHTML = "";
+    waiting.forEach(it => {
       const isNarr = it.kind === "narration";
       const vocalKo = it.vocal === "male" ? "남성" : (it.vocal === "female" ? "여성" : "기본");
-      return `
-        <div class="card" data-req="${esc(it.reqId)}">
-          <div class="title">${esc(it.title)}</div>
-          <div class="meta">
-            <span class="badge ${isNarr ? "b-narr" : "b-song"}">${isNarr ? "낭독" : "노래"}</span>
-            <span>성별: ${vocalKo}</span>
-            <span>· 분위기: ${esc(it.mood || "-")}</span>
-          </div>
-          <pre class="lyrics">${esc(it.lyrics)}</pre>
-          <div class="uploads">
-            <a class="btn" href="${GH_UPLOAD}" target="_blank" rel="noopener">음원 업로드</a>
-            <a class="btn" href="${GH_EDIT}" target="_blank" rel="noopener">JSON 업로드</a>
-          </div>
+      const card = document.createElement("div");
+      card.className = "card";
+      card.dataset.req = it.reqId;
+      card.innerHTML = `
+        <div class="title">${esc(it.title)}</div>
+        <div class="meta">
+          <span class="badge ${isNarr ? "b-narr" : "b-song"}">${isNarr ? "낭독" : "노래"}</span>
+          <span>성별: ${vocalKo}</span>
+          <span>· 분위기: ${esc(it.mood || "-")}</span>
         </div>
+        <pre class="lyrics">${esc(it.lyrics)}</pre>
+        <div class="box">
+          <label class="label">1. 음원 파일 업로드 (.m4a / .mp3 · 5MB 이하)</label>
+          <input type="file" accept=".m4a,.mp3,audio/*">
+        </div>
+        <div class="box">
+          <label class="label">2. JSON (가사 싱크 cues · 선택)</label>
+          <textarea placeholder='{"cues": [[0.00, "첫 줄"], ...]} 또는 배열 붙여넣기'></textarea>
+        </div>
+        <button class="submit-btn" type="button">올리기</button>
+        <div class="msg"></div>
       `;
-    }).join("");
+      const fileInput = card.querySelector('input[type="file"]');
+      const jsonInput = card.querySelector("textarea");
+      const btn = card.querySelector(".submit-btn");
+      const msgEl = card.querySelector(".msg");
+      btn.onclick = () => uploadItem(it, card, fileInput, jsonInput, btn, msgEl);
+      wrap.appendChild(card);
+    });
   } catch (e) {
     document.getElementById("summary").textContent = "불러오기 실패: " + e.message;
   }
