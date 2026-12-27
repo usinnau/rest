@@ -1,4 +1,4 @@
-/* voice.js v261228-0856b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261228-0858b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -192,6 +192,9 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px;min-width:0;max-
   .vc-dmeta{font-size:12px;color:var(--ink-faint)}
   .vc-lyric-card{padding:18px 16px;border-radius:18px;border:1px solid var(--line-soft);background:linear-gradient(180deg,#FCF8EF,#F6EFE0);box-shadow:var(--shadow)}
   html[data-theme="dark"] .vc-lyric-card{background:linear-gradient(180deg,#23201A,#1B1813);border-color:var(--line)}
+  .vc-share{display:inline-flex;align-items:center;gap:5px;margin-top:14px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card-2);color:var(--ink-soft);font-family:var(--sans);font-size:12.5px;font-weight:600;line-height:1.4;white-space:nowrap;cursor:pointer;transition:.18s ease}
+  .vc-share:hover{border-color:var(--sage);color:var(--sage);background:var(--sage-soft)}
+  .vc-share svg{width:14px;height:14px;flex:0 0 auto}
   .vc-lyric-lbl{margin:14px 0 10px;font-family:var(--serif);font-size:11.5px;letter-spacing:.08em;color:var(--gold)}
   .vc-lyric{margin:0;font-family:var(--serif);font-size:15.5px;line-height:2.05;color:var(--ink);white-space:pre-wrap;word-break:break-word}
   .vc-lyric.is-none{font-size:13.5px;color:var(--ink-soft)}
@@ -410,7 +413,7 @@ export function mountVoice(panelEl, ctx){
   let shelfSort = { '낭독':'random', '노래':'random' };
   let tracks = [], loadP = null, loaded = false, view = 'list', curId = '', detailId = '', busy = false, vcOpen = false, loop = false, moodSel = VC_MOODS[0], listShown = 7, sortMode = 'new', randSeed = Math.random();
   try { loop = localStorage.getItem('shimteo.voice.loop') === '1'; } catch(e){}
-  let playTable = [], tableIdx = -1, todayMindId = ''; /* 전용 재생 테이블: 이전·현재·다음·이어가기가 이것 하나만 봅니다 */
+  let playTable = [], tableIdx = -1, todayMindId = '', deepLinkDone = false; /* 전용 재생 테이블: 이전·현재·다음·이어가기가 이것 하나만 봅니다 */
   let selSet = new Set(), queueOn = false, queueStartId = '', miniLeaving = false, resumeRestored = false;
   try { selSet = new Set(JSON.parse(localStorage.getItem('shimteo.voice.sel') || '[]')); } catch(e){}
   const saveSel = () => { try { localStorage.setItem('shimteo.voice.sel', JSON.stringify([...selSet])); } catch(e){} };
@@ -677,6 +680,16 @@ export function mountVoice(panelEl, ctx){
     else if (String(t.lyrics || '').trim()) ly.textContent = t.lyrics;
     else { ly.classList.add('is-none'); ly.textContent = '가사 없이 조용한 멜로디로 빚은 곡입니다.'; }
     lc.appendChild(ly);
+    const shb = document.createElement('button'); shb.type = 'button'; shb.className = 'vc-share';
+    shb.setAttribute('aria-label', '이 곡 공유');
+    shb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="M8.3 10.8 15.2 6.7M8.3 13.2l6.9 4.1"/></svg><span>공유</span>';
+    shb.addEventListener('click', async () => {
+      const url = 'https://usinnau.github.io/rest/?voice=' + encodeURIComponent(t.id);
+      const text = '음성공양 - ' + (t.title || '무제') + '\n마음쉼터 ' + url;
+      if (navigator.share){ try { await navigator.share({ text }); return; } catch(e){ if (e && e.name === 'AbortError') return; } }
+      try { await navigator.clipboard.writeText(text); toast('공유 문구를 복사했습니다'); } catch(e){ toast(url); }
+    });
+    lc.appendChild(shb);
     const pl = document.createElement('div'); pl.className = 'vc-player';
     const pb = document.createElement('button'); pb.type = 'button'; pb.className = 'vc-play'; pb.id = 'vcDPlay'; pb.innerHTML = VC_ICO.play;
     pb.setAttribute('aria-label', (t.title || '무제') + ' 재생'); pb.addEventListener('click', () => playTrack(detailId));
@@ -1294,6 +1307,16 @@ export function mountVoice(panelEl, ctx){
       vcOpen = true; showView();
       if (!loaded) loaded = true;
       renderList(); loadTracks(); syncUI(); loadMine(); loadLikes();
+      if (!deepLinkDone){
+        deepLinkDone = true;
+        const vid = new URLSearchParams(location.search).get('voice');
+        if (vid) loadTracks().then(() => {
+          if (tracks.some(t => t.id === vid && !t.hidden)){
+            openDetail(vid);
+            setTimeout(() => { try { playTrack(vid); } catch(e){} }, 1500);
+          }
+        });
+      }
     },
     /* 다른 메뉴로 옮겨도 노래는 조용히 이어집니다. 라디오·글 듣기가 시작될 때만 멈춥니다. */
     close(){ vcOpen = false; const cb = $('#vcConfirmBg'); if (cb) cb.hidden = true; updateMini(); },
