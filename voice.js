@@ -1,4 +1,4 @@
-/* voice.js v261227-2006b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261227-2025b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -91,7 +91,7 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px;min-width:0;max-
   .vc-empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:24px 16px;border-radius:var(--radius);border:1px dashed var(--line);background:var(--card-2);color:var(--ink-soft);font-size:13.5px;line-height:1.8;text-align:center}
   .vc-empty svg{width:32px;height:32px;color:var(--sage);opacity:.85}
   .vc-empty p{margin:0}
-  .vc-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:1px 8px;padding:7px 9px 5px;border-radius:14px;border:1px solid var(--line-soft);background:var(--card);box-shadow:var(--shadow)}
+  .vc-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:0 8px;padding:6px 9px;border-radius:14px;border:1px solid var(--line-soft);background:var(--card);box-shadow:var(--shadow)}
   .vc-row.on{border-color:rgba(76,107,83,.45);background:linear-gradient(180deg,var(--card),var(--sage-soft))}
   .vc-play{width:30px;height:30px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--card-2);color:var(--sage);display:grid;place-items:center;flex:none;cursor:pointer}
   .vc-play svg{width:14px;height:14px}
@@ -107,6 +107,9 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px;min-width:0;max-
   .vc-tag{padding:0 6px;border-radius:999px;background:var(--gold-soft);color:#8C6A2C;font-size:11px;white-space:nowrap}
   html[data-theme="dark"] .vc-tag{color:var(--gold)}
   .vc-bar-grid{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px}
+  .vc-side{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+  .vc-dur{display:flex;align-items:center;gap:5px;margin-top:1px;font-size:11px;color:var(--ink-faint);min-height:15px}
+  .vc-sortbtn{margin-left:auto;min-height:24px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink-soft);font-family:var(--sans);font-size:11.5px;font-weight:600;cursor:pointer}
   .vc-more{width:100%;min-height:42px;border-radius:14px;border:1px solid var(--line);background:var(--card-2);color:var(--ink-soft);font-family:var(--sans);font-size:13.5px;font-weight:600;cursor:pointer}
   .vc-time{min-width:32px;text-align:center;font-family:var(--mono);font-size:11px;color:var(--ink-faint);letter-spacing:-.02em}
   .vc-seek{flex:1;min-width:0;height:18px;margin:0;accent-color:var(--sage);cursor:pointer}
@@ -378,6 +381,7 @@ export function mountVoice(panelEl, ctx){
   const { toast } = ctx;
   const audio = $('#vcAudio');
   const lyrEl = $('#vcInLyrics'), cntEl = $('#vcCount'), msgEl = $('#vcReqMsg');
+  let shelfSort = { '낭독':'random', '노래':'random' };
   let tracks = [], loadP = null, loaded = false, view = 'list', curId = '', detailId = '', busy = false, vcOpen = false, loop = false, moodSel = VC_MOODS[0], listShown = 7, sortMode = 'new', randSeed = Math.random();
   try { loop = localStorage.getItem('shimteo.voice.loop') === '1'; } catch(e){}
   let selSet = new Set(), queueOn = false, queueStartId = '', miniLeaving = false, resumeRestored = false;
@@ -456,7 +460,7 @@ export function mountVoice(panelEl, ctx){
       if (!f) return;
       const snap = await f.getDocs(f.collection(f.db, 'voice_likes'));
       snap.forEach(d => { likeDoc[d.id] = d.data() || {}; });
-      paintLikes();
+      if (view === 'list' && tracks.length) renderList(); else paintLikes();
     } catch(e){}
   }
 
@@ -529,15 +533,12 @@ export function mountVoice(panelEl, ctx){
     const main = document.createElement('button'); main.type = 'button'; main.className = 'vc-main';
     main.setAttribute('aria-label', (t.title || '무제') + ' 가사 보기');
     const tt = document.createElement('span'); tt.className = 'vc-t'; const tin = document.createElement('span'); tin.className = 'vc-t-in'; tin.textContent = t.title || '무제'; tt.appendChild(tin);
-    const mm = document.createElement('span'); mm.className = 'vc-m';
-    const au = document.createElement('span'); au.textContent = t.author || '익명'; mm.appendChild(au);
-    { const g = document.createElement('span'); g.className = 'vc-tag';
-      g.textContent = (t.instrumental || !String(t.lyrics || '').trim()) ? '연주곡' : (t.kind === 'narration' ? '낭독' : '노래');
-      mm.appendChild(g); }
+    const mm = document.createElement('span'); mm.className = 'vc-dur';
+    const dur = document.createElement('span'); dur.className = 'vc-time'; dur.style.textAlign = 'left'; dur.textContent = t.duration ? fmt(t.duration) : '';
+    const wave = document.createElement('span'); wave.className = 'vc-wave'; wave.innerHTML = '<i></i><i></i><i></i>';
+    mm.append(dur, wave);
     main.append(tt, mm);
     main.addEventListener('click', () => openDetail(t.id));
-    const bar = document.createElement('div'); bar.className = 'vc-bar-grid';
-    const dur = document.createElement('span'); dur.className = 'vc-time'; dur.textContent = t.duration ? fmt(t.duration) : '';
     const ck = document.createElement('button'); ck.type = 'button'; ck.className = 'vc-check';
     ck.setAttribute('aria-pressed', String(selSet.has(t.id))); ck.setAttribute('aria-label', (t.title || '무제') + ' 선택곡에 넣기');
     ck.innerHTML = VC_ICO.checkMark;
@@ -546,10 +547,9 @@ export function mountVoice(panelEl, ctx){
       else { selSet.add(t.id); if (t.id === curId){ queueOn = true; queueStartId = t.id; } }
       saveSel(); paintSel(); applyLoop(); saveResume(true);
     });
-    bar.append(dur, ck);
-    const wave = document.createElement('span'); wave.className = 'vc-wave'; wave.innerHTML = '<i></i><i></i><i></i>';
-    bar.insertBefore(wave, bar.firstChild);
-    row.append(pb, main, makeLike(t.id), bar);
+    const side = document.createElement('div'); side.className = 'vc-side';
+    side.append(ck, makeLike(t.id));
+    row.append(pb, main, side);
     return row;
   }
   function renderList(){
@@ -564,11 +564,13 @@ export function mountVoice(panelEl, ctx){
     const byNew = (a, b) => String(b.t.date || '').localeCompare(String(a.t.date || '')) || b.i - a.i;
     const isNarr = x => x.t.kind === 'narration';
     const isSong = x => x.t.kind !== 'narration' && String(x.t.lyrics || '').trim() && !x.t.instrumental;
+    const seeded = arr => arr.map(x => [Math.sin(randSeed * 10000 + x.i * 127.1) * 43758.5453 % 1, x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+    const sorted = (name, arr) => shelfSort[name] === 'new' ? [...arr].sort(byNew) : shelfSort[name] === 'old' ? [...arr].sort((a, b) => -byNew(a, b)) : seeded(arr);
     const shelves = [
       ['좋아요 많은 곡', all.filter(x => likeCount(x.t.id) > 0).sort((a, b) => likeCount(b.t.id) - likeCount(a.t.id) || byNew(a, b)).slice(0, 6)],
       ['최신 곡', [...all].sort(byNew)],
-      ['낭독', all.filter(isNarr).sort(byNew)],
-      ['노래', all.filter(isSong).sort(byNew)],
+      ['낭독', sorted('낭독', all.filter(isNarr))],
+      ['노래', sorted('노래', all.filter(isSong))],
     ];
     shelves.forEach(([name, items]) => {
       if (!items.length) return;
@@ -576,6 +578,13 @@ export function mountVoice(panelEl, ctx){
       const h = document.createElement('h3'); h.className = 'vc-shelf-h';
       h.textContent = name;
       const cnt = document.createElement('span'); cnt.textContent = items.length + '곡'; h.appendChild(cnt);
+      if (name === '낭독' || name === '노래'){
+        const sb = document.createElement('button'); sb.type = 'button'; sb.className = 'vc-sortbtn';
+        sb.textContent = { random:'랜덤', new:'최신', old:'옛순' }[shelfSort[name]];
+        sb.setAttribute('aria-label', name + ' 정렬 바꾸기, 지금 ' + sb.textContent);
+        sb.addEventListener('click', () => { shelfSort[name] = shelfSort[name] === 'random' ? 'new' : shelfSort[name] === 'new' ? 'old' : 'random'; renderList(); syncUI(); });
+        h.appendChild(sb);
+      }
       const rail = document.createElement('div'); rail.className = 'vc-rail';
       items.forEach(x => rail.appendChild(makeCard(x.t)));
       sec.append(h, rail); box.appendChild(sec);
