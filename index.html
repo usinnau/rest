@@ -1202,6 +1202,7 @@ function openExternalBrowser(info){
       <button class="guide-btn" id="pushToggleBtn" type="button" hidden aria-pressed="false" title="새 글과 부처님법 답장이 오면 알려 드려요"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="bell-body" d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span id="pushToggleLabel">알림 받기</span></button>
       <button class="guide-btn" id="appInstallBtn" type="button">바로가기 앱</button>
       <button class="guide-btn" id="guideToggleBtn" type="button" aria-expanded="false" aria-controls="guideCard">📖 마음 쉼터 안내</button>
+      <button class="guide-btn" id="openGreetingBtn" type="button" aria-label="인사카드 보내기" title="인사카드 보내기" style="padding:6px 9px;display:inline-flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg></button>
       <div class="guide-card" id="guideCard" hidden>
         <p class="guide-bless">🪷 날마다 좋은 날 되소서</p>
         <div class="guide-sec">
@@ -1251,7 +1252,7 @@ function openExternalBrowser(info){
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br>원전·신청 글 등 제3자 자료는 각 권리자 소유<br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261228-1949a</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261228-2002a</p>
   </footer>
 </div>
 
@@ -2049,7 +2050,7 @@ function showTab(name, opts={}){
   }
   $$('nav.tabs .seg [role=tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
   const _sv = $('#siteVer');
-  if (_sv) _sv.textContent = ['v261228-1949a', ...Object.values(PAGE_VERS)].sort().pop();
+  if (_sv) _sv.textContent = ['v261228-2002a', ...Object.values(PAGE_VERS)].sort().pop();
   Object.entries(map).forEach(([k,id]) => { const el = $('#'+id); if (el) el.hidden = (k !== name); });
   if (name === 'diagram' && prevTab && prevTab !== 'diagram') dgPrevTab = prevTab;
   if (prevTab && prevTab !== name && PAGE_LOADERS[prevTab]) hideLoadedPage(prevTab);
@@ -4169,7 +4170,7 @@ function saveCandleData(d){
 }
 
 if ('serviceWorker' in navigator && !IS_ADMIN_URL){
-  navigator.serviceWorker.register('sw.js?v=v261228-1949a').catch(()=>{});
+  navigator.serviceWorker.register('sw.js?v=v261228-2002a').catch(()=>{});
   /* 앱이 이미 열려 있을 때 알림을 누르면 sw.js가 보내는 신호를 받아 해당 편으로 바로 이동합니다 */
   navigator.serviceWorker.addEventListener('message', e => {
     const d = e.data || {};
@@ -5715,5 +5716,11 @@ function resyncJaeRemindersDaily(items){
 _bootRun();
 </script>
 
+<script type="module">
+const _grBtn = document.getElementById('openGreetingBtn');
+const _loadGr = () => import('./greeting.js?v=v261228-2002a');
+if (_grBtn) _grBtn.addEventListener('click', () => _loadGr().then(m => m.openGreetingComposer()));
+if (location.search.includes('card=') || location.hash.startsWith('#card=')) _loadGr().then(m => m.checkGreetingFromUrl());
+</script>
 </body>
 </html>
