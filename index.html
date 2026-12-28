@@ -4377,23 +4377,24 @@ async function enablePush(){
       return;
     }
     step = 'firebase'; setLbl('연결 1/4…');
-    const f = await pushStepTimeout(initFirebase(), 10000, 'firebase-timeout');
-    const uid = await pushStepTimeout(ensureUid(), 10000, 'auth-timeout');
+    toast('알림 연결 중이에요. 느린 데이터는 1분쯤 걸릴 수 있어요.', 5000);
+    const f = await pushStepTimeout(initFirebase(), 60000, 'firebase-timeout');
+    const uid = await pushStepTimeout(ensureUid(), 60000, 'auth-timeout');
     if (!f || !uid || !f.app) throw new Error('auth');
     step = 'sw'; setLbl('연결 2/4…');
-    const reg = await pushStepTimeout(navigator.serviceWorker.ready, 8000, 'sw-timeout');
+    const reg = await pushStepTimeout(navigator.serviceWorker.ready, 20000, 'sw-timeout');
     step = 'sdk'; setLbl('연결 3/4…');
-    const { mod, messaging } = await pushStepTimeout(loadPushMessaging(f), 10000, 'sdk-timeout');
+    const { mod, messaging } = await pushStepTimeout(loadPushMessaging(f), 60000, 'sdk-timeout');
     step = 'token'; setLbl('연결 4/4…');
     const token = await pushStepTimeout(
       mod.getToken(messaging, { vapidKey: PUSH_VAPID_KEY, serviceWorkerRegistration: reg }),
-      12000, 'token-timeout'
+      60000, 'token-timeout'
     );
     if (!token) throw new Error('no-token');
     step = 'save';
     await pushStepTimeout(f.setDoc(f.doc(f.db, 'push_tokens', uid), {
       token, uid, createdAt: f.serverTimestamp(), updatedAt: f.serverTimestamp()
-    }), 10000, 'save-timeout');
+    }), 40000, 'save-timeout');
     try { localStorage.setItem(PUSH_LS, '1'); localStorage.removeItem('shimteo.jae.reminderSyncDay'); } catch(e){}
     try { (loadJaeList().items || []).forEach(x => syncJaeReminder(x)); } catch(e){}
     setPushBtn(true);
