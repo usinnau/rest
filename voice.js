@@ -262,9 +262,12 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px;min-width:0;max-
   .vc-mini-ico{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--sage-soft);color:var(--sage)}
   .vc-mini-ico svg{width:15px;height:15px}
   .vc-mini-t{flex:1;min-width:0;overflow:hidden;white-space:nowrap;font-family:var(--serif);font-size:14px;font-weight:600;line-height:1.35;letter-spacing:.01em;color:var(--ink)}
-  .vc-mini-pick{position:fixed;left:12px;right:12px;bottom:84px;z-index:9690;max-width:440px;margin:0 auto;max-height:46vh;overflow-y:auto;padding:8px;border-radius:16px;border:1.5px solid #B68A3E;background:rgba(28,25,21,.96);color:#F7F1E5;box-shadow:0 14px 34px rgba(0,0,0,.38);display:flex;flex-direction:column;gap:4px}
+  .vc-mini-pick{position:fixed;left:12px;right:12px;bottom:84px;z-index:9690;max-width:440px;margin:0 auto;padding:12px 8px 8px;border-radius:16px;border:1.5px solid #B68A3E;background:rgba(28,25,21,.96);color:#F7F1E5;box-shadow:0 14px 34px rgba(0,0,0,.38);overflow:visible}
   html:not([data-theme="dark"]) .vc-mini-pick{background:rgba(255,250,240,.98);color:#2b231c;border-color:#C69A4B}
   .vc-mini-pick[hidden]{display:none}
+  .vc-mini-pick-tag{position:absolute;top:-9px;left:16px;padding:0 7px;border-radius:999px;background:rgba(28,25,21,.98);color:#d89b38;font-size:10.5px;font-weight:800;letter-spacing:.12em;line-height:16px;pointer-events:none}
+  html:not([data-theme="dark"]) .vc-mini-pick-tag{background:rgba(255,250,240,1);color:#a07020}
+  .vc-mini-pick-list{max-height:44vh;overflow-y:auto;display:flex;flex-direction:column;gap:4px}
   .vc-mini-pick button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:10px 12px;border:0;border-radius:11px;background:transparent;color:inherit;font-size:14.5px;font-weight:600;cursor:pointer}
   .vc-mini-pick button.on{background:rgba(216,155,56,.22);color:#d89b38}
   .vc-mini-btn{flex:none;width:36px;height:36px;padding:0;border-radius:50%;border:1px solid transparent;background:transparent;color:var(--ink-soft);display:grid;place-items:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -880,7 +883,7 @@ export function mountVoice(panelEl, ctx){
       const ratio = maxV > 0 ? (val / maxV) : 0;
       const x = Math.max(44, Math.min(window.innerWidth - 44, r.left + ratio * r.width));
       const y = Math.max(40, r.top - 10);
-      window.showTapTip(ds, fmt(val), 450, { x, y, sticky: !!sticky });
+      window.showTapTip(ds, fmt(val), 450, { x, y, sticky: !!sticky, progress: ratio });
     };
     ds.addEventListener('pointerdown', () => showSeekTip(true), { passive: true });
     ds.addEventListener('input', () => showSeekTip(true));
@@ -1249,7 +1252,7 @@ export function mountVoice(panelEl, ctx){
     if (typeof window.showTapTip === 'function'){
       const x = Math.max(52, Math.min(window.innerWidth - 52, e.clientX));
       const y = Math.max(40, r.top - 12);
-      window.showTapTip(scrubEl, fmt(mmTargetT) + ' / ' + fmt(audio.duration), 0, { x, y, sticky: true });
+      window.showTapTip(scrubEl, fmt(mmTargetT) + ' / ' + fmt(audio.duration), 0, { x, y, sticky: true, progress: ratio });
     }
   });
   const mmEnd = () => {
@@ -1285,6 +1288,11 @@ export function mountVoice(panelEl, ctx){
     }
     if (!miniPickEl.hidden){ closeMiniPick(); return; }
     miniPickEl.textContent = '';
+    const tag = document.createElement('span');
+    tag.className = 'vc-mini-pick-tag';
+    tag.textContent = 'LIST';
+    const listBox = document.createElement('div');
+    listBox.className = 'vc-mini-pick-list';
     q.forEach((tr, idx) => {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -1297,8 +1305,9 @@ export function mountVoice(panelEl, ctx){
         playTrack(tr.id, true);
         closeMiniPick();
       });
-      miniPickEl.appendChild(btn);
+      listBox.appendChild(btn);
     });
+    miniPickEl.append(tag, listBox);
     const mr = mini.getBoundingClientRect();
     miniPickEl.style.bottom = Math.max(76, window.innerHeight - mr.top + 8) + 'px';
     miniPickEl.hidden = false;
