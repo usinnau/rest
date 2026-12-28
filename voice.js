@@ -95,6 +95,8 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px;min-width:0;max-
   .vc-shelf-h{display:flex;align-items:baseline;gap:7px;margin:0 2px 8px;font-family:var(--serif);font-size:16px;font-weight:700;color:var(--ink)}
   .vc-shelf-h span{font-family:var(--sans);font-size:11.5px;font-weight:500;color:var(--ink-faint)}
   .vc-rail{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px;scrollbar-width:none;min-width:0;max-width:100%;box-sizing:border-box}
+  .vc-rail.vc-gliding{scroll-snap-type:none}
+  .vc-shelf-hint{margin-left:auto;font-family:var(--sans);font-size:11px;font-weight:500;color:var(--ink-faint);opacity:.78}
   .vc-rail::-webkit-scrollbar{display:none}
   .vc-rail .vc-row{flex:0 0 min(62vw,182px);scroll-snap-align:start;box-sizing:border-box}
   .vc-wave{display:none;align-items:flex-end;gap:2px;height:11px}
@@ -679,7 +681,67 @@ export function mountVoice(panelEl, ctx){
     row.append(pb, main, side);
     return row;
   }
-  function renderList(){
+  const railHoldUntil = new WeakMap();
+  const railDir = new WeakMap();
+  let glideRaf = 0, glideStarted = false;
+  function markRailHold(rail){
+    if (!rail) return;
+    rail.classList.remove('vc-gliding');
+    railHoldUntil.set(rail, Date.now() + 5000);
+  }
+  function bindRailGlide(rail){
+    if (!rail || rail._glideBound) return;
+    rail._glideBound = true;
+    ['pointerdown','touchstart','wheel','touchmove'].forEach(ev => {
+      rail.addEventListener(ev, () => markRailHold(rail), { passive: true });
+    });
+    let scrollLock = false;
+    rail.addEventListener('scroll', () => {
+      if (scrollLock) return;
+      if (!rail.classList.contains('vc-gliding')) markRailHold(rail);
+    }, { passive: true });
+  }
+  function tickGlide(){
+    glideRaf = requestAnimationFrame(tickGlide);
+    if (view !== 'list' || document.hidden) return;
+    const rails = [...document.querySelectorAll('#vcList .vc-rail')];
+    if (!rails.length) return;
+    const midY = window.innerHeight * 0.5;
+    let best = null, bestDist = Infinity;
+    rails.forEach(r => {
+      if (r.scrollWidth <= r.clientWidth + 12) { r.classList.remove('vc-gliding'); return; }
+      const rect = r.getBoundingClientRect();
+      if (rect.bottom < 40 || rect.top > window.innerHeight - 40) { r.classList.remove('vc-gliding'); return; }
+      const d = Math.abs((rect.top + rect.bottom) * 0.5 - midY);
+      if (d < bestDist){ bestDist = d; best = r; }
+    });
+    rails.forEach(r => { if (r !== best) r.classList.remove('vc-gliding'); });
+    if (!best) return;
+    // 현재 재생 중인 곡이 들어 있는 줄은 절대 안 움직임
+    if (curId && best.querySelector(`.vc-row[data-id="${curId}"]`) && !audio.paused){
+      best.classList.remove('vc-gliding'); return;
+    }
+    if (Date.now() < (railHoldUntil.get(best) || 0)){
+      best.classList.remove('vc-gliding'); return;
+    }
+    best.classList.add('vc-gliding');
+    const maxS = best.scrollWidth - best.clientWidth;
+    let dir = railDir.get(best) || 1;
+    best.scrollLeft += 0.36 * dir;
+    if (best.scrollLeft >= maxS - 1){
+      railDir.set(best, -1);
+      railHoldUntil.set(best, Date.now() + 1200);
+    } else if (best.scrollLeft <= 1 && dir === -1){
+      railDir.set(best, 1);
+      railHoldUntil.set(best, Date.now() + 1200);
+    }
+  }
+  function ensureGlideLoop(){
+    if (glideStarted) return;
+    glideStarted = true;
+    glideRaf = requestAnimationFrame(tickGlide);
+  }
+    function renderList(){
     const box = $('#vcList'); box.textContent = '';
     const all = tracks.filter(t => !t.hidden).map((t, i) => ({ t, i }));
     if (!all.length){
@@ -712,7 +774,7 @@ export function mountVoice(panelEl, ctx){
         sb.addEventListener('click', () => { shelfSort[name] = shelfSort[name] === 'random' ? 'new' : shelfSort[name] === 'new' ? 'old' : 'random'; renderList(); syncUI(); });
         h.insertBefore(sb, cnt);
       }
-      const rail = document.createElement('div'); rail.className = 'vc-rail';
+      const rail = document.createElement('div'); rail.className = 'vc-rail'; bindRailGlide(rail);
       if (!items.length){
         const e = document.createElement('div'); e.className = 'vc-like-empty';
         e.textContent = '마음에 드는 곡에 좋아요를 눌러 보세요';
@@ -724,6 +786,17 @@ export function mountVoice(panelEl, ctx){
     paintLikes(); paintSel(); paintTitles();
     const firstRow = box.querySelector('.vc-row');
     if (firstRow) showDailyCoach('list', [[firstRow.querySelector('.vc-play'), '재생'], [firstRow.querySelector('.vc-check'), '연속선택']]);
+    setTimeout(() => {
+      box.querySelectorAll('.vc-shelf').forEach(sec => {
+        const rail = sec.querySelector('.vc-rail');
+        const sh = sec.querySelector('.vc-shelf-h');
+        if (rail && sh && rail.scrollWidth > rail.clientWidth + 12 && !sh.querySelector('.vc-shelf-hint')){
+          const hint = document.createElement('em'); hint.className = 'vc-shelf-hint'; hint.textContent = '옆으로 ›';
+          sh.appendChild(hint);
+        }
+      });
+    }, 80);
+    ensureGlideLoop();
   }
   function paintTitles(){
     panelEl.querySelectorAll('.vc-t').forEach(el => {
