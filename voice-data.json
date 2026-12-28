@@ -1,5 +1,5 @@
 {
-  "rev": 31,
+  "rev": 32,
   "updated": "2026-12-27",
   "tracks": [
     {
@@ -33,7 +33,8 @@
           42.36,
           "대자비를 베푸사 법을 설하옵소서"
         ]
-      ]
+      ],
+      "bg": "images/voice/vc-20261226-001.webp"
     },
     {
       "id": "vc-20261226-002",
@@ -79,7 +80,8 @@
           72.8,
           "감사합니다  _(())_"
         ]
-      ]
+      ],
+      "bg": "images/voice/vc-20261226-002.webp"
     },
     {
       "id": "vc-20261226-003",
@@ -129,7 +131,8 @@
           46.09,
           "오늘 이 소리를 듣는 모든 이의 마음이 고요해지기를 바랍니다."
         ]
-      ]
+      ],
+      "bg": "images/voice/vc-20261226-003.webp"
     },
     {
       "id": "vc-20261227-001",
@@ -203,7 +206,8 @@
           59.33,
           "그것이 우리가 함께 만들어 온 쉼터의 전부입니다."
         ]
-      ]
+      ],
+      "bg": "images/voice/vc-20261227-001.webp"
     },
     {
       "id": "vc-20261227-002",
@@ -308,7 +312,8 @@
       "src": "audio/voice/2026-12-27-quietly-like-a-lotus.m4a",
       "instrumental": false,
       "hidden": false,
-      "likes": 0
+      "likes": 0,
+      "bg": "images/voice/vc-20261227-gem01.webp"
     },
     {
       "id": "vc-20261227-gem02",
@@ -355,7 +360,8 @@
       "src": "audio/voice/2026-12-27-rest-for-a-while.m4a",
       "instrumental": false,
       "hidden": false,
-      "likes": 0
+      "likes": 0,
+      "bg": "images/voice/vc-20261227-gem02.webp"
     },
     {
       "id": "vc-20261227-gem03",
@@ -402,7 +408,8 @@
       "src": "audio/voice/2026-12-27-thankful-for-today.m4a",
       "instrumental": false,
       "hidden": false,
-      "likes": 0
+      "likes": 0,
+      "bg": "images/voice/vc-20261227-gem03.webp"
     },
     {
       "id": "vc-20261227-gem04",
@@ -449,7 +456,8 @@
           "오늘 내 마음도 바람처럼 쉽니다"
         ]
       ],
-      "source": "gemini"
+      "source": "gemini",
+      "bg": "images/voice/vc-20261227-gem04.webp"
     },
     {
       "id": "vc-20261227-gem05",
@@ -496,7 +504,8 @@
           "지금 이대로도 충분합니다"
         ]
       ],
-      "source": "gemini"
+      "source": "gemini",
+      "bg": "images/voice/vc-20261227-gem05.webp"
     },
     {
       "id": "vc-20261227-gem06",
@@ -543,7 +552,8 @@
           "오늘도 평안하게 머물다 갑니다"
         ]
       ],
-      "source": "gemini"
+      "source": "gemini",
+      "bg": "images/voice/vc-20261227-gem06.webp"
     },
     {
       "id": "vc-20261227-gem08",
@@ -590,7 +600,8 @@
           "오늘 하루도 고요히 피어납니다"
         ]
       ],
-      "source": "gemini"
+      "source": "gemini",
+      "bg": "images/voice/vc-20261227-gem08.webp"
     },
     {
       "id": "vc-20261227-gem07",
@@ -637,7 +648,8 @@
           "가장 고요하고 따뜻한 쉼터입니다"
         ]
       ],
-      "source": "gemini"
+      "source": "gemini",
+      "bg": "images/voice/vc-20261227-gem07.webp"
     },
     {
       "id": "vc-20261227-gem09",
@@ -688,7 +700,8 @@
           "오늘도 참 잘 걸어왔습니다"
         ]
       ],
-      "source": "gemini"
+      "source": "gemini",
+      "bg": "images/voice/vc-20261227-gem09.webp"
     },
     {
       "id": "vc-20261228-gem14",
@@ -743,7 +756,8 @@
       "src": "audio/voice/2026-12-28-breeze-by-my-ear.m4a",
       "instrumental": false,
       "hidden": false,
-      "likes": 0
+      "likes": 0,
+      "bg": "images/voice/vc-20261228-gem14.webp"
     },
     {
       "id": "vc-20261228-gem13",
@@ -802,7 +816,8 @@
       "src": "audio/voice/2026-12-28-let-go-second-arrow.m4a",
       "instrumental": false,
       "hidden": false,
-      "likes": 0
+      "likes": 0,
+      "bg": "images/voice/vc-20261228-gem13.webp"
     },
     {
       "id": "vc-20261228-gem11",
@@ -849,7 +864,8 @@
       "src": "audio/voice/2026-12-28-lotus-lantern-in-heart.m4a",
       "instrumental": false,
       "hidden": false,
-      "likes": 0
+      "likes": 0,
+      "bg": "images/voice/vc-20261228-gem11.webp"
     },
     {
       "id": "vc-20261228-gem12",
@@ -896,7 +912,8 @@
       "src": "audio/voice/2026-12-28-like-mountain-temple-wind.m4a",
       "instrumental": false,
       "hidden": false,
-      "likes": 0
+      "likes": 0,
+      "bg": "images/voice/vc-20261228-gem12.webp"
     },
     {
       "id": "vc-20261228-gem10",
@@ -943,7 +960,8 @@
       "src": "audio/voice/2026-12-28-evening-bell-quietly.m4a",
       "instrumental": false,
       "hidden": false,
-      "likes": 0
+      "likes": 0,
+      "bg": "images/voice/vc-20261228-gem10.webp"
     },
     {
       "id": "vc-20261228-gem15",
@@ -990,7 +1008,8 @@
       "src": "audio/voice/2026-12-28-just-arise-and-fade.m4a",
       "instrumental": false,
       "hidden": false,
-      "likes": 0
+      "likes": 0,
+      "bg": "images/voice/vc-20261228-gem15.webp"
     }
   ]
 }
