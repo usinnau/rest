@@ -1229,11 +1229,14 @@ export function mountVoice(panelEl, ctx){
     updateMini();
   });
   miniLoop.addEventListener('click', () => { toggleLoop(); showVcPop(miniLoop, loop ? '반복 켬' : '반복 끔'); });
-  miniPause.addEventListener('click', () => { const willPause = !audio.paused; try {
-      if (audio.paused){ stopOtherSound(); const p = audio.play(); if (p && p.catch) p.catch(() => { showVcPop(miniPause, willPause ? '일시정지' : '재생'); }); }
+  miniPause.addEventListener('click', () => {
+    const willPause = !audio.paused;
+    try {
+      if (audio.paused){ stopOtherSound(); const p = audio.play(); if (p && p.catch) p.catch(() => {}); }
       else audio.pause();
     } catch(e){}
     syncUI(); updateMini();
+    showVcPop(miniPause, willPause ? '일시정지' : '재생');
   });
   miniStop.addEventListener('click', () => {
     miniClosed = true; clearResume();
