@@ -600,11 +600,23 @@ export function mountVoice(panelEl, ctx){
     const d = new Date();
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   }
-  let coachNodes = [], coachTimer = null;
+  let coachNodes = [], coachPairs = [], coachTimer = null;
+  function syncCoachPos(){
+    coachPairs.forEach(({ el, tip }) => {
+      if (!el || !el.isConnected){ tip.style.opacity = '0'; return; }
+      const r = el.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0 || r.bottom < 0 || r.top > window.innerHeight){ tip.style.visibility = 'hidden'; return; }
+      tip.style.visibility = 'visible';
+      tip.style.left = Math.max(32, Math.min(window.innerWidth - 32, r.left + r.width / 2)) + 'px';
+      tip.style.top = (r.top - 7) + 'px';
+    });
+  }
   function clearCoachTips(){
     clearTimeout(coachTimer); coachTimer = null;
+    window.removeEventListener('scroll', syncCoachPos, true);
+    window.removeEventListener('resize', syncCoachPos);
     coachNodes.forEach(n => { try { n.remove(); } catch(e){} });
-    coachNodes = [];
+    coachNodes = []; coachPairs = [];
   }
   function coachDone(scope){
     try { localStorage.setItem('vc_coach_' + scope, '1'); } catch(e){}
@@ -622,15 +634,15 @@ export function mountVoice(panelEl, ctx){
         const tip = document.createElement('div');
         tip.className = 'vc-coach-tip';
         tip.textContent = text;
-        const x = Math.max(32, Math.min(window.innerWidth - 32, r.left + r.width / 2));
-        const y = Math.max(28, r.top - 7);
-        tip.style.left = x + 'px';
-        tip.style.top = y + 'px';
         document.body.appendChild(tip);
-        requestAnimationFrame(() => tip.classList.add('on'));
         coachNodes.push(tip);
+        coachPairs.push({ el, tip });
       });
       if (coachNodes.length){
+        syncCoachPos();
+        coachNodes.forEach(tip => requestAnimationFrame(() => tip.classList.add('on')));
+        window.addEventListener('scroll', syncCoachPos, true);
+        window.addEventListener('resize', syncCoachPos);
         try { localStorage.setItem('vc_coach_' + scope, '1'); } catch(e){}
         coachTimer = setTimeout(() => {
           coachNodes.forEach(n => n.classList.remove('on'));
