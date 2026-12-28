@@ -1218,43 +1218,45 @@ export function mountVoice(panelEl, ctx){
       document.body.classList.remove('vc-mini-on');
     }
   }
-  let mmStartX = 0, mmStartT = 0, mmDragging = false, mmSuppressClick = false;
-  miniMain.style.touchAction = 'pan-y';
-  miniMain.addEventListener('pointerdown', (e) => {
+  const scrubEl = mini.querySelector('#vcMiniSub') || mini.querySelector('.vc-mini-sub') || mini.querySelector('#vcMiniLyric') || miniMain;
+  let mmStartX = 0, mmStartT = 0, mmTargetT = 0, mmDragging = false, mmSuppressClick = false;
+  scrubEl.style.touchAction = 'none';
+  scrubEl.addEventListener('pointerdown', (e) => {
     if (!curId || !audio.duration) return;
     mmStartX = e.clientX;
     mmStartT = audio.currentTime || 0;
+    mmTargetT = mmStartT;
     mmDragging = false;
-    try { miniMain.setPointerCapture(e.pointerId); } catch(err){}
+    try { scrubEl.setPointerCapture(e.pointerId); } catch(err){}
   });
-  miniMain.addEventListener('pointermove', (e) => {
+  scrubEl.addEventListener('pointermove', (e) => {
     if (!curId || !audio.duration || !mmStartX) return;
     const dx = e.clientX - mmStartX;
-    if (!mmDragging && Math.abs(dx) >= 10){
+    if (!mmDragging && Math.abs(dx) >= 8){
       mmDragging = true;
       mmSuppressClick = true;
     }
     if (!mmDragging) return;
-    const r = miniMain.getBoundingClientRect();
+    const r = scrubEl.getBoundingClientRect();
     const span = Math.max(120, r.width);
-    const nextT = Math.max(0, Math.min(audio.duration, mmStartT + (dx / span) * audio.duration));
-    try { audio.currentTime = nextT; } catch(err){}
+    mmTargetT = Math.max(0, Math.min(audio.duration, mmStartT + (dx / span) * audio.duration));
     if (typeof window.showTapTip === 'function'){
       const x = Math.max(52, Math.min(window.innerWidth - 52, e.clientX));
-      const y = Math.max(40, r.top - 10);
-      window.showTapTip(miniMain, fmt(nextT) + ' / ' + fmt(audio.duration), 0, { x, y, sticky: true });
+      const y = Math.max(40, r.top - 12);
+      window.showTapTip(scrubEl, fmt(mmTargetT) + ' / ' + fmt(audio.duration), 0, { x, y, sticky: true });
     }
   });
   const mmEnd = () => {
     mmStartX = 0;
     if (mmDragging){
       mmDragging = false;
-      if (window.showTapTip && window.showTapTip.hide) window.showTapTip.hide(420);
+      try { audio.currentTime = mmTargetT; } catch(err){}
+      if (window.showTapTip && window.showTapTip.hide) window.showTapTip.hide(360);
       syncUI(); updateMini();
     }
   };
-  miniMain.addEventListener('pointerup', mmEnd);
-  miniMain.addEventListener('pointercancel', mmEnd);
+  scrubEl.addEventListener('pointerup', mmEnd);
+  scrubEl.addEventListener('pointercancel', mmEnd);
   miniMain.addEventListener('click', (e) => {
     if (mmSuppressClick){ mmSuppressClick = false; e.preventDefault(); e.stopPropagation(); return; }
     const openBtn = document.getElementById('openVoiceTabBtn');
