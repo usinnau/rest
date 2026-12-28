@@ -196,6 +196,9 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px;min-width:0;max-
   .vc-dmeta{font-size:12px;color:var(--ink-faint)}
   .vc-lyric-card{padding:18px 16px;border-radius:18px;border:1px solid var(--line-soft);background:linear-gradient(180deg,#FCF8EF,#F6EFE0);box-shadow:var(--shadow)}
   html[data-theme="dark"] .vc-lyric-card{background:linear-gradient(180deg,#23201A,#1B1813);border-color:var(--line)}
+  .vc-coach-tip{position:fixed;z-index:9680;padding:4px 8px;border-radius:8px;background:rgba(36,31,24,.92);color:#FFF8EC;border:1px solid #C69A4B;font-size:11.5px;font-weight:700;line-height:1.2;white-space:nowrap;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.28);transform:translate(-50%,-100%);opacity:0;transition:opacity .28s ease}
+  .vc-coach-tip.on{opacity:1}
+  .vc-coach-tip::after{content:'';position:absolute;left:50%;top:100%;transform:translateX(-50%);border:4px solid transparent;border-top-color:#C69A4B}
   .vc-btn-pop{position:fixed;z-index:9700;padding:8px 15px;border-radius:14px;background:rgba(28,25,21,.95);color:#F7F1E5;border:1.5px solid #B68A3E;font-family:var(--serif,serif);font-size:15px;font-weight:700;letter-spacing:.01em;white-space:nowrap;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.38);transform:translate(-50%,-100%) scale(.92);opacity:0;transition:opacity .16s ease,transform .18s cubic-bezier(.2,1.25,.35,1)}
   .vc-btn-pop.on{opacity:1;transform:translate(-50%,-100%) scale(1)}
   html:not([data-theme="dark"]) .vc-btn-pop{background:rgba(42,36,28,.94);color:#FFF9EE;border-color:#C69A4B}
@@ -593,11 +596,54 @@ export function mountVoice(panelEl, ctx){
     clearTimeout(vcPopTimer);
     vcPopTimer = setTimeout(() => { if (vcPopEl) vcPopEl.classList.remove('on'); }, 950);
   }
+    function todayKey(){
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  let coachNodes = [], coachTimer = null;
+  function clearCoachTips(){
+    clearTimeout(coachTimer); coachTimer = null;
+    coachNodes.forEach(n => { try { n.remove(); } catch(e){} });
+    coachNodes = [];
+  }
+  function coachDone(scope){
+    try { localStorage.setItem('vc_coach_' + scope, todayKey()); } catch(e){}
+    clearCoachTips();
+  }
+  function showDailyCoach(scope, pairs){
+    try { if (localStorage.getItem('vc_coach_' + scope) === todayKey()) return; } catch(e){}
+    clearCoachTips();
+    setTimeout(() => {
+      if (!pairs || !pairs.length) return;
+      pairs.forEach(([el, text]) => {
+        if (!el || !el.isConnected) return;
+        const r = el.getBoundingClientRect();
+        if (r.width === 0 && r.height === 0) return;
+        const tip = document.createElement('div');
+        tip.className = 'vc-coach-tip';
+        tip.textContent = text;
+        const x = Math.max(32, Math.min(window.innerWidth - 32, r.left + r.width / 2));
+        const y = Math.max(28, r.top - 7);
+        tip.style.left = x + 'px';
+        tip.style.top = y + 'px';
+        document.body.appendChild(tip);
+        requestAnimationFrame(() => tip.classList.add('on'));
+        coachNodes.push(tip);
+      });
+      if (coachNodes.length){
+        try { localStorage.setItem('vc_coach_' + scope, todayKey()); } catch(e){}
+        coachTimer = setTimeout(() => {
+          coachNodes.forEach(n => n.classList.remove('on'));
+          setTimeout(clearCoachTips, 300);
+        }, 5000);
+      }
+    }, 320);
+  }
     function makeCard(t){
     const row = document.createElement('div'); row.className = 'vc-row'; row.dataset.id = t.id;
     const pb = document.createElement('button'); pb.type = 'button'; pb.className = 'vc-play'; pb.innerHTML = VC_ICO.play;
     pb.setAttribute('aria-label', (t.title || '무제') + ' 재생');
-    pb.addEventListener('click', () => { const willPause = (curId === t.id && !audio.paused); playTrack(t.id); showVcPop(pb, willPause ? '일시정지' : '재생'); });
+    pb.addEventListener('click', () => { const willPause = (curId === t.id && !audio.paused); playTrack(t.id); coachDone('list'); coachDone('detail'); showVcPop(pb, willPause ? '일시정지' : '재생'); });
     const main = document.createElement('button'); main.type = 'button'; main.className = 'vc-main';
     main.setAttribute('aria-label', (t.title || '무제') + ' 가사 보기');
     const tt = document.createElement('span'); tt.className = 'vc-t'; const tin = document.createElement('span'); tin.className = 'vc-t-in'; tin.textContent = t.title || '무제'; tt.appendChild(tin);
@@ -614,7 +660,7 @@ export function mountVoice(panelEl, ctx){
       const added = !selSet.has(t.id);
       if (!added){ selSet.delete(t.id); if (t.id === curId){ queueOn = false; queueStartId = ''; } }
       else { selSet.add(t.id); if (t.id === curId){ queueOn = true; queueStartId = t.id; } }
-      saveSel(); paintSel(); applyLoop(); saveResume(true); showVcPop(ck, added ? '선택곡 담음' : '선택곡 뺌');
+      saveSel(); paintSel(); applyLoop(); saveResume(true); coachDone('list'); showVcPop(ck, added ? '선택곡 담음' : '선택곡 뺌');
     });
     const side = document.createElement('div'); side.className = 'vc-side';
     side.append(ck, makeLike(t.id));
@@ -664,6 +710,8 @@ export function mountVoice(panelEl, ctx){
       sec.append(h, rail); box.appendChild(sec);
     });
     paintLikes(); paintSel(); paintTitles();
+    const firstRow = box.querySelector('.vc-row');
+    if (firstRow) showDailyCoach('list', [[firstRow.querySelector('.vc-play'), '재생'], [firstRow.querySelector('.vc-check'), '연속선택']]);
   }
   function paintTitles(){
     panelEl.querySelectorAll('.vc-t').forEach(el => {
@@ -734,7 +782,7 @@ export function mountVoice(panelEl, ctx){
     lc.appendChild(shb);
     const pl = document.createElement('div'); pl.className = 'vc-player';
     const pb = document.createElement('button'); pb.type = 'button'; pb.className = 'vc-play'; pb.id = 'vcDPlay'; pb.innerHTML = VC_ICO.play;
-    pb.setAttribute('aria-label', (t.title || '무제') + ' 재생'); pb.addEventListener('click', () => { const willPause = (curId === detailId && !audio.paused); playTrack(detailId); showVcPop(pb, willPause ? '일시정지' : '재생'); });
+    pb.setAttribute('aria-label', (t.title || '무제') + ' 재생'); pb.addEventListener('click', () => { const willPause = (curId === detailId && !audio.paused); playTrack(detailId); coachDone('list'); coachDone('detail'); showVcPop(pb, willPause ? '일시정지' : '재생'); });
     const bg = document.createElement('div'); bg.className = 'vc-bar-grid';
     const cur = document.createElement('span'); cur.className = 'vc-time'; cur.id = 'vcDCur'; cur.textContent = '0:00';
     const ds = document.createElement('input'); ds.type = 'range'; ds.className = 'vc-seek'; ds.id = 'vcDSeek'; ds.min = 0; ds.max = t.duration || 1; ds.step = 0.1; ds.value = 0;
@@ -742,7 +790,7 @@ export function mountVoice(panelEl, ctx){
     ds.addEventListener('input', () => { if (curId === detailId) audio.currentTime = +ds.value || 0; else ds.value = 0; });
     const tot = document.createElement('span'); tot.className = 'vc-time'; tot.id = 'vcDTot'; tot.textContent = t.duration ? fmt(t.duration) : '0:00';
     const lp = document.createElement('button'); lp.type = 'button'; lp.className = 'vc-loop'; lp.id = 'vcDLoop'; lp.setAttribute('aria-pressed', String(loop)); lp.setAttribute('aria-label', '반복 재생'); lp.innerHTML = VC_ICO.loop;
-    lp.addEventListener('click', () => { toggleLoop(); showVcPop(lp, loop ? '반복 켬' : '반복 끔'); });
+    lp.addEventListener('click', () => { toggleLoop(); coachDone('detail'); showVcPop(lp, loop ? '반복 켬' : '반복 끔'); });
     const dck = document.createElement('button'); dck.type = 'button'; dck.className = 'vc-check'; dck.id = 'vcDCheck';
     dck.style.width = '32px'; dck.style.height = '32px';
     dck.setAttribute('aria-pressed', String(selSet.has(t.id))); dck.setAttribute('aria-label', (t.title || '무제') + ' 선택곡에 넣기');
@@ -751,13 +799,14 @@ export function mountVoice(panelEl, ctx){
       const added = !selSet.has(t.id);
       if (!added){ selSet.delete(t.id); if (t.id === curId){ queueOn = false; queueStartId = ''; } }
       else { selSet.add(t.id); if (t.id === curId){ queueOn = true; queueStartId = t.id; } }
-      saveSel(); paintSel(); applyLoop(); saveResume(true); syncUI(); showVcPop(dck, added ? '선택곡 담음' : '선택곡 뺌');
+      saveSel(); paintSel(); applyLoop(); saveResume(true); syncUI(); coachDone('detail'); showVcPop(dck, added ? '선택곡 담음' : '선택곡 뺌');
     });
     bg.append(cur, ds, tot, lp, dck);
     pl.append(pb, bg);
     wrap.append(back, lc, pl);
     d.appendChild(wrap);
     showView(); syncUI(); paintLikes(); if (!keepScroll) scrollTop();
+    showDailyCoach('detail', [[pb, '재생'], [lp, '반복'], [dck, '선택']]);
   }
 
   /* ---------- 소리 재생 (한 개의 <audio> 를 함께 씁니다) ---------- */
