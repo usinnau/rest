@@ -576,27 +576,8 @@ export function mountVoice(panelEl, ctx){
       .then(() => { if (view === 'list') { renderList(); syncUI(); } if (ctx.isAdminUrl) renderAdmTracks(); });
     return loadP;
   }
-  let vcPopEl = null, vcPopTimer = null;
   function showVcPop(el, label){
-    if (!el || !label) return;
-    if (!vcPopEl){
-      vcPopEl = document.createElement('div');
-      vcPopEl.className = 'vc-btn-pop';
-      vcPopEl.setAttribute('role', 'status');
-      vcPopEl.setAttribute('aria-live', 'polite');
-      document.body.appendChild(vcPopEl);
-    }
-    vcPopEl.textContent = label;
-    const r = el.getBoundingClientRect();
-    const x = Math.max(54, Math.min(window.innerWidth - 54, r.left + r.width / 2));
-    const y = Math.max(52, r.top - 10);
-    vcPopEl.style.left = x + 'px';
-    vcPopEl.style.top = y + 'px';
-    vcPopEl.classList.remove('on');
-    void vcPopEl.offsetWidth;
-    vcPopEl.classList.add('on');
-    clearTimeout(vcPopTimer);
-    vcPopTimer = setTimeout(() => { if (vcPopEl) vcPopEl.classList.remove('on'); }, 950);
+    if (typeof window.showTapTip === 'function') window.showTapTip(el, label, 950);
   }
     function todayKey(){
     const d = new Date();
