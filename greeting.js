@@ -252,46 +252,113 @@ function playWindChime(ctx, now) {
   });
 }
 
-function playThemeSound(themeId, muted) {
+function playFireworkPop(ctx, now) {
+  // 가벼운 폭죽 팡! 소리 (짧은 필터드 노이즈)
+  try {
+    const len = Math.floor(ctx.sampleRate * 0.22);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.2);
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const flt = ctx.createBiquadFilter();
+    flt.type = 'bandpass';
+    flt.frequency.setValueAtTime(1400, now);
+    flt.Q.value = 0.8;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.18, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+    src.connect(flt); flt.connect(gain); gain.connect(ctx.destination);
+    src.start(now);
+  } catch (e) {}
+}
+
+function playMusicBox(ctx, now, notes, timbre = 'sine') {
+  notes.forEach(([f, st, dur]) => {
+    playTone(ctx, f, now + st, dur + 0.65, 0.085, timbre);
+    playTone(ctx, f * 2, now + st, dur * 0.55, 0.025, 'sine');
+  });
+}
+
+function playStartSound(themeId, muted) {
   if (muted) return;
   try {
     const ctx = ensureAudio();
     if (!ctx) return;
     const now = ctx.currentTime;
+    if (themeId === 'newyear') { playTempleBell(ctx, now); return; }
+    if (themeId === 'lotus') { playWindChime(ctx, now); return; }
+    // 반짝 시작음 (빛/촛불 올라가는 동안)
+    [523.25, 659.25, 783.99].forEach((f, i) => playTone(ctx, f, now + i * 0.1, 0.45, 0.045, 'sine'));
+  } catch (e) {}
+}
+
+function playRevealMusic(themeId, muted) {
+  if (muted) return;
+  try {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    playFireworkPop(ctx, now);
+    [880, 1174.66, 1567.98].forEach((f, i) => playTone(ctx, f, now + i * 0.04, 0.6, 0.05, 'sine'));
+    const t0 = now + 0.16;
+
+    // 퍼블릭 도메인 전통 오르골 멜로디
     if (themeId === 'newyear') {
-      playTempleBell(ctx, now);
-      // 종 여운 뒤 맑은 해돋이 5음계
-      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(ctx, f, now + 0.9 + i * 0.24, 1.3, 0.065, 'sine'));
+      // Auld Lang Syne (작별 / 오랫동안 사귀었던…) — 새해 전통 오르골
+      const auld = [
+        [261.63, 0.00, 0.45],
+        [349.23, 0.48, 0.68], [349.23, 1.18, 0.24], [349.23, 1.44, 0.45], [440.00, 1.92, 0.45],
+        [392.00, 2.40, 0.68], [349.23, 3.10, 0.24], [392.00, 3.36, 0.45], [440.00, 3.84, 0.45],
+        [349.23, 4.32, 0.45], [349.23, 4.80, 0.45], [440.00, 5.28, 0.45], [523.25, 5.76, 0.45],
+        [587.33, 6.24, 1.10],
+        [587.33, 7.42, 0.45],
+        [523.25, 7.90, 0.68], [440.00, 8.60, 0.24], [440.00, 8.86, 0.45], [349.23, 9.34, 0.45],
+        [392.00, 9.82, 0.68], [349.23, 10.52, 0.24], [392.00, 10.78, 0.45], [440.00, 11.26, 0.45],
+        [349.23, 11.74, 0.45], [293.66, 12.22, 0.45], [293.66, 12.70, 0.45], [261.63, 13.18, 0.45],
+        [349.23, 13.66, 1.35]
+      ];
+      playMusicBox(ctx, t0, auld, 'sine');
       return;
     }
-    if (themeId === 'lotus') {
-      playWindChime(ctx, now);
-      [392, 440, 587.33, 659.25, 880].forEach((f, i) => playTone(ctx, f, now + 0.55 + i * 0.28, 1.6, 0.055, 'sine'));
+    if (themeId === 'xmas') {
+      // We Wish You a Merry Christmas (퍼블릭 도메인)
+      const xmas = [
+        [392.00, 0.00, 0.36],
+        [523.25, 0.38, 0.36], [523.25, 0.76, 0.18], [587.33, 0.96, 0.18], [523.25, 1.16, 0.18], [493.88, 1.36, 0.18],
+        [440.00, 1.56, 0.36], [440.00, 1.94, 0.36], [440.00, 2.32, 0.36],
+        [587.33, 2.70, 0.36], [587.33, 3.08, 0.18], [659.25, 3.28, 0.18], [587.33, 3.48, 0.18], [523.25, 3.68, 0.18],
+        [493.88, 3.88, 0.36], [392.00, 4.26, 0.36], [392.00, 4.64, 0.36],
+        [659.25, 5.02, 0.36], [659.25, 5.40, 0.18], [698.46, 5.60, 0.18], [659.25, 5.80, 0.18], [587.33, 6.00, 0.18],
+        [523.25, 6.20, 0.36], [440.00, 6.58, 0.36], [392.00, 6.96, 0.18], [392.00, 7.16, 0.18],
+        [440.00, 7.36, 0.36], [587.33, 7.74, 0.36], [493.88, 8.12, 0.36], [523.25, 8.50, 1.10]
+      ];
+      playMusicBox(ctx, t0, xmas, 'sine');
       return;
     }
-    // 오르골 / 한국 5음계 (퍼블릭 도메인 전통 선율)
-    const seqs = {
-      xmas: [
-        [392, 0.0, 0.4], [440, 0.42, 0.3], [392, 0.65, 0.4], [329.63, 1.0, 0.9],
-        [392, 1.65, 0.4], [440, 2.05, 0.3], [392, 2.28, 0.4], [329.63, 2.62, 1.0],
-        [587.33, 3.3, 0.5], [587.33, 3.72, 0.4], [493.88, 4.1, 1.0],
-        [523.25, 4.8, 0.5], [523.25, 5.22, 0.4], [392, 5.6, 1.1]
-      ],
-      birthday: [
-        [392, 0.0, 0.32], [392, 0.28, 0.22], [440, 0.5, 0.48], [392, 0.98, 0.48], [523.25, 1.46, 0.48], [493.88, 1.96, 0.9],
-        [392, 2.6, 0.32], [392, 2.88, 0.22], [440, 3.1, 0.48], [392, 3.58, 0.48], [587.33, 4.06, 0.48], [523.25, 4.56, 1.05]
-      ],
-      holiday: [
-        // 한국 전통 평조 5음계(솔·라·도·레·미) 가야금 결
-        [392, 0.0, 0.65], [440, 0.45, 0.55], [523.25, 0.9, 0.7], [587.33, 1.4, 0.9],
-        [659.25, 2.0, 0.7], [587.33, 2.5, 0.65], [523.25, 3.0, 0.75], [440, 3.5, 0.7], [392, 4.0, 1.4]
-      ]
-    };
-    const notes = seqs[themeId] || seqs.xmas;
-    notes.forEach(([f, st, dur]) => {
-      playTone(ctx, f, now + st, dur + 0.45, 0.085, themeId === 'holiday' ? 'triangle' : 'sine');
-      playTone(ctx, f * 2, now + st, dur * 0.6, 0.024, 'sine'); // 영롱한 오르골 배음
-    });
+    if (themeId === 'birthday') {
+      const bday = [
+        [392.00, 0.00, 0.32], [392.00, 0.28, 0.22], [440.00, 0.50, 0.48], [392.00, 0.98, 0.48], [523.25, 1.46, 0.48], [493.88, 1.96, 0.92],
+        [392.00, 2.70, 0.32], [392.00, 2.98, 0.22], [440.00, 3.20, 0.48], [392.00, 3.68, 0.48], [587.33, 4.16, 0.48], [523.25, 4.66, 0.95],
+        [392.00, 5.42, 0.32], [392.00, 5.70, 0.22], [783.99, 5.92, 0.48], [659.25, 6.40, 0.48], [523.25, 6.88, 0.48], [493.88, 7.36, 0.48], [440.00, 7.86, 0.85],
+        [698.46, 8.55, 0.32], [698.46, 8.83, 0.22], [659.25, 9.05, 0.48], [523.25, 9.53, 0.48], [587.33, 10.01, 0.48], [523.25, 10.50, 1.25]
+      ];
+      playMusicBox(ctx, t0, bday, 'sine');
+      return;
+    }
+    if (themeId === 'holiday') {
+      const hol = [
+        [392, 0.0, 0.6], [440, 0.45, 0.5], [523.25, 0.9, 0.65], [587.33, 1.4, 0.85],
+        [659.25, 2.0, 0.65], [587.33, 2.5, 0.6], [523.25, 3.0, 0.7], [440, 3.5, 0.65], [392, 4.0, 1.0],
+        [523.25, 4.8, 0.55], [587.33, 5.25, 0.6], [659.25, 5.75, 0.75], [783.99, 6.3, 0.9], [659.25, 7.0, 0.7], [587.33, 7.55, 1.3]
+      ];
+      playMusicBox(ctx, t0, hol, 'triangle');
+      return;
+    }
+    playWindChime(ctx, t0);
+    playMusicBox(ctx, t0 + 0.4, [
+      [392, 0.0, 0.7], [440, 0.5, 0.65], [587.33, 1.05, 0.75], [659.25, 1.6, 0.9], [880, 2.25, 1.4]
+    ], 'sine');
   } catch (e) {}
 }
 
@@ -301,7 +368,8 @@ function playStarPop(muted) {
     const ctx = ensureAudio();
     if (!ctx) return;
     const now = ctx.currentTime;
-    [880, 1174.66, 1567.98, 2093].forEach((f, i) => playTone(ctx, f, now + i * 0.04, 0.75, 0.075, 'sine'));
+    playFireworkPop(ctx, now);
+    [880, 1174.66, 1567.98, 2093].forEach((f, i) => playTone(ctx, f, now + i * 0.04, 0.7, 0.065, 'sine'));
   } catch (e) {}
 }
 
@@ -687,12 +755,11 @@ function createSceneRenderer(canvas, themeId, onReveal, getTilt, isMuted) {
   return {
     trigger() {
       if (started) {
-        playThemeSound(themeId, isMuted());
-        if (popped) onReveal && onReveal(true);
+        if (popped) { playRevealMusic(themeId, isMuted()); onReveal && onReveal(true); }
         return;
       }
       started = true;
-      playThemeSound(themeId, isMuted());
+      playStartSound(themeId, isMuted());
     },
     destroy() { stopFlag = true; cancelAnimationFrame(raf); }
   };
@@ -811,7 +878,7 @@ export async function openGreetingViewer(cardData, onClose) {
 
   let snowTimer = null;
   const scene = createSceneRenderer(inner.querySelector('#grSceneCanvas'), th.id, (again) => {
-    playStarPop(muted);
+    if (!again) playRevealMusic(th.id, muted);
     const r = sceneBtn.getBoundingClientRect();
     confetti.burst(r.left + r.width / 2, r.top + r.height * 0.28, again ? 55 : 108);
     if (!again) {
