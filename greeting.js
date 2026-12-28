@@ -109,6 +109,15 @@ const THEMES = {
 };
 
 const THEME_LIST = ['newyear', 'xmas', 'birthday', 'holiday', 'lotus'];
+const HERO_IMGS = {};
+function getHeroImg(id, path) {
+  if (!HERO_IMGS[id]) {
+    const img = new Image();
+    img.src = path + '?v=v261228-2046a';
+    HERO_IMGS[id] = img;
+  }
+  return HERO_IMGS[id];
+}
 
 let styleInjected = false;
 let audioCtx = null;
@@ -690,26 +699,60 @@ function createSceneRenderer(canvas, themeId, onReveal, getTilt, isMuted) {
     drawStar(ctx, 0, 0, 5, 19, 8.2); ctx.fillStyle = progress >= 0.86 ? '#fff6bd' : '#e8c45e'; ctx.fill(); ctx.restore();
   }
 
+  const nyEmbers = Array.from({ length: 22 }, (_, i) => ({
+    x: 70 + (i * 17) % 180,
+    y: 40 + (i * 37) % 240,
+    r: 1.0 + (i % 3) * 0.75,
+    spd: 0.18 + (i % 5) * 0.08,
+    ph: i * 1.1
+  }));
+
   function drawNewYear(tx, ty) {
-    const cx = 160 + tx * 4, cy = 148 + ty * 2.5, rise = progress * 34;
-    drawBgGlow(cx, cy - rise + 18, 134, `rgba(255,198,104,${0.18 + progress * 0.36})`);
-    ctx.save(); ctx.translate(cx, cy - rise);
-    for (let i = 0; i < 3; i++) {
-      const rr = 58 + i * 24 + (progress * 20) + Math.sin(t * 0.05 + i) * 3;
-      ctx.strokeStyle = `rgba(255,220,130,${(0.3 - i * 0.07) * (0.45 + progress * 0.8)})`;
-      ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(0, 0, rr, 0, Math.PI * 2); ctx.stroke();
+    const cx = 160 + tx * 4, cy = 148 + ty * 2.5;
+    const rise = progress * 22;
+    const breath = 0.92 + 0.08 * Math.sin(t * 0.045);
+
+    // 1. 겹겹이 번지는 은은한 한지 금빛 안개 광배 (동심원 선 0개!)
+    drawBgGlow(cx, cy - rise + 8, (148 + progress * 34) * breath, `rgba(255,214,132,${0.22 + progress * 0.34})`);
+    drawBgGlow(cx, cy - rise + 6, (98 + progress * 24) * breath, `rgba(255,238,186,${0.24 + progress * 0.36})`);
+    drawBgGlow(cx, cy - rise + 4, (56 + progress * 16) * breath, `rgba(255,248,220,${0.22 + progress * 0.3})`);
+
+    // 2. 위로 천천히 떠오르는 금가루·반딧불
+    nyEmbers.forEach(e => {
+      const y = ((e.y - t * e.spd) % 250 + 250) % 250 + 25;
+      const x = e.x + Math.sin(t * 0.025 + e.ph) * 8 + tx * 3;
+      const a = (0.28 + 0.52 * (0.5 + 0.5 * Math.sin(t * 0.07 + e.ph))) * (0.45 + progress * 0.55);
+      ctx.fillStyle = `rgba(255,234,168,${a.toFixed(3)})`;
+      ctx.beginPath(); ctx.arc(x, y, e.r, 0, Math.PI * 2); ctx.fill();
+    });
+
+    // 3. 실제 한지 수채 연등 그림 (부드러운 숨결·미세한 흔들림)
+    const img = getHeroImg('newyear', './images/greeting-newyear-lantern.webp');
+    if (img.complete && img.naturalWidth) {
+      const ih = 258 + progress * 18;
+      const iw = ih * (img.naturalWidth / img.naturalHeight);
+      ctx.save();
+      ctx.translate(cx, cy - rise + 10);
+      ctx.rotate(Math.sin(t * 0.028) * 0.022 + tx * 0.025);
+      ctx.shadowColor = `rgba(255,210,120,${0.32 + progress * 0.45})`;
+      ctx.shadowBlur = 24 + progress * 22;
+      ctx.drawImage(img, -iw / 2, -ih / 2, iw, ih);
+      ctx.restore();
     }
-    const g = ctx.createRadialGradient(-16 + tx * 14, -20 + ty * 10, 8, 0, 0, 62);
-    g.addColorStop(0, '#fff7d4'); g.addColorStop(0.5, '#f29f4b'); g.addColorStop(1, '#a93a2f');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, 4, 52, 60, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = 'rgba(110,25,18,.28)'; ctx.lineWidth = 1.4;
-    [-26, 0, 26].forEach(dx => { ctx.beginPath(); ctx.ellipse(0, 4, Math.abs(dx) + 8, 60, 0, 0, Math.PI * 2); ctx.stroke(); });
-    ctx.fillStyle = '#e5bc5b'; ctx.fillRect(-20, -60, 40, 8); ctx.fillRect(-18, 61, 36, 7);
-    ctx.strokeStyle = '#ffd573'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(0, 68); ctx.lineTo(Math.sin(t * 0.05) * 6 - tx * 10, 108); ctx.stroke();
-    ctx.fillStyle = '#fffaf0'; ctx.font = '700 22px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText('2027', tx * 4, 4); ctx.restore();
-    ctx.strokeStyle = 'rgba(255,220,140,.4)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(46, 260); ctx.lineTo(274, 260); ctx.stroke();
+
+    // 4. 터진 뒤 은은하게 빛나는 2027 금빛 글씨
+    if (progress > 0.35) {
+      const ga = Math.min(1, (progress - 0.35) / 0.55);
+      ctx.save();
+      ctx.globalAlpha = ga * 0.94;
+      ctx.fillStyle = '#fff3cf';
+      ctx.shadowColor = 'rgba(255,204,102,.8)';
+      ctx.shadowBlur = 14;
+      ctx.font = '700 18px serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('·  2 0 2 7  ·', cx, 276);
+      ctx.restore();
+    }
   }
 
   function drawBirthday(tx, ty) {
