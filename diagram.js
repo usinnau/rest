@@ -348,7 +348,7 @@ html[data-theme="dark"] #diagramPanel{color-scheme:dark}
 .dg-sheet[hidden]{display:none!important}
 /* 법(法) 설명 카드에만 석가모니부처님 배경 — 글은 언제나 가장 위에 또렷하게. 부처님은 오른쪽 끝으로: 너비 112%·왼쪽 아래 기준이라 몸 오른쪽 끝(가로 86.7%)이 카드 오른쪽 2.9% 안쪽에 닿고, 오른쪽 빈 여백(13.3%)은 잘려 나간다 */
 .dg-sheet.is-dhamma{position:relative;overflow:hidden;background-color:var(--dg-sheet)}
-.dg-sheet.is-dhamma::before{content:'';position:absolute;inset:0;background:url('./images/dhamma-buddha-bg.jpg') left bottom / 112% auto no-repeat;pointer-events:none;z-index:0;opacity:.42}
+.dg-sheet.is-dhamma::before{content:'';position:absolute;top:0;right:0;left:0;height:205px;background:url('./images/dhamma-buddha-bg.jpg') right -18px top 4px / auto 195px no-repeat;pointer-events:none;z-index:0;opacity:.48;-webkit-mask-image:linear-gradient(180deg,#000 72%,transparent 100%);mask-image:linear-gradient(180deg,#000 72%,transparent 100%)}
 .dg-sheet.is-dhamma::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;background:linear-gradient(90deg,rgba(252,250,245,.88) 0%,rgba(252,250,245,.66) 54%,rgba(252,250,245,.28) 100%)}
 .dg-sheet.is-dhamma>*{position:relative;z-index:1}
 .dg-sheet.is-dhamma>.dg-sheet-close{position:absolute;z-index:2}
