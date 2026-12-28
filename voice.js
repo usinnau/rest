@@ -216,7 +216,7 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px;min-width:0;max-
   .vc-lyric.is-none{font-size:13.5px;color:var(--ink-soft)}
   .vc-flow{display:inline-block;white-space:nowrap;will-change:transform}
   @media (prefers-reduced-motion:reduce){.vc-flow{transform:none!important}}
-  .vc-cue{display:block;padding:1px 6px;margin:0 -6px;border-radius:6px;transition:opacity .35s,background .35s}
+  .vc-cue{display:block;width:fit-content;max-width:calc(100% + 12px);padding:1px 6px;margin:0 -6px;border-radius:6px;transition:opacity .35s,background .35s}
   .vc-lyric.sync .vc-cue{opacity:.42}
   .vc-cue.done{opacity:.72}
   .vc-cue.on{opacity:1;font-weight:700;background:linear-gradient(transparent 55%,rgba(232,197,110,.55) 55%);text-decoration:underline;text-decoration-color:#C49A3F;text-decoration-thickness:2px;text-underline-offset:5px}
