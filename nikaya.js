@@ -1150,9 +1150,7 @@ async function nkToggleDict(){
   });
   /* 자음 줄을 누른 채 긁으면 손가락 아래 자음이 바로 선택되고,
      손에 가리지 않게 누른 자리 위에 큰 자음 말풍선이 뜹니다. */
-  const choBubble = document.createElement('div');
-  choBubble.className = 'nk-dict-cho-bubble'; choBubble.hidden = true; choBubble.setAttribute('aria-hidden','true');
-  box.appendChild(choBubble);
+  /* 자음 말풍선은 index.html 공용 window.showTapTip을 사용 */
   let choScrubbing = false, choSuppressClick = false;
   const choAtX = x => {
     let best = null, bestDist = Infinity;
@@ -1168,13 +1166,11 @@ async function nkToggleDict(){
     const b = choAtX(e.clientX); if (!b) return;
     if (fromMove && b.textContent !== nkDictCho && navigator.vibrate) navigator.vibrate(12);
     pickCho(b.textContent);
-    choBubble.textContent = b.textContent;
-    choBubble.hidden = false;
     /* 말풍선은 손가락을 화면 전체로 따라가지 않고 자음 줄 안에서만 움직입니다 */
     const hr = head.getBoundingClientRect(), br = b.getBoundingClientRect();
     const x = Math.max(hr.left + 34, Math.min(hr.right - 34, br.left + br.width / 2));
-    choBubble.style.left = x + 'px';
-    choBubble.style.top = Math.max(84, hr.top - 12) + 'px';
+    const y = Math.max(84, hr.top - 12);
+    if (typeof window.showTapTip === 'function') window.showTapTip(b, b.textContent, 0, { big: true, x, y, sticky: true });
   };
   head.addEventListener('pointerdown', e => {
     if (navigator.vibrate) navigator.vibrate(12);
@@ -1183,7 +1179,7 @@ async function nkToggleDict(){
     choScrubTo(e);
   });
   head.addEventListener('pointermove', e => { if (choScrubbing) choScrubTo(e, true); });
-  const choScrubEnd = () => { choScrubbing = false; choBubble.hidden = true; };
+  const choScrubEnd = () => { choScrubbing = false; if (window.showTapTip && window.showTapTip.hide) window.showTapTip.hide(); };
   head.addEventListener('pointerup', choScrubEnd);
   head.addEventListener('pointercancel', choScrubEnd);
   head.addEventListener('click', e => {
