@@ -1232,7 +1232,7 @@ export function mountVoice(panelEl, ctx){
     mmStartT = audio.currentTime || 0;
     mmTargetT = mmStartT;
     mmDragging = false;
-    try { scrubEl.setPointerCapture(e.pointerId); } catch(err){}
+    mmSuppressClick = false;
   });
   scrubEl.addEventListener('pointermove', (e) => {
     if (!curId || !audio.duration || !mmStartX) return;
@@ -1240,6 +1240,7 @@ export function mountVoice(panelEl, ctx){
     if (!mmDragging && Math.abs(dx) >= 8){
       mmDragging = true;
       mmSuppressClick = true;
+      try { scrubEl.setPointerCapture(e.pointerId); } catch(err){}
     }
     if (!mmDragging) return;
     const r = scrubEl.getBoundingClientRect();
