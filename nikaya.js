@@ -1172,14 +1172,20 @@ async function nkToggleDict(){
     const y = Math.max(84, hr.top - 12);
     if (typeof window.showTapTip === 'function') window.showTapTip(b, b.textContent, 0, { big: true, x, y, sticky: true });
   };
+  let choDownAt = 0;
   head.addEventListener('pointerdown', e => {
-    if (navigator.vibrate) navigator.vibrate(12);
+    choDownAt = Date.now();
+    try { if (navigator.vibrate) navigator.vibrate(15); } catch (err){}
     choScrubbing = true; choSuppressClick = true;
     try { head.setPointerCapture(e.pointerId); } catch (err){}
     choScrubTo(e);
   });
   head.addEventListener('pointermove', e => { if (choScrubbing) choScrubTo(e, true); });
-  const choScrubEnd = () => { choScrubbing = false; if (window.showTapTip && window.showTapTip.hide) window.showTapTip.hide(); };
+  const choScrubEnd = () => {
+    choScrubbing = false;
+    const held = Date.now() - choDownAt;
+    if (window.showTapTip && window.showTapTip.hide) window.showTapTip.hide(held < 260 ? 320 : 0);
+  };
   head.addEventListener('pointerup', choScrubEnd);
   head.addEventListener('pointercancel', choScrubEnd);
   head.addEventListener('click', e => {
