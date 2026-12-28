@@ -1218,7 +1218,45 @@ export function mountVoice(panelEl, ctx){
       document.body.classList.remove('vc-mini-on');
     }
   }
-  miniMain.addEventListener('click', () => {
+  let mmStartX = 0, mmStartT = 0, mmDragging = false, mmSuppressClick = false;
+  miniMain.style.touchAction = 'pan-y';
+  miniMain.addEventListener('pointerdown', (e) => {
+    if (!curId || !audio.duration) return;
+    mmStartX = e.clientX;
+    mmStartT = audio.currentTime || 0;
+    mmDragging = false;
+    try { miniMain.setPointerCapture(e.pointerId); } catch(err){}
+  });
+  miniMain.addEventListener('pointermove', (e) => {
+    if (!curId || !audio.duration || !mmStartX) return;
+    const dx = e.clientX - mmStartX;
+    if (!mmDragging && Math.abs(dx) >= 10){
+      mmDragging = true;
+      mmSuppressClick = true;
+    }
+    if (!mmDragging) return;
+    const r = miniMain.getBoundingClientRect();
+    const span = Math.max(120, r.width);
+    const nextT = Math.max(0, Math.min(audio.duration, mmStartT + (dx / span) * audio.duration));
+    try { audio.currentTime = nextT; } catch(err){}
+    if (typeof window.showTapTip === 'function'){
+      const x = Math.max(52, Math.min(window.innerWidth - 52, e.clientX));
+      const y = Math.max(40, r.top - 10);
+      window.showTapTip(miniMain, fmt(nextT) + ' / ' + fmt(audio.duration), 0, { x, y, sticky: true });
+    }
+  });
+  const mmEnd = () => {
+    mmStartX = 0;
+    if (mmDragging){
+      mmDragging = false;
+      if (window.showTapTip && window.showTapTip.hide) window.showTapTip.hide(420);
+      syncUI(); updateMini();
+    }
+  };
+  miniMain.addEventListener('pointerup', mmEnd);
+  miniMain.addEventListener('pointercancel', mmEnd);
+  miniMain.addEventListener('click', (e) => {
+    if (mmSuppressClick){ mmSuppressClick = false; e.preventDefault(); e.stopPropagation(); return; }
     const openBtn = document.getElementById('openVoiceTabBtn');
     if (openBtn) openBtn.click();
     if (curId && tracks.some(x => x.id === curId)) openDetail(curId);
