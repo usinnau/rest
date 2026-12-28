@@ -196,6 +196,9 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px;min-width:0;max-
   .vc-dmeta{font-size:12px;color:var(--ink-faint)}
   .vc-lyric-card{padding:18px 16px;border-radius:18px;border:1px solid var(--line-soft);background:linear-gradient(180deg,#FCF8EF,#F6EFE0);box-shadow:var(--shadow)}
   html[data-theme="dark"] .vc-lyric-card{background:linear-gradient(180deg,#23201A,#1B1813);border-color:var(--line)}
+  .vc-btn-pop{position:fixed;z-index:9700;padding:8px 15px;border-radius:14px;background:rgba(28,25,21,.95);color:#F7F1E5;border:1.5px solid #B68A3E;font-family:var(--serif,serif);font-size:15px;font-weight:700;letter-spacing:.01em;white-space:nowrap;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.38);transform:translate(-50%,-100%) scale(.92);opacity:0;transition:opacity .16s ease,transform .18s cubic-bezier(.2,1.25,.35,1)}
+  .vc-btn-pop.on{opacity:1;transform:translate(-50%,-100%) scale(1)}
+  html:not([data-theme="dark"]) .vc-btn-pop{background:rgba(42,36,28,.94);color:#FFF9EE;border-color:#C69A4B}
   .vc-lyric-card{position:relative;overflow:hidden}
   .vc-lyric-card::before{content:'';position:absolute;inset:0;background-image:var(--vc-bg,none);background-size:auto 104%;background-position:right -6px center;background-repeat:no-repeat;opacity:.22;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.06) 38%,rgba(0,0,0,.95) 80%);mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.06) 38%,rgba(0,0,0,.95) 80%)}
   html[data-theme="dark"] .vc-lyric-card::before{opacity:.2;filter:brightness(.72) saturate(.85)}
@@ -563,11 +566,33 @@ export function mountVoice(panelEl, ctx){
       .then(() => { if (view === 'list') { renderList(); syncUI(); } if (ctx.isAdminUrl) renderAdmTracks(); });
     return loadP;
   }
-  function makeCard(t){
+  let vcPopEl = null, vcPopTimer = null;
+  function showVcPop(el, label){
+    if (!el || !label) return;
+    if (!vcPopEl){
+      vcPopEl = document.createElement('div');
+      vcPopEl.className = 'vc-btn-pop';
+      vcPopEl.setAttribute('role', 'status');
+      vcPopEl.setAttribute('aria-live', 'polite');
+      document.body.appendChild(vcPopEl);
+    }
+    vcPopEl.textContent = label;
+    const r = el.getBoundingClientRect();
+    const x = Math.max(54, Math.min(window.innerWidth - 54, r.left + r.width / 2));
+    const y = Math.max(52, r.top - 10);
+    vcPopEl.style.left = x + 'px';
+    vcPopEl.style.top = y + 'px';
+    vcPopEl.classList.remove('on');
+    void vcPopEl.offsetWidth;
+    vcPopEl.classList.add('on');
+    clearTimeout(vcPopTimer);
+    vcPopTimer = setTimeout(() => { if (vcPopEl) vcPopEl.classList.remove('on'); }, 950);
+  }
+    function makeCard(t){
     const row = document.createElement('div'); row.className = 'vc-row'; row.dataset.id = t.id;
     const pb = document.createElement('button'); pb.type = 'button'; pb.className = 'vc-play'; pb.innerHTML = VC_ICO.play;
     pb.setAttribute('aria-label', (t.title || '무제') + ' 재생');
-    pb.addEventListener('click', () => playTrack(t.id));
+    pb.addEventListener('click', () => { const willPause = (curId === t.id && !audio.paused); playTrack(t.id); showVcPop(pb, willPause ? '일시정지' : '재생'); });
     const main = document.createElement('button'); main.type = 'button'; main.className = 'vc-main';
     main.setAttribute('aria-label', (t.title || '무제') + ' 가사 보기');
     const tt = document.createElement('span'); tt.className = 'vc-t'; const tin = document.createElement('span'); tin.className = 'vc-t-in'; tin.textContent = t.title || '무제'; tt.appendChild(tin);
@@ -581,9 +606,10 @@ export function mountVoice(panelEl, ctx){
     ck.setAttribute('aria-pressed', String(selSet.has(t.id))); ck.setAttribute('aria-label', (t.title || '무제') + ' 선택곡에 넣기');
     ck.innerHTML = VC_ICO.checkMark;
     ck.addEventListener('click', () => {
-      if (selSet.has(t.id)){ selSet.delete(t.id); if (t.id === curId){ queueOn = false; queueStartId = ''; } }
+      const added = !selSet.has(t.id);
+      if (!added){ selSet.delete(t.id); if (t.id === curId){ queueOn = false; queueStartId = ''; } }
       else { selSet.add(t.id); if (t.id === curId){ queueOn = true; queueStartId = t.id; } }
-      saveSel(); paintSel(); applyLoop(); saveResume(true);
+      saveSel(); paintSel(); applyLoop(); saveResume(true); showVcPop(ck, added ? '선택곡 담음' : '선택곡 뺌');
     });
     const side = document.createElement('div'); side.className = 'vc-side';
     side.append(ck, makeLike(t.id));
@@ -703,7 +729,7 @@ export function mountVoice(panelEl, ctx){
     lc.appendChild(shb);
     const pl = document.createElement('div'); pl.className = 'vc-player';
     const pb = document.createElement('button'); pb.type = 'button'; pb.className = 'vc-play'; pb.id = 'vcDPlay'; pb.innerHTML = VC_ICO.play;
-    pb.setAttribute('aria-label', (t.title || '무제') + ' 재생'); pb.addEventListener('click', () => playTrack(detailId));
+    pb.setAttribute('aria-label', (t.title || '무제') + ' 재생'); pb.addEventListener('click', () => { const willPause = (curId === detailId && !audio.paused); playTrack(detailId); showVcPop(pb, willPause ? '일시정지' : '재생'); });
     const bg = document.createElement('div'); bg.className = 'vc-bar-grid';
     const cur = document.createElement('span'); cur.className = 'vc-time'; cur.id = 'vcDCur'; cur.textContent = '0:00';
     const ds = document.createElement('input'); ds.type = 'range'; ds.className = 'vc-seek'; ds.id = 'vcDSeek'; ds.min = 0; ds.max = t.duration || 1; ds.step = 0.1; ds.value = 0;
@@ -711,15 +737,16 @@ export function mountVoice(panelEl, ctx){
     ds.addEventListener('input', () => { if (curId === detailId) audio.currentTime = +ds.value || 0; else ds.value = 0; });
     const tot = document.createElement('span'); tot.className = 'vc-time'; tot.id = 'vcDTot'; tot.textContent = t.duration ? fmt(t.duration) : '0:00';
     const lp = document.createElement('button'); lp.type = 'button'; lp.className = 'vc-loop'; lp.id = 'vcDLoop'; lp.setAttribute('aria-pressed', String(loop)); lp.setAttribute('aria-label', '반복 재생'); lp.innerHTML = VC_ICO.loop;
-    lp.addEventListener('click', toggleLoop);
+    lp.addEventListener('click', () => { toggleLoop(); showVcPop(lp, loop ? '반복 켬' : '반복 끔'); });
     const dck = document.createElement('button'); dck.type = 'button'; dck.className = 'vc-check'; dck.id = 'vcDCheck';
     dck.style.width = '32px'; dck.style.height = '32px';
     dck.setAttribute('aria-pressed', String(selSet.has(t.id))); dck.setAttribute('aria-label', (t.title || '무제') + ' 선택곡에 넣기');
     dck.innerHTML = VC_ICO.checkMark;
     dck.addEventListener('click', () => {
-      if (selSet.has(t.id)){ selSet.delete(t.id); if (t.id === curId){ queueOn = false; queueStartId = ''; } }
+      const added = !selSet.has(t.id);
+      if (!added){ selSet.delete(t.id); if (t.id === curId){ queueOn = false; queueStartId = ''; } }
       else { selSet.add(t.id); if (t.id === curId){ queueOn = true; queueStartId = t.id; } }
-      saveSel(); paintSel(); applyLoop(); saveResume(true); syncUI();
+      saveSel(); paintSel(); applyLoop(); saveResume(true); syncUI(); showVcPop(dck, added ? '선택곡 담음' : '선택곡 뺌');
     });
     bg.append(cur, ds, tot, lp, dck);
     pl.append(pb, bg);
