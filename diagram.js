@@ -292,7 +292,7 @@ html[data-theme="dark"] #diagramPanel{color-scheme:dark}
 .dg-tools{display:flex;flex-wrap:nowrap;gap:6px;flex:none}
 .dg-chip{flex:none;min-width:0;display:inline-flex;align-items:center;justify-content:center;height:38px;padding:0 12px;border-radius:999px;border:1px solid var(--dg-border);background:var(--dg-btn);color:var(--dg-ink);font:inherit;font-size:12.5px;line-height:1;cursor:pointer;white-space:nowrap;transition:transform .12s ease,background .15s ease}
 .dg-chip:active{background:var(--dg-gold-soft);transform:scale(.96)}
-.dg-stage{position:relative;width:100%;max-width:460px;margin:14px auto 0;aspect-ratio:1/1}
+.dg-stage{position:relative;width:100%;max-width:460px;margin:14px auto 0;aspect-ratio:1/1;overflow:hidden;border-radius:24px}
 .dg-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;display:block;touch-action:pan-y;-webkit-user-drag:none}
 .dg-pond-edge{fill:none;stroke:var(--dg-line);stroke-width:1.4;stroke-dasharray:1.5 7;stroke-linecap:round}
 .dg-pond-orbit{fill:none;stroke:var(--dg-pond-orbit);stroke-width:1;stroke-dasharray:1 7;stroke-linecap:round}
@@ -947,7 +947,25 @@ export function mountDiagram(panelEl, opts) {
   /* ---------- 큰 연못 원 고정 ----------
      카메라 확대·이동 없음 — viewBox는 처음부터 끝까지 0 0 400 400 그대로다.
      큰 원(연못)은 가만히 있고, 그 안의 꽃잎 원들만 스프링으로 자리를 옮긴다 */
-  function lockView() { svg.setAttribute('viewBox', '0 0 400 400'); }
+  const Z = { s: 1, x: 0, y: 0 };
+  const Z_MIN = 1, Z_MAX = 3.2;
+  function clampZoom() {
+    Z.s = Math.max(Z_MIN, Math.min(Z_MAX, Z.s));
+    const w = 400 / Z.s;
+    const maxOff = (400 - w) / 2;
+    Z.x = Math.max(-maxOff, Math.min(maxOff, Z.x));
+    Z.y = Math.max(-maxOff, Math.min(maxOff, Z.y));
+  }
+  function applyView() {
+    clampZoom();
+    const w = 400 / Z.s;
+    const x0 = 200 + Z.x - w / 2;
+    const y0 = 200 + Z.y - w / 2;
+    svg.setAttribute('viewBox', x0.toFixed(2) + ' ' + y0.toFixed(2) + ' ' + w.toFixed(2) + ' ' + w.toFixed(2));
+    svg.style.touchAction = Z.s > 1.01 ? 'none' : 'pan-y';
+  }
+  function resetView() { Z.s = 1; Z.x = 0; Z.y = 0; applyView(); }
+  function lockView() { applyView(); }
 
   /* ---------- 물결 ---------- */
   function spawnRipple(n, strength) {
@@ -1479,6 +1497,7 @@ export function mountDiagram(panelEl, opts) {
       if (!S.open) return;
       resetSearchFields();
       S.trail = []; S.mode = 'pond'; S.focus = null; S.sel = null; S.anchor = null;
+    resetView();
       rollLabels();
       showInitial();
       renderTrail();
@@ -1564,7 +1583,144 @@ export function mountDiagram(panelEl, opts) {
     if (S.sheet) { hideSheet(); return; }
     requestClose();
   });
-  pondBtn.addEventListener('click', backToPond);
+  /* ---------- 연못 손가락 확대·축소·끌기 ---------- */
+  (function initPondZoom() {
+    let gesture = null;
+    let moved = false;
+    let suppressClick = false;
+    let lastTap = 0;
+    const dist = (a, b) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+    const mid = (a, b) => ({ x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 });
+    const clientToSvg = (cx, cy) => {
+      const r = svg.getBoundingClientRect();
+      const w = 400 / Z.s;
+      const x0 = 200 + Z.x - w / 2;
+      const y0 = 200 + Z.y - w / 2;
+      return {
+        x: x0 + (cx - r.left) / (r.width || 1) * w,
+        y: y0 + (cy - r.top) / (r.height || 1) * w
+      };
+    };
+    const zoomAt = (newScale, cx, cy) => {
+      const before = clientToSvg(cx, cy);
+      const r = svg.getBoundingClientRect();
+      Z.s = Math.max(Z_MIN, Math.min(Z_MAX, newScale));
+      const w = 400 / Z.s;
+      const fx = (cx - r.left) / (r.width || 1);
+      const fy = (cy - r.top) / (r.height || 1);
+      Z.x = before.x - fx * w + w / 2 - 200;
+      Z.y = before.y - fy * w + w / 2 - 200;
+      applyView();
+    };
+    stage.addEventListener('touchstart', e => {
+      if (!S.open) return;
+      if (e.touches.length === 2) {
+        moved = true;
+        const m = mid(e.touches[0], e.touches[1]);
+        gesture = {
+          mode: 'pinch',
+          d0: dist(e.touches[0], e.touches[1]) || 1,
+          s0: Z.s,
+          m0: m,
+          x0: Z.x,
+          y0: Z.y
+        };
+        e.preventDefault();
+      } else if (e.touches.length === 1) {
+        const t = e.touches[0];
+        moved = false;
+        gesture = {
+          mode: Z.s > 1.01 ? 'pan' : 'tap',
+          cx: t.clientX,
+          cy: t.clientY,
+          x0: Z.x,
+          y0: Z.y
+        };
+      }
+    }, { passive: false });
+    stage.addEventListener('touchmove', e => {
+      if (!S.open || !gesture) return;
+      if (e.touches.length === 2 && gesture.mode === 'pinch') {
+        const d = dist(e.touches[0], e.touches[1]) || 1;
+        const m = mid(e.touches[0], e.touches[1]);
+        const r = svg.getBoundingClientRect();
+        const prevW = 400 / gesture.s0;
+        const nextS = Math.max(Z_MIN, Math.min(Z_MAX, gesture.s0 * (d / gesture.d0)));
+        const nextW = 400 / nextS;
+        const fx0 = (gesture.m0.x - r.left) / (r.width || 1);
+        const fy0 = (gesture.m0.y - r.top) / (r.height || 1);
+        const anchorX = (200 + gesture.x0 - prevW / 2) + fx0 * prevW;
+        const anchorY = (200 + gesture.y0 - prevW / 2) + fy0 * prevW;
+        const fx1 = (m.x - r.left) / (r.width || 1);
+        const fy1 = (m.y - r.top) / (r.height || 1);
+        Z.s = nextS;
+        Z.x = anchorX - fx1 * nextW + nextW / 2 - 200;
+        Z.y = anchorY - fy1 * nextW + nextW / 2 - 200;
+        moved = true;
+        applyView();
+        e.preventDefault();
+      } else if (e.touches.length === 1 && gesture.mode === 'pan') {
+        const t = e.touches[0];
+        const dx = t.clientX - gesture.cx;
+        const dy = t.clientY - gesture.cy;
+        if (Math.hypot(dx, dy) > 6) moved = true;
+        const r = svg.getBoundingClientRect();
+        const w = 400 / Z.s;
+        Z.x = gesture.x0 - dx / (r.width || 1) * w;
+        Z.y = gesture.y0 - dy / (r.height || 1) * w;
+        applyView();
+        e.preventDefault();
+      }
+    }, { passive: false });
+    stage.addEventListener('touchend', e => {
+      if (!gesture) return;
+      if (e.touches.length === 0) {
+        if (moved) {
+          suppressClick = true;
+          setTimeout(() => { suppressClick = false; }, 120);
+        } else if (gesture.mode === 'tap' || gesture.mode === 'pan') {
+          const target = e.target;
+          const onNode = target && target.closest && target.closest('.dg-node');
+          const now = Date.now();
+          if (!onNode && now - lastTap < 280) {
+            if (Z.s > 1.2) resetView();
+            else zoomAt(2.1, gesture.cx, gesture.cy);
+            suppressClick = true;
+            setTimeout(() => { suppressClick = false; }, 120);
+            lastTap = 0;
+          } else if (!onNode) {
+            lastTap = now;
+          }
+        }
+        gesture = null;
+      } else if (e.touches.length === 1 && gesture.mode === 'pinch') {
+        const t = e.touches[0];
+        gesture = {
+          mode: Z.s > 1.01 ? 'pan' : 'tap',
+          cx: t.clientX,
+          cy: t.clientY,
+          x0: Z.x,
+          y0: Z.y
+        };
+      }
+    }, { passive: true });
+    stage.addEventListener('touchcancel', () => { gesture = null; }, { passive: true });
+    stage.addEventListener('click', e => {
+      if (suppressClick) {
+        e.stopPropagation();
+        e.preventDefault();
+        suppressClick = false;
+      }
+    }, true);
+    stage.addEventListener('wheel', e => {
+      if (!S.open) return;
+      if (!e.ctrlKey && Z.s <= 1.01 && e.deltaY > 0) return;
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
+      zoomAt(Z.s * factor, e.clientX, e.clientY);
+    }, { passive: false });
+  })();
+  pondBtn.addEventListener('click', () => { resetView(); backToPond(); });
   randomBtn.addEventListener('click', randomOther);
   searchInput.addEventListener('input', runSearch);
   searchInput.addEventListener('keydown', e => {
