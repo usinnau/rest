@@ -1961,11 +1961,8 @@ function initSagyeong(){
   if (sgMoreBtn) sgMoreBtn.addEventListener('click', () => { sgSavedShown += SG_SAVED_PAGE; sgRenderSaved(); });
   try { sgRenderSaved(); } catch(e){ console.warn('[쉼터] 사경 보관함을 그리지 못했습니다', e); }
   try {
-    const anchor = $('#sgSavedWrap') || $('#sgPublicWrap');
-    if (anchor && typeof IntersectionObserver === 'function') {
-      const io = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { io.disconnect(); sgLoadPublic(); } }, { rootMargin:'600px' });
-      io.observe(anchor);
-    } else sgLoadPublic();
+    /* 저장한 사경이 없어도 함께 보는 사경은 열립니다 */
+    sgLoadPublic();
   } catch(e){ console.warn('[쉼터] 사경 공개 목록을 불러오지 못했습니다', e); }
   let cvRect = null;
   const pt = e => {
