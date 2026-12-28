@@ -112,6 +112,28 @@ const THEME_LIST = ['newyear', 'xmas', 'birthday', 'holiday', 'lotus'];
 
 let styleInjected = false;
 let audioCtx = null;
+let musicBus = null;
+let musicEndsAt = 0;
+let savedBodyOverflow = '';
+let savedHtmlOverflow = '';
+let lockCount = 0;
+
+function lockBodyScroll() {
+  if (lockCount === 0) {
+    savedHtmlOverflow = document.documentElement.style.overflow;
+    savedBodyOverflow = document.body.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+  }
+  lockCount++;
+}
+function unlockBodyScroll() {
+  lockCount = Math.max(0, lockCount - 1);
+  if (lockCount === 0) {
+    document.documentElement.style.overflow = savedHtmlOverflow;
+    document.body.style.overflow = savedBodyOverflow;
+  }
+}
 
 function injectStyles() {
   if (styleInjected) return;
@@ -119,9 +141,9 @@ function injectStyles() {
   const s = document.createElement('style');
   s.id = 'grStyles';
   s.textContent = `
-.gr-overlay{position:fixed;inset:0;z-index:9600;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(10,14,18,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-sizing:border-box;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.gr-overlay{position:fixed;inset:0;z-index:9600;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(10,14,18,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .gr-overlay[hidden]{display:none!important}
-.gr-box{position:relative;width:100%;max-width:440px;max-height:92vh;overflow-y:auto;border-radius:24px;background:var(--card,#f9f5ee);color:var(--ink,#24211d);border:1px solid rgba(255,255,255,.16);box-shadow:0 24px 64px rgba(0,0,0,.46);box-sizing:border-box;padding:20px 18px 22px;font-family:var(--sans,sans-serif)}
+.gr-box{position:relative;width:100%;max-width:440px;max-height:92vh;overflow-y:auto;overscroll-behavior:contain;border-radius:24px;background:var(--card,#f9f5ee);color:var(--ink,#24211d);border:1px solid rgba(255,255,255,.16);box-shadow:0 24px 64px rgba(0,0,0,.46);box-sizing:border-box;padding:20px 18px 22px;font-family:var(--sans,sans-serif)}
 html[data-theme="dark"] .gr-box{background:#1b201b;color:#ece7dd;border-color:#333c33}
 .gr-x{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(128,128,128,.16);color:inherit;font-size:22px;line-height:1;cursor:pointer;display:grid;place-items:center;z-index:10}
 .gr-x:active{transform:scale(.94)}
@@ -156,8 +178,8 @@ html[data-theme="dark"] .gr-field input,html[data-theme="dark"] .gr-field textar
 .gr-msg-status{margin:8px 0 0;font-size:12.5px;min-height:16px;opacity:.82}
 
 /* === 받는 분 전체 연출 화면 === */
-.gr-viewer{padding:0;background:#0a0f14;align-items:stretch;justify-content:center}
-.gr-stage-wrap{position:relative;width:100%;max-width:480px;min-height:100%;display:flex;flex-direction:column;align-items:center;padding:16px 16px 34px;box-sizing:border-box;color:#fff7e8;overflow-x:hidden;perspective:1100px}
+.gr-viewer{padding:0;background:#0a0f14;align-items:flex-start;justify-content:center;overflow-y:auto;overscroll-behavior:contain}
+.gr-stage-wrap{position:relative;width:100%;max-width:480px;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:16px 16px 34px;box-sizing:border-box;color:#fff7e8;overflow-x:hidden;perspective:1100px}
 .gr-canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 .gr-top-bar{position:relative;z-index:5;width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
 .gr-top-actions{display:flex;align-items:center;gap:6px}
@@ -226,150 +248,174 @@ function ensureAudio() {
   return audioCtx;
 }
 
-function playTone(ctx, freq, start, dur, vol, type = 'triangle') {
+function stopMusic() {
+  if (musicBus && audioCtx) {
+    try {
+      const t = audioCtx.currentTime;
+      musicBus.gain.cancelScheduledValues(t);
+      musicBus.gain.setValueAtTime(musicBus.gain.value || 0.001, t);
+      musicBus.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
+      const old = musicBus;
+      setTimeout(() => { try { old.disconnect(); } catch (e) {} }, 120);
+    } catch (e) {}
+  }
+  musicBus = null;
+  musicEndsAt = 0;
+}
+
+function newMusicBus(ctx) {
+  stopMusic();
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.95, ctx.currentTime);
+  g.connect(ctx.destination);
+  musicBus = g;
+  return g;
+}
+
+function playTone(ctx, freq, start, dur, vol, type = 'sine', dest = null) {
   const o = ctx.createOscillator();
   const g = ctx.createGain();
   o.type = type;
   o.frequency.setValueAtTime(freq, start);
   g.gain.setValueAtTime(0.0001, start);
-  g.gain.exponentialRampToValueAtTime(vol, start + 0.02);
+  // 맑고 영롱한 오르골 타격감
+  g.gain.linearRampToValueAtTime(vol, start + 0.008);
   g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
-  o.connect(g); g.connect(ctx.destination);
-  o.start(start); o.stop(start + dur + 0.05);
+  o.connect(g); g.connect(dest || ctx.destination);
+  o.start(start); o.stop(start + dur + 0.04);
 }
 
-function playTempleBell(ctx, now) {
-  // 깊고 은은한 사찰 범종 배음 (맥놀이 포함)
-  [[146.8, 0.14, 4.6], [148.1, 0.09, 4.4], [293.6, 0.07, 3.2], [440, 0.035, 2.2], [587.3, 0.02, 1.6]].forEach(([f, v, d]) => {
-    playTone(ctx, f, now, d, v, 'sine');
+function playCrystalNote(ctx, bus, freq, start, dur, vol = 0.09) {
+  playTone(ctx, freq, start, dur + 0.55, vol, 'sine', bus);
+  playTone(ctx, freq * 2, start, dur * 0.48, vol * 0.28, 'sine', bus);
+  playTone(ctx, freq * 3, start, dur * 0.22, vol * 0.09, 'triangle', bus);
+}
+
+function playMusicBox(ctx, bus, now, notes, speed = 0.88, octaveMul = 2) {
+  let maxEnd = 0;
+  notes.forEach(([f, st, dur]) => {
+    const s = st * speed;
+    const d = dur * speed;
+    playCrystalNote(ctx, bus, f * octaveMul, now + s, d, 0.085);
+    if (s + d > maxEnd) maxEnd = s + d;
+  });
+  musicEndsAt = now + maxEnd + 0.4;
+}
+
+function playTempleBell(ctx, bus, now) {
+  [[220, 0.11, 3.8], [221.4, 0.07, 3.6], [440, 0.055, 2.8], [659.25, 0.03, 1.9], [880, 0.018, 1.4]].forEach(([f, v, d]) => {
+    playTone(ctx, f, now, d, v, 'sine', bus);
   });
 }
 
-function playWindChime(ctx, now) {
-  // 맑은 풍경 + 싱잉볼 잔향
-  [[587.33, 0.06, 2.8], [880, 0.045, 2.2], [1174.66, 0.035, 1.8], [220, 0.07, 4.0]].forEach(([f, v, d], i) => {
-    playTone(ctx, f, now + i * 0.18, d, v, 'sine');
+function playWindChime(ctx, bus, now) {
+  [[1174.66, 0.055, 2.0], [1567.98, 0.045, 1.7], [1760, 0.035, 1.4], [880, 0.04, 2.4]].forEach(([f, v, d], i) => {
+    playTone(ctx, f, now + i * 0.13, d, v, 'sine', bus);
   });
 }
 
 function playFireworkPop(ctx, now) {
-  // 가벼운 폭죽 팡! 소리 (짧은 필터드 노이즈)
   try {
-    const len = Math.floor(ctx.sampleRate * 0.22);
+    const len = Math.floor(ctx.sampleRate * 0.18);
     const buf = ctx.createBuffer(1, len, ctx.sampleRate);
     const data = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.2);
-    const src = ctx.createBufferSource();
-    src.buffer = buf;
-    const flt = ctx.createBiquadFilter();
-    flt.type = 'bandpass';
-    flt.frequency.setValueAtTime(1400, now);
-    flt.Q.value = 0.8;
+    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6);
+    const src = ctx.createBufferSource(); src.buffer = buf;
+    const flt = ctx.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.setValueAtTime(1750, now); flt.Q.value = 0.9;
     const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0.18, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+    gain.gain.setValueAtTime(0.15, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
     src.connect(flt); flt.connect(gain); gain.connect(ctx.destination);
     src.start(now);
   } catch (e) {}
 }
 
-function playMusicBox(ctx, now, notes, timbre = 'sine') {
-  notes.forEach(([f, st, dur]) => {
-    playTone(ctx, f, now + st, dur + 0.65, 0.085, timbre);
-    playTone(ctx, f * 2, now + st, dur * 0.55, 0.025, 'sine');
-  });
-}
-
 function playStartSound(themeId, muted) {
   if (muted) return;
   try {
-    const ctx = ensureAudio();
-    if (!ctx) return;
+    const ctx = ensureAudio(); if (!ctx) return;
+    const bus = newMusicBus(ctx);
     const now = ctx.currentTime;
-    if (themeId === 'newyear') { playTempleBell(ctx, now); return; }
-    if (themeId === 'lotus') { playWindChime(ctx, now); return; }
-    // 반짝 시작음 (빛/촛불 올라가는 동안)
-    [523.25, 659.25, 783.99].forEach((f, i) => playTone(ctx, f, now + i * 0.1, 0.45, 0.045, 'sine'));
+    if (themeId === 'newyear') { playTempleBell(ctx, bus, now); return; }
+    if (themeId === 'lotus') { playWindChime(ctx, bus, now); return; }
+    [783.99, 1046.5, 1318.5].forEach((f, i) => playCrystalNote(ctx, bus, f, now + i * 0.09, 0.4, 0.045));
   } catch (e) {}
 }
 
 function playRevealMusic(themeId, muted) {
   if (muted) return;
   try {
-    const ctx = ensureAudio();
-    if (!ctx) return;
+    const ctx = ensureAudio(); if (!ctx) return;
+    const bus = newMusicBus(ctx);
     const now = ctx.currentTime;
     playFireworkPop(ctx, now);
-    [880, 1174.66, 1567.98].forEach((f, i) => playTone(ctx, f, now + i * 0.04, 0.6, 0.05, 'sine'));
-    const t0 = now + 0.16;
+    [1046.5, 1318.5, 1567.98, 2093].forEach((f, i) => playTone(ctx, f, now + i * 0.032, 0.42, 0.038, 'sine', bus));
+    const t0 = now + 0.14;
 
-    // 퍼블릭 도메인 전통 오르골 멜로디
+    // 모두 맑고 경쾌한 하이 레지스터 오르골(퍼블릭 도메인)
     if (themeId === 'newyear') {
-      // Auld Lang Syne (작별 / 오랫동안 사귀었던…) — 새해 전통 오르골
       const auld = [
-        [261.63, 0.00, 0.45],
-        [349.23, 0.48, 0.68], [349.23, 1.18, 0.24], [349.23, 1.44, 0.45], [440.00, 1.92, 0.45],
-        [392.00, 2.40, 0.68], [349.23, 3.10, 0.24], [392.00, 3.36, 0.45], [440.00, 3.84, 0.45],
-        [349.23, 4.32, 0.45], [349.23, 4.80, 0.45], [440.00, 5.28, 0.45], [523.25, 5.76, 0.45],
-        [587.33, 6.24, 1.10],
-        [587.33, 7.42, 0.45],
-        [523.25, 7.90, 0.68], [440.00, 8.60, 0.24], [440.00, 8.86, 0.45], [349.23, 9.34, 0.45],
-        [392.00, 9.82, 0.68], [349.23, 10.52, 0.24], [392.00, 10.78, 0.45], [440.00, 11.26, 0.45],
-        [349.23, 11.74, 0.45], [293.66, 12.22, 0.45], [293.66, 12.70, 0.45], [261.63, 13.18, 0.45],
-        [349.23, 13.66, 1.35]
+        [261.63, 0.00, 0.42],
+        [349.23, 0.44, 0.62], [349.23, 1.08, 0.22], [349.23, 1.32, 0.42], [440.00, 1.76, 0.42],
+        [392.00, 2.20, 0.62], [349.23, 2.84, 0.22], [392.00, 3.08, 0.42], [440.00, 3.52, 0.42],
+        [349.23, 3.96, 0.42], [349.23, 4.40, 0.42], [440.00, 4.84, 0.42], [523.25, 5.28, 0.42],
+        [587.33, 5.72, 0.96],
+        [587.33, 6.76, 0.42],
+        [523.25, 7.20, 0.62], [440.00, 7.84, 0.22], [440.00, 8.08, 0.42], [349.23, 8.52, 0.42],
+        [392.00, 8.96, 0.62], [349.23, 9.60, 0.22], [392.00, 9.84, 0.42], [440.00, 10.28, 0.42],
+        [349.23, 10.72, 0.42], [293.66, 11.16, 0.42], [293.66, 11.60, 0.42], [261.63, 12.04, 0.42],
+        [349.23, 12.48, 1.2]
       ];
-      playMusicBox(ctx, t0, auld, 'sine');
+      playMusicBox(ctx, bus, t0, auld, 0.86, 2);
       return;
     }
     if (themeId === 'xmas') {
-      // We Wish You a Merry Christmas (퍼블릭 도메인)
       const xmas = [
-        [392.00, 0.00, 0.36],
-        [523.25, 0.38, 0.36], [523.25, 0.76, 0.18], [587.33, 0.96, 0.18], [523.25, 1.16, 0.18], [493.88, 1.36, 0.18],
-        [440.00, 1.56, 0.36], [440.00, 1.94, 0.36], [440.00, 2.32, 0.36],
-        [587.33, 2.70, 0.36], [587.33, 3.08, 0.18], [659.25, 3.28, 0.18], [587.33, 3.48, 0.18], [523.25, 3.68, 0.18],
-        [493.88, 3.88, 0.36], [392.00, 4.26, 0.36], [392.00, 4.64, 0.36],
-        [659.25, 5.02, 0.36], [659.25, 5.40, 0.18], [698.46, 5.60, 0.18], [659.25, 5.80, 0.18], [587.33, 6.00, 0.18],
-        [523.25, 6.20, 0.36], [440.00, 6.58, 0.36], [392.00, 6.96, 0.18], [392.00, 7.16, 0.18],
-        [440.00, 7.36, 0.36], [587.33, 7.74, 0.36], [493.88, 8.12, 0.36], [523.25, 8.50, 1.10]
+        [392.00, 0.00, 0.34],
+        [523.25, 0.36, 0.34], [523.25, 0.72, 0.17], [587.33, 0.90, 0.17], [523.25, 1.08, 0.17], [493.88, 1.26, 0.17],
+        [440.00, 1.44, 0.34], [440.00, 1.80, 0.34], [440.00, 2.16, 0.34],
+        [587.33, 2.52, 0.34], [587.33, 2.88, 0.17], [659.25, 3.06, 0.17], [587.33, 3.24, 0.17], [523.25, 3.42, 0.17],
+        [493.88, 3.60, 0.34], [392.00, 3.96, 0.34], [392.00, 4.32, 0.34],
+        [659.25, 4.68, 0.34], [659.25, 5.04, 0.17], [698.46, 5.22, 0.17], [659.25, 5.40, 0.17], [587.33, 5.58, 0.17],
+        [523.25, 5.76, 0.34], [440.00, 6.12, 0.34], [392.00, 6.48, 0.17], [392.00, 6.66, 0.17],
+        [440.00, 6.84, 0.34], [587.33, 7.20, 0.34], [493.88, 7.56, 0.34], [523.25, 7.92, 1.0]
       ];
-      playMusicBox(ctx, t0, xmas, 'sine');
+      playMusicBox(ctx, bus, t0, xmas, 0.85, 2);
       return;
     }
     if (themeId === 'birthday') {
       const bday = [
-        [392.00, 0.00, 0.32], [392.00, 0.28, 0.22], [440.00, 0.50, 0.48], [392.00, 0.98, 0.48], [523.25, 1.46, 0.48], [493.88, 1.96, 0.92],
-        [392.00, 2.70, 0.32], [392.00, 2.98, 0.22], [440.00, 3.20, 0.48], [392.00, 3.68, 0.48], [587.33, 4.16, 0.48], [523.25, 4.66, 0.95],
-        [392.00, 5.42, 0.32], [392.00, 5.70, 0.22], [783.99, 5.92, 0.48], [659.25, 6.40, 0.48], [523.25, 6.88, 0.48], [493.88, 7.36, 0.48], [440.00, 7.86, 0.85],
-        [698.46, 8.55, 0.32], [698.46, 8.83, 0.22], [659.25, 9.05, 0.48], [523.25, 9.53, 0.48], [587.33, 10.01, 0.48], [523.25, 10.50, 1.25]
+        [392.00, 0.00, 0.30], [392.00, 0.27, 0.20], [440.00, 0.48, 0.44], [392.00, 0.94, 0.44], [523.25, 1.40, 0.44], [493.88, 1.86, 0.84],
+        [392.00, 2.54, 0.30], [392.00, 2.81, 0.20], [440.00, 3.02, 0.44], [392.00, 3.48, 0.44], [587.33, 3.94, 0.44], [523.25, 4.40, 0.88],
+        [392.00, 5.10, 0.30], [392.00, 5.37, 0.20], [783.99, 5.58, 0.44], [659.25, 6.04, 0.44], [523.25, 6.50, 0.44], [493.88, 6.96, 0.44], [440.00, 7.42, 0.78],
+        [698.46, 8.06, 0.30], [698.46, 8.33, 0.20], [659.25, 8.54, 0.44], [523.25, 9.00, 0.44], [587.33, 9.46, 0.44], [523.25, 9.92, 1.15]
       ];
-      playMusicBox(ctx, t0, bday, 'sine');
+      playMusicBox(ctx, bus, t0, bday, 0.86, 2);
       return;
     }
     if (themeId === 'holiday') {
       const hol = [
-        [392, 0.0, 0.6], [440, 0.45, 0.5], [523.25, 0.9, 0.65], [587.33, 1.4, 0.85],
-        [659.25, 2.0, 0.65], [587.33, 2.5, 0.6], [523.25, 3.0, 0.7], [440, 3.5, 0.65], [392, 4.0, 1.0],
-        [523.25, 4.8, 0.55], [587.33, 5.25, 0.6], [659.25, 5.75, 0.75], [783.99, 6.3, 0.9], [659.25, 7.0, 0.7], [587.33, 7.55, 1.3]
+        [392, 0.0, 0.5], [440, 0.38, 0.44], [523.25, 0.76, 0.55], [587.33, 1.2, 0.7],
+        [659.25, 1.72, 0.55], [587.33, 2.15, 0.5], [523.25, 2.58, 0.58], [440, 3.02, 0.54], [392, 3.46, 0.85],
+        [523.25, 4.18, 0.48], [587.33, 4.58, 0.5], [659.25, 5.02, 0.62], [783.99, 5.5, 0.75], [659.25, 6.1, 0.58], [587.33, 6.55, 1.1]
       ];
-      playMusicBox(ctx, t0, hol, 'triangle');
+      playMusicBox(ctx, bus, t0, hol, 0.88, 2);
       return;
     }
-    playWindChime(ctx, t0);
-    playMusicBox(ctx, t0 + 0.4, [
-      [392, 0.0, 0.7], [440, 0.5, 0.65], [587.33, 1.05, 0.75], [659.25, 1.6, 0.9], [880, 2.25, 1.4]
-    ], 'sine');
+    playWindChime(ctx, bus, t0);
+    playMusicBox(ctx, bus, t0 + 0.32, [
+      [392, 0.0, 0.58], [440, 0.42, 0.52], [587.33, 0.88, 0.62], [659.25, 1.38, 0.75], [880, 1.95, 1.2]
+    ], 0.9, 2);
   } catch (e) {}
 }
 
 function playStarPop(muted) {
   if (muted) return;
   try {
-    const ctx = ensureAudio();
-    if (!ctx) return;
+    const ctx = ensureAudio(); if (!ctx) return;
     const now = ctx.currentTime;
     playFireworkPop(ctx, now);
-    [880, 1174.66, 1567.98, 2093].forEach((f, i) => playTone(ctx, f, now + i * 0.04, 0.7, 0.065, 'sine'));
+    [1318.5, 1567.98, 2093].forEach((f, i) => playTone(ctx, f, now + i * 0.035, 0.45, 0.045, 'sine'));
   } catch (e) {}
 }
 
@@ -755,7 +801,12 @@ function createSceneRenderer(canvas, themeId, onReveal, getTilt, isMuted) {
   return {
     trigger() {
       if (started) {
-        if (popped) { playRevealMusic(themeId, isMuted()); onReveal && onReveal(true); }
+        if (popped) {
+          const busy = audioCtx && audioCtx.currentTime < musicEndsAt;
+          if (!busy) playRevealMusic(themeId, isMuted());
+          else playStarPop(isMuted());
+          onReveal && onReveal(true);
+        }
         return;
       }
       started = true;
@@ -828,12 +879,14 @@ export async function openGreetingViewer(cardData, onClose) {
   `;
   wrap.appendChild(inner);
   document.body.appendChild(wrap);
+  lockBodyScroll();
 
   let muted = false;
   const tilt = { x: 0, y: 0 };
   const soundBtn = inner.querySelector('#grSoundBtn');
   soundBtn.addEventListener('click', () => {
     muted = !muted;
+    if (muted) stopMusic();
     soundBtn.classList.toggle('is-muted', muted);
     soundBtn.innerHTML = muted ? SOUND_OFF_SVG : SOUND_ON_SVG;
     soundBtn.setAttribute('aria-label', muted ? '소리 켜기' : '소리 끄기');
@@ -924,6 +977,8 @@ export async function openGreetingViewer(cardData, onClose) {
   });
 
   function cleanup() {
+    stopMusic();
+    unlockBodyScroll();
     if (snowTimer) clearInterval(snowTimer);
     window.removeEventListener('deviceorientation', onOrient, true);
     wrap.removeEventListener('pointermove', onPointerMove);
@@ -1006,6 +1061,7 @@ export function openGreetingComposer() {
     </div>
   `;
   document.body.appendChild(wrap);
+  lockBodyScroll();
 
   const msgEl = wrap.querySelector('#grMsg');
   const statusEl = wrap.querySelector('#grCompStatus');
@@ -1099,7 +1155,7 @@ export function openGreetingComposer() {
     } catch (e) {}
   });
 
-  const closeComp = () => wrap.remove();
+  const closeComp = () => { unlockBodyScroll(); wrap.remove(); };
   wrap.querySelector('#grCompX').addEventListener('click', closeComp);
   wrap.addEventListener('click', e => { if (e.target === wrap) closeComp(); });
 }
