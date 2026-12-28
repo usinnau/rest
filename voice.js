@@ -674,7 +674,7 @@ export function mountVoice(panelEl, ctx){
     const wrap = document.createElement('div'); wrap.className = 'vc-detail';
     const back = document.createElement('button'); back.type = 'button'; back.className = 'vc-btn sm'; back.style.justifySelf = 'start';
     back.innerHTML = VC_ICO.back + ' 목록'; back.addEventListener('click', backToList);
-    const lc = document.createElement('div'); lc.className = 'vc-lyric-card'; if (tr && tr.bg) lc.style.setProperty('--vc-bg', `url("./${tr.bg}")`);
+    const lc = document.createElement('div'); lc.className = 'vc-lyric-card'; if (t && t.bg) lc.style.setProperty('--vc-bg', `url("./${t.bg}")`);
     const trow = document.createElement('div'); trow.className = 'vc-dtrow';
     const h = document.createElement('h3'); h.className = 'vc-dtitle'; h.textContent = t.title || '무제'; trow.appendChild(h);
     trow.appendChild(makeLike(t.id)); lc.appendChild(trow);
