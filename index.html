@@ -4373,7 +4373,7 @@ async function enablePush(){
     if (perm !== 'granted'){
       toast(perm === 'denied'
         ? '알림이 차단돼 있어요. 휴대폰 설정 → 알림에서 허용해 주세요.'
-        : '알림 권한을 허용해야 알림을 받을 수 있어요', 5000);
+        : '알림 권한을 허용해야 알림을 받을 수 있어요.', 5000);
       return;
     }
     step = 'firebase'; setLbl('연결 1/4…');
@@ -4484,7 +4484,7 @@ if (pushToggleBtn){
     showPushHint('공유(□↑) → 홈 화면에 추가 후, 아이콘으로 다시 열어 알림을 켤 수 있어요');
   } else if (isMobile){
     pushToggleBtn.hidden = true;
-    showPushHint('바로가기 앱을 추가하면 알림을 받을 수 있어요');
+    showPushHint('바로가기 앱을 추가하면 알림을 받을 수 있어요.');
   } else {
     pushToggleBtn.hidden = true;
     if (pushHint) pushHint.hidden = true;
