@@ -1,5 +1,8 @@
 self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+self.addEventListener('activate', e => e.waitUntil(
+  caches.keys().then(ks => Promise.all(ks.filter(k => k !== SHELL_CACHE).map(k => caches.delete(k))))
+    .then(() => self.clients.claim())
+));
 
 /* ---------- 🔔 웹 푸시 알림 (Firebase Cloud Messaging 호환) ---------- */
 self.addEventListener('push', e => {
@@ -41,7 +44,7 @@ self.addEventListener('notificationclick', e => {
 });
 
 /* ---------- 오프라인 안전망 (network-first · 최신 배포를 막지 않음) ---------- */
-const SHELL_CACHE = 'shimteo-shell-v2';
+const SHELL_CACHE = 'shimteo-shell-v3';
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
