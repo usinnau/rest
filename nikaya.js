@@ -1283,6 +1283,11 @@ async function applyNikayaNotes(seq){
 document.addEventListener('click', e => {
   const pop = $('#nkNotePop');
   if (pop && !pop.hidden && !pop.contains(e.target) && !e.target.closest('.nk-note-btn,.nk-dict-item,.nk-ep-note')) nkCloseNotePop();
+  const dict = $('#nkDict'), dictBtn = $('#nkDictBtn');
+  if (dict && !dict.hidden && !dict.contains(e.target) && !(dictBtn && dictBtn.contains(e.target)) && !(pop && pop.contains(e.target))){
+    dict.hidden = true;
+    if (dictBtn) dictBtn.setAttribute('aria-expanded', 'false');
+  }
 });
 if ($('#nkNoteX')) $('#nkNoteX').addEventListener('click', nkCloseNotePop);
 async function renderNikayaSeq(seq){
