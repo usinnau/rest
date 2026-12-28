@@ -200,6 +200,10 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px;min-width:0;max-
   .vc-btn-pop.on{opacity:1;transform:translate(-50%,-100%) scale(1)}
   html:not([data-theme="dark"]) .vc-btn-pop{background:rgba(42,36,28,.94);color:#FFF9EE;border-color:#C69A4B}
   .vc-lyric-card{position:relative;overflow:hidden}
+    html:not([data-theme="dark"]) .vc-lyric{color:#1E1A14;font-weight:500}
+  html:not([data-theme="dark"]) .vc-lyric.syncing .vc-cue{opacity:.68;filter:none;color:#2C251C}
+  html:not([data-theme="dark"]) .vc-lyric.syncing .vc-cue.past{opacity:.78;filter:none;color:#3A3126}
+  html:not([data-theme="dark"]) .vc-lyric.syncing .vc-cue.on{opacity:1;filter:none;color:#110E0A;font-weight:700}
   .vc-lyric-card::before{content:'';position:absolute;inset:0;background-image:var(--vc-bg,none);background-size:auto 104%;background-position:right -6px center;background-repeat:no-repeat;opacity:.22;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.06) 38%,rgba(0,0,0,.95) 80%);mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.06) 38%,rgba(0,0,0,.95) 80%)}
   html[data-theme="dark"] .vc-lyric-card::before{opacity:.2;filter:brightness(.72) saturate(.85)}
   .vc-lyric-card>*{position:relative;z-index:1}
