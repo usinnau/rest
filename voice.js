@@ -1243,10 +1243,10 @@ export function mountVoice(panelEl, ctx){
     }
     if (!mmDragging) return;
     const r = scrubEl.getBoundingClientRect();
-    const span = Math.max(120, r.width);
-    mmTargetT = Math.max(0, Math.min(audio.duration, mmStartT + (dx / span) * audio.duration));
+    const ratio = Math.max(0, Math.min(1, (e.clientX - r.left) / Math.max(1, r.width)));
+    mmTargetT = ratio * audio.duration;
     if (typeof window.showTapTip === 'function'){
-      const x = Math.max(52, Math.min(window.innerWidth - 52, r.left + r.width / 2));
+      const x = Math.max(52, Math.min(window.innerWidth - 52, e.clientX));
       const y = Math.max(40, r.top - 12);
       window.showTapTip(scrubEl, fmt(mmTargetT) + ' / ' + fmt(audio.duration), 0, { x, y, sticky: true });
     }
