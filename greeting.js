@@ -621,7 +621,7 @@ function createSceneRenderer(canvas, themeId, onReveal, getTilt, isMuted) {
   }
 
   function drawXmas(tx) {
-    const cx = 160 + tx * 8, baseY = 258, topY = 54, height = baseY - topY;
+    const cx = 160 + tx * 3.5, baseY = 258, topY = 54, height = baseY - topY;
     drawBgGlow(cx, 155, 132, `rgba(255,214,110,${0.12 + progress * 0.28})`);
 
     ctx.fillStyle = 'rgba(0,0,0,.32)';
@@ -691,7 +691,7 @@ function createSceneRenderer(canvas, themeId, onReveal, getTilt, isMuted) {
   }
 
   function drawNewYear(tx, ty) {
-    const cx = 160 + tx * 10, cy = 148 + ty * 6, rise = progress * 34;
+    const cx = 160 + tx * 4, cy = 148 + ty * 2.5, rise = progress * 34;
     drawBgGlow(cx, cy - rise + 18, 134, `rgba(255,198,104,${0.18 + progress * 0.36})`);
     ctx.save(); ctx.translate(cx, cy - rise);
     for (let i = 0; i < 3; i++) {
@@ -703,7 +703,7 @@ function createSceneRenderer(canvas, themeId, onReveal, getTilt, isMuted) {
     g.addColorStop(0, '#fff7d4'); g.addColorStop(0.5, '#f29f4b'); g.addColorStop(1, '#a93a2f');
     ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, 4, 52, 60, 0, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = 'rgba(110,25,18,.28)'; ctx.lineWidth = 1.4;
-    [-26, 0, 26].forEach(dx => { ctx.beginPath(); ctx.ellipse(0, 4, Math.abs(dx) + 8 + tx * 4, 60, 0, 0, Math.PI * 2); ctx.stroke(); });
+    [-26, 0, 26].forEach(dx => { ctx.beginPath(); ctx.ellipse(0, 4, Math.abs(dx) + 8, 60, 0, 0, Math.PI * 2); ctx.stroke(); });
     ctx.fillStyle = '#e5bc5b'; ctx.fillRect(-20, -60, 40, 8); ctx.fillRect(-18, 61, 36, 7);
     ctx.strokeStyle = '#ffd573'; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(0, 68); ctx.lineTo(Math.sin(t * 0.05) * 6 - tx * 10, 108); ctx.stroke();
@@ -713,7 +713,7 @@ function createSceneRenderer(canvas, themeId, onReveal, getTilt, isMuted) {
   }
 
   function drawBirthday(tx, ty) {
-    const cx = 160 + tx * 8;
+    const cx = 160 + tx * 3.5;
     drawBgGlow(cx, 130, 128, `rgba(255,190,150,${0.18 + progress * 0.28})`);
     ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.beginPath(); ctx.ellipse(160, 250, 96, 16, 0, 0, Math.PI * 2); ctx.fill();
     const g1 = ctx.createLinearGradient(cx - 80, 0, cx + 80, 0);
@@ -736,7 +736,7 @@ function createSceneRenderer(canvas, themeId, onReveal, getTilt, isMuted) {
   }
 
   function drawHoliday(tx, ty) {
-    const cx = 160 + tx * 10, cy = 128 + ty * 6;
+    const cx = 160 + tx * 4, cy = 128 + ty * 2.5;
     drawBgGlow(cx, cy, 136, `rgba(255,230,150,${0.22 + progress * 0.35})`);
     const mg = ctx.createRadialGradient(cx - 18 + tx * 12, cy - 18, 10, cx, cy, 66);
     mg.addColorStop(0, '#fffdf0'); mg.addColorStop(0.75, '#ffe399'); mg.addColorStop(1, '#e8b658');
@@ -753,7 +753,7 @@ function createSceneRenderer(canvas, themeId, onReveal, getTilt, isMuted) {
   }
 
   function drawLotus(tx, ty) {
-    const cx = 160 + tx * 8, cy = 190 + ty * 4, bloom = 0.25 + progress * 0.85;
+    const cx = 160 + tx * 3.5, cy = 190 + ty * 2, bloom = 0.25 + progress * 0.85;
     drawBgGlow(cx, cy - 28, 132, `rgba(247,208,150,${0.16 + progress * 0.36})`);
     for (let i = 0; i < 3; i++) {
       ctx.strokeStyle = `rgba(255,232,185,${0.25 - i * 0.06})`; ctx.lineWidth = 1.4;
@@ -903,8 +903,10 @@ export async function openGreetingViewer(cardData, onClose) {
   const replyStatus = inner.querySelector('#grReplyStatus');
 
   function applyTilt(nx, ny) {
-    tilt.x = Math.max(-1, Math.min(1, nx));
-    tilt.y = Math.max(-1, Math.min(1, ny));
+    const tx = Math.max(-1, Math.min(1, nx));
+    const ty = Math.max(-1, Math.min(1, ny));
+    tilt.x += (tx - tilt.x) * 0.12;
+    tilt.y += (ty - tilt.y) * 0.12;
     revealCard.style.setProperty('--gr-ry', `${(tilt.x * 6.5).toFixed(2)}deg`);
     revealCard.style.setProperty('--gr-rx', `${(-tilt.y * 5.0).toFixed(2)}deg`);
     revealCard.style.setProperty('--gr-sheen', `${(-25 + tilt.x * 42).toFixed(1)}%`);
@@ -916,9 +918,9 @@ export async function openGreetingViewer(cardData, onClose) {
     applyTilt(e.gamma / 28, (e.beta - 42) / 30);
   };
   const onPointerMove = e => {
-    if (e.pointerType === 'touch' && !revealCard.classList.contains('is-open')) return;
+    if (e.pointerType !== 'mouse') return;
     const r = wrap.getBoundingClientRect();
-    applyTilt(((e.clientX - r.left) / (r.width || 1) - 0.5) * 2, ((e.clientY - r.top) / (r.height || 1) - 0.5) * 2);
+    applyTilt(((e.clientX - r.left) / (r.width || 1) - 0.5) * 1.4, ((e.clientY - r.top) / (r.height || 1) - 0.5) * 1.4);
   };
   window.addEventListener('deviceorientation', onOrient, true);
   wrap.addEventListener('pointermove', onPointerMove);
