@@ -684,6 +684,7 @@ export function mountVoice(panelEl, ctx){
   const railHoldUntil = new WeakMap();
   const railDir = new WeakMap();
   const railPos = new WeakMap();
+  let playingShelf = '';
   let glideRaf = 0, glideStarted = false;
   function markRailHold(rail){
     if (!rail) return;
@@ -692,6 +693,11 @@ export function mountVoice(panelEl, ctx){
     railHoldUntil.set(rail, Date.now() + 5000);
   }
   function bindRailGlide(rail){
+    rail.addEventListener('click', (e) => {
+      if (e.target.closest('.vc-play') || e.target.closest('.vc-row')) {
+        if (e.target.closest('.vc-play')) playingShelf = rail.dataset.shelf || '';
+      }
+    }, true);
     if (!rail || rail._glideBound) return;
     rail._glideBound = true;
     ['pointerdown','touchstart','wheel','touchmove'].forEach(ev => {
@@ -719,9 +725,12 @@ export function mountVoice(panelEl, ctx){
     });
     rails.forEach(r => { if (r !== best) r.classList.remove('vc-gliding'); });
     if (!best) return;
-    // 현재 재생 중인 곡이 들어 있는 줄은 절대 안 움직임
-    if (curId && best.querySelector(`.vc-row[data-id="${curId}"]`) && !audio.paused){
-      best.classList.remove('vc-gliding'); return;
+    // 재생 누른 그 줄(칸)만 멈춤 (다른 줄은 같은 곡이 있어도 계속 움직임)
+    if (curId && !audio.paused){
+      const matchShelf = playingShelf
+        ? (best.dataset.shelf === playingShelf)
+        : !!best.querySelector(`.vc-row[data-id="${curId}"]`);
+      if (matchShelf){ best.classList.remove('vc-gliding'); return; }
     }
     if (Date.now() < (railHoldUntil.get(best) || 0)){
       best.classList.remove('vc-gliding'); return;
@@ -780,7 +789,7 @@ export function mountVoice(panelEl, ctx){
         sb.addEventListener('click', () => { shelfSort[name] = shelfSort[name] === 'random' ? 'new' : shelfSort[name] === 'new' ? 'old' : 'random'; renderList(); syncUI(); });
         h.insertBefore(sb, cnt);
       }
-      const rail = document.createElement('div'); rail.className = 'vc-rail'; bindRailGlide(rail);
+      const rail = document.createElement('div'); rail.className = 'vc-rail'; rail.dataset.shelf = name; bindRailGlide(rail);
       if (!items.length){
         const e = document.createElement('div'); e.className = 'vc-like-empty';
         e.textContent = '마음에 드는 곡에 좋아요를 눌러 보세요';
