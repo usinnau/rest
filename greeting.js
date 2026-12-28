@@ -114,6 +114,7 @@ let styleInjected = false;
 let audioCtx = null;
 let musicBus = null;
 let musicEndsAt = 0;
+let activeNodes = [];
 let savedBodyOverflow = '';
 let savedHtmlOverflow = '';
 let lockCount = 0;
@@ -178,8 +179,8 @@ html[data-theme="dark"] .gr-field input,html[data-theme="dark"] .gr-field textar
 .gr-msg-status{margin:8px 0 0;font-size:12.5px;min-height:16px;opacity:.82}
 
 /* === 받는 분 전체 연출 화면 === */
-.gr-viewer{padding:0;background:#0a0f14;align-items:flex-start;justify-content:center;overflow-y:auto;overscroll-behavior:contain}
-.gr-stage-wrap{position:relative;width:100%;max-width:480px;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:16px 16px 34px;box-sizing:border-box;color:#fff7e8;overflow-x:hidden;perspective:1100px}
+.gr-viewer{padding:0;background:#0a0f14;align-items:flex-start;justify-content:center;overflow-y:auto;overscroll-behavior:contain;background-position:center!important;background-size:cover!important;background-repeat:no-repeat!important}
+.gr-stage-wrap{position:relative;width:100%;max-width:480px;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:16px 16px 36px;box-sizing:border-box;color:#fff8ec;overflow-x:hidden;perspective:1100px;background:radial-gradient(ellipse at 50% 34%,rgba(12,16,22,.16) 0%,rgba(12,16,22,.56) 100%)}
 .gr-canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 .gr-top-bar{position:relative;z-index:5;width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
 .gr-top-actions{display:flex;align-items:center;gap:6px}
@@ -195,7 +196,7 @@ html[data-theme="dark"] .gr-field input,html[data-theme="dark"] .gr-field textar
 @keyframes grHint{0%,100%{opacity:.76;transform:translateY(0)}50%{opacity:1;transform:translateY(-2px)}}
 
 /* === 한지 금박 시차 카드 === */
-.gr-card-reveal{position:relative;z-index:4;width:100%;border-radius:22px;padding:24px 20px 20px;box-sizing:border-box;background:linear-gradient(155deg,rgba(255,249,236,.16) 0%,rgba(255,244,220,.09) 100%);border:1px solid rgba(255,232,168,.38);backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px);box-shadow:0 18px 46px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,248,225,.28);text-align:center;opacity:0;transform:translateY(22px) rotateX(14deg) scale(.95);transition:opacity .7s ease,transform .45s cubic-bezier(.18,.88,.24,1.08);pointer-events:none;overflow:hidden;will-change:transform}
+.gr-card-reveal{position:relative;z-index:4;width:100%;border-radius:22px;padding:24px 20px 20px;box-sizing:border-box;background:linear-gradient(160deg,rgba(22,20,18,.52) 0%,rgba(28,24,20,.38) 100%);border:1px solid rgba(255,232,172,.44);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 18px 46px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,248,225,.28);text-align:center;opacity:0;transform:translateY(22px) rotateX(14deg) scale(.95);transition:opacity .7s ease,transform .45s cubic-bezier(.18,.88,.24,1.08);pointer-events:none;overflow:hidden;will-change:transform}
 .gr-card-reveal::before{content:'';position:absolute;inset:-40%;background:linear-gradient(125deg,transparent 35%,rgba(255,236,170,.22) 48%,rgba(255,255,255,.32) 50%,rgba(255,236,170,.16) 52%,transparent 65%);transform:translateX(var(--gr-sheen,-25%)) translateY(var(--gr-sheen-y,0%));pointer-events:none;transition:transform .22s ease-out}
 .gr-card-reveal.is-open{opacity:1;transform:translateY(0) rotateX(var(--gr-rx,0deg)) rotateY(var(--gr-ry,0deg)) scale(1);pointer-events:auto}
 .gr-from-line{position:relative;font-size:13px;color:#ffe4a1;margin:0 0 6px;letter-spacing:.03em}
@@ -249,17 +250,16 @@ function ensureAudio() {
 }
 
 function stopMusic() {
-  if (musicBus && audioCtx) {
-    try {
-      const t = audioCtx.currentTime;
-      musicBus.gain.cancelScheduledValues(t);
-      musicBus.gain.setValueAtTime(musicBus.gain.value || 0.001, t);
-      musicBus.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
-      const old = musicBus;
-      setTimeout(() => { try { old.disconnect(); } catch (e) {} }, 120);
-    } catch (e) {}
+  const nodes = activeNodes;
+  activeNodes = [];
+  nodes.forEach(n => {
+    try { n.stop(0); } catch (e) {}
+    try { n.disconnect(); } catch (e) {}
+  });
+  if (musicBus) {
+    try { musicBus.disconnect(); } catch (e) {}
+    musicBus = null;
   }
-  musicBus = null;
   musicEndsAt = 0;
 }
 
@@ -278,20 +278,22 @@ function playTone(ctx, freq, start, dur, vol, type = 'sine', dest = null) {
   o.type = type;
   o.frequency.setValueAtTime(freq, start);
   g.gain.setValueAtTime(0.0001, start);
-  // 맑고 영롱한 오르골 타격감
-  g.gain.linearRampToValueAtTime(vol, start + 0.008);
+  // 부드럽고 영롱한 실제 오르골 금속 핀 음색
+  g.gain.linearRampToValueAtTime(vol, start + 0.014);
   g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
   o.connect(g); g.connect(dest || ctx.destination);
+  activeNodes.push(o);
+  o.onended = () => { const i = activeNodes.indexOf(o); if (i >= 0) activeNodes.splice(i, 1); };
   o.start(start); o.stop(start + dur + 0.04);
 }
 
-function playCrystalNote(ctx, bus, freq, start, dur, vol = 0.09) {
-  playTone(ctx, freq, start, dur + 0.55, vol, 'sine', bus);
-  playTone(ctx, freq * 2, start, dur * 0.48, vol * 0.28, 'sine', bus);
-  playTone(ctx, freq * 3, start, dur * 0.22, vol * 0.09, 'triangle', bus);
+function playCrystalNote(ctx, bus, freq, start, dur, vol = 0.085) {
+  playTone(ctx, freq, start, dur + 0.72, vol, 'sine', bus);
+  playTone(ctx, freq * 2, start, dur * 0.42, vol * 0.16, 'sine', bus);
+  playTone(ctx, freq * 3, start, dur * 0.16, vol * 0.04, 'sine', bus);
 }
 
-function playMusicBox(ctx, bus, now, notes, speed = 0.88, octaveMul = 2) {
+function playMusicBox(ctx, bus, now, notes, speed = 1.0, octaveMul = 1.5) {
   let maxEnd = 0;
   notes.forEach(([f, st, dur]) => {
     const s = st * speed;
@@ -366,7 +368,7 @@ function playRevealMusic(themeId, muted) {
         [349.23, 10.72, 0.42], [293.66, 11.16, 0.42], [293.66, 11.60, 0.42], [261.63, 12.04, 0.42],
         [349.23, 12.48, 1.2]
       ];
-      playMusicBox(ctx, bus, t0, auld, 0.86, 2);
+      playMusicBox(ctx, bus, t0, auld, 1.06, 1.5);
       return;
     }
     if (themeId === 'xmas') {
@@ -380,7 +382,7 @@ function playRevealMusic(themeId, muted) {
         [523.25, 5.76, 0.34], [440.00, 6.12, 0.34], [392.00, 6.48, 0.17], [392.00, 6.66, 0.17],
         [440.00, 6.84, 0.34], [587.33, 7.20, 0.34], [493.88, 7.56, 0.34], [523.25, 7.92, 1.0]
       ];
-      playMusicBox(ctx, bus, t0, xmas, 0.85, 2);
+      playMusicBox(ctx, bus, t0, xmas, 1.04, 1.0);
       return;
     }
     if (themeId === 'birthday') {
@@ -390,7 +392,7 @@ function playRevealMusic(themeId, muted) {
         [392.00, 5.10, 0.30], [392.00, 5.37, 0.20], [783.99, 5.58, 0.44], [659.25, 6.04, 0.44], [523.25, 6.50, 0.44], [493.88, 6.96, 0.44], [440.00, 7.42, 0.78],
         [698.46, 8.06, 0.30], [698.46, 8.33, 0.20], [659.25, 8.54, 0.44], [523.25, 9.00, 0.44], [587.33, 9.46, 0.44], [523.25, 9.92, 1.15]
       ];
-      playMusicBox(ctx, bus, t0, bday, 0.86, 2);
+      playMusicBox(ctx, bus, t0, bday, 1.05, 1.0);
       return;
     }
     if (themeId === 'holiday') {
@@ -399,13 +401,13 @@ function playRevealMusic(themeId, muted) {
         [659.25, 1.72, 0.55], [587.33, 2.15, 0.5], [523.25, 2.58, 0.58], [440, 3.02, 0.54], [392, 3.46, 0.85],
         [523.25, 4.18, 0.48], [587.33, 4.58, 0.5], [659.25, 5.02, 0.62], [783.99, 5.5, 0.75], [659.25, 6.1, 0.58], [587.33, 6.55, 1.1]
       ];
-      playMusicBox(ctx, bus, t0, hol, 0.88, 2);
+      playMusicBox(ctx, bus, t0, hol, 1.06, 1.0);
       return;
     }
     playWindChime(ctx, bus, t0);
     playMusicBox(ctx, bus, t0 + 0.32, [
       [392, 0.0, 0.58], [440, 0.42, 0.52], [587.33, 0.88, 0.62], [659.25, 1.38, 0.75], [880, 1.95, 1.2]
-    ], 0.9, 2);
+    ], 1.08, 1.0);
   } catch (e) {}
 }
 
@@ -826,7 +828,7 @@ export async function openGreetingViewer(cardData, onClose) {
   const th = THEMES[cardData.theme] || THEMES.lotus;
   const wrap = document.createElement('div');
   wrap.className = 'gr-overlay gr-viewer';
-  wrap.style.background = th.bgLight;
+  wrap.style.background = `linear-gradient(180deg,rgba(12,15,20,.18),rgba(12,15,20,.42)), url('./images/greeting-${th.id}.jpg?v=v261228-2038a') center / cover no-repeat`;
   wrap.setAttribute('role', 'dialog');
   wrap.setAttribute('aria-modal', 'true');
   wrap.setAttribute('aria-label', `${th.label} 인사카드`);
@@ -938,8 +940,7 @@ export async function openGreetingViewer(cardData, onClose) {
       sceneBtn.classList.remove('is-pulse');
       tapHint.textContent = '기울여 보시거나 한 번 더 톡 누르면 소리와 꽃눈이 또 펼쳐져요';
       revealCard.classList.add('is-open');
-      if (cardData.id) replyBox.classList.add('is-open');
-      else replyBox.style.display = 'none';
+      replyBox.style.display = 'none';
       confetti.snow(36);
       snowTimer = setInterval(() => confetti.snow(14), 1900);
     }
@@ -952,7 +953,7 @@ export async function openGreetingViewer(cardData, onClose) {
     const rows = await loadReplies(cardData.id);
     replyList.innerHTML = rows.map(r => `<div class="gr-reply-item"><b>${escapeHtml(r.name)}</b><span>${escapeHtml(r.text)}</span></div>`).join('');
   }
-  if (cardData.id) refreshReplies();
+  replyBox.style.display = 'none';
 
   inner.querySelector('#grReplyForm').addEventListener('submit', async e => {
     e.preventDefault();
@@ -1024,7 +1025,7 @@ export function openGreetingComposer() {
       <div class="gr-themes" id="grThemeGrid">
         ${THEME_LIST.map(id => `<button type="button" class="gr-tbtn${id === selectedTheme ? ' is-on' : ''}" data-theme="${id}">${themeIcon(id)}<span>${THEMES[id].short}</span></button>`).join('')}
       </div>
-      <div class="gr-comp-preview" id="grCompPreview" style="background:${THEMES[selectedTheme].bgLight}">
+      <div class="gr-comp-preview" id="grCompPreview" style="background:linear-gradient(90deg,rgba(16,18,22,.62),rgba(16,18,22,.28)),url('./images/greeting-${selectedTheme}.jpg?v=v261228-2038a') center/cover no-repeat">
         <div class="gr-comp-preview-txt">
           <b id="grPrevHead">${THEMES[selectedTheme].headline}</b>
           <span id="grPrevNote">${THEMES[selectedTheme].sealNote}</span>
@@ -1079,7 +1080,7 @@ export function openGreetingComposer() {
       presetIdx = 0;
       const th = THEMES[selectedTheme];
       wrap.querySelectorAll('.gr-tbtn').forEach(b => b.classList.toggle('is-on', b === btn));
-      prevBox.style.background = th.bgLight;
+      prevBox.style.background = `linear-gradient(90deg,rgba(16,18,22,.62),rgba(16,18,22,.28)),url('./images/greeting-${th.id}.jpg?v=v261228-2038a') center/cover no-repeat`;
       prevHead.textContent = th.headline;
       prevNote.textContent = th.sealNote;
       prevSeal.textContent = th.seal;
@@ -1115,11 +1116,11 @@ export function openGreetingComposer() {
     try {
       const id = await saveCardToServer(data);
       url = `${base}?card=${id}`;
-      shareHint.innerHTML = '<b>짧은 카드 링크가 준비됐어요!</b> 받는 분이 답장 인사도 남길 수 있습니다.';
+      shareHint.innerHTML = '<b>짧은 카드 링크가 준비됐어요!</b> 카카오톡이나 문자로 바로 보내 보세요.';
       statusEl.textContent = '';
     } catch (e) {
       url = `${base}#card=${encodeCardHash(data)}`;
-      shareHint.innerHTML = '<b>카드 링크가 준비됐어요!</b> (답장 기능은 서버 규칙 반영 뒤 열립니다.)';
+      shareHint.innerHTML = '<b>카드 링크가 준비됐어요!</b> 카카오톡이나 문자로 바로 보내 보세요.';
       statusEl.textContent = '';
     } finally {
       btn.disabled = false;
@@ -1155,7 +1156,7 @@ export function openGreetingComposer() {
     } catch (e) {}
   });
 
-  const closeComp = () => { unlockBodyScroll(); wrap.remove(); };
+  const closeComp = () => { stopMusic(); unlockBodyScroll(); wrap.remove(); };
   wrap.querySelector('#grCompX').addEventListener('click', closeComp);
   wrap.addEventListener('click', e => { if (e.target === wrap) closeComp(); });
 }
