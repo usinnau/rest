@@ -197,7 +197,7 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px;min-width:0;max-
   .vc-lyric-card{padding:18px 16px;border-radius:18px;border:1px solid var(--line-soft);background:linear-gradient(180deg,#FCF8EF,#F6EFE0);box-shadow:var(--shadow)}
   html[data-theme="dark"] .vc-lyric-card{background:linear-gradient(180deg,#23201A,#1B1813);border-color:var(--line)}
   .vc-lyric-card{position:relative;overflow:hidden}
-  .vc-lyric-card::before{content:'';position:absolute;inset:0;background-image:var(--vc-bg,none);background-size:auto 108%;background-position:right center;background-repeat:no-repeat;opacity:.42;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.18) 28%,rgba(0,0,0,1) 66%);mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.18) 28%,rgba(0,0,0,1) 66%)}
+  .vc-lyric-card::before{content:'';position:absolute;inset:0;background-image:var(--vc-bg,none);background-size:auto 104%;background-position:right -6px center;background-repeat:no-repeat;opacity:.22;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.06) 38%,rgba(0,0,0,.95) 80%);mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.06) 38%,rgba(0,0,0,.95) 80%)}
   html[data-theme="dark"] .vc-lyric-card::before{opacity:.2;filter:brightness(.72) saturate(.85)}
   .vc-lyric-card>*{position:relative;z-index:1}
   .vc-share{display:inline-flex;align-items:center;gap:5px;margin-top:14px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card-2);color:var(--ink-soft);font-family:var(--sans);font-size:12.5px;font-weight:600;line-height:1.4;white-space:nowrap;cursor:pointer;transition:.18s ease}
