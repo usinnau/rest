@@ -4348,51 +4348,64 @@ function loadPushMessaging(f){
   if (!pushMsgP) pushMsgP = import('https://www.gstatic.com/firebasejs/11.6.1/firebase-messaging.js');
   return pushMsgP.then(mod => ({ mod, messaging: mod.getMessaging(f.app) }));
 }
+function pushStepTimeout(promise, ms, label){
+  return Promise.race([
+    promise,
+    new Promise((_, rej) => setTimeout(() => rej(new Error(label)), ms))
+  ]);
+}
 async function enablePush(){
   if (pushBusy){ toast('알림을 준비하고 있어요. 잠시만 기다려 주세요.', 3000); return; }
   if (pushIosTab()){ toast('아이폰은 공유 → 홈 화면에 추가 후 알림을 켤 수 있어요', 6000); return; }
   if (!pushSupported()){ toast('이 브라우저에서는 알림을 켤 수 없어요. 크롬(안드로이드)이나 사파리(아이폰)로 바로가기를 추가해 주세요.', 6000); return; }
   pushBusy = true;
   const lbl = $('#pushToggleLabel');
-  if (lbl) lbl.textContent = '연결 중…';
+  const setLbl = t => { if (lbl) lbl.textContent = t; };
+  setLbl('연결 중…');
+  let step = 'perm';
   try {
     let perm = Notification.permission;
     if (perm === 'denied'){
       toast('알림이 차단돼 있어요. 휴대폰 설정 → 알림(또는 브라우저 권한)에서 허용해 주세요.', 6000);
       return;
     }
-    if (perm !== 'granted') perm = await Notification.requestPermission();
+    if (perm !== 'granted') perm = await pushStepTimeout(Notification.requestPermission(), 15000, 'perm-timeout');
     if (perm !== 'granted'){
       toast(perm === 'denied'
         ? '알림이 차단돼 있어요. 휴대폰 설정 → 알림에서 허용해 주세요.'
         : '알림 권한을 허용해야 알림을 받을 수 있어요', 5000);
       return;
     }
-    toast('알림을 연결하는 중이에요…', 3000);
-    const f = await initFirebase();
-    const uid = await ensureUid();
+    step = 'firebase'; setLbl('연결 1/4…');
+    const f = await pushStepTimeout(initFirebase(), 10000, 'firebase-timeout');
+    const uid = await pushStepTimeout(ensureUid(), 10000, 'auth-timeout');
     if (!f || !uid || !f.app) throw new Error('auth');
-    const reg = await Promise.race([
-      navigator.serviceWorker.ready,
-      new Promise((_, rej) => setTimeout(() => rej(new Error('sw-timeout')), 8000))
-    ]);
-    const { mod, messaging } = await loadPushMessaging(f);
-    const token = await mod.getToken(messaging, { vapidKey: PUSH_VAPID_KEY, serviceWorkerRegistration: reg });
+    step = 'sw'; setLbl('연결 2/4…');
+    const reg = await pushStepTimeout(navigator.serviceWorker.ready, 8000, 'sw-timeout');
+    step = 'sdk'; setLbl('연결 3/4…');
+    const { mod, messaging } = await pushStepTimeout(loadPushMessaging(f), 10000, 'sdk-timeout');
+    step = 'token'; setLbl('연결 4/4…');
+    const token = await pushStepTimeout(
+      mod.getToken(messaging, { vapidKey: PUSH_VAPID_KEY, serviceWorkerRegistration: reg }),
+      12000, 'token-timeout'
+    );
     if (!token) throw new Error('no-token');
-    await f.setDoc(f.doc(f.db, 'push_tokens', uid), {
+    step = 'save';
+    await pushStepTimeout(f.setDoc(f.doc(f.db, 'push_tokens', uid), {
       token, uid, createdAt: f.serverTimestamp(), updatedAt: f.serverTimestamp()
-    });
+    }), 10000, 'save-timeout');
     try { localStorage.setItem(PUSH_LS, '1'); localStorage.removeItem('shimteo.jae.reminderSyncDay'); } catch(e){}
     try { (loadJaeList().items || []).forEach(x => syncJaeReminder(x)); } catch(e){}
     setPushBtn(true);
     syncJaeSmartNotifyHint();
     toast('알림을 켰어요. 새 소식이 오면 알려 드릴게요.');
   } catch (e){
-    console.warn('[쉼터] 알림 켜기 실패', e);
-    const msg = (e && e.message === 'sw-timeout')
-      ? '알림 연결이 지연돼요. 크롬/사파리에서 바로가기를 다시 추가해 주세요.'
-      : '알림을 켜지 못했어요 (' + ((e && (e.code || e.message)) || '연결 확인') + ')';
-    toast(msg, 6000);
+    console.warn('[쉼터] 알림 켜기 실패', step, e);
+    const code = (e && (e.code || e.message)) || '연결 확인';
+    const msg = (code === 'sw-timeout')
+      ? '알림 서비스 워커가 응답하지 않아요. 크롬에서 바로가기를 다시 추가해 주세요. (sw-timeout)'
+      : '알림 설정 지연/실패 [' + step + ': ' + code + ']';
+    toast(msg, 8000);
   } finally {
     pushBusy = false;
     setPushBtn(localStorage.getItem(PUSH_LS) === '1' && typeof Notification !== 'undefined' && Notification.permission === 'granted');
