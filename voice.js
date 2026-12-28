@@ -94,7 +94,7 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px;min-width:0;max-
   .vc-shelf{min-width:0;max-width:100%}
   .vc-shelf-h{display:flex;align-items:baseline;gap:7px;margin:0 2px 8px;font-family:var(--serif);font-size:16px;font-weight:700;color:var(--ink)}
   .vc-shelf-h span{font-family:var(--sans);font-size:11.5px;font-weight:500;color:var(--ink-faint)}
-  .vc-rail{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px;scrollbar-width:none;min-width:0;max-width:100%;box-sizing:border-box}
+  .vc-rail{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:none;padding:2px 2px 8px;scrollbar-width:none;min-width:0;max-width:100%;box-sizing:border-box}
   .vc-rail.vc-gliding{scroll-snap-type:none}
   .vc-shelf-hint{margin-left:auto;font-family:var(--sans);font-size:11px;font-weight:500;color:var(--ink-faint);opacity:.78}
   .vc-rail::-webkit-scrollbar{display:none}
@@ -683,10 +683,12 @@ export function mountVoice(panelEl, ctx){
   }
   const railHoldUntil = new WeakMap();
   const railDir = new WeakMap();
+  const railPos = new WeakMap();
   let glideRaf = 0, glideStarted = false;
   function markRailHold(rail){
     if (!rail) return;
     rail.classList.remove('vc-gliding');
+    railPos.set(rail, rail.scrollLeft);
     railHoldUntil.set(rail, Date.now() + 5000);
   }
   function bindRailGlide(rail){
@@ -727,8 +729,12 @@ export function mountVoice(panelEl, ctx){
     best.classList.add('vc-gliding');
     const maxS = best.scrollWidth - best.clientWidth;
     let dir = railDir.get(best) || 1;
-    best.scrollLeft += 0.36 * dir;
-    if (best.scrollLeft >= maxS - 1){
+    let cur = railPos.has(best) ? railPos.get(best) : best.scrollLeft;
+    if (Math.abs(best.scrollLeft - cur) > 3) cur = best.scrollLeft;
+    cur = Math.max(0, Math.min(maxS, cur + 0.42 * dir));
+    railPos.set(best, cur);
+    best.scrollLeft = cur;
+    if (cur >= maxS - 1){
       railDir.set(best, -1);
       railHoldUntil.set(best, Date.now() + 1200);
     } else if (best.scrollLeft <= 1 && dir === -1){
