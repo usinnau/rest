@@ -1,4 +1,4 @@
-/* voice.js v261228-0929b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261228-1000b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -651,6 +651,7 @@ export function mountVoice(panelEl, ctx){
     if (cb){
       cb.hidden = !n;
       const selKey = [...selSet].sort().join(',');
+      try { vcRandomLabel(); } catch(e){}
       if (n && cb._selKey !== selKey){
         cb._selKey = selKey;
         /* 선택이 바뀔 때마다 커졌다가 3초 뒤 ×만 남게 작아집니다 */
@@ -1142,6 +1143,11 @@ export function mountVoice(panelEl, ctx){
   });
   const vcRandomBtn = $('#vcRandom');
   let vcRandomTimer = 0;
+  function vcRandomLabel(){
+    const txt = vcRandomBtn.querySelector('.vc-r-txt');
+    if (txt) txt.innerHTML = selSet.size ? '선택곡<br>듣기' : '오늘의<br>마음';
+    vcRandomBtn.setAttribute('aria-label', selSet.size ? '선택곡 순차 재생' : '오늘의 마음 한 곡 재생');
+  }
   function vcRandomCycle(){
     vcRandomBtn.classList.remove('phase-play'); vcRandomBtn.classList.add('phase-txt');
     clearTimeout(vcRandomTimer);
@@ -1155,6 +1161,11 @@ export function mountVoice(panelEl, ctx){
   audio.addEventListener('play', () => { if (curId !== todayMindId) vcRandomCycle(); vcRandomIcon(); });
   audio.addEventListener('pause', vcRandomIcon);
   vcRandomBtn.addEventListener('click', () => {
+    if (selSet.size){
+      const q = selQueue(); if (!q.length) return;
+      queueOn = true; queueStartId = q[0].id;
+      playTrack(q[0].id, true); return;
+    }
     /* 오늘의 마음: 새로 들어올 때 한 곡을 정해 두고, 탭을 오가도 그 곡 그대로입니다 */
     if (!todayMindId || !tracks.some(t => t.id === todayMindId && !t.hidden)){
       const pool = tracks.filter(t => !t.hidden);
