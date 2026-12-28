@@ -262,6 +262,11 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px;min-width:0;max-
   .vc-mini-ico{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--sage-soft);color:var(--sage)}
   .vc-mini-ico svg{width:15px;height:15px}
   .vc-mini-t{flex:1;min-width:0;overflow:hidden;white-space:nowrap;font-family:var(--serif);font-size:14px;font-weight:600;line-height:1.35;letter-spacing:.01em;color:var(--ink)}
+  .vc-mini-pick{position:fixed;left:12px;right:12px;bottom:84px;z-index:9690;max-width:440px;margin:0 auto;max-height:46vh;overflow-y:auto;padding:8px;border-radius:16px;border:1.5px solid #B68A3E;background:rgba(28,25,21,.96);color:#F7F1E5;box-shadow:0 14px 34px rgba(0,0,0,.38);display:flex;flex-direction:column;gap:4px}
+  html:not([data-theme="dark"]) .vc-mini-pick{background:rgba(255,250,240,.98);color:#2b231c;border-color:#C69A4B}
+  .vc-mini-pick[hidden]{display:none}
+  .vc-mini-pick button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:10px 12px;border:0;border-radius:11px;background:transparent;color:inherit;font-size:14.5px;font-weight:600;cursor:pointer}
+  .vc-mini-pick button.on{background:rgba(216,155,56,.22);color:#d89b38}
   .vc-mini-btn{flex:none;width:36px;height:36px;padding:0;border-radius:50%;border:1px solid transparent;background:transparent;color:var(--ink-soft);display:grid;place-items:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   .vc-mini-btn svg{width:17px;height:17px}
   .vc-mini-btn:active{background:var(--card-2)}
@@ -1257,7 +1262,61 @@ export function mountVoice(panelEl, ctx){
   };
   scrubEl.addEventListener('pointerup', mmEnd);
   scrubEl.addEventListener('pointercancel', mmEnd);
-  miniMain.addEventListener('click', (e) => {
+  let miniPickEl = null;
+  function closeMiniPick(){ if (miniPickEl) miniPickEl.hidden = true; }
+  function toggleMiniPick(){
+    const q = selQueue();
+    if (q.length < 2){
+      closeMiniPick();
+      const openBtn = document.getElementById('openVoiceTabBtn');
+      if (openBtn) openBtn.click();
+      if (curId && tracks.some(x => x.id === curId)) openDetail(curId);
+      updateMini();
+      return;
+    }
+    if (!miniPickEl){
+      miniPickEl = document.createElement('div');
+      miniPickEl.className = 'vc-mini-pick';
+      miniPickEl.hidden = true;
+      miniPickEl.setAttribute('role', 'menu');
+      miniPickEl.setAttribute('aria-label', '선택곡 고르기');
+      document.body.appendChild(miniPickEl);
+      document.addEventListener('click', (ev) => {
+        if (!miniPickEl || miniPickEl.hidden) return;
+        if (miniPickEl.contains(ev.target) || (ev.target.closest && ev.target.closest('.vc-mini-ico'))) return;
+        closeMiniPick();
+      });
+    }
+    if (!miniPickEl.hidden){ closeMiniPick(); return; }
+    miniPickEl.textContent = '';
+    q.forEach((tr, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      if (tr.id === curId) btn.className = 'on';
+      btn.textContent = (idx + 1) + '. ' + (tr.title || '무제');
+      btn.addEventListener('click', () => {
+        playTable = q.map(x => x.id);
+        tableIdx = idx;
+        queueOn = playTable.length >= 2;
+        playTrack(tr.id, true);
+        closeMiniPick();
+      });
+      miniPickEl.appendChild(btn);
+    });
+    const mr = mini.getBoundingClientRect();
+    miniPickEl.style.bottom = Math.max(76, window.innerHeight - mr.top + 8) + 'px';
+    miniPickEl.hidden = false;
+  }
+  const miniIcoEl = mini.querySelector('.vc-mini-ico');
+  if (miniIcoEl){
+    miniIcoEl.style.pointerEvents = 'auto';
+    miniIcoEl.style.cursor = 'pointer';
+    miniIcoEl.addEventListener('click', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      toggleMiniPick();
+    });
+  }
+    miniMain.addEventListener('click', (e) => {
     if (mmSuppressClick){ mmSuppressClick = false; e.preventDefault(); e.stopPropagation(); return; }
     const openBtn = document.getElementById('openVoiceTabBtn');
     if (openBtn) openBtn.click();
