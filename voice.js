@@ -1,4 +1,4 @@
-/* voice.js v261228-0917b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261228-0921b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -106,6 +106,9 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px;min-width:0;max-
   .vc-sel-row{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:65;display:flex;gap:8px;align-items:center;max-width:calc(100vw - 24px)}
   #vcSelClear{box-shadow:0 10px 24px -12px rgba(0,0,0,.45);white-space:nowrap;overflow:hidden;transition:max-width .7s ease,padding .7s ease}
   #vcSelClear.shrunk{width:42px;height:42px;border-radius:50%;max-width:42px !important;padding-left:0;padding-right:0;text-align:center}
+  #vcSelClear .vc-clear-x{display:inline-block;transition:opacity .35s ease}
+  #vcSelClear.shrinking .vc-clear-x{opacity:0}
+  #vcSelClear.shrunk .vc-clear-x{opacity:1;transition:opacity .4s ease .35s}
   #vcSelClear .vc-clear-txt{display:inline-block;max-width:160px;overflow:hidden;vertical-align:bottom;transition:opacity .55s ease,max-width .7s ease}
   #vcSelClear.shrunk .vc-clear-txt{opacity:0;max-width:0}
   #vcQueuePlay{box-shadow:0 10px 24px -12px rgba(0,0,0,.45);white-space:nowrap}
@@ -294,7 +297,7 @@ const VC_HTML = `
         <div class="vc-mine-list" id="vcMineList"></div>
       </div>
       <div class="vc-cta-row" style="justify-content:space-between">
-        <span class="vc-sel-row"><button type="button" class="vc-btn" id="vcQueuePlay" hidden>선택곡 연속 듣기</button><button type="button" class="vc-btn" id="vcSelClear" hidden aria-label="선택곡 모두 해제">×<span class="vc-clear-txt"> 선택곡 모두 해제</span></button></span>
+        <span class="vc-sel-row"><button type="button" class="vc-btn" id="vcQueuePlay" hidden>선택곡 연속 듣기</button><button type="button" class="vc-btn" id="vcSelClear" hidden aria-label="선택곡 모두 해제"><span class="vc-clear-x">×</span><span class="vc-clear-txt"> 선택곡 모두 해제</span></button></span>
         <button type="button" class="vc-btn pri" id="vcOpenReq" style="margin-left:auto">${VC_ICO.pen} 음성공양 신청하기</button>
       </div>
     </div>
@@ -649,9 +652,9 @@ export function mountVoice(panelEl, ctx){
       cb.hidden = !n;
       if (n){
         /* 선택이 바뀔 때마다 커졌다가 3초 뒤 ×만 남게 작아집니다 */
-        cb.classList.remove('shrunk'); cb.style.maxWidth = '220px';
+        cb.classList.remove('shrunk','shrinking'); cb.style.maxWidth = '220px';
         clearTimeout(cb._t);
-        cb._t = setTimeout(() => { cb.classList.add('shrunk'); }, 3000);
+        cb._t = setTimeout(() => { cb.classList.add('shrinking'); setTimeout(() => { cb.classList.remove('shrinking'); cb.classList.add('shrunk'); }, 380); }, 3000);
       }
     }
   }
