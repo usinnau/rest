@@ -1,4 +1,4 @@
-/* voice.js v261228-1000b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261228-1003b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -1154,7 +1154,7 @@ export function mountVoice(panelEl, ctx){
     vcRandomTimer = setTimeout(() => { vcRandomBtn.classList.remove('phase-txt'); vcRandomBtn.classList.add('phase-play'); }, 5000);
   }
   function vcRandomIcon(){
-    const playing = todayMindId && curId === todayMindId && !audio.paused;
+    const playing = !audio.paused && (selSet.size ? selSet.has(curId) : (todayMindId && curId === todayMindId));
     $('#vcRandomIco').innerHTML = playing ? '<path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/>' : '<path d="M8.6 5.2v13.6L19.2 12z"/>';
   }
   vcRandomCycle();
@@ -1162,6 +1162,8 @@ export function mountVoice(panelEl, ctx){
   audio.addEventListener('pause', vcRandomIcon);
   vcRandomBtn.addEventListener('click', () => {
     if (selSet.size){
+      if (selSet.has(curId) && !audio.paused){ audio.pause(); return; }
+      if (selSet.has(curId) && audio.paused && curId){ audio.play().catch(() => {}); return; }
       const q = selQueue(); if (!q.length) return;
       queueOn = true; queueStartId = q[0].id;
       playTrack(q[0].id, true); return;
