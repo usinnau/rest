@@ -1,4 +1,4 @@
-/* voice.js v261228-0907b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261228-0910b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -104,9 +104,9 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px;min-width:0;max-
   .vc-row.playing .vc-wave{display:inline-flex}
   @media (prefers-reduced-motion:reduce){.vc-wave i{animation:none;height:9px}}
   .vc-sel-row{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:65;display:flex;gap:8px;align-items:center;max-width:calc(100vw - 24px)}
-  #vcSelClear{box-shadow:0 10px 24px -12px rgba(0,0,0,.45);white-space:nowrap;overflow:hidden;transition:max-width .6s ease,padding .6s ease}
+  #vcSelClear{box-shadow:0 10px 24px -12px rgba(0,0,0,.45);white-space:nowrap;overflow:hidden;transition:max-width .7s cubic-bezier(.3,1.2,.4,1),width .7s cubic-bezier(.3,1.2,.4,1),padding .7s ease}
   #vcSelClear.shrunk{width:38px;max-width:38px !important;min-width:38px;padding-left:0;padding-right:0;text-align:center}
-  #vcSelClear .vc-clear-txt{transition:opacity .5s ease}
+  #vcSelClear .vc-clear-txt{transition:opacity .6s ease .15s}
   #vcSelClear.shrunk .vc-clear-txt{opacity:0;display:none}
   #vcQueuePlay{box-shadow:0 10px 24px -12px rgba(0,0,0,.45);white-space:nowrap}
   .vc-empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:24px 16px;border-radius:var(--radius);border:1px dashed var(--line);background:var(--card-2);color:var(--ink-soft);font-size:13.5px;line-height:1.8;text-align:center}
@@ -646,9 +646,9 @@ export function mountVoice(panelEl, ctx){
     qb.hidden = !n; qb.textContent = '선택곡 연속 듣기 (' + n + ')';
     const cb = $('#vcSelClear');
     if (cb){
-      const wasHidden = cb.hidden;
       cb.hidden = !n;
-      if (n && wasHidden){
+      if (n){
+        /* 선택이 바뀔 때마다 커졌다가 3초 뒤 ×만 남게 작아집니다 */
         cb.classList.remove('shrunk'); cb.style.maxWidth = '220px';
         clearTimeout(cb._t);
         cb._t = setTimeout(() => { cb.classList.add('shrunk'); }, 3000);
