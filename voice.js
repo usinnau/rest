@@ -607,11 +607,11 @@ export function mountVoice(panelEl, ctx){
     coachNodes = [];
   }
   function coachDone(scope){
-    try { localStorage.setItem('vc_coach_' + scope, todayKey()); } catch(e){}
+    try { localStorage.setItem('vc_coach_' + scope, '1'); } catch(e){}
     clearCoachTips();
   }
   function showDailyCoach(scope, pairs){
-    try { if (localStorage.getItem('vc_coach_' + scope) === todayKey()) return; } catch(e){}
+    try { if (localStorage.getItem('vc_coach_' + scope) === '1') return; } catch(e){}
     clearCoachTips();
     setTimeout(() => {
       if (!pairs || !pairs.length) return;
@@ -631,7 +631,7 @@ export function mountVoice(panelEl, ctx){
         coachNodes.push(tip);
       });
       if (coachNodes.length){
-        try { localStorage.setItem('vc_coach_' + scope, todayKey()); } catch(e){}
+        try { localStorage.setItem('vc_coach_' + scope, '1'); } catch(e){}
         coachTimer = setTimeout(() => {
           coachNodes.forEach(n => n.classList.remove('on'));
           setTimeout(clearCoachTips, 300);
