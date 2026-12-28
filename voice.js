@@ -867,6 +867,21 @@ export function mountVoice(panelEl, ctx){
     const bg = document.createElement('div'); bg.className = 'vc-bar-grid';
     const cur = document.createElement('span'); cur.className = 'vc-time'; cur.id = 'vcDCur'; cur.textContent = '0:00';
     const ds = document.createElement('input'); ds.type = 'range'; ds.className = 'vc-seek'; ds.id = 'vcDSeek'; ds.min = 0; ds.max = t.duration || 1; ds.step = 0.1; ds.value = 0;
+    const showSeekTip = (sticky) => {
+      if (typeof window.showTapTip !== 'function') return;
+      const maxV = Number(ds.max) || 1;
+      const val = Math.max(0, Math.min(maxV, Number(ds.value) || 0));
+      const r = ds.getBoundingClientRect();
+      const ratio = maxV > 0 ? (val / maxV) : 0;
+      const x = Math.max(44, Math.min(window.innerWidth - 44, r.left + ratio * r.width));
+      const y = Math.max(40, r.top - 10);
+      window.showTapTip(ds, fmt(val), 450, { x, y, sticky: !!sticky });
+    };
+    ds.addEventListener('pointerdown', () => showSeekTip(true), { passive: true });
+    ds.addEventListener('input', () => showSeekTip(true));
+    ds.addEventListener('pointerup', () => { if (window.showTapTip && window.showTapTip.hide) window.showTapTip.hide(420); }, { passive: true });
+    ds.addEventListener('pointercancel', () => { if (window.showTapTip && window.showTapTip.hide) window.showTapTip.hide(200); }, { passive: true });
+    ds.addEventListener('change', () => showSeekTip(false));
     ds.setAttribute('aria-label', '재생 위치');
     ds.addEventListener('input', () => { if (curId === detailId) audio.currentTime = +ds.value || 0; else ds.value = 0; });
     const tot = document.createElement('span'); tot.className = 'vc-time'; tot.id = 'vcDTot'; tot.textContent = t.duration ? fmt(t.duration) : '0:00';
