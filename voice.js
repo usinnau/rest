@@ -1246,7 +1246,7 @@ export function mountVoice(panelEl, ctx){
     const span = Math.max(120, r.width);
     mmTargetT = Math.max(0, Math.min(audio.duration, mmStartT + (dx / span) * audio.duration));
     if (typeof window.showTapTip === 'function'){
-      const x = Math.max(52, Math.min(window.innerWidth - 52, e.clientX));
+      const x = Math.max(52, Math.min(window.innerWidth - 52, r.left + r.width / 2));
       const y = Math.max(40, r.top - 12);
       window.showTapTip(scrubEl, fmt(mmTargetT) + ' / ' + fmt(audio.duration), 0, { x, y, sticky: true });
     }
@@ -1265,15 +1265,10 @@ export function mountVoice(panelEl, ctx){
   let miniPickEl = null;
   function closeMiniPick(){ if (miniPickEl) miniPickEl.hidden = true; }
   function toggleMiniPick(){
-    const q = selQueue();
-    if (q.length < 2){
-      closeMiniPick();
-      const openBtn = document.getElementById('openVoiceTabBtn');
-      if (openBtn) openBtn.click();
-      if (curId && tracks.some(x => x.id === curId)) openDetail(curId);
-      updateMini();
-      return;
-    }
+    const sel = selQueue();
+    const curTr = curId ? tracks.find(x => x.id === curId) : null;
+    const q = sel.length ? sel : (curTr ? [curTr] : []);
+    if (!q.length){ closeMiniPick(); return; }
     if (!miniPickEl){
       miniPickEl = document.createElement('div');
       miniPickEl.className = 'vc-mini-pick';
