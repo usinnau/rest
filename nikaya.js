@@ -1175,7 +1175,7 @@ async function nkToggleDict(){
   let choDownAt = 0;
   head.addEventListener('pointerdown', e => {
     choDownAt = Date.now();
-    try { if (navigator.vibrate) navigator.vibrate(15); } catch (err){}
+    try { if (navigator.vibrate) navigator.vibrate(12); } catch (err){}
     choScrubbing = true; choSuppressClick = true;
     try { head.setPointerCapture(e.pointerId); } catch (err){}
     choScrubTo(e);
