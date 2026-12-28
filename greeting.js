@@ -1,36 +1,31 @@
 /* 마음 쉼터 — 인터랙티브 인사카드 (greeting.js)
  * 5가지 테마: 새해(newyear) · 크리스마스(xmas) · 생일(birthday) · 명절(holiday) · 감사/안부(lotus)
- * 받는 분 화면: ?card=<id> 또는 #card=<base64url>
- * 외부 이미지/라이브러리 0개 — 순수 Canvas 2D + CSS 3D + Web Audio 오르골
+ * 특징:
+ *  - 휴대폰 기울기(자이로) & 터치 3D 시차 + 한지 금박 빛결 반사
+ *  - 행사별 맞춤 Web Audio 사운드:
+ *      새해 = 맑은 범종 타종 + 해돋이 화음
+ *      성탄 = 영롱한 오르골 (퍼블릭 도메인)
+ *      생일 = 따뜻한 생일 오르골
+ *      명절 = 한국 5음계 맑은 선율
+ *      안부 = 풍경(風磬) + 싱잉볼 잔향
+ *  - 테마별 전통 붉은 낙관(福·慶·壽·安·蓮) 도장 연출
+ *  - 받는 분 답장 인사 남기기 + 등록 시 축하 꽃눈 재폭발
+ * 외부 이미지/라이브러리 0개 — 순수 Canvas 2D + CSS 3D + Web Audio
  */
 const FIRESTORE_BASE = 'https://firestore.googleapis.com/v1/projects/shimteo-mind/databases/(default)/documents';
 const CARD_COLL = 'greeting_cards';
 
 const THEMES = {
-  xmas: {
-    id: 'xmas',
-    label: '크리스마스',
-    short: '성탄',
-    badge: '크리스마스 인사',
-    headline: '따뜻하고 빛나는 성탄 보내세요',
-    tapHint: '트리 가운데 별을 톡 눌러 보세요',
-    bgLight: 'linear-gradient(180deg,#0f2027 0%,#1a333f 55%,#203d3c 100%)',
-    accent: '#ffd86b',
-    accent2: '#ff7a7a',
-    presets: [
-      '한 해 동안 함께해 주셔서 고맙습니다.\n몸도 마음도 포근한 성탄 보내세요.',
-      '반짝이는 별빛처럼\n당신의 겨울에도 따뜻한 기쁨이 가득하길 바랍니다.',
-      '차가운 바람 속에서도 마음만큼은\n늘 온기 가득한 연말 되세요.'
-    ]
-  },
   newyear: {
     id: 'newyear',
     label: '새해·신년',
     short: '새해',
     badge: '새해 인사',
+    seal: '福',
+    sealNote: '새해 첫 종소리에 담아',
     headline: '새해 복 많이 받으세요',
-    tapHint: '가운데 연등을 톡 눌러 보세요',
-    bgLight: 'linear-gradient(180deg,#1d1427 0%,#3a1f3d 48%,#6c3438 100%)',
+    tapHint: '가운데 연등을 톡 눌러 새해 종을 울려 보세요',
+    bgLight: 'linear-gradient(180deg,#1a1224 0%,#381f38 48%,#673335 100%)',
     accent: '#ffd573',
     accent2: '#ff9d7a',
     presets: [
@@ -39,14 +34,34 @@ const THEMES = {
       '날마다 좋은 날 되시고,\n뜻하시는 모든 일이 고요하고 순조롭게 이뤄지길 빕니다.'
     ]
   },
+  xmas: {
+    id: 'xmas',
+    label: '크리스마스',
+    short: '성탄',
+    badge: '크리스마스 인사',
+    seal: '慶',
+    sealNote: '고요한 밤 별빛에 담아',
+    headline: '따뜻하고 빛나는 성탄 보내세요',
+    tapHint: '트리 가운데 별을 톡 눌러 보세요',
+    bgLight: 'linear-gradient(180deg,#0d1c23 0%,#18323e 55%,#1f3e3b 100%)',
+    accent: '#ffd86b',
+    accent2: '#ff7a7a',
+    presets: [
+      '한 해 동안 함께해 주셔서 고맙습니다.\n몸도 마음도 포근한 성탄 보내세요.',
+      '반짝이는 별빛처럼\n당신의 겨울에도 따뜻한 기쁨이 가득하길 바랍니다.',
+      '차가운 바람 속에서도 마음만큼은\n늘 온기 가득한 연말 되세요.'
+    ]
+  },
   birthday: {
     id: 'birthday',
     label: '생일',
     short: '생일',
     badge: '생일 축하',
+    seal: '壽',
+    sealNote: '오래도록 평안하시길',
     headline: '생일을 진심으로 축하합니다',
     tapHint: '케이크 위 촛불을 톡 눌러 보세요',
-    bgLight: 'linear-gradient(180deg,#251738 0%,#45224f 52%,#6a3253 100%)',
+    bgLight: 'linear-gradient(180deg,#231535 0%,#44204c 52%,#693152 100%)',
     accent: '#ffe07d',
     accent2: '#ff9dc6',
     presets: [
@@ -60,9 +75,11 @@ const THEMES = {
     label: '명절',
     short: '명절',
     badge: '명절 인사',
+    seal: '安',
+    sealNote: '둥근 달빛 아래 전합니다',
     headline: '풍요롭고 평안한 명절 보내세요',
     tapHint: '보름달을 톡 눌러 보세요',
-    bgLight: 'linear-gradient(180deg,#121c2e 0%,#1f304b 54%,#33445f 100%)',
+    bgLight: 'linear-gradient(180deg,#111b2c 0%,#1d2e49 54%,#31435f 100%)',
     accent: '#ffe4a1',
     accent2: '#f3b3a6',
     presets: [
@@ -76,9 +93,11 @@ const THEMES = {
     label: '감사·안부',
     short: '안부',
     badge: '따뜻한 안부',
+    seal: '蓮',
+    sealNote: '고요한 향기와 함께',
     headline: '날마다 좋은 날 되소서',
-    tapHint: '연꽃 봉오리를 톡 눌러 보세요',
-    bgLight: 'linear-gradient(180deg,#172721 0%,#213c32 52%,#2e4d41 100%)',
+    tapHint: '연꽃 봉오리를 톡 눌러 피워 보세요',
+    bgLight: 'linear-gradient(180deg,#14231d 0%,#1f3a30 52%,#2c4c3f 100%)',
     accent: '#f7d68d',
     accent2: '#f5b8c7',
     presets: [
@@ -107,11 +126,16 @@ html[data-theme="dark"] .gr-box{background:#1b201b;color:#ece7dd;border-color:#3
 .gr-x{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(128,128,128,.16);color:inherit;font-size:22px;line-height:1;cursor:pointer;display:grid;place-items:center;z-index:10}
 .gr-x:active{transform:scale(.94)}
 .gr-title{margin:0 36px 4px 0;font-family:var(--serif,serif);font-size:20px;font-weight:700;letter-spacing:-.01em}
-.gr-sub{margin:0 0 14px;font-size:13px;opacity:.72;line-height:1.5}
-.gr-themes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:14px}
+.gr-sub{margin:0 0 13px;font-size:13px;opacity:.72;line-height:1.5}
+.gr-themes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:13px}
 .gr-tbtn{border:1px solid rgba(128,128,128,.22);background:transparent;color:inherit;border-radius:14px;padding:9px 2px 8px;font:inherit;font-size:11.5px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;transition:transform .16s ease,border-color .16s ease,background .16s ease}
 .gr-tbtn svg{width:22px;height:22px}
 .gr-tbtn.is-on{border-color:#c89a3c;background:rgba(200,154,60,.16);transform:translateY(-1px)}
+.gr-comp-preview{position:relative;border-radius:16px;padding:12px 14px;margin-bottom:13px;color:#fff7e8;display:flex;align-items:center;justify-content:space-between;gap:10px;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.gr-comp-preview-txt{min-width:0}
+.gr-comp-preview-txt b{display:block;font-family:var(--serif,serif);font-size:14.5px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gr-comp-preview-txt span{font-size:11.8px;opacity:.86}
+.gr-seal-mini{flex:none;width:30px;height:30px;border-radius:6px;background:#b33228;color:#fff5e6;font-family:var(--serif,serif);font-size:17px;font-weight:700;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.28);border:1px solid rgba(255,220,180,.45)}
 .gr-field{margin-bottom:11px}
 .gr-field label{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;font-weight:600;margin-bottom:5px;opacity:.88}
 .gr-field input,.gr-field textarea{width:100%;box-sizing:border-box;border-radius:12px;border:1px solid rgba(128,128,128,.26);background:rgba(255,255,255,.72);color:inherit;font:inherit;font-size:14.5px;padding:10px 12px;outline:none}
@@ -133,23 +157,34 @@ html[data-theme="dark"] .gr-field input,html[data-theme="dark"] .gr-field textar
 
 /* === 받는 분 전체 연출 화면 === */
 .gr-viewer{padding:0;background:#0a0f14;align-items:stretch;justify-content:center}
-.gr-stage-wrap{position:relative;width:100%;max-width:480px;min-height:100%;display:flex;flex-direction:column;align-items:center;padding:16px 16px 32px;box-sizing:border-box;color:#fff7e8;overflow-x:hidden}
+.gr-stage-wrap{position:relative;width:100%;max-width:480px;min-height:100%;display:flex;flex-direction:column;align-items:center;padding:16px 16px 34px;box-sizing:border-box;color:#fff7e8;overflow-x:hidden;perspective:1100px}
 .gr-canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
-.gr-top-bar{position:relative;z-index:5;width:100%;display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
-.gr-pill{font-size:11.5px;letter-spacing:.08em;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(6px)}
-.gr-icon-btn{width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);color:#fff;font-size:18px;cursor:pointer;display:grid;place-items:center}
-.gr-scene-btn{position:relative;z-index:4;width:100%;max-width:340px;height:310px;border:0;background:transparent;padding:0;margin:6px auto 0;cursor:pointer;perspective:900px;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center}
-.gr-scene-canvas{width:320px;height:300px;display:block;filter:drop-shadow(0 18px 34px rgba(0,0,0,.38));transition:transform .5s cubic-bezier(.2,.9,.3,1.15)}
-.gr-scene-btn.is-pulse .gr-scene-canvas{animation:grFloat 2.8s ease-in-out infinite}
+.gr-top-bar{position:relative;z-index:5;width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.gr-top-actions{display:flex;align-items:center;gap:6px}
+.gr-pill{font-size:11.5px;letter-spacing:.06em;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(6px)}
+.gr-icon-btn{width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.11);color:#fff;font-size:17px;cursor:pointer;display:grid;place-items:center;padding:0}
+.gr-icon-btn svg{width:17px;height:17px}
+.gr-icon-btn.is-muted{opacity:.52}
+.gr-scene-btn{position:relative;z-index:4;width:100%;max-width:340px;height:306px;border:0;background:transparent;padding:0;margin:6px auto 0;cursor:pointer;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center;transform-style:preserve-3d;will-change:transform}
+.gr-scene-canvas{width:320px;height:300px;display:block;filter:drop-shadow(0 20px 36px rgba(0,0,0,.4));transition:transform .28s ease-out}
+.gr-scene-btn.is-pulse .gr-scene-canvas{animation:grFloat 3s ease-in-out infinite}
 @keyframes grFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-6px) scale(1.015)}}
-.gr-tap-hint{position:relative;z-index:4;margin:2px 0 10px;font-size:13.5px;font-weight:600;letter-spacing:.01em;color:#ffe9a8;text-shadow:0 2px 10px rgba(0,0,0,.45);animation:grHint 1.8s ease-in-out infinite}
-@keyframes grHint{0%,100%{opacity:.78;transform:translateY(0)}50%{opacity:1;transform:translateY(-2px)}}
-.gr-card-reveal{position:relative;z-index:4;width:100%;border-radius:22px;padding:22px 20px;box-sizing:border-box;background:rgba(255,250,240,.11);border:1px solid rgba(255,236,184,.34);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 16px 40px rgba(0,0,0,.32);text-align:center;opacity:0;transform:translateY(22px) rotateX(14deg) scale(.95);transition:opacity .7s ease,transform .8s cubic-bezier(.18,.88,.24,1.08);pointer-events:none}
-.gr-card-reveal.is-open{opacity:1;transform:translateY(0) rotateX(0) scale(1);pointer-events:auto}
-.gr-from-line{font-size:13px;color:#ffe4a1;margin:0 0 6px;letter-spacing:.02em}
-.gr-headline{font-family:var(--serif,serif);font-size:21px;font-weight:700;margin:0 0 12px;line-height:1.35;color:#fffdf6;text-shadow:0 2px 14px rgba(255,212,110,.32)}
-.gr-body-text{margin:0 0 14px;font-size:15px;line-height:1.72;white-space:pre-wrap;color:rgba(255,250,242,.95)}
-.gr-sign{font-family:var(--serif,serif);font-size:14px;color:#ffe4a1;margin:0}
+.gr-tap-hint{position:relative;z-index:4;margin:2px 0 10px;font-size:13.2px;font-weight:600;letter-spacing:.01em;color:#ffe9a8;text-shadow:0 2px 10px rgba(0,0,0,.48);animation:grHint 1.9s ease-in-out infinite;text-align:center}
+@keyframes grHint{0%,100%{opacity:.76;transform:translateY(0)}50%{opacity:1;transform:translateY(-2px)}}
+
+/* === 한지 금박 시차 카드 === */
+.gr-card-reveal{position:relative;z-index:4;width:100%;border-radius:22px;padding:24px 20px 20px;box-sizing:border-box;background:linear-gradient(155deg,rgba(255,249,236,.16) 0%,rgba(255,244,220,.09) 100%);border:1px solid rgba(255,232,168,.38);backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px);box-shadow:0 18px 46px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,248,225,.28);text-align:center;opacity:0;transform:translateY(22px) rotateX(14deg) scale(.95);transition:opacity .7s ease,transform .45s cubic-bezier(.18,.88,.24,1.08);pointer-events:none;overflow:hidden;will-change:transform}
+.gr-card-reveal::before{content:'';position:absolute;inset:-40%;background:linear-gradient(125deg,transparent 35%,rgba(255,236,170,.22) 48%,rgba(255,255,255,.32) 50%,rgba(255,236,170,.16) 52%,transparent 65%);transform:translateX(var(--gr-sheen,-25%)) translateY(var(--gr-sheen-y,0%));pointer-events:none;transition:transform .22s ease-out}
+.gr-card-reveal.is-open{opacity:1;transform:translateY(0) rotateX(var(--gr-rx,0deg)) rotateY(var(--gr-ry,0deg)) scale(1);pointer-events:auto}
+.gr-from-line{position:relative;font-size:13px;color:#ffe4a1;margin:0 0 6px;letter-spacing:.03em}
+.gr-headline{position:relative;font-family:var(--serif,serif);font-size:21.5px;font-weight:700;margin:0 0 13px;line-height:1.35;color:#fffdf6;text-shadow:0 2px 14px rgba(255,212,110,.34)}
+.gr-body-text{position:relative;margin:0 0 16px;font-size:15px;line-height:1.75;white-space:pre-wrap;color:rgba(255,250,242,.96)}
+.gr-sign-row{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;padding-top:11px;border-top:1px solid rgba(255,232,168,.2)}
+.gr-sign{font-family:var(--serif,serif);font-size:14px;color:#ffe4a1;margin:0;text-align:right}
+.gr-sign-note{display:block;font-size:11.2px;opacity:.76;margin-top:2px;font-family:var(--sans,sans-serif)}
+.gr-seal{flex:none;width:36px;height:36px;border-radius:7px;background:linear-gradient(135deg,#c93e30,#97231a);color:#fff6e8;font-family:var(--serif,serif);font-size:20px;font-weight:700;display:grid;place-items:center;border:1px solid rgba(255,218,176,.52);box-shadow:0 3px 10px rgba(0,0,0,.32);transform:scale(1.6) rotate(-14deg);opacity:0;transition:transform .52s cubic-bezier(.22,1.35,.32,1) .55s,opacity .35s ease .55s}
+.gr-card-reveal.is-open .gr-seal{transform:scale(1) rotate(-4deg);opacity:1}
+
 .gr-reply-box{position:relative;z-index:4;width:100%;margin-top:14px;border-radius:18px;padding:15px;box-sizing:border-box;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.16);opacity:0;transform:translateY(14px);transition:opacity .6s ease .25s,transform .6s ease .25s;pointer-events:none}
 .gr-reply-box.is-open{opacity:1;transform:translateY(0);pointer-events:auto}
 .gr-reply-box h4{margin:0 0 9px;font-size:13.5px;font-weight:700;color:#ffe4a1}
@@ -175,68 +210,104 @@ function themeIcon(id) {
     case 'newyear': return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>';
     case 'birthday': return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 12h16v8H4z"/><path d="M4 16c2 1 4-1 6 0s4-1 6 0 4-1 4 0"/><path d="M12 7v5"/><path d="M12 4c1 1.2 1 2.2 0 3-1-.8-1-1.8 0-3z"/></svg>';
     case 'holiday': return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M15 6a6 6 0 0 1-7 9" opacity=".65"/></svg>';
-    default: return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 4c2.4 3.4 2.4 7.5 0 11-2.4-3.5-2.4-7.6 0-11z"/><path d="M12 15c-3.8-.5-6.8-3.4-8-7 3.4.2 6.2 2.4 8 7z"/><path d="M12 15c3.8-.5 6.8-3.4 8-7-3.4.2-6.2 2.4-8 7z"/><path d="M5 18c2.2 1.2 4.5 1.8 7 1.8s4.8-.6 7-1.8"/></svg>';
+    default: return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 4c2.4 3.4 2.4 7.5 0 11-2.4-3.5-2.4-7.6 0-11z"/><path d="M12 15c-3.8-.5-6.8-3.4-8-7 3.4.2 6.2 2.4 8 7z"/><path d="M12 15c3.8-.5 6.8-3.4 8-7-3.4.2 6.2 2.4 8 7z"/><path d="M5 18c2.2 1.2 4.5 1.8 7 1.8s4.8-.6 7-1.8"/></svg>';
   }
 }
 
-/* === Web Audio 오르골 / 종소리 (저작권 0, 외부 파일 0) === */
-function playChime(themeId) {
-  try {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
-    if (!audioCtx) audioCtx = new AC();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    const now = audioCtx.currentTime;
-    const seqs = {
-      xmas: [523.25, 659.25, 783.99, 1046.5, 987.77, 783.99, 1046.5],
-      newyear: [440, 523.25, 659.25, 783.99, 1046.5],
-      birthday: [523.25, 523.25, 587.33, 523.25, 698.46, 659.25],
-      holiday: [392, 493.88, 587.33, 783.99, 659.25],
-      lotus: [293.66, 392, 440, 587.33, 659.25]
-    };
-    const notes = seqs[themeId] || seqs.lotus;
-    notes.forEach((freq, i) => {
-      const o = audioCtx.createOscillator();
-      const g = audioCtx.createGain();
-      o.type = themeId === 'lotus' ? 'sine' : 'triangle';
-      o.frequency.setValueAtTime(freq, now + i * 0.16);
-      g.gain.setValueAtTime(0.0001, now + i * 0.16);
-      g.gain.exponentialRampToValueAtTime(0.11, now + i * 0.16 + 0.03);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.16 + 0.95);
-      o.connect(g); g.connect(audioCtx.destination);
-      o.start(now + i * 0.16);
-      o.stop(now + i * 0.16 + 1.0);
-    });
-  } catch (e) {}
+const SOUND_ON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
+const SOUND_OFF_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m22 9-6 6M16 9l6 6"/></svg>';
+
+/* === 행사별 맞춤 Web Audio 사운드 엔진 (범종·풍경·오르골·5음계) === */
+function ensureAudio() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return null;
+  if (!audioCtx) audioCtx = new AC();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
 }
 
-function playStarPop() {
-  try {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
-    if (!audioCtx) audioCtx = new AC();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    const now = audioCtx.currentTime;
-    [880, 1174.66, 1567.98, 2093].forEach((f, i) => {
-      const o = audioCtx.createOscillator();
-      const g = audioCtx.createGain();
-      o.type = 'sine';
-      o.frequency.setValueAtTime(f, now + i * 0.04);
-      g.gain.setValueAtTime(0.0001, now + i * 0.04);
-      g.gain.exponentialRampToValueAtTime(0.09, now + i * 0.04 + 0.015);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.04 + 0.7);
-      o.connect(g); g.connect(audioCtx.destination);
-      o.start(now + i * 0.04);
-      o.stop(now + i * 0.04 + 0.75);
-    });
-  } catch (e) {}
+function playTone(ctx, freq, start, dur, vol, type = 'triangle') {
+  const o = ctx.createOscillator();
+  const g = ctx.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(freq, start);
+  g.gain.setValueAtTime(0.0001, start);
+  g.gain.exponentialRampToValueAtTime(vol, start + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+  o.connect(g); g.connect(ctx.destination);
+  o.start(start); o.stop(start + dur + 0.05);
 }
 
-/* === Base64url 폴백 인코딩 (오프라인/규칙 미배포 시에도 100% 작동) === */
-function encodeCardHash(data) {
-  const json = JSON.stringify({
-    t: data.theme, f: data.from, r: data.to, m: data.message, h: data.headline || ''
+function playTempleBell(ctx, now) {
+  // 깊고 은은한 사찰 범종 배음 (맥놀이 포함)
+  [[146.8, 0.14, 4.6], [148.1, 0.09, 4.4], [293.6, 0.07, 3.2], [440, 0.035, 2.2], [587.3, 0.02, 1.6]].forEach(([f, v, d]) => {
+    playTone(ctx, f, now, d, v, 'sine');
   });
+}
+
+function playWindChime(ctx, now) {
+  // 맑은 풍경 + 싱잉볼 잔향
+  [[587.33, 0.06, 2.8], [880, 0.045, 2.2], [1174.66, 0.035, 1.8], [220, 0.07, 4.0]].forEach(([f, v, d], i) => {
+    playTone(ctx, f, now + i * 0.18, d, v, 'sine');
+  });
+}
+
+function playThemeSound(themeId, muted) {
+  if (muted) return;
+  try {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    if (themeId === 'newyear') {
+      playTempleBell(ctx, now);
+      // 종 여운 뒤 맑은 해돋이 5음계
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(ctx, f, now + 0.9 + i * 0.24, 1.3, 0.065, 'sine'));
+      return;
+    }
+    if (themeId === 'lotus') {
+      playWindChime(ctx, now);
+      [392, 440, 587.33, 659.25, 880].forEach((f, i) => playTone(ctx, f, now + 0.55 + i * 0.28, 1.6, 0.055, 'sine'));
+      return;
+    }
+    // 오르골 / 한국 5음계 (퍼블릭 도메인 전통 선율)
+    const seqs = {
+      xmas: [
+        [392, 0.0, 0.4], [440, 0.42, 0.3], [392, 0.65, 0.4], [329.63, 1.0, 0.9],
+        [392, 1.65, 0.4], [440, 2.05, 0.3], [392, 2.28, 0.4], [329.63, 2.62, 1.0],
+        [587.33, 3.3, 0.5], [587.33, 3.72, 0.4], [493.88, 4.1, 1.0],
+        [523.25, 4.8, 0.5], [523.25, 5.22, 0.4], [392, 5.6, 1.1]
+      ],
+      birthday: [
+        [392, 0.0, 0.32], [392, 0.28, 0.22], [440, 0.5, 0.48], [392, 0.98, 0.48], [523.25, 1.46, 0.48], [493.88, 1.96, 0.9],
+        [392, 2.6, 0.32], [392, 2.88, 0.22], [440, 3.1, 0.48], [392, 3.58, 0.48], [587.33, 4.06, 0.48], [523.25, 4.56, 1.05]
+      ],
+      holiday: [
+        // 한국 전통 평조 5음계(솔·라·도·레·미) 가야금 결
+        [392, 0.0, 0.65], [440, 0.45, 0.55], [523.25, 0.9, 0.7], [587.33, 1.4, 0.9],
+        [659.25, 2.0, 0.7], [587.33, 2.5, 0.65], [523.25, 3.0, 0.75], [440, 3.5, 0.7], [392, 4.0, 1.4]
+      ]
+    };
+    const notes = seqs[themeId] || seqs.xmas;
+    notes.forEach(([f, st, dur]) => {
+      playTone(ctx, f, now + st, dur + 0.45, 0.085, themeId === 'holiday' ? 'triangle' : 'sine');
+      playTone(ctx, f * 2, now + st, dur * 0.6, 0.024, 'sine'); // 영롱한 오르골 배음
+    });
+  } catch (e) {}
+}
+
+function playStarPop(muted) {
+  if (muted) return;
+  try {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    [880, 1174.66, 1567.98, 2093].forEach((f, i) => playTone(ctx, f, now + i * 0.04, 0.75, 0.075, 'sine'));
+  } catch (e) {}
+}
+
+/* === Base64url 폴백 인코딩 === */
+function encodeCardHash(data) {
+  const json = JSON.stringify({ t: data.theme, f: data.from, r: data.to, m: data.message, h: data.headline || '' });
   const bytes = new TextEncoder().encode(json);
   let bin = '';
   bytes.forEach(b => { bin += String.fromCharCode(b); });
@@ -262,7 +333,7 @@ function makeShortId() {
   return id;
 }
 
-/* === Firestore REST helpers (가벼운 익명 없이 공개 get / create) === */
+/* === Firestore REST helpers === */
 function toFsFields(obj) {
   const f = {};
   Object.entries(obj).forEach(([k, v]) => {
@@ -287,20 +358,12 @@ async function saveCardToServer(card) {
   const id = makeShortId();
   const payload = {
     fields: {
-      ...toFsFields({
-        theme: card.theme,
-        from: card.from,
-        to: card.to,
-        message: card.message,
-        headline: card.headline || ''
-      }),
+      ...toFsFields({ theme: card.theme, from: card.from, to: card.to, message: card.message, headline: card.headline || '' }),
       createdAt: { timestampValue: new Date().toISOString() }
     }
   };
   const res = await fetch(`${FIRESTORE_BASE}/${CARD_COLL}?documentId=${encodeURIComponent(id)}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload)
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
   });
   if (!res.ok) throw new Error('fs-' + res.status);
   return id;
@@ -328,16 +391,9 @@ async function loadReplies(cardId) {
 }
 
 async function saveReply(cardId, name, text) {
-  const payload = {
-    fields: {
-      ...toFsFields({ name, text }),
-      createdAt: { timestampValue: new Date().toISOString() }
-    }
-  };
+  const payload = { fields: { ...toFsFields({ name, text }), createdAt: { timestampValue: new Date().toISOString() } } };
   const res = await fetch(`${FIRESTORE_BASE}/${CARD_COLL}/${encodeURIComponent(cardId)}/replies`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload)
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
   });
   if (!res.ok) throw new Error('reply-' + res.status);
   return true;
@@ -381,22 +437,17 @@ function createConfetti(canvas, themeId) {
   resize();
   window.addEventListener('resize', resize);
 
-  function burst(ox, oy, count = 90) {
+  function burst(ox, oy, count = 95) {
     for (let i = 0; i < count; i++) {
       const ang = Math.random() * Math.PI * 2;
       const spd = 2.2 + Math.random() * 6.8;
       parts.push({
-        x: ox, y: oy,
-        vx: Math.cos(ang) * spd,
-        vy: Math.sin(ang) * spd - 2.6,
-        g: 0.09 + Math.random() * 0.07,
-        s: 5 + Math.random() * 6,
-        r: Math.random() * Math.PI * 2,
-        vr: (Math.random() - 0.5) * 0.2,
+        x: ox, y: oy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 2.6,
+        g: 0.09 + Math.random() * 0.07, s: 5 + Math.random() * 6,
+        r: Math.random() * Math.PI * 2, vr: (Math.random() - 0.5) * 0.2,
         c: colors[i % colors.length],
         shape: i % 3 === 0 ? 'petal' : (i % 3 === 1 ? 'rect' : 'dot'),
-        life: 1,
-        decay: 0.004 + Math.random() * 0.004
+        life: 1, decay: 0.004 + Math.random() * 0.004
       });
     }
     if (!alive) { alive = true; loop(); }
@@ -406,16 +457,11 @@ function createConfetti(canvas, themeId) {
     for (let i = 0; i < count; i++) {
       parts.push({
         x: Math.random() * w, y: -15 - Math.random() * 140,
-        vx: (Math.random() - 0.5) * 1.1,
-        vy: 1.0 + Math.random() * 1.7,
-        g: 0.003,
-        s: 4 + Math.random() * 5,
-        r: Math.random() * Math.PI * 2,
-        vr: (Math.random() - 0.5) * 0.08,
+        vx: (Math.random() - 0.5) * 1.1, vy: 1.0 + Math.random() * 1.7,
+        g: 0.003, s: 4 + Math.random() * 5, r: Math.random() * Math.PI * 2, vr: (Math.random() - 0.5) * 0.08,
         c: colors[i % colors.length],
         shape: themeId === 'xmas' && i % 2 === 0 ? 'dot' : 'petal',
-        life: 1,
-        decay: 0.0022
+        life: 1, decay: 0.0022
       });
     }
     if (!alive) { alive = true; loop(); }
@@ -425,45 +471,25 @@ function createConfetti(canvas, themeId) {
     ctx.clearRect(0, 0, w, h);
     for (let i = parts.length - 1; i >= 0; i--) {
       const p = parts[i];
-      p.vx *= 0.992;
-      p.vy += p.g;
-      p.x += p.vx + Math.sin(p.r) * 0.35;
-      p.y += p.vy;
-      p.r += p.vr;
-      p.life -= p.decay;
+      p.vx *= 0.992; p.vy += p.g; p.x += p.vx + Math.sin(p.r) * 0.35; p.y += p.vy; p.r += p.vr; p.life -= p.decay;
       if (p.life <= 0 || p.y > h + 30) { parts.splice(i, 1); continue; }
       ctx.save();
       ctx.globalAlpha = Math.max(0, Math.min(1, p.life));
-      ctx.translate(p.x, p.y);
-      ctx.rotate(p.r);
-      ctx.fillStyle = p.c;
+      ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c;
       if (p.shape === 'rect') ctx.fillRect(-p.s * 0.6, -p.s * 0.32, p.s * 1.2, p.s * 0.64);
-      else if (p.shape === 'petal') {
-        ctx.beginPath();
-        ctx.ellipse(0, 0, p.s * 0.72, p.s * 0.38, 0, 0, Math.PI * 2);
-        ctx.fill();
-      } else {
-        ctx.beginPath();
-        ctx.arc(0, 0, p.s * 0.42, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      else if (p.shape === 'petal') { ctx.beginPath(); ctx.ellipse(0, 0, p.s * 0.72, p.s * 0.38, 0, 0, Math.PI * 2); ctx.fill(); }
+      else { ctx.beginPath(); ctx.arc(0, 0, p.s * 0.42, 0, Math.PI * 2); ctx.fill(); }
       ctx.restore();
     }
     if (parts.length > 0) raf = requestAnimationFrame(loop);
     else alive = false;
   }
 
-  return {
-    burst, snow,
-    destroy() {
-      cancelAnimationFrame(raf);
-      window.removeEventListener('resize', resize);
-    }
-  };
+  return { burst, snow, destroy() { cancelAnimationFrame(raf); window.removeEventListener('resize', resize); } };
 }
 
-/* === 5개 테마 3D 느낌 인터랙티브 Canvas 렌더러 === */
-function createSceneRenderer(canvas, themeId, onReveal) {
+/* === 5개 테마 3D 느낌 Canvas 렌더러 (기울기 시차 연동) === */
+function createSceneRenderer(canvas, themeId, onReveal, getTilt, isMuted) {
   const ctx = canvas.getContext('2d');
   const W = 320, H = 300;
   const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -474,270 +500,149 @@ function createSceneRenderer(canvas, themeId, onReveal) {
 
   function drawBgGlow(cx, cy, r, col) {
     const g = ctx.createRadialGradient(cx, cy, 4, cx, cy, r);
-    g.addColorStop(0, col);
-    g.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = g;
-    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+    g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
   }
 
-  function drawXmas() {
-    const cx = 160, baseY = 258, topY = 54, height = baseY - topY;
+  function drawXmas(tx) {
+    const cx = 160 + tx * 8, baseY = 258, topY = 54, height = baseY - topY;
     drawBgGlow(cx, 155, 132, `rgba(255,214,110,${0.12 + progress * 0.28})`);
 
-    // 바닥 그림자
     ctx.fillStyle = 'rgba(0,0,0,.32)';
-    ctx.beginPath(); ctx.ellipse(cx, baseY + 14, 88, 13, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(160, baseY + 14, 88, 13, 0, 0, Math.PI * 2); ctx.fill();
 
-    // 나무 기둥
     ctx.fillStyle = '#5c3820';
     ctx.fillRect(cx - 12, baseY - 6, 24, 22);
 
-    // 4단 입체 트리 (좌/우 명암)
     const tiers = [
-      { y: 248, w: 96, h: 66 },
-      { y: 204, w: 80, h: 62 },
-      { y: 158, w: 62, h: 58 },
-      { y: 114, w: 44, h: 54 }
+      { y: 248, w: 96, h: 66 }, { y: 204, w: 80, h: 62 }, { y: 158, w: 62, h: 58 }, { y: 114, w: 44, h: 54 }
     ];
-    tiers.forEach((tr, idx) => {
-      const gradL = ctx.createLinearGradient(cx - tr.w, tr.y, cx, tr.y - tr.h);
+    tiers.forEach(tr => {
+      const topX = cx + tx * 4;
+      const gradL = ctx.createLinearGradient(cx - tr.w, tr.y, topX, tr.y - tr.h);
       gradL.addColorStop(0, '#0f3d2e'); gradL.addColorStop(1, '#206348');
       ctx.fillStyle = gradL;
-      ctx.beginPath();
-      ctx.moveTo(cx, tr.y - tr.h);
-      ctx.lineTo(cx - tr.w, tr.y);
-      ctx.quadraticCurveTo(cx - tr.w * 0.5, tr.y + 12, cx, tr.y + 6);
-      ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(topX, tr.y - tr.h); ctx.lineTo(cx - tr.w, tr.y);
+      ctx.quadraticCurveTo(cx - tr.w * 0.5, tr.y + 12, cx, tr.y + 6); ctx.closePath(); ctx.fill();
 
-      const gradR = ctx.createLinearGradient(cx, tr.y - tr.h, cx + tr.w, tr.y);
+      const gradR = ctx.createLinearGradient(topX, tr.y - tr.h, cx + tr.w, tr.y);
       gradR.addColorStop(0, '#2a7554'); gradR.addColorStop(1, '#0b2d22');
       ctx.fillStyle = gradR;
-      ctx.beginPath();
-      ctx.moveTo(cx, tr.y - tr.h);
-      ctx.lineTo(cx + tr.w, tr.y);
-      ctx.quadraticCurveTo(cx + tr.w * 0.5, tr.y + 12, cx, tr.y + 6);
-      ctx.closePath(); ctx.fill();
-      void idx;
+      ctx.beginPath(); ctx.moveTo(topX, tr.y - tr.h); ctx.lineTo(cx + tr.w, tr.y);
+      ctx.quadraticCurveTo(cx + tr.w * 0.5, tr.y + 12, cx, tr.y + 6); ctx.closePath(); ctx.fill();
     });
 
-    // ★ 하단부터 동글동글 말아 올라가는 LED 나선 전구!
-    const totalBulbs = 68;
-    const turns = 4.6;
+    const totalBulbs = 68, turns = 4.6;
     const activeBulbs = Math.floor(totalBulbs * Math.min(1, progress * 1.15));
     const bulbColors = ['#ffe57f', '#ff9980', '#fff7d1', '#8ef5c8', '#ffd166'];
+    const phase = t * 0.012 + tx * 0.9;
 
     if (activeBulbs > 1) {
-      ctx.strokeStyle = 'rgba(255,226,130,.35)';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
+      ctx.strokeStyle = 'rgba(255,226,130,.38)'; ctx.lineWidth = 2; ctx.beginPath();
       for (let i = 0; i <= activeBulbs; i++) {
-        const u = i / totalBulbs;
-        const y = baseY - 12 - u * (height - 16);
-        const rad = (1 - u * 0.88) * 86;
-        const ang = u * turns * Math.PI * 2 + t * 0.012;
+        const u = i / totalBulbs, y = baseY - 12 - u * (height - 16), rad = (1 - u * 0.88) * 86, ang = u * turns * Math.PI * 2 + phase;
         const x = cx + Math.sin(ang) * rad;
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       }
       ctx.stroke();
     }
-
     for (let i = 0; i < totalBulbs; i++) {
-      const u = i / totalBulbs;
-      const y = baseY - 12 - u * (height - 16);
-      const rad = (1 - u * 0.88) * 86;
-      const ang = u * turns * Math.PI * 2 + t * 0.012;
-      const front = Math.cos(ang) >= -0.15;
-      const x = cx + Math.sin(ang) * rad;
-      const on = i <= activeBulbs;
+      const u = i / totalBulbs, y = baseY - 12 - u * (height - 16), rad = (1 - u * 0.88) * 86, ang = u * turns * Math.PI * 2 + phase;
+      const front = Math.cos(ang) >= -0.15, x = cx + Math.sin(ang) * rad, on = i <= activeBulbs;
       if (!front && !on) continue;
       if (on) {
         const tw = 0.72 + 0.28 * Math.sin(t * 0.14 + i * 0.9);
-        const col = bulbColors[i % bulbColors.length];
         drawBgGlow(x, y, front ? 12 : 7, `rgba(255,230,140,${(front ? 0.55 : 0.2) * tw})`);
-        ctx.fillStyle = col;
-        ctx.globalAlpha = front ? tw : tw * 0.45;
-        ctx.beginPath(); ctx.arc(x, y, front ? 3.8 : 2.3, 0, Math.PI * 2); ctx.fill();
-        ctx.globalAlpha = 1;
+        ctx.fillStyle = bulbColors[i % bulbColors.length]; ctx.globalAlpha = front ? tw : tw * 0.45;
+        ctx.beginPath(); ctx.arc(x, y, front ? 3.8 : 2.3, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
       } else {
-        ctx.fillStyle = 'rgba(255,255,255,.15)';
-        ctx.beginPath(); ctx.arc(x, y, 2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,.15)'; ctx.beginPath(); ctx.arc(x, y, 2, 0, Math.PI * 2); ctx.fill();
       }
     }
 
-    // 가운데 클릭 안내 별 (아직 누르기 전)
     if (!started) {
       const p = 1 + 0.1 * Math.sin(t * 0.09);
       drawBgGlow(cx, 162, 42 * p, 'rgba(255,222,120,.48)');
-      ctx.save();
-      ctx.translate(cx, 162); ctx.scale(p, p);
-      drawStar(ctx, 0, 0, 5, 22, 9.5);
-      ctx.fillStyle = '#ffe582'; ctx.fill();
-      ctx.lineWidth = 2; ctx.strokeStyle = '#fff9df'; ctx.stroke();
-      ctx.restore();
+      ctx.save(); ctx.translate(cx, 162); ctx.scale(p, p);
+      drawStar(ctx, 0, 0, 5, 22, 9.5); ctx.fillStyle = '#ffe582'; ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = '#fff9df'; ctx.stroke(); ctx.restore();
     }
-
-    // 꼭대기 별 (빛이 끝까지 올라오면 퐉!)
+    const topX = cx + tx * 5;
     const topGlow = progress >= 0.86 ? 1.35 + 0.2 * Math.sin(t * 0.16) : 0.92;
-    drawBgGlow(cx, topY - 4, 24 * topGlow + (popped ? 28 : 0), `rgba(255,232,128,${0.32 + progress * 0.52})`);
-    ctx.save();
-    ctx.translate(cx, topY - 4);
-    ctx.scale(topGlow, topGlow);
-    drawStar(ctx, 0, 0, 5, 19, 8.2);
-    ctx.fillStyle = progress >= 0.86 ? '#fff6bd' : '#e8c45e';
-    ctx.fill();
-    ctx.restore();
+    drawBgGlow(topX, topY - 4, 24 * topGlow + (popped ? 28 : 0), `rgba(255,232,128,${0.32 + progress * 0.52})`);
+    ctx.save(); ctx.translate(topX, topY - 4); ctx.scale(topGlow, topGlow);
+    drawStar(ctx, 0, 0, 5, 19, 8.2); ctx.fillStyle = progress >= 0.86 ? '#fff6bd' : '#e8c45e'; ctx.fill(); ctx.restore();
   }
 
-  function drawNewYear() {
-    const cx = 160, cy = 148;
-    const rise = progress * 34;
-    drawBgGlow(cx, cy - rise + 18, 130, `rgba(255,198,104,${0.18 + progress * 0.34})`);
-
-    // 황금 해돋이 링
-    ctx.save();
-    ctx.translate(cx, cy - rise);
-    const rings = 3;
-    for (let i = 0; i < rings; i++) {
-      const rr = 58 + i * 24 + (progress * 18) + Math.sin(t * 0.05 + i) * 3;
-      ctx.strokeStyle = `rgba(255,220,130,${(0.28 - i * 0.07) * (0.4 + progress * 0.8)})`;
-      ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.arc(0, 0, rr, 0, Math.PI * 2); ctx.stroke();
+  function drawNewYear(tx, ty) {
+    const cx = 160 + tx * 10, cy = 148 + ty * 6, rise = progress * 34;
+    drawBgGlow(cx, cy - rise + 18, 134, `rgba(255,198,104,${0.18 + progress * 0.36})`);
+    ctx.save(); ctx.translate(cx, cy - rise);
+    for (let i = 0; i < 3; i++) {
+      const rr = 58 + i * 24 + (progress * 20) + Math.sin(t * 0.05 + i) * 3;
+      ctx.strokeStyle = `rgba(255,220,130,${(0.3 - i * 0.07) * (0.45 + progress * 0.8)})`;
+      ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(0, 0, rr, 0, Math.PI * 2); ctx.stroke();
     }
-
-    // 입체 연등 본체
-    const g = ctx.createRadialGradient(-16, -20, 8, 0, 0, 62);
-    g.addColorStop(0, '#fff5cc');
-    g.addColorStop(0.5, '#f29f4b');
-    g.addColorStop(1, '#a93a2f');
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.ellipse(0, 4, 52, 60, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // 세로 살
-    ctx.strokeStyle = 'rgba(110,25,18,.28)';
-    ctx.lineWidth = 1.4;
-    [-26, 0, 26].forEach(dx => {
-      ctx.beginPath();
-      ctx.ellipse(0, 4, Math.abs(dx) + 8, 60, 0, 0, Math.PI * 2);
-      ctx.stroke();
-    });
-
-    // 위아래 금테
-    ctx.fillStyle = '#e5bc5b';
-    ctx.fillRect(-20, -60, 40, 8);
-    ctx.fillRect(-18, 61, 36, 7);
-    // 술
+    const g = ctx.createRadialGradient(-16 + tx * 14, -20 + ty * 10, 8, 0, 0, 62);
+    g.addColorStop(0, '#fff7d4'); g.addColorStop(0.5, '#f29f4b'); g.addColorStop(1, '#a93a2f');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, 4, 52, 60, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(110,25,18,.28)'; ctx.lineWidth = 1.4;
+    [-26, 0, 26].forEach(dx => { ctx.beginPath(); ctx.ellipse(0, 4, Math.abs(dx) + 8 + tx * 4, 60, 0, 0, Math.PI * 2); ctx.stroke(); });
+    ctx.fillStyle = '#e5bc5b'; ctx.fillRect(-20, -60, 40, 8); ctx.fillRect(-18, 61, 36, 7);
     ctx.strokeStyle = '#ffd573'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(0, 68); ctx.lineTo(Math.sin(t * 0.05) * 6, 108); ctx.stroke();
-
-    // 2027 텍스트
-    ctx.fillStyle = '#fffaf0';
-    ctx.font = '700 22px serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('2027', 0, 4);
-    ctx.restore();
-
-    // 수평선 반짝임
-    ctx.strokeStyle = 'rgba(255,220,140,.4)';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.moveTo(46, 260); ctx.lineTo(274, 260); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, 68); ctx.lineTo(Math.sin(t * 0.05) * 6 - tx * 10, 108); ctx.stroke();
+    ctx.fillStyle = '#fffaf0'; ctx.font = '700 22px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('2027', tx * 4, 4); ctx.restore();
+    ctx.strokeStyle = 'rgba(255,220,140,.4)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(46, 260); ctx.lineTo(274, 260); ctx.stroke();
   }
 
-  function drawBirthday() {
-    const cx = 160;
+  function drawBirthday(tx, ty) {
+    const cx = 160 + tx * 8;
     drawBgGlow(cx, 130, 128, `rgba(255,190,150,${0.18 + progress * 0.28})`);
-
-    // 접시
-    ctx.fillStyle = 'rgba(255,255,255,.22)';
-    ctx.beginPath(); ctx.ellipse(cx, 250, 96, 16, 0, 0, Math.PI * 2); ctx.fill();
-
-    // 1단
+    ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.beginPath(); ctx.ellipse(160, 250, 96, 16, 0, 0, Math.PI * 2); ctx.fill();
     const g1 = ctx.createLinearGradient(cx - 80, 0, cx + 80, 0);
-    g1.addColorStop(0, '#c26b8c'); g1.addColorStop(0.45, '#ff9ec2'); g1.addColorStop(1, '#9e476b');
-    ctx.fillStyle = g1;
-    ctx.fillRect(cx - 78, 186, 156, 62);
+    g1.addColorStop(0, '#c26b8c'); g1.addColorStop(0.45 + tx * 0.15, '#ff9ec2'); g1.addColorStop(1, '#9e476b');
+    ctx.fillStyle = g1; ctx.fillRect(cx - 78, 186, 156, 62);
     ctx.beginPath(); ctx.ellipse(cx, 248, 78, 12, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#fff6f0';
-    ctx.beginPath(); ctx.ellipse(cx, 186, 78, 14, 0, 0, Math.PI * 2); ctx.fill();
-
-    // 2단
+    ctx.fillStyle = '#fff6f0'; ctx.beginPath(); ctx.ellipse(cx, 186, 78, 14, 0, 0, Math.PI * 2); ctx.fill();
     const g2 = ctx.createLinearGradient(cx - 52, 0, cx + 52, 0);
-    g2.addColorStop(0, '#d88c48'); g2.addColorStop(0.45, '#ffd485'); g2.addColorStop(1, '#b56e31');
-    ctx.fillStyle = g2;
-    ctx.fillRect(cx - 52, 134, 104, 52);
-    ctx.fillStyle = '#fff8ee';
-    ctx.beginPath(); ctx.ellipse(cx, 134, 52, 11, 0, 0, Math.PI * 2); ctx.fill();
-
-    // 촛불 3개
+    g2.addColorStop(0, '#d88c48'); g2.addColorStop(0.45 + tx * 0.15, '#ffd485'); g2.addColorStop(1, '#b56e31');
+    ctx.fillStyle = g2; ctx.fillRect(cx - 52, 134, 104, 52);
+    ctx.fillStyle = '#fff8ee'; ctx.beginPath(); ctx.ellipse(cx, 134, 52, 11, 0, 0, Math.PI * 2); ctx.fill();
     [-26, 0, 26].forEach((dx, i) => {
-      const x = cx + dx, y = 96;
-      ctx.fillStyle = i === 1 ? '#ffe07d' : '#ff9dc6';
-      ctx.fillRect(x - 4, y, 8, 36);
-      const flick = Math.sin(t * 0.22 + i * 2) * 2;
+      const x = cx + dx, y = 96 + ty * 3;
+      ctx.fillStyle = i === 1 ? '#ffe07d' : '#ff9dc6'; ctx.fillRect(x - 4, y, 8, 36);
+      const flick = Math.sin(t * 0.22 + i * 2) * 2 - tx * 3;
       const flameS = popped ? 0.25 : 1 + progress * 0.35;
       drawBgGlow(x, y - 10, 22 * flameS, `rgba(255,214,98,${popped ? 0.2 : 0.65})`);
-      ctx.fillStyle = '#fff6c2';
-      ctx.beginPath();
-      ctx.ellipse(x + flick * 0.3, y - 9, 5 * flameS, 10 * flameS, 0, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.fillStyle = '#fff6c2'; ctx.beginPath(); ctx.ellipse(x + flick * 0.35, y - 9, 5 * flameS, 10 * flameS, 0, 0, Math.PI * 2); ctx.fill();
     });
   }
 
-  function drawHoliday() {
-    const cx = 160, cy = 128;
+  function drawHoliday(tx, ty) {
+    const cx = 160 + tx * 10, cy = 128 + ty * 6;
     drawBgGlow(cx, cy, 136, `rgba(255,230,150,${0.22 + progress * 0.35})`);
-
-    // 보름달
-    const mg = ctx.createRadialGradient(cx - 18, cy - 18, 10, cx, cy, 66);
-    mg.addColorStop(0, '#fffdf0');
-    mg.addColorStop(0.75, '#ffe399');
-    mg.addColorStop(1, '#e8b658');
-    ctx.fillStyle = mg;
-    ctx.beginPath(); ctx.arc(cx, cy, 64 + progress * 6, 0, Math.PI * 2); ctx.fill();
-
-    // 낙관 福
-    ctx.save();
-    ctx.fillStyle = 'rgba(178,48,38,.86)';
-    ctx.fillRect(cx - 18, cy - 18, 36, 36);
-    ctx.fillStyle = '#fff5e6';
-    ctx.font = '700 22px serif';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText('福', cx, cy + 1);
-    ctx.restore();
-
-    // 한옥 기와 실루엣
+    const mg = ctx.createRadialGradient(cx - 18 + tx * 12, cy - 18, 10, cx, cy, 66);
+    mg.addColorStop(0, '#fffdf0'); mg.addColorStop(0.75, '#ffe399'); mg.addColorStop(1, '#e8b658');
+    ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(cx, cy, 64 + progress * 6, 0, Math.PI * 2); ctx.fill();
+    ctx.save(); ctx.fillStyle = 'rgba(178,48,38,.88)'; ctx.fillRect(cx - 18, cy - 18, 36, 36);
+    ctx.fillStyle = '#fff5e6'; ctx.font = '700 22px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('福', cx, cy + 1); ctx.restore();
+    const hx = 160 - tx * 6;
     ctx.fillStyle = '#121826';
-    ctx.beginPath();
-    ctx.moveTo(42, 232);
-    ctx.quadraticCurveTo(100, 224, 160, 198);
-    ctx.quadraticCurveTo(220, 224, 278, 232);
-    ctx.lineTo(256, 244);
-    ctx.lineTo(64, 244);
-    ctx.closePath(); ctx.fill();
-    ctx.fillRect(88, 244, 144, 22);
-    // 창호지 따뜻한 불빛
-    ctx.fillStyle = `rgba(255,214,126,${0.45 + progress * 0.5})`;
-    ctx.fillRect(142, 248, 36, 16);
+    ctx.beginPath(); ctx.moveTo(hx - 118, 232); ctx.quadraticCurveTo(hx - 60, 224, hx, 198);
+    ctx.quadraticCurveTo(hx + 60, 224, hx + 118, 232); ctx.lineTo(hx + 96, 244); ctx.lineTo(hx - 96, 244); ctx.closePath(); ctx.fill();
+    ctx.fillRect(hx - 72, 244, 144, 22);
+    ctx.fillStyle = `rgba(255,214,126,${0.45 + progress * 0.5})`; ctx.fillRect(hx - 18, 248, 36, 16);
   }
 
-  function drawLotus() {
-    const cx = 160, cy = 190;
-    const bloom = 0.25 + progress * 0.85;
-    drawBgGlow(cx, cy - 28, 130, `rgba(247,208,150,${0.16 + progress * 0.34})`);
-
-    // 연못 물결
+  function drawLotus(tx, ty) {
+    const cx = 160 + tx * 8, cy = 190 + ty * 4, bloom = 0.25 + progress * 0.85;
+    drawBgGlow(cx, cy - 28, 132, `rgba(247,208,150,${0.16 + progress * 0.36})`);
     for (let i = 0; i < 3; i++) {
-      ctx.strokeStyle = `rgba(255,232,185,${0.25 - i * 0.06})`;
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.ellipse(cx, 238, 70 + i * 26 + progress * 16 + Math.sin(t * 0.05 + i) * 3, 12 + i * 4, 0, 0, Math.PI * 2);
-      ctx.stroke();
+      ctx.strokeStyle = `rgba(255,232,185,${0.25 - i * 0.06})`; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.ellipse(160, 238, 70 + i * 26 + progress * 16 + Math.sin(t * 0.05 + i) * 3, 12 + i * 4, 0, 0, Math.PI * 2); ctx.stroke();
     }
-
-    // 바깥 꽃잎 → 안쪽 꽃잎
     const layers = [
       { n: 7, len: 84, wid: 26, spread: 1.05 * bloom, col: '#d88ca4' },
       { n: 5, len: 74, wid: 24, spread: 0.72 * bloom, col: '#f2b8c6' },
@@ -746,29 +651,18 @@ function createSceneRenderer(canvas, themeId, onReveal) {
     layers.forEach(ly => {
       for (let i = 0; i < ly.n; i++) {
         const u = ly.n === 1 ? 0 : (i / (ly.n - 1)) * 2 - 1;
-        const ang = u * ly.spread;
-        ctx.save();
-        ctx.translate(cx, cy + 28);
-        ctx.rotate(ang);
+        ctx.save(); ctx.translate(cx, cy + 28); ctx.rotate(u * ly.spread + tx * 0.08);
         const pg = ctx.createLinearGradient(0, 0, 0, -ly.len);
-        pg.addColorStop(0, '#c86f8c');
-        pg.addColorStop(0.55, ly.col);
-        pg.addColorStop(1, '#fffaf5');
-        ctx.fillStyle = pg;
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
+        pg.addColorStop(0, '#c86f8c'); pg.addColorStop(0.55, ly.col); pg.addColorStop(1, '#fffaf5');
+        ctx.fillStyle = pg; ctx.beginPath(); ctx.moveTo(0, 0);
         ctx.bezierCurveTo(-ly.wid, -ly.len * 0.35, -ly.wid * 0.7, -ly.len * 0.85, 0, -ly.len);
         ctx.bezierCurveTo(ly.wid * 0.7, -ly.len * 0.85, ly.wid, -ly.len * 0.35, 0, 0);
-        ctx.fill();
-        ctx.restore();
+        ctx.fill(); ctx.restore();
       }
     });
-
-    // 금빛 꽃술
     if (progress > 0.2) {
       drawBgGlow(cx, cy - 18, 34 * progress, 'rgba(255,224,132,.55)');
-      ctx.fillStyle = '#ffd56b';
-      ctx.beginPath(); ctx.arc(cx, cy - 12, 10 * progress, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffd56b'; ctx.beginPath(); ctx.arc(cx, cy - 12, 10 * progress, 0, Math.PI * 2); ctx.fill();
     }
   }
 
@@ -776,18 +670,16 @@ function createSceneRenderer(canvas, themeId, onReveal) {
     if (stopFlag) return;
     t++;
     if (started && progress < 1) {
-      progress = Math.min(1, progress + (themeId === 'xmas' ? 0.011 : 0.018));
-      if (progress >= 0.96 && !popped) {
-        popped = true;
-        onReveal && onReveal();
-      }
+      progress = Math.min(1, progress + (themeId === 'xmas' ? 0.011 : 0.017));
+      if (progress >= 0.96 && !popped) { popped = true; onReveal && onReveal(); }
     }
+    const tilt = getTilt();
     ctx.clearRect(0, 0, W, H);
-    if (themeId === 'xmas') drawXmas();
-    else if (themeId === 'newyear') drawNewYear();
-    else if (themeId === 'birthday') drawBirthday();
-    else if (themeId === 'holiday') drawHoliday();
-    else drawLotus();
+    if (themeId === 'xmas') drawXmas(tilt.x, tilt.y);
+    else if (themeId === 'newyear') drawNewYear(tilt.x, tilt.y);
+    else if (themeId === 'birthday') drawBirthday(tilt.x, tilt.y);
+    else if (themeId === 'holiday') drawHoliday(tilt.x, tilt.y);
+    else drawLotus(tilt.x, tilt.y);
     raf = requestAnimationFrame(loop);
   }
   loop();
@@ -795,11 +687,12 @@ function createSceneRenderer(canvas, themeId, onReveal) {
   return {
     trigger() {
       if (started) {
+        playThemeSound(themeId, isMuted());
         if (popped) onReveal && onReveal(true);
         return;
       }
       started = true;
-      playChime(themeId);
+      playThemeSound(themeId, isMuted());
     },
     destroy() { stopFlag = true; cancelAnimationFrame(raf); }
   };
@@ -809,7 +702,7 @@ function escapeHtml(s) {
   return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-/* === 받는 분 전체 카드 뷰어 === */
+/* === 받는 분 전체 카드 뷰어 (기울기 시차 + 음소거 + 낙관 + 답장 꽃눈) === */
 export async function openGreetingViewer(cardData, onClose) {
   injectStyles();
   const th = THEMES[cardData.theme] || THEMES.lotus;
@@ -833,7 +726,10 @@ export async function openGreetingViewer(cardData, onClose) {
   inner.innerHTML = `
     <div class="gr-top-bar">
       <span class="gr-pill">🪷 마음 쉼터 · ${escapeHtml(th.badge)}</span>
-      <button type="button" class="gr-icon-btn" id="grCloseBtn" aria-label="카드 닫기">×</button>
+      <div class="gr-top-actions">
+        <button type="button" class="gr-icon-btn" id="grSoundBtn" aria-label="소리 끄기">${SOUND_ON_SVG}</button>
+        <button type="button" class="gr-icon-btn" id="grCloseBtn" aria-label="카드 닫기">×</button>
+      </div>
     </div>
     <button type="button" class="gr-scene-btn is-pulse" id="grSceneBtn" aria-label="${escapeHtml(th.tapHint)}">
       <canvas class="gr-scene-canvas" id="grSceneCanvas"></canvas>
@@ -843,7 +739,10 @@ export async function openGreetingViewer(cardData, onClose) {
       <p class="gr-from-line">${fromLabel}</p>
       <h2 class="gr-headline">${escapeHtml(headline)}</h2>
       <p class="gr-body-text">${escapeHtml(cardData.message || th.presets[0])}</p>
-      <p class="gr-sign">${toLabel}${cardData.from ? ` · ${escapeHtml(cardData.from)} 드림` : ''}</p>
+      <div class="gr-sign-row">
+        <p class="gr-sign">${toLabel}${cardData.from ? ` · ${escapeHtml(cardData.from)} 드림` : ''}<span class="gr-sign-note">${escapeHtml(th.sealNote)}</span></p>
+        <div class="gr-seal" aria-hidden="true">${th.seal}</div>
+      </div>
     </div>
     <div class="gr-reply-box" id="grReplyBox">
       <h4>💌 답장 인사 남기기</h4>
@@ -863,6 +762,16 @@ export async function openGreetingViewer(cardData, onClose) {
   wrap.appendChild(inner);
   document.body.appendChild(wrap);
 
+  let muted = false;
+  const tilt = { x: 0, y: 0 };
+  const soundBtn = inner.querySelector('#grSoundBtn');
+  soundBtn.addEventListener('click', () => {
+    muted = !muted;
+    soundBtn.classList.toggle('is-muted', muted);
+    soundBtn.innerHTML = muted ? SOUND_OFF_SVG : SOUND_ON_SVG;
+    soundBtn.setAttribute('aria-label', muted ? '소리 켜기' : '소리 끄기');
+  });
+
   const confetti = createConfetti(confCanvas, th.id);
   const sceneBtn = inner.querySelector('#grSceneBtn');
   const tapHint = inner.querySelector('#grTapHint');
@@ -871,38 +780,61 @@ export async function openGreetingViewer(cardData, onClose) {
   const replyList = inner.querySelector('#grReplyList');
   const replyStatus = inner.querySelector('#grReplyStatus');
 
+  function applyTilt(nx, ny) {
+    tilt.x = Math.max(-1, Math.min(1, nx));
+    tilt.y = Math.max(-1, Math.min(1, ny));
+    revealCard.style.setProperty('--gr-ry', `${(tilt.x * 6.5).toFixed(2)}deg`);
+    revealCard.style.setProperty('--gr-rx', `${(-tilt.y * 5.0).toFixed(2)}deg`);
+    revealCard.style.setProperty('--gr-sheen', `${(-25 + tilt.x * 42).toFixed(1)}%`);
+    revealCard.style.setProperty('--gr-sheen-y', `${(tilt.y * 16).toFixed(1)}%`);
+  }
+
+  const onOrient = e => {
+    if (e.gamma == null || e.beta == null) return;
+    applyTilt(e.gamma / 28, (e.beta - 42) / 30);
+  };
+  const onPointerMove = e => {
+    if (e.pointerType === 'touch' && !revealCard.classList.contains('is-open')) return;
+    const r = wrap.getBoundingClientRect();
+    applyTilt(((e.clientX - r.left) / (r.width || 1) - 0.5) * 2, ((e.clientY - r.top) / (r.height || 1) - 0.5) * 2);
+  };
+  window.addEventListener('deviceorientation', onOrient, true);
+  wrap.addEventListener('pointermove', onPointerMove);
+
+  function askGyroIfIOS() {
+    try {
+      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+        DeviceOrientationEvent.requestPermission().catch(() => {});
+      }
+    } catch (e) {}
+  }
+
   let snowTimer = null;
   const scene = createSceneRenderer(inner.querySelector('#grSceneCanvas'), th.id, (again) => {
-    playStarPop();
+    playStarPop(muted);
     const r = sceneBtn.getBoundingClientRect();
-    confetti.burst(r.left + r.width / 2, r.top + r.height * 0.28, again ? 55 : 105);
+    confetti.burst(r.left + r.width / 2, r.top + r.height * 0.28, again ? 55 : 108);
     if (!again) {
       sceneBtn.classList.remove('is-pulse');
-      tapHint.textContent = '한 번 더 톡 누르면 꽃눈이 또 내려요';
+      tapHint.textContent = '기울여 보시거나 한 번 더 톡 누르면 소리와 꽃눈이 또 펼쳐져요';
       revealCard.classList.add('is-open');
       if (cardData.id) replyBox.classList.add('is-open');
       else replyBox.style.display = 'none';
-      confetti.snow(34);
+      confetti.snow(36);
       snowTimer = setInterval(() => confetti.snow(14), 1900);
     }
-  });
+  }, () => tilt, () => muted);
 
-  sceneBtn.addEventListener('click', () => scene.trigger());
+  sceneBtn.addEventListener('click', () => { askGyroIfIOS(); scene.trigger(); });
 
-  // 답장 불러오기 & 등록
   async function refreshReplies() {
     if (!cardData.id) return;
     const rows = await loadReplies(cardData.id);
-    if (!rows.length) {
-      replyList.innerHTML = '';
-      return;
-    }
     replyList.innerHTML = rows.map(r => `<div class="gr-reply-item"><b>${escapeHtml(r.name)}</b><span>${escapeHtml(r.text)}</span></div>`).join('');
   }
   if (cardData.id) refreshReplies();
 
-  const replyForm = inner.querySelector('#grReplyForm');
-  replyForm.addEventListener('submit', async e => {
+  inner.querySelector('#grReplyForm').addEventListener('submit', async e => {
     e.preventDefault();
     if (!cardData.id) return;
     const name = inner.querySelector('#grReplyName').value.trim();
@@ -914,6 +846,8 @@ export async function openGreetingViewer(cardData, onClose) {
       await saveReply(cardData.id, name, text);
       inner.querySelector('#grReplyText').value = '';
       replyStatus.textContent = '따뜻한 답장을 남겼어요!';
+      playStarPop(muted);
+      confetti.burst(window.innerWidth / 2, window.innerHeight * 0.62, 46);
       await refreshReplies();
     } catch (err) {
       replyStatus.textContent = '지금은 저장이 잠시 안 됩니다. 조금 뒤 다시 눌러 주세요.';
@@ -924,6 +858,8 @@ export async function openGreetingViewer(cardData, onClose) {
 
   function cleanup() {
     if (snowTimer) clearInterval(snowTimer);
+    window.removeEventListener('deviceorientation', onOrient, true);
+    wrap.removeEventListener('pointermove', onPointerMove);
     scene.destroy();
     confetti.destroy();
     wrap.remove();
@@ -939,13 +875,10 @@ export async function openGreetingViewer(cardData, onClose) {
     } catch (e) {}
     cleanup();
   });
-  inner.querySelector('#grMakeMineBtn').addEventListener('click', () => {
-    cleanup();
-    openGreetingComposer();
-  });
+  inner.querySelector('#grMakeMineBtn').addEventListener('click', () => { cleanup(); openGreetingComposer(); });
 }
 
-/* === 보내는 분 카드 작성기 === */
+/* === 보내는 분 카드 작성기 (테마별 실시간 배너 + 낙관 미리보기) === */
 export function openGreetingComposer() {
   injectStyles();
   const prev = document.getElementById('grComposer');
@@ -965,9 +898,16 @@ export function openGreetingComposer() {
     <div class="gr-box">
       <button type="button" class="gr-x" id="grCompX" aria-label="닫기">×</button>
       <h3 class="gr-title">💌 인사카드 보내기</h3>
-      <p class="gr-sub">테마를 고르고 링크를 카카오톡으로 보내면, 받는 분이 톡 눌러 빛과 꽃눈을 열 수 있어요.</p>
+      <p class="gr-sub">테마마다 <b>소리·빛·낙관</b>이 달라져요. 카톡 링크를 누르면 3D 느낌 시차 카드와 꽃눈이 펼쳐집니다.</p>
       <div class="gr-themes" id="grThemeGrid">
         ${THEME_LIST.map(id => `<button type="button" class="gr-tbtn${id === selectedTheme ? ' is-on' : ''}" data-theme="${id}">${themeIcon(id)}<span>${THEMES[id].short}</span></button>`).join('')}
+      </div>
+      <div class="gr-comp-preview" id="grCompPreview" style="background:${THEMES[selectedTheme].bgLight}">
+        <div class="gr-comp-preview-txt">
+          <b id="grPrevHead">${THEMES[selectedTheme].headline}</b>
+          <span id="grPrevNote">${THEMES[selectedTheme].sealNote}</span>
+        </div>
+        <div class="gr-seal-mini" id="grPrevSeal">${THEMES[selectedTheme].seal}</div>
       </div>
       <div class="gr-row">
         <div class="gr-field">
@@ -1005,13 +945,22 @@ export function openGreetingComposer() {
   const shareBox = wrap.querySelector('#grShareBox');
   const shareUrl = wrap.querySelector('#grShareUrl');
   const shareHint = wrap.querySelector('#grShareHint');
+  const prevBox = wrap.querySelector('#grCompPreview');
+  const prevHead = wrap.querySelector('#grPrevHead');
+  const prevNote = wrap.querySelector('#grPrevNote');
+  const prevSeal = wrap.querySelector('#grPrevSeal');
 
   wrap.querySelectorAll('.gr-tbtn').forEach(btn => {
     btn.addEventListener('click', () => {
       selectedTheme = btn.dataset.theme;
       presetIdx = 0;
+      const th = THEMES[selectedTheme];
       wrap.querySelectorAll('.gr-tbtn').forEach(b => b.classList.toggle('is-on', b === btn));
-      msgEl.value = THEMES[selectedTheme].presets[0];
+      prevBox.style.background = th.bgLight;
+      prevHead.textContent = th.headline;
+      prevNote.textContent = th.sealNote;
+      prevSeal.textContent = th.seal;
+      msgEl.value = th.presets[0];
       shareBox.hidden = true;
     });
   });
@@ -1032,9 +981,7 @@ export function openGreetingComposer() {
     };
   }
 
-  wrap.querySelector('#grPreviewBtn').addEventListener('click', () => {
-    openGreetingViewer(readDraft());
-  });
+  wrap.querySelector('#grPreviewBtn').addEventListener('click', () => openGreetingViewer(readDraft()));
 
   wrap.querySelector('#grCreateBtn').addEventListener('click', async () => {
     const data = readDraft();
@@ -1075,7 +1022,7 @@ export function openGreetingComposer() {
     const title = data.from ? `${data.from}님이 보낸 ${th.badge}` : `마음 쉼터 · ${th.badge}`;
     if (navigator.share) {
       try {
-        await navigator.share({ title, text: `${title}\n톡 눌러 빛과 꽃눈을 열어 보세요.`, url: shareUrl.value });
+        await navigator.share({ title, text: `${title}\n톡 눌러 빛과 소리, 꽃눈을 열어 보세요.`, url: shareUrl.value });
         return;
       } catch (e) {}
     }
