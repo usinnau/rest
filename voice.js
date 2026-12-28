@@ -649,7 +649,7 @@ export function mountVoice(panelEl, ctx){
         coachTimer = setTimeout(() => {
           coachNodes.forEach(n => n.classList.remove('on'));
           setTimeout(clearCoachTips, 300);
-        }, 5000);
+        }, 7000);
       }
     }, 320);
   }
