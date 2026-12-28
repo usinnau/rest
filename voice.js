@@ -1218,7 +1218,7 @@ export function mountVoice(panelEl, ctx){
       document.body.classList.remove('vc-mini-on');
     }
   }
-  const scrubEl = mini.querySelector('#vcMiniSub') || mini.querySelector('.vc-mini-sub') || mini.querySelector('#vcMiniLyric') || miniMain;
+  const scrubEl = mini.querySelector('#vcMiniTitle') || miniMain;
   let mmStartX = 0, mmStartT = 0, mmTargetT = 0, mmDragging = false, mmSuppressClick = false;
   scrubEl.style.touchAction = 'none';
   scrubEl.addEventListener('pointerdown', (e) => {
