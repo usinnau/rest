@@ -1,4 +1,4 @@
-/* voice.js v261228-0927b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261228-0929b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -650,7 +650,9 @@ export function mountVoice(panelEl, ctx){
     const cb = $('#vcSelClear');
     if (cb){
       cb.hidden = !n;
-      if (n){
+      const selKey = [...selSet].sort().join(',');
+      if (n && cb._selKey !== selKey){
+        cb._selKey = selKey;
         /* 선택이 바뀔 때마다 커졌다가 3초 뒤 ×만 남게 작아집니다 */
         cb.classList.remove('shrunk','shrinking'); cb.style.maxWidth = '220px';
         clearTimeout(cb._t);
