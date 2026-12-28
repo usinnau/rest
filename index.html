@@ -4519,16 +4519,15 @@ document.addEventListener('visibilitychange', ()=>{ if (!document.hidden) syncJa
 /* ============================================================
    상단 미니 라디오 (수행 칩 옆 · 자동재생 없음)
    · 페이지를 열기만 해서는 소리가 나지 않습니다 (preload="none")
-   · 셀렉트가 ‘라디오’(빈 값)일 때 ▶ 를 누르면 다섯 채널 중 하나를 골라 재생합니다
+   · 셀렉트가 ‘라디오’(빈 값)일 때 ▶ 를 누르면 기본 채널 중 하나를 골라 재생합니다
    · 셀렉트에서 채널을 고르면 그 채널로 바로, ‘라디오’를 다시 고르면 정지합니다
    · 새로고침으로 다시 열었고 듣고 있었다면 마지막 채널로 조용히 이어 듣습니다
      (탭·브라우저를 닫았다 열면 늘 ‘라디오’ · 정지 상태)
-   · HLS 는 기기가 네이티브로 재생하면 그대로, 아니면 처음 한 번만 hls.js 를 받아 씁니다
    · <audio> 는 탭 패널 바깥에 있어 탭을 옮겨도 소리가 끊기지 않습니다
    ============================================================ */
 const RADIO_CHANNELS = [
-  { name:'자연의 소리', hls:false, tracks:['audio/radio/nature1.mp3','audio/radio/nature2.mp3','audio/radio/nature3.mp3','audio/radio/nature4.mp3','audio/radio/nature5.mp3','audio/radio/nature6.mp3','audio/radio/nature7.mp3','audio/radio/nature8.mp3','audio/radio/nature9.mp3','audio/radio/nature10.mp3','audio/radio/nature11.mp3','audio/radio/nature12.mp3','audio/radio/nature13.mp3','audio/radio/nature14.mp3'] },
-  { name:'명상 음악', hls:false, tracks:['audio/radio/meditation1.mp3','audio/radio/meditation2.mp3','audio/radio/meditation3.mp3','audio/radio/meditation4.mp3','audio/radio/meditation5.mp3','audio/radio/meditation6.mp3','audio/radio/meditation7.mp3','audio/radio/meditation8.mp3','audio/radio/meditation9.mp3','audio/radio/meditation10.mp3','audio/radio/meditation11.mp3','audio/radio/meditation12.mp3','audio/radio/meditation13.mp3','audio/radio/meditation14.mp3','audio/radio/meditation15.mp3'] }
+  { name:'자연의 소리', tracks:['audio/radio/nature1.mp3','audio/radio/nature2.mp3','audio/radio/nature3.mp3','audio/radio/nature4.mp3','audio/radio/nature5.mp3','audio/radio/nature6.mp3','audio/radio/nature7.mp3','audio/radio/nature8.mp3','audio/radio/nature9.mp3','audio/radio/nature10.mp3','audio/radio/nature11.mp3','audio/radio/nature12.mp3','audio/radio/nature13.mp3','audio/radio/nature14.mp3'] },
+  { name:'명상 음악', tracks:['audio/radio/meditation1.mp3','audio/radio/meditation2.mp3','audio/radio/meditation3.mp3','audio/radio/meditation4.mp3','audio/radio/meditation5.mp3','audio/radio/meditation6.mp3','audio/radio/meditation7.mp3','audio/radio/meditation8.mp3','audio/radio/meditation9.mp3','audio/radio/meditation10.mp3','audio/radio/meditation11.mp3','audio/radio/meditation12.mp3','audio/radio/meditation13.mp3','audio/radio/meditation14.mp3','audio/radio/meditation15.mp3'] }
 ];
 let radioLastSrc = '';
 function radioPickTrack(ch){
@@ -4541,7 +4540,6 @@ function radioPickTrack(ch){
 }
 const RADIO_SESSION = 'shimteo.radio.session';  // 새로고침해도 이어 들을 채널 (탭을 닫으면 비워집니다)
 const RADIO_LS = 'shimteo.radio.channel';       // 나갔다 들어와도 고른 채널 기억 (정지 상태 유지)
-const RADIO_HLS_JS = 'https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js';
 const RADIO_FAIL_MSG = '음원을 준비하고 있습니다. 잠시 뒤 다시 눌러 주세요';
 const radioAudio = $('#radioAudio');
 const radioPlayBtn = $('#radioPlay');
@@ -4549,8 +4547,6 @@ const radioSelect = $('#radioSelect');
 const radioPlayBtns = [radioPlayBtn].filter(Boolean);
 const radioSelects = [radioSelect].filter(Boolean);
 let radioCur = null;      // 지금 연결한 채널 (연결 중 포함)
-let radioHls = null;      // hls.js 인스턴스
-let radioHlsLoad = null;  // hls.js 를 한 번만 받아 두는 약속
 let radioSeq = 0;         // 연달아 누를 때 늦게 도착한 연결을 버리기 위한 표
 let radioWatch = null;    // 너무 오래 '연결 중'에 머물면 안내하고 되돌리는 시계
 
@@ -4587,19 +4583,6 @@ function radioState(st, ch){
   const label = ch ? `${ch.name} ${playing ? '재생 중' : (loading ? '연결 중' : '정지')}` : (loading ? '라디오 연결 중' : '라디오 꺼짐');
   const stateEl = $('#radioState'); if (stateEl) stateEl.textContent = label;
 }
-function radioLoadHls(){
-  if (window.Hls) return Promise.resolve(window.Hls);
-  if (radioHlsLoad) return radioHlsLoad;
-  radioHlsLoad = new Promise((resolve, reject) => {
-    const s = document.createElement('script');
-    s.src = RADIO_HLS_JS; s.async = true;
-    s.onload = () => window.Hls ? resolve(window.Hls) : reject(new Error('hls.js 없음'));
-    s.onerror = () => reject(new Error('hls.js 를 받지 못했습니다'));
-    document.head.appendChild(s);
-  });
-  radioHlsLoad.catch(() => { radioHlsLoad = null; });   // 실패하면 다음에 다시 시도할 수 있게
-  return radioHlsLoad;
-}
 /* 정지 : 셀렉트도 ‘라디오’로 돌려, 멈춘 상태가 한눈에 보이게 합니다.
    opts.keep 가 있으면 고른 채널 이름은 그대로 두어(브라우저가 자동재생을 막았거나 방송이 잠시
    응답하지 않을 때) ▶ 한 번으로 그 채널을 다시 이어 들을 수 있게 합니다. */
@@ -4612,7 +4595,6 @@ function radioStop(opts){
   radioState('idle', null);
   if (!keep) radioPaintSelect('');
   try { radioAudio.pause(); } catch(e){}
-  if (radioHls){ try { radioHls.destroy(); } catch(e){} radioHls = null; }
   try { radioAudio.removeAttribute('src'); radioAudio.load(); } catch(e){}   // 빈 src 오류는 위에서 이미 꺼진 상태라 무시됩니다
 }
 function radioFail(){
@@ -4638,32 +4620,10 @@ async function radioStart(ch, opts){
     if (my !== radioSeq || radioPlayBtn.dataset.state !== 'loading') return;
     if (silent) radioStop({ keep: true }); else radioFail();
   }, 15000);
-  const nativeHls = !!radioAudio.canPlayType('application/vnd.apple.mpegurl');
   try {
-    if (radioHls){ try { radioHls.destroy(); } catch(e){} radioHls = null; }
-    if (ch.hls && !nativeHls){
-      const Hls = await radioLoadHls();
-      if (my !== radioSeq) return;
-      if (!Hls.isSupported()) throw new Error('이 브라우저는 HLS 재생을 지원하지 않습니다');
-      const h = new Hls({ enableWorker:true, backBufferLength:60 });
-      radioHls = h;
-      h.on(Hls.Events.ERROR, (ev, data) => {
-        if (!data || !data.fatal) return;
-        console.warn('[쉼터 라디오] HLS 오류', data.type, data.details);
-        if (my === radioSeq) radioFail();
-      });
-      await new Promise((resolve, reject) => {
-        h.on(Hls.Events.MANIFEST_PARSED, resolve);
-        h.on(Hls.Events.ERROR, (ev, data) => { if (data && data.fatal) reject(new Error(data.details || 'HLS')); });
-        h.loadSource(ch.src);
-        h.attachMedia(radioAudio);
-      });
-      if (my !== radioSeq) return;
-    } else {
-      const src = radioPickTrack(ch);
-      if (!src) throw new Error('재생할 음원이 없습니다');
-      radioAudio.src = src;
-    }
+    const src = radioPickTrack(ch);
+    if (!src) throw new Error('재생할 음원이 없습니다');
+    radioAudio.src = src;
     await radioAudio.play();
     if (my !== radioSeq) return;
     radioMarkPlaying(true, ch.name);
@@ -4734,7 +4694,7 @@ async function radioAddVoiceTop(){
     top.forEach(({ t, n }) => {
       const name = 'vc:' + t.id;
       if (radioByName(name)) return;
-      RADIO_CHANNELS.push({ name, label: (t.title || '무제') + ' ♥' + n, hls:false, tracks:[t.src] });
+      RADIO_CHANNELS.push({ name, label: (t.title || '무제') + ' ♥' + n, tracks:[t.src] });
       radioSelects.forEach(sel => {
         const o = document.createElement('option');
         o.value = name; o.textContent = (t.title || '무제') + ' ♥' + n;
@@ -4817,7 +4777,7 @@ radioPlayBtns.forEach((btn, i) => btn.addEventListener('click', () => {
   const picked = radioByName(sel ? sel.value : '');
   const ch = picked || radioRandom();
   radioSaveChannel(ch.name);
-  radioStart(ch);                                              // ‘라디오’면 다섯 채널 중 하나를 골라 재생
+  radioStart(ch);                                              // ‘라디오’면 기본 채널 중 하나를 골라 재생
 }));
 radioBuild();
 radioResumeOnReload();
