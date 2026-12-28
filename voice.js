@@ -1228,10 +1228,9 @@ export function mountVoice(panelEl, ctx){
     if (curId && tracks.some(x => x.id === curId)) openDetail(curId);
     updateMini();
   });
-  miniLoop.addEventListener('click', () => { toggleLoop(); });
-  miniPause.addEventListener('click', () => {
-    try {
-      if (audio.paused){ stopOtherSound(); const p = audio.play(); if (p && p.catch) p.catch(() => {}); }
+  miniLoop.addEventListener('click', () => { toggleLoop(); showVcPop(miniLoop, loop ? '반복 켬' : '반복 끔'); });
+  miniPause.addEventListener('click', () => { const willPause = !audio.paused; try {
+      if (audio.paused){ stopOtherSound(); const p = audio.play(); if (p && p.catch) p.catch(() => { showVcPop(miniPause, willPause ? '일시정지' : '재생'); }); }
       else audio.pause();
     } catch(e){}
     syncUI(); updateMini();
