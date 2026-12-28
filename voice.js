@@ -919,7 +919,15 @@ export function mountVoice(panelEl, ctx){
   /* 반복 듣기: 선택곡 1곡이면 그 곡만 계속, 2곡 이상이면 마지막 곡 뒤 처음 곡부터 다시 */
   function applyLoop(){ audio.loop = loop && !(queueOn && selQueue().length >= 2); }
   function playQueue(fromId){
-    if (!playTable.length && selSet.size) playTable = [...selSet];
+    if (selSet.size){
+      const ids = selQueue().map(t => t.id);
+      if (ids.length && (playTable.length !== ids.length || playTable.some(x => !selSet.has(x)))){
+        playTable = ids;
+        tableIdx = curId ? ids.indexOf(curId) : -1;
+      }
+    } else if (!playTable.length && selSet.size){
+      playTable = [...selSet];
+    }
     if (!playTable.length) return false;
     let ni = tableIdx + 1;
     if (ni >= playTable.length){ if (!loop && fromId) return false; ni = 0; }
@@ -1321,9 +1329,20 @@ export function mountVoice(panelEl, ctx){
       busy = false; btn.disabled = false; btn.textContent = old;
     }
   }
-  $('#vcQueuePlay').addEventListener('click', () => { queueStartId = ''; playQueue(''); });
+  $('#vcQueuePlay').addEventListener('click', () => {
+    queueStartId = '';
+    if (selSet.size){
+      const ids = selQueue().map(t => t.id);
+      if (!ids.length) return;
+      playTable = ids;
+      const ci = curId ? ids.indexOf(curId) : -1;
+      tableIdx = ci >= 0 ? ci : -1;
+      queueOn = ids.length >= 2;
+    }
+    playQueue('');
+  });
   $('#vcSelClear').addEventListener('click', () => {
-    selSet.clear(); saveSel(); queueOn = false; queueStartId = '';
+    selSet.clear(); saveSel(); queueOn = false; queueStartId = ''; playTable = []; tableIdx = -1;
     paintSel(); syncUI();
   });
   const vcRandomBtn = $('#vcRandom');
@@ -1350,8 +1369,9 @@ export function mountVoice(panelEl, ctx){
       if (selSet.has(curId) && !audio.paused){ audio.pause(); return; }
       if (selSet.has(curId) && audio.paused && curId){ audio.play().catch(() => {}); return; }
       const q = selQueue(); if (!q.length) return;
-      queueOn = true; queueStartId = q[0].id;
-      playTrack(q[0].id, true); return;
+      playTable = q.map(t => t.id); tableIdx = 0;
+      queueOn = playTable.length >= 2; queueStartId = playTable[0];
+      playTrack(playTable[0], true); return;
     }
     /* 오늘의 마음: 새로 들어올 때 한 곡을 정해 두고, 탭을 오가도 그 곡 그대로입니다 */
     if (!todayMindId || !tracks.some(t => t.id === todayMindId && !t.hidden)){
