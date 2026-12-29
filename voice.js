@@ -838,6 +838,26 @@ export function mountVoice(panelEl, ctx){
   }
 
   /* ---------- 상세(가사) 보기 ---------- */
+  function syncDetailNav(){
+    const dPrev = $('#vcDPrev'), dNext = $('#vcDNext');
+    if (!dPrev && !dNext) return;
+    const visList = tracks.filter(x => !x.hidden);
+    const selList = (typeof selQueue === 'function') ? selQueue().map(sid => visList.find(x => x.id === sid)).filter(Boolean) : [];
+    const navBasis = (selList.length >= 2 && selList.some(x => x.id === detailId)) ? selList : visList;
+    const navIdx = navBasis.findIndex(x => x.id === detailId);
+    const prevT = (navIdx >= 0 && navBasis.length >= 2) ? (navBasis[navIdx - 1] || (loop ? navBasis[navBasis.length - 1] : null)) : null;
+    const nextT = (navIdx >= 0 && navBasis.length >= 2) ? (navBasis[navIdx + 1] || (loop ? navBasis[0] : null)) : null;
+    if (dPrev){
+      dPrev.disabled = !prevT;
+      dPrev.dataset.id = prevT ? prevT.id : '';
+      dPrev.setAttribute('aria-label', prevT ? ('이전 곡 ' + (prevT.title || '무제')) : '이전 곡 없음');
+    }
+    if (dNext){
+      dNext.disabled = !nextT;
+      dNext.dataset.id = nextT ? nextT.id : '';
+      dNext.setAttribute('aria-label', nextT ? ('다음 곡 ' + (nextT.title || '무제')) : '다음 곡 없음');
+    }
+  }
   function openDetail(id, keepScroll){
     const t = tracks.find(x => x.id === id); if (!t) return;
     detailId = id; navView('detail');
@@ -847,25 +867,18 @@ export function mountVoice(panelEl, ctx){
     const back = document.createElement('button'); back.type = 'button'; back.className = 'vc-btn sm';
     back.innerHTML = VC_ICO.back + ' 목록'; back.addEventListener('click', backToList);
     const pnWrap = document.createElement('div'); pnWrap.className = 'vc-dnav-pn';
-    const visList = tracks.filter(x => !x.hidden);
-    const selList = (typeof selQueue === 'function') ? selQueue().map(sid => visList.find(x => x.id === sid)).filter(Boolean) : [];
-    const navBasis = (selList.length >= 2 && selList.some(x => x.id === id)) ? selList : visList;
-    const navIdx = navBasis.findIndex(x => x.id === id);
-    const prevT = (navIdx >= 0 && navBasis.length >= 2) ? (navBasis[navIdx - 1] || (loop ? navBasis[navBasis.length - 1] : null)) : null;
-    const nextT = (navIdx >= 0 && navBasis.length >= 2) ? (navBasis[navIdx + 1] || (loop ? navBasis[0] : null)) : null;
-    const dPrev = document.createElement('button'); dPrev.type = 'button'; dPrev.className = 'vc-btn sm';
-    dPrev.innerHTML = VC_ICO.back + ' 이전'; dPrev.disabled = !prevT;
-    if (prevT){
-      dPrev.setAttribute('aria-label', '이전 곡 ' + (prevT.title || '무제'));
-      dPrev.addEventListener('click', () => { const wasPlaying = !audio.paused && !audio.ended; openDetail(prevT.id); if (wasPlaying) playTrack(prevT.id); });
-    }
-    const dNext = document.createElement('button'); dNext.type = 'button'; dNext.className = 'vc-btn sm';
+    const goNav = (targetId) => {
+      if (!targetId) return;
+      const wasPlaying = !audio.paused && !audio.ended;
+      openDetail(targetId);
+      if (wasPlaying) playTrack(targetId);
+    };
+    const dPrev = document.createElement('button'); dPrev.type = 'button'; dPrev.className = 'vc-btn sm'; dPrev.id = 'vcDPrev';
+    dPrev.innerHTML = VC_ICO.back + ' 이전';
+    dPrev.addEventListener('click', () => { syncDetailNav(); goNav(dPrev.dataset.id); });
+    const dNext = document.createElement('button'); dNext.type = 'button'; dNext.className = 'vc-btn sm'; dNext.id = 'vcDNext';
     dNext.innerHTML = '다음 ' + '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate(180deg)"><path d="m15 18-6-6 6-6"/></svg>';
-    dNext.disabled = !nextT;
-    if (nextT){
-      dNext.setAttribute('aria-label', '다음 곡 ' + (nextT.title || '무제'));
-      dNext.addEventListener('click', () => { const wasPlaying = !audio.paused && !audio.ended; openDetail(nextT.id); if (wasPlaying) playTrack(nextT.id); });
-    }
+    dNext.addEventListener('click', () => { syncDetailNav(); goNav(dNext.dataset.id); });
     pnWrap.append(dPrev, dNext);
     nav.append(back, pnWrap);
     const lc = document.createElement('div'); lc.className = 'vc-lyric-card'; if (t && t.bg) lc.style.setProperty('--vc-bg', `url("./${t.bg}")`);
@@ -1212,6 +1225,7 @@ export function mountVoice(panelEl, ctx){
     }
     const dl = $('#vcDLoop'); if (dl) dl.setAttribute('aria-pressed', String(loop));
     const dc = $('#vcDCheck'); if (dc) dc.setAttribute('aria-pressed', String(selSet.has(detailId)));
+    syncDetailNav();
     miniLoop.setAttribute('aria-pressed', String(loop));
     syncTime(); paintCues(); updateMini();
   }
