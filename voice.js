@@ -99,6 +99,8 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px;min-width:0;max-
   .vc-btn[disabled]{opacity:.55;cursor:default}
   .vc-head{position:relative}
   .vc-random{position:absolute;top:16px;right:16px;width:64px;height:64px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+  .vc-random.on{border:3px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,conic-gradient(#C89A4B var(--rand-p,0%),rgba(182,138,62,.24) 0) border-box}
+  html[data-theme="dark"] .vc-random.on{background:linear-gradient(var(--card),var(--card)) padding-box,conic-gradient(#D8B36C var(--rand-p,0%),rgba(216,179,108,.22) 0) border-box}
   .vc-random svg{width:22px;height:22px;transition:opacity .6s ease,transform .6s ease}
   .vc-random .vc-r-txt{font-size:12px;line-height:1.25;letter-spacing:-.02em;transition:opacity .6s ease,transform .6s ease}
   .vc-random.phase-txt svg{opacity:0;transform:translateY(26px) scale(.7);position:absolute}
@@ -1319,6 +1321,7 @@ export function mountVoice(panelEl, ctx){
     syncShelfAllBar();
     const rPct = dur > 0 ? Math.max(0, Math.min(100, pos / dur * 100)) : 0;
     panelEl.querySelectorAll('.vc-row.on .vc-play').forEach(el => el.style.setProperty('--ring-p', rPct.toFixed(1) + '%'));
+    syncRandomRing();
     if (view === 'detail' && detailId === curId){
       const s = $('#vcDSeek'); if (s){ s.max = dur || 1; s.value = pos; }
       const c = $('#vcDCur'); if (c) c.textContent = fmt(pos);
@@ -1388,6 +1391,7 @@ export function mountVoice(panelEl, ctx){
       return d > 0 ? Math.max(0, Math.min(100, (audio.currentTime || 0) / d * 100)) : 0;
     })() : 0;
     panelEl.querySelectorAll('.vc-row.on .vc-play').forEach(el => el.style.setProperty('--ring-p', ringPct.toFixed(1) + '%'));
+    syncRandomRing();
     syncDetailNav();
     miniLoop.setAttribute('aria-pressed', String(loop));
     syncTime(); paintCues(); updateMini();
@@ -1669,9 +1673,36 @@ export function mountVoice(panelEl, ctx){
     clearTimeout(vcRandomTimer);
     vcRandomTimer = setTimeout(() => { vcRandomBtn.classList.remove('phase-txt'); vcRandomBtn.classList.add('phase-play'); }, 5000);
   }
+  function syncRandomRing(){
+    const rb = $('#vcRandom');
+    if (!rb) return;
+    const on = !audio.ended && !pickRunActive && !shelfRunName && curId && (selSet.size ? selSet.has(curId) : (todayMindId && curId === todayMindId));
+    let pct = 0;
+    if (on){
+      if (selSet.size){
+        const q = selQueue();
+        const ci = q.findIndex(x => x.id === curId);
+        let total = 0, done = 0;
+        for (let i = 0; i < q.length; i++){
+          const d = (i === ci && isFinite(audio.duration) && audio.duration > 0) ? audio.duration : (q[i].duration || 0);
+          total += d;
+          if (i < ci) done += d;
+        }
+        done += Math.max(0, audio.currentTime || 0);
+        pct = total > 0 ? Math.max(0, Math.min(100, done / total * 100)) : 0;
+      } else {
+        const x = tracks.find(k => k.id === curId);
+        const d = (isFinite(audio.duration) && audio.duration > 0) ? audio.duration : (x && x.duration || 0);
+        pct = d > 0 ? Math.max(0, Math.min(100, (audio.currentTime || 0) / d * 100)) : 0;
+      }
+    }
+    rb.classList.toggle('on', !!on);
+    rb.style.setProperty('--rand-p', on ? pct.toFixed(1) + '%' : '0%');
+  }
   function vcRandomIcon(){
     const playing = !audio.paused && !pickRunActive && !shelfRunName && (selSet.size ? selSet.has(curId) : (todayMindId && curId === todayMindId));
     $('#vcRandomIco').innerHTML = playing ? '<path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/>' : '<path d="M8.6 5.2v13.6L19.2 12z"/>';
+    syncRandomRing();
   }
   vcRandomCycle();
   audio.addEventListener('play', () => { if (curId !== todayMindId) vcRandomCycle(); vcRandomIcon(); });
