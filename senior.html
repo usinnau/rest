@@ -4,12 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>마음 쉼터 · 어르신 모드</title>
-<meta name="theme-color" content="#FAF7F2" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#16140F" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F6F1E7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15120E" media="(prefers-color-scheme: dark)">
 <style>
   :root{
+    --fs:22px;
     --bg:#F6F1E7; --card:#FFFDF8; --ink:#221D17; --sub:#5E5346;
     --line:#DDD2BF; --gold:#B38738; --sage:#3E5D46; --accent:#F1E9D9;
+    --heart:#B84E43;
     --btn-shadow:0 3px 10px -4px rgba(34,29,23,.14), 0 1px 2px rgba(34,29,23,.05);
     color-scheme:light;
   }
@@ -17,6 +19,7 @@
     :root{
       --bg:#15120E; --card:#211D17; --ink:#F4EDE1; --sub:#C2B7A3;
       --line:#3E372C; --gold:#D9B569; --sage:#8DBB96; --accent:#2D261C;
+      --heart:#E58276;
       --btn-shadow:0 4px 12px -4px rgba(0,0,0,.45);
       color-scheme:dark;
     }
@@ -46,20 +49,20 @@
     border:1.5px solid var(--line);
     border-radius:20px;
     font-family:"Batang","Noto Serif KR","Nanum Myeongjo",Georgia,serif;
-    font-size:24px;font-weight:700;letter-spacing:.02em;line-height:1.25;
+    font-size:calc(var(--fs) + 2px);font-weight:700;letter-spacing:.02em;line-height:1.25;
     box-shadow:var(--btn-shadow);
     cursor:pointer;
     transition:transform .12s ease, background-color .15s ease;
   }
   .tile:active{transform:scale(.97);background:var(--accent)}
-  .tile-wide{grid-column:1 / -1;border:1.5px solid var(--gold);background:linear-gradient(180deg,var(--card),var(--accent));font-size:26px;letter-spacing:.04em}
+  .tile-wide{grid-column:1 / -1;border:1.5px solid var(--gold);background:linear-gradient(180deg,var(--card),var(--accent));font-size:calc(var(--fs) + 4px);letter-spacing:.04em}
   .tile-sub{border-color:color-mix(in srgb,var(--sage) 45%,var(--line))}
 
   /* 하위 화면 공통 */
   .view{max-width:620px;margin:0 auto;display:none}
   .view.on{display:block}
   .top-bar{
-    display:flex;gap:10px;align-items:center;margin-bottom:12px;
+    display:flex;gap:10px;align-items:center;margin-bottom:10px;
     position:sticky;top:0;z-index:10;background:var(--bg);padding:6px 0 10px;
     border-bottom:1px solid var(--line);
   }
@@ -67,47 +70,94 @@
     display:inline-flex;align-items:center;justify-content:center;
     min-height:54px;padding:10px 18px;
     background:var(--card);border:1.5px solid var(--line);border-radius:16px;
-    font-size:19.5px;font-weight:700;cursor:pointer;
+    font-size:calc(var(--fs) - 2px);font-weight:700;cursor:pointer;
     box-shadow:var(--btn-shadow);
     transition:transform .12s ease, background-color .15s ease;
   }
   .btn:active{transform:scale(.97);background:var(--accent)}
   .btn-back{flex:none;border-color:color-mix(in srgb,var(--sage) 50%,var(--line))}
-  .btn-nav{flex:1;min-height:58px;font-size:21px}
+  .btn-nav{flex:1;min-height:58px;font-size:var(--fs)}
   .btn[disabled]{opacity:.3;pointer-events:none;box-shadow:none}
-  .nav-row{display:flex;gap:12px;margin:14px 0}
-  .view-title{flex:1;font-family:"Batang","Noto Serif KR",serif;font-size:21px;font-weight:700;text-align:right;color:var(--sub);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .nav-row{display:flex;gap:12px;margin:12px 0}
+  .view-title{flex:1;font-family:"Batang","Noto Serif KR",serif;font-size:var(--fs);font-weight:700;text-align:right;color:var(--sub);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  /* 글자 크기 조절 슬라이더 (전 화면 공유 저장) */
+  .fs-bar{
+    display:flex;align-items:center;gap:10px;
+    margin:6px 0 14px;padding:10px 14px;
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    box-shadow:var(--btn-shadow);
+  }
+  .fs-step{
+    flex:none;width:44px;height:44px;border-radius:12px;
+    border:1px solid var(--line);background:var(--bg);
+    font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  }
+  .fs-step:active{background:var(--accent)}
+  .fs-small{font-size:15px}
+  .fs-big{font-size:23px}
+  .fs-range{
+    flex:1;height:38px;margin:0;cursor:pointer;
+    -webkit-appearance:none;appearance:none;background:transparent;
+  }
+  .fs-range::-webkit-slider-runnable-track{
+    height:10px;border-radius:999px;background:var(--line);
+  }
+  .fs-range::-webkit-slider-thumb{
+    -webkit-appearance:none;width:30px;height:30px;border-radius:50%;
+    background:var(--gold);border:3px solid var(--card);margin-top:-10px;
+    box-shadow:0 2px 6px rgba(0,0,0,.22);
+  }
+  .fs-range::-moz-range-track{height:10px;border-radius:999px;background:var(--line)}
+  .fs-range::-moz-range-thumb{
+    width:28px;height:28px;border-radius:50%;
+    background:var(--gold);border:3px solid var(--card);
+    box-shadow:0 2px 6px rgba(0,0,0,.22);
+  }
 
   /* 본문 카드 (쉬는 글 · 니까야) */
   .sheet{
     background:var(--card);border:1px solid var(--line);border-radius:20px;
     padding:26px 20px;box-shadow:var(--btn-shadow);
   }
-  .meta{font-size:15.5px;font-weight:600;color:var(--gold);letter-spacing:.02em;margin:0 0 10px}
-  .headline{font-family:"Batang","Noto Serif KR",Georgia,serif;font-size:27px;font-weight:700;line-height:1.4;margin:0 0 20px;word-break:keep-all}
-  .body-txt{font-size:22px;line-height:2;white-space:pre-line;word-break:keep-all;margin:0}
-  .source{margin:22px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:16.5px;color:var(--sub)}
+  .meta{font-size:calc(var(--fs) - 5px);font-weight:600;color:var(--gold);letter-spacing:.02em;margin:0 0 10px}
+  .headline{font-family:"Batang","Noto Serif KR",Georgia,serif;font-size:calc(var(--fs) + 5px);font-weight:700;line-height:1.4;margin:0 0 20px;word-break:keep-all}
+  .body-txt{font-size:var(--fs);line-height:2;white-space:pre-line;word-break:keep-all;margin:0}
+  .source{margin:22px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:calc(var(--fs) - 4px);color:var(--sub)}
 
-  /* 음성공양: 한 버튼 = 재생/정지 + 제목 끝 */
+  /* 음성공양: 한 버튼 = 재생/정지 + 큰 제목, 펼침은 바로 아래 */
   .vc-list{display:grid;gap:12px}
+  .vc-wrap{display:grid;gap:0}
   .vc-item{
     display:flex;align-items:center;gap:14px;width:100%;text-align:left;
-    min-height:68px;padding:12px 16px;
+    min-height:74px;padding:14px 16px;
     background:var(--card);border:1.5px solid var(--line);border-radius:18px;
-    font-size:21.5px;font-weight:700;cursor:pointer;box-shadow:var(--btn-shadow);
+    font-size:calc(var(--fs) + 3px);font-weight:800;cursor:pointer;box-shadow:var(--btn-shadow);
   }
   .vc-item.on{border-color:var(--gold);background:var(--accent)}
+  .vc-item.open{border-bottom-left-radius:0;border-bottom-right-radius:0;border-color:var(--gold)}
   .vc-ico{
-    flex:none;width:44px;height:44px;border-radius:50%;
+    flex:none;width:48px;height:48px;border-radius:50%;
     border:1.5px solid var(--gold);display:flex;align-items:center;justify-content:center;
-    font-size:18px;background:var(--bg);color:var(--gold);
+    font-size:20px;background:var(--bg);color:var(--gold);
   }
   .vc-name{flex:1;line-height:1.35;word-break:keep-all}
-  .lyric-box{
-    margin-top:14px;background:var(--card);border:1.5px solid var(--gold);
-    border-radius:18px;padding:20px;font-size:21px;line-height:1.95;
-    white-space:pre-line;word-break:keep-all;box-shadow:var(--btn-shadow);
+  .vc-drawer{
+    background:var(--card);
+    border:1.5px solid var(--gold);border-top:0;
+    border-bottom-left-radius:18px;border-bottom-right-radius:18px;
+    padding:18px 18px 16px;
+    box-shadow:var(--btn-shadow);
   }
+  .vc-lyric{font-size:var(--fs);line-height:1.95;white-space:pre-line;word-break:keep-all;margin:0}
+  .vc-like-row{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);display:flex;justify-content:flex-end}
+  .vc-like{
+    display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:10px 22px;
+    border-radius:999px;border:1.5px solid var(--line);background:var(--bg);
+    font-size:calc(var(--fs) - 2px);font-weight:700;cursor:pointer;
+  }
+  .vc-like.on{border-color:var(--heart);color:var(--heart);background:color-mix(in srgb,var(--heart) 10%,var(--card))}
+  .vc-like:active{transform:scale(.97)}
 
   /* 호흡: 큰 원 1개 끝 */
   .breath-wrap{text-align:center;padding:24px 0}
@@ -115,12 +165,12 @@
     width:min(68vw,270px);height:min(68vw,270px);margin:14px auto 24px;
     border-radius:50%;border:4px solid var(--sage);background:var(--card);
     display:flex;align-items:center;justify-content:center;flex-direction:column;
-    font-size:32px;font-weight:800;cursor:pointer;box-shadow:var(--btn-shadow);
+    font-size:calc(var(--fs) + 10px);font-weight:800;cursor:pointer;box-shadow:var(--btn-shadow);
     transition:transform 4s ease-in-out,background-color .4s ease;
   }
   .breath-circle.in{transform:scale(1.1);background:var(--accent)}
-  .breath-time{font-size:22px;font-weight:700;color:var(--sub);margin-top:8px}
-  .status{font-size:20px;color:var(--sub);text-align:center;padding:30px 10px}
+  .breath-time{font-size:var(--fs);font-weight:700;color:var(--sub);margin-top:8px}
+  .status{font-size:var(--fs);color:var(--sub);text-align:center;padding:30px 10px}
 </style>
 </head>
 <body>
@@ -148,6 +198,7 @@
     <button id="p-prev" class="btn btn-nav" type="button">← 이전</button>
     <button id="p-next" class="btn btn-nav" type="button">다음 →</button>
   </div>
+  <div class="fs-slot"></div>
   <article id="p-box" class="sheet"><p class="status">불러오는 중...</p></article>
   <div class="nav-row">
     <button id="p-prev2" class="btn btn-nav" type="button">← 이전</button>
@@ -165,6 +216,7 @@
     <button id="n-prev" class="btn btn-nav" type="button">← 이전</button>
     <button id="n-next" class="btn btn-nav" type="button">다음 →</button>
   </div>
+  <div class="fs-slot"></div>
   <article id="n-box" class="sheet"><p class="status">불러오는 중...</p></article>
   <div class="nav-row">
     <button id="n-prev2" class="btn btn-nav" type="button">← 이전</button>
@@ -178,8 +230,8 @@
     <button class="btn btn-back" type="button" data-home>← 메뉴로</button>
     <p class="view-title">음성공양</p>
   </div>
-  <div id="vc-lyrics" class="lyric-box" hidden></div>
-  <div id="vc-list" class="vc-list" style="margin-top:12px"><p class="status">불러오는 중...</p></div>
+  <div class="fs-slot"></div>
+  <div id="vc-list" class="vc-list"><p class="status">불러오는 중...</p></div>
 </section>
 
 <!-- 호흡 -->
@@ -209,9 +261,44 @@
   const views = { posts: $('v-posts'), nikaya: $('v-nikaya'), voice: $('v-voice'), breath: $('v-breath') };
   const audio = $('sr-audio');
 
-  let curView = 'home';
+  /* ---------- 전역 글자 크기 슬라이더 (모든 글자 즉시 반영·저장) ---------- */
+  const FS_LS = 'shimteo.sr.fs';
+  const FS_MIN = 18, FS_MAX = 36;
+  let fsVal = parseInt(localStorage.getItem(FS_LS) || '22', 10);
+  if (!isFinite(fsVal) || fsVal < FS_MIN || fsVal > FS_MAX) fsVal = 22;
+  const fsRanges = [];
+  function applyFs(v){
+    fsVal = Math.max(FS_MIN, Math.min(FS_MAX, Math.round(v)));
+    document.documentElement.style.setProperty('--fs', fsVal + 'px');
+    try { localStorage.setItem(FS_LS, String(fsVal)); } catch(e){}
+    fsRanges.forEach(r => { if (+r.value !== fsVal) r.value = String(fsVal); });
+  }
+  document.querySelectorAll('.fs-slot').forEach(slot => {
+    const bar = document.createElement('div');
+    bar.className = 'fs-bar';
+    bar.setAttribute('aria-label', '글자 크기 조절');
+    const minus = document.createElement('button');
+    minus.type = 'button'; minus.className = 'fs-step fs-small'; minus.textContent = '가';
+    minus.setAttribute('aria-label', '글자 작게');
+    minus.onclick = () => applyFs(fsVal - 2);
+    const range = document.createElement('input');
+    range.type = 'range'; range.className = 'fs-range';
+    range.min = String(FS_MIN); range.max = String(FS_MAX); range.step = '1'; range.value = String(fsVal);
+    range.setAttribute('aria-label', '글자 크기 슬라이더');
+    range.addEventListener('input', () => applyFs(+range.value));
+    range.addEventListener('change', () => applyFs(+range.value));
+    const plus = document.createElement('button');
+    plus.type = 'button'; plus.className = 'fs-step fs-big'; plus.textContent = '가';
+    plus.setAttribute('aria-label', '글자 크게');
+    plus.onclick = () => applyFs(fsVal + 2);
+    fsRanges.push(range);
+    bar.append(minus, range, plus);
+    slot.appendChild(bar);
+  });
+  applyFs(fsVal);
+
+  /* ---------- 화면 전환 + 폰 뒤로가기(popstate) 지원 ---------- */
   function show(name, fromPop){
-    curView = name;
     home.style.display = name === 'home' ? 'grid' : 'none';
     Object.entries(views).forEach(([k, el]) => el.classList.toggle('on', k === name));
     window.scrollTo(0, 0);
@@ -281,7 +368,7 @@
     const item = (nCache[ch.file] || []).find(x => x.seq === seq);
     if (!item){ $('n-box').innerHTML = '<p class="status">글을 찾지 못했어요.</p>'; return; }
     nSeq = seq;
-    localStorage.setItem('shimteo.sr.nSeq', String(seq));
+    try { localStorage.setItem('shimteo.sr.nSeq', String(seq)); } catch(e){}
     $('n-pos').textContent = `니까야 ${seq}/${nCat.lastSeq}`;
     $('n-box').innerHTML =
       `<p class="meta">${esc(item.group || '')}${item.sub ? ' · ' + esc(item.sub) : ''}</p>` +
@@ -306,32 +393,83 @@
   $('n-prev').onclick = $('n-prev2').onclick = goNPrev;
   $('n-next').onclick = $('n-next2').onclick = goNNext;
 
-  /* ---------- 음성공양 (voice-data.json 공유, 이미지 0장) ---------- */
-  let tracks = null, curId = '';
+  /* ---------- 음성공양 (제자리 하단 펼치기 + 좋아요 공유) ---------- */
+  const LIKE_LS = 'shimteo.voice.likes.v1';
+  let likeStore = {}, serverLikes = {};
+  try { const o = JSON.parse(localStorage.getItem(LIKE_LS) || 'null'); if (o && typeof o === 'object') likeStore = o; } catch(e){}
+  const saveLikes = () => { try { localStorage.setItem(LIKE_LS, JSON.stringify(likeStore)); } catch(e){} };
+  let tracks = null, curId = '', openId = '';
+
+  async function loadServerLikes(){
+    try {
+      const r = await fetch('https://firestore.googleapis.com/v1/projects/shimteo-mind/databases/(default)/documents/voice_likes?pageSize=200');
+      if (!r.ok) return;
+      const d = await r.json();
+      (d.documents || []).forEach(doc => {
+        const id = doc.name.split('/').pop();
+        const cnt = parseInt((doc.fields && doc.fields.likes && doc.fields.likes.integerValue) || '0', 10);
+        serverLikes[id] = isFinite(cnt) ? cnt : 0;
+      });
+      if (tracks) paintVoice();
+    } catch(e){}
+  }
+  function likeCount(t){
+    const base = serverLikes[t.id] != null ? serverLikes[t.id] : (t.likes || 0);
+    return Math.max(0, base + (likeStore[t.id] ? 1 : 0));
+  }
   function paintVoice(){
     const list = $('vc-list');
     list.innerHTML = '';
     tracks.forEach(t => {
-      const on = curId === t.id && !audio.paused && !audio.ended;
+      const wrap = document.createElement('div');
+      wrap.className = 'vc-wrap';
+      const isPlaying = curId === t.id && !audio.paused && !audio.ended;
+      const isOpen = openId === t.id;
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'vc-item' + (on ? ' on' : '');
-      b.innerHTML = `<span class="vc-ico">${on ? '❚❚' : '▶'}</span><span class="vc-name">${esc(t.title || '무제')}</span>`;
+      b.className = 'vc-item' + (isPlaying ? ' on' : '') + (isOpen ? ' open' : '');
+      b.innerHTML = `<span class="vc-ico">${isPlaying ? '❚❚' : '▶'}</span><span class="vc-name">${esc(t.title || '무제')}</span>`;
       b.addEventListener('click', () => {
+        openId = t.id;
         if (curId === t.id){
           if (audio.paused) audio.play().catch(()=>{});
           else audio.pause();
+          paintVoice();
           return;
         }
         curId = t.id;
         audio.src = t.src;
         audio.play().catch(()=>{});
-        const lyr = $('vc-lyrics');
-        if (t.lyrics){ lyr.hidden = false; lyr.textContent = `${t.title}\n\n${t.lyrics}`; }
-        else { lyr.hidden = true; lyr.textContent = ''; }
         paintVoice();
+        setTimeout(() => wrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 60);
       });
-      list.appendChild(b);
+      wrap.appendChild(b);
+
+      if (isOpen){
+        const dr = document.createElement('div');
+        dr.className = 'vc-drawer';
+        const lyr = document.createElement('p');
+        lyr.className = 'vc-lyric';
+        lyr.textContent = t.lyrics ? t.lyrics : '가사 정보가 없는 곡이에요.';
+        const lr = document.createElement('div');
+        lr.className = 'vc-like-row';
+        const lb = document.createElement('button');
+        lb.type = 'button';
+        const liked = !!likeStore[t.id];
+        const cnt = likeCount(t);
+        lb.className = 'vc-like' + (liked ? ' on' : '');
+        lb.textContent = `${liked ? '♥' : '♡'} 좋아요${cnt > 0 ? ' ' + cnt : ''}`;
+        lb.addEventListener('click', e => {
+          e.stopPropagation();
+          if (likeStore[t.id]) delete likeStore[t.id]; else likeStore[t.id] = 1;
+          saveLikes();
+          paintVoice();
+        });
+        lr.appendChild(lb);
+        dr.append(lyr, lr);
+        wrap.appendChild(dr);
+      }
+      list.appendChild(wrap);
     });
   }
   async function loadVoice(){
@@ -341,6 +479,7 @@
       const d = await r.json();
       tracks = (d.tracks || []).filter(t => !t.hidden).slice().reverse();
       paintVoice();
+      loadServerLikes();
     } catch(e){ $('vc-list').innerHTML = '<p class="status">음성공양을 불러오지 못했어요.</p>'; }
   }
   audio.addEventListener('play', () => { if (tracks) paintVoice(); });
