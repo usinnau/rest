@@ -580,12 +580,10 @@
           paintVoice();
           return;
         }
-        openId = t.id;
         curId = t.id;
         audio.src = t.src;
         audio.play().catch(()=>{});
         paintVoice();
-        scrollToCard(t.id);
       });
       const name = document.createElement('span');
       name.className = 'vc-name';
@@ -593,16 +591,9 @@
       row.append(ico, name);
       row.addEventListener('click', () => {
         if (curId === t.id){
-          if (openId !== t.id){
-            /* 닫혀 있던 재생곡 제목 다시 누름 -> 가사만 펼치고 재생은 그대로 유지 */
-            openId = t.id;
-            paintVoice();
-            scrollToCard(t.id);
-          } else {
-            /* 이미 펼쳐진 상태면: 재생 중이면 정지 + 창 닫기, 정지 상태면 재생 유지 */
-            if (!audio.paused){ audio.pause(); openId = ''; paintVoice(); scrollToCard(t.id); }
-            else { audio.play().catch(()=>{}); paintVoice(); }
-          }
+          openId = (openId === t.id) ? '' : t.id;
+          paintVoice();
+          scrollToCard(t.id);
           return;
         }
         openId = t.id;
