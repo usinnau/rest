@@ -841,7 +841,7 @@ export function mountVoice(panelEl, ctx){
   function syncDetailNav(){
     const dPrev = $('#vcDPrev'), dNext = $('#vcDNext');
     if (!dPrev && !dNext) return;
-    const visList = tracks.filter(x => !x.hidden);
+    const visList = tracks.filter(x => !x.hidden).slice().reverse();
     const selList = (typeof selQueue === 'function') ? selQueue().map(sid => visList.find(x => x.id === sid)).filter(Boolean) : [];
     const navBasis = (selList.length >= 2 && selList.some(x => x.id === detailId)) ? selList : visList;
     const navIdx = navBasis.findIndex(x => x.id === detailId);
