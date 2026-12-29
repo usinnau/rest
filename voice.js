@@ -74,6 +74,22 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px;min-width:0;max-
   .vc-pn{display:flex;flex-direction:column;align-items:flex-end;gap:1px;flex:none;max-width:42%}
   .vc-next{max-width:100%;text-align:right;padding:2px 4px;border:0;background:none;font-family:var(--sans);font-size:11.5px;color:var(--ink-faint);opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
   .vc-cta-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+  .vc-pick{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;margin-top:12px;padding:13px 14px 13px 16px;border-radius:14px;border:1px solid rgba(182,138,62,.34);background:linear-gradient(135deg,rgba(255,250,240,.92),rgba(246,238,223,.86));box-shadow:0 2px 10px rgba(72,56,34,.06);cursor:pointer;transition:transform .16s ease,border-color .16s ease}
+  .vc-pick::before{content:'';position:absolute;inset:0;background-image:var(--vc-pick-bg,none);background-size:cover;background-position:right center;opacity:.34;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.08) 28%,rgba(0,0,0,1) 76%);mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.08) 28%,rgba(0,0,0,1) 76%)}
+  .vc-pick::after{content:'';position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:99px;background:linear-gradient(180deg,#C99C4B,#9E7430);opacity:.9}
+  .vc-pick:active{transform:scale(.99)}
+  html[data-theme="dark"] .vc-pick{border-color:rgba(205,168,100,.34);background:linear-gradient(135deg,rgba(44,37,29,.92),rgba(34,29,23,.9));box-shadow:0 2px 12px rgba(0,0,0,.22)}
+  html[data-theme="dark"] .vc-pick::before{opacity:.24}
+  .vc-pick-body{position:relative;z-index:1;min-width:0;flex:1}
+  .vc-pick-eye{font-size:11px;font-weight:700;letter-spacing:.04em;color:#9A7029;margin-bottom:3px}
+  html[data-theme="dark"] .vc-pick-eye{color:#D8B36C}
+  .vc-pick-title{font-family:var(--serif,Georgia,serif);font-size:15px;font-weight:700;color:var(--ink);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .vc-pick-why{margin-top:4px;font-size:12.5px;line-height:1.4;color:var(--ink-soft);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .vc-pick-btn{position:relative;z-index:1;flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;padding:8px 13px;border-radius:999px;border:1px solid rgba(182,138,62,.45);background:rgba(182,138,62,.14);color:var(--ink);font-family:var(--sans);font-size:12.5px;font-weight:700;white-space:nowrap;cursor:pointer;transition:.16s ease}
+  .vc-pick-btn svg{width:13px;height:13px;flex:0 0 auto}
+  .vc-pick-btn.on{background:#B68A3E;border-color:#B68A3E;color:#fff}
+  html[data-theme="dark"] .vc-pick-btn{background:rgba(214,175,102,.18);border-color:rgba(214,175,102,.46);color:#F6EFE2}
+  html[data-theme="dark"] .vc-pick-btn.on{background:#C89A4B;border-color:#C89A4B;color:#1A150E}
   .vc-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink-soft);font-family:var(--sans);font-size:13.5px;font-weight:600;line-height:1.3;cursor:pointer}
   .vc-btn svg{width:16px;height:16px;flex:none}
   .vc-btn.pri{background:linear-gradient(180deg,var(--sage),#405B47);border-color:transparent;color:#fff;box-shadow:0 10px 24px -14px rgba(76,107,83,.9)}
@@ -324,6 +340,7 @@ const VC_HTML = `
         <div class="vc-mine-h">나의 대기 중인 음성공양</div>
         <div class="vc-mine-list" id="vcMineList"></div>
       </div>
+      <div id="vcPickSlot" hidden></div>
       <div class="vc-cta-row" style="justify-content:space-between">
         <span class="vc-sel-row"><button type="button" class="vc-btn" id="vcQueuePlay" hidden>선택곡 연속 듣기</button><button type="button" class="vc-btn" id="vcSelClear" hidden aria-label="선택곡 모두 해제"><span class="vc-clear-x">×</span><span class="vc-clear-txt"> 선택곡 모두 해제</span></button></span>
         <button type="button" class="vc-btn pri" id="vcOpenReq" style="margin-left:auto">${VC_ICO.pen} 음성공양 신청하기</button>
@@ -444,7 +461,7 @@ export function mountVoice(panelEl, ctx){
   const audio = $('#vcAudio');
   const lyrEl = $('#vcInLyrics'), cntEl = $('#vcCount'), msgEl = $('#vcReqMsg');
   let shelfSort = { '낭독':'random', '노래':'random' };
-  let tracks = [], loadP = null, loaded = false, view = 'list', curId = '', detailId = '', busy = false, vcOpen = false, loop = false, moodSel = VC_MOOD_AUTO, listShown = 7, sortMode = 'new', randSeed = Math.random();
+  let tracks = [], pickData = null, loadP = null, loaded = false, view = 'list', curId = '', detailId = '', busy = false, vcOpen = false, loop = false, moodSel = VC_MOOD_AUTO, listShown = 7, sortMode = 'new', randSeed = Math.random();
   try { loop = localStorage.getItem('shimteo.voice.loop') === '1'; } catch(e){}
   let playTable = [], tableIdx = -1, todayMindId = '', deepLinkDone = false; /* 전용 재생 테이블: 이전·현재·다음·이어가기가 이것 하나만 봅니다 */
   let selSet = new Set(), queueOn = false, queueStartId = '', miniLeaving = false, resumeRestored = false;
@@ -587,9 +604,12 @@ export function mountVoice(panelEl, ctx){
     if (loadP) return loadP;
     loadP = fetch('./voice-data.json', { cache: 'no-cache' })
       .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-      .then(d => { tracks = (Array.isArray(d && d.tracks) ? d.tracks : []).filter(t => t && t.src).map((t, i) => Object.assign({}, t, { id: String(t.id || ('t' + (i + 1))) })); })
-      .catch(() => { tracks = []; loadP = null; })
-      .then(() => { if (view === 'list') { renderList(); syncUI(); } if (ctx.isAdminUrl) renderAdmTracks(); });
+      .then(d => {
+        tracks = (Array.isArray(d && d.tracks) ? d.tracks : []).filter(t => t && t.src).map((t, i) => Object.assign({}, t, { id: String(t.id || ('t' + (i + 1))) }));
+        pickData = (d && d.pick && d.pick.id) ? { id: String(d.pick.id), reason: String(d.pick.reason || '') } : null;
+      })
+      .catch(() => { tracks = []; pickData = null; loadP = null; })
+      .then(() => { renderPick(); if (view === 'list') { renderList(); syncUI(); } if (ctx.isAdminUrl) renderAdmTracks(); });
     return loadP;
   }
   function showVcPop(el, label){
@@ -843,6 +863,45 @@ export function mountVoice(panelEl, ctx){
   }
 
   /* ---------- 상세(가사) 보기 ---------- */
+  function renderPick(){
+    const slot = $('#vcPickSlot');
+    if (!slot) return;
+    if (!pickData || !pickData.id){ slot.hidden = true; slot.textContent = ''; return; }
+    const t = tracks.find(x => x.id === pickData.id && !x.hidden);
+    if (!t){ slot.hidden = true; slot.textContent = ''; return; }
+    slot.hidden = false;
+    slot.textContent = '';
+    const card = document.createElement('div'); card.className = 'vc-pick'; card.id = 'vcPickCard'; card.dataset.id = t.id;
+    if (t.bg) card.style.setProperty('--vc-pick-bg', `url("./${t.bg}")`);
+    card.addEventListener('click', () => openDetail(t.id));
+    const body = document.createElement('div'); body.className = 'vc-pick-body';
+    const eye = document.createElement('div'); eye.className = 'vc-pick-eye'; eye.textContent = '도반이 추천하는 오늘의 곡';
+    const tt = document.createElement('div'); tt.className = 'vc-pick-title'; tt.textContent = t.title || '무제';
+    body.append(eye, tt);
+    if (pickData.reason){
+      const why = document.createElement('div'); why.className = 'vc-pick-why'; why.textContent = pickData.reason;
+      body.appendChild(why);
+    }
+    const pb = document.createElement('button'); pb.type = 'button'; pb.className = 'vc-pick-btn'; pb.id = 'vcPickBtn'; pb.dataset.id = t.id;
+    pb.innerHTML = VC_ICO.play + '<span>듣기</span>';
+    pb.setAttribute('aria-label', (t.title || '무제') + ' 듣기');
+    pb.addEventListener('click', e => {
+      e.stopPropagation();
+      if (curId === t.id && !audio.paused){ audio.pause(); return; }
+      if (curId === t.id && audio.paused){ audio.play().catch(() => {}); return; }
+      playTrack(t.id);
+    });
+    card.append(body, pb);
+    slot.appendChild(card);
+    syncPickBtn();
+  }
+  function syncPickBtn(){
+    const pb = $('#vcPickBtn');
+    if (!pb) return;
+    const on = pb.dataset.id === curId && !audio.paused && !audio.ended;
+    pb.classList.toggle('on', on);
+    pb.innerHTML = (on ? VC_ICO.pause : VC_ICO.play) + '<span>' + (on ? '정지' : '듣기') + '</span>';
+  }
   function syncDetailNav(){
     const dPrev = $('#vcDPrev'), dNext = $('#vcDNext');
     if (!dPrev && !dNext) return;
@@ -1229,6 +1288,7 @@ export function mountVoice(panelEl, ctx){
     }
     const dl = $('#vcDLoop'); if (dl) dl.setAttribute('aria-pressed', String(loop));
     const dc = $('#vcDCheck'); if (dc) dc.setAttribute('aria-pressed', String(selSet.has(detailId)));
+    syncPickBtn();
     syncDetailNav();
     miniLoop.setAttribute('aria-pressed', String(loop));
     syncTime(); paintCues(); updateMini();

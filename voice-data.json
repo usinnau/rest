@@ -1,5 +1,5 @@
 {
-  "rev": 33,
+  "rev": 34,
   "updated": "2026-12-29",
   "tracks": [
     {
@@ -1251,5 +1251,9 @@
       "likes": 0,
       "bg": "images/voice/req-YNdKBMEiAejiQ1rsa2xC.webp"
     }
-  ]
+  ],
+  "pick": {
+    "id": "vc-20261227-gem07",
+    "reason": "김이 피어오르는 찻잔처럼, 바쁜 생각을 잠시 내려놓기 좋은 곡이에요."
+  }
 }
