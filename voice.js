@@ -842,24 +842,18 @@ export function mountVoice(panelEl, ctx){
     const dPrev = $('#vcDPrev'), dNext = $('#vcDNext');
     if (!dPrev && !dNext) return;
     const visList = tracks.filter(x => !x.hidden).slice().reverse();
-    const selList = (typeof selQueue === 'function') ? selQueue().map(sid => visList.find(x => x.id === sid)).filter(Boolean) : [];
-    const inSel = selList.length >= 2 && selList.some(x => x.id === detailId);
-    const navBasis = inSel ? selList : visList;
-    const navIdx = navBasis.findIndex(x => x.id === detailId);
-    const prevT = (navIdx >= 0 && navBasis.length >= 2) ? (navBasis[navIdx - 1] || null) : null;
-    const nextT = (navIdx >= 0 && navBasis.length >= 2) ? (navBasis[navIdx + 1] || null) : null;
-    const mode = inSel ? 'sel' : 'all';
+    const navIdx = visList.findIndex(x => x.id === detailId);
+    const prevT = (navIdx >= 0 && visList.length >= 2) ? (visList[navIdx - 1] || null) : null;
+    const nextT = (navIdx >= 0 && visList.length >= 2) ? (visList[navIdx + 1] || null) : null;
     if (dPrev){
       dPrev.disabled = !prevT;
       dPrev.dataset.id = prevT ? prevT.id : '';
-      dPrev.dataset.mode = mode;
-      dPrev.setAttribute('aria-label', prevT ? ((inSel ? '선택된 곡 중 이전곡 ' : '전체 곡 중 이전곡 ') + (prevT.title || '무제')) : '이전 곡 없음');
+      dPrev.setAttribute('aria-label', prevT ? ('이전 곡 ' + (prevT.title || '무제')) : '이전 곡 없음');
     }
     if (dNext){
       dNext.disabled = !nextT;
       dNext.dataset.id = nextT ? nextT.id : '';
-      dNext.dataset.mode = mode;
-      dNext.setAttribute('aria-label', nextT ? ((inSel ? '선택된 곡 중 다음곡 ' : '전체 곡 중 다음곡 ') + (nextT.title || '무제')) : '다음 곡 없음');
+      dNext.setAttribute('aria-label', nextT ? ('다음 곡 ' + (nextT.title || '무제')) : '다음 곡 없음');
     }
   }
   function openDetail(id, keepScroll){
@@ -871,24 +865,19 @@ export function mountVoice(panelEl, ctx){
     const back = document.createElement('button'); back.type = 'button'; back.className = 'vc-btn sm';
     back.innerHTML = VC_ICO.back + ' 목록'; back.addEventListener('click', backToList);
     const pnWrap = document.createElement('div'); pnWrap.className = 'vc-dnav-pn';
-    const goNav = (btn, dir) => {
+    const goNav = (btn) => {
       const targetId = btn && btn.dataset.id;
       if (!targetId) return;
-      const inSel = btn.dataset.mode === 'sel';
-      const label = inSel
-        ? (dir < 0 ? '선택된 곡 중 이전곡' : '선택된 곡 중 다음곡')
-        : (dir < 0 ? '전체 곡 중 이전곡' : '전체 곡 중 다음곡');
-      showVcPop(btn, label);
       const wasPlaying = !audio.paused && !audio.ended;
       openDetail(targetId);
       if (wasPlaying) playTrack(targetId);
     };
     const dPrev = document.createElement('button'); dPrev.type = 'button'; dPrev.className = 'vc-btn sm'; dPrev.id = 'vcDPrev';
     dPrev.innerHTML = VC_ICO.back + ' 이전';
-    dPrev.addEventListener('click', () => { syncDetailNav(); goNav(dPrev, -1); });
+    dPrev.addEventListener('click', () => { syncDetailNav(); goNav(dPrev); });
     const dNext = document.createElement('button'); dNext.type = 'button'; dNext.className = 'vc-btn sm'; dNext.id = 'vcDNext';
     dNext.innerHTML = '다음 ' + '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate(180deg)"><path d="m15 18-6-6 6-6"/></svg>';
-    dNext.addEventListener('click', () => { syncDetailNav(); goNav(dNext, 1); });
+    dNext.addEventListener('click', () => { syncDetailNav(); goNav(dNext); });
     pnWrap.append(dPrev, dNext);
     nav.append(back, pnWrap);
     const lc = document.createElement('div'); lc.className = 'vc-lyric-card'; if (t && t.bg) lc.style.setProperty('--vc-bg', `url("./${t.bg}")`);
