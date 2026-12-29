@@ -156,6 +156,8 @@ try{var _sv=JSON.parse(localStorage.getItem('shimteo.tts.saved')||'null');if(doc
   @keyframes xmasTwinkle{0%,100%{opacity:.28}50%{opacity:1}}
   @media (prefers-reduced-motion:reduce){.xmas-tree-icon .xstar,.xmas-tree-icon .xo,.xmas-tree-icon .snow,.xmas-tree-icon .sflick,.xmas-tree-icon .sstar{animation:none;opacity:1}.xmas-tree-icon .snow{opacity:.7}}
   .bar-r{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .sr-pill{display:inline-flex;align-items:center;min-height:36px;padding:6px 13px;border:1.5px solid var(--gold,#C89B4B);border-radius:999px;font-size:14px;font-weight:700;color:inherit;text-decoration:none;white-space:nowrap;background:var(--card)}
+  @media (max-width:430px){.today{display:none}.sr-pill{min-height:33px;padding:5px 11px;font-size:13.5px}}
   .today{
     display:flex;align-items:baseline;gap:7px;font-family:var(--mono);font-size:11.5px;
     color:var(--ink-soft);letter-spacing:.02em;background:var(--card);border:1px solid var(--line-soft);
@@ -1007,11 +1009,11 @@ function openExternalBrowser(info){
       </div>
       <div class="bar-r">
         <div class="today"><b id="todayLabel">오늘</b><span id="todayWeek"></span></div>
+        <a class="sr-pill" href="senior.html" aria-label="어르신 모드 큰 글씨">어르신</a>
         <button class="icon-btn" id="themeBtn" type="button" aria-label="밝은/어두운 테마 바꾸기" title="테마 바꾸기">☾</button>
       </div>
     </div>
 
-    <a href="senior.html" style="display:flex;align-items:center;justify-content:center;min-height:46px;margin:10px 0 2px;border:1.5px solid var(--gold,#C89B4B);border-radius:14px;font-size:17px;font-weight:700;color:inherit;text-decoration:none">어르신 모드 (큰 글씨) ›</a>
     <div class="live">
       <span class="pulse" aria-hidden="true"></span>
       <div class="txt" id="liveCounter" aria-live="polite">함께 쉬어가는 중…</div>
@@ -1256,7 +1258,7 @@ function openExternalBrowser(info){
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br>원전·신청 글 등 제3자 자료는 각 권리자 소유<br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261229-1800b</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261229-1803b</p>
   </footer>
 </div>
 
@@ -2055,7 +2057,7 @@ function showTab(name, opts={}){
   }
   $$('nav.tabs .seg [role=tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
   const _sv = $('#siteVer');
-  if (_sv) _sv.textContent = ['v261229-1800b', ...Object.values(PAGE_VERS)].sort().pop();
+  if (_sv) _sv.textContent = ['v261229-1803b', ...Object.values(PAGE_VERS)].sort().pop();
   Object.entries(map).forEach(([k,id]) => { const el = $('#'+id); if (el) el.hidden = (k !== name); });
   if (name === 'diagram' && prevTab && prevTab !== 'diagram') dgPrevTab = prevTab;
   if (prevTab && prevTab !== name && PAGE_LOADERS[prevTab]) hideLoadedPage(prevTab);
