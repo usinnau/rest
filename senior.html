@@ -61,9 +61,10 @@
   /* 하위 화면 공통 */
   .view{max-width:620px;margin:0 auto;display:none}
   .view.on{display:block}
+  .top-wrap{position:sticky;top:0;z-index:10;background:var(--bg);padding-top:2px}
   .top-bar{
     display:flex;gap:10px;align-items:center;margin-bottom:10px;
-    position:sticky;top:0;z-index:10;background:var(--bg);padding:6px 0 10px;
+    padding:6px 0 10px;
     border-bottom:1px solid var(--line);
   }
   .btn{
@@ -206,11 +207,13 @@
 
 <!-- 쉬는 글 -->
 <section id="v-posts" class="view" aria-label="쉬는 글">
+  <div class="top-wrap">
   <div class="top-bar">
     <button class="btn btn-back" type="button" data-home>← 메뉴로</button>
     <p class="view-title">쉬는 글</p>
   </div>
   <div class="fs-slot"></div>
+  </div>
   <div class="nav-row">
     <button id="p-prev" class="btn btn-nav" type="button">← 이전</button>
     <button id="p-next" class="btn btn-nav" type="button">다음 →</button>
@@ -224,11 +227,13 @@
 
 <!-- 니까야 -->
 <section id="v-nikaya" class="view" aria-label="니까야">
+  <div class="top-wrap">
   <div class="top-bar">
     <button class="btn btn-back" type="button" data-home>← 메뉴로</button>
     <p class="view-title" id="n-pos">니까야</p>
   </div>
   <div class="fs-slot"></div>
+  </div>
   <div class="nav-row">
     <button id="n-prev" class="btn btn-nav" type="button">← 이전</button>
     <button id="n-next" class="btn btn-nav" type="button">다음 →</button>
@@ -242,11 +247,13 @@
 
 <!-- 음성공양 -->
 <section id="v-voice" class="view" aria-label="음성공양">
+  <div class="top-wrap">
   <div class="top-bar">
     <button class="btn btn-back" type="button" data-home>← 메뉴로</button>
     <p class="view-title">음성공양</p>
   </div>
   <div class="fs-slot"></div>
+  </div>
   <div id="vc-list" class="vc-list"><p class="status">불러오는 중...</p></div>
 </section>
 
@@ -270,7 +277,7 @@
 
 <footer class="sr-foot" aria-label="저작권 및 버전 안내">
   <p style="margin:0">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener">CC BY-NC-ND 4.0</a><br>원전·신청 글 등 제3자 자료는 각 권리자 소유<br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener">https://usinnau.github.io/rest/</a></p>
-  <p class="sr-ver">어르신 모드 · v261229-1750b</p>
+  <p class="sr-ver">어르신 모드 · v261229-1752b</p>
 </footer>
 
 <audio id="sr-audio" preload="none"></audio>
@@ -520,7 +527,7 @@
   function scrollToCard(id){
     const el = $('vc-list').querySelector(`.vc-wrap[data-id="${id}"]`);
     if (!el) return;
-    const bar = document.querySelector('#v-voice .top-bar');
+    const bar = document.querySelector('#v-voice .top-wrap');
     const topOff = (bar ? bar.getBoundingClientRect().height : 60) + 10;
     const y = el.getBoundingClientRect().top + window.scrollY - topOff;
     window.scrollTo({ top: Math.max(0, y), behavior: 'instant' });
