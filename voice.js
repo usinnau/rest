@@ -1511,8 +1511,9 @@ export function mountVoice(panelEl, ctx){
       : [];
     const sel = selQueue();
     const isShelf = shelfQ.length > 0;
-    const q = isShelf ? shelfQ : (pickRunActive && curTr ? [curTr] : (sel.length ? sel : (curTr ? [curTr] : [])));
-    const tagTxt = isShelf ? `LIST · ${shelfRunName}` : (pickRunActive ? 'LIST · 오늘의 추천' : (sel.length ? 'LIST · 선택곡' : 'LIST'));
+    const isSelQueue = !isShelf && !pickRunActive && queueOn && sel.length > 0;
+    const q = isShelf ? shelfQ : (pickRunActive && curTr ? [curTr] : (isSelQueue ? sel : (curTr ? [curTr] : [])));
+    const tagTxt = isShelf ? `LIST · ${shelfRunName}` : (pickRunActive ? 'LIST · 오늘의 추천' : (isSelQueue ? 'LIST · 선택곡' : 'LIST'));
     return { q, tagTxt, isShelf };
   }
   function paintMiniPick(){
