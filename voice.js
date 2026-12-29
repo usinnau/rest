@@ -1,4 +1,4 @@
-/* voice.js v261229-1207b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261229-1355b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -46,7 +46,8 @@
  *    한 줄이라도 1초 이상 어긋나면 다시 잰다. 음원을 다시 만들 필요는 없고 cues 숫자만 고친다.
  * 4) 등록: cues 없는 노래는 미완성이다. voice-data.json rev +1, kind:'song', source:'doban', reqId 포함, m4a 96kbps · 5MB 이하.
  * 5) 기존 곡 cues가 어긋나면 음원은 다시 만들지 말고 cues만 다시 재어 rev를 올려 반영한다. 반복 구간이 있으면 cues에 반복 줄을 추가한다.
- * 6) 상세 가사는 원문 줄만 보여준다. 반복 cues를 가사 아래에 덧붙이면 사용자 글을 무단 변경한 것이 된다. 반복 구간에서는 형광펜이 원문 해당 줄로 되돌아 올라간다(도돌이표).
+ * 6) cues 형식은 [[초,"줄"],...] 배열만 허용한다. {t,text}·{time,text} 객체로 등록하면 플레이어가 읽지 못해 싱크가 깨진다(2026-12-29 gem21~25 사고). 등록 전 형식과 실측 시간을 반드시 확인한다.
+ * 7) 상세 가사는 원문 줄만 보여준다. 반복 cues를 가사 아래에 덧붙이면 사용자 글을 무단 변경한 것이 된다. 반복 구간에서는 형광펜이 원문 해당 줄로 되돌아 올라간다(도돌이표).
  */
 const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px;min-width:0;max-width:100%}
   .vc-wrap>*{min-width:0;max-width:100%}
@@ -612,7 +613,11 @@ export function mountVoice(panelEl, ctx){
     loadP = fetch('./voice-data.json', { cache: 'no-cache' })
       .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(d => {
-        tracks = (Array.isArray(d && d.tracks) ? d.tracks : []).filter(t => t && t.src).map((t, i) => Object.assign({}, t, { id: String(t.id || ('t' + (i + 1))) }));
+        tracks = (Array.isArray(d && d.tracks) ? d.tracks : []).filter(t => t && t.src).map((t, i) => Object.assign({}, t, {
+          id: String(t.id || ('t' + (i + 1))),
+          /* cues가 {t,text} 객체로 잘못 등록돼도 싱크가 깨지지 않게 배열로 바꿔 읽습니다. */
+          cues: Array.isArray(t.cues) ? t.cues.map(c => Array.isArray(c) ? c : [+(c && (c.t != null ? c.t : c.time)) || 0, String((c && c.text) || '')]).filter(c => c[1]) : t.cues
+        }));
         pickData = (d && d.pick && d.pick.id) ? { id: String(d.pick.id), reason: String(d.pick.reason || '') } : null;
       })
       .catch(() => { tracks = []; pickData = null; loadP = null; })
