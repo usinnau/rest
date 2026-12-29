@@ -531,8 +531,7 @@ export function mountVoice(panelEl, ctx){
      1. 낭독(길벗 담당)은 자신 있는 3개만, 2. 노래(도반 담당)는 5개 모두 보여줍니다. */
   const moodWrap = $('#vcMoods');
   function paintMoods(){
-    const kind = ($('#vcKind') && $('#vcKind').value === 'narration') ? 'narration' : 'song';
-    const list = kind === 'narration' ? VC_MOODS.slice(0, 3) : VC_MOODS;
+    const list = VC_MOODS;
     const opts = [VC_MOOD_AUTO, ...list];
     if (!opts.includes(moodSel)) moodSel = VC_MOOD_AUTO;
     moodWrap.textContent = '';
@@ -1629,8 +1628,7 @@ export function mountVoice(panelEl, ctx){
     $('#vcAdmSlot').innerHTML = VC_ADM_HTML;
     const adKind = $('#vcAdKind'), adMood = $('#vcAdMood');
     const syncAdMoods = () => {
-      const kind = adKind.value === 'narration' ? 'narration' : 'song';
-      const list = kind === 'narration' ? VC_MOODS.slice(0, 3) : VC_MOODS;
+      const list = VC_MOODS;
       const prev = adMood.value;
       adMood.textContent = '';
       list.forEach(m => { const o = document.createElement('option'); o.value = m; o.textContent = m; adMood.appendChild(o); });
