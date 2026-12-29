@@ -193,6 +193,7 @@
 <body>
 
 <!-- 홈: 아무것도 없이 큰 버튼 9개만 -->
+<div class="fs-slot" style="position:sticky;top:0;z-index:10;background:var(--bg)"></div>
 <main id="home" class="home-grid" aria-label="어르신 모드 메뉴">
   <button class="tile" type="button" data-go="posts">쉬는 글</button>
   <button class="tile tile-sub" type="button" data-go="breath">호흡</button>
@@ -212,7 +213,7 @@
     <button class="btn btn-back" type="button" data-home>← 메뉴로</button>
     <p class="view-title">쉬는 글</p>
   </div>
-  <div class="fs-slot"></div>
+  
   </div>
   <div class="nav-row">
     <button id="p-prev" class="btn btn-nav" type="button">← 이전</button>
@@ -232,7 +233,7 @@
     <button class="btn btn-back" type="button" data-home>← 메뉴로</button>
     <p class="view-title" id="n-pos">니까야</p>
   </div>
-  <div class="fs-slot"></div>
+  
   </div>
   <div class="nav-row">
     <button id="n-prev" class="btn btn-nav" type="button">← 이전</button>
@@ -252,7 +253,7 @@
     <button class="btn btn-back" type="button" data-home>← 메뉴로</button>
     <p class="view-title">음성공양</p>
   </div>
-  <div class="fs-slot"></div>
+  
   </div>
   <div id="vc-list" class="vc-list"><p class="status">불러오는 중...</p></div>
 </section>
@@ -260,24 +261,24 @@
 
 <!-- 절하는 법 -->
 <section id="v-bow" class="view" aria-label="절하는 법">
-  <div class="top-wrap"><div class="top-bar"><button class="btn btn-back" type="button" data-home>← 메뉴로</button><p class="view-title">절하는 법</p></div><div class="fs-slot"></div></div>
+  <div class="top-wrap"><div class="top-bar"><button class="btn btn-back" type="button" data-home>← 메뉴로</button><p class="view-title">절하는 법</p></div></div>
   <div class="nav-row" style="flex-wrap:wrap">
     <button class="btn btn-nav bow-btn" type="button" data-src="images/bow-chasu.mp4">차수</button>
     <button class="btn btn-nav bow-btn" type="button" data-src="images/bow-hapjang.mp4">합장</button>
     <button class="btn btn-nav bow-btn" type="button" data-src="images/bow-banbae.mp4">반배</button>
     <button class="btn btn-nav bow-btn" type="button" data-src="images/bow-keunjeol.mp4">큰절</button>
   </div>
-  <video id="bow-video" muted playsinline loop preload="none" style="width:100%;border-radius:20px;background:#000"></video>
+  <video id="bow-video" src="images/bow-chasu.mp4" muted playsinline loop preload="metadata" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:20px;background:var(--card)"></video>
 </section>
 <!-- 연등 -->
 <section id="v-lantern" class="view" aria-label="연등">
-  <div class="top-wrap"><div class="top-bar"><button class="btn btn-back" type="button" data-home>← 메뉴로</button><p class="view-title">연등</p></div><div class="fs-slot"></div></div>
+  <div class="top-wrap"><div class="top-bar"><button class="btn btn-back" type="button" data-home>← 메뉴로</button><p class="view-title">연등</p></div></div>
   <div id="lt-list"><p class="status">불러오는 중...</p></div>
   <a class="btn btn-nav" style="display:flex;margin-top:14px;text-decoration:none;color:inherit" href="./?tab=lantern&general=1">연등 올리러 가기</a>
 </section>
 <!-- 소원 -->
 <section id="v-candle" class="view" aria-label="소원">
-  <div class="top-wrap"><div class="top-bar"><button class="btn btn-back" type="button" data-home>← 메뉴로</button><p class="view-title">소원</p></div><div class="fs-slot"></div></div>
+  <div class="top-wrap"><div class="top-bar"><button class="btn btn-back" type="button" data-home>← 메뉴로</button><p class="view-title">소원</p></div></div>
   <div id="cd-box"></div>
   <input id="cd-wish" type="text" maxlength="60" placeholder="소원을 한 줄 적어 주세요" style="width:100%;box-sizing:border-box;margin-top:14px;padding:16px;font-size:var(--fs);border:1.5px solid var(--line);border-radius:16px;background:var(--card);color:inherit">
   <button id="cd-light" class="btn btn-nav" type="button" style="width:100%;margin-top:12px">촛불 켜기</button>
@@ -285,7 +286,7 @@
 </section>
 <!-- 재 -->
 <section id="v-jae" class="view" aria-label="재">
-  <div class="top-wrap"><div class="top-bar"><button class="btn btn-back" type="button" data-home>← 메뉴로</button><p class="view-title">재(齋)</p></div><div class="fs-slot"></div></div>
+  <div class="top-wrap"><div class="top-bar"><button class="btn btn-back" type="button" data-home>← 메뉴로</button><p class="view-title">재(齋)</p></div></div>
   <div id="jae-list"></div>
   <a class="btn btn-nav" style="display:flex;margin-top:14px;text-decoration:none;color:inherit" href="./?tab=jae&general=1">재 화면으로 가기</a>
 </section>
@@ -310,7 +311,7 @@
 
 <footer class="sr-foot" aria-label="저작권 및 버전 안내">
   <p style="margin:0">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener">CC BY-NC-ND 4.0</a><br>원전·신청 글 등 제3자 자료는 각 권리자 소유<br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener">https://usinnau.github.io/rest/</a></p>
-  <p class="sr-ver">어르신 모드 · v261229-1818b</p>
+  <p class="sr-ver">어르신 모드 · v261229-1826b</p>
 </footer>
 
 <audio id="sr-audio" preload="none"></audio>
@@ -374,6 +375,7 @@
     let items = [];
     try { const d = JSON.parse(localStorage.getItem('shimteo.jae.v2') || 'null'); items = (d && d.items) || []; } catch(e){}
     const relMap = {'아버지(亡嚴父)':'嚴父','어머니(亡慈母)':'慈母','부모님 함께':'先考妣','할아버지(亡祖父)':'祖父','할머니(亡祖母)':'祖母','조부모님 함께':'祖考妣','남편(亡家夫)':'家夫','아내(亡室人)':'室人','형·오빠(亡兄)':'兄','누나·언니(亡姉)':'姉','동생(亡弟)':'弟','자녀(亡子女)':'子女'};
+    items = items.slice().sort((a,b) => (jaeStatus(a)==='finished') - (jaeStatus(b)==='finished'));
     $('jae-list').innerHTML = items.length ? items.map(it => {
       const fin = jaeStatus(it) === 'finished';
       const nm = (it.name || '').split(',').map(x => x.trim()).filter(Boolean).join(' · ');
@@ -385,6 +387,10 @@
     let d = {};
     try { d = JSON.parse(localStorage.getItem('shimteo.candle.v1') || '{}') || {}; } catch(e){}
     const wish = d.wish || (d.wishes && Object.values(d.wishes).pop()) || '';
+    const _t = new Date(); const _ymd = _t.getFullYear() + '-' + String(_t.getMonth()+1).padStart(2,'0') + '-' + String(_t.getDate()).padStart(2,'0');
+    const litToday = !!(d.days && d.days[_ymd]);
+    $('cd-wish').disabled = litToday; $('cd-light').disabled = litToday;
+    $('cd-wish').placeholder = litToday ? '오늘은 이미 촛불을 켜셨습니다' : '소원을 한 줄 적어 주세요';
     $('cd-box').innerHTML = `<article class="sheet" style="text-align:center;padding:36px 20px"><p style="font-size:64px;margin:0;line-height:1.2">🕯️</p><p class="body-txt">${wish ? esc(wish) : '아직 켠 소원 촛불이 없습니다.'}</p></article>`;
   }
 
@@ -393,6 +399,7 @@
     try { d = JSON.parse(localStorage.getItem('shimteo.candle.v1') || '{}') || {}; } catch(e){}
     const today = new Date(); const ymd = today.getFullYear() + '-' + String(today.getMonth()+1).padStart(2,'0') + '-' + String(today.getDate()).padStart(2,'0');
     const val = $('cd-wish').value.trim();
+    if (!confirm('오늘 올린 소원은 수정할 수 없습니다. 이대로 촛불을 켤까요?')) return;
     d.days = d.days || {}; d.days[ymd] = true; d.litAt = Date.now();
     if (val){ d.wish = val; d.wishDate = ymd; d.wishes = d.wishes || {}; d.wishes[ymd] = val; }
     try { localStorage.setItem('shimteo.candle.v1', JSON.stringify(d)); } catch(e){}
