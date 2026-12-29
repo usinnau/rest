@@ -1,4 +1,4 @@
-/* voice.js v261229-1205b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261229-1207b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -241,6 +241,7 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px;min-width:0;max-
   .vc-lyric.is-none{font-size:13.5px;color:var(--ink-soft)}
   .vc-flow{display:inline-block;white-space:nowrap;will-change:transform}
   @media (prefers-reduced-motion:reduce){.vc-flow{transform:none!important}}
+  .vc-cue-inline{display:inline !important}
   .vc-cue{display:block;width:fit-content;max-width:calc(100% + 12px);padding:1px 6px;margin:0 -6px;border-radius:6px;transition:opacity .35s,background .35s}
   .vc-lyric.sync .vc-cue{opacity:.42}
   .vc-cue.done{opacity:.72}
@@ -959,7 +960,8 @@ export function mountVoice(panelEl, ctx){
       lyricLines.forEach(line => { const sp = document.createElement('span'); sp.className = 'vc-cue'; sp.dataset.line = line.trim(); sp.textContent = line.trim() ? line : '\u00a0'; ly.appendChild(sp); });
     }
     else if (Array.isArray(t.cues) && t.cues.length){
-      t.cues.forEach(c => { const sp = document.createElement('span'); sp.className = 'vc-cue'; sp.dataset.t = +c[0] || 0; sp.dataset.line = String(c[1] || '').trim(); sp.textContent = c[1] || ''; ly.appendChild(sp); });
+      /* 원문이 한 문단인 곡은 문단 안에서 구절만 형광펜으로 따라갑니다. 줄을 새로 만들지 않습니다. */
+      t.cues.forEach(c => { const sp = document.createElement('span'); sp.className = 'vc-cue vc-cue-inline'; sp.dataset.t = +c[0] || 0; sp.dataset.line = String(c[1] || '').trim(); sp.textContent = (c[1] || '') + ' '; ly.appendChild(sp); });
     }
     else if (String(t.lyrics || '').trim()) ly.textContent = t.lyrics;
     else { ly.classList.add('is-none'); ly.textContent = '가사 없이 조용한 멜로디로 빚은 곡입니다.'; }
