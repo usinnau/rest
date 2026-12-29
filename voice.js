@@ -1,4 +1,4 @@
-/* voice.js v261230-0612b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261230-0655b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -47,7 +47,8 @@
  * 4) 등록: cues 없는 노래는 미완성이다. voice-data.json rev +1, kind:'song', source:'doban', reqId 포함, m4a 96kbps · 5MB 이하.
  * 5) 기존 곡 cues가 어긋나면 음원은 다시 만들지 말고 cues만 다시 재어 rev를 올려 반영한다. 반복 구간이 있으면 cues에 반복 줄을 추가한다.
  * 6) cues 형식은 [[초,"줄"],...] 배열만 허용한다. {t,text}·{time,text} 객체로 등록하면 플레이어가 읽지 못해 싱크가 깨진다(2026-12-29 gem21~25 사고). 등록 전 형식과 실측 시간을 반드시 확인한다.
- * 7) 상세 가사는 원문 줄만 보여준다. 반복 cues를 가사 아래에 덧붙이면 사용자 글을 무단 변경한 것이 된다. 반복 구간에서는 형광펜이 원문 해당 줄로 되돌아 올라간다(도돌이표).
+ * 7) 네비게이션 로직은 연꽃님 지시 없이 수정 금지. 아래 playTable 주석이 기준이다.
+ * 8) 상세 가사는 원문 줄만 보여준다. 반복 cues를 가사 아래에 덧붙이면 사용자 글을 무단 변경한 것이 된다. 반복 구간에서는 형광펜이 원문 해당 줄로 되돌아 올라간다(도돌이표).
  */
 const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px;min-width:0;max-width:100%}
   .vc-wrap>*{min-width:0;max-width:100%}
@@ -473,7 +474,14 @@ export function mountVoice(panelEl, ctx){
   let shelfSort = { '낭독':'random', '노래':'random' };
   let tracks = [], pickData = null, loadP = null, loaded = false, view = 'list', curId = '', detailId = '', busy = false, vcOpen = false, loop = false, moodSel = VC_MOOD_AUTO, listShown = 7, sortMode = 'new', randSeed = Math.random();
   try { loop = localStorage.getItem('shimteo.voice.loop') === '1'; } catch(e){}
-  let playTable = [], tableIdx = -1, todayMindId = '', deepLinkDone = false; /* 전용 재생 테이블: 이전·현재·다음·이어가기가 이것 하나만 봅니다 */
+  /* ===== 네비게이션 로직 (연꽃님 지시 없이 수정 금지) =====
+     playTable은 선택 목록이 아니라 지금 도는 재생 순서(로테이션)다. 현재 곡 앞이 이전, 뒤가 다음이며 끝에서는 처음으로 돌아온다.
+     어떤 곡을 눌러 재생하든(개별·선택곡·이전·다음·미니 목록) 그 곡의 기존 자리를 지우고 현재 곡 뒤로 옮겨 재생한다.
+     그래서 방금 듣던 곡이 항상 이전 곡이 된다. 선택곡 듣는 중 선택 밖 곡을 누르면 그 곡도 테이블에 들어와 함께 돈다.
+     queueOn은 곡이 끝났을 때 자동으로 넘어갈지만 정한다. 개별 재생은 queueOn을 끄고, 선택곡·줄 이어듣기는 켠다.
+     테이블을 새로 까는 것은 시작점뿐이다: 큰 원 선택곡 듣기(선택 순서), 줄 이어듣기(그 줄 순서), 오늘의 마음·추천곡(한 곡).
+     미니플레이어 음표 목록은 이 테이블을 그대로 보여주며 라벨은 'LIST · 재생 순서'다. */
+  let playTable = [], tableIdx = -1, todayMindId = '', deepLinkDone = false;
   let selSet = new Set(), queueOn = false, queueStartId = '', miniLeaving = false, resumeRestored = false, shelfRunName = '', shelfRunIds = [], pickRunActive = false;
   try { selSet = new Set(JSON.parse(localStorage.getItem('shimteo.voice.sel') || '[]')); } catch(e){}
   const saveSel = () => { try { localStorage.setItem('shimteo.voice.sel', JSON.stringify([...selSet])); } catch(e){} };
@@ -1130,19 +1138,11 @@ export function mountVoice(panelEl, ctx){
   /* 반복 듣기: 선택곡 1곡이면 그 곡만 계속, 2곡 이상이면 마지막 곡 뒤 처음 곡부터 다시 */
   function applyLoop(){ audio.loop = loop && !(queueOn && (shelfRunIds.length >= 2 || selQueue().length >= 2)); }
   function playQueue(fromId){
-    if (!shelfRunName && selSet.size){
-      const ids = selQueue().map(t => t.id);
-      if (ids.length && (playTable.length !== ids.length || playTable.some(x => !selSet.has(x)))){
-        playTable = ids;
-        tableIdx = curId ? ids.indexOf(curId) : -1;
-      }
-    } else if (!shelfRunName && !playTable.length && selSet.size){
-      playTable = [...selSet];
-    }
+    if (!playTable.length && selSet.size) playTable = [...selSet];
     if (!playTable.length) return false;
     let ni = tableIdx + 1;
     if (ni >= playTable.length){ if (!loop && fromId) return false; ni = 0; }
-    playTrack(playTable[ni], true); return true;
+    playTrack(playTable[ni], true, true); return true;
   }
   function playTrack(id, fromQueue, nav){
     if (!fromQueue && curId !== id){
@@ -1166,9 +1166,18 @@ export function mountVoice(panelEl, ctx){
     }
     if (fromQueue && curId !== id){
       if (!playTable.length && selSet.size) playTable = [...selSet];
-      const ti = playTable.indexOf(id);
-      if (ti >= 0) tableIdx = ti;
-      else { playTable.splice(tableIdx + 1, 0, id); tableIdx++; }
+      if (nav && curId && tableIdx >= 0){
+        /* 이전·다음·자동 넘어가기도 같은 규칙: 기존 자리를 지우고 현재 곡 뒤로 옮깁니다. */
+        const oldIdx = playTable.indexOf(id);
+        if (oldIdx >= 0) playTable.splice(oldIdx, 1);
+        let insertAt = tableIdx + 1;
+        if (oldIdx >= 0 && oldIdx < insertAt) insertAt--;
+        playTable.splice(insertAt, 0, id); tableIdx = insertAt;
+      } else {
+        const ti = playTable.indexOf(id);
+        if (ti >= 0) tableIdx = ti;
+        else { playTable.splice(tableIdx + 1, 0, id); tableIdx++; }
+      }
       queueOn = nav ? queueOn : (!pickRunActive && playTable.length >= 2);
     }
     curId = id; miniClosed = false; stopOtherSound();
@@ -1220,10 +1229,10 @@ export function mountVoice(panelEl, ctx){
       navigator.mediaSession.playbackState = audio.paused ? 'paused' : 'playing';
       navigator.mediaSession.setActionHandler('play', () => { expectPlay = true; const p = audio.play(); if (p && p.catch) p.catch(() => {}); });
       navigator.mediaSession.setActionHandler('pause', () => { expectPlay = false; audio.pause(); });
-      navigator.mediaSession.setActionHandler('nexttrack', () => { if (queueOn) playQueue(curId); });
+      navigator.mediaSession.setActionHandler('nexttrack', () => { if (playTable.length >= 2){ const ni = (tableIdx + 1) % playTable.length; playTrack(playTable[ni], true, true); } });
       navigator.mediaSession.setActionHandler('previoustrack', () => {
         if (playTable.length < 2) return;
-        let pi = tableIdx - 1; if (pi < 0){ if (!loop) return; pi = playTable.length - 1; }
+        let pi = tableIdx - 1; if (pi < 0) pi = playTable.length - 1;
         playTrack(playTable[pi], true, true);
       });
     } catch(e){}
@@ -1461,8 +1470,8 @@ export function mountVoice(panelEl, ctx){
     const bi = tableIdx;
     let prev = null, next = null;
     if (bi >= 0 && basis.length >= 2){
-      prev = basis[bi - 1] || (loop ? basis[basis.length - 1] : null);
-      next = basis[bi + 1] || (loop ? basis[0] : null);
+      prev = basis[bi - 1] || basis[basis.length - 1];
+      next = basis[bi + 1] || basis[0];
       if (prev && prev.id === curId) prev = null;
       if (next && next.id === curId) next = null;
     }
@@ -1592,15 +1601,8 @@ export function mountVoice(panelEl, ctx){
   function closeMiniPick(){ if (miniPickEl) miniPickEl.hidden = true; }
   function miniPickData(){
     const curTr = curId ? tracks.find(x => x.id === curId) : null;
-    const shelfQ = (shelfRunName && shelfRunIds.length)
-      ? shelfRunIds.map(id => tracks.find(x => x.id === id)).filter(Boolean)
-      : [];
-    const sel = selQueue();
-    const isShelf = shelfQ.length > 0;
-    const isSelQueue = !isShelf && !pickRunActive && queueOn && sel.length > 0;
-    const q = isShelf ? shelfQ : (pickRunActive && curTr ? [curTr] : (isSelQueue ? sel : (curTr ? [curTr] : [])));
-    const tagTxt = isShelf ? `LIST · ${shelfRunName}` : (pickRunActive ? 'LIST · 오늘의 추천' : (isSelQueue ? 'LIST · 선택곡' : 'LIST'));
-    return { q, tagTxt, isShelf };
+    const q = playTable.map(id => tracks.find(x => x.id === id && !x.hidden)).filter(Boolean);
+    return { q: q.length ? q : (curTr ? [curTr] : []), tagTxt: 'LIST · 재생 순서' };
   }
   function paintMiniPick(){
     if (!miniPickEl) return;
@@ -1619,10 +1621,7 @@ export function mountVoice(panelEl, ctx){
       if (tr.id === curId){ btn.className = 'on'; onBtn = btn; }
       btn.textContent = (idx + 1) + '. ' + (tr.title || '무제');
       btn.addEventListener('click', () => {
-        playTable = q.map(x => x.id);
-        tableIdx = idx;
-        queueOn = playTable.length >= 2;
-        playTrack(tr.id, true);
+        playTrack(tr.id, true, true);
         closeMiniPick();
       });
       listBox.appendChild(btn);
