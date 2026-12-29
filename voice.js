@@ -710,13 +710,11 @@ export function mountVoice(panelEl, ctx){
     railHoldUntil.set(rail, Date.now() + 5000);
   }
   function bindRailGlide(rail){
-    rail.addEventListener('click', (e) => {
-      if (e.target.closest('.vc-play') || e.target.closest('.vc-row')) {
-        if (e.target.closest('.vc-play')) playingShelf = rail.dataset.shelf || '';
-      }
-    }, true);
     if (!rail || rail._glideBound) return;
     rail._glideBound = true;
+    rail.addEventListener('click', (e) => {
+      if (e.target.closest('.vc-play')) playingShelf = rail.dataset.shelf || '';
+    }, true);
     ['pointerdown','touchstart','wheel','touchmove'].forEach(ev => {
       rail.addEventListener(ev, () => markRailHold(rail), { passive: true });
     });
@@ -742,12 +740,10 @@ export function mountVoice(panelEl, ctx){
     });
     rails.forEach(r => { if (r !== best) r.classList.remove('vc-gliding'); });
     if (!best) return;
-    // 재생 누른 그 줄(칸)만 멈춤 (다른 줄은 같은 곡이 있어도 계속 움직임)
-    if (curId && !audio.paused){
-      const matchShelf = playingShelf
-        ? (best.dataset.shelf === playingShelf)
-        : !!best.querySelector(`.vc-row[data-id="${curId}"]`);
-      if (matchShelf){ best.classList.remove('vc-gliding'); return; }
+    // 재생 버튼을 직접 누른 바로 그 줄(칸)만 멈춤 (추천곡·상단 선택곡 등에서 틀면 모든 줄 계속 자동 흘러감)
+    if (curId && !audio.paused && playingShelf && best.dataset.shelf === playingShelf){
+      best.classList.remove('vc-gliding');
+      return;
     }
     if (Date.now() < (railHoldUntil.get(best) || 0)){
       best.classList.remove('vc-gliding'); return;
@@ -887,6 +883,7 @@ export function mountVoice(panelEl, ctx){
     pb.setAttribute('aria-label', (t.title || '무제') + ' 듣기');
     pb.addEventListener('click', e => {
       e.stopPropagation();
+      playingShelf = '';
       if (curId === t.id && !audio.paused){ audio.pause(); return; }
       if (curId === t.id && audio.paused){ audio.play().catch(() => {}); return; }
       playTrack(t.id);
@@ -1537,6 +1534,7 @@ export function mountVoice(panelEl, ctx){
     }
   }
   $('#vcQueuePlay').addEventListener('click', () => {
+    playingShelf = '';
     queueStartId = '';
     if (selSet.size){
       const ids = selQueue().map(t => t.id);
@@ -1588,6 +1586,7 @@ export function mountVoice(panelEl, ctx){
     }
     if (curId === todayMindId && !audio.paused){ audio.pause(); return; }
     if (curId === todayMindId && audio.paused){ audio.play().catch(() => {}); return; }
+    playingShelf = '';
     playTrack(todayMindId);
   });
   $('#vcOpenReq').addEventListener('click', openReq);
