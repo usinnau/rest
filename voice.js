@@ -915,6 +915,8 @@ export function mountVoice(panelEl, ctx){
       queueStartId = '';
       if (curId === t.id && !audio.paused){ audio.pause(); return; }
       if (curId === t.id && audio.paused){ audio.play().catch(() => {}); return; }
+      playTable = [t.id];
+      tableIdx = 0;
       playTrack(t.id, true);
     });
     card.append(body, pb);
@@ -1135,7 +1137,7 @@ export function mountVoice(panelEl, ctx){
       const ti = playTable.indexOf(id);
       if (ti >= 0) tableIdx = ti;
       else { playTable.splice(tableIdx + 1, 0, id); tableIdx++; }
-      queueOn = playTable.length >= 2;
+      queueOn = !pickRunActive && playTable.length >= 2;
     }
     curId = id; miniClosed = false; stopOtherSound();
     audio.src = t.src; applyLoop();
@@ -1643,7 +1645,8 @@ export function mountVoice(panelEl, ctx){
     playQueue('');
   });
   $('#vcSelClear').addEventListener('click', () => {
-    selSet.clear(); saveSel(); queueOn = false; queueStartId = ''; playTable = []; tableIdx = -1;
+    selSet.clear(); saveSel();
+    if (!shelfRunName){ queueOn = false; queueStartId = ''; playTable = []; tableIdx = -1; }
     paintSel(); syncUI();
   });
   const vcRandomBtn = $('#vcRandom');
@@ -1659,7 +1662,7 @@ export function mountVoice(panelEl, ctx){
     vcRandomTimer = setTimeout(() => { vcRandomBtn.classList.remove('phase-txt'); vcRandomBtn.classList.add('phase-play'); }, 5000);
   }
   function vcRandomIcon(){
-    const playing = !audio.paused && (selSet.size ? selSet.has(curId) : (todayMindId && curId === todayMindId));
+    const playing = !audio.paused && !pickRunActive && !shelfRunName && (selSet.size ? selSet.has(curId) : (todayMindId && curId === todayMindId));
     $('#vcRandomIco').innerHTML = playing ? '<path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/>' : '<path d="M8.6 5.2v13.6L19.2 12z"/>';
   }
   vcRandomCycle();
@@ -1667,6 +1670,10 @@ export function mountVoice(panelEl, ctx){
   audio.addEventListener('pause', vcRandomIcon);
   vcRandomBtn.addEventListener('click', () => {
     if (selSet.size){
+      playingShelf = '';
+      shelfRunName = '';
+      shelfRunIds = [];
+      pickRunActive = false;
       if (selSet.has(curId) && !audio.paused){ audio.pause(); return; }
       if (selSet.has(curId) && audio.paused && curId){ audio.play().catch(() => {}); return; }
       const q = selQueue(); if (!q.length) return;
@@ -1674,19 +1681,23 @@ export function mountVoice(panelEl, ctx){
       queueOn = playTable.length >= 2; queueStartId = playTable[0];
       playTrack(playTable[0], true); return;
     }
-    /* 오늘의 마음: 새로 들어올 때 한 곡을 정해 두고, 탭을 오가도 그 곡 그대로입니다 */
+    /* 오늘의 마음: 새로 들어올 때 한 곡을 정해 두고, 탭을 오가도 그 곡 그대로 딱 1곡만 재생 */
     if (!todayMindId || !tracks.some(t => t.id === todayMindId && !t.hidden)){
       const pool = tracks.filter(t => !t.hidden);
       if (!pool.length) return;
       todayMindId = pool[Math.floor(Math.random() * pool.length)].id;
     }
-    if (curId === todayMindId && !audio.paused){ audio.pause(); return; }
-    if (curId === todayMindId && audio.paused){ audio.play().catch(() => {}); return; }
     playingShelf = '';
     shelfRunName = '';
     shelfRunIds = [];
     pickRunActive = false;
-    playTrack(todayMindId);
+    queueOn = false;
+    queueStartId = '';
+    if (curId === todayMindId && !audio.paused){ audio.pause(); return; }
+    if (curId === todayMindId && audio.paused){ audio.play().catch(() => {}); return; }
+    playTable = [todayMindId];
+    tableIdx = 0;
+    playTrack(todayMindId, true);
   });
   $('#vcOpenReq').addEventListener('click', openReq);
   $('#vcReqBack').addEventListener('click', backToList);
