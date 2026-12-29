@@ -1,4 +1,4 @@
-/* voice.js v261228-1003b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261229-1205b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -46,6 +46,7 @@
  *    한 줄이라도 1초 이상 어긋나면 다시 잰다. 음원을 다시 만들 필요는 없고 cues 숫자만 고친다.
  * 4) 등록: cues 없는 노래는 미완성이다. voice-data.json rev +1, kind:'song', source:'doban', reqId 포함, m4a 96kbps · 5MB 이하.
  * 5) 기존 곡 cues가 어긋나면 음원은 다시 만들지 말고 cues만 다시 재어 rev를 올려 반영한다. 반복 구간이 있으면 cues에 반복 줄을 추가한다.
+ * 6) 상세 가사는 원문 줄만 보여준다. 반복 cues를 가사 아래에 덧붙이면 사용자 글을 무단 변경한 것이 된다. 반복 구간에서는 형광펜이 원문 해당 줄로 되돌아 올라간다(도돌이표).
  */
 const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px;min-width:0;max-width:100%}
   .vc-wrap>*{min-width:0;max-width:100%}
@@ -952,8 +953,13 @@ export function mountVoice(panelEl, ctx){
     if (t.mood){ const g = document.createElement('span'); g.className = 'vc-tag'; g.style.marginLeft = '8px'; g.style.letterSpacing = '0'; g.textContent = t.mood; ll.appendChild(g); }
     lc.appendChild(ll);
     const ly = document.createElement('p'); ly.className = 'vc-lyric'; ly.id = 'vcLyric';
-    if (Array.isArray(t.cues) && t.cues.length){
-      t.cues.forEach(c => { const sp = document.createElement('span'); sp.className = 'vc-cue'; sp.dataset.t = +c[0] || 0; sp.textContent = c[1] || ''; ly.appendChild(sp); });
+    const lyricLines = String(t.lyrics || '').split('\n');
+    if (Array.isArray(t.cues) && t.cues.length && lyricLines.filter(x => x.trim()).length >= 2){
+      /* 상세 가사는 원문 줄만. 반복 cues는 아래 paintCues에서 원문 줄로 되돌아가 표시합니다(도돌이표). */
+      lyricLines.forEach(line => { const sp = document.createElement('span'); sp.className = 'vc-cue'; sp.dataset.line = line.trim(); sp.textContent = line.trim() ? line : '\u00a0'; ly.appendChild(sp); });
+    }
+    else if (Array.isArray(t.cues) && t.cues.length){
+      t.cues.forEach(c => { const sp = document.createElement('span'); sp.className = 'vc-cue'; sp.dataset.t = +c[0] || 0; sp.dataset.line = String(c[1] || '').trim(); sp.textContent = c[1] || ''; ly.appendChild(sp); });
     }
     else if (String(t.lyrics || '').trim()) ly.textContent = t.lyrics;
     else { ly.classList.add('is-none'); ly.textContent = '가사 없이 조용한 멜로디로 빚은 곡입니다.'; }
@@ -1189,10 +1195,17 @@ export function mountVoice(panelEl, ctx){
     const dt = tracks.find(x => x.id === detailId);
     const pos = (view === 'detail' && detailId === curId) ? (audio.currentTime || 0) + (dt && dt.kind === 'narration' ? 0.5 : 0) : -1; /* 형광펜 앞당김은 낭독만 0.5초, 노래는 없음 */
     ly.classList.toggle('sync', pos >= 0);
+    const cues = (dt && Array.isArray(dt.cues)) ? dt.cues : [];
     let idx = -1;
-    spans.forEach((sp, i) => { if (pos >= (+sp.dataset.t || 0)) idx = i; });
-    spans.forEach((sp, i) => { sp.classList.toggle('on', i === idx); sp.classList.toggle('done', idx > i); });
-    if (idx !== cueIdx){ cueIdx = idx; if (idx >= 0 && !audio.paused) spans[idx].scrollIntoView({ block:'nearest', behavior:'smooth' }); }
+    cues.forEach((c, i) => { if (pos >= (+c[0] || 0)) idx = i; });
+    let onIdx = -1;
+    if (idx >= 0){
+      const txt = String(cues[idx][1] || '').trim();
+      spans.forEach((sp, i) => { const line = sp.dataset.line || ''; if (onIdx < 0 && line && txt && (line === txt || line.includes(txt) || txt.includes(line))) onIdx = i; });
+      if (onIdx < 0 && idx < spans.length) onIdx = idx;
+    }
+    spans.forEach((sp, i) => { sp.classList.toggle('on', i === onIdx); sp.classList.toggle('done', onIdx > i); });
+    if (idx !== cueIdx){ cueIdx = idx; if (onIdx >= 0 && !audio.paused) spans[onIdx].scrollIntoView({ block:'nearest', behavior:'smooth' }); }
   }
   const RESUME_LS = 'shimteo.voice.resume';
   let resumeSavedPos = -10;
