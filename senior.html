@@ -393,29 +393,116 @@
   $('n-prev').onclick = $('n-prev2').onclick = goNPrev;
   $('n-next').onclick = $('n-next2').onclick = goNNext;
 
-  /* ---------- 음성공양 (제자리 하단 펼치기 + 좋아요 공유) ---------- */
+  /* ---------- 음성공양 (제자리 하단 펼치기 + 가사 눌러 닫기 + 스크롤 고정 + Firestore 좋아요 실연동) ---------- */
+  const FB_KEY = 'AIzaSyAhoQCVJlD1pYiA6SXsB9CX-XOfJYOlmco';
+  const FB_BASE = 'https://firestore.googleapis.com/v1/projects/shimteo-mind/databases/(default)/documents';
+  const FB_COMMIT = 'https://firestore.googleapis.com/v1/projects/shimteo-mind/databases/(default)/documents:commit';
   const LIKE_LS = 'shimteo.voice.likes.v1';
-  let likeStore = {}, serverLikes = {};
+  const ANON_LS = 'shimteo.sr.anon.v1';
+  let likeStore = {}, serverLikes = {}, serverLikedBy = {}, anon = null;
   try { const o = JSON.parse(localStorage.getItem(LIKE_LS) || 'null'); if (o && typeof o === 'object') likeStore = o; } catch(e){}
+  try { anon = JSON.parse(localStorage.getItem(ANON_LS) || 'null'); } catch(e){}
   const saveLikes = () => { try { localStorage.setItem(LIKE_LS, JSON.stringify(likeStore)); } catch(e){} };
+  const saveAnon = () => { try { localStorage.setItem(ANON_LS, JSON.stringify(anon)); } catch(e){} };
   let tracks = null, curId = '', openId = '';
+
+  async function ensureAnon(){
+    if (anon && anon.idToken && anon.uid && Date.now() < (anon.exp || 0) - 60000) return anon;
+    if (anon && anon.refreshToken){
+      try {
+        const r = await fetch(`https://securetoken.googleapis.com/v1/token?key=${FB_KEY}`, {
+          method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(anon.refreshToken)}`
+        });
+        if (r.ok){
+          const d = await r.json();
+          anon = { uid: d.user_id, idToken: d.id_token, refreshToken: d.refresh_token, exp: Date.now() + (+d.expires_in || 3600) * 1000 };
+          saveAnon(); return anon;
+        }
+      } catch(e){}
+    }
+    const r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${FB_KEY}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ returnSecureToken: true })
+    });
+    if (!r.ok) return null;
+    const d = await r.json();
+    anon = { uid: d.localId, idToken: d.idToken, refreshToken: d.refreshToken, exp: Date.now() + (+d.expiresIn || 3600) * 1000 };
+    saveAnon(); return anon;
+  }
 
   async function loadServerLikes(){
     try {
-      const r = await fetch('https://firestore.googleapis.com/v1/projects/shimteo-mind/databases/(default)/documents/voice_likes?pageSize=200');
+      const r = await fetch(`${FB_BASE}/voice_likes?pageSize=200`);
       if (!r.ok) return;
       const d = await r.json();
       (d.documents || []).forEach(doc => {
         const id = doc.name.split('/').pop();
-        const cnt = parseInt((doc.fields && doc.fields.likes && doc.fields.likes.integerValue) || '0', 10);
+        const f = doc.fields || {};
+        const cnt = parseInt((f.likes && f.likes.integerValue) || '0', 10);
         serverLikes[id] = isFinite(cnt) ? cnt : 0;
+        const arr = (f.likedBy && f.likedBy.arrayValue && f.likedBy.arrayValue.values) || [];
+        serverLikedBy[id] = arr.map(v => v.stringValue).filter(Boolean);
       });
       if (tracks) paintVoice();
     } catch(e){}
   }
+  function isLiked(id){
+    const uid = anon && anon.uid;
+    if (uid && Array.isArray(serverLikedBy[id]) && serverLikedBy[id].includes(uid)) return true;
+    return !!likeStore[id];
+  }
   function likeCount(t){
     const base = serverLikes[t.id] != null ? serverLikes[t.id] : (t.likes || 0);
-    return Math.max(0, base + (likeStore[t.id] ? 1 : 0));
+    const uid = anon && anon.uid;
+    const inSrv = uid && Array.isArray(serverLikedBy[t.id]) && serverLikedBy[t.id].includes(uid);
+    return Math.max(0, base + (!inSrv && likeStore[t.id] ? 1 : 0));
+  }
+  async function toggleServerLike(id){
+    const wasOn = isLiked(id);
+    if (wasOn) delete likeStore[id]; else likeStore[id] = 1;
+    saveLikes();
+    const curCnt = serverLikes[id] != null ? serverLikes[id] : 0;
+    paintVoice();
+    try {
+      const a = await ensureAnon();
+      if (!a || !a.uid || !a.idToken) return;
+      const docPath = `projects/shimteo-mind/databases/(default)/documents/voice_likes/${id}`;
+      const fieldTransforms = wasOn
+        ? [
+            { fieldPath: 'likedBy', removeAllFromArray: { values: [{ stringValue: a.uid }] } },
+            { fieldPath: 'likes', increment: { integerValue: '-1' } }
+          ]
+        : [
+            { fieldPath: 'likedBy', appendMissingElements: { values: [{ stringValue: a.uid }] } },
+            { fieldPath: 'likes', increment: { integerValue: '1' } }
+          ];
+      const r = await fetch(FB_COMMIT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${a.idToken}` },
+        body: JSON.stringify({ writes: [{ transform: { document: docPath, fieldTransforms } }] })
+      });
+      if (r.ok){
+        const prevBy = Array.isArray(serverLikedBy[id]) ? serverLikedBy[id] : [];
+        if (wasOn){
+          serverLikes[id] = Math.max(0, curCnt - 1);
+          serverLikedBy[id] = prevBy.filter(u => u !== a.uid);
+        } else {
+          serverLikes[id] = curCnt + 1;
+          serverLikedBy[id] = prevBy.includes(a.uid) ? prevBy : prevBy.concat([a.uid]);
+          delete likeStore[id]; saveLikes();
+        }
+        paintVoice();
+      }
+    } catch(e){}
+  }
+  function scrollToCard(id){
+    const el = $('vc-list').querySelector(`.vc-wrap[data-id="${id}"]`);
+    if (!el) return;
+    const bar = document.querySelector('#v-voice .top-bar');
+    const topOff = (bar ? bar.getBoundingClientRect().height : 60) + 10;
+    const y = el.getBoundingClientRect().top + window.scrollY - topOff;
+    window.scrollTo({ top: Math.max(0, y), behavior: 'instant' });
   }
   function paintVoice(){
     const list = $('vc-list');
@@ -423,6 +510,7 @@
     tracks.forEach(t => {
       const wrap = document.createElement('div');
       wrap.className = 'vc-wrap';
+      wrap.dataset.id = t.id;
       const isPlaying = curId === t.id && !audio.paused && !audio.ended;
       const isOpen = openId === t.id;
       const b = document.createElement('button');
@@ -430,18 +518,20 @@
       b.className = 'vc-item' + (isPlaying ? ' on' : '') + (isOpen ? ' open' : '');
       b.innerHTML = `<span class="vc-ico">${isPlaying ? '❚❚' : '▶'}</span><span class="vc-name">${esc(t.title || '무제')}</span>`;
       b.addEventListener('click', () => {
+        const opening = openId !== t.id;
         openId = t.id;
         if (curId === t.id){
           if (audio.paused) audio.play().catch(()=>{});
           else audio.pause();
           paintVoice();
+          if (opening) scrollToCard(t.id);
           return;
         }
         curId = t.id;
         audio.src = t.src;
         audio.play().catch(()=>{});
         paintVoice();
-        setTimeout(() => wrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 60);
+        scrollToCard(t.id);
       });
       wrap.appendChild(b);
 
@@ -450,20 +540,25 @@
         dr.className = 'vc-drawer';
         const lyr = document.createElement('p');
         lyr.className = 'vc-lyric';
+        lyr.title = '누르면 가사 닫기 (재생은 계속)';
+        lyr.style.cursor = 'pointer';
         lyr.textContent = t.lyrics ? t.lyrics : '가사 정보가 없는 곡이에요.';
+        lyr.addEventListener('click', () => {
+          openId = '';
+          paintVoice();
+          scrollToCard(t.id);
+        });
         const lr = document.createElement('div');
         lr.className = 'vc-like-row';
         const lb = document.createElement('button');
         lb.type = 'button';
-        const liked = !!likeStore[t.id];
+        const liked = isLiked(t.id);
         const cnt = likeCount(t);
         lb.className = 'vc-like' + (liked ? ' on' : '');
         lb.textContent = `${liked ? '♥' : '♡'} 좋아요${cnt > 0 ? ' ' + cnt : ''}`;
         lb.addEventListener('click', e => {
           e.stopPropagation();
-          if (likeStore[t.id]) delete likeStore[t.id]; else likeStore[t.id] = 1;
-          saveLikes();
-          paintVoice();
+          toggleServerLike(t.id);
         });
         lr.appendChild(lb);
         dr.append(lyr, lr);
