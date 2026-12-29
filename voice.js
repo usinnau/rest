@@ -469,7 +469,7 @@ export function mountVoice(panelEl, ctx){
   let tracks = [], pickData = null, loadP = null, loaded = false, view = 'list', curId = '', detailId = '', busy = false, vcOpen = false, loop = false, moodSel = VC_MOOD_AUTO, listShown = 7, sortMode = 'new', randSeed = Math.random();
   try { loop = localStorage.getItem('shimteo.voice.loop') === '1'; } catch(e){}
   let playTable = [], tableIdx = -1, todayMindId = '', deepLinkDone = false; /* 전용 재생 테이블: 이전·현재·다음·이어가기가 이것 하나만 봅니다 */
-  let selSet = new Set(), queueOn = false, queueStartId = '', miniLeaving = false, resumeRestored = false, shelfRunName = '', shelfRunIds = [];
+  let selSet = new Set(), queueOn = false, queueStartId = '', miniLeaving = false, resumeRestored = false, shelfRunName = '', shelfRunIds = [], pickRunActive = false;
   try { selSet = new Set(JSON.parse(localStorage.getItem('shimteo.voice.sel') || '[]')); } catch(e){}
   const saveSel = () => { try { localStorage.setItem('shimteo.voice.sel', JSON.stringify([...selSet])); } catch(e){} };
   audio.loop = loop;
@@ -718,7 +718,7 @@ export function mountVoice(panelEl, ctx){
     if (!rail || rail._glideBound) return;
     rail._glideBound = true;
     rail.addEventListener('click', (e) => {
-      if (e.target.closest('.vc-play')){ playingShelf = rail.dataset.shelf || ''; shelfRunName = ''; shelfRunIds = []; }
+      if (e.target.closest('.vc-play')){ playingShelf = rail.dataset.shelf || ''; shelfRunName = ''; shelfRunIds = []; pickRunActive = false; }
     }, true);
     ['pointerdown','touchstart','wheel','touchmove'].forEach(ev => {
       rail.addEventListener(ev, () => markRailHold(rail), { passive: true });
@@ -745,8 +745,8 @@ export function mountVoice(panelEl, ctx){
     });
     rails.forEach(r => { if (r !== best) r.classList.remove('vc-gliding'); });
     if (!best) return;
-    // 재생 버튼을 직접 누른 바로 그 줄(칸)만 멈춤 (추천곡·상단 선택곡 등에서 틀면 모든 줄 계속 자동 흘러감)
-    if (curId && !audio.paused && playingShelf && best.dataset.shelf === playingShelf){
+    // 재생 버튼을 직접 누른 바로 그 줄(칸) 또는 '이 줄 이어듣기' 중인 그 줄만 자동 흘러가기 멈춤
+    if (curId && !audio.paused && ((playingShelf && best.dataset.shelf === playingShelf) || (shelfRunName && best.dataset.shelf === shelfRunName))){
       best.classList.remove('vc-gliding');
       return;
     }
@@ -833,6 +833,7 @@ export function mountVoice(panelEl, ctx){
           btn.setAttribute('aria-label', (rail.dataset.shelf || '이 줄') + ' ' + ids.length + '곡 연속 듣기');
           btn.addEventListener('click', () => {
             playingShelf = '';
+            pickRunActive = false;
             shelfRunName = btn.dataset.shelf;
             shelfRunIds = ids.slice();
             playTable = ids.slice();
@@ -840,6 +841,7 @@ export function mountVoice(panelEl, ctx){
             queueOn = playTable.length >= 2;
             queueStartId = playTable[0];
             playTrack(playTable[0], true);
+            centerShelfCard(shelfRunName, playTable[0]);
             showVcPop(btn, '이 줄 ' + playTable.length + '곡 재생');
           });
           sh.appendChild(btn);
@@ -908,6 +910,7 @@ export function mountVoice(panelEl, ctx){
       playingShelf = '';
       shelfRunName = '';
       shelfRunIds = [];
+      pickRunActive = true;
       queueOn = false;
       queueStartId = '';
       if (curId === t.id && !audio.paused){ audio.pause(); return; }
@@ -917,6 +920,16 @@ export function mountVoice(panelEl, ctx){
     card.append(body, pb);
     slot.appendChild(card);
     syncPickBtn();
+  }
+  function centerShelfCard(shelfName, trackId){
+    if (!shelfName || !trackId) return;
+    const rail = [...panelEl.querySelectorAll('.vc-rail')].find(r => r.dataset.shelf === shelfName);
+    if (!rail) return;
+    const card = rail.querySelector(`.vc-row[data-id="${trackId}"]`);
+    if (!card) return;
+    const target = Math.max(0, Math.min(rail.scrollWidth - rail.clientWidth, card.offsetLeft - (rail.clientWidth - card.offsetWidth) / 2));
+    railPos.set(rail, target);
+    rail.scrollTo({ left: target, behavior: 'smooth' });
   }
   function syncShelfAllBar(){
     const btns = panelEl.querySelectorAll('.vc-shelf-all');
@@ -943,7 +956,7 @@ export function mountVoice(panelEl, ctx){
   function syncPickBtn(){
     const pb = $('#vcPickBtn');
     if (!pb) return;
-    const isCur = pb.dataset.id === curId;
+    const isCur = pickRunActive && pb.dataset.id === curId;
     const on = isCur && !audio.paused && !audio.ended;
     pb.classList.toggle('on', on);
     pb.innerHTML = (on ? VC_ICO.pause : VC_ICO.play) + '<span>' + (on ? '정지' : '듣기') + '</span>';
@@ -1298,7 +1311,7 @@ export function mountVoice(panelEl, ctx){
     const dur = (isFinite(audio.duration) && audio.duration > 0) ? audio.duration : (t.duration || 0);
     const pos = audio.currentTime || 0;
     const pkBtn = $('#vcPickBtn');
-    if (pkBtn && pkBtn.dataset.id === curId && !audio.paused && !audio.ended){
+    if (pkBtn && pickRunActive && pkBtn.dataset.id === curId && !audio.paused && !audio.ended){
       pkBtn.style.setProperty('--pick-p', (dur > 0 ? Math.max(0, Math.min(100, pos / dur * 100)) : 0).toFixed(1) + '%');
     }
     syncShelfAllBar();
@@ -1535,6 +1548,7 @@ export function mountVoice(panelEl, ctx){
   audio.addEventListener('pause', () => { saveResume(true); syncUI(); });
   audio.addEventListener('ended', () => {
     if (queueOn && playQueue(curId)){
+      if (shelfRunName && curId) centerShelfCard(shelfRunName, curId);
       /* 내용보기 중이면 새 곡 내용으로만 옮기고, 화면 위치는 움직이지 않습니다 */
       if (view === 'detail' && vcOpen) openDetail(curId, true);
       syncUI(); return;
@@ -1616,6 +1630,7 @@ export function mountVoice(panelEl, ctx){
     playingShelf = '';
     shelfRunName = '';
     shelfRunIds = [];
+    pickRunActive = false;
     queueStartId = '';
     if (selSet.size){
       const ids = selQueue().map(t => t.id);
@@ -1670,6 +1685,7 @@ export function mountVoice(panelEl, ctx){
     playingShelf = '';
     shelfRunName = '';
     shelfRunIds = [];
+    pickRunActive = false;
     playTrack(todayMindId);
   });
   $('#vcOpenReq').addEventListener('click', openReq);
