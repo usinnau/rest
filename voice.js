@@ -237,8 +237,6 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px;min-width:0;max-
   html:not([data-theme="dark"]) .vc-lyric.sync .vc-cue.on{opacity:1;color:#0C0906;font-weight:700}
   html[data-theme="dark"] .vc-lyric{text-shadow:0 1px 5px rgba(14,12,9,.94),0 0 12px rgba(14,12,9,.82)}
   .vc-lyric-card::before{content:'';position:absolute;inset:0;background-image:var(--vc-bg,none);background-size:cover;background-position:right center;background-repeat:no-repeat;opacity:.66;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.08) 18%,rgba(0,0,0,.45) 42%,rgba(0,0,0,1) 70%);mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.08) 18%,rgba(0,0,0,.45) 42%,rgba(0,0,0,1) 70%)}
-  .vc-lyric-card::after{content:'마음\A쉼터';white-space:pre;position:absolute;right:12px;bottom:10px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;text-align:center;font-family:'Batang','Noto Serif KR',serif;font-size:9.5px;font-weight:700;line-height:1.12;letter-spacing:.02em;color:rgba(162,42,34,.72);border:1.3px solid rgba(162,42,34,.66);border-radius:3px;pointer-events:none;z-index:2}
-  html[data-theme="dark"] .vc-lyric-card::after{color:rgba(232,210,186,.62);border-color:rgba(232,210,186,.55)}
   html[data-theme="dark"] .vc-lyric-card::before{opacity:.48;filter:brightness(.86) saturate(.94)}
   .vc-lyric-card>*{position:relative;z-index:1}
   .vc-share{display:inline-flex;align-items:center;gap:5px;margin-top:14px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card-2);color:var(--ink-soft);font-family:var(--sans);font-size:12.5px;font-weight:600;line-height:1.4;white-space:nowrap;cursor:pointer;transition:.18s ease}
