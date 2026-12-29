@@ -310,7 +310,7 @@
 
 <footer class="sr-foot" aria-label="저작권 및 버전 안내">
   <p style="margin:0">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener">CC BY-NC-ND 4.0</a><br>원전·신청 글 등 제3자 자료는 각 권리자 소유<br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener">https://usinnau.github.io/rest/</a></p>
-  <p class="sr-ver">어르신 모드 · v261229-1842b</p>
+  <p class="sr-ver">어르신 모드 · v261229-1847b</p>
 </footer>
 
 <audio id="sr-audio" preload="none"></audio>
@@ -319,6 +319,8 @@
 (() => {
   const $ = id => document.getElementById(id);
   try { localStorage.setItem('shimteo.sr.on', '1'); } catch(e){}
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  window.scrollTo(0, 0);
   $('sr-general').onclick = () => { try { localStorage.removeItem('shimteo.sr.on'); } catch(e){} location.href = './?general=1'; };
   const home = $('home');
   const views = { posts: $('v-posts'), nikaya: $('v-nikaya'), voice: $('v-voice'), breath: $('v-breath'), bow: $('v-bow'), lantern: $('v-lantern'), candle: $('v-candle'), jae: $('v-jae') };
