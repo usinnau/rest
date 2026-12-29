@@ -86,11 +86,11 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px;min-width:0;max-
   html[data-theme="dark"] .vc-pick-eye{color:#D8B36C}
   .vc-pick-title{font-family:var(--serif,Georgia,serif);font-size:15px;font-weight:700;color:var(--ink);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .vc-pick-why{margin-top:4px;font-size:12.5px;line-height:1.4;color:var(--ink-soft);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  .vc-pick-btn{position:relative;z-index:1;flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;padding:8px 13px;border-radius:999px;border:1px solid rgba(182,138,62,.45);background:rgba(182,138,62,.14);color:var(--ink);font-family:var(--sans);font-size:12.5px;font-weight:700;white-space:nowrap;cursor:pointer;transition:.16s ease}
+  .vc-pick-btn{position:relative;z-index:1;overflow:hidden;flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;padding:8px 13px;border-radius:999px;border:1px solid rgba(182,138,62,.45);background:rgba(182,138,62,.14);color:var(--ink);font-family:var(--sans);font-size:12.5px;font-weight:700;white-space:nowrap;cursor:pointer;transition:border-color .16s ease,color .16s ease}
   .vc-pick-btn svg{width:13px;height:13px;flex:0 0 auto}
-  .vc-pick-btn.on{background:#B68A3E;border-color:#B68A3E;color:#fff}
+  .vc-pick-btn.on{background:linear-gradient(90deg,#B68A3E var(--pick-p,0%),rgba(182,138,62,.34) var(--pick-p,0%));border-color:#B68A3E;color:#2E2212;text-shadow:0 0 6px rgba(255,250,240,.5)}
   html[data-theme="dark"] .vc-pick-btn{background:rgba(214,175,102,.18);border-color:rgba(214,175,102,.46);color:#F6EFE2}
-  html[data-theme="dark"] .vc-pick-btn.on{background:#C89A4B;border-color:#C89A4B;color:#1A150E}
+  html[data-theme="dark"] .vc-pick-btn.on{background:linear-gradient(90deg,#C89A4B var(--pick-p,0%),rgba(200,154,75,.28) var(--pick-p,0%));border-color:#C89A4B;color:#FFF8EC;text-shadow:0 1px 3px rgba(0,0,0,.45)}
   .vc-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink-soft);font-family:var(--sans);font-size:13.5px;font-weight:600;line-height:1.3;cursor:pointer}
   .vc-btn svg{width:16px;height:16px;flex:none}
   .vc-btn.pri{background:linear-gradient(180deg,var(--sage),#405B47);border-color:transparent;color:#fff;box-shadow:0 10px 24px -14px rgba(76,107,83,.9)}
@@ -886,9 +886,11 @@ export function mountVoice(panelEl, ctx){
     pb.addEventListener('click', e => {
       e.stopPropagation();
       playingShelf = '';
+      queueOn = false;
+      queueStartId = '';
       if (curId === t.id && !audio.paused){ audio.pause(); return; }
       if (curId === t.id && audio.paused){ audio.play().catch(() => {}); return; }
-      playTrack(t.id);
+      playTrack(t.id, true);
     });
     card.append(body, pb);
     slot.appendChild(card);
@@ -897,9 +899,18 @@ export function mountVoice(panelEl, ctx){
   function syncPickBtn(){
     const pb = $('#vcPickBtn');
     if (!pb) return;
-    const on = pb.dataset.id === curId && !audio.paused && !audio.ended;
+    const isCur = pb.dataset.id === curId;
+    const on = isCur && !audio.paused && !audio.ended;
     pb.classList.toggle('on', on);
     pb.innerHTML = (on ? VC_ICO.pause : VC_ICO.play) + '<span>' + (on ? '정지' : '듣기') + '</span>';
+    if (on){
+      const t = tracks.find(x => x.id === curId);
+      const dur = (isFinite(audio.duration) && audio.duration > 0) ? audio.duration : (t && t.duration || 0);
+      const pct = dur > 0 ? Math.max(0, Math.min(100, (audio.currentTime || 0) / dur * 100)) : 0;
+      pb.style.setProperty('--pick-p', pct.toFixed(1) + '%');
+    } else {
+      pb.style.setProperty('--pick-p', '0%');
+    }
   }
   function syncDetailNav(){
     const dPrev = $('#vcDPrev'), dNext = $('#vcDNext');
@@ -1242,6 +1253,10 @@ export function mountVoice(panelEl, ctx){
     const t = tracks.find(x => x.id === curId); if (!t) return;
     const dur = (isFinite(audio.duration) && audio.duration > 0) ? audio.duration : (t.duration || 0);
     const pos = audio.currentTime || 0;
+    const pkBtn = $('#vcPickBtn');
+    if (pkBtn && pkBtn.dataset.id === curId && !audio.paused && !audio.ended){
+      pkBtn.style.setProperty('--pick-p', (dur > 0 ? Math.max(0, Math.min(100, pos / dur * 100)) : 0).toFixed(1) + '%');
+    }
     if (view === 'detail' && detailId === curId){
       const s = $('#vcDSeek'); if (s){ s.max = dur || 1; s.value = pos; }
       const c = $('#vcDCur'); if (c) c.textContent = fmt(pos);
