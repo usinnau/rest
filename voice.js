@@ -826,7 +826,7 @@ export function mountVoice(panelEl, ctx){
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'vc-shelf-all';
-          btn.textContent = '줄 다듣기';
+          btn.textContent = '이 줄 이어듣기';
           btn.setAttribute('aria-label', (rail.dataset.shelf || '이 줄') + ' ' + ids.length + '곡 연속 듣기');
           btn.addEventListener('click', () => {
             playingShelf = '';
