@@ -591,11 +591,23 @@
       row.append(ico, name);
       row.addEventListener('click', () => {
         if (curId === t.id){
-          openId = (openId === t.id) ? '' : t.id;
+          if (audio.paused){
+            /* 1. 정지 시 제목 클릭 -> 펼침 + 재생 */
+            openId = t.id;
+            audio.play().catch(()=>{});
+          } else if (openId !== t.id){
+            /* 3. 닫힌 상태 + 재생 중 제목 클릭 -> 재생 그대로 펼침 */
+            openId = t.id;
+          } else {
+            /* 4. 펼침 + 재생 중 제목 클릭 -> 닫힘 + 정지 */
+            audio.pause();
+            openId = '';
+          }
           paintVoice();
           scrollToCard(t.id);
           return;
         }
+        /* 다른 곡 -> 펼침 + 재생 */
         openId = t.id;
         curId = t.id;
         audio.src = t.src;
