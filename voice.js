@@ -847,7 +847,14 @@ export function mountVoice(panelEl, ctx){
             tableIdx = 0;
             queueOn = playTable.length >= 2;
             queueStartId = playTable[0];
-            playTrack(playTable[0], true);
+            if (curId === playTable[0]){
+              applyLoop();
+              saveResume(true);
+              if (audio.paused){ stopOtherSound(); const p = audio.play(); if (p && p.catch) p.catch(() => {}); }
+              syncUI();
+            } else {
+              playTrack(playTable[0], true);
+            }
             centerShelfCard(shelfRunName, playTable[0]);
             showVcPop(btn, '이 줄 ' + playTable.length + '곡 재생');
           });
