@@ -113,7 +113,9 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px;min-width:0;max-
   .vc-shelf-h span{font-family:var(--sans);font-size:11.5px;font-weight:500;color:var(--ink-faint)}
   .vc-rail{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:none;padding:2px 2px 8px;scrollbar-width:none;min-width:0;max-width:100%;box-sizing:border-box}
   .vc-rail.vc-gliding{scroll-snap-type:none}
-  .vc-shelf-all{margin-left:auto;padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-family:var(--sans);font-size:11px;font-weight:600;color:var(--ink-soft);white-space:nowrap;cursor:pointer;line-height:1.2}
+  .vc-shelf-all{margin-left:auto;padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-family:var(--sans);font-size:11px;font-weight:600;color:var(--ink-soft);white-space:nowrap;cursor:pointer;line-height:1.2;transition:border-color .16s ease,color .16s ease}
+  .vc-shelf-all.on{border-color:#B68A3E;color:#2E2212;background:linear-gradient(90deg,rgba(182,138,62,.52) var(--shelf-p,0%),rgba(182,138,62,.14) var(--shelf-p,0%))}
+  html[data-theme="dark"] .vc-shelf-all.on{border-color:#C89A4B;color:#FFF8EC;background:linear-gradient(90deg,rgba(200,154,75,.56) var(--shelf-p,0%),rgba(200,154,75,.16) var(--shelf-p,0%))}
   .vc-shelf-all:active{transform:scale(.97)}
   .vc-rail::-webkit-scrollbar{display:none}
   .vc-rail .vc-row{flex:0 0 min(62vw,182px);scroll-snap-align:start;box-sizing:border-box}
@@ -467,7 +469,7 @@ export function mountVoice(panelEl, ctx){
   let tracks = [], pickData = null, loadP = null, loaded = false, view = 'list', curId = '', detailId = '', busy = false, vcOpen = false, loop = false, moodSel = VC_MOOD_AUTO, listShown = 7, sortMode = 'new', randSeed = Math.random();
   try { loop = localStorage.getItem('shimteo.voice.loop') === '1'; } catch(e){}
   let playTable = [], tableIdx = -1, todayMindId = '', deepLinkDone = false; /* 전용 재생 테이블: 이전·현재·다음·이어가기가 이것 하나만 봅니다 */
-  let selSet = new Set(), queueOn = false, queueStartId = '', miniLeaving = false, resumeRestored = false;
+  let selSet = new Set(), queueOn = false, queueStartId = '', miniLeaving = false, resumeRestored = false, shelfRunName = '', shelfRunIds = [];
   try { selSet = new Set(JSON.parse(localStorage.getItem('shimteo.voice.sel') || '[]')); } catch(e){}
   const saveSel = () => { try { localStorage.setItem('shimteo.voice.sel', JSON.stringify([...selSet])); } catch(e){} };
   audio.loop = loop;
@@ -716,7 +718,7 @@ export function mountVoice(panelEl, ctx){
     if (!rail || rail._glideBound) return;
     rail._glideBound = true;
     rail.addEventListener('click', (e) => {
-      if (e.target.closest('.vc-play')) playingShelf = rail.dataset.shelf || '';
+      if (e.target.closest('.vc-play')){ playingShelf = rail.dataset.shelf || ''; shelfRunName = ''; shelfRunIds = []; }
     }, true);
     ['pointerdown','touchstart','wheel','touchmove'].forEach(ev => {
       rail.addEventListener(ev, () => markRailHold(rail), { passive: true });
@@ -826,10 +828,13 @@ export function mountVoice(panelEl, ctx){
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'vc-shelf-all';
+          btn.dataset.shelf = rail.dataset.shelf || '';
           btn.textContent = '이 줄 이어듣기';
           btn.setAttribute('aria-label', (rail.dataset.shelf || '이 줄') + ' ' + ids.length + '곡 연속 듣기');
           btn.addEventListener('click', () => {
             playingShelf = '';
+            shelfRunName = btn.dataset.shelf;
+            shelfRunIds = ids.slice();
             playTable = ids.slice();
             tableIdx = 0;
             queueOn = playTable.length >= 2;
@@ -901,6 +906,8 @@ export function mountVoice(panelEl, ctx){
     pb.addEventListener('click', e => {
       e.stopPropagation();
       playingShelf = '';
+      shelfRunName = '';
+      shelfRunIds = [];
       queueOn = false;
       queueStartId = '';
       if (curId === t.id && !audio.paused){ audio.pause(); return; }
@@ -910,6 +917,28 @@ export function mountVoice(panelEl, ctx){
     card.append(body, pb);
     slot.appendChild(card);
     syncPickBtn();
+  }
+  function syncShelfAllBar(){
+    const btns = panelEl.querySelectorAll('.vc-shelf-all');
+    if (!btns.length) return;
+    const active = !!(shelfRunName && shelfRunIds.length && curId && tableIdx >= 0 && playTable.length === shelfRunIds.length && playTable[tableIdx] === curId && !audio.ended);
+    let pct = 0;
+    if (active){
+      const durOf = id => { const x = tracks.find(k => k.id === id); return (x && x.duration > 0) ? x.duration : 0; };
+      let total = 0, done = 0;
+      for (let i = 0; i < shelfRunIds.length; i++){
+        const d = (i === tableIdx && isFinite(audio.duration) && audio.duration > 0) ? audio.duration : durOf(shelfRunIds[i]);
+        total += d;
+        if (i < tableIdx) done += d;
+      }
+      done += Math.max(0, audio.currentTime || 0);
+      pct = total > 0 ? Math.max(0, Math.min(100, done / total * 100)) : 0;
+    }
+    btns.forEach(b => {
+      const on = active && b.dataset.shelf === shelfRunName;
+      b.classList.toggle('on', on);
+      b.style.setProperty('--shelf-p', on ? pct.toFixed(1) + '%' : '0%');
+    });
   }
   function syncPickBtn(){
     const pb = $('#vcPickBtn');
@@ -1272,6 +1301,7 @@ export function mountVoice(panelEl, ctx){
     if (pkBtn && pkBtn.dataset.id === curId && !audio.paused && !audio.ended){
       pkBtn.style.setProperty('--pick-p', (dur > 0 ? Math.max(0, Math.min(100, pos / dur * 100)) : 0).toFixed(1) + '%');
     }
+    syncShelfAllBar();
     if (view === 'detail' && detailId === curId){
       const s = $('#vcDSeek'); if (s){ s.max = dur || 1; s.value = pos; }
       const c = $('#vcDCur'); if (c) c.textContent = fmt(pos);
@@ -1334,6 +1364,7 @@ export function mountVoice(panelEl, ctx){
     const dl = $('#vcDLoop'); if (dl) dl.setAttribute('aria-pressed', String(loop));
     const dc = $('#vcDCheck'); if (dc) dc.setAttribute('aria-pressed', String(selSet.has(detailId)));
     syncPickBtn();
+    syncShelfAllBar();
     syncDetailNav();
     miniLoop.setAttribute('aria-pressed', String(loop));
     syncTime(); paintCues(); updateMini();
@@ -1583,6 +1614,8 @@ export function mountVoice(panelEl, ctx){
   }
   $('#vcQueuePlay').addEventListener('click', () => {
     playingShelf = '';
+    shelfRunName = '';
+    shelfRunIds = [];
     queueStartId = '';
     if (selSet.size){
       const ids = selQueue().map(t => t.id);
@@ -1635,6 +1668,8 @@ export function mountVoice(panelEl, ctx){
     if (curId === todayMindId && !audio.paused){ audio.pause(); return; }
     if (curId === todayMindId && audio.paused){ audio.play().catch(() => {}); return; }
     playingShelf = '';
+    shelfRunName = '';
+    shelfRunIds = [];
     playTrack(todayMindId);
   });
   $('#vcOpenReq').addEventListener('click', openReq);
