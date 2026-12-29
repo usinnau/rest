@@ -1392,6 +1392,7 @@ export function mountVoice(panelEl, ctx){
     })() : 0;
     panelEl.querySelectorAll('.vc-row.on .vc-play').forEach(el => el.style.setProperty('--ring-p', ringPct.toFixed(1) + '%'));
     syncRandomRing();
+    if (miniPickEl && !miniPickEl.hidden) paintMiniPick();
     syncDetailNav();
     miniLoop.setAttribute('aria-pressed', String(loop));
     syncTime(); paintCues(); updateMini();
@@ -1475,7 +1476,7 @@ export function mountVoice(panelEl, ctx){
   scrubEl.addEventListener('pointercancel', mmEnd);
   let miniPickEl = null;
   function closeMiniPick(){ if (miniPickEl) miniPickEl.hidden = true; }
-  function toggleMiniPick(){
+  function miniPickData(){
     const curTr = curId ? tracks.find(x => x.id === curId) : null;
     const shelfQ = (shelfRunName && shelfRunIds.length)
       ? shelfRunIds.map(id => tracks.find(x => x.id === id)).filter(Boolean)
@@ -1484,6 +1485,38 @@ export function mountVoice(panelEl, ctx){
     const isShelf = shelfQ.length > 0;
     const q = isShelf ? shelfQ : (pickRunActive && curTr ? [curTr] : (sel.length ? sel : (curTr ? [curTr] : [])));
     const tagTxt = isShelf ? `LIST · ${shelfRunName}` : (pickRunActive ? 'LIST · 오늘의 추천' : (sel.length ? 'LIST · 선택곡' : 'LIST'));
+    return { q, tagTxt, isShelf };
+  }
+  function paintMiniPick(){
+    if (!miniPickEl) return;
+    const { q, tagTxt } = miniPickData();
+    if (!q.length){ closeMiniPick(); return; }
+    miniPickEl.textContent = '';
+    const tag = document.createElement('span');
+    tag.className = 'vc-mini-pick-tag';
+    tag.textContent = tagTxt;
+    const listBox = document.createElement('div');
+    listBox.className = 'vc-mini-pick-list';
+    let onBtn = null;
+    q.forEach((tr, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      if (tr.id === curId){ btn.className = 'on'; onBtn = btn; }
+      btn.textContent = (idx + 1) + '. ' + (tr.title || '무제');
+      btn.addEventListener('click', () => {
+        playTable = q.map(x => x.id);
+        tableIdx = idx;
+        queueOn = playTable.length >= 2;
+        playTrack(tr.id, true);
+        closeMiniPick();
+      });
+      listBox.appendChild(btn);
+    });
+    miniPickEl.append(tag, listBox);
+    if (onBtn) try { onBtn.scrollIntoView({ block: 'nearest' }); } catch(e){}
+  }
+  function toggleMiniPick(){
+    const { q } = miniPickData();
     if (!q.length){ closeMiniPick(); return; }
     if (!miniPickEl){
       miniPickEl = document.createElement('div');
@@ -1499,30 +1532,10 @@ export function mountVoice(panelEl, ctx){
       });
     }
     if (!miniPickEl.hidden){ closeMiniPick(); return; }
-    miniPickEl.textContent = '';
-    const tag = document.createElement('span');
-    tag.className = 'vc-mini-pick-tag';
-    tag.textContent = tagTxt;
-    const listBox = document.createElement('div');
-    listBox.className = 'vc-mini-pick-list';
-    q.forEach((tr, idx) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      if (tr.id === curId) btn.className = 'on';
-      btn.textContent = (idx + 1) + '. ' + (tr.title || '무제');
-      btn.addEventListener('click', () => {
-        playTable = q.map(x => x.id);
-        tableIdx = idx;
-        queueOn = playTable.length >= 2;
-        playTrack(tr.id, true);
-        closeMiniPick();
-      });
-      listBox.appendChild(btn);
-    });
-    miniPickEl.append(tag, listBox);
     const mr = mini.getBoundingClientRect();
     miniPickEl.style.bottom = Math.max(76, window.innerHeight - mr.top + 8) + 'px';
     miniPickEl.hidden = false;
+    paintMiniPick();
   }
   const miniIcoEl = mini.querySelector('.vc-mini-ico');
   if (miniIcoEl){
