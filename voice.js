@@ -1,4 +1,4 @@
-/* voice.js v261230-0545b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261230-0612b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -1146,9 +1146,17 @@ export function mountVoice(panelEl, ctx){
   }
   function playTrack(id, fromQueue, nav){
     if (!fromQueue && curId !== id){
+      /* 개별 재생: 자동 이어듣기는 켜지 않되, 듣던 곡은 이전 곡으로 남깁니다(네비게이션 기록 분리). */
       shelfRunName = ''; shelfRunIds = []; pickRunActive = false;
-      playTable = [id]; tableIdx = 0;
       queueOn = false; queueStartId = '';
+      if (!curId || tableIdx < 0 || !playTable.length){ playTable = [id]; tableIdx = 0; }
+      else {
+        const oldIdx = playTable.indexOf(id);
+        if (oldIdx >= 0) playTable.splice(oldIdx, 1);
+        let insertAt = tableIdx + 1;
+        if (oldIdx >= 0 && oldIdx < insertAt) insertAt--;
+        playTable.splice(insertAt, 0, id); tableIdx = insertAt;
+      }
     }
     const t = tracks.find(x => x.id === id); if (!t) return;
     if (curId === id){
@@ -1161,7 +1169,7 @@ export function mountVoice(panelEl, ctx){
       const ti = playTable.indexOf(id);
       if (ti >= 0) tableIdx = ti;
       else { playTable.splice(tableIdx + 1, 0, id); tableIdx++; }
-      queueOn = !pickRunActive && playTable.length >= 2;
+      queueOn = nav ? queueOn : (!pickRunActive && playTable.length >= 2);
     }
     curId = id; miniClosed = false; stopOtherSound();
     const usePre = (preId === id && preUrl) ? preUrl : '';
@@ -1216,7 +1224,7 @@ export function mountVoice(panelEl, ctx){
       navigator.mediaSession.setActionHandler('previoustrack', () => {
         if (playTable.length < 2) return;
         let pi = tableIdx - 1; if (pi < 0){ if (!loop) return; pi = playTable.length - 1; }
-        playTrack(playTable[pi], true);
+        playTrack(playTable[pi], true, true);
       });
     } catch(e){}
   }
@@ -1366,6 +1374,7 @@ export function mountVoice(panelEl, ctx){
     if (shelfRunName && shelfRunIds.length){ mode = 'shelf'; shelfName = shelfRunName; list = [...shelfRunIds]; }
     else if (pickRunActive){ mode = 'pick'; list = [curId]; }
     else if (queueOn && selSet.size){ mode = 'sel'; list = [...selSet]; }
+    else if (playTable.length >= 2){ mode = 'hist'; list = [...playTable]; }
     try { localStorage.setItem(RESUME_LS, JSON.stringify({ id: curId, pos, ts: Date.now(), mode, shelfName, list, queueStart: queueStartId, todayMind: todayMindId })); } catch(e){}
   }
   function clearResume(){ try { localStorage.removeItem(RESUME_LS); } catch(e){} }
@@ -1397,6 +1406,12 @@ export function mountVoice(panelEl, ctx){
           playTable = [...ids]; tableIdx = Math.max(0, ids.indexOf(t.id));
           queueOn = true; queueStartId = r.queueStart || '';
         }
+      } else if (mode === 'hist'){
+        const ids = liveIds(r.list);
+        shelfRunName = ''; shelfRunIds = []; pickRunActive = false;
+        playTable = ids.length ? [...ids] : [t.id];
+        tableIdx = Math.max(0, playTable.indexOf(t.id));
+        queueOn = false; queueStartId = '';
       } else {
         shelfRunName = ''; shelfRunIds = []; pickRunActive = false;
         playTable = [t.id]; tableIdx = 0; queueOn = false; queueStartId = '';
@@ -1454,12 +1469,12 @@ export function mountVoice(panelEl, ctx){
     pv.hidden = !prev;
     pv.dataset.id = prev ? prev.id : '';
     if (prev){ pv.textContent = '이전 · ' + (prev.title || '무제'); pv.setAttribute('aria-label', '이전 곡 ' + (prev.title || '무제') + ' 재생'); }
-    if (!pv._bound){ pv._bound = true; pv.addEventListener('click', () => { const id = pv.dataset.id; if (id){ playTrack(id); if (view === 'detail') openDetail(id); } }); }
+    if (!pv._bound){ pv._bound = true; pv.addEventListener('click', () => { const id = pv.dataset.id; if (id){ playTrack(id, true, true); if (view === 'detail') openDetail(id); } }); }
     const nx = $('#vcNext');
     nx.hidden = !next;
     nx.dataset.id = next ? next.id : '';
     if (next){ nx.textContent = '다음 · ' + (next.title || '무제'); nx.setAttribute('aria-label', '다음 곡 ' + (next.title || '무제') + ' 재생'); }
-    if (!nx._bound){ nx._bound = true; nx.addEventListener('click', () => { const id = nx.dataset.id; if (id){ playTrack(id); if (view === 'detail') openDetail(id); } }); }
+    if (!nx._bound){ nx._bound = true; nx.addEventListener('click', () => { const id = nx.dataset.id; if (id){ playTrack(id, true, true); if (view === 'detail') openDetail(id); } }); }
   }
   function syncUI(){
     const playing = !audio.paused && !audio.ended;
