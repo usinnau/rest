@@ -921,16 +921,29 @@ export function mountVoice(panelEl, ctx){
     pb.setAttribute('aria-label', (t.title || '무제') + ' 듣기');
     pb.addEventListener('click', e => {
       e.stopPropagation();
+      const wasPickSame = pickRunActive && curId === t.id;
       playingShelf = '';
       shelfRunName = '';
       shelfRunIds = [];
       pickRunActive = true;
       queueOn = false;
       queueStartId = '';
-      if (curId === t.id && !audio.paused){ audio.pause(); return; }
-      if (curId === t.id && audio.paused){ audio.play().catch(() => {}); return; }
       playTable = [t.id];
       tableIdx = 0;
+      if (wasPickSame){
+        applyLoop();
+        saveResume(true);
+        if (!audio.paused){ audio.pause(); return; }
+        stopOtherSound();
+        const p = audio.play(); if (p && p.catch) p.catch(() => {});
+        syncUI(); return;
+      }
+      if (curId === t.id){
+        applyLoop();
+        saveResume(true);
+        if (audio.paused){ stopOtherSound(); const p = audio.play(); if (p && p.catch) p.catch(() => {}); }
+        syncUI(); return;
+      }
       playTrack(t.id, true);
     });
     card.append(body, pb);
@@ -1705,8 +1718,17 @@ export function mountVoice(panelEl, ctx){
       if (!ids.length) return;
       playTable = ids;
       const ci = curId ? ids.indexOf(curId) : -1;
-      tableIdx = ci >= 0 ? ci : -1;
+      tableIdx = ci >= 0 ? ci : 0;
       queueOn = ids.length >= 2;
+      queueStartId = ids[0];
+      const targetId = ci >= 0 ? ids[ci] : ids[0];
+      if (curId === targetId){
+        applyLoop();
+        saveResume(true);
+        if (audio.paused){ stopOtherSound(); const p = audio.play(); if (p && p.catch) p.catch(() => {}); }
+        syncUI(); return;
+      }
+      playTrack(targetId, true); return;
     }
     playQueue('');
   });
@@ -1730,7 +1752,7 @@ export function mountVoice(panelEl, ctx){
   function syncRandomRing(){
     const rb = $('#vcRandom');
     if (!rb) return;
-    const on = !audio.ended && !pickRunActive && !shelfRunName && curId && (selSet.size ? selSet.has(curId) : (todayMindId && curId === todayMindId));
+    const on = !audio.ended && !pickRunActive && !shelfRunName && curId && (selSet.size ? (queueOn && selSet.has(curId)) : (todayMindId && curId === todayMindId));
     let pct = 0;
     if (on){
       if (selSet.size){
@@ -1754,7 +1776,7 @@ export function mountVoice(panelEl, ctx){
     rb.style.setProperty('--rand-p', on ? pct.toFixed(1) + '%' : '0%');
   }
   function vcRandomIcon(){
-    const playing = !audio.paused && !pickRunActive && !shelfRunName && (selSet.size ? selSet.has(curId) : (todayMindId && curId === todayMindId));
+    const playing = !audio.paused && !pickRunActive && !shelfRunName && (selSet.size ? (queueOn && selSet.has(curId)) : (todayMindId && curId === todayMindId));
     $('#vcRandomIco').innerHTML = playing ? '<path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/>' : '<path d="M8.6 5.2v13.6L19.2 12z"/>';
     syncRandomRing();
   }
@@ -1763,15 +1785,30 @@ export function mountVoice(panelEl, ctx){
   audio.addEventListener('pause', vcRandomIcon);
   vcRandomBtn.addEventListener('click', () => {
     if (selSet.size){
+      const q = selQueue(); if (!q.length) return;
+      const wasSelSame = !pickRunActive && !shelfRunName && queueOn && selSet.has(curId);
       playingShelf = '';
       shelfRunName = '';
       shelfRunIds = [];
       pickRunActive = false;
-      if (selSet.has(curId) && !audio.paused){ audio.pause(); return; }
-      if (selSet.has(curId) && audio.paused && curId){ audio.play().catch(() => {}); return; }
-      const q = selQueue(); if (!q.length) return;
-      playTable = q.map(t => t.id); tableIdx = 0;
-      queueOn = playTable.length >= 2; queueStartId = playTable[0];
+      playTable = q.map(t => t.id);
+      queueOn = playTable.length >= 2;
+      if (wasSelSame){
+        tableIdx = Math.max(0, playTable.indexOf(curId));
+        applyLoop();
+        saveResume(true);
+        if (!audio.paused){ audio.pause(); return; }
+        stopOtherSound();
+        const p = audio.play(); if (p && p.catch) p.catch(() => {});
+        syncUI(); return;
+      }
+      tableIdx = 0; queueStartId = playTable[0];
+      if (curId === playTable[0]){
+        applyLoop();
+        saveResume(true);
+        if (audio.paused){ stopOtherSound(); const p = audio.play(); if (p && p.catch) p.catch(() => {}); }
+        syncUI(); return;
+      }
       playTrack(playTable[0], true); return;
     }
     /* 오늘의 마음: 새로 들어올 때 한 곡을 정해 두고, 탭을 오가도 그 곡 그대로 딱 1곡만 재생 */
