@@ -587,10 +587,9 @@
             paintVoice();
             scrollToCard(t.id);
           } else {
-            /* 이미 펼쳐진 상태면 재생/일시정지 */
-            if (audio.paused) audio.play().catch(()=>{});
-            else audio.pause();
-            paintVoice();
+            /* 이미 펼쳐진 상태면: 재생 중이면 정지 + 창 닫기, 정지 상태면 재생 유지 */
+            if (!audio.paused){ audio.pause(); openId = ''; paintVoice(); scrollToCard(t.id); }
+            else { audio.play().catch(()=>{}); paintVoice(); }
           }
           return;
         }
