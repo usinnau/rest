@@ -1119,14 +1119,9 @@ export function mountVoice(panelEl, ctx){
   }
   function playTrack(id, fromQueue, nav){
     if (!fromQueue && curId !== id){
-      if (!playTable.length && selSet.size) playTable = [...selSet];
-      /* 핵심: 누른 곡이 테이블에 있으면 기존 자리를 지우고, 현재 곡 바로 뒤(이전 곡이 현재가 되는 자리)로 옮깁니다 */
-      const ti = playTable.indexOf(id);
-      if (ti >= 0) playTable.splice(ti, 1);
-      const ci = curId ? playTable.indexOf(curId) : -1;
-      if (ci >= 0){ playTable.splice(ci + 1, 0, id); tableIdx = ci + 1; }
-      else { playTable.push(id); tableIdx = playTable.length - 1; }
-      queueOn = playTable.length >= 2; queueStartId = '';
+      shelfRunName = ''; shelfRunIds = []; pickRunActive = false;
+      playTable = [id]; tableIdx = 0;
+      queueOn = false; queueStartId = '';
     }
     const t = tracks.find(x => x.id === id); if (!t) return;
     if (curId === id){
