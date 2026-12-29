@@ -69,17 +69,31 @@ function esc(s) {
   return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 }
 
+async function fetchAllRequests() {
+  const docs = [];
+  let token = "";
+  for (let i = 0; i < 20; i++) {
+    const q = `${VR_URL}&t=${Date.now()}${token ? `&pageToken=${encodeURIComponent(token)}` : ""}`;
+    const res = await fetch(q, { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    if (Array.isArray(data.documents)) docs.push(...data.documents);
+    if (!data.nextPageToken) break;
+    token = String(data.nextPageToken);
+  }
+  return docs;
+}
+
 async function load() {
   try {
-    const [vdRes, vrRes] = await Promise.all([
+    const [vdRes, allDocs] = await Promise.all([
       fetch(`${VD_URL}?t=${Date.now()}`, { cache: "no-store" }),
-      fetch(`${VR_URL}&t=${Date.now()}`, { cache: "no-store" })
+      fetchAllRequests()
     ]);
     const vd = await vdRes.json();
-    const vr = await vrRes.json();
     const doneIds = new Set((vd.tracks || []).map(t => t.reqId).filter(Boolean));
 
-    const waiting = (vr.documents || []).map(d => {
+    const waiting = allDocs.map(d => {
       const f = d.fields || {};
       const name = String(d.name || "");
       const reqId = name.includes("/") ? name.slice(name.lastIndexOf("/") + 1) : name;
