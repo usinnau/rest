@@ -313,7 +313,7 @@
 
 <footer class="sr-foot" aria-label="저작권 및 버전 안내">
   <p style="margin:0">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener">CC BY-NC-ND 4.0</a><br>원전·신청 글 등 제3자 자료는 각 권리자 소유<br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener">https://usinnau.github.io/rest/</a></p>
-  <p class="sr-ver">큰글 모드 · v261229-1930b</p>
+  <p class="sr-ver">큰글 모드 · v261229-1933b</p>
 </footer>
 
 <audio id="sr-audio" preload="none"></audio>
@@ -460,8 +460,8 @@ function maskPersonName(raw){
 
   try { $('lt-name').value = localStorage.getItem('shimteo_nickname') || ''; } catch(e){}
   $('lt-light').onclick = async () => {
-    const wish = maskAddressInText($('lt-wish').value.trim()).slice(0, 120);
-    if (!wish){ alert('소원 한 줄을 적어 주세요'); return; }
+    const rawWish = $('lt-wish').value.trim().slice(0, 120); const wish = maskAddressInText(rawWish).slice(0, 120);
+    if (!rawWish){ alert('소원 한 줄을 적어 주세요'); return; }
     if (!confirm('연등을 올리면 기간이 끝날 때까지 바꿀 수 없습니다. 이대로 올릴까요?')) return;
     $('lt-light').disabled = true;
     try {
@@ -476,9 +476,9 @@ function maskPersonName(raw){
       const uid = cred.user.uid;
       const db = fsMod.getFirestore(app);
       const today = new Date(); const ymd = today.getFullYear() + '-' + String(today.getMonth()+1).padStart(2,'0') + '-' + String(today.getDate()).padStart(2,'0');
-      const author = maskPersonName($('lt-name').value.trim()).slice(0, 20) || '익명도반';
+      const rawAuthor = $('lt-name').value.trim().slice(0, 20) || '익명도반'; const author = maskPersonName(rawAuthor).slice(0, 20) || '익명도반';
       await fsMod.setDoc(fsMod.doc(db, 'lanterns', uid), { uid, date: ymd, wish, author, bg: 'default', createdAt: fsMod.serverTimestamp() }, { merge: true });
-      try { localStorage.setItem('shimteo.lantern.mine.raw.v1', JSON.stringify({ id: uid, wish, author })); if (author !== '익명도반') localStorage.setItem('shimteo_nickname', author); } catch(e){}
+      try { localStorage.setItem('shimteo.lantern.mine.raw.v1', JSON.stringify({ id: uid, wish: rawWish, author: rawAuthor })); if (rawAuthor !== '익명도반') localStorage.setItem('shimteo_nickname', rawAuthor); } catch(e){}
       ltLoaded = false; loadLanterns();
     } catch(e){ alert('연등을 올리지 못했습니다'); $('lt-light').disabled = false; }
   };
