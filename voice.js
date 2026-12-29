@@ -109,11 +109,12 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px;min-width:0;max-
   .vc-sort svg{width:15px;height:15px;flex:none}
   .vc-list{display:grid;gap:18px;min-width:0;max-width:100%}
   .vc-shelf{min-width:0;max-width:100%}
-  .vc-shelf-h{display:flex;align-items:baseline;gap:7px;margin:0 2px 8px;font-family:var(--serif);font-size:16px;font-weight:700;color:var(--ink)}
+  .vc-shelf-h{display:flex;align-items:center;gap:7px;margin:0 2px 8px;font-family:var(--serif);font-size:16px;font-weight:700;color:var(--ink)}
   .vc-shelf-h span{font-family:var(--sans);font-size:11.5px;font-weight:500;color:var(--ink-faint)}
   .vc-rail{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:none;padding:2px 2px 8px;scrollbar-width:none;min-width:0;max-width:100%;box-sizing:border-box}
   .vc-rail.vc-gliding{scroll-snap-type:none}
-  .vc-shelf-hint{margin-left:auto;font-family:var(--sans);font-size:11px;font-weight:500;color:var(--ink-faint);opacity:.78}
+  .vc-shelf-all{margin-left:auto;padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-family:var(--sans);font-size:11px;font-weight:600;color:var(--ink-soft);white-space:nowrap;cursor:pointer;line-height:1.2}
+  .vc-shelf-all:active{transform:scale(.97)}
   .vc-rail::-webkit-scrollbar{display:none}
   .vc-rail .vc-row{flex:0 0 min(62vw,182px);scroll-snap-align:start;box-sizing:border-box}
   .vc-wave{display:none;align-items:flex-end;gap:2px;height:11px}
@@ -820,9 +821,23 @@ export function mountVoice(panelEl, ctx){
       box.querySelectorAll('.vc-shelf').forEach(sec => {
         const rail = sec.querySelector('.vc-rail');
         const sh = sec.querySelector('.vc-shelf-h');
-        if (rail && sh && rail.scrollWidth > rail.clientWidth + 12 && !sh.querySelector('.vc-shelf-hint')){
-          const hint = document.createElement('em'); hint.className = 'vc-shelf-hint'; hint.textContent = '옆으로 ›';
-          sh.appendChild(hint);
+        const ids = rail ? [...rail.querySelectorAll('.vc-row[data-id]')].map(el => el.dataset.id).filter(Boolean) : [];
+        if (sh && ids.length >= 2 && !sh.querySelector('.vc-shelf-all')){
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'vc-shelf-all';
+          btn.textContent = '줄 다듣기';
+          btn.setAttribute('aria-label', (rail.dataset.shelf || '이 줄') + ' ' + ids.length + '곡 연속 듣기');
+          btn.addEventListener('click', () => {
+            playingShelf = '';
+            playTable = ids.slice();
+            tableIdx = 0;
+            queueOn = playTable.length >= 2;
+            queueStartId = playTable[0];
+            playTrack(playTable[0], true);
+            showVcPop(btn, '이 줄 ' + playTable.length + '곡 재생');
+          });
+          sh.appendChild(btn);
         }
       });
     }, 80);
