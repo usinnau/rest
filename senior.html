@@ -231,7 +231,7 @@
   <div class="top-wrap">
   <div class="top-bar">
     <button class="btn btn-back" type="button" data-home>← 메뉴로</button>
-    <p class="view-title" id="n-pos">니까야</p>
+    <select id="n-sel" aria-label="니까야 편 고르기" style="flex:1;min-width:0;min-height:54px;padding:8px 12px;font-size:calc(var(--fs) - 2px);font-weight:700;border:1.5px solid var(--line);border-radius:16px;background:var(--card);color:inherit;text-overflow:ellipsis"></select>
   </div>
   
   </div>
@@ -312,7 +312,7 @@
 
 <footer class="sr-foot" aria-label="저작권 및 버전 안내">
   <p style="margin:0">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener">CC BY-NC-ND 4.0</a><br>원전·신청 글 등 제3자 자료는 각 권리자 소유<br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener">https://usinnau.github.io/rest/</a></p>
-  <p class="sr-ver">어르신 모드 · v261229-1852b</p>
+  <p class="sr-ver">어르신 모드 · v261229-1856b</p>
 </footer>
 
 <audio id="sr-audio" preload="none"></audio>
@@ -535,7 +535,7 @@
     if (!item){ $('n-box').innerHTML = '<p class="status">글을 찾지 못했어요.</p>'; return; }
     nSeq = seq;
     try { localStorage.setItem('shimteo.sr.nSeq', String(seq)); } catch(e){}
-    $('n-pos').textContent = `니까야 ${seq}/${nCat.lastSeq}`;
+    const _sel = $('n-sel'); _sel.value = String(seq); const _opt = _sel.options[seq-1]; if (_opt) _opt.textContent = `${seq}/${nCat.lastSeq}편 · ${(item.title || '').length > 18 ? (item.title || '').slice(0,18) + '…' : (item.title || '')}`;
     $('n-box').innerHTML =
       `<p class="meta">${esc(item.group || '')}${item.sub ? ' · ' + esc(item.sub) : ''}</p>` +
       `<h1 class="headline">${esc(item.title || '')}</h1>` +
@@ -550,12 +550,14 @@
       const r = await fetch('nikaya/catalog.json', { cache: 'no-cache' });
       nCat = await r.json();
       const saved = parseInt(localStorage.getItem('shimteo.sr.nSeq') || '0', 10);
-      nSeq = (saved >= 1 && saved <= nCat.lastSeq) ? saved : nCat.lastSeq;
+      nSeq = (saved >= 1 && saved <= nCat.lastSeq) ? saved : 1;
+      $('n-sel').innerHTML = Array.from({length: nCat.lastSeq}, (_,i) => `<option value="${i+1}">${i+1}편</option>`).join('');
       await loadNikayaSeq(nSeq);
     } catch(e){ $('n-box').innerHTML = '<p class="status">니까야를 불러오지 못했어요.</p>'; }
   }
   const goNPrev = () => { if (nCat && nSeq > 1) loadNikayaSeq(nSeq - 1); };
   const goNNext = () => { if (nCat && nSeq < nCat.lastSeq) loadNikayaSeq(nSeq + 1); };
+  $('n-sel').onchange = e => loadNikayaSeq(+e.target.value);
   $('n-prev').onclick = $('n-prev2').onclick = goNPrev;
   $('n-next').onclick = $('n-next2').onclick = goNNext;
 
