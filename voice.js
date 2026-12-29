@@ -1291,7 +1291,11 @@ export function mountVoice(panelEl, ctx){
     const pos = audio.currentTime || 0;
     if (!force && Math.abs(pos - resumeSavedPos) < 2) return;
     resumeSavedPos = pos;
-    try { localStorage.setItem(RESUME_LS, JSON.stringify({ id: curId, pos: pos, ts: Date.now(), queue: queueOn ? [...selSet] : [], queueStart: queueStartId })); } catch(e){}
+    let mode = 'single', list = [], shelfName = '';
+    if (shelfRunName && shelfRunIds.length){ mode = 'shelf'; shelfName = shelfRunName; list = [...shelfRunIds]; }
+    else if (pickRunActive){ mode = 'pick'; list = [curId]; }
+    else if (queueOn && selSet.size){ mode = 'sel'; list = [...selSet]; }
+    try { localStorage.setItem(RESUME_LS, JSON.stringify({ id: curId, pos, ts: Date.now(), mode, shelfName, list, queueStart: queueStartId, todayMind: todayMindId })); } catch(e){}
   }
   function clearResume(){ try { localStorage.removeItem(RESUME_LS); } catch(e){} }
   function restoreResume(){
@@ -1302,7 +1306,31 @@ export function mountVoice(panelEl, ctx){
       if (curId) return;
       const t = tracks.find(x => x.id === r.id && !x.hidden); if (!t){ clearResume(); return; }
       curId = t.id; miniClosed = false; resumeRestored = true;
-      if (Array.isArray(r.queue) && r.queue.length){ selSet = new Set(r.queue); saveSel(); queueOn = true; queueStartId = r.queueStart || ''; }
+      const mode = r.mode || (Array.isArray(r.queue) && r.queue.length ? 'sel' : 'single');
+      const liveIds = (arr) => Array.isArray(arr) ? arr.filter(id => tracks.some(x => x.id === id && !x.hidden)) : [];
+      if (mode === 'shelf' && r.shelfName){
+        const ids = liveIds(r.list);
+        if (ids.length){
+          shelfRunName = r.shelfName; shelfRunIds = ids; playTable = [...ids];
+          tableIdx = Math.max(0, ids.indexOf(t.id));
+          queueOn = ids.length >= 2; queueStartId = ''; pickRunActive = false;
+        }
+      } else if (mode === 'pick'){
+        shelfRunName = ''; shelfRunIds = []; pickRunActive = true;
+        playTable = [t.id]; tableIdx = 0; queueOn = false; queueStartId = '';
+      } else if (mode === 'sel'){
+        const ids = liveIds(r.list && r.list.length ? r.list : r.queue);
+        if (ids.length){
+          shelfRunName = ''; shelfRunIds = []; pickRunActive = false;
+          selSet = new Set(ids); saveSel();
+          playTable = [...ids]; tableIdx = Math.max(0, ids.indexOf(t.id));
+          queueOn = true; queueStartId = r.queueStart || '';
+        }
+      } else {
+        shelfRunName = ''; shelfRunIds = []; pickRunActive = false;
+        playTable = [t.id]; tableIdx = 0; queueOn = false; queueStartId = '';
+        if (r.todayMind === t.id) todayMindId = t.id;
+      }
       audio.preload = 'metadata'; audio.src = t.src; applyLoop();
       const seek = () => { try { audio.currentTime = Math.min(r.pos || 0, Math.max(0, (audio.duration || t.duration || 0) - 1)); } catch(e){} syncUI(); updateMini(); };
       if (audio.readyState >= 1) seek();
