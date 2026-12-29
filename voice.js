@@ -1097,15 +1097,15 @@ export function mountVoice(panelEl, ctx){
   }
   const selQueue = () => [...selSet].map(id => tracks.find(t => t.id === id && !t.hidden)).filter(Boolean);
   /* 반복 듣기: 선택곡 1곡이면 그 곡만 계속, 2곡 이상이면 마지막 곡 뒤 처음 곡부터 다시 */
-  function applyLoop(){ audio.loop = loop && !(queueOn && selQueue().length >= 2); }
+  function applyLoop(){ audio.loop = loop && !(queueOn && (shelfRunIds.length >= 2 || selQueue().length >= 2)); }
   function playQueue(fromId){
-    if (selSet.size){
+    if (!shelfRunName && selSet.size){
       const ids = selQueue().map(t => t.id);
       if (ids.length && (playTable.length !== ids.length || playTable.some(x => !selSet.has(x)))){
         playTable = ids;
         tableIdx = curId ? ids.indexOf(curId) : -1;
       }
-    } else if (!playTable.length && selSet.size){
+    } else if (!shelfRunName && !playTable.length && selSet.size){
       playTable = [...selSet];
     }
     if (!playTable.length) return false;
