@@ -193,7 +193,7 @@
 <body>
 
 <!-- 홈: 아무것도 없이 큰 버튼 9개만 -->
-<div class="fs-slot" style="position:sticky;top:0;z-index:10;background:var(--bg)"></div>
+<div class="fs-slot" id="fs-top"></div>
 <main id="home" class="home-grid" aria-label="어르신 모드 메뉴">
   <button class="tile" type="button" data-go="posts">쉬는 글</button>
   <button class="tile tile-sub" type="button" data-go="breath">호흡</button>
@@ -202,8 +202,8 @@
   <button class="tile" type="button" data-go="candle">소원</button>
   <button class="tile" type="button" data-go="jae">재(齋)</button>
   <button class="tile tile-sub" type="button" data-go="nikaya">니까야</button>
-  <button class="tile" type="button" id="sr-general" style="font-size:calc(var(--fs) - 2px)">일반 쉼터로</button>
-  <button class="tile tile-wide" type="button" data-go="voice">음성공양</button>
+  <button class="tile" type="button" data-go="voice">음성공양</button>
+  <button class="tile tile-wide" type="button" id="sr-general" style="font-size:calc(var(--fs) - 2px)">일반 쉼터로</button>
 </main>
 
 <!-- 쉬는 글 -->
@@ -282,7 +282,6 @@
   <div id="cd-box"></div>
   <input id="cd-wish" type="text" maxlength="60" placeholder="소원을 한 줄 적어 주세요" style="width:100%;box-sizing:border-box;margin-top:14px;padding:16px;font-size:var(--fs);border:1.5px solid var(--line);border-radius:16px;background:var(--card);color:inherit">
   <button id="cd-light" class="btn btn-nav" type="button" style="width:100%;margin-top:12px">촛불 켜기</button>
-  <a class="btn btn-nav" style="display:flex;margin-top:14px;text-decoration:none;color:inherit" href="./?tab=candle&general=1">소원 촛불 켜러 가기</a>
 </section>
 <!-- 재 -->
 <section id="v-jae" class="view" aria-label="재">
@@ -311,7 +310,7 @@
 
 <footer class="sr-foot" aria-label="저작권 및 버전 안내">
   <p style="margin:0">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener">CC BY-NC-ND 4.0</a><br>원전·신청 글 등 제3자 자료는 각 권리자 소유<br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener">https://usinnau.github.io/rest/</a></p>
-  <p class="sr-ver">어르신 모드 · v261229-1826b</p>
+  <p class="sr-ver">어르신 모드 · v261229-1842b</p>
 </footer>
 
 <audio id="sr-audio" preload="none"></audio>
@@ -421,6 +420,7 @@
   /* ---------- 화면 전환 + 폰 뒤로가기(popstate) 지원 ---------- */
   function show(name, fromPop){
     home.style.display = name === 'home' ? 'grid' : 'none';
+    $('fs-top').style.display = name === 'home' ? '' : 'none';
     Object.entries(views).forEach(([k, el]) => el.classList.toggle('on', k === name));
     window.scrollTo(0, 0);
     if (!fromPop){
