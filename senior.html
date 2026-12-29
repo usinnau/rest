@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>마음 쉼터 · 어르신 모드</title>
+<meta name="theme-color" content="#FAF7F2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16140F" media="(prefers-color-scheme: dark)">
+<style>
+  :root{
+    --bg:#FAF7F2; --card:#FFFDF8; --ink:#1F1B16; --sub:#4D463D;
+    --line:#C9BDA8; --gold:#9E7227; --sage:#35563C; --accent:#EFE6D4;
+    --btn-shadow:0 2px 6px rgba(31,27,22,.08);
+    color-scheme:light;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#14120E; --card:#211D17; --ink:#F5EFE4; --sub:#C9BFA9;
+      --line:#4E4639; --gold:#E0BA6B; --sage:#8FC098; --accent:#2D271E;
+      --btn-shadow:0 2px 8px rgba(0,0,0,.35);
+      color-scheme:dark;
+    }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;min-height:100%;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+    -webkit-text-size-adjust:100%;}
+  body{padding:max(14px,env(safe-area-inset-top)) 14px max(22px,env(safe-area-inset-bottom));}
+  button,a{font-family:inherit;color:inherit;text-decoration:none}
+
+  /* 홈: 복잡한 요소 없이 9개 큰 버튼만 (달력·다이어그램 제외) */
+  .home-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    max-width:560px;
+    margin:0 auto;
+    min-height:calc(100vh - 36px);
+    align-content:center;
+  }
+  .tile{
+    display:flex;align-items:center;justify-content:center;text-align:center;
+    min-height:15.5vh;
+    padding:12px 8px;
+    background:var(--card);
+    border:2px solid var(--line);
+    border-radius:18px;
+    font-size:23px;font-weight:800;letter-spacing:-.01em;line-height:1.25;
+    box-shadow:var(--btn-shadow);
+    cursor:pointer;
+  }
+  .tile:active{transform:scale(.98);background:var(--accent)}
+  .tile-wide{grid-column:1 / -1;border-color:var(--gold);background:var(--accent);font-size:25px}
+  .tile-sub{border-color:var(--sage)}
+
+  /* 하위 화면 공통 */
+  .view{max-width:640px;margin:0 auto;display:none}
+  .view.on{display:block}
+  .top-bar{
+    display:flex;gap:10px;align-items:center;margin-bottom:14px;
+    position:sticky;top:0;z-index:10;background:var(--bg);padding:4px 0 8px;
+  }
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;
+    min-height:56px;padding:10px 18px;
+    background:var(--card);border:2px solid var(--line);border-radius:14px;
+    font-size:20px;font-weight:700;cursor:pointer;
+    box-shadow:var(--btn-shadow);
+  }
+  .btn:active{transform:scale(.98);background:var(--accent)}
+  .btn-back{flex:none;border-color:var(--sage)}
+  .btn-nav{flex:1;min-height:60px;font-size:22px}
+  .btn[disabled]{opacity:.35;pointer-events:none}
+  .nav-row{display:flex;gap:12px;margin:16px 0}
+  .view-title{flex:1;font-size:21px;font-weight:800;text-align:right;color:var(--sub);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  /* 본문 카드 (쉬는 글 · 니까야) */
+  .sheet{
+    background:var(--card);border:2px solid var(--line);border-radius:18px;
+    padding:22px 18px;box-shadow:var(--btn-shadow);
+  }
+  .meta{font-size:16px;font-weight:600;color:var(--sub);margin:0 0 8px}
+  .headline{font-size:27px;font-weight:800;line-height:1.35;margin:0 0 18px;word-break:keep-all}
+  .body-txt{font-size:22px;line-height:1.95;white-space:pre-line;word-break:keep-all;margin:0}
+  .source{margin:20px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:17px;color:var(--sub)}
+
+  /* 음성공양: 한 버튼 = 재생/정지 + 제목 끝 */
+  .vc-list{display:grid;gap:12px}
+  .vc-item{
+    display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+    min-height:68px;padding:12px 16px;
+    background:var(--card);border:2px solid var(--line);border-radius:16px;
+    font-size:22px;font-weight:700;cursor:pointer;box-shadow:var(--btn-shadow);
+  }
+  .vc-item.on{border-color:var(--gold);background:var(--accent)}
+  .vc-ico{
+    flex:none;width:44px;height:44px;border-radius:50%;
+    border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;
+    font-size:20px;background:var(--bg);
+  }
+  .vc-name{flex:1;line-height:1.3;word-break:keep-all}
+  .lyric-box{
+    margin-top:14px;background:var(--card);border:2px solid var(--gold);
+    border-radius:16px;padding:18px;font-size:21px;line-height:1.9;
+    white-space:pre-line;word-break:keep-all;
+  }
+
+  /* 호흡: 큰 원 1개 끝 */
+  .breath-wrap{text-align:center;padding:24px 0}
+  .breath-circle{
+    width:min(68vw,270px);height:min(68vw,270px);margin:14px auto 24px;
+    border-radius:50%;border:4px solid var(--sage);background:var(--card);
+    display:flex;align-items:center;justify-content:center;flex-direction:column;
+    font-size:32px;font-weight:800;cursor:pointer;box-shadow:var(--btn-shadow);
+    transition:transform 4s ease-in-out,background-color .4s ease;
+  }
+  .breath-circle.in{transform:scale(1.1);background:var(--accent)}
+  .breath-time{font-size:22px;font-weight:700;color:var(--sub);margin-top:8px}
+  .status{font-size:20px;color:var(--sub);text-align:center;padding:30px 10px}
+</style>
+</head>
+<body>
+
+<!-- 홈: 아무것도 없이 큰 버튼 9개만 -->
+<main id="home" class="home-grid" aria-label="어르신 모드 메뉴">
+  <button class="tile" type="button" data-go="posts">쉬는 글</button>
+  <button class="tile tile-sub" type="button" data-go="breath">호흡</button>
+  <a class="tile" href="./?tab=lantern">연등</a>
+  <a class="tile" href="./?tab=bow">절하는 법</a>
+  <a class="tile" href="./?tab=sagyeong">사경</a>
+  <a class="tile" href="./?tab=candle">소원</a>
+  <a class="tile" href="./?tab=jae">재(齋)</a>
+  <button class="tile tile-sub" type="button" data-go="nikaya">니까야</button>
+  <button class="tile tile-wide" type="button" data-go="voice">음성공양</button>
+</main>
+
+<!-- 쉬는 글 -->
+<section id="v-posts" class="view" aria-label="쉬는 글">
+  <div class="top-bar">
+    <button class="btn btn-back" type="button" data-home>← 메뉴로</button>
+    <p class="view-title">쉬는 글</p>
+  </div>
+  <div class="nav-row">
+    <button id="p-prev" class="btn btn-nav" type="button">← 이전</button>
+    <button id="p-next" class="btn btn-nav" type="button">다음 →</button>
+  </div>
+  <article id="p-box" class="sheet"><p class="status">불러오는 중...</p></article>
+  <div class="nav-row">
+    <button id="p-prev2" class="btn btn-nav" type="button">← 이전</button>
+    <button id="p-next2" class="btn btn-nav" type="button">다음 →</button>
+  </div>
+</section>
+
+<!-- 니까야 -->
+<section id="v-nikaya" class="view" aria-label="니까야">
+  <div class="top-bar">
+    <button class="btn btn-back" type="button" data-home>← 메뉴로</button>
+    <p class="view-title" id="n-pos">니까야</p>
+  </div>
+  <div class="nav-row">
+    <button id="n-prev" class="btn btn-nav" type="button">← 이전</button>
+    <button id="n-next" class="btn btn-nav" type="button">다음 →</button>
+  </div>
+  <article id="n-box" class="sheet"><p class="status">불러오는 중...</p></article>
+  <div class="nav-row">
+    <button id="n-prev2" class="btn btn-nav" type="button">← 이전</button>
+    <button id="n-next2" class="btn btn-nav" type="button">다음 →</button>
+  </div>
+</section>
+
+<!-- 음성공양 -->
+<section id="v-voice" class="view" aria-label="음성공양">
+  <div class="top-bar">
+    <button class="btn btn-back" type="button" data-home>← 메뉴로</button>
+    <p class="view-title">음성공양</p>
+  </div>
+  <div id="vc-lyrics" class="lyric-box" hidden></div>
+  <div id="vc-list" class="vc-list" style="margin-top:12px"><p class="status">불러오는 중...</p></div>
+</section>
+
+<!-- 호흡 -->
+<section id="v-breath" class="view" aria-label="호흡">
+  <div class="top-bar">
+    <button class="btn btn-back" type="button" data-home>← 메뉴로</button>
+    <p class="view-title">호흡</p>
+  </div>
+  <div class="breath-wrap">
+    <div class="nav-row" style="max-width:360px;margin:0 auto 12px">
+      <button id="br-1" class="btn btn-nav" type="button">1분</button>
+      <button id="br-3" class="btn btn-nav" type="button">3분</button>
+    </div>
+    <button id="br-go" class="breath-circle" type="button">
+      <span id="br-txt">시작</span>
+      <span id="br-time" class="breath-time">1:00</span>
+    </button>
+  </div>
+</section>
+
+<audio id="sr-audio" preload="none"></audio>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const home = $('home');
+  const views = { posts: $('v-posts'), nikaya: $('v-nikaya'), voice: $('v-voice'), breath: $('v-breath') };
+  const audio = $('sr-audio');
+
+  function show(name){
+    home.style.display = name === 'home' ? 'grid' : 'none';
+    Object.entries(views).forEach(([k, el]) => el.classList.toggle('on', k === name));
+    window.scrollTo(0, 0);
+    if (name === 'posts') loadPosts();
+    if (name === 'nikaya') loadNikaya();
+    if (name === 'voice') loadVoice();
+    if (name !== 'breath') stopBreath();
+  }
+  home.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => show(b.dataset.go)));
+  document.querySelectorAll('[data-home]').forEach(b => b.addEventListener('click', () => show('home')));
+
+  /* ---------- 쉬는 글 (posts.json 공유, 이미지 미로드) ---------- */
+  let posts = null, pIdx = 0;
+  function fmtPostBody(s){ return String(s || '').replace(/\r\n/g, '\n').trim(); }
+  function paintPost(){
+    if (!posts || !posts.length) return;
+    const p = posts[pIdx];
+    $('p-box').innerHTML =
+      `<p class="meta">${esc(p.date || '')}${p.slot ? ' · ' + esc(p.slot) : ''} (${pIdx + 1}/${posts.length})</p>` +
+      `<h1 class="headline">${esc(p.title || '')}</h1>` +
+      `<p class="body-txt">${esc(fmtPostBody(p.body))}</p>` +
+      (p.source ? `<p class="source">${esc(p.source)}</p>` : '');
+    const disPrev = pIdx >= posts.length - 1;
+    const disNext = pIdx <= 0;
+    $('p-prev').disabled = $('p-prev2').disabled = disPrev;
+    $('p-next').disabled = $('p-next2').disabled = disNext;
+    window.scrollTo(0, 0);
+  }
+  async function loadPosts(){
+    if (posts){ paintPost(); return; }
+    try {
+      const res = await fetch('posts.json', { cache: 'no-cache' });
+      const data = await res.json();
+      const now = Date.now();
+      posts = (Array.isArray(data) ? data : []).filter(p => !p.publishAt || Date.parse(p.publishAt) <= now);
+      if (!posts.length) posts = Array.isArray(data) ? data : [];
+      pIdx = 0; paintPost();
+    } catch(e){ $('p-box').innerHTML = '<p class="status">글을 불러오지 못했어요.</p>'; }
+  }
+  const goPostPrev = () => { if (posts && pIdx < posts.length - 1){ pIdx++; paintPost(); } };
+  const goPostNext = () => { if (posts && pIdx > 0){ pIdx--; paintPost(); } };
+  $('p-prev').onclick = $('p-prev2').onclick = goPostPrev;
+  $('p-next').onclick = $('p-next2').onclick = goPostNext;
+
+  /* ---------- 니까야 (catalog.json + 필요한 묶음 1개만 로드) ---------- */
+  let nCat = null, nSeq = 1, nCache = {};
+  async function loadNikayaSeq(seq){
+    if (!nCat) return;
+    const ch = nCat.chunks.find(c => seq >= c.from && seq <= c.to);
+    if (!ch) return;
+    if (!nCache[ch.file]){
+      const r = await fetch('nikaya/' + ch.file, { cache: 'no-cache' });
+      nCache[ch.file] = await r.json();
+    }
+    const item = (nCache[ch.file] || []).find(x => x.seq === seq);
+    if (!item){ $('n-box').innerHTML = '<p class="status">글을 찾지 못했어요.</p>'; return; }
+    nSeq = seq;
+    localStorage.setItem('shimteo.sr.nSeq', String(seq));
+    $('n-pos').textContent = `니까야 ${seq}/${nCat.lastSeq}`;
+    $('n-box').innerHTML =
+      `<p class="meta">${esc(item.group || '')}${item.sub ? ' · ' + esc(item.sub) : ''}</p>` +
+      `<h1 class="headline">${esc(item.title || '')}</h1>` +
+      `<p class="body-txt">${esc(String(item.body || '').trim())}</p>`;
+    $('n-prev').disabled = $('n-prev2').disabled = seq <= 1;
+    $('n-next').disabled = $('n-next2').disabled = seq >= nCat.lastSeq;
+    window.scrollTo(0, 0);
+  }
+  async function loadNikaya(){
+    if (nCat){ await loadNikayaSeq(nSeq); return; }
+    try {
+      const r = await fetch('nikaya/catalog.json', { cache: 'no-cache' });
+      nCat = await r.json();
+      const saved = parseInt(localStorage.getItem('shimteo.sr.nSeq') || '0', 10);
+      nSeq = (saved >= 1 && saved <= nCat.lastSeq) ? saved : nCat.lastSeq;
+      await loadNikayaSeq(nSeq);
+    } catch(e){ $('n-box').innerHTML = '<p class="status">니까야를 불러오지 못했어요.</p>'; }
+  }
+  const goNPrev = () => { if (nCat && nSeq > 1) loadNikayaSeq(nSeq - 1); };
+  const goNNext = () => { if (nCat && nSeq < nCat.lastSeq) loadNikayaSeq(nSeq + 1); };
+  $('n-prev').onclick = $('n-prev2').onclick = goNPrev;
+  $('n-next').onclick = $('n-next2').onclick = goNNext;
+
+  /* ---------- 음성공양 (voice-data.json 공유, 이미지 0장) ---------- */
+  let tracks = null, curId = '';
+  function paintVoice(){
+    const list = $('vc-list');
+    list.innerHTML = '';
+    tracks.forEach(t => {
+      const on = curId === t.id && !audio.paused && !audio.ended;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'vc-item' + (on ? ' on' : '');
+      b.innerHTML = `<span class="vc-ico">${on ? '❚❚' : '▶'}</span><span class="vc-name">${esc(t.title || '무제')}</span>`;
+      b.addEventListener('click', () => {
+        if (curId === t.id){
+          if (audio.paused) audio.play().catch(()=>{});
+          else audio.pause();
+          return;
+        }
+        curId = t.id;
+        audio.src = t.src;
+        audio.play().catch(()=>{});
+        const lyr = $('vc-lyrics');
+        if (t.lyrics){ lyr.hidden = false; lyr.textContent = `${t.title}\n\n${t.lyrics}`; }
+        else { lyr.hidden = true; lyr.textContent = ''; }
+        paintVoice();
+      });
+      list.appendChild(b);
+    });
+  }
+  async function loadVoice(){
+    if (tracks){ paintVoice(); return; }
+    try {
+      const r = await fetch('voice-data.json', { cache: 'no-cache' });
+      const d = await r.json();
+      tracks = (d.tracks || []).filter(t => !t.hidden).slice().reverse();
+      paintVoice();
+    } catch(e){ $('vc-list').innerHTML = '<p class="status">음성공양을 불러오지 못했어요.</p>'; }
+  }
+  audio.addEventListener('play', () => { if (tracks) paintVoice(); });
+  audio.addEventListener('pause', () => { if (tracks) paintVoice(); });
+  audio.addEventListener('ended', () => { if (tracks) paintVoice(); });
+
+  /* ---------- 호흡 (1분 / 3분 큰 원 1개) ---------- */
+  let brTotal = 60, brLeft = 60, brTimer = 0, brPhase = 0;
+  function fmtSec(s){ return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); }
+  function stopBreath(){
+    clearInterval(brTimer); brTimer = 0;
+    const c = $('br-go'); c.classList.remove('in');
+    $('br-txt').textContent = '시작';
+    brLeft = brTotal; $('br-time').textContent = fmtSec(brLeft);
+  }
+  $('br-1').onclick = () => { brTotal = 60; stopBreath(); };
+  $('br-3').onclick = () => { brTotal = 180; stopBreath(); };
+  $('br-go').onclick = () => {
+    if (brTimer){ stopBreath(); return; }
+    brLeft = brTotal; brPhase = 0;
+    const c = $('br-go');
+    const step = () => {
+      const inhale = (brPhase % 8) < 4;
+      c.classList.toggle('in', inhale);
+      $('br-txt').textContent = inhale ? '들이마시기' : '내쉬기';
+      $('br-time').textContent = fmtSec(brLeft);
+      brPhase++;
+    };
+    step();
+    brTimer = setInterval(() => {
+      brLeft--;
+      if (brLeft <= 0){ stopBreath(); $('br-txt').textContent = '마침'; return; }
+      step();
+    }, 1000);
+  };
+
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  }
+})();
+</script>
+</body>
+</html>
