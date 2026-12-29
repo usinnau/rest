@@ -1,4 +1,4 @@
-/* voice.js v261230-0655b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261230-0700b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -1136,7 +1136,7 @@ export function mountVoice(panelEl, ctx){
   }
   const selQueue = () => [...selSet].map(id => tracks.find(t => t.id === id && !t.hidden)).filter(Boolean);
   /* 반복 듣기: 선택곡 1곡이면 그 곡만 계속, 2곡 이상이면 마지막 곡 뒤 처음 곡부터 다시 */
-  function applyLoop(){ audio.loop = loop && !(queueOn && (shelfRunIds.length >= 2 || selQueue().length >= 2)); }
+  function applyLoop(){ audio.loop = loop && playTable.length < 2; } /* 반복은 테이블이 한 곡일 때만 그 곡 반복, 두 곡 이상이면 로테이션 전체 반복 */
   function playQueue(fromId){
     if (!playTable.length && selSet.size) playTable = [...selSet];
     if (!playTable.length) return false;
@@ -1207,7 +1207,7 @@ export function mountVoice(panelEl, ctx){
   /* ---------- 화면 꺼짐 이어듣기: 미디어 세션 + 다음 곡 미리 받기 + 깨어날 때 복구 ---------- */
   let preId = '', preUrl = '', curBlobUrl = '', expectPlay = false;
   function nextQueueId(){
-    if (!queueOn || playTable.length < 2) return '';
+    if ((!queueOn && !loop) || playTable.length < 2) return '';
     let ni = tableIdx + 1;
     if (ni >= playTable.length){ if (!loop) return ''; ni = 0; }
     return playTable[ni] || '';
@@ -1240,7 +1240,7 @@ export function mountVoice(panelEl, ctx){
   audio.addEventListener('play', () => { expectPlay = true; if ('mediaSession' in navigator){ try { navigator.mediaSession.playbackState = 'playing'; } catch(e){} } });
   audio.addEventListener('pause', () => { if ('mediaSession' in navigator){ try { navigator.mediaSession.playbackState = 'paused'; } catch(e){} } });
   audio.addEventListener('timeupdate', () => {
-    if (!queueOn || audio.paused || !isFinite(audio.duration) || !audio.duration) return;
+    if ((!queueOn && !loop) || audio.paused || !isFinite(audio.duration) || !audio.duration) return;
     if (audio.duration - audio.currentTime <= 20) preloadNext();
   });
   document.addEventListener('visibilitychange', () => {
@@ -1693,7 +1693,7 @@ export function mountVoice(panelEl, ctx){
   audio.addEventListener('play', () => { resumeRestored = false; syncUI(); });
   audio.addEventListener('pause', () => { saveResume(true); syncUI(); });
   audio.addEventListener('ended', () => {
-    if (queueOn && playQueue(curId)){
+    if ((queueOn || loop) && playTable.length >= 2 && playQueue(curId)){
       if (shelfRunName && curId) centerShelfCard(shelfRunName, curId);
       /* 내용보기 중이면 새 곡 내용으로만 옮기고, 화면 위치는 움직이지 않습니다 */
       if (view === 'detail' && vcOpen) openDetail(curId, true);
