@@ -429,7 +429,7 @@ const VC_MINI_HTML = `
     <span class="vc-mini-prog" aria-hidden="true"><span id="vcMiniProg"></span></span>
   </div>
 `;
-const VC_MOOD_AUTO = '글에 맞춰 알아서 (무작위)';
+const VC_MOOD_AUTO = '글에 맞춰 알아서';
 const VC_MOODS = ['고요한 사찰', '잔잔한 피아노', '목탁·염불', '은은한 국악', '어쿠스틱', '피아노·첼로', '따뜻한 현악', '비 오는 창가', '싱잉볼·명상', '새벽 산사·바람'];
 const VC_MAX = { title: 40, author: 20, lyrics: 500 };
 
@@ -1460,8 +1460,7 @@ export function mountVoice(panelEl, ctx){
       const kindIn = ($('#vcKind') && $('#vcKind').value === 'narration') ? 'narration' : 'song';
       const vocalEl = panelEl.querySelector('input[name="vcVocal"]:checked');
       const vocalIn = (vocalEl && vocalEl.value === 'male') ? 'male' : 'female';
-      const pickList = kindIn === 'narration' ? VC_MOODS.slice(0, 3) : VC_MOODS;
-      const finalMood = (moodSel && moodSel !== VC_MOOD_AUTO) ? moodSel : pickList[Math.floor(Math.random() * pickList.length)];
+      const finalMood = moodSel || VC_MOOD_AUTO;
       await f.addDoc(f.collection(f.db, 'voice_requests'), {
         uid: uid, title: title, author: author, mood: finalMood, lyrics: lyrics,
         kind: kindIn, vocal: vocalIn,
