@@ -1476,9 +1476,14 @@ export function mountVoice(panelEl, ctx){
   let miniPickEl = null;
   function closeMiniPick(){ if (miniPickEl) miniPickEl.hidden = true; }
   function toggleMiniPick(){
-    const sel = selQueue();
     const curTr = curId ? tracks.find(x => x.id === curId) : null;
-    const q = sel.length ? sel : (curTr ? [curTr] : []);
+    const shelfQ = (shelfRunName && shelfRunIds.length)
+      ? shelfRunIds.map(id => tracks.find(x => x.id === id)).filter(Boolean)
+      : [];
+    const sel = selQueue();
+    const isShelf = shelfQ.length > 0;
+    const q = isShelf ? shelfQ : (pickRunActive && curTr ? [curTr] : (sel.length ? sel : (curTr ? [curTr] : [])));
+    const tagTxt = isShelf ? `LIST · ${shelfRunName}` : (pickRunActive ? 'LIST · 오늘의 추천' : (sel.length ? 'LIST · 선택곡' : 'LIST'));
     if (!q.length){ closeMiniPick(); return; }
     if (!miniPickEl){
       miniPickEl = document.createElement('div');
@@ -1497,7 +1502,7 @@ export function mountVoice(panelEl, ctx){
     miniPickEl.textContent = '';
     const tag = document.createElement('span');
     tag.className = 'vc-mini-pick-tag';
-    tag.textContent = 'LIST';
+    tag.textContent = tagTxt;
     const listBox = document.createElement('div');
     listBox.className = 'vc-mini-pick-list';
     q.forEach((tr, idx) => {
