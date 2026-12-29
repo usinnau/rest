@@ -118,7 +118,7 @@ async function load() {
     }
     wrap.innerHTML = waiting.map(it => {
       const isNarr = it.kind === "narration";
-      const vocalKo = it.vocal === "male" ? "남성" : (it.vocal === "female" ? "여성" : "기본");
+      const vocalKo = it.vocal === "male" ? "남성" : (it.vocal === "duet" ? "혼성/듀엣" : (it.vocal === "female" ? "여성" : "기본"));
       return `
         <div class="card" data-req="${esc(it.reqId)}">
           <div class="title">${esc(it.title)}</div>

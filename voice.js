@@ -22,7 +22,7 @@
  * [음성공양 분업 — "음성공양 해"]
  * 1) 신청 읽기(로그인·?lotus 불필요): GET https://firestore.googleapis.com/v1/projects/shimteo-mind/databases/(default)/documents/voice_requests
  *    → documents[] 의 name 마지막 조각이 docId. fields: title·author·mood·lyrics·kind·vocal(stringValue), instrumental(booleanValue), status, createdAt(timestampValue).
- *    kind: 'narration'(1. 입력하신 글로 낭독) | 'song'(2. 입력하신 글로 노래), vocal: 'female'(여성) | 'male'(남성). 종류는 앞으로 추가될 수 있음.
+ *    kind: 'narration'(1. 입력하신 글로 낭독) | 'song'(2. 입력하신 글로 노래), vocal: 'female'(여성) | 'male'(남성) | 'duet'(혼성). 종류는 앞으로 추가될 수 있음.
  * 2) 이미 만든 신청은 제외: voice-data.json tracks[].reqId 와 같은 docId.
  * 3) 담당 필터(필수): 길벗은 kind == 'narration' 건만 처리한다(vocal 목소리로 낭독+반주). 글이 비어 있는 신청은 받지 않는다(멜로디 연주곡 지원 없음).
  *    그 밖(kind == 'song' 등 나머지)은 도반 담당이므로 절대 건드리지 말고 건너뛴다. kind 없는 옛 신청도 도반 담당으로 본다.
@@ -375,6 +375,7 @@ const VC_HTML = `
         <div class="vc-radios" role="radiogroup" aria-labelledby="vcVocalLbl">
           <label class="vc-radio"><input type="radio" name="vcVocal" value="female" checked> 여성</label>
           <label class="vc-radio"><input type="radio" name="vcVocal" value="male"> 남성</label>
+          <label class="vc-radio"><input type="radio" name="vcVocal" value="duet"> 혼성</label>
         </div>
         <label class="vc-lbl" id="vcMoodLbl" for="vcMoods">분위기 <span>안 고르시면 글에 어울리게 빚어 드려요</span></label>
         <select class="vc-in" id="vcMoods" aria-labelledby="vcMoodLbl"></select>
@@ -430,6 +431,7 @@ const VC_ADM_HTML = `
       <div class="vc-radios" role="radiogroup" aria-label="보컬" style="margin:2px 0">
         <label class="vc-radio"><input type="radio" name="vcAdVocal" value="female" checked> 여성</label>
         <label class="vc-radio"><input type="radio" name="vcAdVocal" value="male"> 남성</label>
+        <label class="vc-radio"><input type="radio" name="vcAdVocal" value="duet"> 혼성</label>
       </div>
       <select class="vc-in vc-in-sm" id="vcAdMood" aria-label="분위기"></select>
       <textarea class="vc-in vc-in-sm" id="vcAdLyrics" rows="3" maxlength="500" placeholder="글 500자 (비우면 연주곡)" aria-label="글 적는 칸"></textarea>
@@ -1048,7 +1050,7 @@ export function mountVoice(panelEl, ctx){
     meta.textContent = (t.author || '익명') + (t.date ? ' · ' + t.date : ''); lc.appendChild(meta);
     const ll = document.createElement('p'); ll.className = 'vc-lyric-lbl';
     ll.textContent = t.kind === 'narration' ? '쓴 글 · 낭독' : '쓴 글 · 가사';
-    if (t.vocal === 'female' || t.vocal === 'male'){ const v = document.createElement('span'); v.className = 'vc-tag'; v.style.marginLeft = '8px'; v.style.letterSpacing = '0'; v.textContent = t.vocal === 'male' ? '남성' : '여성'; ll.appendChild(v); }
+    if (t.vocal === 'female' || t.vocal === 'male' || t.vocal === 'duet'){ const v = document.createElement('span'); v.className = 'vc-tag'; v.style.marginLeft = '8px'; v.style.letterSpacing = '0'; v.textContent = t.vocal === 'male' ? '남성' : (t.vocal === 'duet' ? '혼성' : '여성'); ll.appendChild(v); }
     if (t.mood){ const g = document.createElement('span'); g.className = 'vc-tag'; g.style.marginLeft = '8px'; g.style.letterSpacing = '0'; g.textContent = t.mood; ll.appendChild(g); }
     lc.appendChild(ll);
     const ly = document.createElement('p'); ly.className = 'vc-lyric'; ly.id = 'vcLyric';
@@ -1689,7 +1691,8 @@ export function mountVoice(panelEl, ctx){
       if (waitingCount >= 3){ say('지금 대기 중인 신청이 3건이라 더 올릴 수 없어요. 하루에 한 건씩 차례로 빚어 드리니, 한 건이 끝나면 다시 신청해 주세요.'); return; }
       const kindIn = ($('#vcKind') && $('#vcKind').value === 'narration') ? 'narration' : 'song';
       const vocalEl = panelEl.querySelector('input[name="vcVocal"]:checked');
-      const vocalIn = (vocalEl && vocalEl.value === 'male') ? 'male' : 'female';
+      const vRaw = vocalEl ? vocalEl.value : 'female';
+      const vocalIn = (vRaw === 'male' || vRaw === 'duet') ? vRaw : 'female';
       const finalMood = moodSel || VC_MOOD_AUTO;
       await f.addDoc(f.collection(f.db, 'voice_requests'), {
         uid: uid, title: title, author: author, mood: finalMood, lyrics: lyrics,
@@ -1840,7 +1843,8 @@ export function mountVoice(panelEl, ctx){
       return;
     }
     const kindLbl2 = ($('#vcKind') && $('#vcKind').value === 'narration') ? '낭독' : '노래';
-    const vocalLbl = (panelEl.querySelector('input[name="vcVocal"]:checked') || {}).value === 'male' ? '남성' : '여성';
+    const vSel = (panelEl.querySelector('input[name="vcVocal"]:checked') || {}).value;
+    const vocalLbl = vSel === 'male' ? '남성' : (vSel === 'duet' ? '혼성' : '여성');
     const title2 = clip(maskText($('#vcInTitle').value), VC_MAX.title) || titleFromLyrics(clip(maskText(lyrEl.value), VC_MAX.lyrics));
     const author2 = clip(maskName(clip($('#vcInAuthor').value, VC_MAX.author)), VC_MAX.author) || '익명';
     $('#vcConfirmBody').textContent = title2 + ' · ' + author2 + '\n' + kindLbl2 + ' · ' + vocalLbl + ' · ' + moodSel + '\n\n' + clip(maskText(lyrEl.value), VC_MAX.lyrics);
@@ -1858,13 +1862,14 @@ export function mountVoice(panelEl, ctx){
     try { if (navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(t).then(() => res(true), fb); return; } } catch(e){}
     fb();
   });
-  const kindLbl = it => (it.kind === 'narration' ? '낭독' : '노래') + ' · ' + (it.vocal === 'male' ? '남성' : '여성');
+  const vocalKo = v => v === 'male' ? '남성' : (v === 'duet' ? '혼성' : '여성');
+  const kindLbl = it => (it.kind === 'narration' ? '낭독' : '노래') + ' · ' + vocalKo(it.vocal);
   const promptFor = o => {
     const inst = !!(o.instrumental || !String(o.lyrics || '').trim());
     const L = ['[음성공양 제작 요청]', '제목: ' + (o.title || '고요한 멜로디')];
     if (o.author) L.push('올린 이: ' + o.author);
     L.push('분위기: ' + (o.mood || VC_MOOD_AUTO));
-    L.push('종류: ' + (o.kind === 'narration' ? '입력하신 글로 낭독' : '입력하신 글로 노래') + ' · 보컬: ' + (o.vocal === 'male' ? '남성' : '여성'));
+    L.push('종류: ' + (o.kind === 'narration' ? '입력하신 글로 낭독' : '입력하신 글로 노래') + ' · 보컬: ' + vocalKo(o.vocal));
     if (inst) L.push('가사: 없음 — 가사 없는 조용한 연주곡으로');
     else L.push('가사 (쓴 그대로 노래로):', String(o.lyrics).trim());
     const rid = o.id ? ' ("reqId": "' + o.id + '" 포함)' : '';
@@ -1960,7 +1965,8 @@ export function mountVoice(panelEl, ctx){
     $('#vcAdCopy').addEventListener('click', async () => {
       const lyr = clip($('#vcAdLyrics').value, VC_MAX.lyrics);
       const kind = adKind.value === 'narration' ? 'narration' : 'song';
-      const vocal = ($('#vcAdmSlot').querySelector('input[name="vcAdVocal"]:checked') || {}).value === 'male' ? 'male' : 'female';
+      const adV = ($('#vcAdmSlot').querySelector('input[name="vcAdVocal"]:checked') || {}).value;
+      const vocal = (adV === 'male' || adV === 'duet') ? adV : 'female';
       const ok = await copyText(promptFor({ title: clip($('#vcAdTitle').value, VC_MAX.title), mood: adMood.value, kind, vocal, lyrics: lyr, instrumental: !lyr }));
       toast(ok ? '제작 지시문을 복사했어요' : '복사가 잘 안 되었어요');
     });
