@@ -1,4 +1,4 @@
-/* voice.js v261230-0719b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261230-0845b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -1818,31 +1818,25 @@ export function mountVoice(panelEl, ctx){
   function syncRandomRing(){
     const rb = $('#vcRandom');
     if (!rb) return;
-    const on = !audio.ended && !pickRunActive && !shelfRunName && curId && (selSet.size ? (queueOn && selSet.has(curId)) : (todayMindId && curId === todayMindId));
+    /* 큰 원은 로테이션 중심: 어떤 곡이 재생 중이든 테이블 전체 시간으로 테두리가 찹니다 */
+    const on = !audio.ended && curId && playTable.includes(curId);
     let pct = 0;
     if (on){
-      if (selSet.size){
-        const q = selQueue();
-        const ci = q.findIndex(x => x.id === curId);
-        let total = 0, done = 0;
-        for (let i = 0; i < q.length; i++){
-          const d = (i === ci && isFinite(audio.duration) && audio.duration > 0) ? audio.duration : (q[i].duration || 0);
-          total += d;
-          if (i < ci) done += d;
-        }
-        done += Math.max(0, audio.currentTime || 0);
-        pct = total > 0 ? Math.max(0, Math.min(100, done / total * 100)) : 0;
-      } else {
-        const x = tracks.find(k => k.id === curId);
-        const d = (isFinite(audio.duration) && audio.duration > 0) ? audio.duration : (x && x.duration || 0);
-        pct = d > 0 ? Math.max(0, Math.min(100, (audio.currentTime || 0) / d * 100)) : 0;
-      }
+      let total = 0, done = 0;
+      playTable.forEach((id, i) => {
+        const x = tracks.find(k => k.id === id);
+        const d = (id === curId && isFinite(audio.duration) && audio.duration > 0) ? audio.duration : (x && x.duration || 0);
+        total += d;
+        if (i < tableIdx) done += d;
+      });
+      done += Math.max(0, audio.currentTime || 0);
+      pct = total > 0 ? Math.max(0, Math.min(100, done / total * 100)) : 0;
     }
     rb.classList.toggle('on', !!on);
     rb.style.setProperty('--rand-p', on ? pct.toFixed(1) + '%' : '0%');
   }
   function vcRandomIcon(){
-    const playing = !audio.paused && !pickRunActive && !shelfRunName && (selSet.size ? (queueOn && selSet.has(curId)) : (todayMindId && curId === todayMindId));
+    const playing = !audio.paused && !!curId;
     $('#vcRandomIco').innerHTML = playing ? '<path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/>' : '<path d="M8.6 5.2v13.6L19.2 12z"/>';
     syncRandomRing();
   }
@@ -1850,6 +1844,12 @@ export function mountVoice(panelEl, ctx){
   audio.addEventListener('play', () => { if (curId !== todayMindId) vcRandomCycle(); vcRandomIcon(); });
   audio.addEventListener('pause', vcRandomIcon);
   vcRandomBtn.addEventListener('click', () => {
+    /* 재생 로테이션이 있으면 큰 원은 일시정지·이어재생만 합니다. 시작은 아무것도 재생하지 않을 때만 합니다. */
+    if (curId && playTable.length){
+      if (!audio.paused){ audio.pause(); return; }
+      stopOtherSound(); const p = audio.play(); if (p && p.catch) p.catch(() => {});
+      syncUI(); return;
+    }
     if (selSet.size){
       const q = selQueue(); if (!q.length) return;
       const wasSelSame = !pickRunActive && !shelfRunName && queueOn && selSet.has(curId);
