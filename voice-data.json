@@ -1,5 +1,5 @@
 {
-  "rev": 38,
+  "rev": 39,
   "updated": "2026-12-30",
   "tracks": [
     {
@@ -1544,7 +1544,8 @@
       "src": "audio/voice/2026-12-30-moonlit-well.m4a",
       "instrumental": false,
       "hidden": false,
-      "img": "images/voice/req-olkRUIaEA83v4dSmSurB.webp"
+      "bg": "images/voice/req-olkRUIaEA83v4dSmSurB.webp",
+      "likes": 0
     },
     {
       "id": "vc-20261230-gem27",
@@ -1595,7 +1596,8 @@
       "src": "audio/voice/2026-12-30-where-windchime-swayed.m4a",
       "instrumental": false,
       "hidden": false,
-      "img": "images/voice/req-NjzOR8iOQ6qYYV6vnKKD.webp"
+      "bg": "images/voice/req-NjzOR8iOQ6qYYV6vnKKD.webp",
+      "likes": 0
     },
     {
       "id": "vc-20261230-gem28",
@@ -1658,7 +1660,8 @@
       "src": "audio/voice/2026-12-30-morning-dew-on-pine.m4a",
       "instrumental": false,
       "hidden": false,
-      "img": "images/voice/req-skCwnqPrx3wfKspzSlEF.webp"
+      "bg": "images/voice/req-skCwnqPrx3wfKspzSlEF.webp",
+      "likes": 0
     },
     {
       "id": "vc-20261230-gem29",
@@ -1709,7 +1712,8 @@
       "src": "audio/voice/2026-12-30-stone-laid-down.m4a",
       "instrumental": false,
       "hidden": false,
-      "img": "images/voice/req-C9Bq9ypSTIkkpXkSl1ae.webp"
+      "bg": "images/voice/req-C9Bq9ypSTIkkpXkSl1ae.webp",
+      "likes": 0
     },
     {
       "id": "vc-20261230-gem30",
@@ -1772,7 +1776,8 @@
       "src": "audio/voice/2026-12-30-lotus-blooming-day.m4a",
       "instrumental": false,
       "hidden": false,
-      "img": "images/voice/req-VgVUDpnRWN6c4Tvi69pt.webp"
+      "bg": "images/voice/req-VgVUDpnRWN6c4Tvi69pt.webp",
+      "likes": 0
     }
   ],
   "pick": {
