@@ -951,6 +951,7 @@ export function mountVoice(panelEl, ctx){
     meta.textContent = (t.author || '익명') + (t.date ? ' · ' + t.date : ''); lc.appendChild(meta);
     const ll = document.createElement('p'); ll.className = 'vc-lyric-lbl';
     ll.textContent = t.kind === 'narration' ? '쓴 글 · 낭독' : '쓴 글 · 가사';
+    if (t.vocal === 'female' || t.vocal === 'male'){ const v = document.createElement('span'); v.className = 'vc-tag'; v.style.marginLeft = '8px'; v.style.letterSpacing = '0'; v.textContent = t.vocal === 'male' ? '남성' : '여성'; ll.appendChild(v); }
     if (t.mood){ const g = document.createElement('span'); g.className = 'vc-tag'; g.style.marginLeft = '8px'; g.style.letterSpacing = '0'; g.textContent = t.mood; ll.appendChild(g); }
     lc.appendChild(ll);
     const ly = document.createElement('p'); ly.className = 'vc-lyric'; ly.id = 'vcLyric';
@@ -1116,16 +1117,17 @@ export function mountVoice(panelEl, ctx){
       /* 마지막 대목은 멈추지 않고 끝까지 흘러 사라집니다 */
       const dur = flowOut ? Math.max(span, text.length * perChar + 1.2)
                           : Math.min(span * 0.88, Math.max(1.6, text.length * perChar));
-      if ((dist > 8 || flowOut) && sp.animate){
-        const extra = flowOut ? Math.round(sp.getBoundingClientRect().width) + 24
-                              : Math.min(90, Math.round(dist * 0.3));
+      /* 오른쪽 버튼에 조그만 닿아도(24px 시작 여백 포함) 바로 길다고 판단해 부드럽게 흘립니다 */
+      if ((dist > -24 || flowOut) && sp.animate){
+        const endX = flowOut ? (-Math.round(sp.getBoundingClientRect().width) - 24)
+                             : (-Math.max(12, dist) - Math.min(90, Math.round(Math.max(0, dist) * 0.3) + 16));
         /* 대목이 바뀌면 잠깐 가만히 있다가, 가사가 맞을 때부터 흘러갑니다 */
         el._flowAnim = sp.animate(
           [{ transform:'translateX(24px)', offset:0 },
            { transform:'translateX(24px)', offset:0.12 },
-           { transform:'translateX(' + (-dist - extra) + 'px)', offset:1 }],
+           { transform:'translateX(' + endX + 'px)', offset:1 }],
           { duration: dur * 1000, fill:'both', easing:'linear' });
-      } else if (dist < -8){
+      } else if (dist < -24){
         sp.style.transform = 'translateX(' + Math.round(-dist / 2) + 'px)';
       }
       return;
@@ -1157,14 +1159,15 @@ export function mountVoice(panelEl, ctx){
       const span = Math.max(0.5, (end || 0) - (start || 0));
       /* 노래는 cues 구간 전체를 흐름 시간으로 씁니다 */
       const dur = Math.max(0.5, span);
-      if ((dist > 8 || flowOut) && sp.animate){
-        const extra = flowOut ? Math.round(sp.getBoundingClientRect().width) + 24
-                              : 0;
+      /* 오른쪽 버튼에 조그만 닿아도(24px 시작 여백 포함) 바로 길다고 판단해 부드럽게 흘립니다 */
+      if ((dist > -24 || flowOut) && sp.animate){
+        const endX = flowOut ? (-Math.round(sp.getBoundingClientRect().width) - 24)
+                             : (-Math.max(12, dist) - 16);
         el._flowAnim = sp.animate(
           [{ transform:'translateX(24px)', offset:0 },
-           { transform:'translateX(' + (-dist - extra) + 'px)', offset:1 }],
+           { transform:'translateX(' + endX + 'px)', offset:1 }],
           { duration: dur * 1000, fill:'both', easing:'linear' });
-      } else if (dist < -8){
+      } else if (dist < -24){
         sp.style.transform = 'translateX(' + Math.round(-dist / 2) + 'px)';
       }
       return;
