@@ -1,4 +1,4 @@
-/* voice.js v261230-0700b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261230-0712b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -1391,7 +1391,7 @@ export function mountVoice(panelEl, ctx){
     let r = null;
     try { r = JSON.parse(localStorage.getItem(RESUME_LS) || 'null'); } catch(e){}
     if (!r || !r.id || Date.now() - (r.ts || 0) > 24 * 3600 * 1000){ if (r) clearResume(); return; }
-    loadTracks().then(() => {
+    return loadTracks().then(() => {
       if (curId) return;
       const t = tracks.find(x => x.id === r.id && !x.hidden); if (!t){ clearResume(); return; }
       curId = t.id; miniClosed = false; resumeRestored = true;
@@ -2065,6 +2065,11 @@ export function mountVoice(panelEl, ctx){
       showView(); if (view === 'list') renderList(); syncUI(); scrollTop();
       return true;
     },
-    refresh(){ loadP = null; loadTracks(); }
+    refresh(){ loadP = null; loadTracks(); },
+    async resumePlay(){
+      if (!curId) await restoreResume();
+      if (curId && audio.paused){ stopOtherSound(); const p = audio.play(); if (p && p.catch) p.catch(() => {}); }
+      syncUI(); updateMini();
+    }
   };
 }

@@ -1764,7 +1764,7 @@ function bumpWithActive(d, field){
 
 /* ---------- 분리 페이지 공통 로더 표 (두 번째 분리부터 등록, 다이어그램 기존 방식 유지) ---------- */
 /* 파일별 버전: 수정한 파일의 버전만 올립니다. 하단 표시는 본채·페이지 중 가장 최신을 자동으로 골라 보여주므로 따로 기입하지 않습니다. */
-const PAGE_VERS = { candle:'v261226-1302b', jae:'v261226-1302b', bow:'v261226-1302b', sagyeong:'v261228-1812a', lantern:'v261226-1302b', breath:'v261228-1812a', cal:'v261226-1302b', today:'v261228-0844b', nikaya:'v261229-1334b', diagram:'v261228-1949a', voice:'v261230-0700b' };
+const PAGE_VERS = { candle:'v261226-1302b', jae:'v261226-1302b', bow:'v261226-1302b', sagyeong:'v261228-1812a', lantern:'v261226-1302b', breath:'v261228-1812a', cal:'v261226-1302b', today:'v261228-0844b', nikaya:'v261229-1334b', diagram:'v261228-1949a', voice:'v261230-0712b' };
 const PAGE_LOADERS = {
   candle: {
     panelId: 'panel-candle',
@@ -4869,11 +4869,49 @@ async function _bootRun(){
   } catch(e){}
   /* 음성공양 이어듣기: 듣던 곡이 남아 있으면 음성공양 모듈만 조용히 불러와 하단 미니 플레이어를 띄웁니다 */
   try {
-    /* 새로고침(reload)일 때만 이어듣기를 남기고, 앱을 나갔다 새로 들어오면 비웁니다 */
+    /* 새로고침이면 미니 플레이어로 바로 이어지고, 앱을 새로 열어 들어오면 이어듣기 팝업을 띄웁니다 */
     const _nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || null;
-    if (_nav && _nav.type !== 'reload' && _nav.type !== 'back_forward') localStorage.removeItem('shimteo.voice.resume');
-    if (localStorage.getItem('shimteo.voice.resume') && state.tab !== 'voice') openLoadedPage('voice').catch(()=>{});
+    const _fresh = _nav && _nav.type !== 'reload' && _nav.type !== 'back_forward';
+    let _resume = null;
+    try { _resume = JSON.parse(localStorage.getItem('shimteo.voice.resume') || 'null'); } catch(e){}
+    if (_resume && Date.now() - (_resume.ts || 0) > 24 * 3600 * 1000){ localStorage.removeItem('shimteo.voice.resume'); _resume = null; }
+    const _todayKey = new Date().toLocaleDateString('sv-SE');
+    if (_fresh && _resume && localStorage.getItem('shimteo.voice.resume.hideDay') === _todayKey){
+      localStorage.removeItem('shimteo.voice.resume'); _resume = null;
+    }
+    if (_fresh && _resume){
+      fetch('./voice-data.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => {
+        const tr = d && Array.isArray(d.tracks) ? d.tracks.find(x => x.id === _resume.id && !x.hidden) : null;
+        if (!tr){ localStorage.removeItem('shimteo.voice.resume'); return; }
+        const pop = document.createElement('div');
+        pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', '음성공양 이어듣기');
+        pop.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;max-width:520px;margin:0 auto;padding:16px;border-radius:18px;background:var(--card,#fffdf7);color:var(--ink,#211b13);border:1px solid var(--line,rgba(0,0,0,.12));box-shadow:0 12px 36px rgba(0,0,0,.22);font-family:var(--sans)';
+        const msg = document.createElement('div');
+        msg.style.cssText = 'font-size:15px;line-height:1.55;margin-bottom:12px';
+        msg.textContent = '듣던 음성공양이 있습니다. ‘' + (tr.title || '무제') + '’ 이어 들으시겠습니까?';
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex;gap:8px';
+        const mkBtn = (label, primary) => {
+          const b = document.createElement('button'); b.type = 'button'; b.textContent = label;
+          b.style.cssText = 'flex:1;padding:11px;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;border:1px solid var(--line,rgba(0,0,0,.15));' + (primary ? 'background:var(--sage,#5b7263);color:#fff;border-color:transparent' : 'background:transparent;color:inherit');
+          return b;
+        };
+        const yes = mkBtn('예', true), no = mkBtn('아니오', false);
+        yes.addEventListener('click', () => { pop.remove(); showTab('voice'); openLoadedPage('voice').then(api => { if (api && api.resumePlay) api.resumePlay(); }).catch(()=>{}); });
+        no.addEventListener('click', () => { localStorage.removeItem('shimteo.voice.resume'); pop.remove(); });
+        row.append(yes, no);
+        const hide = document.createElement('button');
+        hide.type = 'button'; hide.textContent = '오늘 하루 더 보여주지 않기';
+        hide.style.cssText = 'display:block;width:100%;margin-top:10px;padding:6px;background:none;border:none;color:var(--ink-soft,#6b6257);font-size:13px;cursor:pointer;text-decoration:underline';
+        hide.addEventListener('click', () => { try { localStorage.setItem('shimteo.voice.resume.hideDay', _todayKey); } catch(e){} localStorage.removeItem('shimteo.voice.resume'); pop.remove(); });
+        pop.append(msg, row, hide);
+        document.body.appendChild(pop);
+      }).catch(()=>{});
+    } else if (_resume && state.tab !== 'voice'){
+      openLoadedPage('voice').catch(()=>{});
+    }
   } catch(e){}
+
   window.addEventListener('popstate', e => {
     const bowApi = loadedPages.bow && loadedPages.bow.api;
     if (bowApi && typeof bowApi.handlePopState === 'function' && bowApi.handlePopState()) return;
