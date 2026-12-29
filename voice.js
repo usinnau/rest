@@ -351,8 +351,8 @@ const VC_HTML = `
           <label class="vc-radio"><input type="radio" name="vcVocal" value="female" checked> 여성</label>
           <label class="vc-radio"><input type="radio" name="vcVocal" value="male"> 남성</label>
         </div>
-        <div class="vc-lbl" id="vcMoodLbl">분위기 <span>안 고르셔도 고요한 사찰로 빚어 드려요</span></div>
-        <div class="vc-chips" id="vcMoods" role="group" aria-labelledby="vcMoodLbl"></div>
+        <label class="vc-lbl" id="vcMoodLbl" for="vcMoods">분위기 <span>안 고르시면 글에 어울리게 빚어 드려요</span></label>
+        <select class="vc-in" id="vcMoods" aria-labelledby="vcMoodLbl"></select>
         <textarea class="vc-in vc-ta" id="vcInLyrics" rows="6" maxlength="500" style="margin-top:12px" aria-label="글 적는 칸" placeholder="마음에 담긴 시나 기도문을 적어 주세요. 잔잔한 반주 위에 낭독으로 읽어 드립니다."></textarea>
         <div class="vc-count" id="vcCount">0 / 500자</div>
         <div class="vc-msg" id="vcReqMsg" role="status" aria-live="polite" hidden></div>
@@ -429,7 +429,8 @@ const VC_MINI_HTML = `
     <span class="vc-mini-prog" aria-hidden="true"><span id="vcMiniProg"></span></span>
   </div>
 `;
-const VC_MOODS = ['고요한 사찰', '잔잔한 피아노', '목탁·염불', '은은한 국악', '어쿠스틱'];
+const VC_MOOD_AUTO = '글에 맞춰 알아서 (무작위)';
+const VC_MOODS = ['고요한 사찰', '잔잔한 피아노', '목탁·염불', '은은한 국악', '어쿠스틱', '피아노·첼로', '따뜻한 현악', '비 오는 창가', '싱잉볼·명상', '새벽 산사·바람'];
 const VC_MAX = { title: 40, author: 20, lyrics: 500 };
 
 export function mountVoice(panelEl, ctx){
@@ -443,7 +444,7 @@ export function mountVoice(panelEl, ctx){
   const audio = $('#vcAudio');
   const lyrEl = $('#vcInLyrics'), cntEl = $('#vcCount'), msgEl = $('#vcReqMsg');
   let shelfSort = { '낭독':'random', '노래':'random' };
-  let tracks = [], loadP = null, loaded = false, view = 'list', curId = '', detailId = '', busy = false, vcOpen = false, loop = false, moodSel = VC_MOODS[0], listShown = 7, sortMode = 'new', randSeed = Math.random();
+  let tracks = [], loadP = null, loaded = false, view = 'list', curId = '', detailId = '', busy = false, vcOpen = false, loop = false, moodSel = VC_MOOD_AUTO, listShown = 7, sortMode = 'new', randSeed = Math.random();
   try { loop = localStorage.getItem('shimteo.voice.loop') === '1'; } catch(e){}
   let playTable = [], tableIdx = -1, todayMindId = '', deepLinkDone = false; /* 전용 재생 테이블: 이전·현재·다음·이어가기가 이것 하나만 봅니다 */
   let selSet = new Set(), queueOn = false, queueStartId = '', miniLeaving = false, resumeRestored = false;
@@ -532,14 +533,19 @@ export function mountVoice(panelEl, ctx){
   function paintMoods(){
     const kind = ($('#vcKind') && $('#vcKind').value === 'narration') ? 'narration' : 'song';
     const list = kind === 'narration' ? VC_MOODS.slice(0, 3) : VC_MOODS;
-    if (!list.includes(moodSel)) moodSel = list[0];
+    const opts = [VC_MOOD_AUTO, ...list];
+    if (!opts.includes(moodSel)) moodSel = VC_MOOD_AUTO;
     moodWrap.textContent = '';
-    list.forEach(m => {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'vc-chip'; b.textContent = m;
-      b.setAttribute('aria-pressed', String(m === moodSel));
-      b.addEventListener('click', () => { moodSel = m; moodWrap.querySelectorAll('.vc-chip').forEach(x => x.setAttribute('aria-pressed', String(x === b))); });
-      moodWrap.appendChild(b);
+    opts.forEach(m => {
+      const o = document.createElement('option');
+      o.value = m; o.textContent = m;
+      moodWrap.appendChild(o);
     });
+    moodWrap.value = moodSel;
+    if (!moodWrap._bound){
+      moodWrap._bound = true;
+      moodWrap.addEventListener('change', () => { moodSel = moodWrap.value || VC_MOOD_AUTO; });
+    }
   }
   function paintKindText(){
     const kind = ($('#vcKind') && $('#vcKind').value === 'narration') ? 'narration' : 'song';
@@ -1454,13 +1460,15 @@ export function mountVoice(panelEl, ctx){
       const kindIn = ($('#vcKind') && $('#vcKind').value === 'narration') ? 'narration' : 'song';
       const vocalEl = panelEl.querySelector('input[name="vcVocal"]:checked');
       const vocalIn = (vocalEl && vocalEl.value === 'male') ? 'male' : 'female';
+      const pickList = kindIn === 'narration' ? VC_MOODS.slice(0, 3) : VC_MOODS;
+      const finalMood = (moodSel && moodSel !== VC_MOOD_AUTO) ? moodSel : pickList[Math.floor(Math.random() * pickList.length)];
       await f.addDoc(f.collection(f.db, 'voice_requests'), {
-        uid: uid, title: title, author: author, mood: moodSel, lyrics: lyrics,
+        uid: uid, title: title, author: author, mood: finalMood, lyrics: lyrics,
         kind: kindIn, vocal: vocalIn,
         instrumental: false, status: 'waiting', createdAt: f.serverTimestamp()
       });
       if (rawAuthor && ctx.nick){ try { ctx.nick.save(rawAuthor); } catch(e){} }
-      $('#vcInTitle').value = ''; $('#vcInAuthor').value = ''; lyrEl.value = ''; paintCount();
+      $('#vcInTitle').value = ''; $('#vcInAuthor').value = ''; lyrEl.value = ''; moodSel = VC_MOOD_AUTO; paintMoods(); paintCount();
       navView('done', true); scrollTop(); loadMine();
     } catch (e) {
       const s = String((e && e.code) || '') + ' ' + String((e && e.message) || '');
