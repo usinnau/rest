@@ -1,5 +1,5 @@
 {
-  "rev": 35,
+  "rev": 36,
   "updated": "2026-12-29",
   "tracks": [
     {
@@ -1258,10 +1258,254 @@
       "hidden": false,
       "likes": 0,
       "bg": "images/voice/req-YNdKBMEiAejiQ1rsa2xC.webp"
+    },
+    {
+      "id": "vc-20261229-gem21",
+      "reqId": "7aZYd2ZW1CZ3YnJCgyWF",
+      "date": "2026-12-29",
+      "title": "새벽 처마 끝의 풍경",
+      "author": "도반",
+      "kind": "narration",
+      "vocal": "female",
+      "mood": "새벽 산사·바람",
+      "lyrics": "아직 어둠이 걷히지 않은 새벽 처마 끝에\n작은 바람이 스쳐 풍경이 맑게 울립니다\n어제 품고 있던 서운함과 무거운 생각도\n그 여운을 따라 허공으로 흩어져 갑니다\n지금 이 자리에 앉아 숨을 고르는 것만으로\n당신의 하루는 이미 고요히 열리고 있습니다\n조급해하지 않아도 괜찮습니다, 천천히 걸어가요",
+      "duration": 44.54,
+      "cues": [
+        {
+          "t": 0.0,
+          "text": "아직 어둠이 걷히지 않은 새벽 처마 끝에"
+        },
+        {
+          "t": 6.16,
+          "text": "작은 바람이 스쳐 풍경이 맑게 울립니다"
+        },
+        {
+          "t": 14.0,
+          "text": "어제 품고 있던 서운함과 무거운 생각도"
+        },
+        {
+          "t": 19.0,
+          "text": "그 여운을 따라 허공으로 흩어져 갑니다"
+        },
+        {
+          "t": 24.88,
+          "text": "지금 이 자리에 앉아 숨을 고르는 것만으로"
+        },
+        {
+          "t": 29.88,
+          "text": "당신의 하루는 이미 고요히 열리고 있습니다"
+        },
+        {
+          "t": 34.88,
+          "text": "조급해하지 않아도 괜찮습니다, 천천히 걸어가요"
+        }
+      ],
+      "bg": "images/voice/req-7aZYd2ZW1CZ3YnJCgyWF.webp",
+      "source": "gemini",
+      "src": "audio/voice/2026-12-29-dawn-eaves-windchime.m4a",
+      "instrumental": false,
+      "hidden": false,
+      "likes": 0
+    },
+    {
+      "id": "vc-20261229-gem22",
+      "reqId": "KlNWwBMtJWhfWN9VmRii",
+      "date": "2026-12-29",
+      "title": "비 오는 처마 밑의 쉼",
+      "author": "도반",
+      "kind": "song",
+      "vocal": "female",
+      "mood": "비 오는 창가",
+      "lyrics": "창밖으로 가만히 내리는 빗소리에\n서두르던 발걸음 잠시 멈춰 세워요\n젖은 흙내음이 마음을 어루만지면\n굳어 있던 어깨가 사르르 풀려요\n다 맑지 않은 날도 쉬어가라 주는 선물\n처마 밑에 앉아 떨어지는 물방울 세면\n어느새 마음 안에도 잔잔한 호수가 고여요",
+      "duration": 76.14,
+      "cues": [
+        {
+          "t": 0.0,
+          "text": "창밖으로 가만히 내리는 빗소리에"
+        },
+        {
+          "t": 12.0,
+          "text": "서두르던 발걸음 잠시 멈춰 세워요"
+        },
+        {
+          "t": 23.0,
+          "text": "서두르던 발걸음 잠시 멈춰 세워요"
+        },
+        {
+          "t": 31.0,
+          "text": "젖은 흙내음이 마음을 어루만지면"
+        },
+        {
+          "t": 38.0,
+          "text": "굳어 있던 어깨가 사르르 풀려요"
+        },
+        {
+          "t": 46.0,
+          "text": "다 맑지 않은 날도 쉬어가라 주는 선물"
+        },
+        {
+          "t": 53.0,
+          "text": "처마 밑에 앉아 떨어지는 물방울 세면"
+        },
+        {
+          "t": 60.0,
+          "text": "어느새 마음 안에도 잔잔한 호수가 고여요"
+        }
+      ],
+      "bg": "images/voice/req-KlNWwBMtJWhfWN9VmRii.webp",
+      "source": "gemini",
+      "src": "audio/voice/2026-12-29-rest-under-rainy-eaves.m4a",
+      "instrumental": false,
+      "hidden": false,
+      "likes": 0
+    },
+    {
+      "id": "vc-20261229-gem23",
+      "reqId": "3urMducIr23E8l1nyylG",
+      "date": "2026-12-29",
+      "title": "길 위에 놓고 가는 마음",
+      "author": "도반",
+      "kind": "song",
+      "vocal": "female",
+      "mood": "글에 맞춰 알아서",
+      "lyrics": "해 질 녘 흙길을 천천히 걸어가며\n무거웠던 하루를 하나씩 내려놓아요\n잘하려 애썼던 수많은 생각들도\n스쳐 가는 바람에 가벼이 실어 보내요\n비워 낸 자리에 고요한 평안이 앉고\n작은 들꽃 하나도 환하게 인사해요\n오늘 여기까지 걸어온 나에게 고맙다 말해요",
+      "duration": 74.95,
+      "cues": [
+        {
+          "t": 0.0,
+          "text": "해 질 녘 흙길을 천천히 걸어가며"
+        },
+        {
+          "t": 13.0,
+          "text": "무거웠던 하루를 하나씩 내려놓아요"
+        },
+        {
+          "t": 19.5,
+          "text": "잘하려 애썼던 수많은 생각들도"
+        },
+        {
+          "t": 26.0,
+          "text": "스쳐 가는 바람에 가벼이 실어 보내요"
+        },
+        {
+          "t": 32.5,
+          "text": "비워 낸 자리에 고요한 평안이 앉고"
+        },
+        {
+          "t": 39.0,
+          "text": "작은 들꽃 하나도 환하게 인사해요"
+        },
+        {
+          "t": 45.5,
+          "text": "오늘 여기까지 걸어온 나에게 고맙다 말해요"
+        }
+      ],
+      "bg": "images/voice/req-3urMducIr23E8l1nyylG.webp",
+      "source": "gemini",
+      "src": "audio/voice/2026-12-29-heart-left-on-the-path.m4a",
+      "instrumental": false,
+      "hidden": false,
+      "likes": 0
+    },
+    {
+      "id": "vc-20261229-gem24",
+      "reqId": "JzBQ8i5bFAUxJGWrnmdc",
+      "date": "2026-12-29",
+      "title": "오늘을 안아 주는 손길",
+      "author": "도반",
+      "kind": "song",
+      "vocal": "female",
+      "mood": "잔잔한 피아노",
+      "lyrics": "모난 말에 마음이 살짝 쓰렸던 날에도\n아무 말 없이 곁을 지키는 빛이 있어요\n내가 나를 다그치며 밤을 지새울 때\n괜찮다고 조용히 등을 토닥여 주어요\n완벽하지 않아도 충분히 아름다운 오늘\n따뜻한 숨 하나 가슴 깊이 품어 안으면\n조용한 미소가 다시 번져 오르네요",
+      "duration": 75.84,
+      "cues": [
+        {
+          "t": 8.0,
+          "text": "모난 말에 마음이 살짝 쓰렸던 날에도"
+        },
+        {
+          "t": 14.8,
+          "text": "아무 말 없이 곁을 지키는 빛이 있어요"
+        },
+        {
+          "t": 22.0,
+          "text": "내가 나를 다그치며 밤을 지새울 때"
+        },
+        {
+          "t": 29.0,
+          "text": "괜찮다고 조용히 등을 토닥여 주어요"
+        },
+        {
+          "t": 38.0,
+          "text": "완벽하지 않아도 충분히 아름다운 오늘"
+        },
+        {
+          "t": 45.0,
+          "text": "따뜻한 숨 하나 가슴 깊이 품어 안으면"
+        },
+        {
+          "t": 52.0,
+          "text": "조용한 미소가 다시 번져 오르네요"
+        }
+      ],
+      "bg": "images/voice/req-JzBQ8i5bFAUxJGWrnmdc.webp",
+      "source": "gemini",
+      "src": "audio/voice/2026-12-29-hand-holding-today.m4a",
+      "instrumental": false,
+      "hidden": false,
+      "likes": 0
+    },
+    {
+      "id": "vc-20261229-gem25",
+      "reqId": "G9KHGp5lNfORa1dkRGat",
+      "date": "2026-12-29",
+      "title": "저무는 노을에 기대어",
+      "author": "도반",
+      "kind": "song",
+      "vocal": "female",
+      "mood": "피아노·첼로",
+      "lyrics": "서쪽 하늘이 붉고 부드럽게 물들면\n애쓰던 마음도 천천히 빛을 낮추어요\n긴 하루의 끝에 남은 고요한 숨결이\n지친 눈가를 포근하게 감싸 주네요\n흘러간 시간은 그 자리에 곱게 두고\n지금 다가오는 밤을 온전히 반기어요\n오늘도 잘 버텨 낸 마음이 편안히 쉬어가요",
+      "duration": 76.05,
+      "cues": [
+        {
+          "t": 0.0,
+          "text": "서쪽 하늘이 붉고 부드럽게 물들면"
+        },
+        {
+          "t": 16.0,
+          "text": "애쓰던 마음도 천천히 빛을 낮추어요"
+        },
+        {
+          "t": 24.0,
+          "text": "긴 하루의 끝에 남은 고요한 숨결이"
+        },
+        {
+          "t": 31.0,
+          "text": "지친 눈가를 포근하게 감싸 주네요"
+        },
+        {
+          "t": 38.0,
+          "text": "흘러간 시간은 그 자리에 곱게 두고"
+        },
+        {
+          "t": 45.0,
+          "text": "지금 다가오는 밤을 온전히 반기어요"
+        },
+        {
+          "t": 53.0,
+          "text": "오늘도 잘 버텨 낸 마음이 편안히 쉬어가요"
+        }
+      ],
+      "bg": "images/voice/req-G9KHGp5lNfORa1dkRGat.webp",
+      "source": "gemini",
+      "src": "audio/voice/2026-12-29-leaning-on-sunset.m4a",
+      "instrumental": false,
+      "hidden": false,
+      "likes": 0
     }
   ],
   "pick": {
-    "id": "vc-20261227-gem07",
-    "reason": "김이 피어오르는 찻잔처럼, 바쁜 생각을 잠시 내려놓기 좋은 곡이에요."
+    "id": "vc-20261229-gem22",
+    "reason": "처마 끝 빗소리처럼 서두르던 마음을 가만히 쉬게 해 주는 곡이에요."
   }
 }
