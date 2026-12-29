@@ -1,4 +1,4 @@
-/* voice.js v261229-1355b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261230-0545b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -1164,7 +1164,11 @@ export function mountVoice(panelEl, ctx){
       queueOn = !pickRunActive && playTable.length >= 2;
     }
     curId = id; miniClosed = false; stopOtherSound();
-    audio.src = t.src; applyLoop();
+    const usePre = (preId === id && preUrl) ? preUrl : '';
+    audio.src = usePre || t.src; applyLoop();
+    if (curBlobUrl && curBlobUrl !== usePre){ try { URL.revokeObjectURL(curBlobUrl); } catch(e){} }
+    curBlobUrl = usePre; if (usePre){ preId = ''; preUrl = ''; }
+    updateMediaSession(t);
     try { audio.currentTime = 0; } catch(e){}
     const p = audio.play(); if (p && p.catch) p.catch(() => { syncUI(); });
     if (queueOn){
@@ -1183,6 +1187,51 @@ export function mountVoice(panelEl, ctx){
     try { localStorage.setItem('shimteo.voice.loop', loop ? '1' : '0'); } catch(e){}
     syncUI();
   }
+  /* ---------- 화면 꺼짐 이어듣기: 미디어 세션 + 다음 곡 미리 받기 + 깨어날 때 복구 ---------- */
+  let preId = '', preUrl = '', curBlobUrl = '', expectPlay = false;
+  function nextQueueId(){
+    if (!queueOn || playTable.length < 2) return '';
+    let ni = tableIdx + 1;
+    if (ni >= playTable.length){ if (!loop) return ''; ni = 0; }
+    return playTable[ni] || '';
+  }
+  function preloadNext(){
+    const nid = nextQueueId();
+    if (!nid || nid === curId || nid === preId) return;
+    try { if (navigator.connection && navigator.connection.saveData) return; } catch(e){}
+    const t = tracks.find(x => x.id === nid && !x.hidden); if (!t) return;
+    preId = nid;
+    fetch(t.src, { cache: 'force-cache' }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); })
+      .then(b => { if (preId !== nid) return; if (preUrl){ try { URL.revokeObjectURL(preUrl); } catch(e){} } preUrl = URL.createObjectURL(b); })
+      .catch(() => { if (preId === nid) preId = ''; });
+  }
+  function updateMediaSession(t){
+    if (!('mediaSession' in navigator)) return;
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({ title: t.title || '무제', artist: t.author || '마음쉼터', album: '마음쉼터 음성공양' });
+      navigator.mediaSession.playbackState = audio.paused ? 'paused' : 'playing';
+      navigator.mediaSession.setActionHandler('play', () => { expectPlay = true; const p = audio.play(); if (p && p.catch) p.catch(() => {}); });
+      navigator.mediaSession.setActionHandler('pause', () => { expectPlay = false; audio.pause(); });
+      navigator.mediaSession.setActionHandler('nexttrack', () => { if (queueOn) playQueue(curId); });
+      navigator.mediaSession.setActionHandler('previoustrack', () => {
+        if (playTable.length < 2) return;
+        let pi = tableIdx - 1; if (pi < 0){ if (!loop) return; pi = playTable.length - 1; }
+        playTrack(playTable[pi], true);
+      });
+    } catch(e){}
+  }
+  audio.addEventListener('play', () => { expectPlay = true; if ('mediaSession' in navigator){ try { navigator.mediaSession.playbackState = 'playing'; } catch(e){} } });
+  audio.addEventListener('pause', () => { if ('mediaSession' in navigator){ try { navigator.mediaSession.playbackState = 'paused'; } catch(e){} } });
+  audio.addEventListener('timeupdate', () => {
+    if (!queueOn || audio.paused || !isFinite(audio.duration) || !audio.duration) return;
+    if (audio.duration - audio.currentTime <= 20) preloadNext();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden'){ if (!audio.paused && !audio.ended) expectPlay = true; return; }
+    if (!queueOn || !curId) return;
+    if (audio.ended){ playQueue(curId); return; }
+    if (expectPlay && audio.paused){ const p = audio.play(); if (p && p.catch) p.catch(() => {}); }
+  });
   // [낭독 전용] 긴 줄은 그 줄이 나오는 시간(시작~다음 줄)에 맞춰 흘립니다. 일시정지하면 함께 멈춥니다.
   function setFlowNarration(el, text, start, end, flowOut){
     if (!el) return;
