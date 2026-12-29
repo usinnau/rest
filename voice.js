@@ -193,6 +193,9 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px;min-width:0;max-
   .vc-chip[aria-pressed="true"]{background:var(--sage-soft);border-color:rgba(76,107,83,.45);color:var(--sage);font-weight:600}
   html[data-theme="dark"] .vc-chip[aria-pressed="true"]{color:#B7D4BC;border-color:rgba(147,179,152,.5)}
   .vc-detail{display:grid;gap:12px}
+  .vc-dnav{display:flex;align-items:center;gap:8px}
+  .vc-dnav-pn{display:flex;align-items:center;gap:6px;margin-left:auto}
+  .vc-dnav .vc-btn[disabled]{opacity:.38;pointer-events:none}
   .vc-dhead{padding:16px 14px 14px;border-radius:var(--radius);border:1px solid var(--line-soft);background:var(--card);box-shadow:var(--shadow)}
   .vc-dtitle{margin:6px 0 4px;font-family:var(--serif);font-size:20px;font-weight:700;line-height:1.4;color:var(--ink);word-break:break-word}
   .vc-dmeta{font-size:12px;color:var(--ink-faint)}
@@ -840,8 +843,31 @@ export function mountVoice(panelEl, ctx){
     detailId = id; navView('detail');
     const d = $('#vcDetail'); d.textContent = '';
     const wrap = document.createElement('div'); wrap.className = 'vc-detail';
-    const back = document.createElement('button'); back.type = 'button'; back.className = 'vc-btn sm'; back.style.justifySelf = 'start';
+    const nav = document.createElement('div'); nav.className = 'vc-dnav';
+    const back = document.createElement('button'); back.type = 'button'; back.className = 'vc-btn sm';
     back.innerHTML = VC_ICO.back + ' 목록'; back.addEventListener('click', backToList);
+    const pnWrap = document.createElement('div'); pnWrap.className = 'vc-dnav-pn';
+    const visList = tracks.filter(x => !x.hidden);
+    const selList = (typeof selQueue === 'function') ? selQueue().map(sid => visList.find(x => x.id === sid)).filter(Boolean) : [];
+    const navBasis = (selList.length >= 2 && selList.some(x => x.id === id)) ? selList : visList;
+    const navIdx = navBasis.findIndex(x => x.id === id);
+    const prevT = (navIdx >= 0 && navBasis.length >= 2) ? (navBasis[navIdx - 1] || (loop ? navBasis[navBasis.length - 1] : null)) : null;
+    const nextT = (navIdx >= 0 && navBasis.length >= 2) ? (navBasis[navIdx + 1] || (loop ? navBasis[0] : null)) : null;
+    const dPrev = document.createElement('button'); dPrev.type = 'button'; dPrev.className = 'vc-btn sm';
+    dPrev.innerHTML = VC_ICO.back + ' 이전'; dPrev.disabled = !prevT;
+    if (prevT){
+      dPrev.setAttribute('aria-label', '이전 곡 ' + (prevT.title || '무제'));
+      dPrev.addEventListener('click', () => { const wasPlaying = !audio.paused && !audio.ended; openDetail(prevT.id); if (wasPlaying) playTrack(prevT.id); });
+    }
+    const dNext = document.createElement('button'); dNext.type = 'button'; dNext.className = 'vc-btn sm';
+    dNext.innerHTML = '다음 ' + '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate(180deg)"><path d="m15 18-6-6 6-6"/></svg>';
+    dNext.disabled = !nextT;
+    if (nextT){
+      dNext.setAttribute('aria-label', '다음 곡 ' + (nextT.title || '무제'));
+      dNext.addEventListener('click', () => { const wasPlaying = !audio.paused && !audio.ended; openDetail(nextT.id); if (wasPlaying) playTrack(nextT.id); });
+    }
+    pnWrap.append(dPrev, dNext);
+    nav.append(back, pnWrap);
     const lc = document.createElement('div'); lc.className = 'vc-lyric-card'; if (t && t.bg) lc.style.setProperty('--vc-bg', `url("./${t.bg}")`);
     const trow = document.createElement('div'); trow.className = 'vc-dtrow';
     const h = document.createElement('h3'); h.className = 'vc-dtitle'; h.textContent = t.title || '무제'; trow.appendChild(h);
@@ -907,7 +933,7 @@ export function mountVoice(panelEl, ctx){
     });
     bg.append(cur, ds, tot, lp, dck);
     pl.append(pb, bg);
-    wrap.append(back, lc, pl);
+    wrap.append(nav, lc, pl);
     d.appendChild(wrap);
     showView(); syncUI(); paintLikes(); if (!keepScroll) scrollTop();
     showDailyCoach('detail', [[pb, '재생'], [lp, '반복'], [dck, '선택']]);
