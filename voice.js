@@ -141,8 +141,8 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px;min-width:0;max-
   .vc-row.on{border-color:rgba(76,107,83,.45);background:linear-gradient(180deg,var(--card),var(--sage-soft))}
   .vc-play{width:30px;height:30px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--card-2);color:var(--sage);display:grid;place-items:center;flex:none;cursor:pointer}
   .vc-play svg{width:14px;height:14px}
-  .vc-row.on .vc-play{background:var(--sage);border-color:transparent;color:#fff}
-  html[data-theme="dark"] .vc-row.on .vc-play{background:#7FA287;color:#10130F}
+  .vc-row.on .vc-play{border:2.5px solid transparent;background:linear-gradient(var(--sage),var(--sage)) padding-box,conic-gradient(#C89A4B var(--ring-p,0%),rgba(182,138,62,.24) 0) border-box;color:#fff}
+  html[data-theme="dark"] .vc-row.on .vc-play{background:linear-gradient(#7FA287,#7FA287) padding-box,conic-gradient(#D8B36C var(--ring-p,0%),rgba(216,179,108,.22) 0) border-box;color:#10130F}
   .vc-main{display:block;width:100%;min-width:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
   .vc-t{display:block;font-family:var(--serif);font-size:14.5px;font-weight:600;line-height:1.3;color:var(--ink);white-space:nowrap;overflow:hidden}
   .vc-t-in{display:inline-block;white-space:nowrap}
@@ -1317,6 +1317,8 @@ export function mountVoice(panelEl, ctx){
       pkBtn.style.setProperty('--pick-p', (dur > 0 ? Math.max(0, Math.min(100, pos / dur * 100)) : 0).toFixed(1) + '%');
     }
     syncShelfAllBar();
+    const rPct = dur > 0 ? Math.max(0, Math.min(100, pos / dur * 100)) : 0;
+    panelEl.querySelectorAll('.vc-row.on .vc-play').forEach(el => el.style.setProperty('--ring-p', rPct.toFixed(1) + '%'));
     if (view === 'detail' && detailId === curId){
       const s = $('#vcDSeek'); if (s){ s.max = dur || 1; s.value = pos; }
       const c = $('#vcDCur'); if (c) c.textContent = fmt(pos);
@@ -1380,6 +1382,12 @@ export function mountVoice(panelEl, ctx){
     const dc = $('#vcDCheck'); if (dc) dc.setAttribute('aria-pressed', String(selSet.has(detailId)));
     syncPickBtn();
     syncShelfAllBar();
+    const ringPct = (!audio.ended && curId) ? (() => {
+      const x = tracks.find(k => k.id === curId);
+      const d = (isFinite(audio.duration) && audio.duration > 0) ? audio.duration : (x && x.duration || 0);
+      return d > 0 ? Math.max(0, Math.min(100, (audio.currentTime || 0) / d * 100)) : 0;
+    })() : 0;
+    panelEl.querySelectorAll('.vc-row.on .vc-play').forEach(el => el.style.setProperty('--ring-p', ringPct.toFixed(1) + '%'));
     syncDetailNav();
     miniLoop.setAttribute('aria-pressed', String(loop));
     syncTime(); paintCues(); updateMini();
