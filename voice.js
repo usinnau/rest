@@ -873,7 +873,7 @@ export function mountVoice(panelEl, ctx){
     if (t.bg) card.style.setProperty('--vc-pick-bg', `url("./${t.bg}")`);
     card.addEventListener('click', () => openDetail(t.id));
     const body = document.createElement('div'); body.className = 'vc-pick-body';
-    const eye = document.createElement('div'); eye.className = 'vc-pick-eye'; eye.textContent = '도반이 추천하는 오늘의 곡';
+    const eye = document.createElement('div'); eye.className = 'vc-pick-eye'; eye.textContent = '도반이 추천하는 오늘의 음성공양';
     const tt = document.createElement('div'); tt.className = 'vc-pick-title'; tt.textContent = t.title || '무제';
     body.append(eye, tt);
     if (pickData.reason){
