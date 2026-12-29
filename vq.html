@@ -87,8 +87,9 @@ async function load() {
         reqId,
         kind: fv(f, "kind") || "song",
         title: fv(f, "title"),
+        author: fv(f, "author"),
         vocal: fv(f, "vocal"),
-        mood: fv(f, "mood"),
+        mood: fv(f, "mood") || "글에 맞춰 알아서",
         lyrics: fv(f, "lyrics"),
         createdAt: fv(f, "createdAt") || String(d.createTime || "")
       };
@@ -110,7 +111,9 @@ async function load() {
           <div class="meta">
             <span class="badge ${isNarr ? "b-narr" : "b-song"}">${isNarr ? "낭독" : "노래"}</span>
             <span>성별: ${vocalKo}</span>
-            <span>· 분위기: ${esc(it.mood || "-")}</span>
+            <span>· 분위기: ${esc(it.mood)}</span>
+            ${it.author ? `<span>· 올린 이: ${esc(it.author)}</span>` : ""}
+            <span style="opacity:.7">· reqId: ${esc(it.reqId)}</span>
           </div>
           <pre class="lyrics">${esc(it.lyrics)}</pre>
         </div>

@@ -1564,7 +1564,7 @@ export function mountVoice(panelEl, ctx){
     const inst = !!(o.instrumental || !String(o.lyrics || '').trim());
     const L = ['[음성공양 제작 요청]', '제목: ' + (o.title || '고요한 멜로디')];
     if (o.author) L.push('올린 이: ' + o.author);
-    L.push('분위기: ' + (o.mood || '고요한 사찰'));
+    L.push('분위기: ' + (o.mood || VC_MOOD_AUTO));
     L.push('종류: ' + (o.kind === 'narration' ? '입력하신 글로 낭독' : '입력하신 글로 노래') + ' · 보컬: ' + (o.vocal === 'male' ? '남성' : '여성'));
     if (inst) L.push('가사: 없음 — 가사 없는 조용한 연주곡으로');
     else L.push('가사 (쓴 그대로 노래로):', String(o.lyrics).trim());
