@@ -313,7 +313,7 @@
 
 <footer class="sr-foot" aria-label="저작권 및 버전 안내">
   <p style="margin:0">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener">CC BY-NC-ND 4.0</a><br>원전·신청 글 등 제3자 자료는 각 권리자 소유<br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener">https://usinnau.github.io/rest/</a></p>
-  <p class="sr-ver">큰글 모드 · v261229-1921b</p>
+  <p class="sr-ver">큰글 모드 · v261229-1930b</p>
 </footer>
 
 <audio id="sr-audio" preload="none"></audio>
@@ -409,6 +409,46 @@
     try { localStorage.setItem('shimteo.candle.v1', JSON.stringify(d)); } catch(e){}
     paintCandle();
   };
+const KOREAN_SURNAMES = new Set('김이박최정강조윤장임한오서신권황안송전홍유고문양손배백허남심노하곽성차주우구신임나민진엄채원천방공현함변염여추도소석선설마길연위표명기반왕금옥육인맹제탁국어은편용'.split(''));
+const MASK_NAME_EXCLUSIONS = /(기도|도반|스님|보살|거사|처사|불자|쉼터|등불|연꽃|마음|평안|행복|산책|바다|하늘|달빛|햇살|새벽|저녁|아침|소원|천도|발원|연꽃길|길벗|연화|청풍|송림|자비|무량|공덕|원력|선심|청정|조상|부처|여래|천왕|관세음|아미타불|아미타|석가모니불|석가모니|약사여래불|약사여래|지장|제석천|재석천|제석|재석|신중|문수|보현|미륵|비로자나|대세지|관음|산신|칠성|독성|용왕|조왕|신장|성중|어머님|아버님|할머님|할아버님|어머니|아버지|선생님|선생|고객님|고객|기사님|기사|강사님|강사|원장님|원장|선배님|선배|후배님|후배|하느님|하나님|손주님|손주|은사님|은사|도련님|도련|이웃님|이웃|고모님|이모님|삼촌님|오빠님|누나님|언니님|형님|아우님|작성자)$/;
+/* ---------- 연등 본채 서비스 (목록·마스킹·날짜·배경 값은 관리자·도반방·촛불과 공유해 본채에 남김) ---------- */
+let lanternList = null;
+const LANTERN_BG_VALUES = ['default','sakyamuni','amitabha','bhaisajya','avalokitesvara','ksitigarbha','jeseok','sinjung','starry'];
+function validYmd(v){ return /^\d{4}-\d{2}-\d{2}$/.test(v || ''); }
+function lanternEnd(item){
+  if (item && validYmd(item.endDate)) return item.endDate;
+  return addDaysStr((item && item.date) || TODAY, 6);
+}
+function maskAddressInText(str){
+  if (!str) return '';
+  let out = String(str)
+    .replace(/\b01[016-9][-.\s]?\d{3,4}[-.\s]?\d{4}\b/g, '010-****-****')
+    .replace(/\b0(?:2|[3-6]\d)[-.\s]?\d{3,4}[-.\s]?\d{4}\b/g, '***-****-****')
+    .replace(/\b\d{6}-?[1-4]\d{6}\b/g, '******-*******')
+    .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '***')
+    .replace(/(서울(?:특별시|시)?|부산(?:광역시|시)?|대구(?:광역시|시)?|인천(?:광역시|시)?|광주(?:광역시|시)?|대전(?:광역시|시)?|울산(?:광역시|시)?|세종(?:특별자치시|시)?|경기(?:도)?|강원(?:특별자치도|도)?|충청?[남북]도|충북|충남|전라?[남북]도|전북특별자치도|전북|전남|경상?[남북]도|경북|경남|제주(?:특별자치도|도)?)\s+[가-힣0-9]+(?:시|군|구)(?:\s+[가-힣0-9\-]+(?:구|읍|면|동|가|리|로|길))*(?:\s+[0-9]+(?:-[0-9]+)?(?:번지|호)?)?/g, '$1 ***')
+    .replace(/(^|[\s,(])(?!(?:친구|가구|장군|연구|야구|축구|농구|배구|탁구|당구|공구|도구|문구|완구|침구|기구|창구|입구|출구|인구|지구|영구|요구|추구)\s)[가-힣]{1,5}(?:구|군)\s+[가-힣0-9\-]{1,8}(?:(?:동|읍|면)(?:\s+[0-9]+(?:-[0-9]+)?(?:번지|호)?)?|(?:리|로|길)\s+[0-9]+(?:-[0-9]+)?(?:번지|호)?)/g, '$1***');
+  out = out.replace(/((?:이름|성명|성함)\s*[:：]?\s*)([가-힣]{2,4})/g, (_, p1, nm) =>
+    (!MASK_NAME_EXCLUSIONS.test(nm) && KOREAN_SURNAMES.has(nm[0]))
+      ? p1 + (nm.length === 2 ? nm[0] + '*' : nm[0] + '*'.repeat(nm.length - 2) + nm[nm.length - 1])
+      : p1 + nm
+  );
+  out = out.replace(/([가-힣]{2,4}?)(\s*(?:도반님|거사님|보살님|처사님|불자님|불자|도반|거사|보살|처사|님|씨))/g, (full, nm, suf) =>
+    (!MASK_NAME_EXCLUSIONS.test(nm) && !MASK_NAME_EXCLUSIONS.test(nm + suf.trim()) && KOREAN_SURNAMES.has(nm[0]))
+      ? (nm.length === 2 ? nm[0] + '*' : nm[0] + '*'.repeat(nm.length - 2) + nm[nm.length - 1]) + suf
+      : full
+  );
+  out = out.replace(/([갑을병정무기경신임계][자축인묘진사오미신유술해]생\s*)([가-힣]{2,4})/g, (_, p1, nm) =>
+    (!MASK_NAME_EXCLUSIONS.test(nm) && KOREAN_SURNAMES.has(nm[0]))
+      ? p1 + (nm.length === 2 ? nm[0] + '*' : nm[0] + '*'.repeat(nm.length - 2) + nm[nm.length - 1])
+      : p1 + nm
+  );
+  return out;
+}
+function maskPersonName(raw){
+  if (!raw) return '';
+  return maskAddressInText(String(raw)).trim();
+}
   const SR_FB_CONFIG = {
   apiKey: "AIzaSyAhoQCVJlD1pYiA6SXsB9CX-XOfJYOlmco",
   authDomain: "shimteo-mind.firebaseapp.com",
@@ -420,7 +460,7 @@
 
   try { $('lt-name').value = localStorage.getItem('shimteo_nickname') || ''; } catch(e){}
   $('lt-light').onclick = async () => {
-    const wish = $('lt-wish').value.trim().slice(0, 120);
+    const wish = maskAddressInText($('lt-wish').value.trim()).slice(0, 120);
     if (!wish){ alert('소원 한 줄을 적어 주세요'); return; }
     if (!confirm('연등을 올리면 기간이 끝날 때까지 바꿀 수 없습니다. 이대로 올릴까요?')) return;
     $('lt-light').disabled = true;
@@ -436,7 +476,7 @@
       const uid = cred.user.uid;
       const db = fsMod.getFirestore(app);
       const today = new Date(); const ymd = today.getFullYear() + '-' + String(today.getMonth()+1).padStart(2,'0') + '-' + String(today.getDate()).padStart(2,'0');
-      const author = $('lt-name').value.trim().slice(0, 20) || '익명도반';
+      const author = maskPersonName($('lt-name').value.trim()).slice(0, 20) || '익명도반';
       await fsMod.setDoc(fsMod.doc(db, 'lanterns', uid), { uid, date: ymd, wish, author, bg: 'default', createdAt: fsMod.serverTimestamp() }, { merge: true });
       try { localStorage.setItem('shimteo.lantern.mine.raw.v1', JSON.stringify({ id: uid, wish, author })); if (author !== '익명도반') localStorage.setItem('shimteo_nickname', author); } catch(e){}
       ltLoaded = false; loadLanterns();
@@ -454,7 +494,7 @@
       docs.sort((a,b) => (b.id === mineId) - (a.id === mineId));
       const mine = docs.find(x => x.id === mineId);
       if (mine){ $('lt-name').disabled = $('lt-wish').disabled = $('lt-light').disabled = true; $('lt-light').textContent = '이미 연등을 올리셨습니다'; }
-      $('lt-list').innerHTML = docs.length ? docs.slice(0, 20).map(x => { const until = x.endDate || (x.date ? new Date(Date.parse(x.date) + 6*86400000).toISOString().slice(0,10) : ''); const isMine = x.id === mineId; return `<article class="sheet" style="margin-bottom:12px${isMine ? ';border:3px solid var(--gold)' : ''}"><p class="body-txt">${esc(x.wish)}</p><p class="source">${esc(x.author || '익명')}${isMine && until ? ' · 내 연등 · ' + esc(until) + '까지' : ''}</p></article>`; }).join('') : '<p class="status">켜진 연등이 없습니다.</p>';
+      $('lt-list').innerHTML = docs.length ? docs.slice(0, 20).map(x => { const until = x.endDate || (x.date ? new Date(Date.parse(x.date) + 6*86400000).toISOString().slice(0,10) : ''); const isMine = x.id === mineId; return `<article class="sheet" style="margin-bottom:12px${isMine ? ';border:3px solid var(--gold)' : ''}"><p class="body-txt">${esc(maskAddressInText(x.wish))}</p><p class="source">${esc(maskPersonName(x.author || '익명도반'))}${isMine && until ? ' · 내 연등 · ' + esc(until) + '까지' : ''}</p></article>`; }).join('') : '<p class="status">켜진 연등이 없습니다.</p>';
     } catch(e){ $('lt-list').innerHTML = '<p class="status">연등을 불러오지 못했어요.</p>'; }
   }
 
