@@ -196,10 +196,10 @@
 <main id="home" class="home-grid" aria-label="어르신 모드 메뉴">
   <button class="tile" type="button" data-go="posts">쉬는 글</button>
   <button class="tile tile-sub" type="button" data-go="breath">호흡</button>
-  <a class="tile" href="./?tab=lantern&general=1">연등</a>
-  <a class="tile" href="./?tab=bow&general=1">절하는 법</a>
-  <a class="tile" href="./?tab=candle&general=1">소원</a>
-  <a class="tile" href="./?tab=jae&general=1">재(齋)</a>
+  <button class="tile" type="button" data-go="lantern">연등</button>
+  <button class="tile" type="button" data-go="bow">절하는 법</button>
+  <button class="tile" type="button" data-go="candle">소원</button>
+  <button class="tile" type="button" data-go="jae">재(齋)</button>
   <button class="tile tile-sub" type="button" data-go="nikaya">니까야</button>
   <button class="tile" type="button" id="sr-general" style="font-size:calc(var(--fs) - 2px)">일반 쉼터로</button>
   <button class="tile tile-wide" type="button" data-go="voice">음성공양</button>
@@ -257,6 +257,37 @@
   <div id="vc-list" class="vc-list"><p class="status">불러오는 중...</p></div>
 </section>
 
+
+<!-- 절하는 법 -->
+<section id="v-bow" class="view" aria-label="절하는 법">
+  <div class="top-wrap"><div class="top-bar"><button class="btn btn-back" type="button" data-home>← 메뉴로</button><p class="view-title">절하는 법</p></div><div class="fs-slot"></div></div>
+  <div class="nav-row" style="flex-wrap:wrap">
+    <button class="btn btn-nav bow-btn" type="button" data-src="images/bow-chasu.mp4">차수</button>
+    <button class="btn btn-nav bow-btn" type="button" data-src="images/bow-hapjang.mp4">합장</button>
+    <button class="btn btn-nav bow-btn" type="button" data-src="images/bow-banbae.mp4">반배</button>
+    <button class="btn btn-nav bow-btn" type="button" data-src="images/bow-keunjeol.mp4">큰절</button>
+  </div>
+  <video id="bow-video" muted playsinline loop preload="none" style="width:100%;border-radius:20px;background:#000"></video>
+</section>
+<!-- 연등 -->
+<section id="v-lantern" class="view" aria-label="연등">
+  <div class="top-wrap"><div class="top-bar"><button class="btn btn-back" type="button" data-home>← 메뉴로</button><p class="view-title">연등</p></div><div class="fs-slot"></div></div>
+  <div id="lt-list"><p class="status">불러오는 중...</p></div>
+  <a class="btn btn-nav" style="display:flex;margin-top:14px;text-decoration:none;color:inherit" href="./?tab=lantern&general=1">연등 올리러 가기</a>
+</section>
+<!-- 소원 -->
+<section id="v-candle" class="view" aria-label="소원">
+  <div class="top-wrap"><div class="top-bar"><button class="btn btn-back" type="button" data-home>← 메뉴로</button><p class="view-title">소원</p></div><div class="fs-slot"></div></div>
+  <article class="sheet"><p class="body-txt">소원 촛불은 기존 화면에서 켜실 수 있습니다.</p></article>
+  <a class="btn btn-nav" style="display:flex;margin-top:14px;text-decoration:none;color:inherit" href="./?tab=candle&general=1">소원 촛불 켜러 가기</a>
+</section>
+<!-- 재 -->
+<section id="v-jae" class="view" aria-label="재">
+  <div class="top-wrap"><div class="top-bar"><button class="btn btn-back" type="button" data-home>← 메뉴로</button><p class="view-title">재(齋)</p></div><div class="fs-slot"></div></div>
+  <article class="sheet"><p class="body-txt">영가 위패와 날짜는 기존 화면에서 확인하실 수 있습니다.</p></article>
+  <a class="btn btn-nav" style="display:flex;margin-top:14px;text-decoration:none;color:inherit" href="./?tab=jae&general=1">재 화면으로 가기</a>
+</section>
+
 <!-- 호흡 -->
 <section id="v-breath" class="view" aria-label="호흡">
   <div class="top-bar">
@@ -277,7 +308,7 @@
 
 <footer class="sr-foot" aria-label="저작권 및 버전 안내">
   <p style="margin:0">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener">CC BY-NC-ND 4.0</a><br>원전·신청 글 등 제3자 자료는 각 권리자 소유<br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener">https://usinnau.github.io/rest/</a></p>
-  <p class="sr-ver">어르신 모드 · v261229-1800b</p>
+  <p class="sr-ver">어르신 모드 · v261229-1806b</p>
 </footer>
 
 <audio id="sr-audio" preload="none"></audio>
@@ -288,7 +319,7 @@
   try { localStorage.setItem('shimteo.sr.on', '1'); } catch(e){}
   $('sr-general').onclick = () => { try { localStorage.removeItem('shimteo.sr.on'); } catch(e){} location.href = './?general=1'; };
   const home = $('home');
-  const views = { posts: $('v-posts'), nikaya: $('v-nikaya'), voice: $('v-voice'), breath: $('v-breath') };
+  const views = { posts: $('v-posts'), nikaya: $('v-nikaya'), voice: $('v-voice'), breath: $('v-breath'), bow: $('v-bow'), lantern: $('v-lantern'), candle: $('v-candle'), jae: $('v-jae') };
   const audio = $('sr-audio');
 
   /* ---------- 전역 글자 크기 슬라이더 (모든 글자 즉시 반영·저장) ---------- */
@@ -326,6 +357,18 @@
     slot.appendChild(bar);
   });
   applyFs(fsVal);
+  document.querySelectorAll('.bow-btn').forEach(b => b.onclick = () => { const v = $('bow-video'); v.src = b.dataset.src; v.play().catch(()=>{}); });
+  let ltLoaded = false;
+  async function loadLanterns(){
+    if (ltLoaded) return; ltLoaded = true;
+    try {
+      const res = await fetch('https://firestore.googleapis.com/v1/projects/shimteo-mind/databases/(default)/documents/lanterns?pageSize=50');
+      const data = await res.json();
+      const docs = (data.documents || []).map(d => { const f = d.fields || {}; const g = k => (f[k] && f[k].stringValue) || ''; return { author: g('author'), wish: g('wish'), endDate: g('endDate') }; }).filter(x => x.wish);
+      $('lt-list').innerHTML = docs.length ? docs.slice(0, 20).map(x => `<article class="sheet" style="margin-bottom:12px"><p class="body-txt">${esc(x.wish)}</p><p class="source">${esc((x.author || '익명').slice(0,1) + '*')}</p></article>`).join('') : '<p class="status">켜진 연등이 없습니다.</p>';
+    } catch(e){ $('lt-list').innerHTML = '<p class="status">연등을 불러오지 못했어요.</p>'; }
+  }
+
 
   /* ---------- 화면 전환 + 폰 뒤로가기(popstate) 지원 ---------- */
   function show(name, fromPop){
@@ -339,6 +382,8 @@
     if (name === 'posts') loadPosts();
     if (name === 'nikaya') loadNikaya();
     if (name === 'voice') loadVoice();
+    if (name === 'lantern') loadLanterns();
+    if (name !== 'bow'){ const bv = $('bow-video'); if (bv) bv.pause(); }
     if (name !== 'breath') stopBreath();
   }
   history.replaceState({ view: 'home' }, '', location.hash || '#home');
