@@ -1,4 +1,4 @@
-/* voice.js v261230-0712b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261230-0716b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -1384,7 +1384,7 @@ export function mountVoice(panelEl, ctx){
     else if (pickRunActive){ mode = 'pick'; list = [curId]; }
     else if (queueOn && selSet.size){ mode = 'sel'; list = [...selSet]; }
     else if (playTable.length >= 2){ mode = 'hist'; list = [...playTable]; }
-    try { localStorage.setItem(RESUME_LS, JSON.stringify({ id: curId, pos, ts: Date.now(), mode, shelfName, list, queueStart: queueStartId, todayMind: todayMindId })); } catch(e){}
+    try { localStorage.setItem(RESUME_LS, JSON.stringify({ id: curId, pos, ts: Date.now(), mode, shelfName, list, queueStart: queueStartId, todayMind: todayMindId, playing: !audio.paused })); } catch(e){}
   }
   function clearResume(){ try { localStorage.removeItem(RESUME_LS); } catch(e){} }
   function restoreResume(){
@@ -1690,7 +1690,7 @@ export function mountVoice(panelEl, ctx){
   audio.addEventListener('timeupdate', syncTime);
   audio.addEventListener('loadedmetadata', syncTime);
   audio.addEventListener('durationchange', syncTime);
-  audio.addEventListener('play', () => { resumeRestored = false; syncUI(); });
+  audio.addEventListener('play', () => { resumeRestored = false; saveResume(true); syncUI(); });
   audio.addEventListener('pause', () => { saveResume(true); syncUI(); });
   audio.addEventListener('ended', () => {
     if ((queueOn || loop) && playTable.length >= 2 && playQueue(curId)){
