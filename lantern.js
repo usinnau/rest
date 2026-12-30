@@ -162,11 +162,10 @@ const LANTERN_CSS = `  .lantern-yard{
   }
   .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"],[data-bg="sinjung"]) .lantern-cnt{
     position:static;display:block;margin:8px 0 0;color:rgba(255,243,214,.84);
-    writing-mode:vertical-rl;text-orientation:upright;height:190px;max-height:190px;
-    line-height:1.5;letter-spacing:.03em;font-size:12px;text-shadow:0 1px 6px rgba(0,0,0,.75)
+    writing-mode:vertical-rl;max-height:210px;line-height:1.65;letter-spacing:.09em;font-size:12px
   }
   .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"],[data-bg="sinjung"]) .lantern-cnt::after{
-    content:'마음쉼터';display:inline-block;margin-top:2em;padding:3px 2px;background:#a63a2e;color:#fff;font-size:10px;line-height:1.25;letter-spacing:.08em;border-radius:2px;writing-mode:vertical-rl;text-orientation:upright;text-shadow:none
+    content:'마음쉼터';display:inline-block;margin-top:2em;padding:3px 2px;background:#a63a2e;color:#fff;font-size:10px;line-height:1.25;letter-spacing:.08em;border-radius:2px;writing-mode:vertical-rl
   }
   .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"],[data-bg="sinjung"]) .lantern-center{
     margin-top:clamp(0px,4vw,24px);margin-bottom:10px;padding-top:8px
