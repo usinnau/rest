@@ -330,7 +330,7 @@
 
 <footer class="sr-foot" aria-label="저작권 및 버전 안내">
   <p style="margin:0">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener">CC BY-NC-ND 4.0</a><br>원전·신청 글 등 제3자 자료는 각 권리자 소유<br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener">https://usinnau.github.io/rest/</a></p>
-  <p class="sr-ver">큰글 모드 · v261230-2156a</p>
+  <p class="sr-ver">큰글 모드 · v261230-2202a</p>
 </footer>
 
 <audio id="sr-audio" preload="none"></audio>
@@ -500,14 +500,14 @@ function maskPersonName(raw){
         import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js'),
         import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js')
       ]);
-      const app = appMod.initializeApp(SR_FB_CONFIG);
+      const app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(SR_FB_CONFIG);
       const auth = authMod.getAuth(app);
       const cred = auth.currentUser ? { user: auth.currentUser } : await authMod.signInAnonymously(auth);
       const uid = cred.user.uid;
       const db = fsMod.getFirestore(app);
       const today = new Date(); const ymd = today.getFullYear() + '-' + String(today.getMonth()+1).padStart(2,'0') + '-' + String(today.getDate()).padStart(2,'0');
       const rawAuthor = $('lt-name').value.trim().slice(0, 20) || '익명도반'; const author = maskPersonName(rawAuthor).slice(0, 20) || '익명도반';
-      await fsMod.setDoc(fsMod.doc(db, 'lanterns', uid), { uid, date: ymd, wish, author, bg: 'default', createdAt: fsMod.serverTimestamp() }, { merge: true });
+      await fsMod.setDoc(fsMod.doc(db, 'lanterns', uid), { uid, date: ymd, wish, author, bg: 'default', endDate: fsMod.deleteField(), createdAt: fsMod.serverTimestamp() }, { merge: true });
       try { localStorage.setItem('shimteo.lantern.mine.raw.v1', JSON.stringify({ id: uid, wish: rawWish, author: rawAuthor })); if (rawAuthor !== '익명도반') localStorage.setItem('shimteo_nickname', rawAuthor); } catch(e){}
       ltLoaded = false; loadLanterns();
     } catch(e){ alert('연등을 올리지 못했습니다'); $('lt-light').disabled = false; }
@@ -522,7 +522,7 @@ function maskPersonName(raw){
     try {
       const res = await fetch('https://firestore.googleapis.com/v1/projects/shimteo-mind/databases/(default)/documents/lanterns?pageSize=50');
       const data = await res.json();
-      const docs = (data.documents || []).map(d => { const f = d.fields || {}; const g = k => (f[k] && f[k].stringValue) || ''; return { id: (d.name || '').split('/').pop(), author: g('author'), wish: g('wish'), date: g('date'), endDate: g('endDate') }; }).filter(x => { const t = new Date().toISOString().slice(0,10); return x.wish && (!x.date || x.date <= t) && (!x.endDate || x.endDate >= t); });
+      const docs = (data.documents || []).map(d => { const f = d.fields || {}; const g = k => (f[k] && f[k].stringValue) || ''; return { id: (d.name || '').split('/').pop(), author: g('author'), wish: g('wish'), date: g('date'), endDate: g('endDate') }; }).filter(x => { const _n = new Date(); const t = _n.getFullYear() + '-' + String(_n.getMonth()+1).padStart(2,'0') + '-' + String(_n.getDate()).padStart(2,'0'); return x.wish && (!x.date || x.date <= t) && (!x.endDate || x.endDate >= t); });
       let mineId = ''; try { const o = JSON.parse(localStorage.getItem('shimteo.lantern.mine.raw.v1') || 'null'); mineId = (o && o.id) || ''; } catch(e){}
       docs.sort((a,b) => (b.id === mineId) - (a.id === mineId));
       const mine = docs.find(x => x.id === mineId);
