@@ -1,4 +1,4 @@
-/* voice.js v261230-0912b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261230-0920b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -1807,8 +1807,8 @@ export function mountVoice(panelEl, ctx){
   function vcRandomLabel(){
     const txt = vcRandomBtn.querySelector('.vc-r-txt');
     const inRotation = !!(curId && playTable.length);
-    if (txt) txt.innerHTML = inRotation ? '이어<br>듣기' : (selSet.size ? '선택곡<br>듣기' : '오늘의<br>마음');
-    vcRandomBtn.setAttribute('aria-label', inRotation ? '이어 듣기 일시정지·재생' : (selSet.size ? '선택곡 순차 재생' : '오늘의 마음 한 곡 재생'));
+    if (txt) txt.innerHTML = inRotation ? '재생<br>중' : (selSet.size ? '선택곡<br>듣기' : '오늘의<br>마음');
+    vcRandomBtn.setAttribute('aria-label', inRotation ? '재생 중 일시정지·재생' : (selSet.size ? '선택곡 순차 재생' : '오늘의 마음 한 곡 재생'));
   }
   function vcRandomCycle(){
     vcRandomBtn.classList.remove('phase-play'); vcRandomBtn.classList.add('phase-txt');
