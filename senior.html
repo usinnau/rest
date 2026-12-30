@@ -38,7 +38,7 @@
     gap:13px;
     max-width:540px;
     margin:0 auto;
-    min-height:calc(100vh - 40px);
+    min-height:calc(100dvh - 170px);
     align-content:center;
   }
   .tile{
@@ -189,7 +189,7 @@
   .sr-foot a{text-decoration:underline;text-underline-offset:2px}
   .sr-ver{margin:6px 0 0;opacity:.75;letter-spacing:.03em}
 </style>
-<script>if('scrollRestoration' in history)history.scrollRestoration='manual';window.addEventListener('pageshow',function(){window.scrollTo(0,0)});</script>
+<script>if('scrollRestoration' in history)history.scrollRestoration='manual';function srTop(){window.scrollTo(0,0)}window.addEventListener('pageshow',function(){srTop();requestAnimationFrame(srTop);setTimeout(srTop,60)});window.addEventListener('load',srTop);</script>
 </head>
 <body>
 
@@ -313,7 +313,7 @@
 
 <footer class="sr-foot" aria-label="저작권 및 버전 안내">
   <p style="margin:0">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener">CC BY-NC-ND 4.0</a><br>원전·신청 글 등 제3자 자료는 각 권리자 소유<br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener">https://usinnau.github.io/rest/</a></p>
-  <p class="sr-ver">큰글 모드 · v261230-1849b</p>
+  <p class="sr-ver">큰글 모드 · v261230-1914b</p>
 </footer>
 
 <audio id="sr-audio" preload="none"></audio>
@@ -323,7 +323,7 @@
   const $ = id => document.getElementById(id);
   try { localStorage.setItem('shimteo.sr.on', '1'); } catch(e){}
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-  window.scrollTo(0, 0);
+  window.scrollTo(0, 0); requestAnimationFrame(() => window.scrollTo(0, 0));
   $('sr-general').onclick = () => { try { localStorage.removeItem('shimteo.sr.on'); } catch(e){} location.href = './?general=1'; };
   const home = $('home');
   const views = { posts: $('v-posts'), nikaya: $('v-nikaya'), voice: $('v-voice'), breath: $('v-breath'), bow: $('v-bow'), lantern: $('v-lantern'), candle: $('v-candle'), jae: $('v-jae') };
