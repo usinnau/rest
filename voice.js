@@ -1,4 +1,4 @@
-/* voice.js v261230-0900b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261230-0912b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -1180,7 +1180,7 @@ export function mountVoice(panelEl, ctx){
       }
       queueOn = nav ? queueOn : (!pickRunActive && playTable.length >= 2);
     }
-    curId = id; miniClosed = false; stopOtherSound();
+    curId = id; miniClosed = false; stopOtherSound(); preFailId = '';
     const usePre = (preId === id && preUrl) ? preUrl : '';
     audio.src = usePre || t.src; applyLoop();
     if (curBlobUrl && curBlobUrl !== usePre){ try { URL.revokeObjectURL(curBlobUrl); } catch(e){} }
@@ -1205,7 +1205,7 @@ export function mountVoice(panelEl, ctx){
     syncUI();
   }
   /* ---------- 화면 꺼짐 이어듣기: 미디어 세션 + 다음 곡 미리 받기 + 깨어날 때 복구 ---------- */
-  let preId = '', preUrl = '', curBlobUrl = '', expectPlay = false;
+  let preId = '', preUrl = '', curBlobUrl = '', expectPlay = false, preFailId = '';
   function nextQueueId(){
     if (playTable.length < 2) return '';
     const ni = (tableIdx + 1) % playTable.length;
@@ -1213,13 +1213,13 @@ export function mountVoice(panelEl, ctx){
   }
   function preloadNext(){
     const nid = nextQueueId();
-    if (!nid || nid === curId || nid === preId) return;
+    if (!nid || nid === curId || nid === preId || nid === preFailId) return;
     const t = tracks.find(x => x.id === nid && !x.hidden); if (!t) return;
     if (preUrl){ try { URL.revokeObjectURL(preUrl); } catch(e){} preUrl = ''; }
     preId = nid;
     fetch(t.src, { cache: 'force-cache' }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); })
       .then(b => { if (preId !== nid) return; if (preUrl){ try { URL.revokeObjectURL(preUrl); } catch(e){} } preUrl = URL.createObjectURL(b); })
-      .catch(() => { if (preId === nid) preId = ''; });
+      .catch(() => { if (preId === nid){ preId = ''; preFailId = nid; } });
   }
   function updateMediaSession(t){
     if (!('mediaSession' in navigator)) return;
