@@ -269,7 +269,7 @@
     <button class="btn btn-nav bow-btn" type="button" data-src="images/bow-banbae.mp4">반배</button>
     <button class="btn btn-nav bow-btn" type="button" data-src="images/bow-keunjeol.mp4">큰절</button>
   </div>
-  <video id="bow-video" src="images/bow-chasu.mp4" muted playsinline loop preload="metadata" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:20px;background:var(--card)"></video>
+  <video id="bow-video" muted playsinline loop preload="none" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:20px;background:var(--card)"></video>
 </section>
 <!-- 연등 -->
 <section id="v-lantern" class="view" aria-label="연등">
@@ -313,7 +313,7 @@
 
 <footer class="sr-foot" aria-label="저작권 및 버전 안내">
   <p style="margin:0">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener">CC BY-NC-ND 4.0</a><br>원전·신청 글 등 제3자 자료는 각 권리자 소유<br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener">https://usinnau.github.io/rest/</a></p>
-  <p class="sr-ver">큰글 모드 · v261229-1933b</p>
+  <p class="sr-ver">큰글 모드 · v261230-1843b</p>
 </footer>
 
 <audio id="sr-audio" preload="none"></audio>
@@ -515,7 +515,7 @@ function maskPersonName(raw){
     if (name === 'lantern') loadLanterns();
     if (name === 'jae') paintJae();
     if (name === 'candle') paintCandle();
-    if (name !== 'bow'){ const bv = $('bow-video'); if (bv) bv.pause(); }
+    if (name !== 'bow'){ const bv = $('bow-video'); if (bv) bv.pause(); } else { const bv = $('bow-video'); if (bv && !bv.getAttribute('src')) bv.src = 'images/bow-chasu.mp4'; }
     if (name !== 'breath') stopBreath();
   }
   history.replaceState({ view: 'home' }, '', location.hash || '#home');
