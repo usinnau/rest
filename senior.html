@@ -87,6 +87,14 @@
   .wipae-w2 .wipae-mid{background-image:url('images/wipae/w2-mid.webp')}
   .wipae-w3 .wipae-mid{background-image:url('images/wipae/w3-mid.webp')}
   .wipae-fin{margin:0;padding:14px;background:#2A2722;color:#E7E1D6;font-size:var(--fs);font-weight:700;text-align:center}
+  .cd-stage{position:relative;max-width:420px;margin:0 auto;border-radius:16px;overflow:hidden;background:#F6F1E7}
+  .cd-bg{display:block;width:100%;height:auto;pointer-events:none;user-select:none}
+  .cd-glow{position:absolute;left:50%;top:76.5%;width:92px;height:92px;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;background:radial-gradient(circle, rgba(255,232,148,.78) 0%, rgba(255,192,76,.36) 36%, rgba(255,168,48,0) 72%);mix-blend-mode:screen;animation:cdFlicker 2.6s ease-in-out infinite}
+  .cd-stage.is-dim .cd-glow{opacity:.38;animation-duration:4s}
+  .cd-flame{position:absolute;left:50%;top:76.5%;width:14px;height:24px;transform:translate(-50%,-62%);border-radius:50% 50% 45% 45%/65% 65% 35% 35%;pointer-events:none;background:radial-gradient(circle at 50% 65%, #FFFDF0 0%, #FFE082 55%, rgba(255,170,50,0) 100%);filter:blur(1.2px);animation:cdFlame 1.7s ease-in-out infinite}
+  @keyframes cdFlicker{0%,100%{transform:translate(-50%,-50%) scale(.96);opacity:.82}50%{transform:translate(-50%,-50%) scale(1.12);opacity:1}}
+  @keyframes cdFlame{0%,100%{transform:translate(-50%,-62%) scaleY(.94) rotate(-1deg);opacity:.88}50%{transform:translate(-50%,-62%) scaleY(1.08) rotate(1.2deg);opacity:1}}
+  .cd-text{text-align:center;padding:14px 16px 18px}
   .btn-back{flex:none;border-color:color-mix(in srgb,var(--sage) 50%,var(--line))}
   .btn-nav{flex:1;min-height:58px;font-size:var(--fs)}
   .btn[disabled]{opacity:.3;pointer-events:none;box-shadow:none}
@@ -322,7 +330,7 @@
 
 <footer class="sr-foot" aria-label="저작권 및 버전 안내">
   <p style="margin:0">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener">CC BY-NC-ND 4.0</a><br>원전·신청 글 등 제3자 자료는 각 권리자 소유<br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener">https://usinnau.github.io/rest/</a></p>
-  <p class="sr-ver">큰글 모드 · v261230-2148a</p>
+  <p class="sr-ver">큰글 모드 · v261230-2156a</p>
 </footer>
 
 <audio id="sr-audio" preload="none"></audio>
@@ -416,7 +424,7 @@
     $('cd-wish').placeholder = litToday ? '오늘은 이미 촛불을 켜셨습니다' : '소원을 한 줄 적어 주세요';
     const wDate = d.wishDate || (litToday ? _ymd : '');
     const dLine = wDate ? `<p class="meta" style="margin-top:10px">${esc(wDate)} 켜짐</p>` : '';
-    $('cd-box').innerHTML = `<article class="sheet" style="text-align:center;padding:36px 20px"><p style="font-size:64px;margin:0;line-height:1.2">🕯️</p>${dLine}<p class="body-txt">${wish ? esc(wish) : '아직 켠 소원 촛불이 없습니다.'}</p></article>`;
+    $('cd-box').innerHTML = `<article class="sheet" style="padding:0;overflow:hidden"><div class="cd-stage${litToday ? '' : ' is-dim'}"><img class="cd-bg" src="images/sr-candle-buddha.webp" alt="석가모니 부처님과 소원 촛불" loading="lazy"><span class="cd-glow" aria-hidden="true"></span><span class="cd-flame" aria-hidden="true"></span></div><div class="cd-text">${dLine}<p class="body-txt" style="margin:6px 0 0">${wish ? esc(wish) : '아직 켠 소원 촛불이 없습니다.'}</p></div></article>`;
   }
 
   $('cd-light').onclick = () => {
@@ -519,7 +527,7 @@ function maskPersonName(raw){
       docs.sort((a,b) => (b.id === mineId) - (a.id === mineId));
       const mine = docs.find(x => x.id === mineId);
       if (mine){ $('lt-name').disabled = $('lt-wish').disabled = $('lt-light').disabled = true; $('lt-light').textContent = '이미 연등을 올리셨습니다'; }
-      $('lt-list').innerHTML = docs.length ? docs.slice(0, 20).map(x => { const until = x.endDate || (x.date ? new Date(Date.parse(x.date) + 6*86400000).toISOString().slice(0,10) : ''); const isMine = x.id === mineId; return `<article class="sheet" style="margin-bottom:12px${isMine ? ';border:3px solid var(--gold)' : ''}"><p class="body-txt">${esc(maskAddressInText(x.wish))}</p><p class="source">${esc(maskPersonName(x.author || '익명도반'))}${isMine && until ? ' · 내 연등 · ' + esc(until) + '까지' : ''}</p></article>`; }).join('') : '<p class="status">켜진 연등이 없습니다.</p>';
+      $('lt-list').innerHTML = docs.length ? docs.slice(0, 10).map(x => { const until = x.endDate || (x.date ? new Date(Date.parse(x.date) + 6*86400000).toISOString().slice(0,10) : ''); const isMine = x.id === mineId; return `<article class="sheet" style="margin-bottom:12px${isMine ? ';border:3px solid var(--gold)' : ''}"><p class="body-txt">${esc(maskAddressInText(x.wish))}</p><p class="source">${esc(maskPersonName(x.author || '익명도반'))}${isMine && until ? ' · 내 연등 · ' + esc(until) + '까지' : ''}</p></article>`; }).join('') : '<p class="status">켜진 연등이 없습니다.</p>';
     } catch(e){ $('lt-list').innerHTML = '<p class="status">연등을 불러오지 못했어요.</p>'; }
   }
 
