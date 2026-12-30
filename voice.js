@@ -1,4 +1,4 @@
-/* voice.js v261230-0927b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261230-0936b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -1773,29 +1773,21 @@ export function mountVoice(panelEl, ctx){
     }
   }
   $('#vcQueuePlay').addEventListener('click', () => {
+    /* 하단 선택곡 듣기는 독립 시작: 듣던 것을 모두 멈추고 선택곡만 처음부터 재생합니다 */
+    const ids = selQueue().map(t => t.id);
+    if (!ids.length) return;
     playingShelf = '';
     shelfRunName = '';
     shelfRunIds = [];
     pickRunActive = false;
-    queueStartId = '';
-    if (selSet.size){
-      const ids = selQueue().map(t => t.id);
-      if (!ids.length) return;
-      playTable = ids;
-      const ci = curId ? ids.indexOf(curId) : -1;
-      tableIdx = ci >= 0 ? ci : 0;
-      queueOn = ids.length >= 2;
-      queueStartId = ids[0];
-      const targetId = ci >= 0 ? ids[ci] : ids[0];
-      if (curId === targetId){
-        applyLoop();
-        saveResume(true);
-        if (audio.paused){ stopOtherSound(); const p = audio.play(); if (p && p.catch) p.catch(() => {}); }
-        syncUI(); return;
-      }
-      playTrack(targetId, true); return;
-    }
-    playQueue('');
+    audio.pause();
+    curId = '';
+    playTable = ids;
+    ringIds = [...ids];
+    tableIdx = 0;
+    queueOn = ids.length >= 2;
+    queueStartId = ids[0];
+    playTrack(ids[0], true);
   });
   $('#vcSelClear').addEventListener('click', () => {
     selSet.clear(); saveSel();
