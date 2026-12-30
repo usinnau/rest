@@ -1,4 +1,4 @@
-/* voice.js v261230-0850b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261230-0900b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -1188,10 +1188,10 @@ export function mountVoice(panelEl, ctx){
     updateMediaSession(t);
     try { audio.currentTime = 0; } catch(e){}
     const p = audio.play(); if (p && p.catch) p.catch(() => { syncUI(); });
-    if (queueOn){
+    if (queueOn || loop){
       const watchId = id, startPos = audio.currentTime || 0;
       setTimeout(() => {
-        if (curId !== watchId || !queueOn) return;
+        if (curId !== watchId || (!queueOn && !loop)) return;
         if ((audio.currentTime || 0) <= startPos + 0.1){
           const p2 = audio.play(); if (p2 && p2.catch) p2.catch(() => {});
         }
@@ -1207,16 +1207,15 @@ export function mountVoice(panelEl, ctx){
   /* ---------- 화면 꺼짐 이어듣기: 미디어 세션 + 다음 곡 미리 받기 + 깨어날 때 복구 ---------- */
   let preId = '', preUrl = '', curBlobUrl = '', expectPlay = false;
   function nextQueueId(){
-    if ((!queueOn && !loop) || playTable.length < 2) return '';
-    let ni = tableIdx + 1;
-    if (ni >= playTable.length){ if (!loop) return ''; ni = 0; }
+    if (playTable.length < 2) return '';
+    const ni = (tableIdx + 1) % playTable.length;
     return playTable[ni] || '';
   }
   function preloadNext(){
     const nid = nextQueueId();
     if (!nid || nid === curId || nid === preId) return;
-    try { if (navigator.connection && navigator.connection.saveData) return; } catch(e){}
     const t = tracks.find(x => x.id === nid && !x.hidden); if (!t) return;
+    if (preUrl){ try { URL.revokeObjectURL(preUrl); } catch(e){} preUrl = ''; }
     preId = nid;
     fetch(t.src, { cache: 'force-cache' }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); })
       .then(b => { if (preId !== nid) return; if (preUrl){ try { URL.revokeObjectURL(preUrl); } catch(e){} } preUrl = URL.createObjectURL(b); })
@@ -1237,15 +1236,15 @@ export function mountVoice(panelEl, ctx){
       });
     } catch(e){}
   }
-  audio.addEventListener('play', () => { expectPlay = true; if ('mediaSession' in navigator){ try { navigator.mediaSession.playbackState = 'playing'; } catch(e){} } });
-  audio.addEventListener('pause', () => { if ('mediaSession' in navigator){ try { navigator.mediaSession.playbackState = 'paused'; } catch(e){} } });
+  audio.addEventListener('play', () => { expectPlay = true; const t = tracks.find(x => x.id === curId); if (t) updateMediaSession(t); });
+  audio.addEventListener('pause', () => { if (!audio.ended) expectPlay = false; if ('mediaSession' in navigator){ try { navigator.mediaSession.playbackState = 'paused'; } catch(e){} } });
   audio.addEventListener('timeupdate', () => {
-    if ((!queueOn && !loop) || audio.paused || !isFinite(audio.duration) || !audio.duration) return;
+    if (playTable.length < 2 || audio.paused || !isFinite(audio.duration) || !audio.duration) return;
     if (audio.duration - audio.currentTime <= 20) preloadNext();
   });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden'){ if (!audio.paused && !audio.ended) expectPlay = true; return; }
-    if (!queueOn || !curId) return;
+    if ((!queueOn && !loop) || !curId) return;
     if (audio.ended){ playQueue(curId); return; }
     if (expectPlay && audio.paused){ const p = audio.play(); if (p && p.catch) p.catch(() => {}); }
   });
