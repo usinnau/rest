@@ -312,7 +312,7 @@
 
 <footer class="sr-foot" aria-label="저작권 및 버전 안내">
   <p style="margin:0">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener">CC BY-NC-ND 4.0</a><br>원전·신청 글 등 제3자 자료는 각 권리자 소유<br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener">https://usinnau.github.io/rest/</a></p>
-  <p class="sr-ver">큰글 모드 · v261230-2122a</p>
+  <p class="sr-ver">큰글 모드 · v261230-2130a</p>
 </footer>
 
 <audio id="sr-audio" preload="none"></audio>
@@ -622,7 +622,38 @@ function maskPersonName(raw){
   const saveAnon = () => { try { localStorage.setItem(ANON_LS, JSON.stringify(anon)); } catch(e){} };
   let tracks = null, curId = '', openId = '';
 
+  function readMainFbAnon(){
+    return new Promise(resolve => {
+      try {
+        if (!window.indexedDB) return resolve(null);
+        const req = indexedDB.open('firebaseLocalStorageDb');
+        req.onerror = () => resolve(null);
+        req.onsuccess = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains('firebaseLocalStorage')){ db.close(); return resolve(null); }
+          try {
+            const tx = db.transaction('firebaseLocalStorage', 'readonly');
+            const all = tx.objectStore('firebaseLocalStorage').getAll();
+            all.onerror = () => { db.close(); resolve(null); };
+            all.onsuccess = () => {
+              const rows = all.result || [];
+              const hit = rows.find(x => x && x.value && x.value.uid && x.value.stsTokenManager && x.value.stsTokenManager.refreshToken);
+              db.close();
+              if (!hit) return resolve(null);
+              const v = hit.value, tm = v.stsTokenManager;
+              resolve({ uid: v.uid, idToken: tm.accessToken || '', refreshToken: tm.refreshToken, exp: +tm.expirationTime || 0 });
+            };
+          } catch(e){ db.close(); resolve(null); }
+        };
+      } catch(e){ resolve(null); }
+    });
+  }
+
   async function ensureAnon(){
+    if (!anon || !anon.uid){
+      const main = await readMainFbAnon();
+      if (main){ anon = main; saveAnon(); }
+    }
     if (anon && anon.idToken && anon.uid && Date.now() < (anon.exp || 0) - 60000) return anon;
     if (anon && anon.refreshToken){
       try {
