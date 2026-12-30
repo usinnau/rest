@@ -152,16 +152,24 @@ const LANTERN_CSS = `  .lantern-yard{
     background:linear-gradient(180deg,rgba(20,14,8,.04) 0%,rgba(20,14,8,.08) 30%,rgba(18,13,8,.48) 52%,rgba(15,11,7,.86) 72%,rgba(15,11,7,.94) 100%)
   }
   .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"],[data-bg="sinjung"]) .lantern-top{
-    margin-bottom:0
+    margin-bottom:0;position:relative
   }
   .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"],[data-bg="sinjung"]) .lantern-top>div{
-    margin:-6px auto 0 -4px;max-width:168px;padding:6px 10px;border-radius:12px;background:rgba(18,13,8,.68);
-    border:1px solid rgba(255,226,154,.22);box-shadow:0 6px 18px rgba(0,0,0,.22)
+    margin:0;padding:0;background:transparent;border:0;box-shadow:none
   }
-  .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"],[data-bg="sinjung"]) .lantern-top h2{font-size:14px}
-  .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"],[data-bg="sinjung"]) .lantern-cnt{color:rgba(255,243,214,.82);font-size:11px;line-height:1.35}
+  .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"],[data-bg="sinjung"]) .lantern-top h2{
+    font-size:18px;font-weight:700;color:#FFE7B3;text-shadow:0 1px 6px rgba(0,0,0,.65)
+  }
+  .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"],[data-bg="sinjung"]) .lantern-cnt{
+    position:absolute;left:0;top:34px;margin:0;color:rgba(255,243,214,.84);
+    writing-mode:vertical-rl;max-height:210px;line-height:1.65;letter-spacing:.09em;font-size:12px;
+    text-shadow:0 1px 6px rgba(0,0,0,.75)
+  }
+  .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"],[data-bg="sinjung"]) .lantern-cnt::after{
+    content:'마음쉼터';display:inline-block;margin-top:2em;padding:3px 2px;background:#a63a2e;color:#fff;font-size:10px;line-height:1.25;letter-spacing:.08em;border-radius:2px;writing-mode:vertical-rl;text-shadow:none
+  }
   .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"],[data-bg="sinjung"]) .lantern-center{
-    margin-top:clamp(156px,40vw,220px);margin-bottom:10px;padding-top:8px
+    margin-top:clamp(196px,48vw,250px);margin-bottom:10px;padding-top:8px
   }
   .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"],[data-bg="sinjung"]) .lantern-center:not(.unlit) .lantern-svg{
     width:72px;height:88px;filter:drop-shadow(0 4px 14px rgba(255,176,66,.62))
