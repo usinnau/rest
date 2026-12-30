@@ -1,4 +1,4 @@
-/* voice.js v261230-0936b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261230-0945b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -1038,9 +1038,8 @@ export function mountVoice(panelEl, ctx){
     const goNav = (btn) => {
       const targetId = btn && btn.dataset.id;
       if (!targetId) return;
-      const wasPlaying = !audio.paused && !audio.ended;
+      /* 내용 이전·다음은 글만 넘겨 봅니다. 재생과 재생 목록은 건드리지 않습니다. */
       openDetail(targetId);
-      if (wasPlaying) playTrack(targetId);
     };
     const dPrev = document.createElement('button'); dPrev.type = 'button'; dPrev.className = 'vc-btn sm'; dPrev.id = 'vcDPrev';
     dPrev.innerHTML = VC_ICO.back + ' 이전';
