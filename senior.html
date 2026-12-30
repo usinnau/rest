@@ -244,6 +244,10 @@
   .br-lotus{opacity:.92 !important}
   .br-lotus .lp-outer{transform-origin:100px 100px}
   .br-lotus .lp-inner{transform-origin:100px 100px}
+
+  .br-in-txt{position:absolute;left:50%;top:14%;transform:translateX(-50%);z-index:2;font-size:calc(var(--fs) - 1px);font-weight:700;color:#fff;white-space:nowrap;text-shadow:0 1px 6px rgba(34,42,32,.55)}
+  .br-in-time{position:absolute;left:50%;bottom:13%;transform:translateX(-50%);z-index:2;font-size:calc(var(--fs) - 3px);font-weight:600;color:#fff;opacity:.92;font-variant-numeric:tabular-nums;text-shadow:0 1px 6px rgba(34,42,32,.55)}
+  .breath-circle{margin:40px auto 26px !important}
 </style>
 <script>if('scrollRestoration' in history)history.scrollRestoration='manual';function srTop(){window.scrollTo(0,0)}window.addEventListener('pageshow',function(){srTop();requestAnimationFrame(srTop);setTimeout(srTop,60)});window.addEventListener('load',srTop);</script>
 </head>
@@ -360,17 +364,17 @@
       <button id="br-1" class="btn btn-nav" type="button">1분</button>
       <button id="br-3" class="btn btn-nav" type="button">3분</button>
     </div>
-    <p id="br-txt" class="br-out-txt">시작</p>
     <button id="br-go" class="breath-circle" type="button" aria-label="호흡 시작·정지">
       <svg class="br-lotus" id="br-lotus" viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="lpOutG" cx="50%" cy="80%" r="75%"><stop offset="0%" stop-color="#FFEFF3"/><stop offset="55%" stop-color="#F7C2D1"/><stop offset="100%" stop-color="#E496AE"/></radialGradient><radialGradient id="lpInG" cx="50%" cy="82%" r="72%"><stop offset="0%" stop-color="#FFF7F9"/><stop offset="60%" stop-color="#FCD7E2"/><stop offset="100%" stop-color="#EEABC0"/></radialGradient><radialGradient id="lpCoreG" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#FFF3B8"/><stop offset="65%" stop-color="#F5CA62"/><stop offset="100%" stop-color="#E2A43A"/></radialGradient></defs><g class="lp-outer" fill="url(#lpOutG)" stroke="rgba(222,150,172,.38)" stroke-width="0.9"><path d="M100 100 C74 86, 66 52, 86 38 C94 32, 106 32, 114 38 C134 52, 126 86, 100 100Z"/><path d="M100 100 C74 86, 66 52, 86 38 C94 32, 106 32, 114 38 C134 52, 126 86, 100 100Z" transform="rotate(45 100 100)"/><path d="M100 100 C74 86, 66 52, 86 38 C94 32, 106 32, 114 38 C134 52, 126 86, 100 100Z" transform="rotate(90 100 100)"/><path d="M100 100 C74 86, 66 52, 86 38 C94 32, 106 32, 114 38 C134 52, 126 86, 100 100Z" transform="rotate(135 100 100)"/><path d="M100 100 C74 86, 66 52, 86 38 C94 32, 106 32, 114 38 C134 52, 126 86, 100 100Z" transform="rotate(180 100 100)"/><path d="M100 100 C74 86, 66 52, 86 38 C94 32, 106 32, 114 38 C134 52, 126 86, 100 100Z" transform="rotate(225 100 100)"/><path d="M100 100 C74 86, 66 52, 86 38 C94 32, 106 32, 114 38 C134 52, 126 86, 100 100Z" transform="rotate(270 100 100)"/><path d="M100 100 C74 86, 66 52, 86 38 C94 32, 106 32, 114 38 C134 52, 126 86, 100 100Z" transform="rotate(315 100 100)"/></g><g class="lp-inner" fill="url(#lpInG)" stroke="rgba(235,175,194,.42)" stroke-width="0.8"><path d="M100 100 C80 88, 76 64, 90 54 C96 50, 104 50, 110 54 C124 64, 120 88, 100 100Z" transform="rotate(22.5 100 100)"/><path d="M100 100 C80 88, 76 64, 90 54 C96 50, 104 50, 110 54 C124 64, 120 88, 100 100Z" transform="rotate(67.5 100 100)"/><path d="M100 100 C80 88, 76 64, 90 54 C96 50, 104 50, 110 54 C124 64, 120 88, 100 100Z" transform="rotate(112.5 100 100)"/><path d="M100 100 C80 88, 76 64, 90 54 C96 50, 104 50, 110 54 C124 64, 120 88, 100 100Z" transform="rotate(157.5 100 100)"/><path d="M100 100 C80 88, 76 64, 90 54 C96 50, 104 50, 110 54 C124 64, 120 88, 100 100Z" transform="rotate(202.5 100 100)"/><path d="M100 100 C80 88, 76 64, 90 54 C96 50, 104 50, 110 54 C124 64, 120 88, 100 100Z" transform="rotate(247.5 100 100)"/><path d="M100 100 C80 88, 76 64, 90 54 C96 50, 104 50, 110 54 C124 64, 120 88, 100 100Z" transform="rotate(292.5 100 100)"/><path d="M100 100 C80 88, 76 64, 90 54 C96 50, 104 50, 110 54 C124 64, 120 88, 100 100Z" transform="rotate(337.5 100 100)"/></g><circle class="lp-core" cx="100" cy="100" r="15" fill="url(#lpCoreG)"/></svg>
+      <span id="br-txt" class="br-in-txt">시작</span>
+      <span id="br-time" class="br-in-time">1:00</span>
     </button>
-    <p id="br-time" class="br-out-time">1:00</p>
   </div>
 </section>
 
 <footer class="sr-foot" aria-label="저작권 및 버전 안내">
   <p style="margin:0">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener">CC BY-NC-ND 4.0</a><br>원전·신청 글 등 제3자 자료는 각 권리자 소유<br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener">https://usinnau.github.io/rest/</a></p>
-  <p class="sr-ver">큰글 모드 · v261230-2338a</p>
+  <p class="sr-ver">큰글 모드 · v261230-2342a</p>
 </footer>
 
 <audio id="sr-audio" preload="none"></audio>
