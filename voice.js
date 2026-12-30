@@ -1,4 +1,5 @@
-/* voice.js v261230-2009b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261230-2122a — 음성공양 전용 페이지 (열 때만 불러옵니다)
+   [공용 가사/싱크] 가사 쪼개기·하이라이트 규칙은 voice-cues.js 한 곳만 수정 (senior.html 과 동시 반영)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -1065,14 +1066,14 @@ export function mountVoice(panelEl, ctx){
     if (t.mood){ const g = document.createElement('span'); g.className = 'vc-tag'; g.style.marginLeft = '8px'; g.style.letterSpacing = '0'; g.textContent = t.mood; ll.appendChild(g); }
     lc.appendChild(ll);
     const ly = document.createElement('p'); ly.className = 'vc-lyric'; ly.id = 'vcLyric';
-    const lyricLines = String(t.lyrics || '').split('\n');
-    if (Array.isArray(t.cues) && t.cues.length && lyricLines.filter(x => x.trim()).length >= 2){
-      /* 상세 가사는 원문 줄만. 반복 cues는 아래 paintCues에서 원문 줄로 되돌아가 표시합니다(도돌이표). */
-      lyricLines.forEach(line => { const sp = document.createElement('span'); sp.className = 'vc-cue'; sp.dataset.line = line.trim(); sp.textContent = line.trim() ? line : '\u00a0'; ly.appendChild(sp); });
+    const _vp = window.VoiceCues ? window.VoiceCues.buildLyricParts(t) : null;
+    if (_vp && _vp.mode === 'lines'){
+      ly.dataset.cueMode = 'lines';
+      _vp.items.forEach(it => { const sp = document.createElement('span'); sp.className = 'vc-cue'; sp.dataset.line = it.line; sp.textContent = it.line ? it.text : '\u00a0'; ly.appendChild(sp); });
     }
-    else if (Array.isArray(t.cues) && t.cues.length){
-      /* 원문이 한 문단인 곡은 문단 안에서 구절만 형광펜으로 따라갑니다. 줄을 새로 만들지 않습니다. */
-      t.cues.forEach(c => { const sp = document.createElement('span'); sp.className = 'vc-cue vc-cue-inline'; sp.dataset.t = +c[0] || 0; sp.dataset.line = String(c[1] || '').trim(); sp.textContent = (c[1] || '') + ' '; ly.appendChild(sp); });
+    else if (_vp && _vp.mode === 'inline'){
+      ly.dataset.cueMode = 'inline';
+      _vp.items.forEach(it => { const sp = document.createElement('span'); sp.className = 'vc-cue vc-cue-inline'; sp.dataset.t = it.t || 0; sp.dataset.line = it.line; sp.textContent = it.text + ' '; ly.appendChild(sp); });
     }
     else if (String(t.lyrics || '').trim()) ly.textContent = t.lyrics;
     else { ly.classList.add('is-none'); ly.textContent = '가사 없이 조용한 멜로디로 빚은 곡입니다.'; }
@@ -1363,14 +1364,12 @@ export function mountVoice(panelEl, ctx){
     const pos = (view === 'detail' && detailId === curId && audio.readyState >= 1) ? (audio.currentTime || 0) + (dt && dt.kind === 'narration' ? 0.5 : 0) : -1; /* 형광펜 앞당김은 낭독만 0.5초, 노래는 없음 */
     ly.classList.toggle('sync', pos >= 0);
     const cues = (dt && Array.isArray(dt.cues)) ? dt.cues : [];
-    let idx = -1;
-    cues.forEach((c, i) => { if (pos >= (+c[0] || 0)) idx = i; });
-    let onIdx = -1;
-    if (idx >= 0){
-      const txt = String(cues[idx][1] || '').trim();
-      spans.forEach((sp, i) => { const line = sp.dataset.line || ''; if (onIdx < 0 && line && txt && (line === txt || line.includes(txt) || txt.includes(line))) onIdx = i; });
-      if (onIdx < 0 && idx < spans.length) onIdx = idx;
-    }
+    const _cueMode = ly.dataset.cueMode || (spans[0] && spans[0].classList.contains('vc-cue-inline') ? 'inline' : 'lines');
+    const _picked = window.VoiceCues
+      ? window.VoiceCues.pickActiveCue(_cueMode, Array.from(spans, sp => sp.dataset.line || ''), window.VoiceCues.normCues(cues), pos)
+      : { cueIdx: -1, onIdx: -1 };
+    const idx = _picked.cueIdx;
+    const onIdx = _picked.onIdx;
     spans.forEach((sp, i) => {
       sp.classList.toggle('on', i === onIdx); sp.classList.toggle('done', onIdx > i);
 
