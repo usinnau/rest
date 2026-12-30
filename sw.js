@@ -66,6 +66,22 @@ self.addEventListener('fetch', e => {
   if (req.mode !== 'navigate') return;
   const u = new URL(req.url);
   if (u.origin !== self.location.origin || u.pathname.indexOf('/rest/') !== 0) return;
+  /* 큰글: 저장본 먼저 보여주고 뒤에서 새것으로 교체 (수정 반영은 다음 열기부터) */
+  if (u.pathname === '/rest/senior.html') {
+    e.respondWith((async () => {
+      const cache = await caches.open(SHELL_CACHE);
+      const cached = await cache.match('/rest/senior.html');
+      const net = fetch(req).then(res => {
+        if (res && res.ok) cache.put('/rest/senior.html', res.clone()).catch(()=>{});
+        return res;
+      }).catch(() => null);
+      if (cached) { e.waitUntil(net); return cached; }
+      const res = await net;
+      if (res) return res;
+      return new Response('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>마음 쉼터</title><body style="font-family:sans-serif;text-align:center;padding:40px 20px;color:#4C6B53"><h2>지금은 오프라인입니다</h2><p>인터넷에 연결되면 다시 열어 주세요.</p></body>', { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+    })());
+    return;
+  }
   e.respondWith((async () => {
     try {
       const res = await fetch(req);

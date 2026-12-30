@@ -1258,7 +1258,7 @@ function openExternalBrowser(info){
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br>원전·신청 글 등 제3자 자료는 각 권리자 소유<br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261230-0532a</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261230-1905b</p>
   </footer>
 </div>
 
@@ -4177,7 +4177,8 @@ function saveCandleData(d){
 }
 
 if ('serviceWorker' in navigator && !IS_ADMIN_URL){
-  navigator.serviceWorker.register('sw.js?v=v261230-0532a').catch(()=>{});
+  navigator.serviceWorker.register('sw.js?v=v261230-1905b').catch(()=>{});
+  setTimeout(()=>{try{const c=navigator.connection;if(c&&(c.saveData||/(^|-)2g$/.test(c.effectiveType||'')))return;const l=document.createElement('link');l.rel='prefetch';l.href='senior.html';document.head.appendChild(l);}catch(e){}},4000);
   /* 앱이 이미 열려 있을 때 알림을 누르면 sw.js가 보내는 신호를 받아 해당 편으로 바로 이동합니다 */
   navigator.serviceWorker.addEventListener('message', e => {
     const d = e.data || {};
