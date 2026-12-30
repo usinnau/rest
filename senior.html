@@ -224,6 +224,10 @@
   .home-grid{position:relative}
   .home-grid::before{content:'';position:fixed;left:50%;top:52%;width:min(118vw,560px);height:min(118vw,560px);transform:translate(-50%,-50%);pointer-events:none;z-index:0;opacity:.11;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240' fill='none' stroke='%238A704A' stroke-width='0.9'%3E%3Ccircle cx='120' cy='120' r='112' stroke-dasharray='2 4'/%3E%3Ccircle cx='120' cy='120' r='96'/%3E%3Ccircle cx='120' cy='120' r='74' stroke-opacity='.75'/%3E%3Ccircle cx='120' cy='120' r='48'/%3E%3Ccircle cx='120' cy='120' r='22'/%3E%3Ccircle cx='120' cy='120' r='6'/%3E%3Cg stroke-opacity='.9'%3E%3Cpath d='M120 24 C132 54,132 76,120 98 C108 76,108 54,120 24Z'/%3E%3Cpath d='M120 24 C132 54,132 76,120 98 C108 76,108 54,120 24Z' transform='rotate(30 120 120)'/%3E%3Cpath d='M120 24 C132 54,132 76,120 98 C108 76,108 54,120 24Z' transform='rotate(60 120 120)'/%3E%3Cpath d='M120 24 C132 54,132 76,120 98 C108 76,108 54,120 24Z' transform='rotate(90 120 120)'/%3E%3Cpath d='M120 24 C132 54,132 76,120 98 C108 76,108 54,120 24Z' transform='rotate(120 120 120)'/%3E%3Cpath d='M120 24 C132 54,132 76,120 98 C108 76,108 54,120 24Z' transform='rotate(150 120 120)'/%3E%3Cpath d='M120 24 C132 54,132 76,120 98 C108 76,108 54,120 24Z' transform='rotate(180 120 120)'/%3E%3Cpath d='M120 24 C132 54,132 76,120 98 C108 76,108 54,120 24Z' transform='rotate(210 120 120)'/%3E%3Cpath d='M120 24 C132 54,132 76,120 98 C108 76,108 54,120 24Z' transform='rotate(240 120 120)'/%3E%3Cpath d='M120 24 C132 54,132 76,120 98 C108 76,108 54,120 24Z' transform='rotate(270 120 120)'/%3E%3Cpath d='M120 24 C132 54,132 76,120 98 C108 76,108 54,120 24Z' transform='rotate(300 120 120)'/%3E%3Cpath d='M120 24 C132 54,132 76,120 98 C108 76,108 54,120 24Z' transform='rotate(330 120 120)'/%3E%3C/g%3E%3C/svg%3E")}
   .home-grid .tile{position:relative;z-index:1}
+
+  .tile{display:flex;align-items:center;justify-content:center;gap:10px}
+  .sr-ico{width:1.18em;height:1.18em;flex:0 0 auto;color:var(--accent);opacity:.92}
+  .tile-wide .sr-ico{color:var(--gold)}
 </style>
 <script>if('scrollRestoration' in history)history.scrollRestoration='manual';function srTop(){window.scrollTo(0,0)}window.addEventListener('pageshow',function(){srTop();requestAnimationFrame(srTop);setTimeout(srTop,60)});window.addEventListener('load',srTop);</script>
 </head>
@@ -232,15 +236,15 @@
 <!-- 홈: 아무것도 없이 큰 버튼 9개만 -->
 <div class="fs-slot" id="fs-top"></div>
 <main id="home" class="home-grid" aria-label="큰글 모드 메뉴">
-  <button class="tile" type="button" data-go="posts">🍃 쉬는 글</button>
-  <button class="tile tile-sub" type="button" data-go="breath">🌬️ 호흡</button>
-  <button class="tile" type="button" data-go="lantern">🏮 연등</button>
-  <button class="tile" type="button" data-go="bow">🙏 절하는 법</button>
-  <button class="tile" type="button" data-go="candle">🕯️ 소원</button>
-  <button class="tile" type="button" data-go="jae">🪷 재(齋)</button>
-  <button class="tile tile-sub" type="button" data-go="nikaya">📖 니까야</button>
-  <button class="tile" type="button" data-go="voice">🎵 음성공양</button>
-  <button class="tile tile-wide" type="button" id="sr-general" style="font-size:calc(var(--fs) - 2px)">🏛️ 일반 쉼터로</button>
+  <button class="tile" type="button" data-go="posts"><svg class="sr-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d='M5 19c2-7 8-12 14-14-1 7-6 13-14 14Z'/><path d='M5 19l6-6'/></svg><span>쉬는 글</span></button>
+  <button class="tile tile-sub" type="button" data-go="breath"><svg class="sr-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d='M3 9h11a2.5 2.5 0 1 0-2.5-2.5'/><path d='M3 13h14.5a2.5 2.5 0 1 1-2.5 2.5'/><path d='M3 17h7'/></svg><span>호흡</span></button>
+  <button class="tile" type="button" data-go="lantern"><svg class="sr-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d='M12 2v3'/><rect x='7' y='5' width='10' height='12' rx='5'/><path d='M7 9h10M7 13h10'/><path d='M12 17v4M10 21h4'/></svg><span>연등</span></button>
+  <button class="tile" type="button" data-go="bow"><svg class="sr-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d='M12 4c-1.5 3-3 6-4.5 9.5-.8 1.8.4 4.5 2.5 4.5h4c2.1 0 3.3-2.7 2.5-4.5C15 10 13.5 7 12 4Z'/><path d='M12 4v14'/><path d='M7 20h10'/></svg><span>절하는 법</span></button>
+  <button class="tile" type="button" data-go="candle"><svg class="sr-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d='M12 3c1.8 2.2 2.5 3.6 2.5 5a2.5 2.5 0 1 1-5 0c0-1.4.7-2.8 2.5-5Z'/><rect x='9' y='11' width='6' height='9' rx='1'/><path d='M6 20h12'/></svg><span>소원</span></button>
+  <button class="tile" type="button" data-go="jae"><svg class="sr-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d='M12 6c-2.5 3-3 6.5 0 10 3-3.5 2.5-7 0-10Z'/><path d='M12 16c-4 0-7-2.5-8-6.5 3.5.5 6 2.5 8 6.5Z'/><path d='M12 16c4 0 7-2.5 8-6.5-3.5.5-6 2.5-8 6.5Z'/><path d='M6 19h12'/></svg><span>재(齋)</span></button>
+  <button class="tile tile-sub" type="button" data-go="nikaya"><svg class="sr-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d='M3 6.5A2.5 2.5 0 0 1 5.5 4H12v15H5.5A2.5 2.5 0 0 0 3 21.5Z'/><path d='M21 6.5A2.5 2.5 0 0 0 18.5 4H12v15h6.5a2.5 2.5 0 0 1 2.5 2.5Z'/></svg><span>니까야</span></button>
+  <button class="tile" type="button" data-go="voice"><svg class="sr-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d='M9 18V6l10-2v12'/><circle cx='6.5' cy='18' r='2.5'/><circle cx='16.5' cy='16' r='2.5'/></svg><span>음성공양</span></button>
+  <button class="tile tile-wide" type="button" id="sr-general" style="font-size:calc(var(--fs) - 2px)"><svg class="sr-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d='M3 10.5c3.5-1.2 6.5-3.4 9-6.5 2.5 3.1 5.5 5.3 9 6.5'/><path d='M5.5 10.5V19h13v-8.5'/><path d='M10 19v-5h4v5'/></svg><span>일반 쉼터로</span></button>
 </main>
 
 <!-- 쉬는 글 -->
@@ -349,7 +353,7 @@
 
 <footer class="sr-foot" aria-label="저작권 및 버전 안내">
   <p style="margin:0">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener">CC BY-NC-ND 4.0</a><br>원전·신청 글 등 제3자 자료는 각 권리자 소유<br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener">https://usinnau.github.io/rest/</a></p>
-  <p class="sr-ver">큰글 모드 · v261230-2310a</p>
+  <p class="sr-ver">큰글 모드 · v261230-2314a</p>
 </footer>
 
 <audio id="sr-audio" preload="none"></audio>
