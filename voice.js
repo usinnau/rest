@@ -1,4 +1,4 @@
-/* voice.js v261230-1923b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261230-1933b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -249,11 +249,14 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px;min-width:0;max-
   .vc-flow{display:inline-block;white-space:nowrap;will-change:transform}
   @media (prefers-reduced-motion:reduce){.vc-flow{transform:none!important}}
   .vc-cue-inline{display:inline !important}
-  .vc-cue{display:block;width:fit-content;max-width:calc(100% + 12px);padding:1px 6px;margin:0 -6px;border-radius:6px;transition:opacity .35s,background-color .35s,background-size .28s linear}
+  .vc-cue{display:block;width:fit-content;max-width:calc(100% + 12px);padding:1px 6px;margin:0 -6px;border-radius:6px;transition:opacity .35s,background .35s}
   .vc-lyric.sync .vc-cue{opacity:.42}
   .vc-cue.done{opacity:.72}
-  .vc-cue.on{opacity:1;font-weight:700;background-image:linear-gradient(transparent 55%,rgba(232,197,110,.55) 55%),linear-gradient(#C49A3F,#C49A3F);background-repeat:no-repeat;background-position:0 0,0 100%;background-size:100% 100%,var(--u,0%) 2px}
-  html[data-theme="dark"] .vc-cue.on{background-image:linear-gradient(transparent 55%,rgba(212,175,55,.38) 55%),linear-gradient(#D4AF37,#D4AF37)}
+  .vc-cue.on{opacity:1;font-weight:700;background:linear-gradient(transparent 55%,rgba(232,197,110,.55) 55%)}
+  .vc-part{border-radius:4px}
+  .vc-part.on{text-decoration:underline;text-decoration-color:#C49A3F;text-decoration-thickness:2px;text-underline-offset:5px}
+  html[data-theme="dark"] .vc-cue.on{background:linear-gradient(transparent 55%,rgba(212,175,55,.38) 55%)}
+  html[data-theme="dark"] .vc-part.on{text-decoration-color:#D4AF37}
   .vc-player{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:2px 12px;padding:12px 14px;border-radius:16px;border:1px solid var(--line-soft);background:var(--card);box-shadow:var(--shadow)}
   .vc-player .vc-play{width:42px;height:42px}
   .vc-player .vc-play svg{width:18px;height:18px}
@@ -1067,7 +1070,13 @@ export function mountVoice(panelEl, ctx){
     const lyricLines = String(t.lyrics || '').split('\n');
     if (Array.isArray(t.cues) && t.cues.length && lyricLines.filter(x => x.trim()).length >= 2){
       /* 상세 가사는 원문 줄만. 반복 cues는 아래 paintCues에서 원문 줄로 되돌아가 표시합니다(도돌이표). */
-      lyricLines.forEach(line => { const sp = document.createElement('span'); sp.className = 'vc-cue'; sp.dataset.line = line.trim(); sp.textContent = line.trim() ? line : '\u00a0'; ly.appendChild(sp); });
+      lyricLines.forEach(line => { const sp = document.createElement('span'); sp.className = 'vc-cue'; sp.dataset.line = line.trim();
+        if (line.trim()){ const words = line.trim().split(/\s+/); let buf = '';
+          const flush = () => { if (!buf) return; const pt = document.createElement('span'); pt.className = 'vc-part'; pt.textContent = buf; sp.appendChild(pt); buf = ''; };
+          words.forEach(w => { if (buf && (buf + ' ' + w).length > 14){ flush(); buf = w; } else buf = buf ? buf + ' ' + w : w; }); flush();
+          sp.querySelectorAll('.vc-part').forEach((pt, i, arr) => { if (i < arr.length - 1) pt.textContent += ' '; });
+        } else sp.textContent = '\u00a0';
+        ly.appendChild(sp); });
     }
     else if (Array.isArray(t.cues) && t.cues.length){
       /* 원문이 한 문단인 곡은 문단 안에서 구절만 형광펜으로 따라갑니다. 줄을 새로 만들지 않습니다. */
@@ -1372,12 +1381,16 @@ export function mountVoice(panelEl, ctx){
     }
     spans.forEach((sp, i) => {
       sp.classList.toggle('on', i === onIdx); sp.classList.toggle('done', onIdx > i);
-      if (i === onIdx && idx >= 0){
+      const parts = sp.querySelectorAll('.vc-part');
+      if (i === onIdx && idx >= 0 && parts.length){
         const st = +cues[idx][0] || 0;
         const en = idx + 1 < cues.length ? (+cues[idx + 1][0] || st + 4) : st + 4;
-        const r = en > st ? Math.max(0, Math.min(1, (pos - st) / (en - st))) : 1;
-        sp.style.setProperty('--u', (r * 100).toFixed(1) + '%');
-      } else sp.style.removeProperty('--u');
+        const r = en > st ? Math.max(0, Math.min(0.999, (pos - st) / (en - st))) : 0;
+        const total = [...parts].reduce((a, pt) => a + pt.textContent.length, 0) || 1;
+        let acc = 0, pi = parts.length - 1;
+        parts.forEach((pt, j) => { const len = pt.textContent.length; if (r * total >= acc && r * total < acc + len) pi = j; acc += len; });
+        parts.forEach((pt, j) => pt.classList.toggle('on', j === pi));
+      } else parts.forEach(pt => pt.classList.remove('on'));
     });
     if (idx !== cueIdx){ cueIdx = idx; if (onIdx >= 0 && !audio.paused) spans[onIdx].scrollIntoView({ block:'nearest', behavior:'smooth' }); }
   }
