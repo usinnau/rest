@@ -95,6 +95,14 @@
   @keyframes cdFlicker{0%,100%{transform:translate(-50%,-50%) scale(.96);opacity:.82}50%{transform:translate(-50%,-50%) scale(1.12);opacity:1}}
   @keyframes cdFlame{0%,100%{transform:translate(-50%,-62%) scaleY(.94) rotate(-1deg);opacity:.88}50%{transform:translate(-50%,-62%) scaleY(1.08) rotate(1.2deg);opacity:1}}
   .cd-text{text-align:center;padding:14px 16px 18px}
+  @keyframes sasiWisp{0%{opacity:0;transform:translateY(5px) translateX(0) scaleX(.9)}35%{opacity:.68}70%{opacity:.38;transform:translateY(-9px) translateX(2px) scaleX(1.12)}100%{opacity:0;transform:translateY(-20px) translateX(-1px) scaleX(1.25)}}
+  .sr-sasi-maji{display:none;position:absolute;right:14%;bottom:7%;width:22%;max-width:86px;border:none;background:transparent;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;z-index:3}
+  body.is-sasi-maji .sr-sasi-maji{display:block}
+  .sr-sasi-maji img{width:100%;height:auto;display:block;filter:drop-shadow(0 5px 10px rgba(0,0,0,.45))}
+  .sr-sasi-steam{position:absolute;top:-22px;left:50%;width:42px;height:28px;margin-left:-21px;pointer-events:none;overflow:visible}
+  .sr-sasi-steam path{fill:none;stroke:rgba(255,252,245,.82);stroke-width:2.2;stroke-linecap:round;filter:blur(1.2px);animation:sasiWisp 3.4s ease-in-out infinite}
+  .sr-sasi-steam path:nth-child(2){animation-delay:-1.1s;stroke-width:1.9;stroke:rgba(255,252,245,.66)}
+  .sr-sasi-steam path:nth-child(3){animation-delay:-2.2s;stroke-width:1.7;stroke:rgba(255,252,245,.58)}
   .btn-back{flex:none;border-color:color-mix(in srgb,var(--sage) 50%,var(--line))}
   .btn-nav{flex:1;min-height:58px;font-size:var(--fs)}
   .btn[disabled]{opacity:.3;pointer-events:none;box-shadow:none}
@@ -330,7 +338,7 @@
 
 <footer class="sr-foot" aria-label="저작권 및 버전 안내">
   <p style="margin:0">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener">CC BY-NC-ND 4.0</a><br>원전·신청 글 등 제3자 자료는 각 권리자 소유<br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener">https://usinnau.github.io/rest/</a></p>
-  <p class="sr-ver">큰글 모드 · v261230-2202a</p>
+  <p class="sr-ver">큰글 모드 · v261230-2206a</p>
 </footer>
 
 <audio id="sr-audio" preload="none"></audio>
@@ -424,7 +432,7 @@
     $('cd-wish').placeholder = litToday ? '오늘은 이미 촛불을 켜셨습니다' : '소원을 한 줄 적어 주세요';
     const wDate = d.wishDate || (litToday ? _ymd : '');
     const dLine = wDate ? `<p class="meta" style="margin-top:10px">${esc(wDate)} 켜짐</p>` : '';
-    $('cd-box').innerHTML = `<article class="sheet" style="padding:0;overflow:hidden"><div class="cd-stage${litToday ? '' : ' is-dim'}"><img class="cd-bg" src="images/sr-candle-buddha.webp" alt="석가모니 부처님과 소원 촛불" loading="lazy"><span class="cd-glow" aria-hidden="true"></span><span class="cd-flame" aria-hidden="true"></span></div><div class="cd-text">${dLine}<p class="body-txt" style="margin:6px 0 0">${wish ? esc(wish) : '아직 켠 소원 촛불이 없습니다.'}</p></div></article>`;
+    $('cd-box').innerHTML = `<article class="sheet" style="padding:0;overflow:hidden"><div class="cd-stage${litToday ? '' : ' is-dim'}"><img class="cd-bg" src="images/sr-candle-buddha.webp" alt="석가모니 부처님과 소원 촛불" loading="lazy"><span class="cd-glow" aria-hidden="true"></span><span class="cd-flame" aria-hidden="true"></span><button type="button" class="sr-sasi-maji" aria-label="사시마지 공양 (오전 10~11시)"><svg class="sr-sasi-steam" viewBox="0 0 42 28" aria-hidden="true"><path d="M12 24 C10 17, 15 12, 12 4"/><path d="M21 25 C24 18, 18 11, 22 3"/><path d="M30 24 C28 17, 33 12, 30 5"/></svg><img src="images/sasi-maji.webp?v=2" alt="사시마지" loading="lazy" decoding="async"></button></div><div class="cd-text">${dLine}<p class="body-txt" style="margin:6px 0 0">${wish ? esc(wish) : '아직 켠 소원 촛불이 없습니다.'}</p></div></article>`;
   }
 
   $('cd-light').onclick = () => {
@@ -981,6 +989,31 @@ function maskPersonName(raw){
       step();
     }, 1000);
   };
+
+
+  /* ---------- 사시마지 공양 (오전 10~11시 자동 표시 · 본채와 동일 이미지/김 효과) ---------- */
+  (function(){
+    let sasiTm = 0;
+    function syncSasiMaji(){
+      const now = new Date();
+      const h = now.getHours();
+      document.body.classList.toggle('is-sasi-maji', h === 10);
+      if (sasiTm) clearTimeout(sasiTm);
+      const next = new Date(now);
+      next.setMinutes(0, 0, 0);
+      next.setHours(h + 1);
+      sasiTm = setTimeout(syncSasiMaji, Math.max(1000, next.getTime() - now.getTime() + 500));
+    }
+    syncSasiMaji();
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) syncSasiMaji(); });
+    window.addEventListener('pageshow', syncSasiMaji);
+    document.addEventListener('click', e => {
+      const btn = e.target && e.target.closest ? e.target.closest('.sr-sasi-maji') : null;
+      if (!btn) return;
+      e.preventDefault(); e.stopPropagation();
+      alert('사시마지 공양 중입니다 (오전 10~11시) 🙏');
+    });
+  })();
 
   function esc(s){
     return String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
