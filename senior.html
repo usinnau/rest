@@ -153,7 +153,6 @@
     padding:18px 18px 16px;
     box-shadow:var(--btn-shadow);
   }
-  .vc-l-inline{display:inline !important}
   .vc-lyric{font-size:var(--fs);line-height:1.95;word-break:keep-all;margin:0;cursor:pointer}
   .vc-l-line{display:block;width:fit-content;max-width:100%;padding:2px 4px;border-radius:6px;transition:background-color .18s ease}
   .vc-l-line{background-image:linear-gradient(color-mix(in srgb,var(--gold) 22%,transparent),color-mix(in srgb,var(--gold) 22%,transparent));background-repeat:no-repeat;background-position:0 0;background-size:0% 100%;transition:background-size .4s ease}
@@ -311,7 +310,7 @@
 
 <footer class="sr-foot" aria-label="저작권 및 버전 안내">
   <p style="margin:0">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener">CC BY-NC-ND 4.0</a><br>원전·신청 글 등 제3자 자료는 각 권리자 소유<br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener">https://usinnau.github.io/rest/</a></p>
-  <p class="sr-ver">큰글 모드 · v261230-2023b</p>
+  <p class="sr-ver">큰글 모드 · v261230-2102b</p>
 </footer>
 
 <audio id="sr-audio" preload="none"></audio>
@@ -821,16 +820,7 @@ function maskPersonName(raw){
         lyr.title = '누르면 가사 닫기 (재생은 계속)';
         if (t.lyrics){
           const rawLines = String(t.lyrics).replace(/\r\n/g, '\n').split('\n');
-          const cues = normCues(t.cues);
-          if (cues.length && rawLines.filter(x => x.trim()).length < 2){
-            cues.forEach(c => {
-              const sp = document.createElement('span');
-              sp.className = 'vc-l-line vc-l-inline';
-              sp.dataset.line = c[1];
-              sp.textContent = c[1] + ' ';
-              lyr.appendChild(sp);
-            });
-          } else rawLines.forEach(ln => {
+          rawLines.forEach(ln => {
             const sp = document.createElement('span');
             sp.className = 'vc-l-line';
             sp.dataset.line = ln.trim();
