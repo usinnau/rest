@@ -88,9 +88,13 @@
   .wipae-fin{margin:0;padding:14px;background:#2A2722;color:#E7E1D6;font-size:var(--fs);font-weight:700;text-align:center}
   .cd-stage{position:relative;width:100%;max-width:420px;margin:0 auto;border-radius:14px;overflow:hidden;background:#F6F1E7}
   .cd-bg{display:block;width:100%;height:auto;pointer-events:none;user-select:none}
-  .cd-glow{position:absolute;left:50%;top:74.0%;width:96px;height:96px;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;background:radial-gradient(circle, rgba(255,214,102,.65) 0%, rgba(255,180,60,.28) 40%, rgba(255,160,40,0) 74%);mix-blend-mode:lighten;animation:cdFlicker 2.6s ease-in-out infinite}
+  .cd-glow{display:none;position:absolute;left:50%;top:74.0%;width:96px;height:96px;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;background:radial-gradient(circle, rgba(255,214,102,.65) 0%, rgba(255,180,60,.28) 40%, rgba(255,160,40,0) 74%);mix-blend-mode:lighten;animation:cdFlicker 2.6s ease-in-out infinite}
   .cd-stage.is-dim .cd-glow{opacity:.38;animation-duration:4s}
   .cd-flame{display:none}
+  .cd-stick{position:absolute;left:50%;bottom:4%;width:24%;max-width:96px;transform:translateX(-50%);pointer-events:none;z-index:2}
+  .cd-stick img{display:block;width:100%;height:auto;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35))}
+  .cd-stick-glow{position:absolute;left:50%;top:var(--fg-y,22%);width:76px;height:76px;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;background:radial-gradient(circle, rgba(255,214,102,.72) 0%, rgba(255,180,60,.30) 40%, rgba(255,160,40,0) 74%);mix-blend-mode:lighten;animation:cdFlicker 2.6s ease-in-out infinite}
+  .cd-stage.is-off .cd-stick-glow{display:none}
   @keyframes cdFlicker{0%,100%{transform:translate(-50%,-50%) scale(.96);opacity:.82}50%{transform:translate(-50%,-50%) scale(1.12);opacity:1}}
   @keyframes cdFlame{0%,100%{transform:translate(-50%,-62%) scaleY(.94) rotate(-1deg);opacity:.88}50%{transform:translate(-50%,-62%) scaleY(1.08) rotate(1.2deg);opacity:1}}
   .cd-text{text-align:center;padding:14px 16px 18px}
@@ -339,7 +343,7 @@
 
 <footer class="sr-foot" aria-label="저작권 및 버전 안내">
   <p style="margin:0">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener">CC BY-NC-ND 4.0</a><br>원전·신청 글 등 제3자 자료는 각 권리자 소유<br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener">https://usinnau.github.io/rest/</a></p>
-  <p class="sr-ver">큰글 모드 · v261230-2246a</p>
+  <p class="sr-ver">큰글 모드 · v261230-2254a</p>
 </footer>
 
 <audio id="sr-audio" preload="none"></audio>
@@ -433,7 +437,13 @@
     $('cd-wish').placeholder = litToday ? '오늘은 이미 촛불을 켜셨습니다' : '소원을 한 줄 적어 주세요';
     const wDate = d.wishDate || (litToday ? _ymd : '');
     const dLine = wDate ? `<p class="meta" style="margin-top:10px">${esc(wDate)} 켜짐</p>` : '';
-    $('cd-box').innerHTML = `<article class="sheet" style="padding:0;overflow:hidden"><div class="cd-stage${litToday ? '' : ' is-dim'}"><img class="cd-bg" src="images/sr-candle-buddha.webp?v=2236" alt="석가모니 부처님과 소원 촛불" loading="lazy"><span class="cd-glow" aria-hidden="true"></span><span class="cd-flame" aria-hidden="true"></span><button type="button" class="sr-sasi-maji" aria-label="사시마지 공양 (오전 10~11시)"><svg class="sr-sasi-steam" viewBox="0 0 42 28" aria-hidden="true"><path d="M12 24 C10 17, 15 12, 12 4"/><path d="M21 25 C24 18, 18 11, 22 3"/><path d="M30 24 C28 17, 33 12, 30 5"/></svg><img src="images/sasi-maji.webp?v=2" alt="사시마지" loading="lazy" decoding="async"></button></div><div class="cd-text">${dLine}<p class="body-txt" style="margin:6px 0 0">${wish ? esc(wish) : '아직 켠 소원 촛불이 없습니다.'}</p></div></article>`;
+    const hrs = (litToday && d.litAt) ? Math.max(0, (Date.now() - d.litAt) / 3600000) : 99;
+    const cStage = !litToday ? 4 : (hrs < 2 ? 1 : hrs < 4 ? 2 : hrs < 6 ? 3 : 4);
+    const cOff = cStage === 4;
+    const glowY = ({1:'20.4%',2:'44.6%',3:'56.8%',4:'0%'})[cStage];
+    const stNote = !litToday ? '' : (cOff ? ' · 6시간 공양 마침' : ` · ${Math.floor(hrs)}시간째 타는 중`);
+    const dLine2 = wDate ? `<p class="meta" style="margin-top:10px">${esc(wDate)} 켜짐${stNote}</p>` : '';
+    $('cd-box').innerHTML = `<article class="sheet" style="padding:0;overflow:hidden"><div class="cd-stage${cOff ? ' is-off' : ''}"><img class="cd-bg" src="images/sr-candle-buddha.webp?v=2236" alt="석가모니 부처님과 소원 촛불" loading="lazy"><div class="cd-stick" style="--fg-y:${glowY}"><img src="images/sr-c${cStage}.webp?v=2254" alt="소원 촛불 ${cStage}단계" loading="lazy"><span class="cd-stick-glow" aria-hidden="true"></span></div><button type="button" class="sr-sasi-maji" aria-label="사시마지 공양 (오전 10~11시)"><svg class="sr-sasi-steam" viewBox="0 0 42 28" aria-hidden="true"><path d="M12 24 C10 17, 15 12, 12 4"/><path d="M21 25 C24 18, 18 11, 22 3"/><path d="M30 24 C28 17, 33 12, 30 5"/></svg><img src="images/sasi-maji.webp?v=2" alt="사시마지" loading="lazy" decoding="async"></button></div><div class="cd-text">${dLine2}<p class="body-txt" style="margin:6px 0 0">${wish ? esc(wish) : '아직 켠 소원 촛불이 없습니다.'}</p></div></article>`;
   }
 
   $('cd-light').onclick = () => {
@@ -1010,6 +1020,7 @@ function maskPersonName(raw){
       sasiTm = setTimeout(syncSasiMaji, Math.max(1000, next.getTime() - now.getTime() + 500));
     }
     syncSasiMaji();
+    setInterval(() => { if (document.getElementById('v-candle').classList.contains('on')) paintCandle(); }, 300000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) syncSasiMaji(); });
     window.addEventListener('pageshow', syncSasiMaji);
     document.addEventListener('click', e => {
