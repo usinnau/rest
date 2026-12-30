@@ -85,6 +85,7 @@
   .wipae-mid-txt{position:relative;z-index:1;padding:6px 21% 10px;text-align:center;word-break:keep-all;overflow-wrap:break-word}
   .wipae-mid-txt .body-txt{margin:8px 0;font-size:min(var(--fs),22px);line-height:1.55}
   .wipae-mid-txt .source{margin:6px 0}
+  .wipae-mid-txt .meta,.cd-text .meta{border-bottom:none;padding-bottom:0;margin-bottom:4px}
   .wipae-fin{margin:0;padding:14px;background:#2A2722;color:#E7E1D6;font-size:var(--fs);font-weight:700;text-align:center}
   .cd-stage{position:relative;width:100%;max-width:420px;margin:0 auto;border-radius:14px;overflow:hidden;background:#F6F1E7}
   .cd-bg{display:block;width:100%;height:auto;pointer-events:none;user-select:none}
@@ -151,9 +152,9 @@
     background:var(--card);border:1px solid var(--line);border-radius:20px;
     padding:26px 20px;box-shadow:var(--btn-shadow);
   }
-  .meta{font-size:calc(var(--fs) - 5px);font-weight:600;color:var(--gold);letter-spacing:.02em;margin:0 0 10px}
-  .headline{font-family:"Batang","Noto Serif KR",Georgia,serif;font-size:calc(var(--fs) + 5px);font-weight:700;line-height:1.4;margin:0 0 20px;word-break:keep-all}
-  .body-txt{font-size:var(--fs);line-height:2;white-space:pre-line;word-break:keep-all;margin:0}
+  .meta{font-size:calc(var(--fs) - 5px);font-weight:600;color:var(--gold);letter-spacing:.03em;margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid rgba(138,112,74,.18)}
+  .headline{font-family:"Batang","Noto Serif KR",Georgia,serif;font-size:calc(var(--fs) + 5px);font-weight:700;line-height:1.42;margin:0 0 22px;word-break:keep-all;letter-spacing:-.01em}
+  .body-txt{font-size:var(--fs);line-height:2.05;letter-spacing:.01em;white-space:pre-line;word-break:keep-all;margin:0}
   .source{margin:22px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:calc(var(--fs) - 4px);color:var(--sub)}
 
   /* 음성공양: 한 버튼 = 재생/정지 + 큰 제목, 펼침은 바로 아래 */
@@ -208,7 +209,8 @@
     font-size:calc(var(--fs) + 10px);font-weight:800;cursor:pointer;box-shadow:var(--btn-shadow);
     transition:transform 4s ease-in-out,background-color .4s ease;
   }
-  .breath-circle.in{transform:scale(1.1);background:var(--accent)}
+  .breath-circle{position:relative;background:radial-gradient(circle at 38% 34%, #E6EDE5 0%, #B8C9B7 55%, #7C927B 100%);box-shadow:0 0 0 10px rgba(124,146,123,.14),0 0 0 22px rgba(124,146,123,.07),0 10px 26px rgba(46,56,44,.16);transition:transform 3.8s ease-in-out,box-shadow 3.8s ease-in-out,background 3.8s ease-in-out}
+  .breath-circle.in{transform:scale(1.14);background:radial-gradient(circle at 40% 35%, #F4EEE0 0%, #C6D6C3 52%, #5D765B 100%);box-shadow:0 0 0 18px rgba(138,162,135,.22),0 0 0 38px rgba(138,162,135,.10),0 14px 34px rgba(46,56,44,.22)}
   .breath-time{font-size:var(--fs);font-weight:700;color:var(--sub);margin-top:8px}
   .status{font-size:var(--fs);color:var(--sub);text-align:center;padding:30px 10px}
   .sr-foot{
@@ -343,7 +345,7 @@
 
 <footer class="sr-foot" aria-label="저작권 및 버전 안내">
   <p style="margin:0">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener">CC BY-NC-ND 4.0</a><br>원전·신청 글 등 제3자 자료는 각 권리자 소유<br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener">https://usinnau.github.io/rest/</a></p>
-  <p class="sr-ver">큰글 모드 · v261230-2254a</p>
+  <p class="sr-ver">큰글 모드 · v261230-2302a</p>
 </footer>
 
 <audio id="sr-audio" preload="none"></audio>
