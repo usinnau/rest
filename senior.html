@@ -77,6 +77,7 @@
     transition:transform .12s ease, background-color .15s ease;
   }
   .btn:active{transform:scale(.97);background:var(--accent)}
+  .btn-nav.is-on{background:var(--accent);color:#fff;border-color:var(--accent)}
   .btn-back{flex:none;border-color:color-mix(in srgb,var(--sage) 50%,var(--line))}
   .btn-nav{flex:1;min-height:58px;font-size:var(--fs)}
   .btn[disabled]{opacity:.3;pointer-events:none;box-shadow:none}
@@ -312,7 +313,7 @@
 
 <footer class="sr-foot" aria-label="저작권 및 버전 안내">
   <p style="margin:0">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener">CC BY-NC-ND 4.0</a><br>원전·신청 글 등 제3자 자료는 각 권리자 소유<br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener">https://usinnau.github.io/rest/</a></p>
-  <p class="sr-ver">큰글 모드 · v261230-2130a</p>
+  <p class="sr-ver">큰글 모드 · v261230-2138a</p>
 </footer>
 
 <audio id="sr-audio" preload="none"></audio>
@@ -380,11 +381,19 @@
     try { const d = JSON.parse(localStorage.getItem('shimteo.jae.v2') || 'null'); items = (d && d.items) || []; } catch(e){}
     const relMap = {'아버지(亡嚴父)':'嚴父','어머니(亡慈母)':'慈母','부모님 함께':'先考妣','할아버지(亡祖父)':'祖父','할머니(亡祖母)':'祖母','조부모님 함께':'祖考妣','남편(亡家夫)':'家夫','아내(亡室人)':'室人','형·오빠(亡兄)':'兄','누나·언니(亡姉)':'姉','동생(亡弟)':'弟','자녀(亡子女)':'子女'};
     items = items.slice().sort((a,b) => (jaeStatus(a)==='finished') - (jaeStatus(b)==='finished'));
+    const typeLabel = { '49':'49재', '100':'백일재', 'chilil':'칠일불공', 'gije':'기제사', 'cheondo':'천도재', 'etc':'재(齋)' };
+    const today = new Date(); const tk = today.getFullYear() + '-' + String(today.getMonth()+1).padStart(2,'0') + '-' + String(today.getDate()).padStart(2,'0');
     $('jae-list').innerHTML = items.length ? items.map(it => {
-      const fin = jaeStatus(it) === 'finished';
+      const st = jaeStatus(it);
+      const fin = st === 'finished';
+      const tp = it.type || '49';
+      const d = /^\d{4}-\d{2}-\d{2}$/.test(it.date || '') ? it.date : (it.createdAt || it.savedDate || '');
+      const diff = d ? Math.floor((Date.parse(tk) - Date.parse(d)) / 86400000) + 1 : 0;
+      const stTxt = st === 'upcoming' ? '예정' : st === 'finished' ? '회향' : ((tp === '49' || tp === '100' || tp === 'chilil') && diff >= 1 ? `진행 ${diff}일차` : '진행 중');
+      const jaeTag = `${typeLabel[tp] || tp} · ${stTxt}`;
       const nm = (it.name || '').split(',').map(x => x.trim()).filter(Boolean).join(' · ');
       const line = [relMap[it.rel] || '', it.bon || '', nm ? nm + ' 靈駕' : '靈駕'].filter(Boolean).join(' ');
-      return `<article class="sheet" style="margin-bottom:0;border-radius:0;border-bottom:3px solid var(--line);text-align:center;padding:34px 20px 0;overflow:hidden"><p style="font-size:calc(var(--fs) + 22px);margin:0;line-height:1.2">亡</p><p class="meta">極 樂 往 生 · 영가 위패</p><p class="body-txt" style="font-weight:700">${esc(line)}</p>${it.offer ? `<p class="body-txt">${esc(it.offer)}</p>` : ''}<p class="source">${esc(it.date || '')}</p>${it.wish ? `<p class="body-txt">${esc(it.wish)}</p>` : ''}${fin ? '<p style="margin:22px -20px 0;padding:16px;background:#2A2722;color:#E7E1D6;font-size:var(--fs);font-weight:700">이 재는 회향하였습니다</p>' : '<p style="margin:22px -20px 0;padding:8px"></p>'}</article>`;
+      return `<article class="sheet" style="margin-bottom:0;border-radius:0;border-bottom:3px solid var(--line);text-align:center;padding:34px 20px 0;overflow:hidden"><p style="font-size:calc(var(--fs) + 22px);margin:0;line-height:1.2">亡</p><p class="meta">極 樂 往 生 · 영가 위패</p><p class="meta" style="font-weight:700;color:var(--accent);margin-top:4px">${esc(jaeTag)}</p><p class="body-txt" style="font-weight:700">${esc(line)}</p>${it.offer ? `<p class="body-txt">${esc(it.offer)}</p>` : ''}<p class="source">${esc(it.date || '')}</p>${it.wish ? `<p class="body-txt">${esc(it.wish)}</p>` : ''}${fin ? '<p style="margin:22px -20px 0;padding:16px;background:#2A2722;color:#E7E1D6;font-size:var(--fs);font-weight:700">이 재는 회향하였습니다</p>' : '<p style="margin:22px -20px 0;padding:8px"></p>'}</article>`;
     }).join('') : '<p class="status">모신 위패가 없습니다.</p>';
   }
   function paintCandle(){
@@ -395,7 +404,9 @@
     const litToday = !!(d.days && d.days[_ymd]);
     $('cd-wish').disabled = litToday; $('cd-light').disabled = litToday;
     $('cd-wish').placeholder = litToday ? '오늘은 이미 촛불을 켜셨습니다' : '소원을 한 줄 적어 주세요';
-    $('cd-box').innerHTML = `<article class="sheet" style="text-align:center;padding:36px 20px"><p style="font-size:64px;margin:0;line-height:1.2">🕯️</p><p class="body-txt">${wish ? esc(wish) : '아직 켠 소원 촛불이 없습니다.'}</p></article>`;
+    const wDate = d.wishDate || (litToday ? _ymd : '');
+    const dLine = wDate ? `<p class="meta" style="margin-top:10px">${esc(wDate)} 켜짐</p>` : '';
+    $('cd-box').innerHTML = `<article class="sheet" style="text-align:center;padding:36px 20px"><p style="font-size:64px;margin:0;line-height:1.2">🕯️</p>${dLine}<p class="body-txt">${wish ? esc(wish) : '아직 켠 소원 촛불이 없습니다.'}</p></article>`;
   }
 
   $('cd-light').onclick = () => {
@@ -403,6 +414,7 @@
     try { d = JSON.parse(localStorage.getItem('shimteo.candle.v1') || '{}') || {}; } catch(e){}
     const today = new Date(); const ymd = today.getFullYear() + '-' + String(today.getMonth()+1).padStart(2,'0') + '-' + String(today.getDate()).padStart(2,'0');
     const val = $('cd-wish').value.trim();
+    if (!val){ alert('소원을 한 줄 적어 주세요.'); $('cd-wish').focus(); return; }
     if (!confirm('오늘 올린 소원은 수정할 수 없습니다. 이대로 촛불을 켤까요?')) return;
     d.days = d.days || {}; d.days[ymd] = true; d.litAt = Date.now();
     if (val){ d.wish = val; d.wishDate = ymd; d.wishes = d.wishes || {}; d.wishes[ymd] = val; }
@@ -482,7 +494,10 @@ function maskPersonName(raw){
       ltLoaded = false; loadLanterns();
     } catch(e){ alert('연등을 올리지 못했습니다'); $('lt-light').disabled = false; }
   };
-  document.querySelectorAll('.bow-btn').forEach(b => b.onclick = () => { const v = $('bow-video'); v.src = b.dataset.src; v.play().catch(()=>{}); });
+  const bowBtns = document.querySelectorAll('.bow-btn');
+  const markBow = btn => bowBtns.forEach(x => x.classList.toggle('is-on', x === btn));
+  if (bowBtns.length) markBow(bowBtns[0]);
+  bowBtns.forEach(b => b.onclick = () => { markBow(b); const v = $('bow-video'); v.src = b.dataset.src; v.play().catch(()=>{}); });
   let ltLoaded = false;
   async function loadLanterns(){
     if (ltLoaded) return; ltLoaded = true;
@@ -926,8 +941,10 @@ function maskPersonName(raw){
     $('br-txt').textContent = '시작';
     brLeft = brTotal; $('br-time').textContent = fmtSec(brLeft);
   }
-  $('br-1').onclick = () => { brTotal = 60; stopBreath(); };
-  $('br-3').onclick = () => { brTotal = 180; stopBreath(); };
+  const markBr = () => { $('br-1').classList.toggle('is-on', brTotal === 60); $('br-3').classList.toggle('is-on', brTotal === 180); };
+  markBr();
+  $('br-1').onclick = () => { brTotal = 60; markBr(); stopBreath(); };
+  $('br-3').onclick = () => { brTotal = 180; markBr(); stopBreath(); };
   $('br-go').onclick = () => {
     if (brTimer){ stopBreath(); return; }
     brLeft = brTotal; brPhase = 0;
