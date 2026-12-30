@@ -375,7 +375,7 @@
 
 <footer class="sr-foot" aria-label="저작권 및 버전 안내">
   <p style="margin:0">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener">CC BY-NC-ND 4.0</a><br>원전·신청 글 등 제3자 자료는 각 권리자 소유<br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener">https://usinnau.github.io/rest/</a></p>
-  <p class="sr-ver">큰글 모드 · v261231-0022a</p>
+  <p class="sr-ver">큰글 모드 · v261231-0026a</p>
 </footer>
 
 <audio id="sr-audio" preload="none"></audio>
@@ -593,6 +593,8 @@ function maskPersonName(raw){
 
   /* ---------- 화면 전환 + 폰 뒤로가기(popstate) 지원 ---------- */
   function show(name, fromPop){
+    if (name !== 'breath' && typeof brTimer !== 'undefined' && brTimer && typeof stopBreath === 'function') stopBreath();
+    else if (name !== 'breath' && typeof brLockOff === 'function') brLockOff();
     home.style.display = name === 'home' ? 'grid' : 'none';
     $('fs-top').style.display = name === 'home' ? '' : 'none';
     Object.entries(views).forEach(([k, el]) => el.classList.toggle('on', k === name));
@@ -1036,8 +1038,25 @@ function maskPersonName(raw){
   /* ---------- 호흡 (1분 / 3분 큰 원 1개) ---------- */
   let brTotal = 60, brLeft = 60, brTimer = 0, brPhase = 0;
   function fmtSec(s){ return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); }
+  let brWake = null;
+  async function brLockOn(){
+    try {
+      if ('wakeLock' in navigator && !brWake && document.visibilityState === 'visible') {
+        brWake = await navigator.wakeLock.request('screen');
+        brWake.addEventListener('release', () => { brWake = null; });
+      }
+    } catch(e){}
+  }
+  function brLockOff(){
+    try { if (brWake){ brWake.release(); brWake = null; } } catch(e){ brWake = null; }
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && brTimer) brLockOn();
+    else if (document.visibilityState !== 'visible') brLockOff();
+  });
   function stopBreath(){
     clearInterval(brTimer); brTimer = 0;
+    brLockOff();
     const c = $('br-go'); c.classList.remove('in');
     $('br-txt').textContent = '시작';
     brLeft = brTotal; $('br-time').textContent = fmtSec(brLeft);
@@ -1049,6 +1068,7 @@ function maskPersonName(raw){
   $('br-3').onclick = () => { brTotal = 180; markBr(); stopBreath(); };
   $('br-go').onclick = () => {
     if (brTimer){ stopBreath(); return; }
+    brLockOn();
     brLeft = brTotal; brPhase = 0;
     const c = $('br-go');
     const step = () => {
