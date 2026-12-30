@@ -156,8 +156,10 @@
   .vc-lyric{font-size:var(--fs);line-height:1.95;word-break:keep-all;margin:0;cursor:pointer}
   .vc-l-line{display:block;padding:2px 4px;border-radius:6px;transition:background-color .18s ease}
   .vc-l-line.now{
-    background:color-mix(in srgb,var(--gold) 22%,transparent);
-    text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:3px;text-underline-offset:5px;
+    background-color:color-mix(in srgb,var(--gold) 22%,transparent);
+    background-image:linear-gradient(var(--gold),var(--gold));
+    background-repeat:no-repeat;background-position:0 100%;
+    background-size:var(--u,0%) 3px;
     font-weight:700;
   }
   .vc-like-row{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);display:flex;justify-content:flex-end}
@@ -313,7 +315,7 @@
 
 <footer class="sr-foot" aria-label="저작권 및 버전 안내">
   <p style="margin:0">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener">CC BY-NC-ND 4.0</a><br>원전·신청 글 등 제3자 자료는 각 권리자 소유<br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener">https://usinnau.github.io/rest/</a></p>
-  <p class="sr-ver">큰글 모드 · v261230-1914b</p>
+  <p class="sr-ver">큰글 모드 · v261230-1918b</p>
 </footer>
 
 <audio id="sr-audio" preload="none"></audio>
@@ -747,7 +749,15 @@ function maskPersonName(raw){
         if (onIdx < 0 && l && txt && (l === txt || l.includes(txt) || txt.includes(l))) onIdx = i;
       });
     }
-    lines.forEach((sp, i) => sp.classList.toggle('now', i === onIdx));
+    lines.forEach((sp, i) => {
+      sp.classList.toggle('now', i === onIdx);
+      if (i === onIdx && idx >= 0){
+        const st = cues[idx][0];
+        const en = idx + 1 < cues.length ? cues[idx + 1][0] : (dur > st ? dur : st + 4);
+        const r = en > st ? Math.max(0, Math.min(1, (pos - st) / (en - st))) : 1;
+        sp.style.setProperty('--u', (r * 100).toFixed(1) + '%');
+      } else sp.style.removeProperty('--u');
+    });
   }
   function paintVoice(){
     const list = $('vc-list');
@@ -856,6 +866,9 @@ function maskPersonName(raw){
     paintVoiceProgress();
   }
   audio.addEventListener('timeupdate', paintVoiceProgress);
+  let vcRaf = 0;
+  function vcTick(){ vcRaf = 0; if (!audio.paused && !audio.ended){ paintVoiceProgress(); vcRaf = requestAnimationFrame(vcTick); } }
+  audio.addEventListener('play', () => { if (!vcRaf) vcRaf = requestAnimationFrame(vcTick); });
   async function loadVoice(){
     if (tracks){ paintVoice(); return; }
     try {
