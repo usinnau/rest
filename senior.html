@@ -339,7 +339,7 @@
 
 <footer class="sr-foot" aria-label="저작권 및 버전 안내">
   <p style="margin:0">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener">CC BY-NC-ND 4.0</a><br>원전·신청 글 등 제3자 자료는 각 권리자 소유<br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener">https://usinnau.github.io/rest/</a></p>
-  <p class="sr-ver">큰글 모드 · v261230-2244a</p>
+  <p class="sr-ver">큰글 모드 · v261230-2246a</p>
 </footer>
 
 <audio id="sr-audio" preload="none"></audio>
@@ -420,7 +420,7 @@
       const nm = (it.name || '').split(',').map(x => x.trim()).filter(Boolean).join(' · ');
       const line = [relMap[it.rel] || '', it.bon || '', nm ? nm + ' 靈駕' : '靈駕'].filter(Boolean).join(' ');
       const wNum = (tp === '49' || tp === '100') ? 1 : (tp === 'gije' || tp === 'cheondo') ? 2 : 3;
-      return `<article class="wipae-card wipae-w${wNum}"><img class="wipae-top" src="images/wipae/w${wNum}-top.webp" alt="" loading="lazy"><div class="wipae-mid"><img class="wipae-mid-img" src="images/wipae/w${wNum}-mid.webp" alt="" loading="lazy"><div class="wipae-mid-txt"><p style="font-size:calc(min(var(--fs),22px) + 18px);margin:0;line-height:1.2;color:#2E2A25">亡</p><p class="meta" style="color:#5E5548">極 樂 往 生 · 영가 위패</p><p class="meta" style="font-weight:700;color:#7A542E;margin-top:4px">${esc(jaeTag)}</p><p class="body-txt" style="font-weight:700;color:#2A241E">${esc(line)}</p>${it.offer ? `<p class="body-txt" style="color:#2A241E">${esc(it.offer)}</p>` : ''}<p class="source" style="color:#5E5548">${esc(it.date || '')}</p>${it.wish ? `<p class="body-txt" style="color:#2A241E">${esc(it.wish)}</p>` : ''}</div></div><img class="wipae-bot" src="images/wipae/w${wNum}-bot.webp" alt="" loading="lazy">${fin ? '<p class="wipae-fin">이 재는 회향하였습니다</p>' : ''}</article>`;
+      return `<article class="wipae-card wipae-w${wNum}"><img class="wipae-top" src="images/wipae/w${wNum}-top.webp?v=2232" alt="" loading="lazy"><div class="wipae-mid"><img class="wipae-mid-img" src="images/wipae/w${wNum}-mid.webp?v=2232" alt="" loading="lazy"><div class="wipae-mid-txt"><p style="font-size:calc(min(var(--fs),22px) + 18px);margin:0;line-height:1.2;color:#2E2A25">亡</p><p class="meta" style="color:#5E5548">極 樂 往 生 · 영가 위패</p><p class="meta" style="font-weight:700;color:#7A542E;margin-top:4px">${esc(jaeTag)}</p><p class="body-txt" style="font-weight:700;color:#2A241E">${esc(line)}</p>${it.offer ? `<p class="body-txt" style="color:#2A241E">${esc(it.offer)}</p>` : ''}<p class="source" style="color:#5E5548">${esc(it.date || '')}</p>${it.wish ? `<p class="body-txt" style="color:#2A241E">${esc(it.wish)}</p>` : ''}</div></div><img class="wipae-bot" src="images/wipae/w${wNum}-bot.webp?v=2232" alt="" loading="lazy">${fin ? '<p class="wipae-fin">이 재는 회향하였습니다</p>' : ''}</article>`;
     }).join('') : '<p class="status">모신 위패가 없습니다.</p>';
   }
   function paintCandle(){
@@ -433,7 +433,7 @@
     $('cd-wish').placeholder = litToday ? '오늘은 이미 촛불을 켜셨습니다' : '소원을 한 줄 적어 주세요';
     const wDate = d.wishDate || (litToday ? _ymd : '');
     const dLine = wDate ? `<p class="meta" style="margin-top:10px">${esc(wDate)} 켜짐</p>` : '';
-    $('cd-box').innerHTML = `<article class="sheet" style="padding:0;overflow:hidden"><div class="cd-stage${litToday ? '' : ' is-dim'}"><img class="cd-bg" src="images/sr-candle-buddha.webp" alt="석가모니 부처님과 소원 촛불" loading="lazy"><span class="cd-glow" aria-hidden="true"></span><span class="cd-flame" aria-hidden="true"></span><button type="button" class="sr-sasi-maji" aria-label="사시마지 공양 (오전 10~11시)"><svg class="sr-sasi-steam" viewBox="0 0 42 28" aria-hidden="true"><path d="M12 24 C10 17, 15 12, 12 4"/><path d="M21 25 C24 18, 18 11, 22 3"/><path d="M30 24 C28 17, 33 12, 30 5"/></svg><img src="images/sasi-maji.webp?v=2" alt="사시마지" loading="lazy" decoding="async"></button></div><div class="cd-text">${dLine}<p class="body-txt" style="margin:6px 0 0">${wish ? esc(wish) : '아직 켠 소원 촛불이 없습니다.'}</p></div></article>`;
+    $('cd-box').innerHTML = `<article class="sheet" style="padding:0;overflow:hidden"><div class="cd-stage${litToday ? '' : ' is-dim'}"><img class="cd-bg" src="images/sr-candle-buddha.webp?v=2236" alt="석가모니 부처님과 소원 촛불" loading="lazy"><span class="cd-glow" aria-hidden="true"></span><span class="cd-flame" aria-hidden="true"></span><button type="button" class="sr-sasi-maji" aria-label="사시마지 공양 (오전 10~11시)"><svg class="sr-sasi-steam" viewBox="0 0 42 28" aria-hidden="true"><path d="M12 24 C10 17, 15 12, 12 4"/><path d="M21 25 C24 18, 18 11, 22 3"/><path d="M30 24 C28 17, 33 12, 30 5"/></svg><img src="images/sasi-maji.webp?v=2" alt="사시마지" loading="lazy" decoding="async"></button></div><div class="cd-text">${dLine}<p class="body-txt" style="margin:6px 0 0">${wish ? esc(wish) : '아직 켠 소원 촛불이 없습니다.'}</p></div></article>`;
   }
 
   $('cd-light').onclick = () => {
