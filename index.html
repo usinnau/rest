@@ -2057,7 +2057,7 @@ function showTab(name, opts={}){
   }
   $$('nav.tabs .seg [role=tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
   const _sv = $('#siteVer');
-  if (_sv) _sv.textContent = ['v261229-1921b', ...Object.values(PAGE_VERS)].sort().pop();
+  if (_sv) _sv.textContent = ['v261230-1003b', ...Object.values(PAGE_VERS)].sort().pop();
   Object.entries(map).forEach(([k,id]) => { const el = $('#'+id); if (el) el.hidden = (k !== name); });
   if (name === 'diagram' && prevTab && prevTab !== 'diagram') dgPrevTab = prevTab;
   if (prevTab && prevTab !== name && PAGE_LOADERS[prevTab]) hideLoadedPage(prevTab);
@@ -4869,45 +4869,16 @@ async function _bootRun(){
   } catch(e){}
   /* 음성공양 이어듣기: 듣던 곡이 남아 있으면 음성공양 모듈만 조용히 불러와 하단 미니 플레이어를 띄웁니다 */
   try {
-    /* 새로고침이면 미니 플레이어로 바로 이어지고, 앱을 새로 열어 들어오면 이어듣기 팝업을 띄웁니다 */
+    /* 새로고침이든 앱을 새로 열어 들어오든, 재생 중 나갔으면 미니 플레이어 재생 버튼 위 화살표로 이어듣기를 알립니다 */
     const _nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || null;
     const _fresh = _nav && _nav.type !== 'reload' && _nav.type !== 'back_forward';
     let _resume = null;
     try { _resume = JSON.parse(localStorage.getItem('shimteo.voice.resume') || 'null'); } catch(e){}
     if (_resume && Date.now() - (_resume.ts || 0) > 24 * 3600 * 1000){ localStorage.removeItem('shimteo.voice.resume'); _resume = null; }
-    const _todayKey = new Date().toLocaleDateString('sv-SE');
-    if (_fresh && _resume && (!_resume.playing || localStorage.getItem('shimteo.voice.resume.hideDay') === _todayKey)){
+    if (_fresh && _resume && !_resume.playing){
       localStorage.removeItem('shimteo.voice.resume'); _resume = null;
     }
-    if (_fresh && _resume){
-      fetch('./voice-data.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => {
-        const tr = d && Array.isArray(d.tracks) ? d.tracks.find(x => x.id === _resume.id && !x.hidden) : null;
-        if (!tr){ localStorage.removeItem('shimteo.voice.resume'); return; }
-        const pop = document.createElement('div');
-        pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', '음성공양 이어듣기');
-        pop.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;max-width:520px;margin:0 auto;padding:16px;border-radius:18px;background:var(--card,#fffdf7);color:var(--ink,#211b13);border:1px solid var(--line,rgba(0,0,0,.12));box-shadow:0 12px 36px rgba(0,0,0,.22);font-family:var(--sans)';
-        const msg = document.createElement('div');
-        msg.style.cssText = 'font-size:15px;line-height:1.55;margin-bottom:12px';
-        msg.textContent = '듣던 음성공양이 있습니다. ‘' + (tr.title || '무제') + '’ 이어 들으시겠습니까?';
-        const row = document.createElement('div');
-        row.style.cssText = 'display:flex;gap:8px';
-        const mkBtn = (label, primary) => {
-          const b = document.createElement('button'); b.type = 'button'; b.textContent = label;
-          b.style.cssText = 'flex:1;padding:11px;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;border:1px solid var(--line,rgba(0,0,0,.15));' + (primary ? 'background:var(--sage,#5b7263);color:#fff;border-color:transparent' : 'background:transparent;color:inherit');
-          return b;
-        };
-        const yes = mkBtn('예', true), no = mkBtn('아니오', false);
-        yes.addEventListener('click', () => { pop.remove(); openLoadedPage('voice').then(api => { if (api && api.resumePlay) api.resumePlay(); }).catch(()=>{}); });
-        no.addEventListener('click', () => { localStorage.removeItem('shimteo.voice.resume'); pop.remove(); });
-        row.append(yes, no);
-        const hide = document.createElement('button');
-        hide.type = 'button'; hide.textContent = '오늘 하루 더 보여주지 않기';
-        hide.style.cssText = 'display:block;width:100%;margin-top:10px;padding:6px;background:none;border:none;color:var(--ink-soft,#6b6257);font-size:13px;cursor:pointer;text-decoration:underline';
-        hide.addEventListener('click', () => { try { localStorage.setItem('shimteo.voice.resume.hideDay', _todayKey); } catch(e){} localStorage.removeItem('shimteo.voice.resume'); pop.remove(); });
-        pop.append(msg, row, hide);
-        document.body.appendChild(pop);
-      }).catch(()=>{});
-    } else if (_resume && state.tab !== 'voice'){
+    if (_resume && state.tab !== 'voice'){
       openLoadedPage('voice').catch(()=>{});
     }
   } catch(e){}
