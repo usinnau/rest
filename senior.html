@@ -78,6 +78,15 @@
   }
   .btn:active{transform:scale(.97);background:var(--accent)}
   .btn-nav.is-on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .wipae-card{position:relative;max-width:420px;margin:14px auto;background:#F6F1E7;overflow:hidden;border-radius:10px}
+  .wipae-top,.wipae-bot{display:block;width:100%;height:auto;pointer-events:none;user-select:none}
+  .wipae-mid{padding:8px 20% 10px;text-align:center;background-repeat:repeat-y;background-size:100% auto}
+  .wipae-mid .body-txt{margin:8px 0}
+  .wipae-mid .source{margin:6px 0}
+  .wipae-w1 .wipae-mid{background-image:url('images/wipae/w1-mid.webp')}
+  .wipae-w2 .wipae-mid{background-image:url('images/wipae/w2-mid.webp')}
+  .wipae-w3 .wipae-mid{background-image:url('images/wipae/w3-mid.webp')}
+  .wipae-fin{margin:0;padding:14px;background:#2A2722;color:#E7E1D6;font-size:var(--fs);font-weight:700;text-align:center}
   .btn-back{flex:none;border-color:color-mix(in srgb,var(--sage) 50%,var(--line))}
   .btn-nav{flex:1;min-height:58px;font-size:var(--fs)}
   .btn[disabled]{opacity:.3;pointer-events:none;box-shadow:none}
@@ -313,7 +322,7 @@
 
 <footer class="sr-foot" aria-label="저작권 및 버전 안내">
   <p style="margin:0">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener">CC BY-NC-ND 4.0</a><br>원전·신청 글 등 제3자 자료는 각 권리자 소유<br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener">https://usinnau.github.io/rest/</a></p>
-  <p class="sr-ver">큰글 모드 · v261230-2138a</p>
+  <p class="sr-ver">큰글 모드 · v261230-2148a</p>
 </footer>
 
 <audio id="sr-audio" preload="none"></audio>
@@ -393,7 +402,8 @@
       const jaeTag = `${typeLabel[tp] || tp} · ${stTxt}`;
       const nm = (it.name || '').split(',').map(x => x.trim()).filter(Boolean).join(' · ');
       const line = [relMap[it.rel] || '', it.bon || '', nm ? nm + ' 靈駕' : '靈駕'].filter(Boolean).join(' ');
-      return `<article class="sheet" style="margin-bottom:0;border-radius:0;border-bottom:3px solid var(--line);text-align:center;padding:34px 20px 0;overflow:hidden"><p style="font-size:calc(var(--fs) + 22px);margin:0;line-height:1.2">亡</p><p class="meta">極 樂 往 生 · 영가 위패</p><p class="meta" style="font-weight:700;color:var(--accent);margin-top:4px">${esc(jaeTag)}</p><p class="body-txt" style="font-weight:700">${esc(line)}</p>${it.offer ? `<p class="body-txt">${esc(it.offer)}</p>` : ''}<p class="source">${esc(it.date || '')}</p>${it.wish ? `<p class="body-txt">${esc(it.wish)}</p>` : ''}${fin ? '<p style="margin:22px -20px 0;padding:16px;background:#2A2722;color:#E7E1D6;font-size:var(--fs);font-weight:700">이 재는 회향하였습니다</p>' : '<p style="margin:22px -20px 0;padding:8px"></p>'}</article>`;
+      const wNum = (tp === '49' || tp === '100') ? 1 : (tp === 'gije' || tp === 'cheondo') ? 2 : 3;
+      return `<article class="wipae-card wipae-w${wNum}"><img class="wipae-top" src="images/wipae/w${wNum}-top.webp" alt="" loading="lazy"><div class="wipae-mid"><p style="font-size:calc(var(--fs) + 20px);margin:0;line-height:1.2">亡</p><p class="meta">極 樂 往 生 · 영가 위패</p><p class="meta" style="font-weight:700;color:var(--accent);margin-top:4px">${esc(jaeTag)}</p><p class="body-txt" style="font-weight:700">${esc(line)}</p>${it.offer ? `<p class="body-txt">${esc(it.offer)}</p>` : ''}<p class="source">${esc(it.date || '')}</p>${it.wish ? `<p class="body-txt">${esc(it.wish)}</p>` : ''}</div><img class="wipae-bot" src="images/wipae/w${wNum}-bot.webp" alt="" loading="lazy">${fin ? '<p class="wipae-fin">이 재는 회향하였습니다</p>' : ''}</article>`;
     }).join('') : '<p class="status">모신 위패가 없습니다.</p>';
   }
   function paintCandle(){
