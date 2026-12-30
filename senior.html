@@ -310,7 +310,7 @@
 
 <footer class="sr-foot" aria-label="저작권 및 버전 안내">
   <p style="margin:0">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener">CC BY-NC-ND 4.0</a><br>원전·신청 글 등 제3자 자료는 각 권리자 소유<br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener">https://usinnau.github.io/rest/</a></p>
-  <p class="sr-ver">큰글 모드 · v261230-1955b</p>
+  <p class="sr-ver">큰글 모드 · v261230-2009b</p>
 </footer>
 
 <audio id="sr-audio" preload="none"></audio>
@@ -725,7 +725,7 @@ function maskPersonName(raw){
     if (!curId) return;
     const t = tracks && tracks.find(x => x.id === curId);
     const dur = (isFinite(audio.duration) && audio.duration > 0) ? audio.duration : (t && t.duration || 0);
-    const pos = audio.currentTime || 0;
+    const pos = audio.readyState >= 1 ? (audio.currentTime || 0) : 0;
     const pct = dur > 0 ? Math.max(0, Math.min(100, pos / dur * 100)) : 0;
     const btn = $('vc-list').querySelector(`.vc-wrap[data-id="${curId}"] .vc-item`);
     if (btn) btn.style.setProperty('--vc-p', pct.toFixed(1) + '%');
@@ -776,7 +776,7 @@ function maskPersonName(raw){
           return;
         }
         curId = t.id;
-        audio.src = t.src;
+        audio.pause(); audio.src = t.src; try { audio.currentTime = 0; } catch(e){}
         audio.play().catch(()=>{});
         paintVoice();
       });
@@ -805,7 +805,7 @@ function maskPersonName(raw){
         /* 다른 곡 -> 펼침 + 재생 */
         openId = t.id;
         curId = t.id;
-        audio.src = t.src;
+        audio.pause(); audio.src = t.src; try { audio.currentTime = 0; } catch(e){}
         audio.play().catch(()=>{});
         paintVoice();
         scrollToCard(t.id);

@@ -1,4 +1,4 @@
-/* voice.js v261230-1954b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261230-2009b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -1360,7 +1360,7 @@ export function mountVoice(panelEl, ctx){
     const ly = $('#vcLyric'); if (!ly) return;
     const spans = ly.querySelectorAll('.vc-cue'); if (!spans.length) return;
     const dt = tracks.find(x => x.id === detailId);
-    const pos = (view === 'detail' && detailId === curId) ? (audio.currentTime || 0) + (dt && dt.kind === 'narration' ? 0.5 : 0) : -1; /* 형광펜 앞당김은 낭독만 0.5초, 노래는 없음 */
+    const pos = (view === 'detail' && detailId === curId && audio.readyState >= 1) ? (audio.currentTime || 0) + (dt && dt.kind === 'narration' ? 0.5 : 0) : -1; /* 형광펜 앞당김은 낭독만 0.5초, 노래는 없음 */
     ly.classList.toggle('sync', pos >= 0);
     const cues = (dt && Array.isArray(dt.cues)) ? dt.cues : [];
     let idx = -1;
