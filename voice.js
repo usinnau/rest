@@ -1842,8 +1842,8 @@ export function mountVoice(panelEl, ctx){
   function vcRandomLabel(){
     const txt = vcRandomBtn.querySelector('.vc-r-txt');
     const inRotation = !!(curId && playTable.length);
-    if (txt) txt.innerHTML = inRotation ? '재생<br>중' : (selSet.size ? '선택곡<br>듣기' : '오늘의<br>마음');
-    vcRandomBtn.setAttribute('aria-label', inRotation ? '재생 중 일시정지·재생' : (selSet.size ? '선택곡 순차 재생' : '오늘의 마음 한 곡 재생'));
+    if (txt) txt.innerHTML = inRotation ? (playTable.length + '곡<br>재생중') : (selSet.size ? '선택곡<br>듣기' : '오늘의<br>마음');
+    vcRandomBtn.setAttribute('aria-label', inRotation ? (playTable.length + '곡 재생중 일시정지·재생') : (selSet.size ? '선택곡 순차 재생' : '오늘의 마음 한 곡 재생'));
   }
   function vcRandomCycle(){
     vcRandomBtn.classList.remove('phase-play'); vcRandomBtn.classList.add('phase-txt');
