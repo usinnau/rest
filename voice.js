@@ -1,4 +1,4 @@
-/* voice.js v261230-0920b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261230-0927b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -481,7 +481,7 @@ export function mountVoice(panelEl, ctx){
      queueOn은 곡이 끝났을 때 자동으로 넘어갈지만 정한다. 개별 재생은 queueOn을 끄고, 선택곡·줄 이어듣기는 켠다.
      테이블을 새로 까는 것은 시작점뿐이다: 큰 원 선택곡 듣기(선택 순서), 줄 이어듣기(그 줄 순서), 오늘의 마음·추천곡(한 곡).
      미니플레이어 음표 목록은 이 테이블을 그대로 보여주며 라벨은 'LIST · 재생 순서'다. */
-  let playTable = [], tableIdx = -1, todayMindId = '', deepLinkDone = false;
+  let playTable = [], tableIdx = -1, todayMindId = '', deepLinkDone = false, ringIds = [], lastRingCurId = ''; /* 테두리 진행 순서: 로테이션이 돌아도 순서는 고정, 새 곡만 현재 뒤에 끼움 */
   let selSet = new Set(), queueOn = false, queueStartId = '', miniLeaving = false, resumeRestored = false, shelfRunName = '', shelfRunIds = [], pickRunActive = false;
   try { selSet = new Set(JSON.parse(localStorage.getItem('shimteo.voice.sel') || '[]')); } catch(e){}
   const saveSel = () => { try { localStorage.setItem('shimteo.voice.sel', JSON.stringify([...selSet])); } catch(e){} };
@@ -1822,12 +1822,21 @@ export function mountVoice(panelEl, ctx){
     const on = !audio.ended && curId && playTable.includes(curId);
     let pct = 0;
     if (on){
+      ringIds = ringIds.filter(id => playTable.includes(id));
+      const newIds = playTable.filter(id => !ringIds.includes(id));
+      if (newIds.length > 1 || !ringIds.length) ringIds = [...playTable];
+      else if (newIds.length === 1){
+        const at = ringIds.indexOf(lastRingCurId);
+        if (at >= 0) ringIds.splice(at + 1, 0, newIds[0]); else ringIds.push(newIds[0]);
+      }
+      lastRingCurId = curId;
+      const ci = ringIds.indexOf(curId);
       let total = 0, done = 0;
-      playTable.forEach((id, i) => {
+      ringIds.forEach((id, i) => {
         const x = tracks.find(k => k.id === id);
         const d = (id === curId && isFinite(audio.duration) && audio.duration > 0) ? audio.duration : (x && x.duration || 0);
         total += d;
-        if (i < tableIdx) done += d;
+        if (i < ci) done += d;
       });
       done += Math.max(0, audio.currentTime || 0);
       pct = total > 0 ? Math.max(0, Math.min(100, done / total * 100)) : 0;
