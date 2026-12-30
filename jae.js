@@ -390,7 +390,7 @@ const JAE_CSS = `  #jaeSubText{writing-mode:vertical-rl;max-height:210px;line-he
   .jae-form-btns{position:relative;display:flex;gap:8px;justify-content:flex-end;margin-top:2px}
   .jae-form-btns > button{padding:7px 12px;border-radius:9px;border:0;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
 `;
-const JAE_PANEL_HTML = `    <div class="candle-stage is-lit" id="jaeStage">
+const JAE_PANEL_HTML = `    <div class="candle-stage" id="jaeStage">
       <div class="candle-bg-scene" aria-hidden="true">
         <img src="images/lantern-bg-amitabha.jpg" alt="" loading="lazy" decoding="async">
         <div class="candle-bg-veil"></div>
@@ -1502,6 +1502,7 @@ function renderJaeTab(){
     stageEl.classList.toggle('is-finished-view', finView);
     stageEl.classList.toggle('is-temp-notice-view', finView);
     stageEl.classList.toggle('is-resting', !cur || finView);
+    stageEl.classList.toggle('is-lit', !!(cur && !finView));
   }
   if (tabletEl){
     tabletEl.classList.toggle('is-temp-notice-view', finView);

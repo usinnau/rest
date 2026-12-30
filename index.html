@@ -692,9 +692,10 @@ try{var _sv=JSON.parse(localStorage.getItem('shimteo.tts.saved')||'null');if(doc
   }
   .candle-stage>*:not(.candle-bg-scene){position:relative;z-index:1}
   .candle-bg-scene{position:absolute;inset:0;z-index:0;pointer-events:none}
-  .candle-bg-scene img{width:100%;height:clamp(320px,82vw,420px);display:block;object-fit:cover;object-position:center 12%;opacity:.58;transition:opacity .7s ease}
-  .candle-stage.is-lit .candle-bg-scene img{opacity:.76}
+  .candle-bg-scene img{width:100%;height:clamp(320px,82vw,420px);display:block;object-fit:cover;object-position:center 12%;opacity:.52;transition:opacity .7s ease}
+  .candle-stage.is-lit:not(.is-resting) .candle-bg-scene img{opacity:.84}
   .candle-bg-veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,10,6,.36) 0%,rgba(14,10,6,.54) 44%,rgba(12,9,5,.90) 76%,#120E09 100%);transition:opacity .7s ease}
+  .candle-stage.is-lit:not(.is-resting) .candle-bg-veil{opacity:.68}
   .candle-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;text-align:left}
   .candle-head h2{margin:0;font-family:var(--serif);font-size:18px;font-weight:700;color:#FFE7B3}
   .candle-streak{font-size:12px;padding:4px 10px;border-radius:999px;background:rgba(255,204,112,.14);border:1px solid rgba(255,214,132,.28);color:#FFE29A;white-space:nowrap}
@@ -1258,7 +1259,7 @@ function openExternalBrowser(info){
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br>원전·신청 글 등 제3자 자료는 각 권리자 소유<br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261231-0831a</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261231-0835a</p>
   </footer>
 </div>
 
@@ -1765,7 +1766,7 @@ function bumpWithActive(d, field){
 
 /* ---------- 분리 페이지 공통 로더 표 (두 번째 분리부터 등록, 다이어그램 기존 방식 유지) ---------- */
 /* 파일별 버전: 수정한 파일의 버전만 올립니다. 하단 표시는 본채·페이지 중 가장 최신을 자동으로 골라 보여주므로 따로 기입하지 않습니다. */
-const PAGE_VERS = { candle:'v261226-1302b', jae:'v261226-1302b', bow:'v261226-1302b', sagyeong:'v261228-1812a', lantern:'v261231-0831a', breath:'v261228-1812a', cal:'v261226-1302b', today:'v261228-0844b', nikaya:'v261229-1334b', diagram:'v261228-1949a', voice:'v261231-0821a' };
+const PAGE_VERS = { candle:'v261226-1302b', jae:'v261231-0835a', bow:'v261226-1302b', sagyeong:'v261228-1812a', lantern:'v261231-0835a', breath:'v261228-1812a', cal:'v261226-1302b', today:'v261228-0844b', nikaya:'v261229-1334b', diagram:'v261228-1949a', voice:'v261231-0821a' };
 const PAGE_LOADERS = {
   candle: {
     panelId: 'panel-candle',
