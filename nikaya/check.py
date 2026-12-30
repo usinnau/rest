@@ -62,9 +62,8 @@ for _o in order:
             if (_o["id"], _sid) in (("dn22", "dn22:3.0"), ("mn10", "mn10:6.0")):
                 continue  # 1.1 호흡과 같은 편으로 확정된 1.2 자세
             fail(f"order seq {_o['seq']}: heading segment {_sid} ({_en}) inside part, split required")
-    _m = re.match(r"(\d+(?:\.\d+)*)\.\s", _o.get("headingEn") or "")
-    if _m:
-        _nums = tuple(map(int, _m.group(1).split(".")))
+    for _hm in re.finditer(r"(?:^|&\s*)(\d+(?:\.\d+)*)\.\s", _o.get("headingEn") or ""):
+        _nums = tuple(map(int, _hm.group(1).split(".")))
         if len(_nums) >= 2:
             _sibling.setdefault((_o["id"], _nums[:-1]), set()).add(_nums[-1])
 for _sid, _end in _prev_end.items():
