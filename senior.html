@@ -84,8 +84,8 @@
   .wipae-bot{position:relative;z-index:2;margin-top:-1px}
   .wipae-mid{position:relative;overflow:hidden;margin-top:-1px;border:none;box-shadow:none}
   .wipae-mid-img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;user-select:none;z-index:0}
-  .wipae-mid-txt{position:relative;z-index:1;padding:2px 21% 4px;text-align:center;word-break:keep-all;overflow-wrap:break-word}
-  .wipae-mid-txt .body-txt{margin:8px 0;font-size:min(var(--fs),22px);line-height:1.55}
+  .wipae-mid-txt{position:relative;z-index:1;padding:0 18% 0;text-align:center;word-break:keep-all;overflow-wrap:break-word}
+  .wipae-mid-txt .body-txt{margin:4px 0;font-size:min(var(--fs),22px);line-height:1.48}
   .wipae-mid-txt .source{margin:6px 0}
   .wipae-mid-txt .meta,.cd-text .meta{border-bottom:none;padding-bottom:0;margin-bottom:4px}
   .wipae-fin{margin:0;padding:14px;background:#2A2722;color:#E7E1D6;font-size:var(--fs);font-weight:700;text-align:center}
@@ -375,7 +375,7 @@
 
 <footer class="sr-foot" aria-label="저작권 및 버전 안내">
   <p style="margin:0">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener">CC BY-NC-ND 4.0</a><br>원전·신청 글 등 제3자 자료는 각 권리자 소유<br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener">https://usinnau.github.io/rest/</a></p>
-  <p class="sr-ver">큰글 모드 · v261231-0002a</p>
+  <p class="sr-ver">큰글 모드 · v261231-0008a</p>
 </footer>
 
 <audio id="sr-audio" preload="none"></audio>
@@ -440,7 +440,15 @@
   }
   function paintJae(){
     let items = [];
-    try { const d = JSON.parse(localStorage.getItem('shimteo.jae.v2') || 'null'); items = (d && d.items) || []; } catch(e){}
+    if (new URLSearchParams(location.search).get('demo') === 'wipae') {
+      items = [
+        { type: '49', rel: '아버지(亡嚴父)', name: '홍길동', offer: '상주 홍길순', date: '2026-12-31', wish: '극락왕생 발원합니다 🙏' },
+        { type: 'gije', rel: '할머니(亡祖母)', name: '박영숙', offer: '손자 박철수', date: '2026-12-31', wish: '평안히 쉬소서 🙏' },
+        { type: 'chilil', rel: '부모님 함께', name: '김용달, 조영희, 김영일', offer: '', date: '2026-12-31', wish: '아미타부처님 부모님과 영일처사가 극락왕생하기를 진심담아 올리옵니다 🙏' }
+      ];
+    } else {
+      try { const d = JSON.parse(localStorage.getItem('shimteo.jae.v2') || 'null'); items = (d && d.items) || []; } catch(e){}
+    }
     const relMap = {'아버지(亡嚴父)':'嚴父','어머니(亡慈母)':'慈母','부모님 함께':'先考妣','할아버지(亡祖父)':'祖父','할머니(亡祖母)':'祖母','조부모님 함께':'祖考妣','남편(亡家夫)':'家夫','아내(亡室人)':'室人','형·오빠(亡兄)':'兄','누나·언니(亡姉)':'姉','동생(亡弟)':'弟','자녀(亡子女)':'子女'};
     items = items.slice().sort((a,b) => (jaeStatus(a)==='finished') - (jaeStatus(b)==='finished'));
     const typeLabel = { '49':'49재', '100':'백일재', 'chilil':'칠일불공', 'gije':'기제사', 'cheondo':'천도재', 'etc':'재(齋)' };
@@ -456,7 +464,7 @@
       const nm = (it.name || '').split(',').map(x => x.trim()).filter(Boolean).join(' · ');
       const line = [relMap[it.rel] || '', it.bon || '', nm ? nm + ' 靈駕' : '靈駕'].filter(Boolean).join(' ');
       const wNum = (tp === '49' || tp === '100') ? 1 : (tp === 'gije' || tp === 'cheondo') ? 2 : 3;
-      return `<article class="wipae-card wipae-w${wNum}"><img class="wipae-top" src="images/wipae/w${wNum}-top.webp?v=2358" alt="" loading="lazy"><div class="wipae-mid"><img class="wipae-mid-img" src="images/wipae/w${wNum}-mid.webp?v=2358" alt="" loading="lazy"><div class="wipae-mid-txt"><p style="font-size:calc(min(var(--fs),22px) + 18px);margin:0;line-height:1.2;color:#2E2A25">亡</p><p class="meta" style="color:#5E5548">極 樂 往 生 · 영가 위패</p><p class="meta" style="font-weight:700;color:#7A542E;margin-top:4px">${esc(jaeTag)}</p><p class="body-txt" style="font-weight:700;color:#2A241E">${esc(line)}</p>${it.offer ? `<p class="body-txt" style="color:#2A241E">${esc(it.offer)}</p>` : ''}<p class="source" style="color:#5E5548">${esc(it.date || '')}</p>${it.wish ? `<p class="body-txt" style="color:#2A241E">${esc(it.wish)}</p>` : ''}</div></div><img class="wipae-bot" src="images/wipae/w${wNum}-bot.webp?v=2358" alt="" loading="lazy">${fin ? '<p class="wipae-fin">이 재는 회향하였습니다</p>' : ''}</article>`;
+      return `<article class="wipae-card wipae-w${wNum}"><img class="wipae-top" src="images/wipae/w${wNum}-top.webp?v=2358" alt="" loading="lazy"><div class="wipae-mid"><img class="wipae-mid-img" src="images/wipae/w${wNum}-mid.webp?v=2358" alt="" loading="lazy"><div class="wipae-mid-txt"><p style="font-size:calc(min(var(--fs),22px) + 16px);margin:0;line-height:1.05;color:#2E2A25">亡</p><p class="meta" style="color:#5E5548">極 樂 往 生 · 영가 위패</p><p class="meta" style="font-weight:700;color:#7A542E;margin-top:4px">${esc(jaeTag)}</p><p class="body-txt" style="font-weight:700;color:#2A241E">${esc(line)}</p>${it.offer ? `<p class="body-txt" style="color:#2A241E">${esc(it.offer)}</p>` : ''}<p class="source" style="color:#5E5548">${esc(it.date || '')}</p>${it.wish ? `<p class="body-txt" style="color:#2A241E">${esc(it.wish)}</p>` : ''}</div></div><img class="wipae-bot" src="images/wipae/w${wNum}-bot.webp?v=2358" alt="" loading="lazy">${fin ? '<p class="wipae-fin">이 재는 회향하였습니다</p>' : ''}</article>`;
     }).join('') : '<p class="status">모신 위패가 없습니다.</p>';
   }
   function paintCandle(){
