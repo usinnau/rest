@@ -1,4 +1,4 @@
-/* voice.js v261230-0945b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261230-0950b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
    곡 목록은 voice-data.json 에서 읽습니다(곡이 늘어도 index.html 은 그대로).
@@ -298,6 +298,9 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px;min-width:0;max-
   .vc-mini-pick-list{max-height:44vh;overflow-y:auto;display:flex;flex-direction:column;gap:4px}
   .vc-mini-pick button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:10px 12px;border:0;border-radius:11px;background:transparent;color:inherit;font-size:14.5px;font-weight:600;cursor:pointer}
   .vc-mini-pick button.on{background:rgba(216,155,56,.22);color:#d89b38}
+  .vc-mini-pick-row{display:flex;align-items:center;gap:2px}
+  .vc-mini-pick-row>button:first-child{flex:1 1 auto;min-width:0}
+  .vc-mini-pick .vc-mini-x{flex:none;width:36px;justify-content:center;padding:10px 0;opacity:.65;font-size:15px}
   .vc-mini-btn{flex:none;width:36px;height:36px;padding:0;border-radius:50%;border:1px solid transparent;background:transparent;color:var(--ink-soft);display:grid;place-items:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   .vc-mini-btn svg{width:17px;height:17px}
   .vc-mini-btn:active{background:var(--card-2)}
@@ -1602,6 +1605,31 @@ export function mountVoice(panelEl, ctx){
     const q = playTable.map(id => tracks.find(x => x.id === id && !x.hidden)).filter(Boolean);
     return { q: q.length ? q : (curTr ? [curTr] : []), tagTxt: 'LIST · 재생 순서' };
   }
+  function removeFromTable(id){
+    const i = playTable.indexOf(id);
+    if (i < 0) return;
+    const wasCur = id === curId;
+    const wasPlaying = !audio.paused && !audio.ended;
+    playTable.splice(i, 1);
+    ringIds = ringIds.filter(x => x !== id);
+    if (preId === id){ preId = ''; if (preUrl){ try { URL.revokeObjectURL(preUrl); } catch(e){} preUrl = ''; } }
+    if (!playTable.length){
+      queueOn = false; tableIdx = -1;
+      audio.pause(); curId = ''; clearResume();
+      applyLoop(); syncUI(); updateMini(); return;
+    }
+    if (i < tableIdx) tableIdx--;
+    if (wasCur){
+      tableIdx = Math.min(i, playTable.length - 1);
+      const nid = playTable[tableIdx];
+      curId = '';
+      playTrack(nid, true, true);
+      if (!wasPlaying) audio.pause();
+    } else {
+      tableIdx = playTable.indexOf(curId);
+      applyLoop(); saveResume(true); syncUI(); updateMini();
+    }
+  }
   function paintMiniPick(){
     if (!miniPickEl) return;
     const { q, tagTxt } = miniPickData();
@@ -1614,6 +1642,8 @@ export function mountVoice(panelEl, ctx){
     listBox.className = 'vc-mini-pick-list';
     let onBtn = null;
     q.forEach((tr, idx) => {
+      const row = document.createElement('div');
+      row.className = 'vc-mini-pick-row';
       const btn = document.createElement('button');
       btn.type = 'button';
       if (tr.id === curId){ btn.className = 'on'; onBtn = btn; }
@@ -1622,7 +1652,18 @@ export function mountVoice(panelEl, ctx){
         playTrack(tr.id, true, true);
         closeMiniPick();
       });
-      listBox.appendChild(btn);
+      const x = document.createElement('button');
+      x.type = 'button';
+      x.className = 'vc-mini-x';
+      x.textContent = '×';
+      x.setAttribute('aria-label', (tr.title || '무제') + ' 재생 목록에서 빼기');
+      x.addEventListener('click', (e) => {
+        e.stopPropagation();
+        removeFromTable(tr.id);
+        paintMiniPick();
+      });
+      row.append(btn, x);
+      listBox.appendChild(row);
     });
     miniPickEl.append(tag, listBox);
     if (onBtn) try { onBtn.scrollIntoView({ block: 'nearest' }); } catch(e){}
