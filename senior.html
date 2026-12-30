@@ -925,7 +925,7 @@ function maskPersonName(raw){
         const lwrap = document.createElement('div');
         lwrap.className = 'vc-lyric-wrap';
         if (t.bg) lwrap.style.setProperty('--vc-bg', `url('${t.bg}')`);
-        lwrap.appendChild(lwrap);
+        lwrap.appendChild(lyr);
         const lr = document.createElement('div');
         lr.className = 'vc-like-row';
         const lb = document.createElement('button');
@@ -939,7 +939,7 @@ function maskPersonName(raw){
           toggleServerLike(t.id);
         });
         lr.appendChild(lb);
-        dr.append(lyr, lr);
+        dr.append(lwrap, lr);
         wrap.appendChild(dr);
       }
       list.appendChild(wrap);
