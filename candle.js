@@ -526,7 +526,7 @@ function initCandleEvents(){
   const wishRowEl = $('#candleWishRow');
   const engEl = $('#candleEngravedWish');
   let _cdTgP = null;
-  const loadCdTg = () => (_cdTgP || (_cdTgP = import('./typo-guard.js?v=261231-1159a').catch(()=>{ _cdTgP = null; return null; })));
+  const loadCdTg = () => (_cdTgP || (_cdTgP = import('./typo-guard.js?v=261231-1216a').catch(()=>{ _cdTgP = null; return null; })));
   if (wishBtn) wishBtn.addEventListener('click', async ()=>{
     let val = ($('#candleWishInput')?.value || '').trim().slice(0, 40);
     if (!val){ ctx.toast('먼저 소원을 적어 주세요'); return; }

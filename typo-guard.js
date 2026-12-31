@@ -766,9 +766,10 @@ export async function checkBeforeSubmit(text, opts = {}){
         ? `확인해 볼 곳 <strong>${diags.length}곳</strong>이 있어요. 이 기기 안에서만 검사하며 밖으로 전송되지 않습니다.`
         : '확인할 곳이 없어요. 이대로 등록하실 수 있습니다.';
 
+      const headTitle = opts.title || (opts.label ? `${opts.label} 확인해 볼까요?` : '맞춤법·오타 확인');
       back.innerHTML = `
         <div class="tg-card">
-          <h3 class="tg-head">${escapeHtml(opts.title || '맞춤법·오타 확인')}</h3>
+          <h3 class="tg-head">${escapeHtml(headTitle)}</h3>
           <p class="tg-sub">${subText}</p>
           <div class="tg-preview">${buildPreviewHtml(curText, diags)}</div>
           <ul class="tg-list">${listHtml}</ul>
@@ -823,6 +824,12 @@ export async function checkBeforeSubmit(text, opts = {}){
   });
 }
 
+export async function confirmIfNeeded(text, opts = {}){
+  const res = await checkBeforeSubmit(text, opts);
+  if (!res || res.action === 'cancel') return null;
+  return res.text;
+}
+
 if (typeof window !== 'undefined'){
-  window.TypoGuard = { preload: preloadTypoGuard, checkBeforeSubmit, checkText, applyFixes };
+  window.TypoGuard = { preload: preloadTypoGuard, checkBeforeSubmit, confirmIfNeeded, checkText, applyFixes };
 }

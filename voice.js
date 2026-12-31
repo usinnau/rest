@@ -1944,7 +1944,7 @@ export function mountVoice(panelEl, ctx){
   $('#vcReqBack').addEventListener('click', backToList);
   $('#vcDoneBack').addEventListener('click', backToList);
   let _vcTgP = null;
-  const loadVcTg = () => (_vcTgP || (_vcTgP = import('./typo-guard.js?v=261231-1159a').catch(()=>{ _vcTgP = null; return null; })));
+  const loadVcTg = () => (_vcTgP || (_vcTgP = import('./typo-guard.js?v=261231-1216a').catch(()=>{ _vcTgP = null; return null; })));
   $('#vcSubmit').addEventListener('click', async () => {
     if (busy) return;
     if (lyrEl.value.replace(/\s/g, '').length < 20){
@@ -1958,11 +1958,11 @@ export function mountVoice(panelEl, ctx){
         const titleEl = $('#vcInTitle');
         const tVal = (titleEl?.value || '').trim();
         if (tVal){
-          const tFixed = await tg.confirmIfNeeded(tVal, { label: '제목을', limit: VC_MAX.title });
+          const tFixed = await tg.confirmIfNeeded(tVal, { label: '제목을' });
           if (tFixed === null) return;
           if (titleEl) titleEl.value = tFixed.trim().slice(0, VC_MAX.title);
         }
-        const fixed = await tg.confirmIfNeeded(lyrEl.value, { label: '가사·낭독 글을', limit: VC_MAX.lyrics });
+        const fixed = await tg.confirmIfNeeded(lyrEl.value, { label: '가사·낭독 글을' });
         if (fixed === null) return;
         lyrEl.value = fixed.slice(0, VC_MAX.lyrics);
         if (cntEl) cntEl.textContent = lyrEl.value.length + ' / ' + VC_MAX.lyrics + '자';
