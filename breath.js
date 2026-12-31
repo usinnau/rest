@@ -106,6 +106,7 @@ const BREATH_HTML = `    <div class="breath-wrap">
           </div>
           <select id="breathAudioMode" class="breath-audio-sel" aria-label="호흡 중 소리 설정">
             <option value="stop">라디오 멈춤</option>
+            <option value="meditation">명상음악</option>
             <option value="nature">자연의 소리</option>
             <option value="keep">라디오 유지</option>
           </select>
@@ -256,13 +257,13 @@ function breathKeepScreenOn(){
   const chk = $('#breathScreenOffCheck');
   return chk ? !chk.checked : false;
 }
-let breathStartedNature = false;
+let breathStartedCh = '';
 const BREATH_AUDIO_LS = 'shimteo.breath.audio';
 const breathAudioSel = $('#breathAudioMode');
 if (breathAudioSel){
   try {
     const savedMode = localStorage.getItem(BREATH_AUDIO_LS);
-    if (savedMode === 'keep' || savedMode === 'stop' || savedMode === 'nature') breathAudioSel.value = savedMode;
+    if (savedMode === 'keep' || savedMode === 'stop' || savedMode === 'meditation' || savedMode === 'nature') breathAudioSel.value = savedMode;
   } catch(e){}
   breathAudioSel.addEventListener('change', ()=>{
     try { localStorage.setItem(BREATH_AUDIO_LS, breathAudioSel.value); } catch(e){}
@@ -270,24 +271,26 @@ if (breathAudioSel){
 }
 function applyBreathAudioStart(){
   const mode = breathAudioSel ? breathAudioSel.value : 'stop';
-  const wasStartedNature = breathStartedNature;
-  breathStartedNature = false;
+  const prevStarted = breathStartedCh;
+  breathStartedCh = '';
   if (mode === 'stop'){
     if (ctx.radio.getCurrentName()) ctx.radio.stopKeep();
-  } else if (mode === 'nature'){
-    const ch = ctx.radio.hasChannel('자연의 소리');
-    if (ch && ctx.radio.getCurrentName() === '자연의 소리'){
-      breathStartedNature = wasStartedNature;   // 이미 같은 소리가 재생 중이면 끊거나 다시 로드하지 않습니다
+  } else if (mode === 'meditation' || mode === 'nature'){
+    const targetName = mode === 'meditation' ? '명상 음악' : '자연의 소리';
+    const ch = ctx.radio.hasChannel(targetName);
+    if (ch && ctx.radio.getCurrentName() === targetName){
+      breathStartedCh = prevStarted === targetName ? targetName : '';   // 이미 같은 소리가 재생 중이면 끊거나 다시 로드하지 않습니다
     } else if (ch){
-      breathStartedNature = true;
-      ctx.radio.startByName('자연의 소리');
+      breathStartedCh = targetName;
+      ctx.radio.startByName(targetName);
     }
   }
 }
 function applyBreathAudioStop(){
-  if (breathStartedNature){
-    breathStartedNature = false;
-    if (ctx.radio.getCurrentName() === '자연의 소리') ctx.radio.stopKeep();
+  if (breathStartedCh){
+    const started = breathStartedCh;
+    breathStartedCh = '';
+    if (ctx.radio.getCurrentName() === started) ctx.radio.stopKeep();
   }
 }
 async function keepScreenOn(){
