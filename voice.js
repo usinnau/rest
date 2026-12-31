@@ -1,4 +1,4 @@
-/* voice.js v261231-1950b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261231-1951b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    [공용 가사/싱크] 가사 쪼개기·하이라이트 규칙은 voice-cues.js 한 곳만 수정 (senior.html 과 동시 반영)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
@@ -1806,8 +1806,8 @@ export function mountVoice(panelEl, ctx){
   dialTimer.addEventListener('pointerup', () => {
     if (vcTimerMin <= 0) return;
     vcTimerEnd = Date.now() + vcTimerMin * 60000;
-    vcTimerId = setTimeout(() => { audio.pause(); syncUI(); updateMini(); timerNum.textContent = '0'; timerLabel.textContent = '타이머 끔'; miniPause.classList.remove('timer-on'); miniPause.style.boxShadow=''; vcTimerMin = 0; vcPaintDial(dialTimer, 0); }, vcTimerMin * 60000);
-    timerNum.textContent = vcTimerMin + ':00'; miniPause.classList.add('timer-on'); vcTimerTick = setInterval(() => { const left = Math.max(0, vcTimerEnd - Date.now()); timerNum.textContent = Math.floor(left/60000) + ':' + String(Math.floor(left/1000)%60).padStart(2,'0'); vcPaintDial(dialTimer, timerFrac() * left / (vcTimerMin*60000)); miniPause.style.boxShadow='inset 0 0 0 3px hsl('+Math.round(38+82*left/(vcTimerMin*60000))+' 55% 48%)'; if (left <= 5000) audio.volume = vcVol * left / 5000; if (!left){ clearInterval(vcTimerTick); audio.volume = vcVol; } }, 1000);
+    vcTimerId = setTimeout(() => { audio.pause(); syncUI(); updateMini(); timerNum.textContent = '0'; timerLabel.textContent = '타이머 끔'; miniPause.classList.remove('timer-on'); miniPause.style.background=''; vcTimerMin = 0; vcPaintDial(dialTimer, 0); }, vcTimerMin * 60000);
+    timerNum.textContent = vcTimerMin + ':00'; miniPause.classList.add('timer-on'); vcTimerTick = setInterval(() => { const left = Math.max(0, vcTimerEnd - Date.now()); timerNum.textContent = Math.floor(left/60000) + ':' + String(Math.floor(left/1000)%60).padStart(2,'0'); vcPaintDial(dialTimer, timerFrac() * left / (vcTimerMin*60000)); miniPause.style.background='conic-gradient(var(--gold) '+(left/(vcTimerMin*60000)*360)+'deg, transparent 0deg)'; if (left <= 5000) audio.volume = vcVol * left / 5000; if (!left){ clearInterval(vcTimerTick); audio.volume = vcVol; } }, 1000);
   });
   document.addEventListener('click', e => { if (!sndEl.hidden && !mini.contains(e.target)) sndEl.hidden = true; });
   miniVol.addEventListener('click', () => { sndEl.hidden = !sndEl.hidden; });
