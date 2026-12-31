@@ -522,7 +522,7 @@ function initCandleEvents(){
     candleArenaEl.addEventListener('pointercancel', endSwipe);
   }
   let _cdTgP = null;
-  const loadCdTg = () => (_cdTgP || (_cdTgP = import('./typo-guard.js?v=261231-1240a').catch(()=>{ _cdTgP = null; return null; })));
+  const loadCdTg = () => (_cdTgP || (_cdTgP = import('./typo-guard.js?v=261231-1250a').catch(()=>{ _cdTgP = null; return null; })));
   const wishBtn = $('#candleWishSave');
   const wishConf = $('#candleWishConfirm');
   const wishRowEl = $('#candleWishRow');
@@ -556,6 +556,7 @@ function initCandleEvents(){
     const val = ($('#candleWishInput')?.value || '').trim().slice(0, 40);
     if (!val){ if (wishConf) wishConf.hidden = true; return; }
     d.wish = val;
+    try { localStorage.removeItem('shimteo.draft.v1.candle'); } catch(e){}
     d.wishDate = getToday();
     d.wishes = d.wishes || {};
     d.wishes[getToday()] = val;
@@ -628,7 +629,7 @@ function initCandleEvents(){
       isOpen = true;
       candleSmokePlayed = false;
       renderCandleTab();
-      try { import('./typo-guard.js?v=261231-1240a').catch(()=>{}); } catch(e){}
+      try { import('./typo-guard.js?v=261231-1250a').then(tg => { if (tg && tg.attachDraftCounter) tg.attachDraftCounter($('#candleWishInput'), { key: 'candle', max: 40 }); }).catch(()=>{}); } catch(e){}
     },
     close() {
       isOpen = false;

@@ -746,6 +746,24 @@ function checkText(text, limit = 20){
     }
   }
 
+  // J) 개인정보 사전 알림 (공개 글 노출 방지 · 자동 삭제/수정 없이 사용자가 직접 확인)
+  const privacyRules = [
+    { re: /(?:01[016789][-\s.]?\d{3,4}[-\s.]?\d{4}|0[2-6]\d?[-\s.]\d{3,4}[-\s.]\d{4})/g, msg: '전화번호가 포함된 것 같아요. 공개 글이면 지워 주세요.' },
+    { re: /\d{6}\s*-\s*[1-4]\d{6}/g, msg: '주민등록번호 형식이에요. 절대 올리지 마세요.' },
+    { re: /[\w.+-]+@[\w-]+\.[\w.-]{2,}/g, msg: '이메일 주소가 포함된 것 같아요. 공개 글이면 확인해 주세요.' },
+    { re: /[가-힣]+(?:로|길)\s*\d+(?:-\d+)?(?:\s|$|[,.)])|[가-힣]+(?:아파트|빌라|오피스텔)\s*\d+동\s*\d+호/g, msg: '상세 주소가 포함된 것 같아요. 공개 글이면 확인해 주세요.' },
+  ];
+  for (let i = 0; i < privacyRules.length; i++){
+    const pr = privacyRules[i];
+    pr.re.lastIndex = 0;
+    while ((m = pr.re.exec(raw)) !== null){
+      const s = m.index, e = s + m[0].length;
+      if (!hasOverlap(s, e)){
+        found.push({ start: s, end: e, text: m[0], suggestions: [], message: pr.msg, kind: 'privacy' });
+      }
+    }
+  }
+
   found.sort((a, b) => a.start - b.start);
   return found.slice(0, limit);
 }
@@ -870,8 +888,9 @@ export async function checkBeforeSubmit(text, opts = {}){
       const canFix = fixed !== curText;
       const listHtml = diags.length
         ? diags.slice(0, 6).map((d, idx) => {
-          const chk = isCheckKind(d);
-          const badge = `<span class="tg-badge${chk ? ' is-check' : ''}">${chk ? CHECK_ICO_SVG : TYPO_ICO_SVG}${chk ? '확인' : '오타'}</span>`;
+          const isPriv = d.kind === 'privacy';
+          const chk = !isPriv && isCheckKind(d);
+          const badge = `<span class="tg-badge${chk ? ' is-check' : ''}">${chk ? CHECK_ICO_SVG : TYPO_ICO_SVG}${isPriv ? '주의' : (chk ? '확인' : '오타')}</span>`;
           return d.suggestions.length ? `
           <li class="tg-item${chk ? ' is-check' : ''}">
             <div class="tg-item-body">
@@ -958,6 +977,76 @@ export async function confirmIfNeeded(text, opts = {}){
   return res.text;
 }
 
+// ── 공용 편의 기능: 자동 임시저장 + 실시간 글자 수 카운터 ──
+const DRAFT_PREFIX = 'shimteo.draft.v1.';
+function injectMetaStyle(){
+  if (typeof document === 'undefined' || document.getElementById('tgMetaStyle')) return;
+  const st = document.createElement('style');
+  st.id = 'tgMetaStyle';
+  st.textContent = `.tg-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 2px 6px;font-size:11.5px;color:var(--ink-soft,#7a7368);line-height:1.2}` +
+    `.tg-meta-draft{font-weight:600;color:var(--gold,#9a6f25)}` +
+    `.tg-meta-cnt{margin-left:auto;font-variant-numeric:tabular-nums}` +
+    `.tg-meta-cnt.is-near{color:#b45309;font-weight:700}`;
+  document.head.appendChild(st);
+}
+export function clearDraft(key){
+  if (!key) return;
+  try { localStorage.removeItem(DRAFT_PREFIX + key); } catch(e){}
+}
+export function attachDraftCounter(el, opts = {}){
+  if (!el || el.dataset.tgBound === '1') return;
+  el.dataset.tgBound = '1';
+  injectMetaStyle();
+  const key = opts.key || '';
+  const max = Number(opts.max || el.getAttribute('maxlength') || 0);
+  let bar = opts.barEl || null;
+  let draftEl = null, cntEl = opts.counterEl || null;
+  if (!cntEl){
+    bar = document.createElement('div');
+    bar.className = 'tg-meta';
+    draftEl = document.createElement('span');
+    draftEl.className = 'tg-meta-draft';
+    cntEl = document.createElement('span');
+    cntEl.className = 'tg-meta-cnt';
+    bar.appendChild(draftEl);
+    bar.appendChild(cntEl);
+    el.insertAdjacentElement('afterend', bar);
+  }
+  const updateCnt = () => {
+    if (!cntEl) return;
+    const len = (el.value || '').length;
+    cntEl.textContent = max > 0 ? `${len} / ${max}` : `${len}자`;
+    cntEl.classList.toggle('is-near', max > 0 && len >= Math.floor(max * 0.9));
+  };
+  let restored = false;
+  if (key && !(el.value || '').trim()){
+    try {
+      const saved = localStorage.getItem(DRAFT_PREFIX + key);
+      if (saved && saved.trim()){
+        el.value = max > 0 ? saved.slice(0, max) : saved;
+        restored = true;
+        if (draftEl) draftEl.textContent = '임시저장 불러옴';
+      }
+    } catch(e){}
+  }
+  let tm = null;
+  el.addEventListener('input', () => {
+    updateCnt();
+    if (draftEl && restored && !(el.value || '').trim()){ draftEl.textContent = ''; restored = false; }
+    if (!key) return;
+    clearTimeout(tm);
+    tm = setTimeout(() => {
+      try {
+        const v = el.value || '';
+        if (v.trim()) localStorage.setItem(DRAFT_PREFIX + key, v);
+        else localStorage.removeItem(DRAFT_PREFIX + key);
+      } catch(e){}
+    }, 250);
+  });
+  updateCnt();
+  return { updateCnt, clear: () => { clearDraft(key); if (draftEl) draftEl.textContent = ''; updateCnt(); } };
+}
+
 if (typeof window !== 'undefined'){
-  window.TypoGuard = { preload: preloadTypoGuard, checkBeforeSubmit, confirmIfNeeded, checkText, applyFixes };
+  window.TypoGuard = { preload: preloadTypoGuard, checkBeforeSubmit, confirmIfNeeded, checkText, applyFixes, attachDraftCounter, clearDraft };
 }

@@ -715,7 +715,7 @@ function openLanternWrite(){
   if (ctx.isOffline()){ toast('인터넷 연결 후 연등을 밝힐 수 있습니다'); return; }
   const bg = $('#lanternWriteBg');
   if (!bg) return;
-  loadLtTg();
+  loadLtTg().then(tg => { if (tg && tg.attachDraftCounter) tg.attachDraftCounter($('#lanternWishInput'), { key: mine ? '' : 'lantern', max: 120, counterEl: $('#lanternWishCount') }); });
   const mine = (lanternList || []).find(x => (ctx.getUid() && x.uid === ctx.getUid()));
   const rawMine = mine ? ctx.lanternMine.loadRaw(mine.id) : null;
   $('#lanternWishInput').value = mine ? ((rawMine && rawMine.wish) || mine.wish || '') : '';
@@ -797,7 +797,7 @@ $('#lanternDelYes')?.addEventListener('click', async ()=>{
   }
 });
 let _ltTgP = null;
-const loadLtTg = () => (_ltTgP || (_ltTgP = import('./typo-guard.js?v=261231-1240a').catch(()=>{ _ltTgP = null; return null; })));
+const loadLtTg = () => (_ltTgP || (_ltTgP = import('./typo-guard.js?v=261231-1250a').catch(()=>{ _ltTgP = null; return null; })));
 $('#lanternWriteSave')?.addEventListener('click', async ()=>{
   if (ctx.isOffline()){ toast('인터넷 연결 후 연등을 밝힐 수 있습니다'); return; }
   let rawWish = ($('#lanternWishInput').value || '').trim().slice(0, 120);
@@ -842,6 +842,7 @@ $('#lanternWriteSave')?.addEventListener('click', async ()=>{
     }
     // merge:true 로 날짜를 바꾸지 않을 때는 관리자 종료일(endDate)을 지우지 않습니다.
     await f.setDoc(f.doc(f.db, 'lanterns', docId), payload, { merge: true });
+    try { localStorage.removeItem('shimteo.draft.v1.lantern'); } catch(e){}
     saveLanternMineRaw(docId, rawWish, rawAuthor);
     ctx.nick.save(rawAuthor);
     saveLanternBg(uid, bg, useDate);

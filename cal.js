@@ -7,10 +7,15 @@
 let _tgModP = null;
 function loadTypoGuard(){
   if (_tgModP) return _tgModP;
-  _tgModP = import('./typo-guard.js?v=261231-1240a').catch(()=>{ _tgModP = null; return null; });
+  _tgModP = import('./typo-guard.js?v=261231-1250a').catch(()=>{ _tgModP = null; return null; });
   return _tgModP;
 }
-function preloadTypoGuard(){ setTimeout(()=>{ loadTypoGuard(); }, 120); }
+function preloadTypoGuard(){
+  setTimeout(async ()=>{
+    const tg = await loadTypoGuard();
+    if (tg && tg.attachDraftCounter) tg.attachDraftCounter(noteText, { key: 'cal', max: 1000 });
+  }, 120);
+}
 const CAL_CSS = `  /* note */
   .note-card{padding:20px}
   .note-card h3{font-family:var(--serif);font-size:16px;margin:0 0 4px;font-weight:600;letter-spacing:.03em}
@@ -1951,6 +1956,7 @@ async function saveNote(){
   const wasThought = !!d.thought;
 
   d.note = text; d.thought = true; d.noteAt = new Date().toISOString();
+  try { localStorage.removeItem('shimteo.draft.v1.cal'); } catch(e){}
   if (share && !blocked){ d.shared = true; d.sharedAuthor = author; }
   const firstThoughtToday = isToday && !wasThought && !d.thoughtCounted;
   if (firstThoughtToday) d.thoughtCounted = true;

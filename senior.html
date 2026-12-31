@@ -379,7 +379,7 @@
 
 <footer class="sr-foot" aria-label="저작권 및 버전 안내">
   <p style="margin:0">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener">CC BY-NC-ND 4.0</a><br>원전·신청 글 등 제3자 자료는 각 권리자 소유<br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener">https://usinnau.github.io/rest/</a></p>
-  <p class="sr-ver">큰글 모드 · v261231-1240a</p>
+  <p class="sr-ver">큰글 모드 · v261231-1250a</p>
 </footer>
 
 <audio id="sr-audio" preload="none"></audio>
@@ -491,7 +491,7 @@
   }
 
   let _srTgP = null;
-  const loadSrTg = () => (_srTgP || (_srTgP = import('./typo-guard.js?v=261231-1240a').catch(()=>{ _srTgP = null; return null; })));
+  const loadSrTg = () => (_srTgP || (_srTgP = import('./typo-guard.js?v=261231-1250a').catch(()=>{ _srTgP = null; return null; })));
   $('cd-light').onclick = async () => {
     let d = {};
     try { d = JSON.parse(localStorage.getItem('shimteo.candle.v1') || '{}') || {}; } catch(e){}
@@ -508,6 +508,7 @@
     } catch(e){}
     if (!confirm('오늘 올린 소원은 수정할 수 없습니다. 이대로 촛불을 켤까요?')) return;
     d.days = d.days || {}; d.days[ymd] = true; d.litAt = Date.now();
+    try { localStorage.removeItem('shimteo.draft.v1.sr_candle'); } catch(e){}
     if (val){ d.wish = val; d.wishDate = ymd; d.wishes = d.wishes || {}; d.wishes[ymd] = val; }
     try { localStorage.setItem('shimteo.candle.v1', JSON.stringify(d)); } catch(e){}
     paintCandle();
@@ -590,6 +591,7 @@ function maskPersonName(raw){
       const today = new Date(); const ymd = today.getFullYear() + '-' + String(today.getMonth()+1).padStart(2,'0') + '-' + String(today.getDate()).padStart(2,'0');
       const rawAuthor = $('lt-name').value.trim().slice(0, 20) || '익명도반'; const author = maskPersonName(rawAuthor).slice(0, 20) || '익명도반';
       await fsMod.setDoc(fsMod.doc(db, 'lanterns', uid), { uid, date: ymd, wish, author, bg: 'default', endDate: fsMod.deleteField(), createdAt: fsMod.serverTimestamp() }, { merge: true });
+      try { localStorage.removeItem('shimteo.draft.v1.sr_lantern'); } catch(e){}
       try { localStorage.setItem('shimteo.lantern.mine.raw.v1', JSON.stringify({ id: uid, wish: rawWish, author: rawAuthor })); if (rawAuthor !== '익명도반') localStorage.setItem('shimteo_nickname', rawAuthor); } catch(e){}
       ltLoaded = false; loadLanterns();
     } catch(e){ alert('연등을 올리지 못했습니다'); $('lt-light').disabled = false; }
@@ -629,9 +631,9 @@ function maskPersonName(raw){
     if (name === 'posts') loadPosts();
     if (name === 'nikaya') loadNikaya();
     if (name === 'voice') loadVoice();
-    if (name === 'lantern'){ loadLanterns(); loadSrTg(); }
+    if (name === 'lantern'){ loadLanterns(); loadSrTg().then(tg => { if (tg && tg.attachDraftCounter) tg.attachDraftCounter($('lt-wish'), { key: 'sr_lantern', max: 120 }); }); }
     if (name === 'jae') paintJae();
-    if (name === 'candle'){ paintCandle(); loadSrTg(); }
+    if (name === 'candle'){ paintCandle(); loadSrTg().then(tg => { if (tg && tg.attachDraftCounter) tg.attachDraftCounter($('cd-wish'), { key: 'sr_candle', max: 60 }); }); }
     if (name !== 'bow'){ const bv = $('bow-video'); if (bv) bv.pause(); } else { const bv = $('bow-video'); if (bv && !bv.getAttribute('src')){ bv.preload = 'metadata'; bv.src = 'images/bow-chasu.mp4'; } }
     if (name !== 'breath') stopBreath();
   }
