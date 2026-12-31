@@ -1,4 +1,4 @@
-/* voice.js v261231-1936b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261231-1937b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    [공용 가사/싱크] 가사 쪼개기·하이라이트 규칙은 voice-cues.js 한 곳만 수정 (senior.html 과 동시 반영)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
@@ -470,16 +470,16 @@ const VC_ADM_HTML = `
 `;
 const VC_MINI_HTML = `
   <div id="vcMiniPlayer" class="vc-mini" hidden role="region" aria-label="음성공양 미니 플레이어">
+    <div class="vc-snd" id="vcSnd" hidden>
+      <div class="vc-snd-item"><div class="vc-dial" id="vcDialVol" role="slider" aria-label="볼륨" tabindex="0"><span></span><b id="vcVolNum">100</b></div><small>볼륨</small></div>
+      <div class="vc-snd-item"><div class="vc-dial" id="vcDialTimer" role="slider" aria-label="취침 타이머" tabindex="0"><span></span><b id="vcTimerNum">0</b></div><small id="vcTimerLabel">타이머 끔</small></div>
+      <div class="vc-snd-item"><button type="button" class="vc-mini-btn vc-snd-loop" id="vcMiniLoop" aria-pressed="false" aria-label="반복 재생">${VC_ICO.loop}</button><small>반복</small></div>
+    </div>
     <div class="vc-mini-row">
       <button type="button" class="vc-mini-main" id="vcMiniMain" aria-label="음성공양으로 돌아가기"><span class="vc-mini-ico">${VC_ICO.note}</span><span class="vc-mini-t" id="vcMiniTitle"></span></button>
       <button type="button" class="vc-mini-btn" id="vcMiniVol" aria-pressed="false" aria-label="소리 조절">${VC_ICO.vol}</button>
       <span class="vc-mini-pause-wrap"><span class="vc-mini-arrow" id="vcMiniArrow" hidden aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13"/><path d="m6 11 6 6 6-6"/></svg></span><button type="button" class="vc-mini-btn vc-mini-pause" id="vcMiniPause" aria-label="일시정지">${VC_ICO.pause}</button></span>
       <button type="button" class="vc-mini-btn" id="vcMiniStop" aria-label="미니 플레이어 닫기">${VC_ICO.stop}</button>
-    </div>
-    <div class="vc-snd" id="vcSnd" hidden>
-      <div class="vc-snd-item"><div class="vc-dial" id="vcDialVol" role="slider" aria-label="볼륨" tabindex="0"><span></span><b id="vcVolNum">100</b></div><small>볼륨</small></div>
-      <div class="vc-snd-item"><div class="vc-dial" id="vcDialTimer" role="slider" aria-label="취침 타이머" tabindex="0"><span></span><b id="vcTimerNum">0</b></div><small id="vcTimerLabel">타이머 끔</small></div>
-      <div class="vc-snd-item"><button type="button" class="vc-mini-btn vc-snd-loop" id="vcMiniLoop" aria-pressed="false" aria-label="반복 재생">${VC_ICO.loop}</button><small>반복</small></div>
     </div>
     <span class="vc-mini-prog" aria-hidden="true"><span id="vcMiniProg"></span></span>
   </div>
