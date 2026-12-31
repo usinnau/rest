@@ -379,7 +379,7 @@
 
 <footer class="sr-foot" aria-label="저작권 및 버전 안내">
   <p style="margin:0">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener">CC BY-NC-ND 4.0</a><br>원전·신청 글 등 제3자 자료는 각 권리자 소유<br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener">https://usinnau.github.io/rest/</a></p>
-  <p class="sr-ver">큰글 모드 · v261231-1305a</p>
+  <p class="sr-ver">큰글 모드 · v261231-1312a</p>
 </footer>
 
 <audio id="sr-audio" preload="none"></audio>
@@ -808,7 +808,11 @@ function maskPersonName(raw){
         const cnt = parseInt((f.likes && f.likes.integerValue) || '0', 10);
         serverLikes[id] = isFinite(cnt) ? cnt : 0;
         const arr = (f.likedBy && f.likedBy.arrayValue && f.likedBy.arrayValue.values) || [];
-        serverLikedBy[id] = arr.map(v => v.stringValue).filter(Boolean);
+        const uids = arr.map(v => v.stringValue).filter(Boolean);
+        serverLikedBy[id] = uids;
+        if (anon && anon.uid && uids.includes(anon.uid) && likeStore[id] !== anon.uid){
+          likeStore[id] = anon.uid; saveLikes();
+        }
       });
       if (tracks) paintVoice();
     } catch(e){}
@@ -821,8 +825,10 @@ function maskPersonName(raw){
   function likeCount(t){
     const base = serverLikes[t.id] != null ? serverLikes[t.id] : (t.likes || 0);
     const uid = anon && anon.uid;
-    const inSrv = uid && Array.isArray(serverLikedBy[t.id]) && serverLikedBy[t.id].includes(uid);
-    return Math.max(0, base + (!inSrv && likeStore[t.id] ? 1 : 0));
+    const localVal = likeStore[t.id];
+    const inSrv = (uid && Array.isArray(serverLikedBy[t.id]) && serverLikedBy[t.id].includes(uid)) ||
+      (typeof localVal === 'string' && Array.isArray(serverLikedBy[t.id]) && serverLikedBy[t.id].includes(localVal));
+    return Math.max(0, base + (!inSrv && localVal ? 1 : 0));
   }
   async function toggleServerLike(id){
     const wasOn = isLiked(id);
