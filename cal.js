@@ -1820,6 +1820,7 @@ document.addEventListener('pointerdown', e=>{
   const path = e.composedPath ? e.composedPath() : [];
   if (path.includes(notePop) || (e.target.closest && e.target.closest('#notePop'))) return;
   if (e.target.closest && e.target.closest('#ggHelpModal')) return;
+  if (e.target.closest && e.target.closest('.tg-back')) return;
   const anchor = popAnchorEl();
   if (anchor && path.includes(anchor)) return;
   closePop();
@@ -1828,6 +1829,7 @@ document.addEventListener('keydown', e=>{
   if (e.key === 'Escape' && !notePop.hidden){
     const gm = document.getElementById('ggHelpModal');
     if (gm && !gm.hidden) return;
+    if (document.querySelector('.tg-back')) return;
     closePop();
   }
 });
