@@ -1,4 +1,4 @@
-/* voice.js v261231-2259b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261231-2300b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    [공용 가사/싱크] 가사 쪼개기·하이라이트 규칙은 voice-cues.js 한 곳만 수정 (senior.html 과 동시 반영)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
@@ -2371,7 +2371,7 @@ export function mountVoice(panelEl, ctx){
     document.querySelector('.vc-mix-layer')?.remove();
     const layer = document.createElement('div'); layer.className = 'vc-mix-layer';
     const render = () => {
-      layer.innerHTML = '<b>곡 묶음</b>' + ids.map((id,i) => { const tr = tracks.find(x=>x.id===id); return '<div class="vc-mix-row" data-i="'+i+'"><span>'+(tr?tr.title:id)+'</span><button type="button" data-x="'+i+'" aria-label="삭제">×</button></div>'; }).join('') + '<div class="vc-mix-foot"><button type="button" data-send>곡 묶음 보내기</button><button type="button" data-clear>전체 지우기</button></div>';
+      layer.innerHTML = '<b>곡 묶음</b> <small style="color:var(--ink-soft)">끌어서 순서를 바꿀 수 있어요</small>' + ids.map((id,i) => { const tr = tracks.find(x=>x.id===id); return '<div class="vc-mix-row" data-i="'+i+'"><span>'+(tr?tr.title:id)+'</span><button type="button" data-x="'+i+'" aria-label="삭제">×</button></div>'; }).join('') + '<div class="vc-mix-foot"><button type="button" data-send>곡 묶음 보내기</button><button type="button" data-clear>전체 지우기</button></div>';
       layer.querySelectorAll('[data-x]').forEach(b => b.addEventListener('click', () => { ids.splice(+b.dataset.x,1); saveMix(ids); render(); document.querySelectorAll('.vc-mix').forEach(el=>{ el.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h13M4 12h13M4 17h9"/><path d="m17 15 4 2-4 2z" fill="currentColor" stroke="none"/></svg><span>곡 묶음</span>'; }); }));
       layer.querySelector('[data-clear]').addEventListener('click', () => { ids=[]; saveMix(ids); render(); });
       layer.querySelector('[data-send]').addEventListener('click', async () => {
