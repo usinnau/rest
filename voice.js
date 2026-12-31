@@ -1,4 +1,4 @@
-/* voice.js v261231-2001b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261231-2003b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    [공용 가사/싱크] 가사 쪼개기·하이라이트 규칙은 voice-cues.js 한 곳만 수정 (senior.html 과 동시 반영)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
@@ -1824,6 +1824,15 @@ export function mountVoice(panelEl, ctx){
         vcTimerTick = setInterval(() => { const left = Math.max(0, vcTimerEnd - Date.now()); timerNum.textContent = Math.floor(left/60000)+':'+String(Math.floor(left/1000)%60).padStart(2,'0'); if (!left) clearInterval(vcTimerTick); }, 1000);
       }
       return;
+    }
+    if (vcTimerMin > 0){
+      vcTimerPaused = false;
+      vcTimerEnd = Date.now() + vcTimerMin*60000;
+      timerNum.textContent = vcTimerMin + ':00'; timerLabel.textContent = vcTimerMin + '분 뒤 끔';
+      miniPause.classList.add('timer-on');
+      clearTimeout(vcTimerId); clearInterval(vcTimerTick);
+      vcTimerId = setTimeout(() => { audio.pause(); syncUI(); updateMini(); }, vcTimerMin*60000);
+      vcTimerTick = setInterval(() => { const left = Math.max(0, vcTimerEnd - Date.now()); timerNum.textContent = Math.floor(left/60000)+':'+String(Math.floor(left/1000)%60).padStart(2,'0'); miniPause.style.background='conic-gradient(var(--gold) '+(left/(vcTimerMin*60000)*360)+'deg, transparent 0deg)'; if (left<=5000) audio.volume = vcVol*left/5000; if (!left){ clearInterval(vcTimerTick); audio.volume=vcVol; } }, 1000);
     }
   });
   document.addEventListener('click', e => { if (!sndEl.hidden && !mini.contains(e.target)) sndEl.hidden = true; });
