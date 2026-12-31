@@ -697,8 +697,8 @@ try{var _sv=JSON.parse(localStorage.getItem('shimteo.tts.saved')||'null');if(doc
   .candle-bg-veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,10,6,.36) 0%,rgba(14,10,6,.54) 44%,rgba(12,9,5,.90) 76%,#120E09 100%);transition:opacity .7s ease}
   .candle-stage.is-lit:not(.is-resting) .candle-bg-veil{opacity:.56}
   .candle-bg-scene::after{content:"";position:absolute;left:48.3%;top:clamp(86px,23vw,108px);width:clamp(170px,44vw,220px);height:clamp(170px,44vw,220px);transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;opacity:0;background:radial-gradient(circle,rgba(255,248,214,.62) 0%,rgba(255,214,112,.32) 32%,rgba(255,176,62,.11) 58%,transparent 74%);mix-blend-mode:screen;transition:opacity .7s ease}
-  .candle-stage.is-lit:not(.is-resting) .candle-bg-scene::after{opacity:.9;animation:buddhaHaloBreathe 5.4s ease-in-out infinite}
-  @keyframes buddhaHaloBreathe{0%,100%{opacity:.52}50%{opacity:.96}}
+  .candle-stage.is-lit:not(.is-resting) .candle-bg-scene::after{opacity:.66;animation:buddhaHaloBreathe 5.4s ease-in-out infinite}
+  @keyframes buddhaHaloBreathe{0%,100%{opacity:.34}50%{opacity:.66}}
   @media (prefers-reduced-motion:reduce){.candle-stage.is-lit:not(.is-resting) .candle-bg-scene::after{animation:none;opacity:.75}}
   .candle-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;text-align:left}
   .candle-head h2{margin:0;font-family:var(--serif);font-size:18px;font-weight:700;color:#FFE7B3}
@@ -1263,7 +1263,7 @@ function openExternalBrowser(info){
       </div>
     </div>
     <p class="foot-license" style="margin:14px 0 0;font-size:11px;line-height:1.6;opacity:.65">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">CC BY-NC-ND 4.0</a><br>원전·신청 글 등 제3자 자료는 각 권리자 소유<br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">https://usinnau.github.io/rest/</a></p>
-    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261231-0912a</p>
+    <p id="siteVer" style="margin:6px 0 0;font-size:11px;opacity:.55;letter-spacing:.04em">v261231-0916a</p>
   </footer>
 </div>
 
