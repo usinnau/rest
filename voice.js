@@ -1,4 +1,4 @@
-/* voice.js v261231-2318b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v270101-0237b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    [공용 가사/싱크] 가사 쪼개기·하이라이트 규칙은 voice-cues.js 한 곳만 수정 (senior.html 과 동시 반영)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
@@ -1807,7 +1807,7 @@ export function mountVoice(panelEl, ctx){
     if (vcVol===0 && dialVol.dataset.raw && +dialVol.dataset.raw>0) setTimeout(() => { if (vcVol===0) vcPaintDial(dialVol, 0); }, 3000); if (Date.now() - vcDownT < 300 && Math.hypot(e.clientX-vcDownX, e.clientY-vcDownY) < 6){ if (vcVol===0){ vcVol=1; vcMuted=false; audio.volume=1; audio.muted=false; vcPaintDial(dialVol,1); vcPaintVolIcon(1); mini.querySelector('#vcVolNum').textContent='100'; } else { vcMuted = !vcMuted; audio.muted = vcMuted; vcPaintVolIcon(vcMuted?0:vcVol); vcPaintDial(dialVol, vcMuted?0:vcVol); dialVol.querySelector('span').style.transform='rotate('+(180+(vcMuted?0:vcVol)*360)+'deg)'; mini.querySelector('#vcVolNum').textContent = vcMuted ? '0' : Math.round(vcVol*100); } } });
   const timerNum = mini.querySelector('#vcTimerNum');
   let vcTimerEnd = 0, vcTimerTick = 0;
-  const timerFrac = () => vcTimerMin <= 0 ? 0 : vcTimerMin <= 60 ? vcTimerMin/60*0.75 : vcTimerMin <= 120 ? 0.75+(vcTimerMin-60)/60/12 : 0.75+1/12+(vcTimerMin-120)/60/12;
+  const timerFrac = (m) => { m = m===undefined ? vcTimerMin : m; return m <= 0 ? 0 : m <= 60 ? 1/12 + m/60*0.75*11/12 : m <= 120 ? 1/12 + (0.75+(m-60)/60/12)*11/12 : 1/12 + (0.75+1/12+(m-120)/60/12)*11/12; };
   vcDialDrag(dialTimer, timerFrac, v => {
     vcTimerMin = v < 1/12 ? 0 : Math.max(1, Math.round((v-1/12)/(11/12) <= 0.75 ? (v-1/12)/(11/12)/0.75*60 : (v-1/12)/(11/12) <= 0.75+1/12 ? 60+((v-1/12)/(11/12)-0.75)*12*60 : 120+((v-1/12)/(11/12)-0.75-1/12)*12*60));
     vcTimerMin = Math.min(180, vcTimerMin);
@@ -1827,7 +1827,7 @@ export function mountVoice(panelEl, ctx){
         vcTimerEnd = Date.now() + vcTimerMin*60000; miniPause.classList.add('timer-on');
         clearTimeout(vcTimerId); clearInterval(vcTimerTick);
         vcTimerId = setTimeout(() => { audio.pause(); syncUI(); updateMini(); }, vcTimerMin*60000);
-        vcTimerTick = setInterval(() => { const left = Math.max(0, vcTimerEnd - Date.now()); timerNum.textContent = Math.floor(left/60000)+':'+String(Math.floor(left/1000)%60).padStart(2,'0'); if (left<=5000) audio.volume = vcVol*left/5000; if (!left){ clearInterval(vcTimerTick); audio.volume=vcVol; } }, 1000);
+        vcTimerTick = setInterval(() => { const left = Math.max(0, vcTimerEnd - Date.now()); timerNum.textContent = Math.floor(left/60000)+':'+String(Math.floor(left/1000)%60).padStart(2,'0'); vcPaintDial(dialTimer, timerFrac(left/60000)); if (left<=5000) audio.volume = vcVol*left/5000; if (!left){ clearInterval(vcTimerTick); audio.volume=vcVol; } }, 1000);
       } else if (vcTimerEnd && !vcTimerPaused){
         vcTimerPaused = true; vcTimerLeft = Math.max(0, vcTimerEnd - Date.now());
         clearTimeout(vcTimerId); clearInterval(vcTimerTick); timerLabel.textContent = '타이머 일시정지';
@@ -1835,7 +1835,7 @@ export function mountVoice(panelEl, ctx){
         vcTimerPaused = false; vcTimerEnd = Date.now() + vcTimerLeft;
         timerLabel.textContent = Math.ceil(vcTimerLeft/60000) + '분 뒤 끔';
         vcTimerId = setTimeout(() => { audio.pause(); syncUI(); updateMini(); }, vcTimerLeft);
-        vcTimerTick = setInterval(() => { const left = Math.max(0, vcTimerEnd - Date.now()); timerNum.textContent = Math.floor(left/60000)+':'+String(Math.floor(left/1000)%60).padStart(2,'0'); if (!left) clearInterval(vcTimerTick); }, 1000);
+        vcTimerTick = setInterval(() => { const left = Math.max(0, vcTimerEnd - Date.now()); timerNum.textContent = Math.floor(left/60000)+':'+String(Math.floor(left/1000)%60).padStart(2,'0'); vcPaintDial(dialTimer, timerFrac(left/60000)); if (!left) clearInterval(vcTimerTick); }, 1000);
       }
       return;
     }
@@ -1846,7 +1846,7 @@ export function mountVoice(panelEl, ctx){
       miniPause.classList.add('timer-on');
       clearTimeout(vcTimerId); clearInterval(vcTimerTick);
       vcTimerId = setTimeout(() => { audio.pause(); syncUI(); updateMini(); }, vcTimerMin*60000);
-      vcTimerTick = setInterval(() => { const left = Math.max(0, vcTimerEnd - Date.now()); timerNum.textContent = Math.floor(left/60000)+':'+String(Math.floor(left/1000)%60).padStart(2,'0'); miniPause.style.background='conic-gradient(var(--gold) '+(left/(vcTimerMin*60000)*360)+'deg, transparent 0deg)'; if (left<=5000) audio.volume = vcVol*left/5000; if (!left){ clearInterval(vcTimerTick); audio.volume=vcVol; } }, 1000);
+      vcTimerTick = setInterval(() => { const left = Math.max(0, vcTimerEnd - Date.now()); timerNum.textContent = Math.floor(left/60000)+':'+String(Math.floor(left/1000)%60).padStart(2,'0'); vcPaintDial(dialTimer, timerFrac(left/60000)); miniPause.style.background='conic-gradient(var(--gold) '+(left/(vcTimerMin*60000)*360)+'deg, transparent 0deg)'; if (left<=5000) audio.volume = vcVol*left/5000; if (!left){ clearInterval(vcTimerTick); audio.volume=vcVol; } }, 1000);
     }
   });
   document.addEventListener('click', e => { if (!sndEl.hidden && !mini.contains(e.target)) sndEl.hidden = true; });
