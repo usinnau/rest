@@ -1762,6 +1762,7 @@ export function mountVoice(panelEl, ctx){
   const titleFromLyrics = v => clip(String(v || '').split('\n').map(x => x.trim()).find(Boolean) || '무제', VC_MAX.title);
   function openReq(){
     navView('request'); msgEl.hidden = true;
+    loadVcTg();
     try { const n = $('#vcInAuthor'); if (!n.value && ctx.nick) n.value = clip(ctx.nick.get(), VC_MAX.author); } catch(e){}
     try { $('#vcInTitle').focus({ preventScroll: true }); } catch(e){}
     /* 목록 버튼까지 보이게: 폼 맨 위(목록 버튼)가 상단 바 아래에 오도록 맞춥니다 */
@@ -1944,7 +1945,7 @@ export function mountVoice(panelEl, ctx){
   $('#vcReqBack').addEventListener('click', backToList);
   $('#vcDoneBack').addEventListener('click', backToList);
   let _vcTgP = null;
-  const loadVcTg = () => (_vcTgP || (_vcTgP = import('./typo-guard.js?v=261231-1216a').catch(()=>{ _vcTgP = null; return null; })));
+  const loadVcTg = () => (_vcTgP || (_vcTgP = import('./typo-guard.js?v=261231-1222a').catch(()=>{ _vcTgP = null; return null; })));
   $('#vcSubmit').addEventListener('click', async () => {
     if (busy) return;
     if (lyrEl.value.replace(/\s/g, '').length < 20){

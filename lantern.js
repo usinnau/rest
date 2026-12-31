@@ -715,6 +715,7 @@ function openLanternWrite(){
   if (ctx.isOffline()){ toast('인터넷 연결 후 연등을 밝힐 수 있습니다'); return; }
   const bg = $('#lanternWriteBg');
   if (!bg) return;
+  loadLtTg();
   const mine = (lanternList || []).find(x => (ctx.getUid() && x.uid === ctx.getUid()));
   const rawMine = mine ? ctx.lanternMine.loadRaw(mine.id) : null;
   $('#lanternWishInput').value = mine ? ((rawMine && rawMine.wish) || mine.wish || '') : '';
@@ -796,7 +797,7 @@ $('#lanternDelYes')?.addEventListener('click', async ()=>{
   }
 });
 let _ltTgP = null;
-const loadLtTg = () => (_ltTgP || (_ltTgP = import('./typo-guard.js?v=261231-1216a').catch(()=>{ _ltTgP = null; return null; })));
+const loadLtTg = () => (_ltTgP || (_ltTgP = import('./typo-guard.js?v=261231-1222a').catch(()=>{ _ltTgP = null; return null; })));
 $('#lanternWriteSave')?.addEventListener('click', async ()=>{
   if (ctx.isOffline()){ toast('인터넷 연결 후 연등을 밝힐 수 있습니다'); return; }
   let rawWish = ($('#lanternWishInput').value || '').trim().slice(0, 120);
