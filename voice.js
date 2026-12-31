@@ -391,7 +391,7 @@ const VC_HTML = `
         <button type="button" class="vc-btn pri vc-submit" id="vcSubmit">신청하기</button>
         <p class="vc-note">글 500자 · 이름을 비워 두시면 익명으로 남고, 이름은 가려서 저장해요. 신청하신 글은 새벽에 노래로 빚어져 <b>음성공양</b> 목록에 올라갑니다.</p>
         <p class="vc-note">본인이 쓴 글이거나 사용 허락을 받은 글만 올려 주세요.</p>
-        <p class="vc-note">신청은 대기 중 최대 3건까지 올릴 수 있고, 하루에 한 건씩 차례로 빚어 드립니다. 한 건이 끝나면 자리가 비어 다시 신청하실 수 있습니다.</p>
+        <p class="vc-note">신청은 한 분이 대기 중 최대 3건까지 올릴 수 있습니다. 사용자 신청은 하루 10건씩 차례로 빚어 드리며, 넘는 신청은 다음 날 차례로 넘어갑니다.</p>
         <p class="vc-note">마음쉼터의 뜻과 맞지 않는 글은 조용히 정리될 수 있습니다.</p>
       </div>
     </div>
@@ -400,7 +400,7 @@ const VC_HTML = `
       <div class="vc-card vc-done">
         <span class="vc-done-ico">${VC_ICO.check}</span>
         <h3>마음을 올려 주셔서 고맙습니다</h3>
-        <p>새벽에 조용히 노래로 빚어 <b>음성공양</b>에 한 곡으로 올려 드리겠습니다.</p>
+        <p id="vcDoneMsg">새벽에 조용히 노래로 빚어 <b>음성공양</b>에 한 곡으로 올려 드리겠습니다.</p>
         <div class="vc-cta-row" style="justify-content:center">
           <button type="button" class="vc-btn" id="vcDoneBack">목록으로 돌아가기</button>
         </div>
@@ -1766,14 +1766,53 @@ export function mountVoice(panelEl, ctx){
   /* 쉬는글·오늘의 발원·니까야 듣기(TTS)가 시작되면 음성공양은 멈추되 미니 플레이어 창은 그대로 둡니다 */
   document.addEventListener('shimteo-tts-start', () => { if (curId && !audio.paused){ try { audio.pause(); } catch(_){} } });
 
-  /* ---------- 신청(만들어주기) ---------- */
+  /* ---------- 신청(만들어주기) — 하루 10건 정원 · 자동 이월 · 이틀치 초과 시 잠시 쉼 ---------- */
+  const VC_DAILY_CAP = 10;
+  const VC_MAX_WAIT = 30; /* 오늘 10(0..9) + 내일 10(10..19) + 모레 10(20..29), 30건 이상이면 잠시 쉼 */
+  const VC_USER_LIMIT = 3;
+  const vcSlotLabel = pos => (pos < VC_DAILY_CAP ? '오늘 차례' : pos < VC_DAILY_CAP * 2 ? '내일 차례' : '모레 차례');
+  async function fetchWaitingQueue(f){
+    const doneIds = new Set(tracks.map(t => t.reqId).filter(Boolean));
+    const snap = await f.getDocs(f.query(f.collection(f.db, 'voice_requests'), f.orderBy('createdAt', 'asc'), f.limit(80)));
+    const allWaiting = [];
+    snap.forEach(d => {
+      if (doneIds.has(d.id)) return;
+      allWaiting.push(Object.assign({ id: d.id }, d.data()));
+    });
+    const userWaiting = allWaiting.filter(it => (it.author || '') !== '도반');
+    const slotMap = new Map();
+    userWaiting.forEach((it, idx) => slotMap.set(it.id, vcSlotLabel(idx)));
+    return { allWaiting, userWaiting, slotMap };
+  }
   function say(text){ msgEl.textContent = text; msgEl.hidden = false; }
   const titleFromLyrics = v => clip(String(v || '').split('\n').map(x => x.trim()).find(Boolean) || '무제', VC_MAX.title);
+  async function checkReqBeforeOpen(){
+    const subBtn = $('#vcSubmit');
+    if (subBtn){ subBtn.disabled = false; subBtn.textContent = '신청하기'; }
+    try {
+      const f = await ctx.readyForWrite();
+      const uid = ctx.getUid ? ctx.getUid() : '';
+      if (!f || !uid) return;
+      const q = await fetchWaitingQueue(f);
+      const myWaiting = q.allWaiting.filter(it => it.uid === uid).length;
+      if (q.userWaiting.length >= VC_MAX_WAIT){
+        say('대기가 많아 잠시 접수를 쉬어요. 앞선 신청이 빚어지면 다시 열려요.');
+        if (subBtn){ subBtn.disabled = true; subBtn.textContent = '잠시 접수 쉬는 중'; }
+      } else if (myWaiting >= VC_USER_LIMIT){
+        say('이미 대기 중인 신청이 3건이에요. 한 건이 완성되면 다시 올리실 수 있어요.');
+        if (subBtn){ subBtn.disabled = true; subBtn.textContent = '대기 3건 가득 참'; }
+      } else if (q.userWaiting.length >= VC_DAILY_CAP){
+        const nextSlot = vcSlotLabel(q.userWaiting.length);
+        say(`오늘 차례가 차서 지금 올리시면 "${nextSlot}"로 접수돼요.`);
+      }
+    } catch(e){}
+  }
   function openReq(){
     navView('request'); msgEl.hidden = true;
     loadVcTg().then(tg => { if (tg && tg.attachDraftCounter) tg.attachDraftCounter($('#vcInLyrics'), { key: 'voice_lyrics', max: 500, counterEl: $('#vcCount') }); });
     try { const n = $('#vcInAuthor'); if (!n.value && ctx.nick) n.value = clip(ctx.nick.get(), VC_MAX.author); } catch(e){}
     try { $('#vcInTitle').focus({ preventScroll: true }); } catch(e){}
+    checkReqBeforeOpen();
     /* 목록 버튼까지 보이게: 폼 맨 위(목록 버튼)가 상단 바 아래에 오도록 맞춥니다 */
     const toFormTop = () => {
       const b = $('#vcReqBack'); if (!b) return;
@@ -1799,11 +1838,12 @@ export function mountVoice(panelEl, ctx){
       const f = await ctx.readyForWrite();
       const uid = ctx.getUid ? ctx.getUid() : '';
       if (!f || !uid){ say('지금은 잠시 연결이 닿지 않았어요. 조금 뒤에 다시 올려 주세요.'); return; }
-      /* 대기 중 최대 3건: 이미 빚어진 곡(reqId 등록)은 대기로 세지 않습니다 */
-      const mineSnap = await f.getDocs(f.query(f.collection(f.db, 'voice_requests'), f.where('uid', '==', uid), f.limit(20)));
-      const doneIds = new Set(tracks.map(t => t.reqId).filter(Boolean));
-      let waitingCount = 0; mineSnap.forEach(d => { if (!doneIds.has(d.id)) waitingCount++; });
-      if (waitingCount >= 3){ say('지금 대기 중인 신청이 3건이라 더 올릴 수 없어요. 하루에 한 건씩 차례로 빚어 드리니, 한 건이 끝나면 다시 신청해 주세요.'); return; }
+      /* 대기 중 최대 3건 · 하루 10건 정원(오버 시 내일/모레 자동 이월 · 30건 이상 시 잠시 쉼) */
+      const q = await fetchWaitingQueue(f);
+      const waitingCount = q.allWaiting.filter(it => it.uid === uid).length;
+      if (waitingCount >= VC_USER_LIMIT){ say('이미 대기 중인 신청이 3건이에요. 한 건이 완성되면 다시 올리실 수 있어요.'); return; }
+      if (q.userWaiting.length >= VC_MAX_WAIT){ say('대기가 많아 잠시 접수를 쉬어요. 앞선 신청이 빚어지면 다시 열려요.'); return; }
+      const assignedSlot = (author === '도반') ? '오늘 차례' : vcSlotLabel(q.userWaiting.length);
       const kindIn = ($('#vcKind') && $('#vcKind').value === 'narration') ? 'narration' : 'song';
       const vocalEl = panelEl.querySelector('input[name="vcVocal"]:checked');
       const vRaw = vocalEl ? vocalEl.value : 'female';
@@ -1817,6 +1857,12 @@ export function mountVoice(panelEl, ctx){
       if (rawAuthor && ctx.nick){ try { ctx.nick.save(rawAuthor); } catch(e){} }
       $('#vcInTitle').value = ''; $('#vcInAuthor').value = ''; lyrEl.value = ''; moodSel = VC_MOOD_AUTO; paintMoods(); paintCount();
       try { localStorage.removeItem('shimteo.draft.v1.voice_lyrics'); } catch(e){}
+      const doneMsg = $('#vcDoneMsg');
+      if (doneMsg){
+        if (assignedSlot === '내일 차례') doneMsg.innerHTML = '<b>오늘 차례가 차서 내일 차례로 접수됐어요.</b><br>차례대로 정성껏 빚어 <b>음성공양</b>에 올려 드리겠습니다.';
+        else if (assignedSlot === '모레 차례') doneMsg.innerHTML = '<b>오늘·내일 차례가 차서 모레 차례로 접수됐어요.</b><br>차례대로 정성껏 빚어 <b>음성공양</b>에 올려 드리겠습니다.';
+        else doneMsg.innerHTML = '새벽에 조용히 노래로 빚어 <b>음성공양</b>에 한 곡으로 올려 드리겠습니다.';
+      }
       navView('done', true); scrollTop(); loadMine();
     } catch (e) {
       const s = String((e && e.code) || '') + ' ' + String((e && e.message) || '');
@@ -2023,10 +2069,8 @@ export function mountVoice(panelEl, ctx){
       const f = await ctx.readyForWrite();
       const uid = ctx.getUid ? ctx.getUid() : '';
       if (!f || !uid){ host.hidden = true; return; }
-      const snap = await f.getDocs(f.query(f.collection(f.db, 'voice_requests'), f.where('uid', '==', uid), f.limit(20)));
-      const items = []; snap.forEach(d => items.push(Object.assign({ id: d.id }, d.data())));
-      const doneReqIds = new Set(tracks.map(t => t.reqId).filter(Boolean));
-      const waiting = items.filter(it => !doneReqIds.has(it.id));
+      const q = await fetchWaitingQueue(f);
+      const waiting = q.allWaiting.filter(it => it.uid === uid);
       waiting.sort((a, b) => vcMs(b.createdAt) - vcMs(a.createdAt));
       box.textContent = '';
       if (!waiting.length){ host.hidden = true; return; }
@@ -2034,7 +2078,8 @@ export function mountVoice(panelEl, ctx){
         const row = document.createElement('div'); row.className = 'vc-mine-item';
         const tx = document.createElement('span'); tx.className = 'vc-mine-t';
         tx.textContent = (it.title || '고요한 멜로디') + ' · ' + (it.mood || '') + ' · ' + kindLbl(it) + ((it.instrumental || !String(it.lyrics || '').trim()) ? ' · 연주곡' : '');
-        const bd = document.createElement('span'); bd.className = 'vc-wait'; bd.textContent = '대기 중';
+        const bd = document.createElement('span'); bd.className = 'vc-wait';
+        bd.textContent = q.slotMap.get(it.id) || '오늘 차례';
         row.append(tx, bd); box.appendChild(row);
       });
       host.hidden = false;
