@@ -2666,7 +2666,7 @@ function renderJaeTab(){
       : (editing ? '위패 내용을 고쳤습니다 🙏' : '아미타부처님 전에 영가님을 모셨습니다 🙏'));
   };
   let _jaeTgP = null;
-  const loadJaeTg = () => (_jaeTgP || (_jaeTgP = import('./typo-guard.js?v=261231-1222a').catch(()=>{ _jaeTgP = null; return null; })));
+  const loadJaeTg = () => (_jaeTgP || (_jaeTgP = import('./typo-guard.js?v=261231-1231a').catch(()=>{ _jaeTgP = null; return null; })));
   if (saveBtn) saveBtn.addEventListener('click', async ()=>{
     const wEl = $('#jaeWishInput');
     const wVal = (wEl?.value || '').trim().slice(0, 80);
@@ -2722,7 +2722,7 @@ function renderJaeTab(){
       if (jaeDayTimerStart) jaeDayTimerStart();
       renderJaeTab();
       ctx.syncSmartNotifyHint();
-      try { import('./typo-guard.js?v=261231-1222a').catch(()=>{}); } catch(e){}
+      try { import('./typo-guard.js?v=261231-1231a').catch(()=>{}); } catch(e){}
     },
     close(){
       jaeOpen = false;

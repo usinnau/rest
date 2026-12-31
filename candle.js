@@ -522,7 +522,7 @@ function initCandleEvents(){
     candleArenaEl.addEventListener('pointercancel', endSwipe);
   }
   let _cdTgP = null;
-  const loadCdTg = () => (_cdTgP || (_cdTgP = import('./typo-guard.js?v=261231-1222a').catch(()=>{ _cdTgP = null; return null; })));
+  const loadCdTg = () => (_cdTgP || (_cdTgP = import('./typo-guard.js?v=261231-1231a').catch(()=>{ _cdTgP = null; return null; })));
   const wishBtn = $('#candleWishSave');
   const wishConf = $('#candleWishConfirm');
   const wishRowEl = $('#candleWishRow');
@@ -628,7 +628,7 @@ function initCandleEvents(){
       isOpen = true;
       candleSmokePlayed = false;
       renderCandleTab();
-      try { import('./typo-guard.js?v=261231-1222a').catch(()=>{}); } catch(e){}
+      try { import('./typo-guard.js?v=261231-1231a').catch(()=>{}); } catch(e){}
     },
     close() {
       isOpen = false;
