@@ -1,4 +1,4 @@
-/* voice.js v261230-2122a — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261231-1653b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    [공용 가사/싱크] 가사 쪼개기·하이라이트 규칙은 voice-cues.js 한 곳만 수정 (senior.html 과 동시 반영)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
@@ -647,7 +647,7 @@ export function mountVoice(panelEl, ctx){
           /* cues가 {t,text} 객체로 잘못 등록돼도 싱크가 깨지지 않게 배열로 바꿔 읽습니다. */
           cues: Array.isArray(t.cues) ? t.cues.map(c => Array.isArray(c) ? c : [+(c && (c.t != null ? c.t : c.time)) || 0, String((c && c.text) || '')]).filter(c => c[1]) : t.cues
         }));
-        pickData = (d && d.pick && d.pick.id) ? { id: String(d.pick.id), reason: String(d.pick.reason || '') } : null;
+        pickData = (d && typeof d.pick === 'string' && d.pick) ? { id: d.pick, reason: '' } : ((d && d.pick && d.pick.id) ? { id: String(d.pick.id), reason: String(d.pick.reason || '') } : null);
       })
       .catch(() => { tracks = []; pickData = null; loadP = null; })
       .then(() => { renderPick(); if (view === 'list') { renderList(); syncUI(); } if (ctx.isAdminUrl) renderAdmTracks(); });
@@ -1223,7 +1223,7 @@ export function mountVoice(panelEl, ctx){
     syncUI();
   }
   /* ---------- 화면 꺼짐 이어듣기: 미디어 세션 + 다음 곡 미리 받기 + 깨어날 때 복구 ---------- */
-  let preId = '', preUrl = '', curBlobUrl = '', expectPlay = false, preFailId = '';
+  let preId = '', preUrl = '', curBlobUrl = '', expectPlay = false, preFailId = '', interruptedBySystem = false;
   function nextQueueId(){
     if (playTable.length < 2) return '';
     const ni = (tableIdx + 1) % playTable.length;
@@ -1242,11 +1242,14 @@ export function mountVoice(panelEl, ctx){
   function updateMediaSession(t){
     if (!('mediaSession' in navigator)) return;
     try {
-      navigator.mediaSession.metadata = new MediaMetadata({ title: t.title || '무제', artist: t.author || '마음쉼터', album: '마음쉼터 음성공양' });
+      navigator.mediaSession.metadata = new MediaMetadata({ title: t.title || '무제', artist: t.author || '마음쉼터', album: '마음쉼터 음성공양', artwork: [{ src: './images/icon-192.png', sizes: '192x192', type: 'image/png' }] });
       navigator.mediaSession.playbackState = audio.paused ? 'paused' : 'playing';
       navigator.mediaSession.setActionHandler('play', () => { expectPlay = true; const p = audio.play(); if (p && p.catch) p.catch(() => {}); });
       navigator.mediaSession.setActionHandler('pause', () => { expectPlay = false; audio.pause(); });
       navigator.mediaSession.setActionHandler('nexttrack', () => { if (playTable.length >= 2){ const ni = (tableIdx + 1) % playTable.length; playTrack(playTable[ni], true, true); } });
+      navigator.mediaSession.setActionHandler('seekbackward', d => { try { audio.currentTime = Math.max(0, audio.currentTime - ((d && d.seekOffset) || 10)); } catch(e){} });
+      navigator.mediaSession.setActionHandler('seekforward', d => { try { audio.currentTime = Math.min(audio.duration || audio.currentTime + 10, audio.currentTime + ((d && d.seekOffset) || 10)); } catch(e){} });
+      navigator.mediaSession.setActionHandler('seekto', d => { if (d && isFinite(d.seekTime)){ try { audio.currentTime = d.seekTime; } catch(e){} } });
       navigator.mediaSession.setActionHandler('previoustrack', () => {
         if (playTable.length < 2) return;
         let pi = tableIdx - 1; if (pi < 0) pi = playTable.length - 1;
@@ -1254,8 +1257,29 @@ export function mountVoice(panelEl, ctx){
       });
     } catch(e){}
   }
-  audio.addEventListener('play', () => { expectPlay = true; const t = tracks.find(x => x.id === curId); if (t) updateMediaSession(t); });
-  audio.addEventListener('pause', () => { if (!audio.ended) expectPlay = false; if ('mediaSession' in navigator){ try { navigator.mediaSession.playbackState = 'paused'; } catch(e){} } });
+  function updatePositionState(){
+    if (!('mediaSession' in navigator) || !navigator.mediaSession.setPositionState) return;
+    if (!isFinite(audio.duration) || audio.duration <= 0) return;
+    try { navigator.mediaSession.setPositionState({ duration: audio.duration, playbackRate: audio.playbackRate || 1, position: Math.min(audio.currentTime || 0, audio.duration) }); } catch(e){}
+  }
+  /* 지원하는 브라우저에서는 음악 재생 세션임을 선언합니다. 통화 같은 외부 중단 뒤 복귀 신호를 받으면 이어 재생합니다. */
+  try {
+    if ('audioSession' in navigator){
+      navigator.audioSession.type = 'playback';
+      navigator.audioSession.addEventListener('statechange', () => {
+        if (navigator.audioSession.state === 'interrupted'){ if (!audio.paused || expectPlay) interruptedBySystem = true; return; }
+        if (navigator.audioSession.state === 'active' && interruptedBySystem){
+          interruptedBySystem = false;
+          if (expectPlay && audio.paused){ const p = audio.play(); if (p && p.catch) p.catch(() => {}); }
+        }
+      });
+    }
+  } catch(e){}
+  audio.addEventListener('play', () => { expectPlay = true; const t = tracks.find(x => x.id === curId); if (t) updateMediaSession(t); updatePositionState(); });
+  audio.addEventListener('pause', () => { if (!audio.ended && !interruptedBySystem) expectPlay = false; if ('mediaSession' in navigator){ try { navigator.mediaSession.playbackState = 'paused'; } catch(e){} } updatePositionState(); });
+  audio.addEventListener('loadedmetadata', updatePositionState);
+  audio.addEventListener('seeked', updatePositionState);
+  audio.addEventListener('ratechange', updatePositionState);
   audio.addEventListener('timeupdate', () => {
     if (playTable.length < 2 || audio.paused || !isFinite(audio.duration) || !audio.duration) return;
     if (audio.duration - audio.currentTime <= 20) preloadNext();
