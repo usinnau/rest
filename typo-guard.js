@@ -574,7 +574,7 @@ export async function checkBeforeSubmit(text, opts = {}){
           <div class="tg-actions">
             <button type="button" class="tg-btn" data-tg="cancel">${diags.length && !canFix ? '다시 고치기' : '취소'}</button>
             <button type="button" class="tg-btn${canFix ? '' : ' primary'}" data-tg="keep">${!diags.length ? '등록하기' : (changedOne ? '고친 대로 등록' : '수정 없이 등록')}</button>
-            ${canFix ? '<button type="button" class="tg-btn primary" data-tg="fix">고쳐서 등록</button>' : ''}
+            ${canFix ? '<button type="button" class="tg-btn primary" data-tg="fix">모두 고쳐 등록</button>' : ''}
           </div>
         </div>`;
     };
