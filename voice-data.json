@@ -1,5 +1,5 @@
 {
-  "rev": 45,
+  "rev": 46,
   "updated": "2027-01-01",
   "tracks": [
     {
@@ -2464,7 +2464,7 @@
       "src": "audio/voice/2027-01-01-last-bell-of-the-year.m4a",
       "instrumental": false,
       "hidden": false,
-      "bg": "images/voice/req-RGiLsbT7do95kgwTx9o9.webp",
+      "bg": "images/voice/req-RGiLsbT7do95kgwTx9o9.webp?v=270101b",
       "likes": 0
     },
     {
@@ -2524,7 +2524,7 @@
       "src": "audio/voice/2027-01-01-snowflakes-on-eaves.m4a",
       "instrumental": false,
       "hidden": false,
-      "bg": "images/voice/req-pASHTVnum7ciNiLc9dLY.webp",
+      "bg": "images/voice/req-pASHTVnum7ciNiLc9dLY.webp?v=270101b",
       "likes": 0
     },
     {
@@ -2656,7 +2656,7 @@
       "src": "audio/voice/2027-01-01-small-light-in-stillness.m4a",
       "instrumental": false,
       "hidden": false,
-      "bg": "images/voice/req-YhVkAalZMp5O3LqsOb5Z.webp",
+      "bg": "images/voice/req-YhVkAalZMp5O3LqsOb5Z.webp?v=270101b",
       "likes": 0
     },
     {
@@ -2708,7 +2708,7 @@
       "src": "audio/voice/2027-01-01-first-wave-of-new-year.m4a",
       "instrumental": false,
       "hidden": false,
-      "bg": "images/voice/req-XeJOcg6vHIarn1Z1E1SL.webp",
+      "bg": "images/voice/req-XeJOcg6vHIarn1Z1E1SL.webp?v=270101b",
       "likes": 0
     },
     {
@@ -2764,7 +2764,7 @@
       "src": "audio/voice/2027-01-01-life-gratitude.m4a",
       "instrumental": false,
       "hidden": false,
-      "bg": "images/voice/req-pigBj8LM6wPLpxVt9s0O.webp",
+      "bg": "images/voice/req-pigBj8LM6wPLpxVt9s0O.webp?v=270101b",
       "likes": 0
     }
   ],
