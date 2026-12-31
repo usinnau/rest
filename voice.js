@@ -1,4 +1,4 @@
-/* voice.js v261231-2015b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261231-2018b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    [공용 가사/싱크] 가사 쪼개기·하이라이트 규칙은 voice-cues.js 한 곳만 수정 (senior.html 과 동시 반영)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
@@ -1788,7 +1788,7 @@ export function mountVoice(panelEl, ctx){
     waves.forEach((w,i)=>{ w.style.opacity = v >= (i+1)*0.3 ? '1' : '.15'; });
     miniVol.classList.toggle('muted', v===0 || vcMuted);
   }
-  vcDialDrag(dialVol, () => vcVol, v => { v = v < 1/12 ? 0 : Math.round(v*100)/100; vcVol = v; vcMuted = false; audio.volume = v; audio.muted = false; miniVol.setAttribute('aria-pressed','false'); vcPaintDial(dialVol, v); vcPaintVolIcon(v); miniVol.classList.toggle('muted', v===0); mini.querySelector('#vcVolNum').textContent = Math.round(v*100); });
+  vcDialDrag(dialVol, () => vcVol, v => { v = (v < 1/12 && v < vcVol) ? 0 : Math.max(0.01, Math.round(v*100)/100); if (v>=1) v=1; vcVol = v; vcMuted = false; audio.volume = v; audio.muted = false; miniVol.setAttribute('aria-pressed','false'); vcPaintDial(dialVol, v); vcPaintVolIcon(v); miniVol.classList.toggle('muted', v===0); mini.querySelector('#vcVolNum').textContent = Math.round(v*100); });
   let vcDownT = 0, vcDownX = 0, vcDownY = 0;
   dialVol.addEventListener('pointerdown', e => { vcDownT = Date.now(); vcDownX = e.clientX; vcDownY = e.clientY; });
   dialVol.addEventListener('pointerup', e => { if (Date.now() - vcDownT < 300 && Math.hypot(e.clientX-vcDownX, e.clientY-vcDownY) < 6){ if (vcVol===0){ vcVol=1; vcMuted=false; audio.volume=1; audio.muted=false; vcPaintDial(dialVol,1); vcPaintVolIcon(1); mini.querySelector('#vcVolNum').textContent='100'; } else { vcMuted = !vcMuted; audio.muted = vcMuted; vcPaintVolIcon(vcMuted?0:vcVol); vcPaintDial(dialVol, vcMuted?0:vcVol); dialVol.querySelector('span').style.transform='rotate('+(180+(vcMuted?0:vcVol)*360)+'deg)'; mini.querySelector('#vcVolNum').textContent = vcMuted ? '0' : Math.round(vcVol*100); } } });
@@ -1796,7 +1796,7 @@ export function mountVoice(panelEl, ctx){
   let vcTimerEnd = 0, vcTimerTick = 0;
   const timerFrac = () => vcTimerMin <= 0 ? 0 : vcTimerMin <= 60 ? vcTimerMin/60*0.75 : vcTimerMin <= 120 ? 0.75+(vcTimerMin-60)/60/12 : 0.75+1/12+(vcTimerMin-120)/60/12;
   vcDialDrag(dialTimer, timerFrac, v => {
-    vcTimerMin = v < 1/12 ? 0 : Math.max(1, Math.round(v <= 0.75 ? v/0.75*60 : v <= 0.75+1/12 ? 60+(v-0.75)*12*60 : 120+(v-0.75-1/12)*12*60));
+    vcTimerMin = (v < 1/12 && timerFrac() > v) ? 0 : Math.max(1, Math.round(v <= 0.75 ? v/0.75*60 : v <= 0.75+1/12 ? 60+(v-0.75)*12*60 : 120+(v-0.75-1/12)*12*60));
     vcTimerMin = Math.min(180, vcTimerMin);
     vcPaintDial(dialTimer, timerFrac());
     timerNum.textContent = Math.round(vcTimerMin);
