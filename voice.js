@@ -1775,6 +1775,8 @@ export function mountVoice(panelEl, ctx){
   const VC_DAILY_CAP = 10;
   const VC_MAX_WAIT = 30; /* 오늘 10(0..9) + 내일 10(10..19) + 모레 10(20..29), 30건 이상이면 잠시 쉼 */
   const VC_USER_LIMIT = 3;
+  const VC_DOBAN_UID = 'OPUM9VmL14OwbeehftgnjnYSTrh2';
+  const vcIsDoban = it => !!(it && it.uid === VC_DOBAN_UID);
   const vcSlotLabel = pos => (pos < VC_DAILY_CAP ? '오늘 차례' : pos < VC_DAILY_CAP * 2 ? '내일 차례' : '모레 차례');
   async function fetchWaitingQueue(f){
     const doneIds = new Set(tracks.map(t => t.reqId).filter(Boolean));
@@ -1784,7 +1786,7 @@ export function mountVoice(panelEl, ctx){
       if (doneIds.has(d.id)) return;
       allWaiting.push(Object.assign({ id: d.id }, d.data()));
     });
-    const userWaiting = allWaiting.filter(it => (it.author || '') !== '도반');
+    const userWaiting = allWaiting.filter(it => !vcIsDoban(it));
     const slotMap = new Map();
     userWaiting.forEach((it, idx) => slotMap.set(it.id, vcSlotLabel(idx)));
     return { allWaiting, userWaiting, slotMap };
@@ -1895,7 +1897,7 @@ export function mountVoice(panelEl, ctx){
       const waitingCount = q.allWaiting.filter(it => it.uid === uid).length;
       if (waitingCount >= VC_USER_LIMIT){ say('이미 대기 중인 신청이 3건이에요. 한 건이 완성되면 다시 올리실 수 있어요.'); return; }
       if (q.userWaiting.length >= VC_MAX_WAIT){ say('대기가 많아 잠시 접수를 쉬어요. 앞선 신청이 빚어지면 다시 열려요.'); return; }
-      const assignedSlot = (author === '도반') ? '오늘 차례' : vcSlotLabel(q.userWaiting.length);
+      const assignedSlot = (uid === VC_DOBAN_UID) ? '오늘 차례' : vcSlotLabel(q.userWaiting.length);
       _doneSlot = assignedSlot;
       await f.addDoc(f.collection(f.db, 'voice_requests'), {
         uid: uid, title: title, author: author, mood: finalMood, lyrics: lyrics,

@@ -99,6 +99,7 @@ async function load() {
       const reqId = name.includes("/") ? name.slice(name.lastIndexOf("/") + 1) : name;
       return {
         reqId,
+        uid: fv(f, "uid"),
         kind: fv(f, "kind") || "song",
         title: fv(f, "title"),
         author: fv(f, "author"),
@@ -111,10 +112,11 @@ async function load() {
       .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 
     const USER_DAILY_CAP = 10;
-    const allUserWaiting = waiting.filter(x => x.author !== "도반");
+    const DOBAN_UID = "OPUM9VmL14OwbeehftgnjnYSTrh2";
+    const allUserWaiting = waiting.filter(x => x.uid !== DOBAN_UID);
     const userToday = allUserWaiting.slice(0, USER_DAILY_CAP);
     const userCarry = Math.max(0, allUserWaiting.length - userToday.length);
-    const dobanAll = waiting.filter(x => x.author === "도반");
+    const dobanAll = waiting.filter(x => x.uid === DOBAN_UID);
     const shown = [...userToday, ...dobanAll].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 
     document.getElementById("summary").textContent =
