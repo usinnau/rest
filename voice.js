@@ -1,4 +1,4 @@
-/* voice.js v261231-2003b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261231-2005b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    [공용 가사/싱크] 가사 쪼개기·하이라이트 규칙은 voice-cues.js 한 곳만 수정 (senior.html 과 동시 반영)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
@@ -1791,7 +1791,7 @@ export function mountVoice(panelEl, ctx){
   vcDialDrag(dialVol, () => vcVol, v => { v = Math.round(v*100)/100; vcVol = v; vcMuted = false; audio.volume = v; audio.muted = false; miniVol.setAttribute('aria-pressed','false'); vcPaintDial(dialVol, v); vcPaintVolIcon(v); miniVol.classList.toggle('muted', v===0); mini.querySelector('#vcVolNum').textContent = Math.round(v*100); });
   let vcDownT = 0, vcDownX = 0, vcDownY = 0;
   dialVol.addEventListener('pointerdown', e => { vcDownT = Date.now(); vcDownX = e.clientX; vcDownY = e.clientY; });
-  dialVol.addEventListener('pointerup', e => { if (Date.now() - vcDownT < 300 && Math.hypot(e.clientX-vcDownX, e.clientY-vcDownY) < 6){ if (vcVol===0){ vcVol=1; vcMuted=false; audio.volume=1; audio.muted=false; vcPaintDial(dialVol,1); vcPaintVolIcon(1); mini.querySelector('#vcVolNum').textContent='100'; } else { vcMuted = !vcMuted; audio.muted = vcMuted; vcPaintVolIcon(vcMuted?0:vcVol); mini.querySelector('#vcVolNum').textContent = vcMuted ? '0' : Math.round(vcVol*100); } } });
+  dialVol.addEventListener('pointerup', e => { if (Date.now() - vcDownT < 300 && Math.hypot(e.clientX-vcDownX, e.clientY-vcDownY) < 6){ if (vcVol===0){ vcVol=1; vcMuted=false; audio.volume=1; audio.muted=false; vcPaintDial(dialVol,1); vcPaintVolIcon(1); mini.querySelector('#vcVolNum').textContent='100'; } else { vcMuted = !vcMuted; audio.muted = vcMuted; vcPaintVolIcon(vcMuted?0:vcVol); vcPaintDial(dialVol, vcMuted?0:vcVol); mini.querySelector('#vcVolNum').textContent = vcMuted ? '0' : Math.round(vcVol*100); } } });
   const timerNum = mini.querySelector('#vcTimerNum');
   let vcTimerEnd = 0, vcTimerTick = 0;
   const timerFrac = () => vcTimerMin <= 0 ? 0 : vcTimerMin <= 60 ? vcTimerMin/60*0.75 : vcTimerMin <= 120 ? 0.75+(vcTimerMin-60)/60/12 : 0.75+1/12+(vcTimerMin-120)/60/12;
