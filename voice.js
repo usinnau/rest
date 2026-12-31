@@ -1,4 +1,4 @@
-/* voice.js v261231-1921b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261231-1928b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    [공용 가사/싱크] 가사 쪼개기·하이라이트 규칙은 voice-cues.js 한 곳만 수정 (senior.html 과 동시 반영)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
@@ -1763,7 +1763,7 @@ export function mountVoice(panelEl, ctx){
   });
   miniLoop.addEventListener('click', () => { toggleLoop(); showVcPop(miniLoop, loop ? '반복 켬' : '반복 끔'); });
   let vcVol = 1, vcMuted = false, vcTimerMin = 0, vcTimerId = 0;
-  function vcPaintDial(el, frac){ const sp = el.querySelector('span'); if (sp) sp.style.transform = 'rotate(' + (180 + frac * 360) + 'deg)'; }
+  function vcPaintDial(el, frac){ const sp = el.querySelector('span'); if (sp) sp.style.transform = 'rotate(' + (180 + frac * 360) + 'deg)'; el.style.borderColor = 'hsl(' + Math.round(38 + frac * 82) + ' 55% 48%)'; }
   const dialVol = mini.querySelector('#vcDialVol'), dialTimer = mini.querySelector('#vcDialTimer'), timerLabel = mini.querySelector('#vcTimerLabel');
   vcPaintDial(dialVol, 1); vcPaintDial(dialTimer, 0);
   function vcDialDrag(el, get, set){
@@ -1779,25 +1779,25 @@ export function mountVoice(panelEl, ctx){
     });
   }
   vcDialDrag(dialVol, () => vcVol, v => { vcVol = v; vcMuted = false; audio.volume = v; audio.muted = false; miniVol.setAttribute('aria-pressed','false'); vcPaintDial(dialVol, v); mini.querySelector('#vcVolNum').textContent = Math.round(v*100); });
-  let vcDownT = 0;
-  dialVol.addEventListener('pointerdown', () => { vcDownT = Date.now(); });
-  dialVol.addEventListener('pointerup', () => { if (Date.now() - vcDownT < 250){ vcMuted = !vcMuted; audio.muted = vcMuted; mini.querySelector('#vcVolNum').textContent = vcMuted ? '0' : Math.round(vcVol*100); } });
+  let vcDownT = 0, vcDownX = 0, vcDownY = 0;
+  dialVol.addEventListener('pointerdown', e => { vcDownT = Date.now(); vcDownX = e.clientX; vcDownY = e.clientY; });
+  dialVol.addEventListener('pointerup', e => { if (Date.now() - vcDownT < 300 && Math.hypot(e.clientX-vcDownX, e.clientY-vcDownY) < 6){ vcMuted = !vcMuted; audio.muted = vcMuted; mini.querySelector('#vcVolNum').textContent = vcMuted ? '0' : Math.round(vcVol*100); } });
   const timerNum = mini.querySelector('#vcTimerNum');
   let vcTimerEnd = 0, vcTimerTick = 0;
   const timerFrac = () => vcTimerMin <= 0 ? 0 : vcTimerMin <= 60 ? vcTimerMin/60*0.75 : vcTimerMin <= 120 ? 0.75+(vcTimerMin-60)/60/12 : 0.75+1/12+(vcTimerMin-120)/60/12;
   vcDialDrag(dialTimer, timerFrac, v => {
-    vcTimerMin = v <= 0.001 ? 0 : v <= 0.75 ? Math.round(v/0.75*60) : v <= 0.75+1/12 ? 60+Math.round((v-0.75)*12*60) : 120+Math.round((v-0.75-1/12)*12*60);
+    vcTimerMin = v <= 0.001 ? 0 : Math.max(1, v <= 0.75 ? v/0.75*60 : v <= 0.75+1/12 ? 60+(v-0.75)*12*60 : 120+(v-0.75-1/12)*12*60);
     vcTimerMin = Math.min(180, vcTimerMin);
     vcPaintDial(dialTimer, timerFrac());
-    timerNum.textContent = vcTimerMin;
-    timerLabel.textContent = vcTimerMin === 0 ? '타이머 끔' : vcTimerMin + '분 뒤 끔';
+    timerNum.textContent = Math.round(vcTimerMin);
+    timerLabel.textContent = vcTimerMin === 0 ? '타이머 끔' : Math.round(vcTimerMin) + '분 뒤 끔';
     clearTimeout(vcTimerId); clearInterval(vcTimerTick); vcTimerEnd = 0;
   });
   dialTimer.addEventListener('pointerup', () => {
     if (vcTimerMin <= 0) return;
     vcTimerEnd = Date.now() + vcTimerMin * 60000;
     vcTimerId = setTimeout(() => { audio.pause(); syncUI(); updateMini(); timerNum.textContent = '0'; timerLabel.textContent = '타이머 끔'; vcTimerMin = 0; vcPaintDial(dialTimer, 0); }, vcTimerMin * 60000);
-    vcTimerTick = setInterval(() => { const left = Math.max(0, vcTimerEnd - Date.now()); timerNum.textContent = Math.floor(left/60000) + ':' + String(Math.floor(left/1000)%60).padStart(2,'0'); if (!left) clearInterval(vcTimerTick); }, 1000);
+    vcTimerTick = setInterval(() => { const left = Math.max(0, vcTimerEnd - Date.now()); timerNum.textContent = Math.floor(left/60000) + ':' + String(Math.floor(left/1000)%60).padStart(2,'0'); vcPaintDial(dialTimer, timerFrac() * left / (vcTimerMin*60000)); if (!left) clearInterval(vcTimerTick); }, 1000);
   });
   document.addEventListener('click', e => { if (!sndEl.hidden && !mini.contains(e.target)) sndEl.hidden = true; });
   miniVol.addEventListener('click', () => { sndEl.hidden = !sndEl.hidden; });
