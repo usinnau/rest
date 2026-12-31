@@ -1,4 +1,4 @@
-/* voice.js v261231-1653b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261231-1908b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    [공용 가사/싱크] 가사 쪼개기·하이라이트 규칙은 voice-cues.js 한 곳만 수정 (senior.html 과 동시 반영)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
@@ -314,6 +314,13 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px;min-width:0;max-
   .vc-mini-btn.vc-mini-pause{color:var(--sage);border-color:var(--line-soft);background:var(--card-2)}
   .vc-mini-btn[aria-pressed="true"]{color:#8C6A2C;background:var(--gold-soft);border-color:rgba(200,155,75,.45)}
   html[data-theme="dark"] .vc-mini-btn[aria-pressed="true"]{color:var(--gold);border-color:rgba(217,183,111,.5)}
+  .vc-snd{display:flex;justify-content:center;gap:28px;padding:14px 10px 10px;border-top:1px solid var(--line-soft)}
+  .vc-snd[hidden]{display:none}
+  .vc-snd-item{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--ink-soft)}
+  .vc-dial{width:84px;height:84px;border-radius:50%;border:2px solid var(--gold);background:radial-gradient(circle at 50% 42%,var(--card),var(--card-2));position:relative;touch-action:none;cursor:pointer}
+  .vc-dial span{position:absolute;left:50%;top:7px;width:4px;height:20px;margin-left:-2px;border-radius:2px;background:var(--gold);transform-origin:2px 35px}
+  .vc-snd-loop{width:84px;height:84px;border:1px solid var(--line-soft)}
+  .vc-snd-loop svg{width:30px;height:30px}
   .vc-mini-prog{display:block;height:2px;background:var(--line-soft);overflow:hidden;pointer-events:none}
   .vc-mini-prog span{display:block;height:100%;width:0;background:var(--gold);border-radius:0 2px 2px 0;transition:width .25s linear}
   body.vc-mini-on .shell{padding-bottom:calc(72px + 52px + env(safe-area-inset-bottom,0px))}
@@ -340,6 +347,7 @@ const VC_ICO = {
   sortNew: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v13"/><path d="m6.5 12.5 5.5 5.5 5.5-5.5"/><path d="M5 20.5h14"/></svg>',
   sortRand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h4l8 12h4"/><path d="m17 15 3 3-3 3"/><path d="M4 18h4l2.5-3.8"/><path d="M13.5 9.8 16 6h4"/><path d="m17 3 3 3-3 3"/></svg>',
   sortToday: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg>',
+  vol: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" stroke="none"/><path d="M16 9a4 4 0 0 1 0 6"/><path d="M18.5 6.5a8 8 0 0 1 0 11"/></svg>',
   stop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5 17.5 17.5M17.5 6.5 6.5 17.5"/></svg>'
 };
 const VC_HTML = `
@@ -460,9 +468,14 @@ const VC_MINI_HTML = `
   <div id="vcMiniPlayer" class="vc-mini" hidden role="region" aria-label="음성공양 미니 플레이어">
     <div class="vc-mini-row">
       <button type="button" class="vc-mini-main" id="vcMiniMain" aria-label="음성공양으로 돌아가기"><span class="vc-mini-ico">${VC_ICO.note}</span><span class="vc-mini-t" id="vcMiniTitle"></span></button>
-      <button type="button" class="vc-mini-btn" id="vcMiniLoop" aria-pressed="false" aria-label="반복 재생">${VC_ICO.loop}</button>
+      <button type="button" class="vc-mini-btn" id="vcMiniVol" aria-pressed="false" aria-label="소리 조절">${VC_ICO.vol}</button>
       <span class="vc-mini-pause-wrap"><span class="vc-mini-arrow" id="vcMiniArrow" hidden aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13"/><path d="m6 11 6 6 6-6"/></svg></span><button type="button" class="vc-mini-btn vc-mini-pause" id="vcMiniPause" aria-label="일시정지">${VC_ICO.pause}</button></span>
       <button type="button" class="vc-mini-btn" id="vcMiniStop" aria-label="미니 플레이어 닫기">${VC_ICO.stop}</button>
+    </div>
+    <div class="vc-snd" id="vcSnd" hidden>
+      <div class="vc-snd-item"><div class="vc-dial" id="vcDialVol" role="slider" aria-label="볼륨" tabindex="0"><span></span></div><small>볼륨</small></div>
+      <div class="vc-snd-item"><div class="vc-dial" id="vcDialEq" role="slider" aria-label="이퀄라이저" tabindex="0"><span></span></div><small>이퀄라이저</small></div>
+      <div class="vc-snd-item"><button type="button" class="vc-mini-btn vc-snd-loop" id="vcMiniLoop" aria-pressed="false" aria-label="반복 재생">${VC_ICO.loop}</button><small>반복</small></div>
     </div>
     <span class="vc-mini-prog" aria-hidden="true"><span id="vcMiniProg"></span></span>
   </div>
@@ -505,7 +518,7 @@ export function mountVoice(panelEl, ctx){
   const mini = miniHost.firstElementChild;
   document.body.appendChild(mini);
   const miniMain = mini.querySelector('#vcMiniMain'), miniTitle = mini.querySelector('#vcMiniTitle'),
-    miniLoop = mini.querySelector('#vcMiniLoop'), miniPause = mini.querySelector('#vcMiniPause'),
+    miniLoop = mini.querySelector('#vcMiniLoop'), miniVol = mini.querySelector('#vcMiniVol'), sndEl = mini.querySelector('#vcSnd'), miniPause = mini.querySelector('#vcMiniPause'),
     miniStop = mini.querySelector('#vcMiniStop'), miniProg = mini.querySelector('#vcMiniProg');
 
   const fmt = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
@@ -1748,6 +1761,34 @@ export function mountVoice(panelEl, ctx){
     updateMini();
   });
   miniLoop.addEventListener('click', () => { toggleLoop(); showVcPop(miniLoop, loop ? '반복 켬' : '반복 끔'); });
+  let vcVol = 1, vcEq = 0, vcMuted = false, vcCtx = null, vcLow = null, vcHigh = null;
+  function vcEnsureEq(){
+    if (vcCtx) { if (vcCtx.state === 'suspended') vcCtx.resume().catch(()=>{}); return; }
+    try {
+      vcCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const src = vcCtx.createMediaElementSource(audio);
+      vcLow = vcCtx.createBiquadFilter(); vcLow.type = 'lowshelf'; vcLow.frequency.value = 200;
+      vcHigh = vcCtx.createBiquadFilter(); vcHigh.type = 'highshelf'; vcHigh.frequency.value = 4000;
+      src.connect(vcLow); vcLow.connect(vcHigh); vcHigh.connect(vcCtx.destination);
+    } catch(e){ vcCtx = null; }
+  }
+  function vcPaintDial(el, frac){ const sp = el.querySelector('span'); if (sp) sp.style.transform = 'rotate(' + (-135 + frac * 270) + 'deg)'; }
+  const dialVol = mini.querySelector('#vcDialVol'), dialEq = mini.querySelector('#vcDialEq');
+  vcPaintDial(dialVol, 1); vcPaintDial(dialEq, 0.5);
+  function vcDialDrag(el, get, set){
+    let y0 = 0, v0 = 0;
+    el.addEventListener('pointerdown', e => { y0 = e.clientY; v0 = get(); el.setPointerCapture(e.pointerId); });
+    el.addEventListener('pointermove', e => { if (!e.buttons) return; set(Math.max(0, Math.min(1, v0 + (y0 - e.clientY) / 120))); });
+  }
+  vcDialDrag(dialVol, () => vcVol, v => { vcVol = v; vcMuted = false; audio.volume = v; audio.muted = false; miniVol.setAttribute('aria-pressed','false'); vcPaintDial(dialVol, v); });
+  vcDialDrag(dialEq, () => (vcEq + 12) / 24, v => { vcEq = v * 24 - 12; vcEnsureEq(); if (vcLow) vcLow.gain.value = -vcEq; if (vcHigh) vcHigh.gain.value = vcEq; vcPaintDial(dialEq, v); });
+  miniVol.addEventListener('click', () => {
+    if (sndEl.hidden){ sndEl.hidden = false; return; }
+    vcMuted = !vcMuted; audio.muted = vcMuted;
+    miniVol.setAttribute('aria-pressed', String(vcMuted));
+    showVcPop(miniVol, vcMuted ? '무음' : '소리 켬');
+  });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && vcCtx && vcCtx.state === 'suspended') vcCtx.resume().catch(()=>{}); });
   miniPause.addEventListener('click', () => {
     const willPause = !audio.paused;
     try {
