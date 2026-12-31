@@ -986,7 +986,10 @@ function injectMetaStyle(){
   st.textContent = `.tg-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 2px 6px;font-size:11.5px;color:var(--ink-soft,#7a7368);line-height:1.2}` +
     `.tg-meta-draft{font-weight:600;color:var(--gold,#9a6f25)}` +
     `.tg-meta-cnt{margin-left:auto;font-variant-numeric:tabular-nums}` +
-    `.tg-meta-cnt.is-near{color:#b45309;font-weight:700}`;
+    `.tg-meta-cnt.is-near{color:#b45309;font-weight:700}` +
+    `.tg-chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}` +
+    `.tg-chip{appearance:none;border:1px solid var(--line,rgba(120,104,80,.28));background:var(--paper,var(--card,#fff));color:var(--ink-soft,#5a5246);font:inherit;font-size:12px;line-height:1.2;padding:5px 10px;border-radius:999px;cursor:pointer;transition:background .15s,border-color .15s}` +
+    `.tg-chip:hover,.tg-chip:active{border-color:var(--gold,#B38738);background:rgba(179,135,56,.10);color:var(--ink,#2d2720)}`;
   document.head.appendChild(st);
 }
 export function clearDraft(key){
@@ -1029,9 +1032,35 @@ export function attachDraftCounter(el, opts = {}){
       }
     } catch(e){}
   }
+  // 4번 자주 쓰는 발원 칩: 입력칸이 비어 있을 때만 조용히 표시, 한 글자라도 쓰면 즉시 숨김!
+  let chipWrap = null;
+  const syncChips = () => {
+    if (!chipWrap) return;
+    chipWrap.hidden = !!(el.value || '').trim();
+  };
+  if (Array.isArray(opts.chips) && opts.chips.length){
+    chipWrap = document.createElement('div');
+    chipWrap.className = 'tg-chips';
+    opts.chips.forEach(txt => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'tg-chip';
+      b.textContent = txt;
+      b.addEventListener('click', () => {
+        el.value = max > 0 ? String(txt).slice(0, max) : String(txt);
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        try { el.focus({ preventScroll: true }); } catch(e){}
+      });
+      chipWrap.appendChild(b);
+    });
+    const anchor = (bar && bar.parentNode) ? bar : el;
+    anchor.insertAdjacentElement('afterend', chipWrap);
+    syncChips();
+  }
   let tm = null;
   el.addEventListener('input', () => {
     updateCnt();
+    syncChips();
     if (draftEl && restored && !(el.value || '').trim()){ draftEl.textContent = ''; restored = false; }
     if (!key) return;
     clearTimeout(tm);
@@ -1044,7 +1073,7 @@ export function attachDraftCounter(el, opts = {}){
     }, 250);
   });
   updateCnt();
-  return { updateCnt, clear: () => { clearDraft(key); if (draftEl) draftEl.textContent = ''; updateCnt(); } };
+  return { updateCnt, syncChips, clear: () => { clearDraft(key); if (draftEl) draftEl.textContent = ''; updateCnt(); syncChips(); } };
 }
 
 if (typeof window !== 'undefined'){

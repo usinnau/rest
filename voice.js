@@ -1807,6 +1807,7 @@ export function mountVoice(panelEl, ctx){
       });
       if (rawAuthor && ctx.nick){ try { ctx.nick.save(rawAuthor); } catch(e){} }
       $('#vcInTitle').value = ''; $('#vcInAuthor').value = ''; lyrEl.value = ''; moodSel = VC_MOOD_AUTO; paintMoods(); paintCount();
+      try { localStorage.removeItem('shimteo.draft.v1.voice_lyrics'); } catch(e){}
       navView('done', true); scrollTop(); loadMine();
     } catch (e) {
       const s = String((e && e.code) || '') + ' ' + String((e && e.message) || '');
@@ -1945,7 +1946,7 @@ export function mountVoice(panelEl, ctx){
   $('#vcReqBack').addEventListener('click', backToList);
   $('#vcDoneBack').addEventListener('click', backToList);
   let _vcTgP = null;
-  const loadVcTg = () => (_vcTgP || (_vcTgP = import('./typo-guard.js?v=261231-1250a').catch(()=>{ _vcTgP = null; return null; })));
+  const loadVcTg = () => (_vcTgP || (_vcTgP = import('./typo-guard.js?v=261231-1255a').catch(()=>{ _vcTgP = null; return null; })));
   $('#vcSubmit').addEventListener('click', async () => {
     if (busy) return;
     if (lyrEl.value.replace(/\s/g, '').length < 20){

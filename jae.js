@@ -2655,6 +2655,7 @@ function renderJaeTab(){
       return;
     }
     _jaeLastCommitAt = Date.now(); _jaeLastCommitSig = sig;
+    try { localStorage.removeItem('shimteo.draft.v1.jae_wish'); } catch(e){}
     resetJaeForm();
     jaeFinishedViewId = '';
     renderJaeTab();
@@ -2666,7 +2667,7 @@ function renderJaeTab(){
       : (editing ? '위패 내용을 고쳤습니다 🙏' : '아미타부처님 전에 영가님을 모셨습니다 🙏'));
   };
   let _jaeTgP = null;
-  const loadJaeTg = () => (_jaeTgP || (_jaeTgP = import('./typo-guard.js?v=261231-1250a').catch(()=>{ _jaeTgP = null; return null; })));
+  const loadJaeTg = () => (_jaeTgP || (_jaeTgP = import('./typo-guard.js?v=261231-1255a').catch(()=>{ _jaeTgP = null; return null; })));
   if (saveBtn) saveBtn.addEventListener('click', async ()=>{
     const wEl = $('#jaeWishInput');
     const wVal = (wEl?.value || '').trim().slice(0, 80);
@@ -2722,7 +2723,7 @@ function renderJaeTab(){
       if (jaeDayTimerStart) jaeDayTimerStart();
       renderJaeTab();
       ctx.syncSmartNotifyHint();
-      try { import('./typo-guard.js?v=261231-1250a').then(tg => { if (tg && tg.attachDraftCounter) tg.attachDraftCounter($('#jaeWishInput'), { key: 'jae_wish', max: 80 }); }).catch(()=>{}); } catch(e){}
+      try { import('./typo-guard.js?v=261231-1255a').then(tg => { if (tg && tg.attachDraftCounter) tg.attachDraftCounter($('#jaeWishInput'), { key: 'jae_wish', max: 80, chips: ['아미타부처님 품 안에서 평안히 극락왕생하시옵소서', '삼가 고인의 명복을 빕니다'] }); }).catch(()=>{}); } catch(e){}
     },
     close(){
       jaeOpen = false;
