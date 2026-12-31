@@ -1,4 +1,4 @@
-/* voice.js v261231-1915b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261231-1921b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    [공용 가사/싱크] 가사 쪼개기·하이라이트 규칙은 voice-cues.js 한 곳만 수정 (senior.html 과 동시 반영)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
@@ -319,6 +319,7 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px;min-width:0;max-
   .vc-snd-item{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--ink-soft)}
   .vc-dial{width:84px;height:84px;border-radius:50%;border:2px solid var(--gold);background:radial-gradient(circle at 50% 42%,var(--card),var(--card-2));position:relative;touch-action:none;cursor:pointer}
   .vc-dial span{position:absolute;left:50%;top:7px;width:4px;height:20px;margin-left:-2px;border-radius:2px;background:var(--gold);transform-origin:2px 35px}
+  .vc-dial b{position:absolute;inset:0;display:grid;place-items:center;font-size:20px;color:var(--ink)}
   .vc-snd-loop{width:84px;height:84px;border:1px solid var(--line-soft)}
   .vc-snd-loop svg{width:30px;height:30px}
   .vc-mini-prog{display:block;height:2px;background:var(--line-soft);overflow:hidden;pointer-events:none}
@@ -473,8 +474,8 @@ const VC_MINI_HTML = `
       <button type="button" class="vc-mini-btn" id="vcMiniStop" aria-label="미니 플레이어 닫기">${VC_ICO.stop}</button>
     </div>
     <div class="vc-snd" id="vcSnd" hidden>
-      <div class="vc-snd-item"><div class="vc-dial" id="vcDialVol" role="slider" aria-label="볼륨" tabindex="0"><span></span></div><small>볼륨</small></div>
-      <div class="vc-snd-item"><div class="vc-dial" id="vcDialTimer" role="slider" aria-label="취침 타이머" tabindex="0"><span></span></div><small id="vcTimerLabel">타이머 끔</small></div>
+      <div class="vc-snd-item"><div class="vc-dial" id="vcDialVol" role="slider" aria-label="볼륨" tabindex="0"><span></span><b id="vcVolNum">100</b></div><small>볼륨</small></div>
+      <div class="vc-snd-item"><div class="vc-dial" id="vcDialTimer" role="slider" aria-label="취침 타이머" tabindex="0"><span></span><b id="vcTimerNum">0</b></div><small id="vcTimerLabel">타이머 끔</small></div>
       <div class="vc-snd-item"><button type="button" class="vc-mini-btn vc-snd-loop" id="vcMiniLoop" aria-pressed="false" aria-label="반복 재생">${VC_ICO.loop}</button><small>반복</small></div>
     </div>
     <span class="vc-mini-prog" aria-hidden="true"><span id="vcMiniProg"></span></span>
@@ -1762,9 +1763,9 @@ export function mountVoice(panelEl, ctx){
   });
   miniLoop.addEventListener('click', () => { toggleLoop(); showVcPop(miniLoop, loop ? '반복 켬' : '반복 끔'); });
   let vcVol = 1, vcMuted = false, vcTimerMin = 0, vcTimerId = 0;
-  function vcPaintDial(el, frac){ const sp = el.querySelector('span'); if (sp) sp.style.transform = 'rotate(' + (-135 + frac * 270) + 'deg)'; }
+  function vcPaintDial(el, frac){ const sp = el.querySelector('span'); if (sp) sp.style.transform = 'rotate(' + (180 + frac * 360) + 'deg)'; }
   const dialVol = mini.querySelector('#vcDialVol'), dialTimer = mini.querySelector('#vcDialTimer'), timerLabel = mini.querySelector('#vcTimerLabel');
-  vcPaintDial(dialVol, 1); vcPaintDial(dialTimer, 1);
+  vcPaintDial(dialVol, 1); vcPaintDial(dialTimer, 0);
   function vcDialDrag(el, get, set){
     const center = () => { const r = el.getBoundingClientRect(); return [r.left + r.width/2, r.top + r.height/2]; };
     let lastA = 0;
@@ -1774,16 +1775,29 @@ export function mountVoice(panelEl, ctx){
       if (!e.buttons) return;
       let d = ang(e) - lastA; lastA = ang(e);
       if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2;
-      set(Math.max(0, Math.min(1, get() + d / (Math.PI * 1.5))));
+      set(Math.max(0, Math.min(1, get() + d / (Math.PI * 2))));
     });
   }
-  vcDialDrag(dialVol, () => vcVol, v => { vcVol = v; vcMuted = false; audio.volume = v; audio.muted = false; miniVol.setAttribute('aria-pressed','false'); vcPaintDial(dialVol, v); });
-  vcDialDrag(dialTimer, () => vcTimerMin >= 60 ? 1 : vcTimerMin / 60, v => {
-    vcTimerMin = v >= 0.99 ? 0 : Math.round(v * 60 / 5) * 5;
-    vcPaintDial(dialTimer, vcTimerMin === 0 ? 1 : vcTimerMin / 60);
+  vcDialDrag(dialVol, () => vcVol, v => { vcVol = v; vcMuted = false; audio.volume = v; audio.muted = false; miniVol.setAttribute('aria-pressed','false'); vcPaintDial(dialVol, v); mini.querySelector('#vcVolNum').textContent = Math.round(v*100); });
+  let vcDownT = 0;
+  dialVol.addEventListener('pointerdown', () => { vcDownT = Date.now(); });
+  dialVol.addEventListener('pointerup', () => { if (Date.now() - vcDownT < 250){ vcMuted = !vcMuted; audio.muted = vcMuted; mini.querySelector('#vcVolNum').textContent = vcMuted ? '0' : Math.round(vcVol*100); } });
+  const timerNum = mini.querySelector('#vcTimerNum');
+  let vcTimerEnd = 0, vcTimerTick = 0;
+  const timerFrac = () => vcTimerMin <= 0 ? 0 : vcTimerMin <= 60 ? vcTimerMin/60*0.75 : vcTimerMin <= 120 ? 0.75+(vcTimerMin-60)/60/12 : 0.75+1/12+(vcTimerMin-120)/60/12;
+  vcDialDrag(dialTimer, timerFrac, v => {
+    vcTimerMin = v <= 0.001 ? 0 : v <= 0.75 ? Math.round(v/0.75*60) : v <= 0.75+1/12 ? 60+Math.round((v-0.75)*12*60) : 120+Math.round((v-0.75-1/12)*12*60);
+    vcTimerMin = Math.min(180, vcTimerMin);
+    vcPaintDial(dialTimer, timerFrac());
+    timerNum.textContent = vcTimerMin;
     timerLabel.textContent = vcTimerMin === 0 ? '타이머 끔' : vcTimerMin + '분 뒤 끔';
-    clearTimeout(vcTimerId);
-    if (vcTimerMin > 0) vcTimerId = setTimeout(() => { audio.pause(); syncUI(); updateMini(); }, vcTimerMin * 60000);
+    clearTimeout(vcTimerId); clearInterval(vcTimerTick); vcTimerEnd = 0;
+  });
+  dialTimer.addEventListener('pointerup', () => {
+    if (vcTimerMin <= 0) return;
+    vcTimerEnd = Date.now() + vcTimerMin * 60000;
+    vcTimerId = setTimeout(() => { audio.pause(); syncUI(); updateMini(); timerNum.textContent = '0'; timerLabel.textContent = '타이머 끔'; vcTimerMin = 0; vcPaintDial(dialTimer, 0); }, vcTimerMin * 60000);
+    vcTimerTick = setInterval(() => { const left = Math.max(0, vcTimerEnd - Date.now()); timerNum.textContent = Math.floor(left/60000) + ':' + String(Math.floor(left/1000)%60).padStart(2,'0'); if (!left) clearInterval(vcTimerTick); }, 1000);
   });
   document.addEventListener('click', e => { if (!sndEl.hidden && !mini.contains(e.target)) sndEl.hidden = true; });
   miniVol.addEventListener('click', () => { sndEl.hidden = !sndEl.hidden; });
