@@ -527,9 +527,14 @@ function injectStyle(){
     .tg-head{margin:0 0 6px;font-family:var(--serif,serif);font-size:16px;font-weight:600}
     .tg-sub{margin:0 0 12px;font-size:12.5px;line-height:1.55;color:var(--ink-faint,#6F665B)}
     .tg-preview{margin:0 0 12px;padding:11px 12px;border-radius:10px;background:rgba(160,136,96,.08);font-family:var(--serif,serif);font-size:14.2px;line-height:1.85;white-space:pre-wrap;word-break:break-word}
-    .tg-mark{background:rgba(244,186,44,.36);color:inherit;border-bottom:2px solid #D49018;border-radius:3px;padding:0 1px}
+    .tg-mark{background:rgba(216,88,72,.22);color:inherit;border-bottom:2px solid #C6473A;border-radius:3px;padding:0 1px}
+    .tg-mark.is-check{background:rgba(244,186,44,.28);border-bottom-color:#D49018}
     .tg-list{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-direction:column;gap:7px}
-    .tg-item{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;line-height:1.5;padding:8px 10px;border-radius:8px;background:rgba(160,136,96,.07);border:1px solid rgba(160,136,96,.18);transition:opacity .35s ease,transform .35s ease,background-color .2s ease,border-color .2s ease}
+    .tg-item{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;line-height:1.5;padding:8px 10px;border-radius:8px;background:rgba(198,71,58,.06);border:1px solid rgba(198,71,58,.22);border-left:3.5px solid #C6473A;transition:opacity .35s ease,transform .35s ease,background-color .2s ease,border-color .2s ease}
+    .tg-item.is-check{background:rgba(200,155,75,.08);border-color:rgba(200,155,75,.28);border-left-color:#C89B4B}
+    .tg-badge{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:999px;margin-right:5px;vertical-align:1px;background:rgba(198,71,58,.14);color:#A83327}
+    .tg-badge.is-check{background:rgba(200,155,75,.18);color:#8E5C0A}
+    .tg-badge svg{width:10px;height:10px;flex-shrink:0}
     .tg-item.is-fixed{background:rgba(92,115,91,.22);border-color:var(--sage,#5C735B);pointer-events:none}
     .tg-item.is-fixing{opacity:0;transform:translateX(8px);pointer-events:none}
     @media (prefers-reduced-motion:reduce){.tg-item{transition:none}}
@@ -546,7 +551,12 @@ function injectStyle(){
     .tg-btn.primary{background:var(--sage,#5C735B);border-color:var(--sage,#5C735B);color:#FFF}
     @media (prefers-color-scheme:dark){
       .tg-card{background:#24211D;color:#EDE6DA;border-color:var(--gold,#D9B569)}
-      .tg-mark{background:rgba(244,186,44,.32);border-bottom-color:#F0B53B}
+      .tg-mark{background:rgba(240,122,108,.24);border-bottom-color:#F08A7C}
+      .tg-mark.is-check{background:rgba(244,186,44,.28);border-bottom-color:#F0B53B}
+      .tg-item{background:rgba(240,122,108,.09);border-color:rgba(240,122,108,.26);border-left-color:#F08A7C}
+      .tg-item.is-check{background:rgba(244,186,44,.09);border-color:rgba(244,186,44,.28);border-left-color:#F0B53B}
+      .tg-badge{background:rgba(240,122,108,.2);color:#FFB2A7}
+      .tg-badge.is-check{background:rgba(244,186,44,.2);color:#F6CE6E}
       .tg-right{color:#F2C45B}
       .tg-fix-one{border-color:rgba(148,184,146,.42);background:rgba(92,115,91,.22);color:#C7DFC6}
       .tg-btn{color:#EDE6DA;border-color:rgba(255,244,220,.22)}
@@ -563,13 +573,24 @@ function escapeHtml(s){
     .replace(/"/g, '&quot;');
 }
 
+function isCheckKind(d){
+  if (d.kind === 'context' || d.kind === 'spacing') return true;
+  if (d.kind === 'word' && d.suggestions && d.suggestions.length){
+    if (d.text.replace(/\s+/g, '') === d.suggestions[0].replace(/\s+/g, '')) return true;
+  }
+  return false;
+}
+
+const TYPO_ICO_SVG = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><path d="M8 4.8v3.6M8 11.2h.01"/></svg>';
+const CHECK_ICO_SVG = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.4l6 11H2z"/><path d="M8 6.4v3.2M8 11.6h.01"/></svg>';
+
 function buildPreviewHtml(text, diags){
   let html = '';
   let cur = 0;
   for (const d of diags){
     if (d.start < cur) continue;
     html += escapeHtml(text.slice(cur, d.start));
-    html += `<mark class="tg-mark">${escapeHtml(text.slice(d.start, d.end))}</mark>`;
+    html += `<mark class="tg-mark${isCheckKind(d) ? ' is-check' : ''}">${escapeHtml(text.slice(d.start, d.end))}</mark>`;
     cur = d.end;
   }
   html += escapeHtml(text.slice(cur));
@@ -597,21 +618,25 @@ export async function checkBeforeSubmit(text, opts = {}){
       const fixed = applyFixes(curText, diags);
       const canFix = fixed !== curText;
       const listHtml = diags.length
-        ? diags.slice(0, 6).map((d, idx) => d.suggestions.length ? `
-          <li class="tg-item">
+        ? diags.slice(0, 6).map((d, idx) => {
+          const chk = isCheckKind(d);
+          const badge = `<span class="tg-badge${chk ? ' is-check' : ''}">${chk ? CHECK_ICO_SVG : TYPO_ICO_SVG}${chk ? '확인' : '오타'}</span>`;
+          return d.suggestions.length ? `
+          <li class="tg-item${chk ? ' is-check' : ''}">
             <div class="tg-item-body">
-              <span class="tg-wrong">${escapeHtml(d.text)}</span>→
+              ${badge}<span class="tg-wrong">${escapeHtml(d.text)}</span>→
               <span class="tg-right">${escapeHtml(d.suggestions[0])}</span>
               ${d.message ? `<span class="tg-msg">${escapeHtml(d.message)}</span>` : ''}
             </div>
             <button type="button" class="tg-fix-one" data-tg-one="${idx}">${FIX_ONE_SVG}<span>고치기</span></button>
           </li>` : `
-          <li class="tg-item">
+          <li class="tg-item${chk ? ' is-check' : ''}">
             <div class="tg-item-body">
-              <span class="tg-right">${escapeHtml(d.text)}</span>
+              ${badge}<span class="tg-right">${escapeHtml(d.text)}</span>
               ${d.message ? `<span class="tg-msg">${escapeHtml(d.message)}</span>` : ''}
             </div>
-          </li>`).join('')
+          </li>`;
+        }).join('')
         : '<li class="tg-done">모두 다듬었어요.</li>';
 
       const subText = diags.length

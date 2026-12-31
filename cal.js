@@ -7,7 +7,7 @@
 let _tgModP = null;
 function loadTypoGuard(){
   if (_tgModP) return _tgModP;
-  _tgModP = import('./typo-guard.js?v=261231-1145a').catch(()=>{ _tgModP = null; return null; });
+  _tgModP = import('./typo-guard.js?v=261231-1149a').catch(()=>{ _tgModP = null; return null; });
   return _tgModP;
 }
 function preloadTypoGuard(){ setTimeout(()=>{ loadTypoGuard(); }, 120); }
