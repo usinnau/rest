@@ -110,13 +110,22 @@ async function load() {
     }).filter(x => x.reqId && !doneIds.has(x.reqId))
       .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 
-    document.getElementById("summary").textContent = `대기 ${waiting.length}건`;
+    const USER_DAILY_CAP = 10;
+    const allUserWaiting = waiting.filter(x => x.author !== "도반");
+    const userToday = allUserWaiting.slice(0, USER_DAILY_CAP);
+    const userCarry = Math.max(0, allUserWaiting.length - userToday.length);
+    const dobanAll = waiting.filter(x => x.author === "도반");
+    const shown = [...userToday, ...dobanAll].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+
+    document.getElementById("summary").textContent =
+      `오늘 제작 대상 ${shown.length}건 (사용자 ${userToday.length} · 도반 ${dobanAll.length})`
+      + (userCarry > 0 ? ` · 이월 대기 ${userCarry}건` : "");
     const wrap = document.getElementById("list");
-    if (!waiting.length) {
-      wrap.innerHTML = `<div class="empty">대기 중인 신청이 없습니다.</div>`;
+    if (!shown.length) {
+      wrap.innerHTML = `<div class="empty">오늘 제작할 대기 신청이 없습니다.</div>`;
       return;
     }
-    wrap.innerHTML = waiting.map(it => {
+    wrap.innerHTML = shown.map(it => {
       const isNarr = it.kind === "narration";
       const vocalKo = it.vocal === "male" ? "남성" : (it.vocal === "duet" ? "혼성/듀엣" : (it.vocal === "female" ? "여성" : "기본"));
       return `
