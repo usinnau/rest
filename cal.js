@@ -4,7 +4,7 @@
         getState/save/day 계열(기록 본채 소유), Firebase 함수, 도장 함수,
         candleStore, mask, nick, pager, backup, gonggwaStore
    부처님법 신규 신청 시 touchDharmaStamp 호출 순서와 대상은 기존 그대로입니다. */
-import { preloadTypoGuard, checkBeforeSubmit } from './typo-guard.js?v=261231-1049a';
+import { preloadTypoGuard, checkBeforeSubmit } from './typo-guard.js?v=261231-1055a';
 const CAL_CSS = `  /* note */
   .note-card{padding:20px}
   .note-card h3{font-family:var(--serif);font-size:16px;margin:0 0 4px;font-weight:600;letter-spacing:.03em}
