@@ -479,7 +479,9 @@ function injectStyle(){
     .tg-preview{margin:0 0 12px;padding:11px 12px;border-radius:10px;background:rgba(160,136,96,.08);font-family:var(--serif,serif);font-size:14.2px;line-height:1.85;white-space:pre-wrap;word-break:break-word}
     .tg-mark{background:rgba(244,186,44,.36);color:inherit;border-bottom:2px solid #D49018;border-radius:3px;padding:0 1px}
     .tg-list{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-direction:column;gap:7px}
-    .tg-item{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;line-height:1.5;padding:8px 10px;border-radius:8px;background:rgba(160,136,96,.07);border:1px solid rgba(160,136,96,.18)}
+    .tg-item{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;line-height:1.5;padding:8px 10px;border-radius:8px;background:rgba(160,136,96,.07);border:1px solid rgba(160,136,96,.18);transition:opacity .32s ease,transform .32s ease,background-color .22s ease,border-color .22s ease}
+    .tg-item.is-fixing{opacity:0;transform:translateX(8px);background:rgba(92,115,91,.22);border-color:var(--sage,#5C735B);pointer-events:none}
+    @media (prefers-reduced-motion:reduce){.tg-item{transition:none}}
     .tg-item-body{flex:1;min-width:0}
     .tg-fix-one{flex-shrink:0;display:inline-flex;align-items:center;gap:4px;appearance:none;border-radius:999px;padding:5px 9px;font-size:11.5px;font-weight:500;cursor:pointer;border:1px solid rgba(92,115,91,.38);background:rgba(92,115,91,.1);color:#3D533C;white-space:nowrap}
     .tg-fix-one svg{width:12px;height:12px;flex-shrink:0}
@@ -592,11 +594,19 @@ export async function checkBeforeSubmit(text, opts = {}){
       if (oneBtn){
         const idx = Number(oneBtn.dataset.tgOne);
         const d = diags[idx];
-        if (d && d.suggestions && d.suggestions.length){
-          curText = curText.slice(0, d.start) + d.suggestions[0] + curText.slice(d.end);
-          changedOne = true;
-          diags = checkText(curText, limit);
-          render();
+        const li = oneBtn.closest('.tg-item');
+        if (d && d.suggestions && d.suggestions.length && !(li && li.classList.contains('is-fixing'))){
+          const applyOne = ()=>{
+            curText = curText.slice(0, d.start) + d.suggestions[0] + curText.slice(d.end);
+            changedOne = true;
+            diags = checkText(curText, limit);
+            render();
+          };
+          const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (!li || reduced){ applyOne(); return; }
+          oneBtn.innerHTML = '<span>✓ 고침</span>';
+          li.classList.add('is-fixing');
+          setTimeout(applyOne, 320);
         }
         return;
       }
