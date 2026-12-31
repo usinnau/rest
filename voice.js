@@ -61,6 +61,11 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px;min-width:0;max-
   .vc-mine-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .vc-wait{flex:none;padding:1px 8px;border-radius:999px;background:var(--gold-soft);color:#8C6A2C;font-size:11px;white-space:nowrap}
   html[data-theme="dark"] .vc-wait{color:var(--gold)}
+  .vc-mine-acts{flex:none;display:inline-flex;align-items:center;gap:4px}
+  .vc-mine-btn{padding:2px 7px;border-radius:8px;border:1px solid var(--line-soft);background:transparent;color:var(--ink-soft);font-size:11px;line-height:1.4;cursor:pointer;white-space:nowrap}
+  .vc-mine-btn.del{color:#B34034;border-color:rgba(179,64,52,.32)}
+  .vc-mine-btn.del-yes{color:#fff;background:#B34034;border-color:#B34034}
+  .vc-mine-btn:disabled{opacity:.55;cursor:default}
   .vc-head,.vc-card{padding:18px 16px 16px;border-radius:var(--radius);border:1px solid var(--line-soft);background:linear-gradient(180deg,var(--card),var(--card-2));box-shadow:var(--shadow)}
   html[data-theme="dark"] .vc-head,html[data-theme="dark"] .vc-card{background:linear-gradient(180deg,#201d17,#191712)}
   .vc-card{padding:16px 14px 15px}
@@ -414,7 +419,7 @@ const VC_HTML = `
   <div class="vc-confirm-bg" id="vcConfirmBg" hidden>
     <div class="vc-confirm" role="dialog" aria-modal="true" aria-labelledby="vcConfirmTitle">
       <h3 id="vcConfirmTitle">이렇게 신청할까요?</h3>
-      <p>한 번 신청하면 수정할 수 없습니다.<br>오타가 없는지 살펴봐 주세요.</p>
+      <p>음원으로 빚어지기 전까지는 수정·삭제할 수 있어요.<br>오타가 없는지 한 번 더 살펴봐 주세요.</p>
       <div class="vc-confirm-body" id="vcConfirmBody"></div>
       <div class="vc-confirm-acts">
         <button type="button" class="vc-btn pri" id="vcConfirmYes">예</button>
@@ -1807,12 +1812,41 @@ export function mountVoice(panelEl, ctx){
       }
     } catch(e){}
   }
-  function openReq(){
+  let editingReqId = '';
+  let _doneSlot = '오늘 차례';
+  function resetReqMode(){
+    editingReqId = '';
+    const ht = panelEl.querySelector('#vcReq .vc-rtitle');
+    if (ht) ht.textContent = '음성공양 신청';
+    const sb = $('#vcSubmit');
+    if (sb){ sb.textContent = '신청하기'; sb.disabled = false; }
+  }
+  function openReq(editItem){
     navView('request'); msgEl.hidden = true;
     loadVcTg().then(tg => { if (tg && tg.attachDraftCounter) tg.attachDraftCounter($('#vcInLyrics'), { key: 'voice_lyrics', max: 500, counterEl: $('#vcCount') }); });
-    try { const n = $('#vcInAuthor'); if (!n.value && ctx.nick) n.value = clip(ctx.nick.get(), VC_MAX.author); } catch(e){}
+    if (editItem && editItem.id){
+      editingReqId = editItem.id;
+      const ht = panelEl.querySelector('#vcReq .vc-rtitle');
+      if (ht) ht.textContent = '음성공양 수정';
+      $('#vcInTitle').value = editItem.title || '';
+      $('#vcInAuthor').value = editItem.author || '';
+      if ($('#vcKind')) $('#vcKind').value = editItem.kind === 'narration' ? 'narration' : 'song';
+      const vVal = (editItem.vocal === 'male' || editItem.vocal === 'duet') ? editItem.vocal : 'female';
+      const vr = panelEl.querySelector(`input[name="vcVocal"][value="${vVal}"]`);
+      if (vr) vr.checked = true;
+      moodSel = editItem.mood || VC_MOOD_AUTO;
+      paintMoods();
+      lyrEl.value = editItem.lyrics || '';
+      paintCount();
+      const sb = $('#vcSubmit');
+      if (sb){ sb.textContent = '수정 내용 저장'; sb.disabled = false; }
+      say('수정 중인 신청이에요. 저장하면 원래 차례가 그대로 유지돼요.');
+    } else {
+      resetReqMode();
+      try { const n = $('#vcInAuthor'); if (!n.value && ctx.nick) n.value = clip(ctx.nick.get(), VC_MAX.author); } catch(e){}
+      checkReqBeforeOpen();
+    }
     try { $('#vcInTitle').focus({ preventScroll: true }); } catch(e){}
-    checkReqBeforeOpen();
     /* 목록 버튼까지 보이게: 폼 맨 위(목록 버튼)가 상단 바 아래에 오도록 맞춥니다 */
     const toFormTop = () => {
       const b = $('#vcReqBack'); if (!b) return;
@@ -1838,17 +1872,31 @@ export function mountVoice(panelEl, ctx){
       const f = await ctx.readyForWrite();
       const uid = ctx.getUid ? ctx.getUid() : '';
       if (!f || !uid){ say('지금은 잠시 연결이 닿지 않았어요. 조금 뒤에 다시 올려 주세요.'); return; }
+      /* 수정 모드: 기존 차례(createdAt) 유지한 채 본인 대기 글 업데이트 */
+      const kindIn = ($('#vcKind') && $('#vcKind').value === 'narration') ? 'narration' : 'song';
+      const vocalEl = panelEl.querySelector('input[name="vcVocal"]:checked');
+      const vRaw = vocalEl ? vocalEl.value : 'female';
+      const vocalIn = (vRaw === 'male' || vRaw === 'duet') ? vRaw : 'female';
+      const finalMood = moodSel || VC_MOOD_AUTO;
+      if (editingReqId){
+        await f.updateDoc(f.doc(f.db, 'voice_requests', editingReqId), {
+          title: title, author: author, mood: finalMood, lyrics: lyrics,
+          kind: kindIn, vocal: vocalIn
+        });
+        resetReqMode();
+        $('#vcInTitle').value = ''; $('#vcInAuthor').value = ''; lyrEl.value = ''; moodSel = VC_MOOD_AUTO; paintMoods(); paintCount();
+        try { localStorage.removeItem('shimteo.draft.v1.voice_lyrics'); } catch(e){}
+        toast('신청 내용을 수정했어요');
+        backToList(); loadMine();
+        return;
+      }
       /* 대기 중 최대 3건 · 하루 10건 정원(오버 시 내일/모레 자동 이월 · 30건 이상 시 잠시 쉼) */
       const q = await fetchWaitingQueue(f);
       const waitingCount = q.allWaiting.filter(it => it.uid === uid).length;
       if (waitingCount >= VC_USER_LIMIT){ say('이미 대기 중인 신청이 3건이에요. 한 건이 완성되면 다시 올리실 수 있어요.'); return; }
       if (q.userWaiting.length >= VC_MAX_WAIT){ say('대기가 많아 잠시 접수를 쉬어요. 앞선 신청이 빚어지면 다시 열려요.'); return; }
       const assignedSlot = (author === '도반') ? '오늘 차례' : vcSlotLabel(q.userWaiting.length);
-      const kindIn = ($('#vcKind') && $('#vcKind').value === 'narration') ? 'narration' : 'song';
-      const vocalEl = panelEl.querySelector('input[name="vcVocal"]:checked');
-      const vRaw = vocalEl ? vocalEl.value : 'female';
-      const vocalIn = (vRaw === 'male' || vRaw === 'duet') ? vRaw : 'female';
-      const finalMood = moodSel || VC_MOOD_AUTO;
+      _doneSlot = assignedSlot;
       await f.addDoc(f.collection(f.db, 'voice_requests'), {
         uid: uid, title: title, author: author, mood: finalMood, lyrics: lyrics,
         kind: kindIn, vocal: vocalIn,
@@ -1866,7 +1914,10 @@ export function mountVoice(panelEl, ctx){
       navView('done', true); scrollTop(); loadMine();
     } catch (e) {
       const s = String((e && e.code) || '') + ' ' + String((e && e.message) || '');
-      if (/permission-denied|unauthenticated|permission/i.test(s)) say('아직 신청을 받아 두는 곳이 준비 중이어서 글이 저장되지 않았어요. 조금 뒤에 다시 올려 주세요.');
+      if (/permission-denied|unauthenticated|permission/i.test(s)){
+        if (editingReqId) say('수정 권한 규칙을 반영 중이에요. 잠시 후 다시 시도해 주세요.');
+        else say('아직 신청을 받아 두는 곳이 준비 중이어서 글이 저장되지 않았어요. 조금 뒤에 다시 올려 주세요.');
+      }
       else say('연결이 잠시 흔들렸어요. 인터넷을 살펴보고 다시 한 번 눌러 주세요.');
     } finally {
       busy = false; btn.disabled = false; btn.textContent = old;
@@ -1997,8 +2048,8 @@ export function mountVoice(panelEl, ctx){
     tableIdx = 0;
     playTrack(todayMindId, true);
   });
-  $('#vcOpenReq').addEventListener('click', openReq);
-  $('#vcReqBack').addEventListener('click', backToList);
+  $('#vcOpenReq').addEventListener('click', () => openReq(null));
+  $('#vcReqBack').addEventListener('click', () => { resetReqMode(); backToList(); });
   $('#vcDoneBack').addEventListener('click', backToList);
   let _vcTgP = null;
   const loadVcTg = () => (_vcTgP || (_vcTgP = import('./typo-guard.js?v=261231-1334a').catch(()=>{ _vcTgP = null; return null; })));
@@ -2078,9 +2129,33 @@ export function mountVoice(panelEl, ctx){
         const row = document.createElement('div'); row.className = 'vc-mine-item';
         const tx = document.createElement('span'); tx.className = 'vc-mine-t';
         tx.textContent = (it.title || '고요한 멜로디') + ' · ' + (it.mood || '') + ' · ' + kindLbl(it) + ((it.instrumental || !String(it.lyrics || '').trim()) ? ' · 연주곡' : '');
+        const acts = document.createElement('span'); acts.className = 'vc-mine-acts';
         const bd = document.createElement('span'); bd.className = 'vc-wait';
         bd.textContent = q.slotMap.get(it.id) || '오늘 차례';
-        row.append(tx, bd); box.appendChild(row);
+        const editB = document.createElement('button'); editB.type = 'button'; editB.className = 'vc-mine-btn'; editB.textContent = '수정';
+        editB.addEventListener('click', () => openReq(it));
+        const delB = document.createElement('button'); delB.type = 'button'; delB.className = 'vc-mine-btn del'; delB.textContent = '삭제';
+        const delYes = document.createElement('button'); delYes.type = 'button'; delYes.className = 'vc-mine-btn del-yes'; delYes.textContent = '정말 삭제'; delYes.hidden = true;
+        const delNo = document.createElement('button'); delNo.type = 'button'; delNo.className = 'vc-mine-btn'; delNo.textContent = '취소'; delNo.hidden = true;
+        delB.addEventListener('click', () => {
+          editB.hidden = true; delB.hidden = true; delYes.hidden = false; delNo.hidden = false;
+        });
+        delNo.addEventListener('click', () => {
+          editB.hidden = false; delB.hidden = false; delYes.hidden = true; delNo.hidden = true;
+        });
+        delYes.addEventListener('click', async () => {
+          delYes.disabled = true; delNo.disabled = true;
+          try {
+            await f.deleteDoc(f.doc(f.db, 'voice_requests', it.id));
+            toast('신청을 삭제했어요');
+            loadMine();
+          } catch(e){
+            toast('삭제하지 못했어요. 잠시 후 다시 시도해 주세요');
+            delYes.disabled = false; delNo.disabled = false;
+          }
+        });
+        acts.append(bd, editB, delB, delYes, delNo);
+        row.append(tx, acts); box.appendChild(row);
       });
       host.hidden = false;
     } catch (e) { host.hidden = true; }
