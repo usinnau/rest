@@ -1,4 +1,4 @@
-/* voice.js v261231-1908b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261231-1915b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    [공용 가사/싱크] 가사 쪼개기·하이라이트 규칙은 voice-cues.js 한 곳만 수정 (senior.html 과 동시 반영)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
@@ -474,7 +474,7 @@ const VC_MINI_HTML = `
     </div>
     <div class="vc-snd" id="vcSnd" hidden>
       <div class="vc-snd-item"><div class="vc-dial" id="vcDialVol" role="slider" aria-label="볼륨" tabindex="0"><span></span></div><small>볼륨</small></div>
-      <div class="vc-snd-item"><div class="vc-dial" id="vcDialEq" role="slider" aria-label="이퀄라이저" tabindex="0"><span></span></div><small>이퀄라이저</small></div>
+      <div class="vc-snd-item"><div class="vc-dial" id="vcDialTimer" role="slider" aria-label="취침 타이머" tabindex="0"><span></span></div><small id="vcTimerLabel">타이머 끔</small></div>
       <div class="vc-snd-item"><button type="button" class="vc-mini-btn vc-snd-loop" id="vcMiniLoop" aria-pressed="false" aria-label="반복 재생">${VC_ICO.loop}</button><small>반복</small></div>
     </div>
     <span class="vc-mini-prog" aria-hidden="true"><span id="vcMiniProg"></span></span>
@@ -1761,33 +1761,32 @@ export function mountVoice(panelEl, ctx){
     updateMini();
   });
   miniLoop.addEventListener('click', () => { toggleLoop(); showVcPop(miniLoop, loop ? '반복 켬' : '반복 끔'); });
-  let vcVol = 1, vcEq = 0, vcMuted = false, vcCtx = null, vcLow = null, vcHigh = null;
-  function vcEnsureEq(){
-    if (vcCtx) { if (vcCtx.state === 'suspended') vcCtx.resume().catch(()=>{}); return; }
-    try {
-      vcCtx = new (window.AudioContext || window.webkitAudioContext)();
-      const src = vcCtx.createMediaElementSource(audio);
-      vcLow = vcCtx.createBiquadFilter(); vcLow.type = 'lowshelf'; vcLow.frequency.value = 200;
-      vcHigh = vcCtx.createBiquadFilter(); vcHigh.type = 'highshelf'; vcHigh.frequency.value = 4000;
-      src.connect(vcLow); vcLow.connect(vcHigh); vcHigh.connect(vcCtx.destination);
-    } catch(e){ vcCtx = null; }
-  }
+  let vcVol = 1, vcMuted = false, vcTimerMin = 0, vcTimerId = 0;
   function vcPaintDial(el, frac){ const sp = el.querySelector('span'); if (sp) sp.style.transform = 'rotate(' + (-135 + frac * 270) + 'deg)'; }
-  const dialVol = mini.querySelector('#vcDialVol'), dialEq = mini.querySelector('#vcDialEq');
-  vcPaintDial(dialVol, 1); vcPaintDial(dialEq, 0.5);
+  const dialVol = mini.querySelector('#vcDialVol'), dialTimer = mini.querySelector('#vcDialTimer'), timerLabel = mini.querySelector('#vcTimerLabel');
+  vcPaintDial(dialVol, 1); vcPaintDial(dialTimer, 1);
   function vcDialDrag(el, get, set){
-    let y0 = 0, v0 = 0;
-    el.addEventListener('pointerdown', e => { y0 = e.clientY; v0 = get(); el.setPointerCapture(e.pointerId); });
-    el.addEventListener('pointermove', e => { if (!e.buttons) return; set(Math.max(0, Math.min(1, v0 + (y0 - e.clientY) / 120))); });
+    const center = () => { const r = el.getBoundingClientRect(); return [r.left + r.width/2, r.top + r.height/2]; };
+    let lastA = 0;
+    const ang = e => { const [cx, cy] = center(); return Math.atan2(e.clientY - cy, e.clientX - cx); };
+    el.addEventListener('pointerdown', e => { lastA = ang(e); el.setPointerCapture(e.pointerId); });
+    el.addEventListener('pointermove', e => {
+      if (!e.buttons) return;
+      let d = ang(e) - lastA; lastA = ang(e);
+      if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2;
+      set(Math.max(0, Math.min(1, get() + d / (Math.PI * 1.5))));
+    });
   }
   vcDialDrag(dialVol, () => vcVol, v => { vcVol = v; vcMuted = false; audio.volume = v; audio.muted = false; miniVol.setAttribute('aria-pressed','false'); vcPaintDial(dialVol, v); });
-  vcDialDrag(dialEq, () => (vcEq + 12) / 24, v => { vcEq = v * 24 - 12; vcEnsureEq(); if (vcLow) vcLow.gain.value = -vcEq; if (vcHigh) vcHigh.gain.value = vcEq; vcPaintDial(dialEq, v); });
-  miniVol.addEventListener('click', () => {
-    if (sndEl.hidden){ sndEl.hidden = false; return; }
-    vcMuted = !vcMuted; audio.muted = vcMuted;
-    miniVol.setAttribute('aria-pressed', String(vcMuted));
-    showVcPop(miniVol, vcMuted ? '무음' : '소리 켬');
+  vcDialDrag(dialTimer, () => vcTimerMin >= 60 ? 1 : vcTimerMin / 60, v => {
+    vcTimerMin = v >= 0.99 ? 0 : Math.round(v * 60 / 5) * 5;
+    vcPaintDial(dialTimer, vcTimerMin === 0 ? 1 : vcTimerMin / 60);
+    timerLabel.textContent = vcTimerMin === 0 ? '타이머 끔' : vcTimerMin + '분 뒤 끔';
+    clearTimeout(vcTimerId);
+    if (vcTimerMin > 0) vcTimerId = setTimeout(() => { audio.pause(); syncUI(); updateMini(); }, vcTimerMin * 60000);
   });
+  document.addEventListener('click', e => { if (!sndEl.hidden && !mini.contains(e.target)) sndEl.hidden = true; });
+  miniVol.addEventListener('click', () => { sndEl.hidden = !sndEl.hidden; });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && vcCtx && vcCtx.state === 'suspended') vcCtx.resume().catch(()=>{}); });
   miniPause.addEventListener('click', () => {
     const willPause = !audio.paused;
