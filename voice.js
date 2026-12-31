@@ -1,4 +1,4 @@
-/* voice.js v261231-1928b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261231-1936b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    [공용 가사/싱크] 가사 쪼개기·하이라이트 규칙은 voice-cues.js 한 곳만 수정 (senior.html 과 동시 반영)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
@@ -319,6 +319,9 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px;min-width:0;max-
   .vc-snd-item{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--ink-soft)}
   .vc-dial{width:84px;height:84px;border-radius:50%;border:2px solid var(--gold);background:radial-gradient(circle at 50% 42%,var(--card),var(--card-2));position:relative;touch-action:none;cursor:pointer}
   .vc-dial span{position:absolute;left:50%;top:7px;width:4px;height:20px;margin-left:-2px;border-radius:2px;background:var(--gold);transform-origin:2px 35px}
+  #vcMiniVol{position:relative}
+  #vcMiniVol::after{content:'';position:absolute;inset:2px;border-radius:50%;border:2px solid hsl(120 55% 48%);opacity:.9;pointer-events:none}
+  #vcMiniVol.muted::before{content:'';position:absolute;left:6px;right:6px;top:50%;height:2px;background:#d33;transform:rotate(-35deg);z-index:1;pointer-events:none}
   .vc-dial b{position:absolute;inset:0;display:grid;place-items:center;font-size:20px;color:var(--ink)}
   .vc-snd-loop{width:84px;height:84px;border:1px solid var(--line-soft)}
   .vc-snd-loop svg{width:30px;height:30px}
@@ -1768,25 +1771,26 @@ export function mountVoice(panelEl, ctx){
   vcPaintDial(dialVol, 1); vcPaintDial(dialTimer, 0);
   function vcDialDrag(el, get, set){
     const center = () => { const r = el.getBoundingClientRect(); return [r.left + r.width/2, r.top + r.height/2]; };
-    let lastA = 0;
+    let lastA = 0, sx = 0, sy = 0, moved = false;
     const ang = e => { const [cx, cy] = center(); return Math.atan2(e.clientY - cy, e.clientX - cx); };
-    el.addEventListener('pointerdown', e => { lastA = ang(e); el.setPointerCapture(e.pointerId); });
+    el.addEventListener('pointerdown', e => { lastA = ang(e); sx = e.clientX; sy = e.clientY; moved = false; el.setPointerCapture(e.pointerId); });
     el.addEventListener('pointermove', e => {
       if (!e.buttons) return;
+      if (!moved && Math.hypot(e.clientX-sx, e.clientY-sy) < 8) return; moved = true;
       let d = ang(e) - lastA; lastA = ang(e);
       if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2;
       set(Math.max(0, Math.min(1, get() + d / (Math.PI * 2))));
     });
   }
-  vcDialDrag(dialVol, () => vcVol, v => { vcVol = v; vcMuted = false; audio.volume = v; audio.muted = false; miniVol.setAttribute('aria-pressed','false'); vcPaintDial(dialVol, v); mini.querySelector('#vcVolNum').textContent = Math.round(v*100); });
+  vcDialDrag(dialVol, () => vcVol, v => { vcVol = v; vcMuted = false; audio.volume = v; audio.muted = false; miniVol.setAttribute('aria-pressed','false'); vcPaintDial(dialVol, v); miniVol.style.boxShadow='inset 0 0 0 2px hsl('+Math.round(38+v*82)+' 55% 48%)'; miniVol.classList.toggle('muted', v===0); mini.querySelector('#vcVolNum').textContent = Math.round(v*100); });
   let vcDownT = 0, vcDownX = 0, vcDownY = 0;
   dialVol.addEventListener('pointerdown', e => { vcDownT = Date.now(); vcDownX = e.clientX; vcDownY = e.clientY; });
-  dialVol.addEventListener('pointerup', e => { if (Date.now() - vcDownT < 300 && Math.hypot(e.clientX-vcDownX, e.clientY-vcDownY) < 6){ vcMuted = !vcMuted; audio.muted = vcMuted; mini.querySelector('#vcVolNum').textContent = vcMuted ? '0' : Math.round(vcVol*100); } });
+  dialVol.addEventListener('pointerup', e => { if (Date.now() - vcDownT < 300 && Math.hypot(e.clientX-vcDownX, e.clientY-vcDownY) < 6){ vcMuted = !vcMuted; audio.muted = vcMuted; miniVol.classList.toggle('muted', vcMuted); mini.querySelector('#vcVolNum').textContent = vcMuted ? '0' : Math.round(vcVol*100); } });
   const timerNum = mini.querySelector('#vcTimerNum');
   let vcTimerEnd = 0, vcTimerTick = 0;
   const timerFrac = () => vcTimerMin <= 0 ? 0 : vcTimerMin <= 60 ? vcTimerMin/60*0.75 : vcTimerMin <= 120 ? 0.75+(vcTimerMin-60)/60/12 : 0.75+1/12+(vcTimerMin-120)/60/12;
   vcDialDrag(dialTimer, timerFrac, v => {
-    vcTimerMin = v <= 0.001 ? 0 : Math.max(1, v <= 0.75 ? v/0.75*60 : v <= 0.75+1/12 ? 60+(v-0.75)*12*60 : 120+(v-0.75-1/12)*12*60);
+    vcTimerMin = v <= 0.001 ? 0 : Math.max(1, Math.round(v <= 0.75 ? v/0.75*60 : v <= 0.75+1/12 ? 60+(v-0.75)*12*60 : 120+(v-0.75-1/12)*12*60));
     vcTimerMin = Math.min(180, vcTimerMin);
     vcPaintDial(dialTimer, timerFrac());
     timerNum.textContent = Math.round(vcTimerMin);
@@ -1797,7 +1801,7 @@ export function mountVoice(panelEl, ctx){
     if (vcTimerMin <= 0) return;
     vcTimerEnd = Date.now() + vcTimerMin * 60000;
     vcTimerId = setTimeout(() => { audio.pause(); syncUI(); updateMini(); timerNum.textContent = '0'; timerLabel.textContent = '타이머 끔'; vcTimerMin = 0; vcPaintDial(dialTimer, 0); }, vcTimerMin * 60000);
-    vcTimerTick = setInterval(() => { const left = Math.max(0, vcTimerEnd - Date.now()); timerNum.textContent = Math.floor(left/60000) + ':' + String(Math.floor(left/1000)%60).padStart(2,'0'); vcPaintDial(dialTimer, timerFrac() * left / (vcTimerMin*60000)); if (!left) clearInterval(vcTimerTick); }, 1000);
+    vcTimerTick = setInterval(() => { const left = Math.max(0, vcTimerEnd - Date.now()); timerNum.textContent = Math.floor(left/60000) + ':' + String(Math.floor(left/1000)%60).padStart(2,'0'); vcPaintDial(dialTimer, timerFrac() * left / (vcTimerMin*60000)); if (left <= 5000) audio.volume = vcVol * left / 5000; if (!left){ clearInterval(vcTimerTick); audio.volume = vcVol; } }, 1000);
   });
   document.addEventListener('click', e => { if (!sndEl.hidden && !mini.contains(e.target)) sndEl.hidden = true; });
   miniVol.addEventListener('click', () => { sndEl.hidden = !sndEl.hidden; });
