@@ -379,7 +379,7 @@
 
 <footer class="sr-foot" aria-label="저작권 및 버전 안내">
   <p style="margin:0">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener">CC BY-NC-ND 4.0</a><br>원전·신청 글 등 제3자 자료는 각 권리자 소유<br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener">https://usinnau.github.io/rest/</a></p>
-  <p class="sr-ver">큰글 모드 · v261231-0937a</p>
+  <p class="sr-ver">큰글 모드 · v261231-1235a</p>
 </footer>
 
 <audio id="sr-audio" preload="none"></audio>
@@ -490,12 +490,22 @@
     $('cd-box').innerHTML = `<article class="sheet" style="padding:0;overflow:hidden"><div class="cd-stage${cOff ? ' is-off' : ''}"><img class="cd-bg" src="images/sr-candle-buddha.webp?v=2236" alt="석가모니 부처님과 소원 촛불" loading="lazy"><div class="cd-stick" style="--fg-y:${glowY}"><img src="images/sr-c${cStage}.webp?v=2254" alt="소원 촛불 ${cStage}단계" loading="lazy"><span class="cd-stick-glow" aria-hidden="true"></span></div><button type="button" class="sr-sasi-maji" aria-label="사시마지 공양 (오전 10~11시)"><svg class="sr-sasi-steam" viewBox="0 0 42 28" aria-hidden="true"><path d="M12 24 C10 17, 15 12, 12 4"/><path d="M21 25 C24 18, 18 11, 22 3"/><path d="M30 24 C28 17, 33 12, 30 5"/></svg><img src="images/sasi-maji.webp?v=2" alt="사시마지" loading="lazy" decoding="async"></button></div><div class="cd-text">${dLine2}<p class="body-txt" style="margin:6px 0 0">${wish ? esc(wish) : '아직 켠 소원 촛불이 없습니다.'}</p></div></article>`;
   }
 
-  $('cd-light').onclick = () => {
+  let _srTgP = null;
+  const loadSrTg = () => (_srTgP || (_srTgP = import('./typo-guard.js?v=261231-1231a').catch(()=>{ _srTgP = null; return null; })));
+  $('cd-light').onclick = async () => {
     let d = {};
     try { d = JSON.parse(localStorage.getItem('shimteo.candle.v1') || '{}') || {}; } catch(e){}
     const today = new Date(); const ymd = today.getFullYear() + '-' + String(today.getMonth()+1).padStart(2,'0') + '-' + String(today.getDate()).padStart(2,'0');
-    const val = $('cd-wish').value.trim();
+    let val = $('cd-wish').value.trim();
     if (!val){ alert('소원을 한 줄 적어 주세요.'); $('cd-wish').focus(); return; }
+    try {
+      const tg = await loadSrTg();
+      if (tg){
+        const fixed = await tg.confirmIfNeeded(val, { label: '소원 촛불' });
+        if (fixed === null) return;
+        if (fixed !== val){ val = fixed.trim().slice(0, 60); $('cd-wish').value = val; }
+      }
+    } catch(e){}
     if (!confirm('오늘 올린 소원은 수정할 수 없습니다. 이대로 촛불을 켤까요?')) return;
     d.days = d.days || {}; d.days[ymd] = true; d.litAt = Date.now();
     if (val){ d.wish = val; d.wishDate = ymd; d.wishes = d.wishes || {}; d.wishes[ymd] = val; }
@@ -553,8 +563,17 @@ function maskPersonName(raw){
 
   try { $('lt-name').value = localStorage.getItem('shimteo_nickname') || ''; } catch(e){}
   $('lt-light').onclick = async () => {
-    const rawWish = $('lt-wish').value.trim().slice(0, 120); const wish = maskAddressInText(rawWish).slice(0, 120);
+    let rawWish = $('lt-wish').value.trim().slice(0, 120);
     if (!rawWish){ alert('소원 한 줄을 적어 주세요'); return; }
+    try {
+      const tg = await loadSrTg();
+      if (tg){
+        const fixed = await tg.confirmIfNeeded(rawWish, { label: '연등 소원' });
+        if (fixed === null) return;
+        if (fixed !== rawWish){ rawWish = fixed.trim().slice(0, 120); $('lt-wish').value = rawWish; }
+      }
+    } catch(e){}
+    const wish = maskAddressInText(rawWish).slice(0, 120);
     if (!confirm('연등을 올리면 기간이 끝날 때까지 바꿀 수 없습니다. 이대로 올릴까요?')) return;
     $('lt-light').disabled = true;
     try {
@@ -610,9 +629,9 @@ function maskPersonName(raw){
     if (name === 'posts') loadPosts();
     if (name === 'nikaya') loadNikaya();
     if (name === 'voice') loadVoice();
-    if (name === 'lantern') loadLanterns();
+    if (name === 'lantern'){ loadLanterns(); loadSrTg(); }
     if (name === 'jae') paintJae();
-    if (name === 'candle') paintCandle();
+    if (name === 'candle'){ paintCandle(); loadSrTg(); }
     if (name !== 'bow'){ const bv = $('bow-video'); if (bv) bv.pause(); } else { const bv = $('bow-video'); if (bv && !bv.getAttribute('src')){ bv.preload = 'metadata'; bv.src = 'images/bow-chasu.mp4'; } }
     if (name !== 'breath') stopBreath();
   }
