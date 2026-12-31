@@ -1,4 +1,4 @@
-/* voice.js v261231-2020b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261231-2023b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    [공용 가사/싱크] 가사 쪼개기·하이라이트 규칙은 voice-cues.js 한 곳만 수정 (senior.html 과 동시 반영)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
@@ -1772,15 +1772,15 @@ export function mountVoice(panelEl, ctx){
   vcPaintDial(dialVol, 1); vcPaintDial(dialTimer, 0);
   function vcDialDrag(el, get, set){
     const center = () => { const r = el.getBoundingClientRect(); return [r.left + r.width/2, r.top + r.height/2]; };
-    let lastA = 0, sx = 0, sy = 0, moved = false;
+    let lastA = 0, sx = 0, sy = 0, moved = false, raw = 0;
     const ang = e => { const [cx, cy] = center(); return Math.atan2(e.clientY - cy, e.clientX - cx); };
-    el.addEventListener('pointerdown', e => { lastA = ang(e); sx = e.clientX; sy = e.clientY; moved = false; el.setPointerCapture(e.pointerId); });
+    el.addEventListener('pointerdown', e => { lastA = ang(e); sx = e.clientX; sy = e.clientY; moved = false; raw = get(); el.setPointerCapture(e.pointerId); });
     el.addEventListener('pointermove', e => {
       if (!e.buttons) return;
       if (!moved && Math.hypot(e.clientX-sx, e.clientY-sy) < 8) return; moved = true;
       let d = ang(e) - lastA; lastA = ang(e);
       if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2;
-      set(Math.max(0, Math.min(1, get() + d / (Math.PI * 2))));
+      raw = Math.max(0, Math.min(1, raw + d / (Math.PI * 2))); set(raw);
     });
   }
   function vcPaintVolIcon(v){
