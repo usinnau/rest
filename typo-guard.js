@@ -479,10 +479,15 @@ function injectStyle(){
     .tg-preview{margin:0 0 12px;padding:11px 12px;border-radius:10px;background:rgba(160,136,96,.08);font-family:var(--serif,serif);font-size:14.2px;line-height:1.85;white-space:pre-wrap;word-break:break-word}
     .tg-mark{background:rgba(244,186,44,.36);color:inherit;border-bottom:2px solid #D49018;border-radius:3px;padding:0 1px}
     .tg-list{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-direction:column;gap:7px}
-    .tg-item{font-size:12.5px;line-height:1.5;padding:7px 10px;border-radius:8px;background:rgba(160,136,96,.07);border:1px solid rgba(160,136,96,.18)}
+    .tg-item{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;line-height:1.5;padding:8px 10px;border-radius:8px;background:rgba(160,136,96,.07);border:1px solid rgba(160,136,96,.18)}
+    .tg-item-body{flex:1;min-width:0}
+    .tg-fix-one{flex-shrink:0;display:inline-flex;align-items:center;gap:4px;appearance:none;border-radius:999px;padding:5px 9px;font-size:11.5px;font-weight:500;cursor:pointer;border:1px solid rgba(92,115,91,.38);background:rgba(92,115,91,.1);color:#3D533C;white-space:nowrap}
+    .tg-fix-one svg{width:12px;height:12px;flex-shrink:0}
+    .tg-fix-one:active{transform:scale(.96)}
     .tg-wrong{text-decoration:line-through;opacity:.7;margin-right:4px}
     .tg-right{font-weight:600;color:#8E5C0A}
     .tg-msg{display:block;font-size:11.5px;color:var(--ink-faint,#6F665B);margin-top:2px}
+    .tg-done{font-size:12.5px;color:var(--ink-faint,#6F665B);text-align:center;padding:8px 4px}
     .tg-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
     .tg-btn{appearance:none;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:500;cursor:pointer;border:1px solid var(--line-soft,rgba(80,66,48,.22));background:transparent;color:var(--ink,#2E2A25)}
     .tg-btn.primary{background:var(--sage,#5C735B);border-color:var(--sage,#5C735B);color:#FFF}
@@ -490,6 +495,7 @@ function injectStyle(){
       .tg-card{background:#24211D;color:#EDE6DA;border-color:rgba(255,244,220,.16)}
       .tg-mark{background:rgba(244,186,44,.32);border-bottom-color:#F0B53B}
       .tg-right{color:#F2C45B}
+      .tg-fix-one{border-color:rgba(148,184,146,.42);background:rgba(92,115,91,.22);color:#C7DFC6}
       .tg-btn{color:#EDE6DA;border-color:rgba(255,244,220,.22)}
     }
   `;
@@ -517,54 +523,88 @@ function buildPreviewHtml(text, diags){
   return html;
 }
 
+const FIX_ONE_SVG = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.6 2.4a1.6 1.6 0 0 1 2.2 2.2L6 12.4l-3.2.8.8-3.2z"/></svg>';
+
 export async function checkBeforeSubmit(text, opts = {}){
   const raw = String(text || '');
-  const diags = checkText(raw, opts.limit || 20);
+  const limit = opts.limit || 20;
+  let curText = raw;
+  let diags = checkText(curText, limit);
   if (!diags.length) return { action: 'ok', text: raw, count: 0 };
 
-  const fixed = applyFixes(raw, diags);
-  const canFix = fixed !== raw;
-
+  let changedOne = false;
   injectStyle();
   return new Promise((resolve)=>{
     const back = document.createElement('div');
     back.className = 'tg-back';
     back.setAttribute('role', 'dialog');
     back.setAttribute('aria-modal', 'true');
-    back.innerHTML = `
-      <div class="tg-card">
-        <h3 class="tg-head">${escapeHtml(opts.title || '맞춤법·오타 확인')}</h3>
-        <p class="tg-sub">확인해 볼 곳 <strong>${diags.length}곳</strong>이 있어요. 이 기기 안에서만 검사하며 밖으로 전송되지 않습니다.</p>
-        <div class="tg-preview">${buildPreviewHtml(raw, diags)}</div>
-        <ul class="tg-list">${diags.slice(0, 6).map(d => d.suggestions.length ? `
+
+    const render = ()=>{
+      const fixed = applyFixes(curText, diags);
+      const canFix = fixed !== curText;
+      const listHtml = diags.length
+        ? diags.slice(0, 6).map((d, idx) => d.suggestions.length ? `
           <li class="tg-item">
-            <span class="tg-wrong">${escapeHtml(d.text)}</span>→
-            <span class="tg-right">${escapeHtml(d.suggestions[0])}</span>
-            ${d.message ? `<span class="tg-msg">${escapeHtml(d.message)}</span>` : ''}
+            <div class="tg-item-body">
+              <span class="tg-wrong">${escapeHtml(d.text)}</span>→
+              <span class="tg-right">${escapeHtml(d.suggestions[0])}</span>
+              ${d.message ? `<span class="tg-msg">${escapeHtml(d.message)}</span>` : ''}
+            </div>
+            <button type="button" class="tg-fix-one" data-tg-one="${idx}">${FIX_ONE_SVG}<span>고치기</span></button>
           </li>` : `
           <li class="tg-item">
-            <span class="tg-right">${escapeHtml(d.text)}</span>
-            ${d.message ? `<span class="tg-msg">${escapeHtml(d.message)}</span>` : ''}
-          </li>`).join('')}
-        </ul>
-        <div class="tg-actions">
-          <button type="button" class="tg-btn" data-tg="cancel">${canFix ? '취소' : '다시 고치기'}</button>
-          <button type="button" class="tg-btn" data-tg="keep">이대로 등록</button>
-          ${canFix ? '<button type="button" class="tg-btn primary" data-tg="fix">고쳐서 등록</button>' : ''}
-        </div>
-      </div>`;
+            <div class="tg-item-body">
+              <span class="tg-right">${escapeHtml(d.text)}</span>
+              ${d.message ? `<span class="tg-msg">${escapeHtml(d.message)}</span>` : ''}
+            </div>
+          </li>`).join('')
+        : '<li class="tg-done">모두 다듬었어요.</li>';
+
+      const subText = diags.length
+        ? `확인해 볼 곳 <strong>${diags.length}곳</strong>이 있어요. 이 기기 안에서만 검사하며 밖으로 전송되지 않습니다.`
+        : '확인할 곳이 없어요. 이대로 등록하실 수 있습니다.';
+
+      back.innerHTML = `
+        <div class="tg-card">
+          <h3 class="tg-head">${escapeHtml(opts.title || '맞춤법·오타 확인')}</h3>
+          <p class="tg-sub">${subText}</p>
+          <div class="tg-preview">${buildPreviewHtml(curText, diags)}</div>
+          <ul class="tg-list">${listHtml}</ul>
+          <div class="tg-actions">
+            <button type="button" class="tg-btn" data-tg="cancel">${diags.length && !canFix ? '다시 고치기' : '취소'}</button>
+            <button type="button" class="tg-btn${canFix ? '' : ' primary'}" data-tg="keep">${changedOne && !diags.length ? '등록하기' : '이대로 등록'}</button>
+            ${canFix ? '<button type="button" class="tg-btn primary" data-tg="fix">고쳐서 등록</button>' : ''}
+          </div>
+        </div>`;
+    };
 
     const done = (action, outText) => {
       back.remove();
       resolve({ action, text: outText, count: diags.length });
     };
+
+    render();
+
     back.addEventListener('click', (e)=>{
       if (e.target === back){ done('cancel', raw); return; }
+      const oneBtn = e.target.closest('button[data-tg-one]');
+      if (oneBtn){
+        const idx = Number(oneBtn.dataset.tgOne);
+        const d = diags[idx];
+        if (d && d.suggestions && d.suggestions.length){
+          curText = curText.slice(0, d.start) + d.suggestions[0] + curText.slice(d.end);
+          changedOne = true;
+          diags = checkText(curText, limit);
+          render();
+        }
+        return;
+      }
       const b = e.target.closest('button[data-tg]');
       if (!b) return;
       const act = b.dataset.tg;
-      if (act === 'fix') done('fix', fixed);
-      else if (act === 'keep') done('ok', raw);
+      if (act === 'fix') done('fix', applyFixes(curText, diags));
+      else if (act === 'keep') done(changedOne ? 'fix' : 'ok', curText);
       else done('cancel', raw);
     });
     document.body.appendChild(back);
