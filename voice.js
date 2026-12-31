@@ -1,4 +1,4 @@
-/* voice.js v261231-2157b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261231-2221b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    [공용 가사/싱크] 가사 쪼개기·하이라이트 규칙은 voice-cues.js 한 곳만 수정 (senior.html 과 동시 반영)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
@@ -249,6 +249,12 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px;min-width:0;max-
   .vc-share{display:inline-flex;align-items:center;gap:5px;margin-top:14px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card-2);color:var(--ink-soft);font-family:var(--sans);font-size:12.5px;font-weight:600;line-height:1.4;white-space:nowrap;cursor:pointer;transition:.18s ease}
   .vc-share:hover{border-color:var(--sage);color:var(--sage);background:var(--sage-soft)}
   .vc-share svg{width:14px;height:14px;flex:0 0 auto}
+  .vc-mix{margin-left:6px}
+  .vc-mix-layer{position:fixed;inset:auto 12px 84px 12px;z-index:90;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 12px 32px rgba(0,0,0,.18)}
+  .vc-mix-row{display:flex;align-items:center;gap:8px;padding:9px 4px;border-bottom:1px solid var(--line);touch-action:none}
+  .vc-mix-row span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .vc-mix-foot{display:flex;gap:8px;margin-top:12px}
+  .vc-mix-foot button{flex:1;padding:10px;border-radius:999px;border:1px solid var(--line);background:var(--card-2);color:var(--ink);font-weight:700}
   .vc-lyric-lbl{margin:14px 0 10px;font-family:var(--serif);font-size:11.5px;letter-spacing:.08em;color:var(--gold)}
   .vc-lyric{margin:0;font-family:var(--serif);font-size:15.5px;line-height:2.05;color:var(--ink);white-space:pre-wrap;word-break:break-word}
   .vc-lyric.is-none{font-size:13.5px;color:var(--ink-soft)}
@@ -1120,6 +1126,10 @@ export function mountVoice(panelEl, ctx){
       try { await navigator.clipboard.writeText(text); toast('공유 문구를 복사했습니다'); } catch(e){ toast(url); }
     });
     lc.appendChild(shb);
+    const mxb = document.createElement('button'); mxb.type = 'button'; mxb.className = 'vc-share vc-mix';
+    mxb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h13M4 12h13M4 17h9"/><path d="m17 15 4 2-4 2z" fill="currentColor" stroke="none"/></svg><span>곡 묶음</span>';
+    mxb.addEventListener('click', () => openMix(t.id));
+    lc.appendChild(mxb);
     const pl = document.createElement('div'); pl.className = 'vc-player';
     const pb = document.createElement('button'); pb.type = 'button'; pb.className = 'vc-play'; pb.id = 'vcDPlay'; pb.innerHTML = VC_ICO.play;
     pb.setAttribute('aria-label', (t.title || '무제') + ' 재생'); pb.addEventListener('click', () => { const willPause = (curId === detailId && !audio.paused); playTrack(detailId); coachDone('list'); coachDone('detail'); showVcPop(pb, willPause ? '일시정지' : '재생'); });
@@ -2352,6 +2362,37 @@ export function mountVoice(panelEl, ctx){
 
   /* 음성공양 페이지에 있는 채로 새로고침하거나 앱을 나가면 X를 누른 것처럼 이어듣기를 비웁니다 */
   window.addEventListener('pagehide', () => { if (vcOpen) clearResume(); });
+  function mixIds(){ try { return JSON.parse(localStorage.getItem('shimteo.voice.mix') || '[]'); } catch(e){ return []; } }
+  function saveMix(ids){ try { localStorage.setItem('shimteo.voice.mix', JSON.stringify(ids)); } catch(e){} }
+  function openMix(addId){
+    let ids = mixIds();
+    if (addId && !ids.includes(addId)){ ids.push(addId); saveMix(ids); }
+    document.querySelector('.vc-mix-layer')?.remove();
+    const layer = document.createElement('div'); layer.className = 'vc-mix-layer';
+    const render = () => {
+      layer.innerHTML = '<b>곡 묶음</b>' + ids.map((id,i) => { const tr = tracks.find(x=>x.id===id); return '<div class="vc-mix-row" data-i="'+i+'"><span>'+(tr?tr.title:id)+'</span><button type="button" data-x="'+i+'" aria-label="삭제">×</button></div>'; }).join('') + '<div class="vc-mix-foot"><button type="button" data-send>곡 묶음 보내기</button><button type="button" data-clear>전체 지우기</button></div>';
+      layer.querySelectorAll('[data-x]').forEach(b => b.addEventListener('click', () => { ids.splice(+b.dataset.x,1); saveMix(ids); render(); }));
+      layer.querySelector('[data-clear]').addEventListener('click', () => { ids=[]; saveMix(ids); render(); });
+      layer.querySelector('[data-send]').addEventListener('click', async () => {
+        const code = ids.map(id => tracks.findIndex(x=>x.id===id).toString(36)).join('.');
+        const url = 'https://usinnau.github.io/rest/?mix=' + code;
+        const text = '음성공양 곡 묶음\n마음쉼터 ' + url;
+        if (navigator.share){ try { await navigator.share({ text }); return; } catch(e){ if (e && e.name==='AbortError') return; } }
+        try { await navigator.clipboard.writeText(text); toast('곡 묶음 링크를 복사했습니다'); } catch(e){ toast(url); }
+      });
+      layer.querySelectorAll('.vc-mix-row').forEach(row => {
+        row.addEventListener('pointerdown', e => {
+          if (e.target.closest('button')) return;
+          const from = +row.dataset.i; let to = from; const y0 = e.clientY;
+          const move = ev => { to = Math.max(0, Math.min(ids.length-1, from + Math.round((ev.clientY-y0)/38))); };
+          const up = () => { document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); if (to!==from){ const [it]=ids.splice(from,1); ids.splice(to,0,it); saveMix(ids); render(); } };
+          document.addEventListener('pointermove', move); document.addEventListener('pointerup', up);
+        });
+      });
+    };
+    render(); document.body.appendChild(layer);
+    setTimeout(() => document.addEventListener('click', function h(e){ if (!layer.contains(e.target)){ layer.remove(); document.removeEventListener('click', h); } }), 0);
+  }
   restoreResume();
   return {
     open(){
@@ -2361,6 +2402,11 @@ export function mountVoice(panelEl, ctx){
       if (!deepLinkDone){
         deepLinkDone = true;
         const vid = new URLSearchParams(location.search).get('voice');
+        const mix = new URLSearchParams(location.search).get('mix');
+        if (mix) loadTracks().then(() => {
+          const ids = mix.split('.').map(c => tracks[parseInt(c,36)]).filter(t => t && !t.hidden).map(t => t.id);
+          if (ids.length){ playTable = ids.slice(); tableIdx = 0; ringIds = ids.slice(); queueOn = ids.length >= 2; openDetail(ids[0]); playTrack(ids[0], true, true); }
+        });
         if (vid) loadTracks().then(() => {
           if (tracks.some(t => t.id === vid && !t.hidden)){
             openDetail(vid);
