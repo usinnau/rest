@@ -1955,7 +1955,14 @@ export function mountVoice(panelEl, ctx){
     try {
       const tg = await loadVcTg();
       if (tg && tg.confirmIfNeeded){
-        const fixed = await tg.confirmIfNeeded(lyrEl.value, { label: '가사·낭독 글을' });
+        const titleEl = $('#vcInTitle');
+        const tVal = (titleEl?.value || '').trim();
+        if (tVal){
+          const tFixed = await tg.confirmIfNeeded(tVal, { label: '제목을', limit: VC_MAX.title });
+          if (tFixed === null) return;
+          if (titleEl) titleEl.value = tFixed.trim().slice(0, VC_MAX.title);
+        }
+        const fixed = await tg.confirmIfNeeded(lyrEl.value, { label: '가사·낭독 글을', limit: VC_MAX.lyrics });
         if (fixed === null) return;
         lyrEl.value = fixed.slice(0, VC_MAX.lyrics);
         if (cntEl) cntEl.textContent = lyrEl.value.length + ' / ' + VC_MAX.lyrics + '자';
