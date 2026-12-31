@@ -1,4 +1,4 @@
-/* voice.js v261231-2309b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261231-2318b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    [공용 가사/싱크] 가사 쪼개기·하이라이트 규칙은 voice-cues.js 한 곳만 수정 (senior.html 과 동시 반영)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
@@ -1120,7 +1120,7 @@ export function mountVoice(panelEl, ctx){
     shb.setAttribute('aria-label', '이 곡 공유');
     shb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="M8.3 10.8 15.2 6.7M8.3 13.2l6.9 4.1"/></svg><span>공유</span>';
     shb.addEventListener('click', async () => {
-      const url = 'https://usinnau.github.io/rest/?voice=' + encodeURIComponent(t.id);
+      const url = 'https://usinnau.github.io/rest/?mix=' + tracks.findIndex(x=>x.id===t.id).toString(36);
       const text = '음성공양 - ' + (t.title || '무제') + '\n마음쉼터 ' + url;
       if (navigator.share){ try { await navigator.share({ text }); return; } catch(e){ if (e && e.name === 'AbortError') return; } }
       try { await navigator.clipboard.writeText(text); toast('공유 문구를 복사했습니다'); } catch(e){ toast(url); }
