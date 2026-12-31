@@ -997,7 +997,11 @@ export function clearDraft(key){
   try { localStorage.removeItem(DRAFT_PREFIX + key); } catch(e){}
 }
 export function attachDraftCounter(el, opts = {}){
-  if (!el || el.dataset.tgBound === '1') return;
+  if (!el) return;
+  if (el.dataset.tgBound === '1'){
+    if (el._tgSync) el._tgSync();
+    return;
+  }
   el.dataset.tgBound = '1';
   injectMetaStyle();
   const key = opts.key || '';
@@ -1032,11 +1036,11 @@ export function attachDraftCounter(el, opts = {}){
       }
     } catch(e){}
   }
-  // 4번 자주 쓰는 발원 칩: 입력칸이 비어 있을 때만 조용히 표시, 한 글자라도 쓰면 즉시 숨김!
+  // 4번 자주 쓰는 발원 칩: 입력칸이 비어 있고 편집 가능할 때만 조용히 표시, 한 글자라도 쓰면 즉시 숨김!
   let chipWrap = null;
   const syncChips = () => {
     if (!chipWrap) return;
-    chipWrap.hidden = !!(el.value || '').trim();
+    chipWrap.hidden = !!(el.disabled || el.readOnly || (el.value || '').trim());
   };
   if (Array.isArray(opts.chips) && opts.chips.length){
     chipWrap = document.createElement('div');
@@ -1047,6 +1051,7 @@ export function attachDraftCounter(el, opts = {}){
       b.className = 'tg-chip';
       b.textContent = txt;
       b.addEventListener('click', () => {
+        if (el.disabled || el.readOnly) return;
         el.value = max > 0 ? String(txt).slice(0, max) : String(txt);
         el.dispatchEvent(new Event('input', { bubbles: true }));
         try { el.focus({ preventScroll: true }); } catch(e){}
@@ -1057,6 +1062,7 @@ export function attachDraftCounter(el, opts = {}){
     anchor.insertAdjacentElement('afterend', chipWrap);
     syncChips();
   }
+  el._tgSync = () => { updateCnt(); syncChips(); };
   let tm = null;
   el.addEventListener('input', () => {
     updateCnt();

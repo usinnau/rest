@@ -797,7 +797,7 @@ $('#lanternDelYes')?.addEventListener('click', async ()=>{
   }
 });
 let _ltTgP = null;
-const loadLtTg = () => (_ltTgP || (_ltTgP = import('./typo-guard.js?v=261231-1255a').catch(()=>{ _ltTgP = null; return null; })));
+const loadLtTg = () => (_ltTgP || (_ltTgP = import('./typo-guard.js?v=261231-1258a').catch(()=>{ _ltTgP = null; return null; })));
 $('#lanternWriteSave')?.addEventListener('click', async ()=>{
   if (ctx.isOffline()){ toast('인터넷 연결 후 연등을 밝힐 수 있습니다'); return; }
   let rawWish = ($('#lanternWishInput').value || '').trim().slice(0, 120);
