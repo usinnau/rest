@@ -1,8 +1,8 @@
 {
-  "lastSeq": 250,
-  "lastId": "dn22",
-  "rev": 68,
-  "updated": "2026-12-31",
+  "lastSeq": 260,
+  "lastId": "dn23",
+  "rev": 69,
+  "updated": "2027-01-01",
   "chunks": [
     {
       "file": "0001-0005.json",
@@ -351,6 +351,20 @@
       "file": "0246-0250.json",
       "from": 246,
       "to": 250,
+      "count": 5,
+      "rev": 1
+    },
+    {
+      "file": "0251-0255.json",
+      "from": 251,
+      "to": 255,
+      "count": 5,
+      "rev": 1
+    },
+    {
+      "file": "0256-0260.json",
+      "from": 256,
+      "to": 260,
       "count": 5,
       "rev": 1
     }
