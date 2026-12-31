@@ -1,4 +1,4 @@
-/* voice.js v261231-2152b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261231-2157b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    [공용 가사/싱크] 가사 쪼개기·하이라이트 규칙은 voice-cues.js 한 곳만 수정 (senior.html 과 동시 반영)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
@@ -1255,7 +1255,7 @@ export function mountVoice(panelEl, ctx){
     preId = nid;
     fetch(t.src, { cache: 'force-cache' }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); })
       .then(b => { if (preId !== nid) return; if (preUrl){ try { URL.revokeObjectURL(preUrl); } catch(e){} } preUrl = URL.createObjectURL(b); })
-      .catch(() => { if (preId === nid){ preId = ''; preFailId = nid; } });
+      .catch(() => { if (preId === nid){ preId = ''; setTimeout(preloadNext, 3000); } });
   }
   function updateMediaSession(t){
     if (!('mediaSession' in navigator)) return;
@@ -1298,6 +1298,7 @@ export function mountVoice(panelEl, ctx){
   audio.addEventListener('loadedmetadata', updatePositionState);
   audio.addEventListener('seeked', updatePositionState);
   audio.addEventListener('ratechange', updatePositionState);
+  setInterval(() => { if (playTable.length >= 2 && !audio.paused && isFinite(audio.duration) && audio.duration && audio.duration - audio.currentTime <= 20) preloadNext(); }, 5000);
   audio.addEventListener('timeupdate', () => {
     if (playTable.length < 2 || audio.paused || !isFinite(audio.duration) || !audio.duration) return;
     if (audio.duration - audio.currentTime <= 20) preloadNext();
