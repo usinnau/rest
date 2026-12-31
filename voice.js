@@ -1,4 +1,4 @@
-/* voice.js v261231-2035b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261231-2054b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    [공용 가사/싱크] 가사 쪼개기·하이라이트 규칙은 voice-cues.js 한 곳만 수정 (senior.html 과 동시 반영)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
@@ -1788,7 +1788,7 @@ export function mountVoice(panelEl, ctx){
     waves.forEach((w,i)=>{ w.style.opacity = v >= (i+1)*0.3 ? '1' : '.15'; });
     miniVol.classList.toggle('muted', v===0 || vcMuted);
   }
-  vcDialDrag(dialVol, () => vcVol===0?0:1/12+vcVol*11/12, v => { const rawV=v; v = v < 1/12 ? 0 : Math.round((v-1/12)/(11/12)*100)/100; vcVol = v; vcMuted = false; audio.volume = v; audio.muted = false; miniVol.setAttribute('aria-pressed','false'); vcPaintDial(dialVol, rawV); dialVol.dataset.raw=rawV; vcPaintVolIcon(v); miniVol.classList.toggle('muted', v===0); mini.querySelector('#vcVolNum').textContent = Math.round(v*100); });
+  vcDialDrag(dialVol, () => vcMuted?0:(vcVol===0?0:1/12+vcVol*11/12), v => { const rawV=v; v = v < 1/12 ? 0 : Math.round((v-1/12)/(11/12)*100)/100; vcVol = v; vcMuted = false; audio.volume = v; audio.muted = false; miniVol.setAttribute('aria-pressed','false'); vcPaintDial(dialVol, rawV); dialVol.dataset.raw=rawV; vcPaintVolIcon(v); miniVol.classList.toggle('muted', v===0); mini.querySelector('#vcVolNum').textContent = Math.round(v*100); });
   let vcDownT = 0, vcDownX = 0, vcDownY = 0;
   dialVol.addEventListener('pointerdown', e => { vcDownT = Date.now(); vcDownX = e.clientX; vcDownY = e.clientY; });
   dialVol.addEventListener('pointerup', e => {
