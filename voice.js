@@ -521,9 +521,7 @@ export function mountVoice(panelEl, ctx){
     const t = tracks.find(x => x.id === id) || {};
     const d = likeDoc[id];
     const base = (d && typeof d.likes === 'number') ? d.likes : (t.likes || 0);
-    const localVal = likeStore[id];
-    const inSrv = serverLiked(id) || (typeof localVal === 'string' && d && Array.isArray(d.likedBy) && d.likedBy.includes(localVal));
-    return Math.max(0, base + ((localVal && !inSrv) ? 1 : 0));
+    return Math.max(0, base + ((likeStore[id] && !serverLiked(id)) ? 1 : 0));
   };
   function paintLikes(){
     panelEl.querySelectorAll('.vc-like').forEach(b => {
@@ -554,8 +552,7 @@ export function mountVoice(panelEl, ctx){
       } else {
         await f.setDoc(f.doc(f.db, 'voice_likes', id), { likedBy: f.arrayUnion(uid), likes: f.increment(1) }, { merge: true });
         likeDoc[id] = { likes: (cur.likes || 0) + 1, likedBy: (cur.likedBy || []).concat([uid]), updatedAt: Date.now() };
-        /* 큰글 모드(다른 익명 uid)와 공유하는 localStorage에 uid를 남겨 중복 +1 없이 양쪽 다 핑크 동기화! */
-        likeStore[id] = uid; saveLikes();
+        delete likeStore[id]; saveLikes();
       }
     } catch(e){ /* 서버 규칙·연결이 없으면 기기에만 남기고 조용히 넘어갑니다 */ }
     if (view === 'list') renderList(); else paintLikes();
@@ -565,14 +562,16 @@ export function mountVoice(panelEl, ctx){
       const f = await ctx.readyFirebase();
       if (!f) return;
       const snap = await f.getDocs(f.collection(f.db, 'voice_likes'));
+      let dirty = false;
+      const u = uidNow();
       snap.forEach(d => {
         const data = d.data() || {};
         likeDoc[d.id] = data;
-        const u = uidNow();
-        if (u && Array.isArray(data.likedBy) && data.likedBy.includes(u) && likeStore[d.id] !== u){
-          likeStore[d.id] = u; saveLikes();
+        if (u && typeof likeStore[d.id] === 'string'){
+          delete likeStore[d.id]; dirty = true;
         }
       });
+      if (dirty) saveLikes();
       if (view === 'list' && tracks.length) renderList(); else paintLikes();
     } catch(e){}
   }
