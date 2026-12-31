@@ -1,4 +1,4 @@
-/* voice.js v261231-2221b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261231-2233b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    [공용 가사/싱크] 가사 쪼개기·하이라이트 규칙은 voice-cues.js 한 곳만 수정 (senior.html 과 동시 반영)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
@@ -1127,7 +1127,8 @@ export function mountVoice(panelEl, ctx){
     });
     lc.appendChild(shb);
     const mxb = document.createElement('button'); mxb.type = 'button'; mxb.className = 'vc-share vc-mix';
-    mxb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h13M4 12h13M4 17h9"/><path d="m17 15 4 2-4 2z" fill="currentColor" stroke="none"/></svg><span>곡 묶음</span>';
+    const inMix = (()=>{ try { return JSON.parse(localStorage.getItem('shimteo.voice.mix')||'[]').includes(t.id); } catch(e){ return false; } })();
+    mxb.innerHTML = inMix ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg><span>곡 묶음</span>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h13M4 12h13M4 17h9"/><path d="m17 15 4 2-4 2z" fill="currentColor" stroke="none"/></svg><span>곡 묶음</span>';
     mxb.addEventListener('click', () => openMix(t.id));
     lc.appendChild(mxb);
     const pl = document.createElement('div'); pl.className = 'vc-player';
@@ -2384,8 +2385,8 @@ export function mountVoice(panelEl, ctx){
         row.addEventListener('pointerdown', e => {
           if (e.target.closest('button')) return;
           const from = +row.dataset.i; let to = from; const y0 = e.clientY;
-          const move = ev => { to = Math.max(0, Math.min(ids.length-1, from + Math.round((ev.clientY-y0)/38))); };
-          const up = () => { document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); if (to!==from){ const [it]=ids.splice(from,1); ids.splice(to,0,it); saveMix(ids); render(); } };
+          row.style.background='var(--sage-soft)'; const move = ev => { to = Math.max(0, Math.min(ids.length-1, from + Math.round((ev.clientY-y0)/38))); };
+          const up = () => { row.style.background=''; document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); if (to!==from){ const [it]=ids.splice(from,1); ids.splice(to,0,it); saveMix(ids); render(); } };
           document.addEventListener('pointermove', move); document.addEventListener('pointerup', up);
         });
       });
@@ -2405,7 +2406,7 @@ export function mountVoice(panelEl, ctx){
         const mix = new URLSearchParams(location.search).get('mix');
         if (mix) loadTracks().then(() => {
           const ids = mix.split('.').map(c => tracks[parseInt(c,36)]).filter(t => t && !t.hidden).map(t => t.id);
-          if (ids.length){ playTable = ids.slice(); tableIdx = 0; ringIds = ids.slice(); queueOn = ids.length >= 2; openDetail(ids[0]); playTrack(ids[0], true, true); }
+          if (ids.length){ playTable = ids.slice(); tableIdx = 0; ringIds = ids.slice(); queueOn = ids.length >= 2; openDetail(ids[0]); playTrack(ids[0], true, true); setTimeout(() => toast('들려주고픈 음성공양이에요. 재생 버튼을 눌러 주세요'), 600); }
         });
         if (vid) loadTracks().then(() => {
           if (tracks.some(t => t.id === vid && !t.hidden)){
