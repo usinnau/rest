@@ -90,9 +90,9 @@
   .wipae-mid-txt .meta,.cd-text .meta{border-bottom:none;padding-bottom:0;margin-bottom:4px}
   .wipae-fin{position:absolute;left:0;right:0;top:calc(10% + 70px);z-index:4;margin:0;padding:14px;background:#2A2722;color:#E7E1D6;font-size:var(--fs);font-weight:700;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.22)}
   .cd-stage{position:relative;width:100%;max-width:420px;margin:0 auto;border-radius:14px;overflow:hidden;background:#F6F1E7}
-  .cd-stage::after{content:"";position:absolute;left:49.6%;top:26.3%;width:46%;aspect-ratio:1/1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;z-index:1;opacity:0;background:radial-gradient(circle,rgba(255,244,194,.52) 0%,rgba(226,172,58,.26) 36%,rgba(208,148,38,.09) 62%,transparent 75%);transition:opacity .7s ease}
-  .cd-stage:not(.is-off)::after{opacity:.62;animation:buddhaHaloBreathe 5.4s ease-in-out infinite}
-  @keyframes buddhaHaloBreathe{0%,100%{opacity:.32}50%{opacity:.62}}
+  .cd-stage::after{content:"";position:absolute;left:49.6%;top:26.3%;width:56%;aspect-ratio:1/1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;z-index:1;opacity:0;background:radial-gradient(circle,rgba(255,244,196,.10) 0%,rgba(242,208,118,.18) 24%,rgba(232,178,62,.52) 46%,rgba(218,158,44,.24) 58%,rgba(204,142,36,.07) 70%,transparent 78%);transition:opacity .7s ease}
+  .cd-stage:not(.is-off)::after{opacity:.86;animation:buddhaHaloBreathe 5.4s ease-in-out infinite}
+  @keyframes buddhaHaloBreathe{0%,100%{opacity:.44}50%{opacity:.86}}
   @media (prefers-reduced-motion:reduce){.cd-stage:not(.is-off)::after{animation:none;opacity:.75}}
   .cd-bg{display:block;width:100%;height:auto;pointer-events:none;user-select:none}
   .cd-glow{display:none;position:absolute;left:50%;top:74.0%;width:96px;height:96px;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;background:radial-gradient(circle, rgba(255,214,102,.65) 0%, rgba(255,180,60,.28) 40%, rgba(255,160,40,0) 74%);mix-blend-mode:lighten;animation:cdFlicker 2.6s ease-in-out infinite}
@@ -379,7 +379,7 @@
 
 <footer class="sr-foot" aria-label="저작권 및 버전 안내">
   <p style="margin:0">© 마음 쉼터 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko" target="_blank" rel="noopener">CC BY-NC-ND 4.0</a><br>원전·신청 글 등 제3자 자료는 각 권리자 소유<br><a href="https://usinnau.github.io/rest/" target="_blank" rel="noopener">https://usinnau.github.io/rest/</a></p>
-  <p class="sr-ver">큰글 모드 · v261231-0916a</p>
+  <p class="sr-ver">큰글 모드 · v261231-0919a</p>
 </footer>
 
 <audio id="sr-audio" preload="none"></audio>
