@@ -1,4 +1,4 @@
-/* voice.js v261231-2254b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261231-2256b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    [공용 가사/싱크] 가사 쪼개기·하이라이트 규칙은 voice-cues.js 한 곳만 수정 (senior.html 과 동시 반영)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
@@ -1129,7 +1129,7 @@ export function mountVoice(panelEl, ctx){
     const mxb = document.createElement('button'); mxb.type = 'button'; mxb.className = 'vc-share vc-mix';
     const inMix = (()=>{ try { return JSON.parse(localStorage.getItem('shimteo.voice.mix')||'[]').includes(t.id); } catch(e){ return false; } })();
     mxb.innerHTML = inMix ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg><span>곡 묶음</span>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h13M4 12h13M4 17h9"/><path d="m17 15 4 2-4 2z" fill="currentColor" stroke="none"/></svg><span>곡 묶음</span>';
-    mxb.addEventListener('click', () => openMix(t.id));
+    mxb.addEventListener('click', () => { openMix(t.id); mxb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg><span>곡 묶음</span>'; });
     lc.appendChild(mxb);
     const pl = document.createElement('div'); pl.className = 'vc-player';
     const pb = document.createElement('button'); pb.type = 'button'; pb.className = 'vc-play'; pb.id = 'vcDPlay'; pb.innerHTML = VC_ICO.play;
@@ -2372,7 +2372,7 @@ export function mountVoice(panelEl, ctx){
     const layer = document.createElement('div'); layer.className = 'vc-mix-layer';
     const render = () => {
       layer.innerHTML = '<b>곡 묶음</b>' + ids.map((id,i) => { const tr = tracks.find(x=>x.id===id); return '<div class="vc-mix-row" data-i="'+i+'"><span>'+(tr?tr.title:id)+'</span><button type="button" data-x="'+i+'" aria-label="삭제">×</button></div>'; }).join('') + '<div class="vc-mix-foot"><button type="button" data-send>곡 묶음 보내기</button><button type="button" data-clear>전체 지우기</button></div>';
-      layer.querySelectorAll('[data-x]').forEach(b => b.addEventListener('click', () => { ids.splice(+b.dataset.x,1); saveMix(ids); render(); }));
+      layer.querySelectorAll('[data-x]').forEach(b => b.addEventListener('click', () => { ids.splice(+b.dataset.x,1); saveMix(ids); render(); document.querySelectorAll('.vc-mix').forEach(el=>{ el.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h13M4 12h13M4 17h9"/><path d="m17 15 4 2-4 2z" fill="currentColor" stroke="none"/></svg><span>곡 묶음</span>'; }); }));
       layer.querySelector('[data-clear]').addEventListener('click', () => { ids=[]; saveMix(ids); render(); });
       layer.querySelector('[data-send]').addEventListener('click', async () => {
         const code = ids.map(id => tracks.findIndex(x=>x.id===id).toString(36)).join('.');
