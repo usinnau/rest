@@ -1,4 +1,4 @@
-/* voice.js v261231-2025b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261231-2029b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    [공용 가사/싱크] 가사 쪼개기·하이라이트 규칙은 voice-cues.js 한 곳만 수정 (senior.html 과 동시 반영)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
@@ -1796,7 +1796,7 @@ export function mountVoice(panelEl, ctx){
   let vcTimerEnd = 0, vcTimerTick = 0;
   const timerFrac = () => vcTimerMin <= 0 ? 0 : vcTimerMin <= 60 ? vcTimerMin/60*0.75 : vcTimerMin <= 120 ? 0.75+(vcTimerMin-60)/60/12 : 0.75+1/12+(vcTimerMin-120)/60/12;
   vcDialDrag(dialTimer, timerFrac, v => {
-    vcTimerMin = v < 1/12 ? 0 : Math.max(1, Math.round(v <= 0.75 ? v/0.75*60 : v <= 0.75+1/12 ? 60+(v-0.75)*12*60 : 120+(v-0.75-1/12)*12*60));
+    vcTimerMin = v < 1/12 ? 0 : Math.max(1, Math.round((v-1/12)/(11/12) <= 0.75 ? (v-1/12)/(11/12)/0.75*60 : (v-1/12)/(11/12) <= 0.75+1/12 ? 60+((v-1/12)/(11/12)-0.75)*12*60 : 120+((v-1/12)/(11/12)-0.75-1/12)*12*60));
     vcTimerMin = Math.min(180, vcTimerMin);
     vcPaintDial(dialTimer, v);
     timerNum.textContent = Math.round(vcTimerMin);
