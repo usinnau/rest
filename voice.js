@@ -1,4 +1,4 @@
-/* voice.js v261231-2008b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261231-2012b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    [공용 가사/싱크] 가사 쪼개기·하이라이트 규칙은 voice-cues.js 한 곳만 수정 (senior.html 과 동시 반영)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
@@ -1801,7 +1801,7 @@ export function mountVoice(panelEl, ctx){
     vcPaintDial(dialTimer, timerFrac());
     timerNum.textContent = Math.round(vcTimerMin);
     timerLabel.textContent = vcTimerMin === 0 ? '타이머 끔' : Math.round(vcTimerMin) + '분 뒤 끔';
-    clearTimeout(vcTimerId); clearInterval(vcTimerTick); vcTimerEnd = 0;
+    clearTimeout(vcTimerId); clearInterval(vcTimerTick); vcTimerEnd = 0; if (vcTimerMin===0){ miniPause.classList.remove('timer-on'); miniPause.style.background=''; }
   });
   let vcTimerPaused = false, vcTimerLeft = 0, vcTDown = 0, vcTX = 0, vcTY = 0;
   dialTimer.addEventListener('pointerdown', e => { vcTDown = Date.now(); vcTX = e.clientX; vcTY = e.clientY; });
