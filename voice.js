@@ -1946,7 +1946,7 @@ export function mountVoice(panelEl, ctx){
   $('#vcReqBack').addEventListener('click', backToList);
   $('#vcDoneBack').addEventListener('click', backToList);
   let _vcTgP = null;
-  const loadVcTg = () => (_vcTgP || (_vcTgP = import('./typo-guard.js?v=261231-1258a').catch(()=>{ _vcTgP = null; return null; })));
+  const loadVcTg = () => (_vcTgP || (_vcTgP = import('./typo-guard.js?v=261231-1305a').catch(()=>{ _vcTgP = null; return null; })));
   $('#vcSubmit').addEventListener('click', async () => {
     if (busy) return;
     if (lyrEl.value.replace(/\s/g, '').length < 20){
