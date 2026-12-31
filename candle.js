@@ -525,9 +525,20 @@ function initCandleEvents(){
   const wishConf = $('#candleWishConfirm');
   const wishRowEl = $('#candleWishRow');
   const engEl = $('#candleEngravedWish');
-  if (wishBtn) wishBtn.addEventListener('click', ()=>{
-    const val = ($('#candleWishInput')?.value || '').trim().slice(0, 40);
+  let _cdTgP = null;
+  const loadCdTg = () => (_cdTgP || (_cdTgP = import('./typo-guard.js?v=261231-1159a').catch(()=>{ _cdTgP = null; return null; })));
+  if (wishBtn) wishBtn.addEventListener('click', async ()=>{
+    let val = ($('#candleWishInput')?.value || '').trim().slice(0, 40);
     if (!val){ ctx.toast('먼저 소원을 적어 주세요'); return; }
+    try {
+      const tg = await loadCdTg();
+      if (tg && tg.confirmIfNeeded){
+        const fixed = await tg.confirmIfNeeded(val, { label: '소원 문구를' });
+        if (fixed === null) return;
+        val = fixed.trim().slice(0, 40);
+        const inp = $('#candleWishInput'); if (inp) inp.value = val;
+      }
+    } catch(e){}
     if (engEl){ engEl.textContent = val; engEl.hidden = false; }
     if (wishRowEl){ wishRowEl.hidden = true; wishRowEl.style.display = 'none'; }
     if (wishConf) wishConf.hidden = false;

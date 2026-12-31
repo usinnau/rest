@@ -2665,7 +2665,23 @@ function renderJaeTab(){
       ? `${prettyDate(jaeFinalDate)}부터 모시겠습니다. 예정된 날이 되면 위패가 이 자리에 모셔집니다 🙏`
       : (editing ? '위패 내용을 고쳤습니다 🙏' : '아미타부처님 전에 영가님을 모셨습니다 🙏'));
   };
-  if (saveBtn) saveBtn.addEventListener('click', ()=> commitJaeForm());
+  let _jaeTgP = null;
+  const loadJaeTg = () => (_jaeTgP || (_jaeTgP = import('./typo-guard.js?v=261231-1159a').catch(()=>{ _jaeTgP = null; return null; })));
+  if (saveBtn) saveBtn.addEventListener('click', async ()=>{
+    const wEl = $('#jaeWishInput');
+    const wVal = (wEl?.value || '').trim().slice(0, 80);
+    if (wVal){
+      try {
+        const tg = await loadJaeTg();
+        if (tg && tg.confirmIfNeeded){
+          const fixed = await tg.confirmIfNeeded(wVal, { label: '추모 발원을' });
+          if (fixed === null) return;
+          if (wEl) wEl.value = fixed.trim().slice(0, 80);
+        }
+      } catch(e){}
+    }
+    commitJaeForm();
+  });
   jaeDayTimerStart = () => {
     if (jaeDayTimer) return;
     jaeDayTimer = setInterval(() => {

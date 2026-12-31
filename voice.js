@@ -1943,13 +1943,24 @@ export function mountVoice(panelEl, ctx){
   $('#vcOpenReq').addEventListener('click', openReq);
   $('#vcReqBack').addEventListener('click', backToList);
   $('#vcDoneBack').addEventListener('click', backToList);
-  $('#vcSubmit').addEventListener('click', () => {
+  let _vcTgP = null;
+  const loadVcTg = () => (_vcTgP || (_vcTgP = import('./typo-guard.js?v=261231-1159a').catch(()=>{ _vcTgP = null; return null; })));
+  $('#vcSubmit').addEventListener('click', async () => {
     if (busy) return;
     if (lyrEl.value.replace(/\s/g, '').length < 20){
       say('글을 20자 이상 적어 주세요.');
       try { lyrEl.focus(); lyrEl.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch(e){}
       return;
     }
+    try {
+      const tg = await loadVcTg();
+      if (tg && tg.confirmIfNeeded){
+        const fixed = await tg.confirmIfNeeded(lyrEl.value, { label: '가사·낭독 글을' });
+        if (fixed === null) return;
+        lyrEl.value = fixed.slice(0, VC_MAX.lyrics);
+        if (cntEl) cntEl.textContent = lyrEl.value.length + ' / ' + VC_MAX.lyrics + '자';
+      }
+    } catch(e){}
     const kindLbl2 = ($('#vcKind') && $('#vcKind').value === 'narration') ? '낭독' : '노래';
     const vSel = (panelEl.querySelector('input[name="vcVocal"]:checked') || {}).value;
     const vocalLbl = vSel === 'male' ? '남성' : (vSel === 'duet' ? '혼성' : '여성');

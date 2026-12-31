@@ -795,10 +795,21 @@ $('#lanternDelYes')?.addEventListener('click', async ()=>{
     toast('연등을 내리지 못했습니다');
   }
 });
+let _ltTgP = null;
+const loadLtTg = () => (_ltTgP || (_ltTgP = import('./typo-guard.js?v=261231-1159a').catch(()=>{ _ltTgP = null; return null; })));
 $('#lanternWriteSave')?.addEventListener('click', async ()=>{
   if (ctx.isOffline()){ toast('인터넷 연결 후 연등을 밝힐 수 있습니다'); return; }
-  const rawWish = ($('#lanternWishInput').value || '').trim().slice(0, 120);
+  let rawWish = ($('#lanternWishInput').value || '').trim().slice(0, 120);
   if (!rawWish){ toast('가벼운 소원 한 줄을 적어 주세요'); return; }
+  try {
+    const tg = await loadLtTg();
+    if (tg && tg.confirmIfNeeded){
+      const fixed = await tg.confirmIfNeeded(rawWish, { label: '연등 서원을' });
+      if (fixed === null) return;
+      rawWish = fixed.trim().slice(0, 120);
+      $('#lanternWishInput').value = rawWish;
+    }
+  } catch(e){}
   const rawAuthor = ($('#lanternNickInput').value || '').trim().slice(0, 20) || '익명도반';
   const wish = ctx.mask.text(rawWish).slice(0, 120);
   const author = ctx.mask.name(rawAuthor).slice(0, 20) || '익명도반';
