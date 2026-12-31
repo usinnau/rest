@@ -131,6 +131,18 @@ const LANTERN_CSS = `  .lantern-yard{
     position:absolute;left:0;top:0;width:100%;height:clamp(330px,88vw,470px);
     object-fit:cover;object-position:center 16%
   }
+  .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"]) .lantern-bg-scene::after{
+    content:"";position:absolute;left:48.5%;top:clamp(98px,26vw,128px);width:clamp(230px,60vw,310px);height:clamp(230px,60vw,310px);
+    transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
+    background:radial-gradient(ellipse 68% 74% at 50% 60%,transparent 54%,rgba(244,186,44,.76) 59%,rgba(218,148,24,.50) 63%,transparent 68%);
+    -webkit-mask-image:linear-gradient(180deg,#000 0%,#000 44%,rgba(0,0,0,.52) 66%,transparent 90%),radial-gradient(ellipse 30% 42% at 50% 94%,transparent 55%,#000 84%);
+    -webkit-mask-composite:source-in;
+    mask-image:linear-gradient(180deg,#000 0%,#000 44%,rgba(0,0,0,.52) 66%,transparent 90%),radial-gradient(ellipse 30% 42% at 50% 94%,transparent 55%,#000 84%);
+    mask-composite:intersect;mix-blend-mode:screen;
+    animation:lanternRingBreathe 5.4s ease-in-out infinite
+  }
+  @keyframes lanternRingBreathe{0%,100%{opacity:.40}50%{opacity:.82}}
+  @media (prefers-reduced-motion:reduce){.lantern-yard .lantern-bg-scene::after{animation:none;opacity:.62}}
   @keyframes thangkaBreathe{
     0%,100%{transform:translateY(var(--ty,0px)) scale(var(--s0,1))}
     50%{transform:translateY(var(--ty,0px)) scale(var(--s1,1.055))}
