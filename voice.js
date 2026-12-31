@@ -1,4 +1,4 @@
-/* voice.js v261231-2054b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261231-2152b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    [공용 가사/싱크] 가사 쪼개기·하이라이트 규칙은 voice-cues.js 한 곳만 수정 (senior.html 과 동시 반영)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
@@ -1881,7 +1881,7 @@ export function mountVoice(panelEl, ctx){
     }
     syncUI();
   });
-  audio.addEventListener('error', () => { if (curId && audio.error){ toast('이 소리를 불러오지 못했어요'); curId = ''; syncUI(); } });
+  audio.addEventListener('error', () => { if (curId && audio.error && playTable.length >= 2){ const ni = (tableIdx + 1) % playTable.length; playTrack(playTable[ni], true, true); } });
   /* 라디오·글 듣기 같은 다른 소리가 시작되면 음성공양은 조용히 멈춥니다 */
   document.addEventListener('play', e => { if (e.target !== audio && curId && !audio.paused){ try { audio.pause(); } catch(_){} } }, true);
   /* 쉬는글·오늘의 발원·니까야 듣기(TTS)가 시작되면 음성공양은 멈추되 미니 플레이어 창은 그대로 둡니다 */
