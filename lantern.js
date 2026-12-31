@@ -129,7 +129,7 @@ const LANTERN_CSS = `  .lantern-yard{
   }
   .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"],[data-bg="jeseok"],[data-bg="sinjung"]) .lantern-bg-scene img{
     position:absolute;left:0;top:0;width:100%;height:clamp(330px,88vw,470px);
-    object-fit:cover;object-position:center 16%
+    object-fit:cover;object-position:center 16%;opacity:.80
   }
   .lantern-yard:is([data-bg="sakyamuni"],[data-bg="amitabha"],[data-bg="bhaisajya"],[data-bg="avalokitesvara"],[data-bg="ksitigarbha"]) .lantern-bg-scene::after{
     content:"";position:absolute;left:48.5%;top:clamp(96px,25vw,124px);width:clamp(240px,64vw,324px);height:clamp(240px,64vw,324px);
