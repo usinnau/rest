@@ -1,4 +1,4 @@
-/* voice.js v261231-2244b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v261231-2246b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    [공용 가사/싱크] 가사 쪼개기·하이라이트 규칙은 voice-cues.js 한 곳만 수정 (senior.html 과 동시 반영)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
@@ -2385,8 +2385,8 @@ export function mountVoice(panelEl, ctx){
         row.addEventListener('pointerdown', e => {
           if (e.target.closest('button')) return;
           const from = +row.dataset.i; let to = from; const y0 = e.clientY;
-          row.style.background='var(--sage-soft)'; const move = ev => { to = Math.max(0, Math.min(ids.length-1, from + Math.round((ev.clientY-y0)/38))); };
-          const up = () => { row.style.background=''; document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); if (to!==from){ const [it]=ids.splice(from,1); ids.splice(to,0,it); saveMix(ids); render(); } };
+          row.style.background='var(--gold)'; row.style.color='#fff'; row.style.borderRadius='10px'; const move = ev => { to = Math.max(0, Math.min(ids.length-1, from + Math.round((ev.clientY-y0)/38))); };
+          const up = () => { row.style.background=''; row.style.color=''; document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); if (to!==from){ const [it]=ids.splice(from,1); ids.splice(to,0,it); saveMix(ids); render(); } };
           document.addEventListener('pointermove', move); document.addEventListener('pointerup', up);
         });
       });
