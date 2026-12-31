@@ -4,6 +4,7 @@
         getState/save/day 계열(기록 본채 소유), Firebase 함수, 도장 함수,
         candleStore, mask, nick, pager, backup, gonggwaStore
    부처님법 신규 신청 시 touchDharmaStamp 호출 순서와 대상은 기존 그대로입니다. */
+import { preloadTypoGuard, checkBeforeSubmit } from './typo-guard.js?v=261231-1038a';
 const CAL_CSS = `  /* note */
   .note-card{padding:20px}
   .note-card h3{font-family:var(--serif);font-size:16px;margin:0 0 4px;font-weight:600;letter-spacing:.03em}
@@ -1632,6 +1633,7 @@ function openWrite(k, anchor, anchorSel){
   editKey = null;
   paintCompose(k);
   openPop(k, 'compose', anchor, anchorSel);
+  preloadTypoGuard();
   setTimeout(()=>{ if (!notePop.hidden) noteText.focus({ preventScroll:true }); }, 45);
 }
 
@@ -1659,6 +1661,7 @@ function startEdit(k, seed, anchor, anchorSel){
     openView(k, anchor || popAnchorEl(), anchorSel);
     return;
   }
+  preloadTypoGuard();
   const d = day(k);
   // 이 기기에 글이 없는데 도반방 글에서 들어온 경우, 그 글로 채워 둡니다
   if (!(d.note || '').trim() && seed && seed.text){
@@ -1888,10 +1891,13 @@ async function saveNote(){
   const k = editDate();
   const d = day(k);
   const isToday = k === todayKey();
-  const text = noteText.value.trim();
+  let text = noteText.value.trim();
   const share = $('#noteShare').checked;
   const msg = $('#noteMsg');
   if (!text){ msg.className = 'msg err'; msg.textContent = '아직 마음이 비어 있습니다. 한 줄이라도 좋아요.'; noteText.focus(); return; }
+  const tg = await checkBeforeSubmit(text, { title: '마음 글 맞춤법 확인' });
+  if (tg.action === 'cancel'){ noteText.focus(); return; }
+  if (tg.action === 'fix'){ text = tg.text; noteText.value = text; noteLen.textContent = String(text.length); }
   if (!storageWritable() || await likelyIncognito()){
     msg.className = 'msg err';
     msg.textContent = '브라우저 시크릿 모드이거나 저장 공간이 제한되어 있어 글을 남길 수 없습니다. 일반 브라우저에서 열어 주세요. (시크릿 모드에서는 창을 닫으면 본인 열쇠와 기록이 사라집니다.)';
