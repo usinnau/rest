@@ -1,4 +1,4 @@
-/* desk.js v270101-1853b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
+/* desk.js v270101-1854b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -187,10 +187,11 @@ html.dk-forced-dark body{
              radial-gradient(ellipse 42% 72% at 52% 98%,rgba(28,42,44,.88),transparent 72%),
              radial-gradient(ellipse 38% 60% at 86% 94%,rgba(36,50,46,.82),transparent 70%)}
 .dk-stage[data-phase="night"] .dk-hills{opacity:.92;filter:brightness(.55)}
-.dk-moon{position:absolute;left:46%;top:16%;width:22px;height:22px;border-radius:50%;z-index:4;opacity:0;transition:opacity .8s ease,filter .8s ease;background:radial-gradient(circle at 36% 32%,#fffdf2 0%,#fff3cf 42%,#f3dfae 78%,#e2c98f 100%);box-shadow:inset -4px -3px 6px rgba(176,142,84,.45),inset 3px 3px 5px rgba(255,255,255,.85),0 0 10px rgba(255,244,207,.95),0 0 24px rgba(255,236,180,.55);filter:drop-shadow(0 0 8px rgba(255,244,207,.9))}
+.dk-moon{position:absolute;left:46%;top:16%;width:22px;height:22px;border-radius:50%;z-index:4;opacity:0;overflow:hidden;transition:opacity .8s ease;background:radial-gradient(circle at 38% 34%,#fffef6 0%,#fff6d8 55%,#f7e3ac 100%);box-shadow:0 0 6px rgba(255,246,216,.9),0 0 14px rgba(255,240,200,.45)}
+.dk-moon::after{content:'';position:absolute;inset:0;border-radius:50%;background:#111a30;transform:translateX(var(--moon-shadow,0%))}
 .dk-stage[data-phase="night"] .dk-moon{opacity:1}
 .dk-stage[data-phase="dusk"] .dk-moon{opacity:.85}
-.dk-stage.lamp-on .dk-moon{opacity:.45;filter:drop-shadow(0 0 4px rgba(255,244,207,.5))}
+.dk-stage.lamp-on .dk-moon{opacity:.45}
 .dk-stars{position:absolute;inset:0;opacity:0;transition:opacity .8s ease}
 .dk-stage[data-phase="night"] .dk-stars{opacity:1}
 .dk-star{position:absolute;border-radius:50%;background:#fff8e1;box-shadow:0 0 4px rgba(255,248,225,.85);animation:dkTwinkle var(--d,3.2s) ease-in-out infinite var(--del,0s)}
@@ -656,6 +657,15 @@ export function mountDesk(panelEl, ctx = {}){
   function applyPhase(){
     const p = getTimePhase(getKstHour());
     stage.dataset.phase = p.id;
+    try {
+      const lunarDay = parseInt(new Intl.DateTimeFormat('ko-KR-u-ca-chinese', { day: 'numeric', timeZone: 'Asia/Seoul' }).format(new Date()), 10);
+      if (lunarDay >= 1 && lunarDay <= 30) {
+        const illum = (1 - Math.cos(2 * Math.PI * (lunarDay - 1) / 29.53)) / 2;
+        const off = Math.round(illum * 112);
+        const moon = stage.querySelector('.dk-moon');
+        if (moon) moon.style.setProperty('--moon-shadow', (lunarDay <= 15 ? -off : off) + '%');
+      }
+    } catch(e){}
     return p;
   }
 
