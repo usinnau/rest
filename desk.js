@@ -1,4 +1,4 @@
-/* desk.js v270101-1745a — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 선택곡/랜덤 카세트)
+/* desk.js v270101-1752a — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -322,7 +322,7 @@ body.dark .dk-book-sheet{background:#221d17;border-color:#534535;
 .dk-sh-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;border-bottom:1px solid rgba(120,96,65,.2)}
 .dk-sh-title{font-family:'Hahmlet',serif;font-size:14.5px;font-weight:600;display:flex;align-items:center;gap:6px}
 .dk-sh-x{border:0;background:rgba(120,96,65,.14);color:inherit;border-radius:999px;width:26px;height:26px;font-size:13px;cursor:pointer}
-.dk-sh-body{flex:1 1 auto;overflow-y:auto;padding:13px 16px;font-size:14.5px;line-height:1.78;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.dk-sh-body{flex:1 1 auto;overflow-y:auto;padding:13px 16px;font-size:14.5px;line-height:1.78;overscroll-behavior:contain;touch-action:none}
 .dk-sh-body img{width:100%;max-height:210px;object-fit:cover;border-radius:12px;margin-bottom:10px}
 .dk-sh-body h4{font-family:'Hahmlet',serif;font-size:17px;line-height:1.4;margin:0 0 6px}
 .dk-sh-meta{font-size:12px;opacity:.7;margin-bottom:10px}
@@ -420,8 +420,9 @@ body.dark .dk-memo-ta{background:rgba(0,0,0,.22)}
   background:rgba(165,142,108,.16);opacity:0;transition:opacity .32s ease}
 .dk-sh-body img.dk-post-img.is-loaded{opacity:1}
 .dk-sh-body.dk-zoomed{touch-action:pan-x pan-y pinch-zoom}
+.dk-book-sheet{touch-action:none}
 .dk-sh-body.dk-pinch-on{overflow:hidden;touch-action:none}
-#dkBookBody > .dk-zoom-inner{transform-origin:0 0;will-change:transform}
+#dkBookBody > .dk-zoom-inner{transform-origin:center center;will-change:transform;touch-action:none}
 `;
   document.head.appendChild(s);
 }
@@ -1166,10 +1167,10 @@ export function mountDesk(panelEl, ctx = {}){
       return;
     }
     bookBody.classList.add('dk-pinch-on');
-    const maxX = Math.max(0, bookBody.clientWidth * (bZoom.scale - 1));
-    const maxY = Math.max(0, (inner ? inner.scrollHeight : bookBody.scrollHeight) * bZoom.scale - bookBody.clientHeight * 0.5);
-    bZoom.x = Math.min(24, Math.max(-maxX - 24, bZoom.x));
-    bZoom.y = Math.min(24, Math.max(-maxY - 24, bZoom.y));
+    const maxX = Math.max(0, bookBody.clientWidth * (bZoom.scale - 1) * 0.65);
+    const maxY = Math.max(0, (inner ? inner.scrollHeight : bookBody.scrollHeight) * bZoom.scale * 0.65);
+    bZoom.x = Math.min(maxX + 40, Math.max(-maxX - 40, bZoom.x));
+    bZoom.y = Math.min(maxY + 40, Math.max(-maxY - 40, bZoom.y));
     if (inner) {
       inner.style.transition = 'none';
       inner.style.transform = `translate3d(${bZoom.x.toFixed(1)}px, ${bZoom.y.toFixed(1)}px, 0) scale(${bZoom.scale.toFixed(3)})`;
@@ -1213,6 +1214,7 @@ export function mountDesk(panelEl, ctx = {}){
       zMode = '';
       bookSwipeX = e.touches[0].clientX;
       bookSwipeY = e.touches[0].clientY;
+      zOy = bookBody.scrollTop;
       bookTracking = true; bookHoriz = false; bookDragDx = 0;
       bookBody.style.transition = 'none';
     }
@@ -1238,10 +1240,15 @@ export function mountDesk(panelEl, ctx = {}){
     const dx = e.touches[0].clientX - bookSwipeX;
     const dy = e.touches[0].clientY - bookSwipeY;
     if (!bookHoriz) {
-      if (Math.abs(dy) > 14 && Math.abs(dy) >= Math.abs(dx)) { resetBookSwipe(); return; }
+      if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) {
+        e.preventDefault();
+        bookBody.scrollTop = zOy - dy;
+        return;
+      }
       if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.2) bookHoriz = true;
       else return;
     }
+    e.preventDefault();
     bookDragDx = dx;
     const shift = Math.max(-44, Math.min(44, dx * 0.36));
     bookBody.style.transform = `translateX(${shift.toFixed(1)}px)`;
