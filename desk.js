@@ -1,4 +1,4 @@
-/* desk.js v270101-1765a — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 선택곡/랜덤 카세트)
+/* desk.js v270101-1825a — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -262,6 +262,32 @@ html.dk-forced-dark body{
 @keyframes dkSpin{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
 
 /* 투명 터치 영역들 */
+/* 세워진 연재 책 2권 (촛불 ~ 나무 기둥 사이) */
+.dk-series-img{position:absolute;left:24.2%;top:57.6%;width:14.2%;height:auto;z-index:5;pointer-events:none;transition:filter .5s ease;filter:drop-shadow(0 3px 5px rgba(18,12,6,.45))}
+.dk-stage[data-phase="morning"]:not(.lamp-on) .dk-series-img{filter:brightness(.88) drop-shadow(0 3px 5px rgba(18,12,6,.45))}
+.dk-stage[data-phase="day"]:not(.lamp-on) .dk-series-img{filter:brightness(.94) drop-shadow(0 3px 5px rgba(18,12,6,.45))}
+.dk-stage[data-phase="dusk"]:not(.lamp-on) .dk-series-img{filter:brightness(.66) drop-shadow(0 3px 5px rgba(18,12,6,.45))}
+.dk-stage[data-phase="night"]:not(.lamp-on) .dk-series-img{filter:brightness(.54) drop-shadow(0 3px 5px rgba(18,12,6,.45))}
+.dk-hot-series-tea{left:24.0%;top:57.4%;width:6.6%;height:15.4%}
+.dk-hot-series-buddha{left:30.6%;top:57.4%;width:8.0%;height:15.4%}
+
+/* 문고판 종이책 속지 (산사 찻자리 · 흙길 위의 붓다) */
+.dk-sheet.book-series_tea .dk-sh-body,
+.dk-sheet.book-series_buddha .dk-sh-body{font-family:var(--serif,'Hahmlet',serif);padding:20px 22px 34px;line-height:1.92;background-color:#faf4e6;background-image:linear-gradient(90deg,rgba(120,90,48,.07) 0%,transparent 16px,transparent calc(100% - 10px),rgba(120,90,48,.04) 100%)}
+body.dark .dk-sheet.book-series_tea .dk-sh-body,
+body.dark .dk-sheet.book-series_buddha .dk-sh-body{background-color:#1f1a14;background-image:linear-gradient(90deg,rgba(0,0,0,.22) 0%,transparent 18px)}
+.dk-sr-kicker{font-size:11px;letter-spacing:.12em;color:#856846;text-align:center;margin:2px 0 6px}
+body.dark .dk-sr-kicker{color:#c9a678}
+.dk-sr-title{margin:0;text-align:center;font-size:18px;font-weight:700;letter-spacing:-.02em;line-height:1.4}
+.dk-sr-rule{width:42px;height:1px;background:rgba(133,104,70,.42);margin:12px auto 18px;border:0}
+.dk-sr-img{display:block;width:100%;max-width:360px;margin:0 auto 20px;border-radius:8px;opacity:.96;box-shadow:0 2px 10px rgba(48,34,18,.08)}
+.dk-sr-p{margin:0 0 1.08em;font-size:14.6px;text-indent:.95em;word-break:keep-all}
+.dk-sr-p.is-dialog{text-indent:.25em}
+.dk-sr-end{text-align:center;font-size:12px;letter-spacing:.4em;color:#9d7f57;margin:28px 0 38px;opacity:.75}
+.dk-sr-fn{border-top:1px solid rgba(133,104,70,.24);padding-top:12px;margin-top:8px;font-size:11.8px;line-height:1.68;color:#6f5b44}
+body.dark .dk-sr-fn{color:#b7a288;border-top-color:rgba(201,166,120,.22)}
+.dk-sr-fn p{margin:0 0 6px}
+
 .dk-hot{position:absolute;z-index:8;background:transparent;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:10px}
 .dk-hot:active{background:rgba(255,242,200,.14)}
 .dk-hot-frame{left:5.5%;top:26.6%;width:22.0%;height:21.4%}
@@ -510,6 +536,7 @@ export function mountDesk(panelEl, ctx = {}){
         <div class="dk-candle-glow" aria-hidden="true"></div>
         <img class="dk-lamp-front" src="images/desk-lantern.webp?v=270101b" alt="" draggable="false">
         <img class="dk-lamp-cord" src="images/desk-cord.webp?v=270101a" alt="" draggable="false">
+        <img class="dk-series-img" src="images/desk-series.webp?v=270101a" alt="" draggable="false">
         <div class="dk-lamp-halo" aria-hidden="true"></div>
         <div class="dk-candle-wrap" aria-hidden="true">
           <div class="dk-candle-flame"></div>
@@ -526,6 +553,8 @@ export function mountDesk(panelEl, ctx = {}){
         <button type="button" class="dk-hot dk-hot-book1" id="dkBtnBookPost" aria-label="쉬는 글 책 펼치기"></button>
         <button type="button" class="dk-hot dk-hot-book2" id="dkBtnBookNikaya" aria-label="니까야 책 펼치기"></button>
         <button type="button" class="dk-hot dk-hot-book3" id="dkBtnBookMemo" aria-label="메모장 일기장 펼치기"></button>
+        <button type="button" class="dk-hot dk-hot-series-tea" id="dkBtnSeriesTea" aria-label="산사 찻자리 연재 책 펼치기"></button>
+        <button type="button" class="dk-hot dk-hot-series-buddha" id="dkBtnSeriesBuddha" aria-label="흙길 위의 붓다 연재 책 펼치기"></button>
         <button type="button" class="dk-hot dk-hot-cass" id="dkBtnCass" aria-label="카세트 재생 정지"></button>
         <button type="button" class="dk-tape-stack" id="dkBtnTracks" aria-label="선택곡 목록" hidden></button>
       </div>
@@ -985,8 +1014,57 @@ export function mountDesk(panelEl, ctx = {}){
     }).join('');
   }
 
+  let seriesCache = null;
+  async function loadSeries(){
+    if (seriesCache) return seriesCache;
+    try {
+      const r = await fetch('series-data.json?v=270101a', { cache: 'no-cache' });
+      if (r.ok) seriesCache = await r.json();
+    } catch(e){}
+    return seriesCache;
+  }
+
   async function renderBook(){
-    if (bookMode === 'post') {
+    if (bookMode === 'series_tea' || bookMode === 'series_buddha') {
+      const key = bookMode === 'series_tea' ? 'tea' : 'buddha';
+      const data = await loadSeries();
+      const bk = data && data.books && data.books[key];
+      const chs = bk && Array.isArray(bk.chapters) ? bk.chapters : [];
+      bookMax = chs.length;
+      if (!chs.length) {
+        bookBody.innerHTML = '<p style="opacity:.7;text-align:center;padding:24px 0">아직 준비된 장이 없습니다.</p>';
+        bookPg.textContent = '0 / 0';
+        bookPrev.disabled = bookNext.disabled = true;
+        return;
+      }
+      if (bookIdx < 0) bookIdx = 0;
+      if (bookIdx >= chs.length) bookIdx = chs.length - 1;
+      const ch = chs[bookIdx];
+      if (key === 'tea') st.seriesTeaNo = Number(ch.no);
+      else st.seriesBuddhaNo = Number(ch.no);
+      saveState(st);
+      const pHtml = (ch.paragraphs || []).map(t => {
+        const s = String(t || '');
+        const isDlg = s.startsWith('“') || s.startsWith('"');
+        return `<p class="dk-sr-p${isDlg ? ' is-dialog' : ''}">${esc(s)}</p>`;
+      }).join('');
+      const fnHtml = (ch.footnotes && ch.footnotes.length)
+        ? `<div class="dk-sr-fn">${ch.footnotes.map(f => `<p>${esc(f)}</p>`).join('')}</div>`
+        : '';
+      bookBody.innerHTML = `
+        <div class="dk-sr-kicker">${esc(ch.label || '')}</div>
+        <h4 class="dk-sr-title">${esc(ch.title || '')}</h4>
+        <hr class="dk-sr-rule">
+        ${ch.image ? `<img class="dk-sr-img" src="${esc(ch.image)}?v=270101a" alt="${esc(ch.imageAlt || '')}" loading="eager">` : ''}
+        ${pHtml}
+        <div class="dk-sr-end">✦</div>
+        ${fnHtml}
+      `;
+      bookBody.scrollTop = 0;
+      bookPg.textContent = `${bookIdx + 1} / ${chs.length}`;
+      bookPrev.disabled = bookIdx <= 0;
+      bookNext.disabled = bookIdx >= chs.length - 1;
+    } else if (bookMode === 'post') {
       const list = await loadPosts();
       bookMax = list.length;
       if (!list.length) {
@@ -1100,10 +1178,18 @@ export function mountDesk(panelEl, ctx = {}){
   async function openBook(mode){
     bookMode = mode;
     const sheet = $('dkBookSheet');
-    sheet.classList.remove('book-post', 'book-nikaya', 'book-memo');
+    sheet.classList.remove('book-post', 'book-nikaya', 'book-memo', 'book-series_tea', 'book-series_buddha');
     sheet.classList.add('book-' + mode);
     $('dkOvBook').hidden = false;
-    if (mode === 'post') {
+    if (mode === 'series_tea' || mode === 'series_buddha') {
+      const key = mode === 'series_tea' ? 'tea' : 'buddha';
+      $('dkBookTitle').textContent = key === 'tea' ? '📘 산사 찻자리' : '📙 흙길 위의 붓다';
+      const data = await loadSeries();
+      const chs = (data && data.books && data.books[key] && data.books[key].chapters) || [];
+      const savedNo = key === 'tea' ? st.seriesTeaNo : st.seriesBuddhaNo;
+      const found = (savedNo != null) ? chs.findIndex(c => Number(c.no) === Number(savedNo)) : -1;
+      bookIdx = found >= 0 ? found : 0;
+    } else if (mode === 'post') {
       $('dkBookTitle').textContent = '📗 쉬는 글 책';
       const list = await loadPosts();
       const found = st.postKey ? list.findIndex(p => ((p.date || '') + '_' + (p.slot || '') + (p._pageNo === 2 ? '_2' : '')) === st.postKey) : -1;
@@ -1477,6 +1563,8 @@ function playWindowBump(kind){
   $('dkBtnBookPost').addEventListener('click', () => openBook('post'));
   $('dkBtnBookNikaya').addEventListener('click', () => openBook('nikaya'));
   $('dkBtnBookMemo').addEventListener('click', () => openBook('memo'));
+  $('dkBtnSeriesTea').addEventListener('click', () => openBook('series_tea'));
+  $('dkBtnSeriesBuddha').addEventListener('click', () => openBook('series_buddha'));
   $('dkBtnCass').addEventListener('click', toggleCassette);
   $('dkBtnTracks').addEventListener('click', openTrackList);
   $('dkMiniPlay').addEventListener('click', toggleCassette);
