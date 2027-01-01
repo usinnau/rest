@@ -1,4 +1,4 @@
-/* voice.js v270101-0816b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v270101-1028b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    [공용 가사/싱크] 가사 쪼개기·하이라이트 규칙은 voice-cues.js 한 곳만 수정 (senior.html 과 동시 반영)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
@@ -11,6 +11,12 @@
  * - 구성: voice.js(화면/로직) · voice-data.json(곡 목록) · audio/voice/(음원, m4a 96kbps 기본)
  * - Firestore: voice_requests(신청 대기함, 공개 읽기·create/update/delete 잠금) · voice_likes(공유 좋아요, 모두 읽기·본인 uid ±1·삭제 금지)
  * - 곡 추가: audio/voice/{YYYY-MM-DD}-{slug}.m4a + voice-data.json(rev +1, 신청곡은 "reqId": "<docId>" 포함, no-cache 자동 반영)
+ * - 곡 id 규칙(확정): 앞으로 새로 등록하는 모든 곡은 vc-YYYYMMDD-gemN 하나만 쓴다. 초기 비-gem 5곡(20261226-001~003, 20261227-001~002)은 기존 곡만 유지한다.
+ *   gemN은 낭독·노래 구분 없는 전체 누적 번호이며 날짜가 바뀌어도 초기화하지 않는다. 자릿수는 gem01~gem99(2자리), 100부터 gem100(3자리 자연 증가).
+ *   날짜는 voice-data.json 등록 당일(한국 시간) 기준이다. 한 번 정한 id는 수정·숨김/복구 시 변경하지 않고, 삭제해도 재사용하지 않는다.
+ *   다음 gemN은 최신 origin/main voice-data.json 기준 max(gemN)+1로 단일 부여한다(도반 부여, 길벗이 예외로 등록하면 git pull 후 max(gemN)+1로 맞추고 바로 푸시).
+ * - 곡 묶음 공유 코드(?mx=): 새 고유번호 없이 곡 id의 날짜·종류·끝 숫자를 36진수로 압축해 보낸다. 기존 ?voice=, ?mix=는 그대로 두고 단일 곡 공유도 ?mx=로 맞춘다.
+ *   배열 순서는 믿지 않고 id 문자열만으로 압축·복원한다. 규칙 외 예외 id는 긴 예비 코드로 빠진다.
  * - 사용자 가사 수정 금지(도반·길벗 공통): 신청자가 올린 가사는 절대 건드리지 않는다. 오타·띄어쓰기·특수문자·기호까지 원문 그대로 lyrics와 cues에 등록한다.
  *   변환 수정 범위: 음성으로 바꿀 때만 ① 특수문자·기호·이모지 필터 ② 확실한 오타 바로잡기(예: 쏴랑→사랑) ③ 숫자·약어를 읽는 말로 풀기가 허용된다.
  *   변환 수정 금지: 단어 교체·문장 다듬기·표현 바꾸기·줄 추가/삭제·뜻 해석. 애매하면 원문 그대로 읽는다. 본문 표시는 어떤 경우에도 원문이다.
@@ -1120,7 +1126,7 @@ export function mountVoice(panelEl, ctx){
     shb.setAttribute('aria-label', '이 곡 공유');
     shb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="M8.3 10.8 15.2 6.7M8.3 13.2l6.9 4.1"/></svg><span>공유</span>';
     shb.addEventListener('click', async () => {
-      const url = 'https://usinnau.github.io/rest/?mix=' + tracks.findIndex(x=>x.id===t.id).toString(36);
+      const url = 'https://usinnau.github.io/rest/?mx=' + mixCodeOf(t);
       const text = '음성공양 - ' + (t.title || '무제') + '\n마음쉼터 ' + url;
       if (navigator.share){ try { await navigator.share({ text }); return; } catch(e){ if (e && e.name === 'AbortError') return; } }
       try { await navigator.clipboard.writeText(text); toast('공유 문구를 복사했습니다'); } catch(e){ toast(url); }
@@ -2363,6 +2369,15 @@ export function mountVoice(panelEl, ctx){
 
   /* 음성공양 페이지에 있는 채로 새로고침하거나 앱을 나가면 X를 누른 것처럼 이어듣기를 비웁니다 */
   window.addEventListener('pagehide', () => { if (vcOpen) clearResume(); });
+  /* ?mx= 코드: 곡 id의 날짜·종류·끝 숫자를 겹침 없는 한 숫자로 합쳐 36진수로 줄입니다. 새 고유번호를 만들지 않습니다. */
+  function mixCodeOf(t){ const id = String((t && t.id) || ''); const m = id.match(/^vc-(\d{4})(\d{2})(\d{2})-(gem)?0*(\d+)$/);
+    if (m){ const days = Math.round((Date.UTC(+m[1], +m[2]-1, +m[3]) - Date.UTC(2026,11,26)) / 86400000);
+      if (days >= 0){ const a = days*2 + (m[4]?1:0), b = +m[5]; return ((a+b)*(a+b+1)/2 + b).toString(36).padStart(2,'0'); } }
+    return 'x' + Array.from(new TextEncoder().encode(id)).map(b => b.toString(16).padStart(2,'0')).join(''); }
+  function mixTrackOf(code){ return tracks.find(t => mixCodeOf(t) === code) || null; }
+  /* 바꾸기 전 ?mix= 순번 코드 해석용: 공유 당시 곡 순서를 얼려 둔 표입니다. 곡을 지워도 옛 링크가 같은 곡을 가리킵니다. */
+  const LEGACY_MIX_IDS = ["vc-20261226-001", "vc-20261226-002", "vc-20261226-003", "vc-20261227-001", "vc-20261227-002", "vc-20261227-gem01", "vc-20261227-gem02", "vc-20261227-gem03", "vc-20261227-gem04", "vc-20261227-gem05", "vc-20261227-gem06", "vc-20261227-gem08", "vc-20261227-gem07", "vc-20261227-gem09", "vc-20261228-gem14", "vc-20261228-gem13", "vc-20261228-gem11", "vc-20261228-gem12", "vc-20261228-gem10", "vc-20261228-gem15", "vc-20261229-gem16", "vc-20261229-gem17", "vc-20261229-gem18", "vc-20261229-gem19", "vc-20261229-gem20", "vc-20261229-gem21", "vc-20261229-gem22", "vc-20261229-gem23", "vc-20261229-gem24", "vc-20261229-gem25", "vc-20261230-gem26", "vc-20261230-gem27", "vc-20261230-gem28", "vc-20261230-gem29", "vc-20261230-gem30", "vc-20261230-gem31", "vc-20261230-gem32", "vc-20261230-gem33", "vc-20261230-gem34", "vc-20261230-gem35", "vc-20261230-gem36", "vc-20261231-gem37", "vc-20261231-gem39", "vc-20261231-gem41", "vc-20261231-gem38", "vc-20261231-gem40", "vc-20270101-gem42", "vc-20270101-gem43", "vc-20270101-gem44", "vc-20270101-gem45", "vc-20270101-gem46", "vc-20270101-gem47"];
+  function legacyMixTrackOf(code){ const n = parseInt(code,36); const id = LEGACY_MIX_IDS[n]; return id ? (tracks.find(t => t.id === id) || null) : null; }
   function mixIds(){ try { return JSON.parse(localStorage.getItem('shimteo.voice.mix') || '[]'); } catch(e){ return []; } }
   function saveMix(ids){ try { localStorage.setItem('shimteo.voice.mix', JSON.stringify(ids)); } catch(e){} }
   function openMix(addId){
@@ -2375,8 +2390,8 @@ export function mountVoice(panelEl, ctx){
       layer.querySelectorAll('[data-x]').forEach(b => b.addEventListener('click', () => { const removedId = ids[+b.dataset.x]; ids.splice(+b.dataset.x,1); saveMix(ids); if (!ids.length) layer.remove(); else render(); if (removedId === detailId) document.querySelectorAll('.vc-mix').forEach(el=>{ el.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h13M4 12h13M4 17h9"/><path d="m17 15 4 2-4 2z" fill="currentColor" stroke="none"/></svg><span>곡 묶음</span>'; }); }));
       layer.querySelector('[data-clear]').addEventListener('click', () => { ids=[]; saveMix(ids); layer.remove(); document.querySelectorAll('.vc-mix').forEach(el=>{ el.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h13M4 12h13M4 17h9"/><path d="m17 15 4 2-4 2z" fill="currentColor" stroke="none"/></svg><span>곡 묶음</span>'; }); });
       layer.querySelector('[data-send]').addEventListener('click', async () => {
-        const code = ids.map(id => tracks.findIndex(x=>x.id===id).toString(36)).join('.');
-        const url = 'https://usinnau.github.io/rest/?mix=' + code;
+        const code = ids.map(id => { const tr = tracks.find(x=>x.id===id); return tr ? mixCodeOf(tr) : null; }).filter(Boolean).join('.');
+        const url = 'https://usinnau.github.io/rest/?mx=' + code;
         const text = '음성공양 곡 묶음\n마음쉼터 ' + url;
         if (navigator.share){ try { await navigator.share({ text }); return; } catch(e){ if (e && e.name==='AbortError') return; } }
         try { await navigator.clipboard.writeText(text); toast('곡 묶음 링크를 복사했습니다'); } catch(e){ toast(url); }
@@ -2403,9 +2418,10 @@ export function mountVoice(panelEl, ctx){
       if (!deepLinkDone){
         deepLinkDone = true;
         const vid = new URLSearchParams(location.search).get('voice');
+        const mx = new URLSearchParams(location.search).get('mx');
         const mix = new URLSearchParams(location.search).get('mix');
-        if (mix){ try { const u = new URL(location.href); u.searchParams.delete('mix'); history.replaceState(null, '', u); } catch(e){} loadTracks().then(() => {
-          const ids = mix.split('.').map(c => tracks[parseInt(c,36)]).filter(t => t && !t.hidden).map(t => t.id);
+        if (mx || mix){ try { const u = new URL(location.href); u.searchParams.delete('mx'); u.searchParams.delete('mix'); history.replaceState(null, '', u); } catch(e){} loadTracks().then(() => {
+          const ids = (mx ? mx.split('.').map(c => mixTrackOf(c)) : mix.split('.').map(c => legacyMixTrackOf(c))).filter(t => t && !t.hidden).map(t => t.id);
           if (ids.length){ playTable = ids.slice(); tableIdx = 0; ringIds = ids.slice(); queueOn = ids.length >= 2; openDetail(ids[0]); playTrack(ids[0], true, true); setTimeout(() => { const pb = document.querySelector('#vcDPlay'); if (!pb) return; const nav = document.querySelector('.vc-dnav'); if (nav) window.scrollTo({ top: Math.max(0, nav.getBoundingClientRect().top + window.scrollY - 76) }); pb.style.boxShadow='0 0 0 4px var(--gold)'; pb.style.transform='scale(1.12)'; pb.style.transition='transform .5s ease, box-shadow .5s ease'; setTimeout(()=>{ pb.style.transform='scale(1)'; },550); const tip = document.createElement('div'); tip.innerHTML = '들려주고픈 음성공양이에요.<br>↓ 재생 버튼을 눌러 주세요'; tip.style.cssText = 'position:absolute;z-index:95;width:260px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;box-shadow:0 10px 28px rgba(0,0,0,.18);font-weight:700;pointer-events:none'; document.body.appendChild(tip); const place = () => { const r = pb.getBoundingClientRect(); tip.style.left = Math.max(12, r.left + r.width/2 - 130 + window.scrollX) + 'px'; tip.style.top = (r.top + window.scrollY - tip.offsetHeight - 14) + 'px'; }; place(); window.addEventListener('scroll', place, { passive:true }); setTimeout(() => { tip.remove(); window.removeEventListener('scroll', place); }, 6000); pb.addEventListener('click', () => tip.remove(), { once:true }); }, 600); }
         }); }
         if (vid) loadTracks().then(() => {
