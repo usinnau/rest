@@ -1,4 +1,4 @@
-/* desk.js v270101-1356a — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 선택곡/랜덤 카세트)
+/* desk.js v270101-1362a — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -161,7 +161,7 @@ function injectStyles(){
   const s = document.createElement('style');
   s.id = 'desk-styles';
   s.textContent = `
-#panel-desk{margin:0 -14px;padding:12px 14px 20px;border-radius:0;min-height:60vh;
+#panel-desk{margin:0 -14px;padding:12px 14px 64px;margin-bottom:-24px;border-radius:0;min-height:calc(100vh - 180px);
   background:
     repeating-linear-gradient(45deg, rgba(212,182,126,.05) 0 1px, transparent 1px 16px),
     repeating-linear-gradient(-45deg, rgba(212,182,126,.05) 0 1px, transparent 1px 16px),
@@ -243,6 +243,8 @@ function injectStyles(){
 .dk-hot-candle{left:11.6%;top:67.6%;width:13.8%;height:17.5%;border-radius:14px}
 .dk-tag-candle{left:18.4%;top:83.0%}
 
+.dk-lamp-front{position:absolute;left:78.2%;top:15.4%;width:12.0%;height:15.2%;z-index:6;pointer-events:none;transition:filter .5s ease}
+.dk-stage.lamp-on .dk-lamp-front{filter:brightness(1.22) drop-shadow(0 0 12px rgba(255,212,118,.8))}
 /* 등불 자체 은은한 숨결 */
 .dk-lamp-halo{position:absolute;left:76.8%;top:14.2%;width:15%;height:17%;border-radius:50%;pointer-events:none;z-index:5;opacity:0;transition:opacity .6s ease;
   background:radial-gradient(circle,rgba(255,244,195,.85) 0%,rgba(255,198,92,.36) 45%,transparent 74%)}
@@ -355,7 +357,7 @@ body.dark .dk-memo-ta{background:rgba(0,0,0,.22)}
 
 
 /* 창문 위 가로 족자 (5자 현판) */
-.dk-scroll-btn{position:absolute;left:41.2%;top:4.8%;width:45.6%;height:10.4%;z-index:8;
+.dk-scroll-btn{position:absolute;left:41.2%;top:3.4%;width:45.6%;height:9.8%;z-index:8;
   display:flex;align-items:center;justify-content:center;padding:0 14px;
   background:linear-gradient(180deg,#f7eedb 0%,#efe2c6 55%,#e8d7b3 100%);
   border:1.5px solid #8a6c48;border-left:6px solid #593b21;border-right:6px solid #593b21;
@@ -469,6 +471,7 @@ export function mountDesk(panelEl, ctx = {}){
         <div class="dk-dim" aria-hidden="true"></div>
         <div class="dk-glow" aria-hidden="true"></div>
         <div class="dk-candle-glow" aria-hidden="true"></div>
+        <img class="dk-lamp-front" src="images/desk-lantern.webp?v=270101a" alt="" draggable="false">
         <div class="dk-lamp-halo" aria-hidden="true"></div>
         <div class="dk-candle-wrap" aria-hidden="true">
           <div class="dk-candle-flame"></div>
