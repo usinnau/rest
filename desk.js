@@ -273,12 +273,12 @@ html.dk-forced-dark body{
 
 /* 투명 터치 영역들 */
 /* 세워진 연재 책 2권 (촛불 ~ 나무 기둥 사이 책상 위 안착) */
-.dk-book-img{position:absolute;height:auto;pointer-events:none;transform-origin:center center;transition:transform 1.15s cubic-bezier(.22,.8,.28,1),filter .5s ease,opacity .45s ease;will-change:transform,filter}
-.dk-book-tea{left:22.4%;top:61.6%;width:13.2%;z-index:5;filter:drop-shadow(0 3px 5px rgba(18,12,6,.45))}
-.dk-book-buddha{left:22.4%;top:61.6%;width:13.2%;z-index:6;filter:drop-shadow(0 3px 5px rgba(18,12,6,.45))}
-.dk-book-post{left:21.30%;top:75.17%;width:19.33%;z-index:4;filter:drop-shadow(0 2px 4px rgba(18,12,6,.38))}
-.dk-book-nikaya{left:36.57%;top:74.13%;width:16.09%;z-index:5;filter:drop-shadow(0 2px 4px rgba(18,12,6,.38))}
-.dk-book-memo{left:48.84%;top:74.65%;width:23.26%;z-index:6;filter:drop-shadow(0 3px 5px rgba(18,12,6,.42))}
+.dk-book-img{position:absolute;height:auto;pointer-events:none;transform-origin:center center;transition:transform .8s cubic-bezier(.22,.8,.28,1),filter .5s ease,opacity .45s ease;will-change:transform,filter}
+.dk-book-tea{left:22.0%;top:64.2%;width:9.8%;z-index:3;filter:drop-shadow(0 3px 5px rgba(18,12,6,.45))}
+.dk-book-buddha{left:26.8%;top:63.6%;width:8.6%;z-index:3;filter:drop-shadow(0 3px 5px rgba(18,12,6,.45))}
+.dk-book-post{left:20.4%;top:73.6%;width:22.8%;z-index:4;filter:drop-shadow(0 2px 4px rgba(18,12,6,.38))}
+.dk-book-nikaya{left:35.8%;top:72.8%;width:20.6%;z-index:5;filter:drop-shadow(0 2px 4px rgba(18,12,6,.38))}
+.dk-book-memo{left:51.2%;top:73.8%;width:22.8%;z-index:6;filter:drop-shadow(0 3px 5px rgba(18,12,6,.42))}
 .dk-stage[data-phase="morning"]:not(.lamp-on) .dk-book-img{filter:brightness(.80) drop-shadow(0 3px 5px rgba(18,12,6,.45))}
 .dk-stage[data-phase="day"]:not(.lamp-on) .dk-book-img{filter:brightness(.88) drop-shadow(0 3px 5px rgba(18,12,6,.45))}
 .dk-stage[data-phase="dusk"]:not(.lamp-on) .dk-book-img{filter:brightness(.50) drop-shadow(0 3px 5px rgba(18,12,6,.45))}
@@ -565,11 +565,11 @@ export function mountDesk(panelEl, ctx = {}){
         <div class="dk-candle-glow" aria-hidden="true"></div>
         <img class="dk-lamp-front" src="images/desk-lantern.webp?v=270101b" alt="" draggable="false">
         <img class="dk-lamp-cord" src="images/desk-cord.webp?v=270101a" alt="" draggable="false">
-        <img class="dk-book-img dk-book-tea" id="dkImgTea" src="images/desk-book-tea.webp?v=270102a" alt="" draggable="false">
-        <img class="dk-book-img dk-book-buddha" id="dkImgBuddha" src="images/desk-book-buddha.webp?v=270102a" alt="" draggable="false">
-        <img class="dk-book-img dk-book-post" id="dkImgPost" src="images/desk-book-post.webp?v=270102a" alt="" draggable="false">
-        <img class="dk-book-img dk-book-nikaya" id="dkImgNikaya" src="images/desk-book-nikaya.webp?v=270102a" alt="" draggable="false">
-        <img class="dk-book-img dk-book-memo" id="dkImgMemo" src="images/desk-book-memo.webp?v=270102a" alt="" draggable="false">
+        <img class="dk-book-img dk-book-tea" id="dkImgTea" src="images/desk-book-tea.webp?v=270102b" alt="" draggable="false">
+        <img class="dk-book-img dk-book-buddha" id="dkImgBuddha" src="images/desk-book-buddha.webp?v=270102b" alt="" draggable="false">
+        <img class="dk-book-img dk-book-post" id="dkImgPost" src="images/desk-book-post.webp?v=270102b" alt="" draggable="false">
+        <img class="dk-book-img dk-book-nikaya" id="dkImgNikaya" src="images/desk-book-nikaya.webp?v=270102b" alt="" draggable="false">
+        <img class="dk-book-img dk-book-memo" id="dkImgMemo" src="images/desk-book-memo.webp?v=270102b" alt="" draggable="false">
         <div class="dk-lamp-halo" aria-hidden="true"></div>
         <div class="dk-candle-wrap" aria-hidden="true">
           <div class="dk-candle-flame"></div>
@@ -1671,7 +1671,7 @@ function playWindowBump(kind){
         imgEl.classList.remove('is-pulling');
         _bookPulling = false;
       }, 220);
-    }, 1150);
+    }, 800);
   }
   $('dkBtnBookPost').addEventListener('click', () => pullOutBook('dkImgPost', 'post'));
   $('dkBtnBookNikaya').addEventListener('click', () => pullOutBook('dkImgNikaya', 'nikaya'));
