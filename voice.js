@@ -1,4 +1,4 @@
-/* voice.js v270101-1038b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v270101-1041b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    [공용 가사/싱크] 가사 쪼개기·하이라이트 규칙은 voice-cues.js 한 곳만 수정 (senior.html 과 동시 반영)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
@@ -2420,8 +2420,13 @@ export function mountVoice(panelEl, ctx){
         const vid = new URLSearchParams(location.search).get('voice');
         const mx = new URLSearchParams(location.search).get('mx');
         const mix = new URLSearchParams(location.search).get('mix');
-        if (mx || mix){ try { const u = new URL(location.href); u.searchParams.delete('mx'); u.searchParams.delete('mix'); history.replaceState(null, '', u); } catch(e){} loadTracks().then(() => {
-          const ids = (mx ? mx.split('.').map(c => mixTrackOf(c)) : mix.split('.').map(c => legacyMixTrackOf(c))).filter(t => t && !t.hidden).map(t => t.id);
+        if (mx || mix){ loadTracks().then(() => {
+          if (!tracks.length){ toast('음성공양을 불러오지 못했습니다. 새로고침해 주세요.'); return; }
+          try { const u = new URL(location.href); u.searchParams.delete('mx'); u.searchParams.delete('mix'); history.replaceState(null, '', u); } catch(e){}
+          const wanted = (mx || mix).split('.').filter(Boolean);
+          const ids = (mx ? wanted.map(c => mixTrackOf(c)) : wanted.map(c => legacyMixTrackOf(c))).filter(t => t && !t.hidden).map(t => t.id);
+          if (!ids.length) toast('내려가거나 찾을 수 없는 음성공양입니다.');
+          else if (ids.length < wanted.length) toast('일부 곡은 내려가서 남은 곡만 열었습니다.');
           if (ids.length){ playTable = ids.slice(); tableIdx = 0; ringIds = ids.slice(); queueOn = ids.length >= 2; openDetail(ids[0]); playTrack(ids[0], true, true); setTimeout(() => { const pb = document.querySelector('#vcDPlay'); if (!pb) return; const nav = document.querySelector('.vc-dnav'); if (nav) window.scrollTo({ top: Math.max(0, nav.getBoundingClientRect().top + window.scrollY - 76) }); pb.style.boxShadow='0 0 0 4px var(--gold)'; pb.style.transform='scale(1.12)'; pb.style.transition='transform .5s ease, box-shadow .5s ease'; setTimeout(()=>{ pb.style.transform='scale(1)'; },550); const tip = document.createElement('div'); tip.innerHTML = '들려주고픈 음성공양이에요.<br>↓ 재생 버튼을 눌러 주세요'; tip.style.cssText = 'position:absolute;z-index:95;width:260px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;box-shadow:0 10px 28px rgba(0,0,0,.18);font-weight:700;pointer-events:none'; document.body.appendChild(tip); const place = () => { const r = pb.getBoundingClientRect(); tip.style.left = Math.max(12, r.left + r.width/2 - 130 + window.scrollX) + 'px'; tip.style.top = (r.top + window.scrollY - tip.offsetHeight - 14) + 'px'; }; place(); window.addEventListener('scroll', place, { passive:true }); setTimeout(() => { tip.remove(); window.removeEventListener('scroll', place); }, 6000); pb.addEventListener('click', () => tip.remove(), { once:true }); }, 600); }
         }); }
         if (vid) loadTracks().then(() => {
