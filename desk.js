@@ -393,15 +393,15 @@ body.dark .dk-memo-ta{background:rgba(0,0,0,.22)}
 .dk-frame-tip{text-align:center;font-size:11px;color:rgba(243,232,214,.72);margin-top:5px}
 .dk-scroll-txt{display:inline-block;line-height:1;transition:letter-spacing .2s}
 
-.dk-tape-stack{position:absolute;left:81.8%;top:81.8%;width:21%;height:11%;z-index:8;
+.dk-tape-stack{position:absolute;left:82.5%;top:87.0%;width:24%;height:8.5%;z-index:8;
   transform:translate(-50%,-50%);padding:0;background:none;border:none;cursor:pointer;animation:dkTapeIn .35s ease}
 .dk-tape-stack[hidden]{display:none}
-.dk-mini-tape{position:absolute;width:62%;height:auto;pointer-events:none;
-  filter:drop-shadow(1px 3px 3px rgba(18,10,5,.58));transition:transform .2s ease}
-.dk-mini-tape.t1{left:0%;top:18%;transform:rotate(-16deg)}
-.dk-mini-tape.t2{left:36%;top:22%;transform:rotate(14deg);filter:hue-rotate(112deg) saturate(.72) drop-shadow(1px 3px 3px rgba(18,10,5,.58))}
-.dk-mini-tape.t3{left:18%;top:-8%;transform:rotate(4deg);filter:hue-rotate(34deg) saturate(.92) drop-shadow(1px 4px 4px rgba(18,10,5,.62))}
-.dk-tape-stack:active .dk-mini-tape.t3{transform:rotate(4deg) scale(.94)}
+.dk-mini-tape{position:absolute;width:46%;height:auto;pointer-events:none;
+  filter:drop-shadow(1px 3px 3px rgba(14,8,4,.62));transition:transform .2s ease}
+.dk-mini-tape.t1{left:4%;top:12%;transform:perspective(220px) rotateX(58deg) rotateZ(-18deg)}
+.dk-mini-tape.t2{left:40%;top:18%;transform:perspective(220px) rotateX(58deg) rotateZ(12deg);filter:sepia(.32) brightness(.94) saturate(.85) drop-shadow(1px 3px 3px rgba(14,8,4,.62))}
+.dk-mini-tape.t3{left:21%;top:-12%;transform:perspective(220px) rotateX(58deg) rotateZ(3deg);filter:brightness(.98) saturate(.68) contrast(1.04) drop-shadow(1px 4px 4px rgba(14,8,4,.68))}
+.dk-tape-stack:active .dk-mini-tape.t3{transform:perspective(220px) rotateX(58deg) rotateZ(3deg) scale(.94)}
 @keyframes dkTapeIn{from{opacity:0;transform:translateX(-50%) translateY(6px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
 `;
   document.head.appendChild(s);
