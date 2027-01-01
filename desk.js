@@ -403,6 +403,8 @@ body.dark .dk-memo-ta{background:rgba(0,0,0,.22)}
 .dk-mini-tape.t3{left:21%;top:-12%;transform:perspective(220px) rotateX(58deg) rotateZ(3deg);filter:brightness(.98) saturate(.68) contrast(1.04) drop-shadow(1px 4px 4px rgba(14,8,4,.68))}
 .dk-tape-stack:active .dk-mini-tape.t3{transform:perspective(220px) rotateX(58deg) rotateZ(3deg) scale(.94)}
 @keyframes dkTapeIn{from{opacity:0;transform:translateX(-50%) translateY(6px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+
+.dk-hot,.dk-hot:focus,.dk-hot:focus-visible,.dk-tape-stack,.dk-tape-stack:focus,.dk-scroll-btn,.dk-scroll-btn:focus,.dk-win-leaf{outline:none !important;-webkit-tap-highlight-color:transparent !important}
 `;
   document.head.appendChild(s);
 }
@@ -1187,7 +1189,8 @@ export function mountDesk(panelEl, ctx = {}){
       const step = Math.round(next / 0.08);
       if (step !== el._lastStep) {
         el._lastStep = step;
-        if (next <= 0.001 || next >= 0.999) buzz(15); /* 끝까지 닫히거나 열릴 때 탁! */
+        if (next <= 0.001) { buzz(15); playWindowBump('clack'); } /* 두 문짝이 만나 닫힐 때 딱! */
+        else if (next >= 0.999) { buzz(15); playWindowBump('thud'); } /* 바깥 문틀에 닿아 다 열릴 때 턱! */
         else buzz(6); /* 나무 문틀 미끄러지는 드르륵 */
       }
     });
@@ -1205,6 +1208,46 @@ export function mountDesk(panelEl, ctx = {}){
   }
   bindWindowDrag(leafL, true);
   bindWindowDrag(leafR, false);
+
+  
+/* 나무 창문 부딪힘 소리: '딱!' (닫혀 맞닿을 때) / '턱!' (바깥 문틀에 닿을 때) */
+function playWindowBump(kind){
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!_ac) _ac = new AC();
+    if (_ac.state === 'suspended') _ac.resume().catch(()=>{});
+    const now = _ac.currentTime;
+    const isClack = (kind === 'clack');
+    const dur = isClack ? 0.055 : 0.085;
+    const len = Math.floor(_ac.sampleRate * dur);
+    const buf = _ac.createBuffer(1, len, _ac.sampleRate);
+    const ch = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * (isClack ? 0.16 : 0.24)));
+    }
+    const src = _ac.createBufferSource(); src.buffer = buf;
+    const bp = _ac.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = isClack ? 1180 : 340;
+    bp.Q.value = isClack ? 3.8 : 2.2;
+    const g = _ac.createGain();
+    g.gain.setValueAtTime(isClack ? 0.26 : 0.30, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    src.connect(bp); bp.connect(g); g.connect(_ac.destination);
+    src.start(now);
+
+    const body = _ac.createOscillator();
+    const bg = _ac.createGain();
+    body.type = 'triangle';
+    body.frequency.setValueAtTime(isClack ? 640 : 185, now);
+    body.frequency.exponentialRampToValueAtTime(isClack ? 240 : 78, now + dur);
+    bg.gain.setValueAtTime(isClack ? 0.14 : 0.20, now);
+    bg.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    body.connect(bg); bg.connect(_ac.destination);
+    body.start(now); body.stop(now + dur + 0.01);
+  } catch(e){}
+}
 
   /* 화면 기울기에 따라 창밖 풍경 살짝 움직이기 */
   const outsideEl = $('dkOutside');
