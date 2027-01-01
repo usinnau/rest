@@ -1,4 +1,4 @@
-/* voice.js v270101-1116b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v270101-1305a — 음성공양 전용 페이지 (열 때만 불러옵니다)
    [공용 가사/싱크] 가사 쪼개기·하이라이트 규칙은 voice-cues.js 한 곳만 수정 (senior.html 과 동시 반영)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
@@ -2444,6 +2444,19 @@ export function mountVoice(panelEl, ctx){
       if (!curId) await restoreResume();
       if (curId && audio.paused){ stopOtherSound(); const p = audio.play(); if (p && p.catch) p.catch(() => {}); }
       syncUI(); updateMini();
-    }
+    },
+    playFromDesk(ids){
+      return loadTracks().then(() => {
+        const live = tracks.filter(t => t && !t.hidden).map(t => t.id);
+        const list = (Array.isArray(ids) && ids.length ? ids.filter(id => live.includes(id)) : []);
+        const pool = list.length ? list : (live.length ? [live[Math.floor(Math.random() * live.length)]] : []);
+        if (!pool.length) return false;
+        playTable = pool.slice(); tableIdx = 0; ringIds = pool.slice(); queueOn = pool.length >= 2;
+        playTrack(pool[0], true, false);
+        updateMini();
+        return true;
+      });
+    },
+    getDeskState(){ return { hasTrack: !!curId, playing: !!curId && !audio.paused }; }
   };
 }

@@ -1,4 +1,4 @@
-/* desk.js v270101-1255a — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 선택곡/랜덤 카세트)
+/* desk.js v270101-1305a — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -163,12 +163,17 @@ function injectStyles(){
 
 /* 창틀 전체(40.3%..87.2%): 뒤는 기울기에 반응하는 창밖 풍경, 앞은 실제 창짝 2개 독립 드래그 */
 .dk-window{position:absolute;left:40.3%;top:20.4%;width:46.9%;height:35.2%;overflow:hidden;z-index:2;border-radius:1px;background:#1c253b}
-.dk-outside{position:absolute;inset:-14px;transition:transform .16s ease-out;will-change:transform}
+.dk-outside{position:absolute;inset:-16px;transition:transform .16s ease-out;will-change:transform;z-index:1}
+.dk-outside-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;transition:filter .8s ease}
 .dk-sky{position:absolute;inset:0;transition:background .8s ease,opacity .8s ease}
-.dk-stage[data-phase="morning"] .dk-sky{background:linear-gradient(180deg,#f5d2b2 0%,#fde9c9 55%,#d9e6d8 100%)}
-.dk-stage[data-phase="day"] .dk-sky{background:linear-gradient(180deg,#7bbbe8 0%,#cde8fb 62%,#d7e4cf 100%)}
-.dk-stage[data-phase="dusk"] .dk-sky{background:linear-gradient(180deg,#4d4375 0%,#d9855a 58%,#f4c082 100%)}
-.dk-stage[data-phase="night"] .dk-sky{background:linear-gradient(180deg,#0b132b 0%,#18254a 58%,#222c49 100%)}
+.dk-stage[data-phase="morning"] .dk-outside-img{filter:brightness(1.06) sepia(.18) saturate(1.05)}
+.dk-stage[data-phase="morning"] .dk-sky{background:linear-gradient(180deg,rgba(255,214,170,.36),rgba(255,244,218,.12) 60%,transparent)}
+.dk-stage[data-phase="day"] .dk-outside-img{filter:brightness(1.08) saturate(1.12)}
+.dk-stage[data-phase="day"] .dk-sky{background:linear-gradient(180deg,rgba(140,204,248,.22),transparent 65%)}
+.dk-stage[data-phase="dusk"] .dk-outside-img{filter:brightness(.78) sepia(.28) hue-rotate(-14deg) saturate(1.2)}
+.dk-stage[data-phase="dusk"] .dk-sky{background:linear-gradient(180deg,rgba(78,60,118,.40),rgba(235,140,86,.30) 60%,transparent)}
+.dk-stage[data-phase="night"] .dk-outside-img{filter:brightness(.36) contrast(1.15) hue-rotate(12deg) saturate(.75)}
+.dk-stage[data-phase="night"] .dk-sky{background:linear-gradient(180deg,rgba(8,14,34,.58),rgba(16,24,54,.38) 65%,rgba(12,18,34,.22))}
 .dk-hills{position:absolute;left:0;right:0;bottom:0;height:28%;
   background:radial-gradient(ellipse 36% 65% at 18% 95%,rgba(34,48,46,.82),transparent 70%),
              radial-gradient(ellipse 42% 72% at 52% 98%,rgba(28,42,44,.88),transparent 72%),
@@ -215,7 +220,7 @@ function injectStyles(){
 .dk-stage.lamp-on .dk-lamp-off-veil{opacity:0}
 
 /* 책상 위 구석 독립 소원촛불 (책상 나무 위 안착, 공중부양 해소) */
-.dk-candle-wrap{position:absolute;left:11.6%;top:72.0%;width:8.6%;z-index:6;pointer-events:none;transform-origin:center bottom;filter:drop-shadow(0 3px 4px rgba(16,10,6,.55))}
+.dk-candle-wrap{position:absolute;left:9.8%;top:69.6%;width:8.4%;z-index:6;pointer-events:none;transform-origin:center bottom;filter:drop-shadow(0 3px 4px rgba(16,10,6,.52))}
 .dk-candle-wrap img{width:100%;display:block;opacity:.88;transition:opacity .45s,filter .45s}
 .dk-stage.candle-on .dk-candle-wrap img{opacity:1;filter:brightness(1.12)}
 .dk-candle-flame{position:absolute;left:50%;top:1%;width:9px;height:14px;transform:translateX(-50%);border-radius:50% 50% 45% 45% / 68% 68% 32% 32%;
@@ -226,8 +231,8 @@ function injectStyles(){
 .dk-candle-glow{position:absolute;inset:0;pointer-events:none;z-index:4;opacity:0;transition:opacity .6s ease;
   background:radial-gradient(circle at 15.9% 73.5%, rgba(255,214,132,.62) 0%, rgba(255,172,72,.26) 16%, rgba(255,140,48,.07) 34%, transparent 56%)}
 .dk-stage.candle-on .dk-candle-glow{opacity:1}
-.dk-hot-candle{left:8.8%;top:70.0%;width:14.2%;height:17.5%;border-radius:14px}
-.dk-tag-candle{left:15.9%;top:85.2%}
+.dk-hot-candle{left:7.2%;top:67.6%;width:13.8%;height:17.5%;border-radius:14px}
+.dk-tag-candle{left:14.0%;top:83.0%}
 
 /* 등불 자체 은은한 숨결 */
 .dk-lamp-halo{position:absolute;left:76.8%;top:14.2%;width:15%;height:17%;border-radius:50%;pointer-events:none;z-index:5;opacity:0;transition:opacity .6s ease;
@@ -401,6 +406,7 @@ export function mountDesk(panelEl, ctx = {}){
         <img class="dk-bg" src="images/desk-room.webp?v=270101a" alt="한옥 창가 내 방" draggable="false">
         <div class="dk-window" id="dkWindow">
           <div class="dk-outside" id="dkOutside" aria-hidden="true">
+            <img class="dk-outside-img" src="images/desk-outside.webp?v=270101a" alt="" draggable="false">
             <div class="dk-sky"></div>
             <div class="dk-hills"></div>
             <div class="dk-moon"></div>
@@ -433,7 +439,7 @@ export function mountDesk(panelEl, ctx = {}){
         <button type="button" class="dk-hot dk-hot-book2" id="dkBtnBookNikaya" aria-label="니까야 책 펼치기"></button>
         <button type="button" class="dk-hot dk-hot-book3" id="dkBtnBookMemo" aria-label="메모장 일기장 펼치기"></button>
         <button type="button" class="dk-hot dk-hot-cass" id="dkBtnCass" aria-label="카세트 재생 정지"></button>
-        <button type="button" class="dk-list-btn" id="dkBtnTracks">♪ 목록</button>
+        <button type="button" class="dk-list-btn" id="dkBtnTracks">카세트</button>
 
         <span class="dk-tag dk-tag-frame">액자</span>
         <span class="dk-tag dk-tag-candle">촛불</span>
@@ -635,17 +641,31 @@ export function mountDesk(panelEl, ctx = {}){
     }
     return { pool: list, selected: false };
   }
-  function toggleCassette(){
-    if (playing) { audio.pause(); playing = false; syncMini(); return; }
+  let cassetteActivated = false;
+  function updateCassLabel(){
+    const b = $('dkBtnTracks');
+    if (b) b.textContent = cassetteActivated ? '목록' : '카세트';
+  }
+  function triggerVoiceMini(ids){
+    cassetteActivated = true;
+    updateCassLabel();
+    if (typeof ctx.playVoice === 'function') {
+      ctx.playVoice(ids);
+      playing = true;
+      stage.classList.add('playing');
+      $('dkMini').hidden = true;
+      return;
+    }
+    /* fallback if ctx.playVoice absent */
     loadTracks().then(list => {
-      if (!list.length) { toast('재생할 음성공양이 없습니다.'); return; }
-      const { pool, selected } = getActivePool(list);
-      let chosen = curTrack && pool.find(t => t.id === curTrack.id);
-      if (!chosen) {
-        chosen = selected ? pool[0] : pool[Math.floor(Math.random() * pool.length)];
-      }
-      playTrack(chosen);
+      if (!list.length) return;
+      const tr = (ids && ids.length) ? list.find(t => t.id === ids[0]) : list[Math.floor(Math.random() * list.length)];
+      if (tr) playTrack(tr);
     });
+  }
+  function toggleCassette(){
+    const saved = getSavedVoiceIds();
+    triggerVoiceMini(saved);
   }
   audio.addEventListener('ended', () => {
     if (!tracks || !tracks.length || !curTrack) { playing = false; syncMini(); return; }
@@ -685,7 +705,7 @@ export function mountDesk(panelEl, ctx = {}){
       body.querySelectorAll('.dk-tr').forEach(row => {
         row.addEventListener('click', () => {
           const tr = list.find(x => x.id === row.dataset.tid);
-          if (tr) { playTrack(tr); $('dkOvTracks').hidden = true; }
+          if (tr) { triggerVoiceMini([tr.id]); $('dkOvTracks').hidden = true; }
         });
       });
     });
@@ -859,18 +879,36 @@ export function mountDesk(panelEl, ctx = {}){
     }
   }
 
-  /* 좌우 스와이프 */
+  /* 좌우 스와이프 — 손가락으로 끌면 글도 함께 끌림 (3권 공통) */
+  let bookDragDx = 0;
   bookBody.addEventListener('touchstart', e => {
     if (e.target && e.target.tagName === 'TEXTAREA') { bookSwipeX = null; return; }
     bookSwipeX = e.touches && e.touches[0] ? e.touches[0].clientX : null;
+    bookDragDx = 0;
+    bookBody.style.transition = 'none';
   }, { passive: true });
-  bookBody.addEventListener('touchend', e => {
+  bookBody.addEventListener('touchmove', e => {
+    if (bookSwipeX == null || !e.touches || !e.touches[0]) return;
+    const dx = e.touches[0].clientX - bookSwipeX;
+    bookDragDx = dx;
+    if (Math.abs(dx) > 6) {
+      const clamped = Math.max(-120, Math.min(120, dx * 0.65));
+      bookBody.style.transform = `translateX(${clamped.toFixed(1)}px)`;
+      bookBody.style.opacity = String(Math.max(0.55, 1 - Math.abs(dx) / 280));
+    }
+  }, { passive: true });
+  const endBookDrag = () => {
     if (bookSwipeX == null) return;
-    const endX = e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientX : bookSwipeX;
-    const dx = endX - bookSwipeX;
+    const dx = bookDragDx;
     bookSwipeX = null;
-    if (Math.abs(dx) > 54) stepBook(dx < 0 ? 1 : -1);
-  }, { passive: true });
+    bookDragDx = 0;
+    bookBody.style.transition = 'transform .2s ease, opacity .2s ease';
+    bookBody.style.transform = 'translateX(0)';
+    bookBody.style.opacity = '1';
+    if (Math.abs(dx) > 52) stepBook(dx < 0 ? 1 : -1);
+  };
+  bookBody.addEventListener('touchend', endBookDrag, { passive: true });
+  bookBody.addEventListener('touchcancel', endBookDrag, { passive: true });
 
   /* 이벤트 연결 */
   $('dkBtnLamp').addEventListener('click', () => setLamp(!lampOn, true));
@@ -936,7 +974,7 @@ export function mountDesk(panelEl, ctx = {}){
   $('dkBtnBookNikaya').addEventListener('click', () => openBook('nikaya'));
   $('dkBtnBookMemo').addEventListener('click', () => openBook('memo'));
   $('dkBtnCass').addEventListener('click', toggleCassette);
-  $('dkBtnTracks').addEventListener('click', openTrackList);
+  $('dkBtnTracks').addEventListener('click', () => { if (!cassetteActivated) toggleCassette(); else openTrackList(); });
   $('dkMiniPlay').addEventListener('click', toggleCassette);
   $('dkMiniList').addEventListener('click', openTrackList);
 
