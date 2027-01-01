@@ -393,16 +393,15 @@ body.dark .dk-memo-ta{background:rgba(0,0,0,.22)}
 .dk-frame-tip{text-align:center;font-size:11px;color:rgba(243,232,214,.72);margin-top:5px}
 .dk-scroll-txt{display:inline-block;line-height:1;transition:letter-spacing .2s}
 
-.dk-tape-stack{position:absolute;left:70%;top:81.5%;z-index:8;display:flex;gap:3px;align-items:flex-end;justify-content:center;
-  transform:translateX(-50%);padding:2px 4px;background:none;border:none;cursor:pointer;animation:dkTapeIn .32s ease}
+.dk-tape-stack{position:absolute;left:81.8%;top:81.8%;width:21%;height:11%;z-index:8;
+  transform:translate(-50%,-50%);padding:0;background:none;border:none;cursor:pointer;animation:dkTapeIn .35s ease}
 .dk-tape-stack[hidden]{display:none}
-.dk-mini-tape{width:28px;height:18px;border-radius:3px;background:linear-gradient(180deg,#e9dcc3,#cfbc99);
-  border:1.5px solid #4e3b27;box-shadow:0 2px 5px rgba(15,10,5,.48);position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:2px 3px;box-sizing:border-box}
-.dk-mini-tape::before{content:"";display:block;height:5px;border-radius:1px;background:#b95d3d;opacity:.85}
-.dk-mini-tape:nth-child(2)::before{background:#5a7c66}
-.dk-mini-tape:nth-child(3)::before{background:#c59642}
-.dk-mini-tape>i{display:flex;justify-content:space-around;align-items:center}
-.dk-mini-tape>i::before,.dk-mini-tape>i::after{content:"";width:5px;height:5px;border-radius:50%;background:#3a2b1d;border:1px solid #f5ead6}
+.dk-mini-tape{position:absolute;width:62%;height:auto;pointer-events:none;
+  filter:drop-shadow(1px 3px 3px rgba(18,10,5,.58));transition:transform .2s ease}
+.dk-mini-tape.t1{left:0%;top:18%;transform:rotate(-16deg)}
+.dk-mini-tape.t2{left:36%;top:22%;transform:rotate(14deg);filter:hue-rotate(112deg) saturate(.72) drop-shadow(1px 3px 3px rgba(18,10,5,.58))}
+.dk-mini-tape.t3{left:18%;top:-8%;transform:rotate(4deg);filter:hue-rotate(34deg) saturate(.92) drop-shadow(1px 4px 4px rgba(18,10,5,.62))}
+.dk-tape-stack:active .dk-mini-tape.t3{transform:rotate(4deg) scale(.94)}
 @keyframes dkTapeIn{from{opacity:0;transform:translateX(-50%) translateY(6px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
 `;
   document.head.appendChild(s);
@@ -780,7 +779,7 @@ export function mountDesk(panelEl, ctx = {}){
     b.hidden = !show;
     if (show) {
       const cnt = Math.min(3, saved.length);
-      b.innerHTML = Array.from({ length: cnt }, () => '<span class="dk-mini-tape"><i></i></span>').join('');
+      b.innerHTML = Array.from({ length: cnt }, (_, i) => `<img class="dk-mini-tape t${i+1}" src="images/desk-tape.webp?v=270101a" alt="" draggable="false">`).join('');
     } else {
       b.innerHTML = '';
     }
