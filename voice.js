@@ -1,4 +1,4 @@
-/* voice.js v270101-1112b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v270101-1114b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    [공용 가사/싱크] 가사 쪼개기·하이라이트 규칙은 voice-cues.js 한 곳만 수정 (senior.html 과 동시 반영)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
@@ -294,7 +294,7 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px;min-width:0;max-
   .vc-pend-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-soft)}
   .vc-adm-note{margin:2px 0 0;font-size:11px;color:var(--ink-faint)}
   /* ---------- 맨 하단 미니 플레이어 (재생 중 다른 탭에 있을 때만, body 에 붙어 탭을 따라다님) ---------- */
-  .vc-mini{position:fixed;left:50%;bottom:0;transform:translateX(-50%);transition:transform .45s ease,opacity .45s ease;width:min(100%,520px);z-index:70;display:block;padding:0 0 env(safe-area-inset-bottom,0px);border:1px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0;background:linear-gradient(180deg,var(--card),var(--card-2));box-shadow:0 -10px 28px -18px rgba(36,33,29,.5);color:var(--ink);font-family:var(--sans);forced-color-adjust:none;-webkit-print-color-adjust:exact}
+  .vc-mini{position:fixed;left:50%;bottom:0;transform:translateX(-50%);transition:transform .45s ease,opacity .45s ease;width:min(100%,520px);z-index:93;display:block;padding:0 0 env(safe-area-inset-bottom,0px);border:1px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0;background:linear-gradient(180deg,var(--card),var(--card-2));box-shadow:0 -10px 28px -18px rgba(36,33,29,.5);color:var(--ink);font-family:var(--sans);forced-color-adjust:none;-webkit-print-color-adjust:exact}
   .vc-mini.leaving{transform:translate(-50%,110%);opacity:0}
   .vc-mini-pause-wrap{position:relative;flex:none;display:grid;place-items:center}
   .vc-mini-arrow{position:absolute;bottom:100%;left:50%;width:20px;height:20px;margin-bottom:2px;color:var(--gold);pointer-events:none;animation:vcArrowBounce 1s ease-in-out 3,vcArrowGone .3s ease 3s forwards}
