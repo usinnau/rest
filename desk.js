@@ -1,4 +1,4 @@
-/* desk.js v270101-2102b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
+/* desk.js v270101-2104b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -673,6 +673,7 @@ export function mountDesk(panelEl, ctx = {}){
         moon.innerHTML = `<svg viewBox="0 0 24 24"><g${flip}>${shape}</g></svg>`;
       }
     } catch(e){}
+    if (typeof syncMoonClip === 'function') syncMoonClip();
     return p;
   }
 
@@ -1512,6 +1513,7 @@ export function mountDesk(panelEl, ctx = {}){
   const leafR = $('dkWinR');
   let moonTiltX = 0, moonTiltY = 0, stageW = 0, stageH = 0;
   function syncMoonClip(){
+    if (stage.dataset.phase !== 'night' && stage.dataset.phase !== 'dusk') return;
     const moon = stage.querySelector('.dk-moon');
     if (!moon) return;
     if (!stageW) { stageW = stage.clientWidth; stageH = stage.clientHeight; }
