@@ -1,4 +1,4 @@
-/* desk.js v270101-1854b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
+/* desk.js v270101-1855b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -187,8 +187,8 @@ html.dk-forced-dark body{
              radial-gradient(ellipse 42% 72% at 52% 98%,rgba(28,42,44,.88),transparent 72%),
              radial-gradient(ellipse 38% 60% at 86% 94%,rgba(36,50,46,.82),transparent 70%)}
 .dk-stage[data-phase="night"] .dk-hills{opacity:.92;filter:brightness(.55)}
-.dk-moon{position:absolute;left:46%;top:16%;width:22px;height:22px;border-radius:50%;z-index:4;opacity:0;overflow:hidden;transition:opacity .8s ease;background:radial-gradient(circle at 38% 34%,#fffef6 0%,#fff6d8 55%,#f7e3ac 100%);box-shadow:0 0 6px rgba(255,246,216,.9),0 0 14px rgba(255,240,200,.45)}
-.dk-moon::after{content:'';position:absolute;inset:0;border-radius:50%;background:#111a30;transform:translateX(var(--moon-shadow,0%))}
+.dk-moon{position:absolute;left:61.5%;top:25.5%;width:24px;height:24px;z-index:5;opacity:0;pointer-events:none;transition:opacity .8s ease;filter:drop-shadow(0 0 5px rgba(255,246,216,.95)) drop-shadow(0 0 13px rgba(255,240,200,.55))}
+.dk-moon svg{width:100%;height:100%;display:block}
 .dk-stage[data-phase="night"] .dk-moon{opacity:1}
 .dk-stage[data-phase="dusk"] .dk-moon{opacity:.85}
 .dk-stage.lamp-on .dk-moon{opacity:.45}
@@ -535,7 +535,6 @@ export function mountDesk(panelEl, ctx = {}){
             <img class="dk-outside-img" src="images/desk-outside.webp?v=270101a" alt="" draggable="false">
             <div class="dk-sky"></div>
             <div class="dk-hills"></div>
-            <div class="dk-moon"></div>
             <div class="dk-stars">${buildStarsHtml()}</div>
           </div>
           <img class="dk-win-leaf left" id="dkWinL" src="images/desk-win-l.webp?v=270101a" alt="왼쪽 창문 드래그" draggable="false">
@@ -547,6 +546,7 @@ export function mountDesk(panelEl, ctx = {}){
         </div>
         <div class="dk-dim" aria-hidden="true"></div>
         <div class="dk-glow" aria-hidden="true"></div>
+        <div class="dk-moon" aria-hidden="true"></div>
         <div class="dk-candle-glow" aria-hidden="true"></div>
         <img class="dk-lamp-front" src="images/desk-lantern.webp?v=270101b" alt="" draggable="false">
         <img class="dk-lamp-cord" src="images/desk-cord.webp?v=270101a" alt="" draggable="false">
@@ -659,11 +659,15 @@ export function mountDesk(panelEl, ctx = {}){
     stage.dataset.phase = p.id;
     try {
       const lunarDay = parseInt(new Intl.DateTimeFormat('ko-KR-u-ca-chinese', { day: 'numeric', timeZone: 'Asia/Seoul' }).format(new Date()), 10);
-      if (lunarDay >= 1 && lunarDay <= 30) {
-        const illum = (1 - Math.cos(2 * Math.PI * (lunarDay - 1) / 29.53)) / 2;
-        const off = Math.round(illum * 112);
-        const moon = stage.querySelector('.dk-moon');
-        if (moon) moon.style.setProperty('--moon-shadow', (lunarDay <= 15 ? -off : off) + '%');
+      const moon = stage.querySelector('.dk-moon');
+      if (moon && lunarDay >= 1 && lunarDay <= 30) {
+        const fill = 'fill="#fff6d8"';
+        let shape;
+        if (lunarDay >= 13 && lunarDay <= 17) shape = `<circle cx="12" cy="12" r="10" ${fill}/>`;
+        else if ((lunarDay >= 6 && lunarDay <= 10) || (lunarDay >= 20 && lunarDay <= 24)) shape = `<path d="M12 2 A10 10 0 0 1 12 22 Z" ${fill}/>`;
+        else shape = `<path d="M17 2 A10 10 0 1 0 17 22 A12.5 12.5 0 1 1 17 2 Z" ${fill}/>`;
+        const flip = lunarDay > 15 ? ' transform="translate(24 0) scale(-1 1)"' : '';
+        moon.innerHTML = `<svg viewBox="0 0 24 24"><g${flip}>${shape}</g></svg>`;
       }
     } catch(e){}
     return p;
