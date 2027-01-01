@@ -1061,9 +1061,9 @@ export function mountDesk(panelEl, ctx = {}){
     if (mode === 'post') {
       $('dkBookTitle').textContent = '📗 쉬는 글 책';
       const list = await loadPosts();
-      const found = st.postKey ? list.findIndex(p => (p.date + '_' + p.slot) === st.postKey) : -1;
-      /* 처음 펼칠 때는 1장(index 0)부터, 다음을 누르면 2장·3장 순서대로! */
-      bookIdx = found >= 0 ? found : 0;
+      const found = st.postKey ? list.findIndex(p => ((p.date || '') + '_' + (p.slot || '') + (p._pageNo === 2 ? '_2' : '')) === st.postKey) : -1;
+      /* 저장한 책갈피 없으면 무조건 가장 최신 글부터 열기 */
+      bookIdx = found >= 0 ? found : Math.max(0, list.length - 1);
     } else if (mode === 'nikaya') {
       $('dkBookTitle').textContent = '📙 니까야 책';
       bookIdx = Math.max(1, Number(st.nikayaSeq || 1));
