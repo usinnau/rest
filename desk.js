@@ -1,4 +1,4 @@
-/* desk.js v270101-1855b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
+/* desk.js v270101-1857b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -662,11 +662,14 @@ export function mountDesk(panelEl, ctx = {}){
       const moon = stage.querySelector('.dk-moon');
       if (moon && lunarDay >= 1 && lunarDay <= 30) {
         const fill = 'fill="#fff6d8"';
+        const d = lunarDay <= 15 ? lunarDay : 31 - lunarDay;
         let shape;
-        if (lunarDay >= 13 && lunarDay <= 17) shape = `<circle cx="12" cy="12" r="10" ${fill}/>`;
-        else if ((lunarDay >= 6 && lunarDay <= 10) || (lunarDay >= 20 && lunarDay <= 24)) shape = `<path d="M12 2 A10 10 0 0 1 12 22 Z" ${fill}/>`;
+        if (d >= 13) shape = `<circle cx="12" cy="12" r="10" ${fill}/>`;
+        else if (d >= 10) shape = `<path d="M12 2 A10 10 0 0 1 12 22 A6 10 0 0 1 12 2 Z" ${fill}/>`;
+        else if (d >= 7) shape = `<path d="M12 2 A10 10 0 0 1 12 22 A3.2 10 0 0 0 12 2 Z" ${fill}/>`;
+        else if (d >= 4) shape = `<path d="M15 2.6 A10 10 0 1 0 15 21.4 A11 11 0 1 1 15 2.6 Z" ${fill}/>`;
         else shape = `<path d="M17 2 A10 10 0 1 0 17 22 A12.5 12.5 0 1 1 17 2 Z" ${fill}/>`;
-        const flip = lunarDay > 15 ? ' transform="translate(24 0) scale(-1 1)"' : '';
+        const flip = lunarDay > 15 ? ' transform="translate(24 0) scale(-1 1) rotate(-16 12 12)"' : ' transform="rotate(-16 12 12)"';
         moon.innerHTML = `<svg viewBox="0 0 24 24"><g${flip}>${shape}</g></svg>`;
       }
     } catch(e){}
