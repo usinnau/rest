@@ -1,4 +1,4 @@
-/* desk.js v270101-1628a — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 선택곡/랜덤 카세트)
+/* desk.js v270101-1645a — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -419,6 +419,7 @@ body.dark .dk-memo-ta{background:rgba(0,0,0,.22)}
 .dk-sh-body img.dk-post-img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;border-radius:10px;
   background:rgba(165,142,108,.16);opacity:0;transition:opacity .32s ease}
 .dk-sh-body img.dk-post-img.is-loaded{opacity:1}
+.dk-sh-body.dk-zoomed{touch-action:pan-x pan-y pinch-zoom}
 `;
   document.head.appendChild(s);
 }
@@ -1138,8 +1139,12 @@ export function mountDesk(panelEl, ctx = {}){
     }
   }
 
-  /* 좌우 스와이프 — 니까야와 동일한 축 잠금 (위아래 스크롤 중 흔들림 0%) */
+  /* 좌우 스와이프 — 니까야와 동일한 축 잠금 + 손가락 확대(pinch-zoom) 중 넘김 완전 차단 */
   let bookSwipeY = null, bookTracking = false, bookHoriz = false, bookDragDx = 0;
+  const bookZoomed = () => !!(window.visualViewport && window.visualViewport.scale > 1.01);
+  const syncBookZoom = () => bookBody.classList.toggle('dk-zoomed', bookZoomed());
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', syncBookZoom);
+  syncBookZoom();
   const resetBookSwipe = () => {
     bookTracking = false; bookHoriz = false; bookSwipeX = null; bookSwipeY = null; bookDragDx = 0;
     bookBody.style.transition = 'transform .2s ease, opacity .2s ease';
@@ -1148,14 +1153,14 @@ export function mountDesk(panelEl, ctx = {}){
   };
   bookBody.addEventListener('touchstart', e => {
     if (e.target && e.target.tagName === 'TEXTAREA') { bookTracking = false; return; }
-    if (!e.touches || e.touches.length !== 1) { resetBookSwipe(); return; }
+    if (bookZoomed() || !e.touches || e.touches.length !== 1) { resetBookSwipe(); return; }
     bookSwipeX = e.touches[0].clientX;
     bookSwipeY = e.touches[0].clientY;
     bookTracking = true; bookHoriz = false; bookDragDx = 0;
     bookBody.style.transition = 'none';
   }, { passive: true });
   bookBody.addEventListener('touchmove', e => {
-    if (!bookTracking || !e.touches || e.touches.length !== 1) return;
+    if (!bookTracking || bookZoomed() || !e.touches || e.touches.length !== 1) { resetBookSwipe(); return; }
     const dx = e.touches[0].clientX - bookSwipeX;
     const dy = e.touches[0].clientY - bookSwipeY;
     if (!bookHoriz) {
@@ -1170,6 +1175,7 @@ export function mountDesk(panelEl, ctx = {}){
   }, { passive: true });
   const endBookDrag = () => {
     if (!bookTracking) return;
+    if (bookZoomed()) { resetBookSwipe(); return; }
     const dx = bookDragDx, wasHoriz = bookHoriz;
     resetBookSwipe();
     if (wasHoriz && Math.abs(dx) > 52) stepBook(dx < 0 ? 1 : -1);
