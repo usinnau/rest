@@ -1,4 +1,4 @@
-/* desk.js v270101-1735a — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 선택곡/랜덤 카세트)
+/* desk.js v270101-1745a — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -290,7 +290,7 @@ html.dk-forced-dark body{
 .dk-mini-btn{border:1px solid var(--line,#e2d8ca);background:transparent;color:var(--ink,#2d2720);border-radius:999px;padding:4px 9px;font-size:11.5px;cursor:pointer;flex:0 0 auto}
 
 /* 공통 오버레이 (펼친 책 · 액자 크게 · 카세트 목록) */
-.dk-ov{position:fixed;inset:0;z-index:120;background:rgba(16,13,10,.78);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-x pan-y pinch-zoom}
+.dk-ov{position:fixed;inset:0;z-index:120;background:rgba(16,13,10,.74);display:flex;align-items:center;justify-content:center;padding:14px;overscroll-behavior:contain;touch-action:none}
 .dk-ov[hidden]{display:none}
 .dk-sheet{position:relative;width:100%;max-width:440px;max-height:80vh;background:#fbf5ea;color:#2b241c;border:1px solid #d9cbb6;border-radius:18px;box-shadow:0 18px 48px rgba(0,0,0,.38);display:flex;flex-direction:column;overflow:hidden}
 body.dark .dk-sheet{background:#231e19;color:#efe7d8;border-color:#44392c}
@@ -322,7 +322,7 @@ body.dark .dk-book-sheet{background:#221d17;border-color:#534535;
 .dk-sh-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;border-bottom:1px solid rgba(120,96,65,.2)}
 .dk-sh-title{font-family:'Hahmlet',serif;font-size:14.5px;font-weight:600;display:flex;align-items:center;gap:6px}
 .dk-sh-x{border:0;background:rgba(120,96,65,.14);color:inherit;border-radius:999px;width:26px;height:26px;font-size:13px;cursor:pointer}
-.dk-sh-body{flex:1 1 auto;overflow-y:auto;padding:13px 16px;font-size:14.5px;line-height:1.78;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom}
+.dk-sh-body{flex:1 1 auto;overflow-y:auto;padding:13px 16px;font-size:14.5px;line-height:1.78;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
 .dk-sh-body img{width:100%;max-height:210px;object-fit:cover;border-radius:12px;margin-bottom:10px}
 .dk-sh-body h4{font-family:'Hahmlet',serif;font-size:17px;line-height:1.4;margin:0 0 6px}
 .dk-sh-meta{font-size:12px;opacity:.7;margin-bottom:10px}
@@ -420,18 +420,8 @@ body.dark .dk-memo-ta{background:rgba(0,0,0,.22)}
   background:rgba(165,142,108,.16);opacity:0;transition:opacity .32s ease}
 .dk-sh-body img.dk-post-img.is-loaded{opacity:1}
 .dk-sh-body.dk-zoomed{touch-action:pan-x pan-y pinch-zoom}
-/* 책 열림 시 니까야와 100% 동일한 일반 문서 흐름 (position:fixed·overflow:hidden 완전 제거 → 확대 후 이동 완벽 동작) */
-#panel-desk.dk-reading .dk-wrap,
-#panel-desk.dk-reading .dk-mini{display:none !important}
-#panel-desk.dk-reading #dkOvBook{position:static;inset:auto;z-index:auto;display:block;padding:4px 0 20px;background:transparent;overflow:visible;touch-action:auto}
-#panel-desk.dk-reading #dkOvBook[hidden]{display:none}
-#panel-desk.dk-reading .dk-book-sheet{max-width:100%;max-height:none;overflow:visible;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.22)}
-#panel-desk.dk-reading .dk-sh-head{position:sticky;top:0;z-index:12;background:#f7efe0;border-radius:12px 12px 0 0}
-body.dark #panel-desk.dk-reading .dk-sh-head{background:#221d17}
-#panel-desk.dk-reading .dk-sh-body{overflow:visible;min-height:56vh;touch-action:pan-y pinch-zoom}
-#panel-desk.dk-reading .dk-sh-body.dk-zoomed{touch-action:pan-x pan-y pinch-zoom}
-#panel-desk.dk-reading .dk-sh-foot{position:sticky;bottom:0;z-index:12;background:#efe4d0;border-radius:0 0 12px 12px}
-body.dark #panel-desk.dk-reading .dk-sh-foot{background:#28221b}
+.dk-sh-body.dk-pinch-on{overflow:hidden;touch-action:none}
+#dkBookBody > .dk-zoom-inner{transform-origin:0 0;will-change:transform}
 `;
   document.head.appendChild(s);
 }
@@ -1006,7 +996,6 @@ export function mountDesk(panelEl, ctx = {}){
       const _pImg = bookBody.querySelector('img.dk-post-img');
       if (_pImg && _pImg.complete) _pImg.classList.add('is-loaded');
       bookBody.scrollTop = 0;
-      if (panelEl.classList.contains('dk-reading')) window.scrollTo(0, 0);
       bookPg.textContent = `${bookIdx + 1} / ${list.length}`;
       bookPrev.disabled = bookIdx <= 0;
       bookNext.disabled = bookIdx >= list.length - 1;
@@ -1152,40 +1141,100 @@ export function mountDesk(panelEl, ctx = {}){
     }
   }
 
-  /* 좌우 스와이프 — 니까야와 100% 동일한 pinch 잠금 · 축 잠금 · 임계값(58px) */
+  /* 사경(sagyeong.js) 방식 자체 핀치 확대·이동 (레이어 고정 · 안쪽 글만 확대/이동 · 더블탭 없음) */
   const BOOK_THRESH = 58;
-  let bookPinch = false;
-  let bookSwipeY = null, bookTracking = false, bookHoriz = false, bookDragDx = 0;
-  const bookZoomed = () => !!(window.visualViewport && window.visualViewport.scale > 1.01);
-  let _bgLocked = false, _prevBodyOverflow = '', _prevHtmlOverflow = '';
-  const syncBookZoom = () => {
-    bookBody.classList.toggle('dk-zoomed', bookZoomed());
-    if (typeof syncBgScrollLock === 'function') syncBgScrollLock();
+  let bZoom = { scale: 1, x: 0, y: 0 };
+  let zMode = '', zStartDist = 0, zStartScale = 1, zSx = 0, zSy = 0, zOx = 0, zOy = 0;
+  let bookPinch = false, bookSwipeY = null, bookTracking = false, bookHoriz = false, bookDragDx = 0;
+  const dist2 = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  const ensureZoomInner = () => {
+    let inner = bookBody.firstElementChild;
+    if (!inner || !inner.classList.contains('dk-zoom-inner')) {
+      inner = document.createElement('div');
+      inner.className = 'dk-zoom-inner';
+      while (bookBody.firstChild) inner.appendChild(bookBody.firstChild);
+      bookBody.appendChild(inner);
+    }
+    return inner;
   };
-  if (window.visualViewport) window.visualViewport.addEventListener('resize', syncBookZoom);
-  syncBookZoom();
+  const applyBookZoom = () => {
+    const inner = bookBody.querySelector(':scope > .dk-zoom-inner');
+    if (bZoom.scale <= 1.01) {
+      bZoom.scale = 1; bZoom.x = 0; bZoom.y = 0;
+      bookBody.classList.remove('dk-pinch-on');
+      if (inner) { inner.style.transition = ''; inner.style.transform = ''; }
+      return;
+    }
+    bookBody.classList.add('dk-pinch-on');
+    const maxX = Math.max(0, bookBody.clientWidth * (bZoom.scale - 1));
+    const maxY = Math.max(0, (inner ? inner.scrollHeight : bookBody.scrollHeight) * bZoom.scale - bookBody.clientHeight * 0.5);
+    bZoom.x = Math.min(24, Math.max(-maxX - 24, bZoom.x));
+    bZoom.y = Math.min(24, Math.max(-maxY - 24, bZoom.y));
+    if (inner) {
+      inner.style.transition = 'none';
+      inner.style.transform = `translate3d(${bZoom.x.toFixed(1)}px, ${bZoom.y.toFixed(1)}px, 0) scale(${bZoom.scale.toFixed(3)})`;
+    }
+  };
+  const resetBookZoom = () => { bZoom = { scale: 1, x: 0, y: 0 }; zMode = ''; applyBookZoom(); };
+  /* renderBook 후 내용이 바뀌면 내부 zoom wrapper 유지/초기화 */
+  const _origRenderBook = renderBook;
+  renderBook = function(){
+    resetBookZoom();
+    const r = _origRenderBook.apply(this, arguments);
+    if (bookKind !== 'memo') ensureZoomInner();
+    return r;
+  };
   const resetBookSwipe = () => {
     const wasMoving = bookHoriz || bookDragDx !== 0;
     bookTracking = false; bookHoriz = false; bookSwipeX = null; bookSwipeY = null; bookDragDx = 0;
-    if (bookZoomed() && !wasMoving) return;
-    bookBody.style.transition = wasMoving ? 'transform .22s ease, opacity .2s ease' : '';
+    if (!wasMoving) return;
+    bookBody.style.transition = 'transform .22s ease, opacity .2s ease';
     bookBody.style.transform = '';
     bookBody.style.opacity = '';
   };
   bookBody.addEventListener('touchstart', e => {
-    syncBookZoom();
-    if (e.target && e.target.tagName === 'TEXTAREA') { bookTracking = false; return; }
-    if (bookZoomed()) { resetBookSwipe(); return; }
-    if (!e.touches || e.touches.length !== 1) { bookPinch = true; resetBookSwipe(); return; }
-    bookSwipeX = e.touches[0].clientX;
-    bookSwipeY = e.touches[0].clientY;
-    bookTracking = true; bookHoriz = false; bookDragDx = 0;
-    bookBody.style.transition = 'none';
+    if (bookKind === 'memo' || (e.target && e.target.tagName === 'TEXTAREA')) { zMode = ''; bookTracking = false; return; }
+    if (e.touches && e.touches.length === 2) {
+      bookPinch = true; resetBookSwipe();
+      ensureZoomInner();
+      zMode = 'pinch';
+      zStartDist = dist2(e.touches);
+      zStartScale = bZoom.scale;
+      return;
+    }
+    if (e.touches && e.touches.length === 1) {
+      if (bZoom.scale > 1.01) {
+        resetBookSwipe();
+        zMode = 'pan';
+        zSx = e.touches[0].clientX; zSy = e.touches[0].clientY;
+        zOx = bZoom.x; zOy = bZoom.y;
+        return;
+      }
+      zMode = '';
+      bookSwipeX = e.touches[0].clientX;
+      bookSwipeY = e.touches[0].clientY;
+      bookTracking = true; bookHoriz = false; bookDragDx = 0;
+      bookBody.style.transition = 'none';
+    }
   }, { passive: true });
   bookBody.addEventListener('touchmove', e => {
-    if (bookZoomed()) { resetBookSwipe(); return; }
+    if (bookKind === 'memo') return;
+    if (zMode === 'pinch' && e.touches && e.touches.length === 2) {
+      e.preventDefault();
+      const s = zStartScale * (dist2(e.touches) / Math.max(10, zStartDist));
+      bZoom.scale = Math.max(1, Math.min(3, s));
+      applyBookZoom();
+      return;
+    }
+    if (zMode === 'pan' && bZoom.scale > 1.01 && e.touches && e.touches.length === 1) {
+      e.preventDefault();
+      bZoom.x = zOx + (e.touches[0].clientX - zSx);
+      bZoom.y = zOy + (e.touches[0].clientY - zSy);
+      applyBookZoom();
+      return;
+    }
     if (e.touches && e.touches.length > 1) { bookPinch = true; resetBookSwipe(); return; }
-    if (bookPinch || !bookTracking || !e.touches || e.touches.length !== 1) return;
+    if (bookPinch || bZoom.scale > 1.01 || !bookTracking || !e.touches || e.touches.length !== 1) return;
     const dx = e.touches[0].clientX - bookSwipeX;
     const dy = e.touches[0].clientY - bookSwipeY;
     if (!bookHoriz) {
@@ -1197,9 +1246,16 @@ export function mountDesk(panelEl, ctx = {}){
     const shift = Math.max(-44, Math.min(44, dx * 0.36));
     bookBody.style.transform = `translateX(${shift.toFixed(1)}px)`;
     bookBody.style.opacity = String(Math.max(0.72, 1 - Math.abs(dx) / 360));
-  }, { passive: true });
+  }, { passive: false });
   const endBookDrag = e => {
-    if (bookZoomed()) { resetBookSwipe(); return; }
+    if (zMode === 'pinch' || zMode === 'pan') {
+      if (!e.touches || e.touches.length === 0) {
+        zMode = '';
+        bookPinch = false;
+        if (bZoom.scale <= 1.05) resetBookZoom();
+      }
+      return;
+    }
     if (bookPinch) { if (!e.touches || e.touches.length === 0) bookPinch = false; resetBookSwipe(); return; }
     if (!bookTracking) return;
     const dx = (e.changedTouches && e.changedTouches[0] && bookSwipeX != null) ? (e.changedTouches[0].clientX - bookSwipeX) : bookDragDx;
@@ -1209,7 +1265,7 @@ export function mountDesk(panelEl, ctx = {}){
   };
   bookBody.addEventListener('touchend', endBookDrag, { passive: true });
   bookBody.addEventListener('touchcancel', e => {
-    if (!e.touches || e.touches.length === 0) bookPinch = false;
+    if (!e.touches || e.touches.length === 0) { zMode = ''; bookPinch = false; }
     resetBookSwipe();
   }, { passive: true });
 
@@ -1477,19 +1533,7 @@ function playWindowBump(kind){
   }
   /* 책·액자·목록 레이어가 떠 있는 동안 뒷배경 스크롤 완전 잠금 */
   /* _bgLocked declared above syncBookZoom */
-  let _deskScrollBeforeBook = 0;
-  function syncBgScrollLock(){
-    const ovBook = $('dkOvBook');
-    const reading = !!(ovBook && !ovBook.hidden);
-    if (reading && !panelEl.classList.contains('dk-reading')) {
-      _deskScrollBeforeBook = window.scrollY || window.pageYOffset || 0;
-      panelEl.classList.add('dk-reading');
-      window.scrollTo(0, 0);
-    } else if (!reading && panelEl.classList.contains('dk-reading')) {
-      panelEl.classList.remove('dk-reading');
-      window.scrollTo(0, _deskScrollBeforeBook);
-    }
-  }
+  function syncBgScrollLock(){ /* 사경 방식 자체 확대·이동으로 고정 팝업 유지 */ }
   ['dkOvBook','dkOvTracks','dkOvFrame','dkOvMotto'].forEach(id => {
     const el = $(id);
     if (el) new MutationObserver(syncBgScrollLock).observe(el, { attributes: true, attributeFilter: ['hidden'] });
