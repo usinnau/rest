@@ -1,4 +1,4 @@
-/* desk.js v270101-1861b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
+/* desk.js v270101-1862b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -688,6 +688,7 @@ export function mountDesk(panelEl, ctx = {}){
   }
   const CANDLE_MS = 6 * 3600 * 1000;
   let candleTick = null;
+  let candleExpiryTimer = null;
   function getCandleState(){
     if (!st.candle || typeof st.candle !== 'object') st.candle = { on: false, litAt: 0, usedMs: 0 };
     return st.candle;
@@ -695,7 +696,7 @@ export function mountDesk(panelEl, ctx = {}){
   function getCandleUsedMs(){
     const c = getCandleState();
     const extra = (c.on && c.litAt) ? Math.max(0, Date.now() - c.litAt) : 0;
-    return Math.min(CANDLE_MS, (Number(c.usedMs) || 0) + extra);
+    return Math.max(0, Math.min(CANDLE_MS, (Number(c.usedMs) || 0) + extra));
   }
   function renderCandle(){
     const c = getCandleState();
@@ -709,7 +710,10 @@ export function mountDesk(panelEl, ctx = {}){
     const ratio = used / CANDLE_MS;
     const imgIdx = ratio < 0.25 ? 1 : ratio < 0.50 ? 2 : ratio < 0.75 ? 3 : 4;
     const cImg = $('dkCandleImg');
-    if (cImg) cImg.src = `images/sr-c${imgIdx}.webp`;
+    const cSrc = `images/sr-c${imgIdx}.webp`;
+    if (cImg && !cImg.src.endsWith(cSrc)) cImg.src = cSrc;
+    if (candleExpiryTimer) { clearTimeout(candleExpiryTimer); candleExpiryTimer = null; }
+    if (c.on && openFlag) candleExpiryTimer = setTimeout(renderCandle, Math.max(50, CANDLE_MS - used + 50));
     /* 불꽃 위치도 초 높이에 맞춰 조금씩 내려감 */
     const fl = panelEl.querySelector('.dk-candle-flame');
     if (fl) fl.style.top = (imgIdx === 1 ? 1 : imgIdx === 2 ? 12 : imgIdx === 3 ? 25 : 42) + '%';
@@ -717,8 +721,9 @@ export function mountDesk(panelEl, ctx = {}){
   function setCandle(on, withSound = false){
     const c = getCandleState();
     if (on) {
+      c.usedMs = getCandleUsedMs();
       /* 다 탄 초면 새 초로 다시 켜기 */
-      if (getCandleUsedMs() >= CANDLE_MS) c.usedMs = 0;
+      if (c.usedMs >= CANDLE_MS) c.usedMs = 0;
       c.on = true; c.litAt = Date.now();
     } else {
       c.usedMs = getCandleUsedMs();
@@ -732,7 +737,7 @@ export function mountDesk(panelEl, ctx = {}){
     if (candleTick) clearInterval(candleTick);
     candleTick = setInterval(() => { if (openFlag) { renderCandle(); applyPhase(); } }, 30000);
   }
-  function stopCandleTick(){ if (candleTick) { clearInterval(candleTick); candleTick = null; } }
+  function stopCandleTick(){ if (candleTick) { clearInterval(candleTick); candleTick = null; } if (candleExpiryTimer) { clearTimeout(candleExpiryTimer); candleExpiryTimer = null; } }
 
 
   /* 데이터 로더 */
