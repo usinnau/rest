@@ -1,4 +1,4 @@
-/* desk.js v270101-1830a — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
+/* desk.js v270101-1842a — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -222,18 +222,18 @@ html.dk-forced-dark body{
   background:radial-gradient(circle at 84.3% 23.0%, rgba(255,232,165,.54) 0%, rgba(255,196,105,.20) 20%, rgba(255,180,90,0) 52%)}
 
 /* 책상 위 구석 독립 소원촛불 */
-.dk-candle-wrap{position:absolute;left:13.0%;top:67.4%;width:10.6%;z-index:6;pointer-events:none;transform-origin:center bottom;filter:drop-shadow(0 3px 4px rgba(16,10,6,.52))}
+.dk-candle-wrap{position:absolute;left:11.4%;top:62.6%;width:13.8%;z-index:6;pointer-events:none;transform-origin:center bottom;filter:drop-shadow(0 3px 4px rgba(16,10,6,.52))}
 .dk-candle-wrap img{width:100%;display:block;opacity:.88;transition:opacity .45s,filter .45s}
 .dk-stage.candle-on .dk-candle-wrap img{opacity:1;filter:brightness(1.12)}
-.dk-candle-flame{position:absolute;left:50%;top:0.5%;width:11px;height:17px;transform:translateX(-50%);border-radius:50% 50% 45% 45% / 68% 68% 32% 32%;
+.dk-candle-flame{position:absolute;left:50%;top:0.5%;width:13px;height:20px;transform:translateX(-50%);border-radius:50% 50% 45% 45% / 68% 68% 32% 32%;
   background:radial-gradient(circle at 50% 72%,#fffbe0 0%,#ffd262 46%,#f08222 88%,transparent 100%);
-  box-shadow:0 0 12px rgba(255,196,86,.9),0 0 26px rgba(255,148,48,.55);opacity:0;transition:opacity .45s}
+  box-shadow:0 0 14px rgba(255,196,86,.92),0 0 28px rgba(255,148,48,.58);opacity:0;transition:opacity .45s}
 .dk-stage.candle-on .dk-candle-flame{opacity:1;animation:dkFlicker 1.9s ease-in-out infinite alternate}
 @keyframes dkFlicker{0%{transform:translateX(-50%) scale(1,.96) rotate(-2deg)}50%{transform:translateX(-48%) scale(.96,1.06) rotate(2deg)}100%{transform:translateX(-52%) scale(1.04,.94) rotate(-1deg)}}
 .dk-candle-glow{position:absolute;inset:0;pointer-events:none;z-index:4;opacity:0;transition:opacity .6s ease;
-  background:radial-gradient(circle at 18.3% 68.4%, rgba(255,218,140,.46) 0%, rgba(255,176,82,.18) 10%, rgba(255,140,48,.05) 21%, transparent 31%)}
+  background:radial-gradient(circle at 18.3% 63.8%, rgba(255,218,140,.50) 0%, rgba(255,176,82,.20) 11%, rgba(255,140,48,.06) 23%, transparent 35%)}
 .dk-stage.candle-on .dk-candle-glow{opacity:1}
-.dk-hot-candle{left:10.8%;top:65.8%;width:15.0%;height:19.2%;border-radius:14px}
+.dk-hot-candle{left:9.6%;top:61.4%;width:16.5%;height:22.8%;border-radius:14px}
 .dk-tag-candle{left:18.4%;top:83.0%}
 
 .dk-lamp-front{position:absolute;left:78.2%;top:15.4%;width:12.0%;height:15.2%;z-index:6;pointer-events:none;transition:filter .5s ease}
@@ -269,13 +269,13 @@ html.dk-forced-dark body{
 
 /* 투명 터치 영역들 */
 /* 세워진 연재 책 2권 (촛불 ~ 나무 기둥 사이) */
-.dk-series-img{position:absolute;left:24.2%;top:57.6%;width:14.2%;height:auto;z-index:5;pointer-events:none;transition:filter .5s ease;filter:drop-shadow(0 3px 5px rgba(18,12,6,.45))}
+.dk-series-img{position:absolute;left:24.6%;top:63.4%;width:14.2%;height:auto;z-index:5;pointer-events:none;transition:filter .5s ease;filter:drop-shadow(0 3px 5px rgba(18,12,6,.45))}
 .dk-stage[data-phase="morning"]:not(.lamp-on) .dk-series-img{filter:brightness(.88) drop-shadow(0 3px 5px rgba(18,12,6,.45))}
 .dk-stage[data-phase="day"]:not(.lamp-on) .dk-series-img{filter:brightness(.94) drop-shadow(0 3px 5px rgba(18,12,6,.45))}
 .dk-stage[data-phase="dusk"]:not(.lamp-on) .dk-series-img{filter:brightness(.66) drop-shadow(0 3px 5px rgba(18,12,6,.45))}
 .dk-stage[data-phase="night"]:not(.lamp-on) .dk-series-img{filter:brightness(.54) drop-shadow(0 3px 5px rgba(18,12,6,.45))}
-.dk-hot-series-tea{left:24.0%;top:57.4%;width:6.6%;height:15.4%}
-.dk-hot-series-buddha{left:30.6%;top:57.4%;width:8.0%;height:15.4%}
+.dk-hot-series-tea{left:24.4%;top:63.2%;width:6.6%;height:15.4%}
+.dk-hot-series-buddha{left:31.0%;top:63.2%;width:8.0%;height:15.4%}
 
 /* 문고판 종이책 속지 (산사 찻자리 · 흙길 위의 붓다) */
 .dk-sheet.book-series_tea .dk-sh-body,
