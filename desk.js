@@ -1,4 +1,4 @@
-/* desk.js v270101-1350a — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 선택곡/랜덤 카세트)
+/* desk.js v270101-1356a — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -161,11 +161,11 @@ function injectStyles(){
   const s = document.createElement('style');
   s.id = 'desk-styles';
   s.textContent = `
-#panel-desk{padding:6px 0 28px;border-radius:18px;
+#panel-desk{margin:0 -14px;padding:12px 14px 20px;border-radius:0;min-height:60vh;
   background:
-    repeating-linear-gradient(45deg, rgba(212,182,126,.045) 0 1px, transparent 1px 14px),
-    repeating-linear-gradient(-45deg, rgba(212,182,126,.045) 0 1px, transparent 1px 14px),
-    radial-gradient(ellipse at 50% 0%, #2a241d 0%, #171310 68%, #100d0a 100%)}
+    repeating-linear-gradient(45deg, rgba(212,182,126,.05) 0 1px, transparent 1px 16px),
+    repeating-linear-gradient(-45deg, rgba(212,182,126,.05) 0 1px, transparent 1px 16px),
+    radial-gradient(ellipse at 50% 10%, #2a241d 0%, #171310 66%, #100d0a 100%)}
 .dk-wrap{position:relative;max-width:460px;margin:0 auto;padding:8px 10px 16px}
 .dk-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;padding:0 2px}
 .dk-title{font-family:'Hahmlet',serif;font-size:16px;font-weight:600;color:var(--ink,#2d2720);display:flex;align-items:center;gap:6px}
@@ -228,9 +228,7 @@ function injectStyles(){
 .dk-stage[data-phase="day"].lamp-on .dk-glow{
   background:radial-gradient(circle at 84.3% 23.0%, rgba(255,232,165,.54) 0%, rgba(255,196,105,.20) 20%, rgba(255,180,90,0) 52%)}
 
-/* 등불 꺼짐 상태일 때 그림 속 밝은 등불도 어둡게 덮어 진짜 꺼져 보이게 */
-.dk-stage.lamp-on 
-/* 책상 위 구석 독립 소원촛불 (책상 나무 위 안착, 공중부양 해소) */
+/* 책상 위 구석 독립 소원촛불 */
 .dk-candle-wrap{position:absolute;left:14.2%;top:69.6%;width:8.4%;z-index:6;pointer-events:none;transform-origin:center bottom;filter:drop-shadow(0 3px 4px rgba(16,10,6,.52))}
 .dk-candle-wrap img{width:100%;display:block;opacity:.88;transition:opacity .45s,filter .45s}
 .dk-stage.candle-on .dk-candle-wrap img{opacity:1;filter:brightness(1.12)}
@@ -240,7 +238,7 @@ function injectStyles(){
 .dk-stage.candle-on .dk-candle-flame{opacity:1;animation:dkFlicker 1.9s ease-in-out infinite alternate}
 @keyframes dkFlicker{0%{transform:translateX(-50%) scale(1,.96) rotate(-2deg)}50%{transform:translateX(-48%) scale(.96,1.06) rotate(2deg)}100%{transform:translateX(-52%) scale(1.04,.94) rotate(-1deg)}}
 .dk-candle-glow{position:absolute;inset:0;pointer-events:none;z-index:4;opacity:0;transition:opacity .6s ease;
-  background:radial-gradient(circle at 15.9% 73.5%, rgba(255,214,132,.62) 0%, rgba(255,172,72,.26) 16%, rgba(255,140,48,.07) 34%, transparent 56%)}
+  background:radial-gradient(circle at 18.4% 71.2%, rgba(255,218,140,.42) 0%, rgba(255,176,82,.16) 9%, rgba(255,140,48,.04) 19%, transparent 28%)}
 .dk-stage.candle-on .dk-candle-glow{opacity:1}
 .dk-hot-candle{left:11.6%;top:67.6%;width:13.8%;height:17.5%;border-radius:14px}
 .dk-tag-candle{left:18.4%;top:83.0%}
