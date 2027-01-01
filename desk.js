@@ -279,6 +279,8 @@ html.dk-forced-dark body{
 .dk-book-post{left:20.4%;top:73.6%;width:22.8%;z-index:4;filter:drop-shadow(0 2px 4px rgba(18,12,6,.38))}
 .dk-book-nikaya{left:35.8%;top:72.8%;width:20.6%;z-index:5;filter:drop-shadow(0 2px 4px rgba(18,12,6,.38))}
 .dk-book-memo{left:51.2%;top:73.8%;width:22.8%;z-index:6;filter:drop-shadow(0 3px 5px rgba(18,12,6,.42))}
+.dk-book-memo img{width:100%;height:auto;display:block;pointer-events:none}
+.dk-memo-yr{position:absolute;left:50.5%;top:43.5%;transform:translate(-50%,-50%) rotate(-7.6deg) skewX(16deg);font-family:'Hahmlet','Noto Serif KR',serif;font-size:clamp(8px,2.1vw,10.5px);font-weight:600;letter-spacing:.08em;color:rgba(229,202,138,.88);text-shadow:0 1px 1px rgba(40,20,10,.45);pointer-events:none;white-space:nowrap;line-height:1}
 .dk-stage[data-phase="morning"]:not(.lamp-on) .dk-book-img{filter:brightness(.80) drop-shadow(0 3px 5px rgba(18,12,6,.45))}
 .dk-stage[data-phase="day"]:not(.lamp-on) .dk-book-img{filter:brightness(.88) drop-shadow(0 3px 5px rgba(18,12,6,.45))}
 .dk-stage[data-phase="dusk"]:not(.lamp-on) .dk-book-img{filter:brightness(.50) drop-shadow(0 3px 5px rgba(18,12,6,.45))}
@@ -569,7 +571,7 @@ export function mountDesk(panelEl, ctx = {}){
         <img class="dk-book-img dk-book-buddha" id="dkImgBuddha" src="images/desk-book-buddha.webp?v=270102b" alt="" draggable="false">
         <img class="dk-book-img dk-book-post" id="dkImgPost" src="images/desk-book-post.webp?v=270102b" alt="" draggable="false">
         <img class="dk-book-img dk-book-nikaya" id="dkImgNikaya" src="images/desk-book-nikaya.webp?v=270102b" alt="" draggable="false">
-        <img class="dk-book-img dk-book-memo" id="dkImgMemo" src="images/desk-book-memo.webp?v=270102b" alt="" draggable="false">
+        <div class="dk-book-img dk-book-memo" id="dkImgMemo"><img src="images/desk-book-memo.webp?v=270102b" alt="" draggable="false"><span class="dk-memo-yr" id="dkMemoYr">2027</span></div>
         <div class="dk-lamp-halo" aria-hidden="true"></div>
         <div class="dk-candle-wrap" aria-hidden="true">
           <div class="dk-candle-flame"></div>
@@ -1657,6 +1659,7 @@ function playWindowBump(kind){
     $('dkFrameFullImg').src = it.img;
     $('dkFrameFullCap').textContent = it.title || it.date || '';
   });
+  const _memoYrEl = $('dkMemoYr'); if (_memoYrEl) _memoYrEl.textContent = String(new Date().getFullYear());
   let _bookPulling = false;
   function pullOutBook(imgId, mode){
     if (_bookPulling) return;
