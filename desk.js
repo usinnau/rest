@@ -1,4 +1,4 @@
-/* desk.js v270101-1756b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 선택곡/랜덤 카세트)
+/* desk.js v270101-1757b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -1168,7 +1168,7 @@ export function mountDesk(panelEl, ctx = {}){
     }
     bookBody.classList.add('dk-pinch-on');
     const maxX = Math.max(0, (sheet ? sheet.clientWidth : bookBody.clientWidth) * (bZoom.scale - 1) * 0.65);
-    const maxY = Math.min(140, Math.max(0, (sheet ? sheet.clientHeight : bookBody.clientHeight) * (bZoom.scale - 1) * 0.3));
+    const maxY = Math.min(220, Math.max(0, (sheet ? sheet.clientHeight : bookBody.clientHeight) * (bZoom.scale - 1) * 0.45));
     bZoom.x = Math.min(maxX + 40, Math.max(-maxX - 40, bZoom.x));
     bZoom.y = Math.min(maxY + 40, Math.max(-maxY - 40, bZoom.y));
     if (sheet) {
@@ -1240,7 +1240,7 @@ export function mountDesk(panelEl, ctx = {}){
       zSx = e.touches[0].clientX; zSy = e.touches[0].clientY;
       bZoom.x += dx;
       const sheet = $('dkBookSheet');
-      const maxY = Math.min(140, Math.max(0, (sheet ? sheet.clientHeight : bookBody.clientHeight) * (bZoom.scale - 1) * 0.3)) + 40;
+      const maxY = Math.min(220, Math.max(0, (sheet ? sheet.clientHeight : bookBody.clientHeight) * (bZoom.scale - 1) * 0.45)) + 40;
       if (dy < 0) {
         const room = Math.max(0, bZoom.y + maxY);
         const use = Math.min(room, -dy);
