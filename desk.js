@@ -1,4 +1,4 @@
-/* desk.js v270101-1708a — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 선택곡/랜덤 카세트)
+/* desk.js v270101-1711a — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -1144,6 +1144,7 @@ export function mountDesk(panelEl, ctx = {}){
   let bookPinch = false;
   let bookSwipeY = null, bookTracking = false, bookHoriz = false, bookDragDx = 0;
   const bookZoomed = () => !!(window.visualViewport && window.visualViewport.scale > 1.01);
+  let _bgLocked = false, _prevBodyOverflow = '', _prevHtmlOverflow = '';
   const syncBookZoom = () => {
     bookBody.classList.toggle('dk-zoomed', bookZoomed());
     if (typeof syncBgScrollLock === 'function') syncBgScrollLock();
@@ -1460,7 +1461,7 @@ function playWindowBump(kind){
     syncMini(); updateCassLabel();
   }
   /* 책·액자·목록 레이어가 떠 있는 동안 뒷배경 스크롤 완전 잠금 */
-  let _bgLocked = false, _prevBodyOverflow = '', _prevHtmlOverflow = '';
+  /* _bgLocked declared above syncBookZoom */
   function syncBgScrollLock(){
     const anyOpen = ['dkOvBook','dkOvTracks','dkOvFrame','dkOvMotto'].some(id => {
       const el = $(id); return el && !el.hidden;
