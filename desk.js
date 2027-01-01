@@ -1171,6 +1171,7 @@ export function mountDesk(panelEl, ctx = {}){
     el.addEventListener('pointerdown', e => {
       dragging = true; startX = e.clientX;
       startVal = isLeft ? winL : winR;
+      el._lastStep = Math.round(startVal / 0.08);
       try { el.setPointerCapture(e.pointerId); } catch(_){}
       e.stopPropagation();
     });
@@ -1182,12 +1183,19 @@ export function mountDesk(panelEl, ctx = {}){
       const next = Math.max(0, Math.min(1, startVal + delta));
       if (isLeft) winL = next; else winR = next;
       applyWindows();
+      if (typeof el._lastStep !== 'number') el._lastStep = Math.round(startVal / 0.08);
+      const step = Math.round(next / 0.08);
+      if (step !== el._lastStep) {
+        el._lastStep = step;
+        if (next <= 0.001 || next >= 0.999) buzz(15); /* 끝까지 닫히거나 열릴 때 탁! */
+        else buzz(6); /* 나무 문틀 미끄러지는 드르륵 */
+      }
     });
     const end = () => {
       if (!dragging) return;
       dragging = false;
       const val = isLeft ? winL : winR;
-      if (Math.abs(val - startVal) > 0.04) playWindowSound(val < startVal);
+      if (Math.abs(val - startVal) > 0.04) { buzz(12); playWindowSound(val < startVal); }
       st.winL = +winL.toFixed(3);
       st.winR = +winR.toFixed(3);
       saveState(st);
