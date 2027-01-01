@@ -485,9 +485,10 @@
     const cStage = !litToday ? 4 : (hrs < 2 ? 1 : hrs < 4 ? 2 : hrs < 6 ? 3 : 4);
     const cOff = cStage === 4;
     const glowY = ({1:'20.4%',2:'44.6%',3:'56.8%',4:'0%'})[cStage];
-    const stNote = !litToday ? '' : (cOff ? ' · 6시간 공양 마침' : ` · ${Math.floor(hrs)}시간째 타는 중`);
+    const hInt = Math.floor(hrs);
+    const stNote = !litToday ? '' : (cOff ? ' · 6시간 공양 마침' : (hInt === 0 ? ' · 소원촛불이 밝히고 있어요' : ` · ${hInt}시간째 소원 밝히는 중`));
     const dLine2 = wDate ? `<p class="meta" style="margin-top:10px">${esc(wDate)} 켜짐${stNote}</p>` : '';
-    $('cd-box').innerHTML = `<article class="sheet" style="padding:0;overflow:hidden"><div class="cd-stage${cOff ? ' is-off' : ''}"><img class="cd-bg" src="images/sr-candle-buddha.webp?v=2236" alt="석가모니 부처님과 소원 촛불" loading="lazy"><div class="cd-stick" style="--fg-y:${glowY}"><img src="images/sr-c${cStage}.webp?v=2254" alt="소원 촛불 ${cStage}단계" loading="lazy"><span class="cd-stick-glow" aria-hidden="true"></span></div><button type="button" class="sr-sasi-maji" aria-label="사시마지 공양 (오전 10~11시)"><svg class="sr-sasi-steam" viewBox="0 0 42 28" aria-hidden="true"><path d="M12 24 C10 17, 15 12, 12 4"/><path d="M21 25 C24 18, 18 11, 22 3"/><path d="M30 24 C28 17, 33 12, 30 5"/></svg><img src="images/sasi-maji.webp?v=2" alt="사시마지" loading="lazy" decoding="async"></button></div><div class="cd-text">${dLine2}<p class="body-txt" style="margin:6px 0 0">${wish ? esc(wish) : '아직 켠 소원 촛불이 없습니다.'}</p></div></article>`;
+    $('cd-box').innerHTML = `<article class="sheet" style="padding:0;overflow:hidden"><div class="cd-stage${cOff ? ' is-off' : ''}"><img class="cd-bg" src="images/sr-candle-buddha.webp?v=270101b" alt="석가모니 부처님과 소원 촛불" loading="lazy"><div class="cd-stick" style="--fg-y:${glowY}"><img src="images/sr-c${cStage}.webp?v=2254" alt="소원 촛불 ${cStage}단계" loading="lazy"><span class="cd-stick-glow" aria-hidden="true"></span></div><button type="button" class="sr-sasi-maji" aria-label="사시마지 공양 (오전 10~11시)"><svg class="sr-sasi-steam" viewBox="0 0 42 28" aria-hidden="true"><path d="M12 24 C10 17, 15 12, 12 4"/><path d="M21 25 C24 18, 18 11, 22 3"/><path d="M30 24 C28 17, 33 12, 30 5"/></svg><img src="images/sasi-maji.webp?v=2" alt="사시마지" loading="lazy" decoding="async"></button></div><div class="cd-text">${dLine2}<p class="body-txt" style="margin:6px 0 0">${wish ? esc(wish) : '아직 켠 소원 촛불이 없습니다.'}</p></div></article>`;
   }
 
   let _srTgP = null;
