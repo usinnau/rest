@@ -225,7 +225,7 @@ html.dk-forced-dark body{
   background:radial-gradient(circle at 84.3% 23.0%, rgba(255,232,165,.54) 0%, rgba(255,196,105,.20) 20%, rgba(255,180,90,0) 52%)}
 
 /* 책상 위 구석 독립 소원촛불 (꺼졌을 땐 불꽃을 가리고 검은 심지만 표시) */
-.dk-candle-wrap{position:absolute;left:7.8%;top:69.4%;width:13.8%;z-index:6;pointer-events:none;transform-origin:center bottom;filter:drop-shadow(0 3px 4px rgba(16,10,6,.52))}
+.dk-candle-wrap{position:absolute;left:5.0%;top:73.6%;width:13.8%;z-index:6;pointer-events:none;transform-origin:center bottom;filter:drop-shadow(0 3px 4px rgba(16,10,6,.52))}
 .dk-candle-wrap img{width:100%;display:block;opacity:.88;transition:opacity .45s,filter .45s}
 .dk-stage:not(.candle-on) .dk-candle-wrap img{clip-path:inset(21.5% 0 0 0)}
 .dk-stage.candle-on .dk-candle-wrap img{opacity:1;filter:brightness(1.12);clip-path:none}
@@ -235,9 +235,9 @@ html.dk-forced-dark body{
 .dk-stage.candle-on .dk-candle-flame{opacity:1;animation:dkFlicker 1.9s ease-in-out infinite alternate}
 @keyframes dkFlicker{0%{transform:translateX(-50%) scale(1,.96) rotate(-2deg)}50%{transform:translateX(-48%) scale(.96,1.06) rotate(2deg)}100%{transform:translateX(-52%) scale(1.04,.94) rotate(-1deg)}}
 .dk-candle-glow{position:absolute;inset:0;pointer-events:none;z-index:4;opacity:0;transition:opacity .6s ease;
-  background:radial-gradient(circle at 14.7% 70.6%, rgba(255,218,140,.52) 0%, rgba(255,176,82,.22) 11%, rgba(255,140,48,.07) 23%, transparent 35%)}
+  background:radial-gradient(circle at 11.9% 74.8%, rgba(255,218,140,.52) 0%, rgba(255,176,82,.22) 11%, rgba(255,140,48,.07) 23%, transparent 35%)}
 .dk-stage.candle-on .dk-candle-glow{opacity:1}
-.dk-hot-candle{left:6.0%;top:68.2%;width:16.8%;height:22.2%;border-radius:14px}
+.dk-hot-candle{left:3.2%;top:72.4%;width:16.8%;height:22.2%;border-radius:14px}
 .dk-tag-candle{left:18.4%;top:83.0%}
 
 .dk-lamp-front{position:absolute;left:78.2%;top:15.4%;width:12.0%;height:15.2%;z-index:6;pointer-events:none;transition:filter .5s ease}
@@ -273,7 +273,22 @@ html.dk-forced-dark body{
 
 /* 투명 터치 영역들 */
 /* 세워진 연재 책 2권 (촛불 ~ 나무 기둥 사이 책상 위 안착) */
-.dk-series-img{position:absolute;left:22.4%;top:61.6%;width:13.2%;height:auto;z-index:5;pointer-events:none;transition:filter .5s ease;filter:drop-shadow(0 3px 5px rgba(18,12,6,.45))}
+.dk-book-img{position:absolute;height:auto;pointer-events:none;transform-origin:center center;transition:transform 1.15s cubic-bezier(.22,.8,.28,1),filter .5s ease,opacity .45s ease;will-change:transform,filter}
+.dk-book-tea{left:22.4%;top:61.6%;width:13.2%;z-index:5;filter:drop-shadow(0 3px 5px rgba(18,12,6,.45))}
+.dk-book-buddha{left:22.4%;top:61.6%;width:13.2%;z-index:6;filter:drop-shadow(0 3px 5px rgba(18,12,6,.45))}
+.dk-book-post{left:21.30%;top:75.17%;width:19.33%;z-index:4;filter:drop-shadow(0 2px 4px rgba(18,12,6,.38))}
+.dk-book-nikaya{left:36.57%;top:74.13%;width:16.09%;z-index:5;filter:drop-shadow(0 2px 4px rgba(18,12,6,.38))}
+.dk-book-memo{left:48.84%;top:74.65%;width:23.26%;z-index:6;filter:drop-shadow(0 3px 5px rgba(18,12,6,.42))}
+.dk-stage[data-phase="morning"]:not(.lamp-on) .dk-book-img{filter:brightness(.80) drop-shadow(0 3px 5px rgba(18,12,6,.45))}
+.dk-stage[data-phase="day"]:not(.lamp-on) .dk-book-img{filter:brightness(.88) drop-shadow(0 3px 5px rgba(18,12,6,.45))}
+.dk-stage[data-phase="dusk"]:not(.lamp-on) .dk-book-img{filter:brightness(.50) drop-shadow(0 3px 5px rgba(18,12,6,.45))}
+.dk-stage[data-phase="night"]:not(.lamp-on) .dk-book-img{filter:brightness(.42) drop-shadow(0 3px 5px rgba(18,12,6,.45))}
+.dk-book-img.is-pulling{z-index:18 !important;filter:brightness(1.06) drop-shadow(0 18px 26px rgba(10,6,3,.68)) !important}
+.dk-book-tea.is-pulling{transform:translate3d(42%,-52%,0) scale(1.42) rotate(-4deg)}
+.dk-book-buddha.is-pulling{transform:translate3d(18%,-54%,0) scale(1.42) rotate(3deg)}
+.dk-book-post.is-pulling{transform:translate3d(38%,-98%,0) scale(1.38) rotate(-5deg)}
+.dk-book-nikaya.is-pulling{transform:translate3d(8%,-96%,0) scale(1.42) rotate(2deg)}
+.dk-book-memo.is-pulling{transform:translate3d(-32%,-98%,0) scale(1.32) rotate(4deg)}
 .dk-stage[data-phase="morning"]:not(.lamp-on) .dk-series-img{filter:brightness(.80) drop-shadow(0 3px 5px rgba(18,12,6,.45))}
 .dk-stage[data-phase="day"]:not(.lamp-on) .dk-series-img{filter:brightness(.88) drop-shadow(0 3px 5px rgba(18,12,6,.45))}
 .dk-stage[data-phase="dusk"]:not(.lamp-on) .dk-series-img{filter:brightness(.50) drop-shadow(0 3px 5px rgba(18,12,6,.45))}
@@ -529,7 +544,7 @@ export function mountDesk(panelEl, ctx = {}){
     <div class="dk-wrap">
 
       <div class="dk-stage" id="dkStage" data-phase="day">
-        <img class="dk-bg" src="images/desk-room.webp?v=270101b" alt="한옥 창가 내 방" draggable="false">
+        <img class="dk-bg" src="images/desk-room.webp?v=270102a" alt="한옥 창가 내 방" draggable="false">
         <div class="dk-window" id="dkWindow">
           <div class="dk-outside" id="dkOutside" aria-hidden="true">
             <img class="dk-outside-img" src="images/desk-outside.webp?v=270101a" alt="" draggable="false">
@@ -550,7 +565,11 @@ export function mountDesk(panelEl, ctx = {}){
         <div class="dk-candle-glow" aria-hidden="true"></div>
         <img class="dk-lamp-front" src="images/desk-lantern.webp?v=270101b" alt="" draggable="false">
         <img class="dk-lamp-cord" src="images/desk-cord.webp?v=270101a" alt="" draggable="false">
-        <img class="dk-series-img" src="images/desk-series.webp?v=270101a" alt="" draggable="false">
+        <img class="dk-book-img dk-book-tea" id="dkImgTea" src="images/desk-book-tea.webp?v=270102a" alt="" draggable="false">
+        <img class="dk-book-img dk-book-buddha" id="dkImgBuddha" src="images/desk-book-buddha.webp?v=270102a" alt="" draggable="false">
+        <img class="dk-book-img dk-book-post" id="dkImgPost" src="images/desk-book-post.webp?v=270102a" alt="" draggable="false">
+        <img class="dk-book-img dk-book-nikaya" id="dkImgNikaya" src="images/desk-book-nikaya.webp?v=270102a" alt="" draggable="false">
+        <img class="dk-book-img dk-book-memo" id="dkImgMemo" src="images/desk-book-memo.webp?v=270102a" alt="" draggable="false">
         <div class="dk-lamp-halo" aria-hidden="true"></div>
         <div class="dk-candle-wrap" aria-hidden="true">
           <div class="dk-candle-flame"></div>
@@ -1638,11 +1657,27 @@ function playWindowBump(kind){
     $('dkFrameFullImg').src = it.img;
     $('dkFrameFullCap').textContent = it.title || it.date || '';
   });
-  $('dkBtnBookPost').addEventListener('click', () => openBook('post'));
-  $('dkBtnBookNikaya').addEventListener('click', () => openBook('nikaya'));
-  $('dkBtnBookMemo').addEventListener('click', () => openBook('memo'));
-  $('dkBtnSeriesTea').addEventListener('click', () => openBook('series_tea'));
-  $('dkBtnSeriesBuddha').addEventListener('click', () => openBook('series_buddha'));
+  let _bookPulling = false;
+  function pullOutBook(imgId, mode){
+    if (_bookPulling) return;
+    _bookPulling = true;
+    buzz(10);
+    const imgEl = $(imgId);
+    if (!imgEl) { _bookPulling = false; openBook(mode); return; }
+    imgEl.classList.add('is-pulling');
+    setTimeout(() => {
+      openBook(mode);
+      setTimeout(() => {
+        imgEl.classList.remove('is-pulling');
+        _bookPulling = false;
+      }, 220);
+    }, 1150);
+  }
+  $('dkBtnBookPost').addEventListener('click', () => pullOutBook('dkImgPost', 'post'));
+  $('dkBtnBookNikaya').addEventListener('click', () => pullOutBook('dkImgNikaya', 'nikaya'));
+  $('dkBtnBookMemo').addEventListener('click', () => pullOutBook('dkImgMemo', 'memo'));
+  $('dkBtnSeriesTea').addEventListener('click', () => pullOutBook('dkImgTea', 'series_tea'));
+  $('dkBtnSeriesBuddha').addEventListener('click', () => pullOutBook('dkImgBuddha', 'series_buddha'));
   $('dkBtnCass').addEventListener('click', toggleCassette);
   $('dkBtnTracks').addEventListener('click', openTrackList);
   $('dkMiniPlay').addEventListener('click', toggleCassette);
