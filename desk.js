@@ -52,42 +52,34 @@ function playLanternSound(on){
     if (_ac.state === 'suspended') _ac.resume().catch(()=>{});
     const now = _ac.currentTime;
 
-    /* 옛 나무 등 스위치 '딸깍' (이중 목재 탭 — 전자음 없음) */
-    const tap = (offset, freq, vol, dur) => {
-      const len = Math.floor(_ac.sampleRate * dur);
-      const buf = _ac.createBuffer(1, len, _ac.sampleRate);
-      const ch = buf.getChannelData(0);
-      for (let i = 0; i < len; i++) {
-        ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.22));
-      }
-      const src = _ac.createBufferSource(); src.buffer = buf;
-      const bp = _ac.createBiquadFilter();
-      bp.type = 'bandpass'; bp.frequency.value = freq; bp.Q.value = 3.2;
+    const note = (freq, offset, dur, vol, type = 'triangle') => {
+      const o = _ac.createOscillator();
+      const f = _ac.createBiquadFilter();
       const g = _ac.createGain();
-      g.gain.setValueAtTime(vol, now + offset);
+      o.type = type;
+      o.frequency.setValueAtTime(freq, now + offset);
+      f.type = 'lowpass';
+      f.frequency.setValueAtTime(freq * 2.8, now + offset);
+      f.frequency.exponentialRampToValueAtTime(Math.max(200, freq * 1.12), now + offset + dur);
+      g.gain.setValueAtTime(0.0001, now + offset);
+      g.gain.linearRampToValueAtTime(vol, now + offset + 0.012);
       g.gain.exponentialRampToValueAtTime(0.0001, now + offset + dur);
-      src.connect(bp); bp.connect(g); g.connect(_ac.destination);
-      src.start(now + offset);
+      o.connect(f); f.connect(g); g.connect(_ac.destination);
+      o.start(now + offset); o.stop(now + offset + dur + 0.03);
     };
-    if (on) {
-      tap(0, 740, 0.16, 0.045);       /* 딸 */
-      tap(0.055, 520, 0.19, 0.055);   /* 깍 */
-    } else {
-      tap(0, 480, 0.15, 0.050);       /* 툭 */
-      tap(0.050, 310, 0.12, 0.060);   /* 낮게 닫힘 */
-    }
 
-    /* 한지 등갓이 미세하게 울리는 낮은 여운 */
-    const body = _ac.createOscillator();
-    const bg = _ac.createGain();
-    body.type = 'triangle';
-    body.frequency.setValueAtTime(on ? 165 : 122, now + 0.02);
-    body.frequency.exponentialRampToValueAtTime(on ? 118 : 88, now + 0.14);
-    bg.gain.setValueAtTime(0.0001, now + 0.02);
-    bg.gain.linearRampToValueAtTime(on ? 0.045 : 0.032, now + 0.04);
-    bg.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
-    body.connect(bg); bg.connect(_ac.destination);
-    body.start(now + 0.02); body.stop(now + 0.18);
+    if (on) {
+      /* 켤 때: 옛스러운 '또-도-롱~' (따뜻한 오음 상승 울림) */
+      note(392, 0.00, 0.24, 0.11, 'triangle'); /* 또 */
+      note(494, 0.08, 0.28, 0.10, 'triangle'); /* 도 */
+      note(659, 0.16, 0.56, 0.12, 'sine');     /* 롱~ */
+      note(1318, 0.16, 0.42, 0.03, 'sine');    /* 맑은 배음 */
+    } else {
+      /* 끌 때: 내려앉는 '도-롱… 툭' (부드러운 하강 + 낮은 나무 여운) */
+      note(494, 0.00, 0.20, 0.08, 'triangle'); /* 도 */
+      note(330, 0.08, 0.34, 0.07, 'sine');     /* 롱… */
+      note(156, 0.19, 0.10, 0.11, 'triangle'); /* 툭 */
+    }
   } catch(e){}
 }
 
