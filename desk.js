@@ -1,4 +1,4 @@
-/* desk.js v270101-1702a — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 선택곡/랜덤 카세트)
+/* desk.js v270101-1708a — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -1144,7 +1144,10 @@ export function mountDesk(panelEl, ctx = {}){
   let bookPinch = false;
   let bookSwipeY = null, bookTracking = false, bookHoriz = false, bookDragDx = 0;
   const bookZoomed = () => !!(window.visualViewport && window.visualViewport.scale > 1.01);
-  const syncBookZoom = () => bookBody.classList.toggle('dk-zoomed', bookZoomed());
+  const syncBookZoom = () => {
+    bookBody.classList.toggle('dk-zoomed', bookZoomed());
+    if (typeof syncBgScrollLock === 'function') syncBgScrollLock();
+  };
   if (window.visualViewport) window.visualViewport.addEventListener('resize', syncBookZoom);
   syncBookZoom();
   const resetBookSwipe = () => {
@@ -1462,13 +1465,15 @@ function playWindowBump(kind){
     const anyOpen = ['dkOvBook','dkOvTracks','dkOvFrame','dkOvMotto'].some(id => {
       const el = $(id); return el && !el.hidden;
     });
-    if (anyOpen && !_bgLocked) {
+    const isZoomed = !!(window.visualViewport && window.visualViewport.scale > 1.01);
+    const shouldLock = anyOpen && !isZoomed;
+    if (shouldLock && !_bgLocked) {
       _prevBodyOverflow = document.body.style.overflow;
       _prevHtmlOverflow = document.documentElement.style.overflow;
       document.body.style.overflow = 'hidden';
       document.documentElement.style.overflow = 'hidden';
       _bgLocked = true;
-    } else if (!anyOpen && _bgLocked) {
+    } else if (!shouldLock && _bgLocked) {
       document.body.style.overflow = _prevBodyOverflow;
       document.documentElement.style.overflow = _prevHtmlOverflow;
       _bgLocked = false;
