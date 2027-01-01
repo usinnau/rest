@@ -1,4 +1,4 @@
-/* desk.js v270101-1370a — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 선택곡/랜덤 카세트)
+/* desk.js v270101-1628a — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -677,7 +677,7 @@ export function mountDesk(panelEl, ctx = {}){
           posts = [];
           sorted.forEach(it => {
             const hasK = !!(it.kBody && String(it.kBody).trim());
-            posts.push({ ...it, _pageNo: 1, _hasPair: hasK });
+            /* 각 글 안에서 2장 먼저 · 1장 나중 배치 → 맨 끝 최신이 1장, 이전(‹) 누르면 2장 → 이전 글 1장 → 2장 */
             if (hasK) {
               posts.push({
                 ...it,
@@ -688,6 +688,7 @@ export function mountDesk(panelEl, ctx = {}){
                 _hasPair: true
               });
             }
+            posts.push({ ...it, _pageNo: 1, _hasPair: hasK });
           });
           frameList = vis.filter(it => it.img).slice(0, 40);
           return posts;
@@ -1089,13 +1090,8 @@ export function mountDesk(panelEl, ctx = {}){
       $('dkBookTitle').textContent = '📗 쉬는 글 책';
       const list = await loadPosts();
       const found = st.postKey ? list.findIndex(p => ((p.date || '') + '_' + (p.slot || '') + (p._pageNo === 2 ? '_2' : '')) === st.postKey) : -1;
-      /* 저장한 책갈피 없으면 최신 글의 1장(1/2장)부터 열기 (넘기면 2장) */
-      if (found >= 0) {
-        bookIdx = found;
-      } else {
-        const lastIdx = Math.max(0, list.length - 1);
-        bookIdx = (list[lastIdx] && list[lastIdx]._pageNo === 2 && lastIdx > 0) ? lastIdx - 1 : lastIdx;
-      }
+      /* 저장한 책갈피 없으면 맨 끝(최신 글의 1장)부터 열기 */
+      bookIdx = found >= 0 ? found : Math.max(0, list.length - 1);
     } else if (mode === 'nikaya') {
       $('dkBookTitle').textContent = '📙 니까야 책';
       bookIdx = Math.max(1, Number(st.nikayaSeq || 1));
