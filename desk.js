@@ -1,4 +1,4 @@
-/* desk.js v270101-2101b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
+/* desk.js v270101-2102b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -1510,21 +1510,29 @@ export function mountDesk(panelEl, ctx = {}){
   const winBox = $('dkWindow');
   const leafL = $('dkWinL');
   const leafR = $('dkWinR');
+  let moonTiltX = 0, moonTiltY = 0, stageW = 0, stageH = 0;
+  function syncMoonClip(){
+    const moon = stage.querySelector('.dk-moon');
+    if (!moon) return;
+    if (!stageW) { stageW = stage.clientWidth; stageH = stage.clientHeight; }
+    if (!stageW) return;
+    const W = stageW, H = stageH;
+    const winX = W * 0.403, winW = W * 0.469;
+    const winY = H * 0.204, winH = H * 0.352;
+    const moonX = W * 0.615 - 12 + moonTiltX;
+    const moonY = H * 0.255 - 12 + moonTiltY;
+    const leafLEdge = winX + winW * 0.502 * (1 - winL * 0.82);
+    const leafREdge = winX + winW * (0.498 + 0.502 * winR * 0.82);
+    const top = Math.max(0, winY - moonY);
+    const bottom = Math.max(0, moonY + 48 - (winY + winH));
+    const left = Math.max(0, Math.min(48, leafLEdge - moonX));
+    const right = Math.max(0, Math.min(48, moonX + 48 - leafREdge));
+    moon.style.clipPath = `inset(${top}px ${right}px ${bottom}px ${left}px)`;
+  }
   function applyWindows(){
     leafL.style.transform = `translateX(${-winL * 82}%)`;
     leafR.style.transform = `translateX(${winR * 82}%)`;
-    const moon = stage.querySelector('.dk-moon');
-    if (moon) {
-      const mr = moon.getBoundingClientRect();
-      const wr = winBox.getBoundingClientRect();
-      const ll = leafL.getBoundingClientRect();
-      const lr = leafR.getBoundingClientRect();
-      const top = Math.max(0, wr.top - mr.top);
-      const bottom = Math.max(0, mr.bottom - wr.bottom);
-      const left = Math.max(0, Math.min(mr.width, ll.right - mr.left));
-      const right = Math.max(0, Math.min(mr.width, mr.right - lr.left));
-      moon.style.clipPath = `inset(${top}px ${right}px ${bottom}px ${left}px)`;
-    }
+    syncMoonClip();
   }
   applyWindows();
   function bindWindowDrag(el, isLeft){
@@ -1618,7 +1626,7 @@ function playWindowBump(kind){
     const ty = Math.max(-8, Math.min(8, b * 0.25));
     outsideEl.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0)`;
     const moonEl = stage.querySelector('.dk-moon');
-    if (moonEl) { moonEl.style.transform = `translate3d(${(tx * 0.6).toFixed(1)}px, ${(ty * 0.6).toFixed(1)}px, 0)`; applyWindows(); }
+    if (moonEl) { moonTiltX = tx * 0.6; moonTiltY = ty * 0.6; moonEl.style.transform = `translate3d(${moonTiltX.toFixed(1)}px, ${moonTiltY.toFixed(1)}px, 0)`; syncMoonClip(); }
   }
   window.addEventListener('deviceorientation', onTilt, true);
   $('dkBtnFrame').addEventListener('click', () => {
@@ -1727,6 +1735,7 @@ function playWindowBump(kind){
     enterDeskTheme();
     applyPhase();
     setLamp(false, false);
+    stageW = stage.clientWidth; stageH = stage.clientHeight;
     renderCandle(); applyWindows(); startCandleTick(); startReelSync(); syncCassetteReel();
     loadPosts().then(() => initWallFrame());
     syncMini(); updateCassLabel();
