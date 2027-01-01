@@ -1,4 +1,4 @@
-/* desk.js v270101-1754b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 선택곡/랜덤 카세트)
+/* desk.js v270101-1755b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -1235,8 +1235,23 @@ export function mountDesk(panelEl, ctx = {}){
     }
     if (zMode === 'pan' && bZoom.scale > 1.01 && e.touches && e.touches.length === 1) {
       e.preventDefault();
-      bZoom.x = zOx + (e.touches[0].clientX - zSx);
-      bZoom.y = zOy + (e.touches[0].clientY - zSy);
+      const dx = e.touches[0].clientX - zSx;
+      let dy = e.touches[0].clientY - zSy;
+      zSx = e.touches[0].clientX; zSy = e.touches[0].clientY;
+      bZoom.x += dx;
+      const sheet = $('dkBookSheet');
+      const maxY = Math.max(0, (sheet ? sheet.clientHeight : bookBody.clientHeight) * (bZoom.scale - 1) * 0.65) + 40;
+      if (dy < 0) {
+        const room = Math.max(0, bZoom.y + maxY);
+        const use = Math.min(room, -dy);
+        bZoom.y -= use; dy += use;
+        if (dy < 0) bookBody.scrollTop += (-dy) / bZoom.scale;
+      } else if (dy > 0) {
+        const room = Math.max(0, bookBody.scrollTop * bZoom.scale);
+        const use = Math.min(room, dy);
+        bookBody.scrollTop -= use / bZoom.scale; dy -= use;
+        if (dy > 0) bZoom.y = Math.min(maxY, bZoom.y + dy);
+      }
       applyBookZoom();
       return;
     }
