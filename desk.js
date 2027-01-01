@@ -222,18 +222,18 @@ html.dk-forced-dark body{
   background:radial-gradient(circle at 84.3% 23.0%, rgba(255,232,165,.54) 0%, rgba(255,196,105,.20) 20%, rgba(255,180,90,0) 52%)}
 
 /* 책상 위 구석 독립 소원촛불 */
-.dk-candle-wrap{position:absolute;left:14.2%;top:69.6%;width:8.4%;z-index:6;pointer-events:none;transform-origin:center bottom;filter:drop-shadow(0 3px 4px rgba(16,10,6,.52))}
+.dk-candle-wrap{position:absolute;left:13.0%;top:67.4%;width:10.6%;z-index:6;pointer-events:none;transform-origin:center bottom;filter:drop-shadow(0 3px 4px rgba(16,10,6,.52))}
 .dk-candle-wrap img{width:100%;display:block;opacity:.88;transition:opacity .45s,filter .45s}
 .dk-stage.candle-on .dk-candle-wrap img{opacity:1;filter:brightness(1.12)}
-.dk-candle-flame{position:absolute;left:50%;top:1%;width:9px;height:14px;transform:translateX(-50%);border-radius:50% 50% 45% 45% / 68% 68% 32% 32%;
+.dk-candle-flame{position:absolute;left:50%;top:0.5%;width:11px;height:17px;transform:translateX(-50%);border-radius:50% 50% 45% 45% / 68% 68% 32% 32%;
   background:radial-gradient(circle at 50% 72%,#fffbe0 0%,#ffd262 46%,#f08222 88%,transparent 100%);
   box-shadow:0 0 12px rgba(255,196,86,.9),0 0 26px rgba(255,148,48,.55);opacity:0;transition:opacity .45s}
 .dk-stage.candle-on .dk-candle-flame{opacity:1;animation:dkFlicker 1.9s ease-in-out infinite alternate}
 @keyframes dkFlicker{0%{transform:translateX(-50%) scale(1,.96) rotate(-2deg)}50%{transform:translateX(-48%) scale(.96,1.06) rotate(2deg)}100%{transform:translateX(-52%) scale(1.04,.94) rotate(-1deg)}}
 .dk-candle-glow{position:absolute;inset:0;pointer-events:none;z-index:4;opacity:0;transition:opacity .6s ease;
-  background:radial-gradient(circle at 18.4% 71.2%, rgba(255,218,140,.42) 0%, rgba(255,176,82,.16) 9%, rgba(255,140,48,.04) 19%, transparent 28%)}
+  background:radial-gradient(circle at 18.3% 68.4%, rgba(255,218,140,.46) 0%, rgba(255,176,82,.18) 10%, rgba(255,140,48,.05) 21%, transparent 31%)}
 .dk-stage.candle-on .dk-candle-glow{opacity:1}
-.dk-hot-candle{left:11.6%;top:67.6%;width:13.8%;height:17.5%;border-radius:14px}
+.dk-hot-candle{left:10.8%;top:65.8%;width:15.0%;height:19.2%;border-radius:14px}
 .dk-tag-candle{left:18.4%;top:83.0%}
 
 .dk-lamp-front{position:absolute;left:78.2%;top:15.4%;width:12.0%;height:15.2%;z-index:6;pointer-events:none;transition:filter .5s ease}
@@ -415,6 +415,10 @@ body.dark .dk-memo-ta{background:rgba(0,0,0,.22)}
 .dk-hot,.dk-hot:focus,.dk-hot:focus-visible,.dk-tape-stack,.dk-tape-stack:focus,.dk-scroll-btn,.dk-scroll-btn:focus,.dk-win-leaf{outline:none !important;-webkit-tap-highlight-color:transparent !important}
 
 .dk-p2-img{filter:sepia(.48) saturate(.68) brightness(.96) contrast(1.03)}
+
+.dk-sh-body img.dk-post-img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;border-radius:10px;
+  background:rgba(165,142,108,.16);opacity:0;transition:opacity .32s ease}
+.dk-sh-body img.dk-post-img.is-loaded{opacity:1}
 `;
   document.head.appendChild(s);
 }
@@ -979,11 +983,13 @@ export function mountDesk(panelEl, ctx = {}){
       saveState(st);
       const pairTag = p._hasPair ? ` · ${p._pageNo}/2장` : '';
       bookBody.innerHTML = `
-        ${p.img ? `<img class="${p._pageNo === 2 ? 'dk-p2-img' : ''}" src="${esc(p.img)}" alt="">` : ''}
+        ${p.img ? `<img class="dk-post-img${p._pageNo === 2 ? ' dk-p2-img' : ''}" src="${esc(p.img)}" alt="" loading="eager" onload="this.classList.add('is-loaded')" onerror="this.classList.add('is-loaded')">` : ''}
         <h4>${esc(p.title || '')}</h4>
         <div class="dk-sh-meta">${esc(p.date || '')}${p.source ? ' · ' + esc(p.source) : ''}${pairTag}</div>
         <div class="dk-sh-text">${esc(p.body || '')}</div>
       `;
+      const _pImg = bookBody.querySelector('img.dk-post-img');
+      if (_pImg && _pImg.complete) _pImg.classList.add('is-loaded');
       bookBody.scrollTop = 0;
       bookPg.textContent = `${bookIdx + 1} / ${list.length}`;
       bookPrev.disabled = bookIdx <= 0;
@@ -1082,8 +1088,13 @@ export function mountDesk(panelEl, ctx = {}){
       $('dkBookTitle').textContent = '📗 쉬는 글 책';
       const list = await loadPosts();
       const found = st.postKey ? list.findIndex(p => ((p.date || '') + '_' + (p.slot || '') + (p._pageNo === 2 ? '_2' : '')) === st.postKey) : -1;
-      /* 저장한 책갈피 없으면 무조건 가장 최신 글부터 열기 */
-      bookIdx = found >= 0 ? found : Math.max(0, list.length - 1);
+      /* 저장한 책갈피 없으면 최신 글의 1장부터 열기 (넘기면 2장) */
+      if (found >= 0) {
+        bookIdx = found;
+      } else {
+        const lastIdx = Math.max(0, list.length - 1);
+        bookIdx = (list[lastIdx] && list[lastIdx]._pageNo === 2 && lastIdx > 0) ? lastIdx - 1 : lastIdx;
+      }
     } else if (mode === 'nikaya') {
       $('dkBookTitle').textContent = '📙 니까야 책';
       bookIdx = Math.max(1, Number(st.nikayaSeq || 1));
