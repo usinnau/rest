@@ -1,4 +1,4 @@
-/* desk.js v270101-2035b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
+/* desk.js v270101-2038b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -441,7 +441,7 @@ body.dark .dk-memo-ta{background:rgba(0,0,0,.22)}
 .dk-frame-prog.run>i{animation:dkSlideProg 4s linear infinite}
 @keyframes dkSlideProg{from{width:0%}to{width:100%}}
 .dk-frame-tip{text-align:center;font-size:11px;color:rgba(243,232,214,.72);margin-top:5px}
-.dk-scroll-txt{display:block;width:min(84%,240px);height:30px}
+.dk-scroll-txt{display:inline-block;line-height:1;transition:letter-spacing .2s}
 
 .dk-tape-stack{position:absolute;left:82.5%;top:87.0%;width:24%;height:8.5%;z-index:8;
   transform:translate(-50%,-50%);padding:0;background:none;border:none;cursor:pointer;animation:dkTapeIn .35s ease}
@@ -561,7 +561,7 @@ export function mountDesk(panelEl, ctx = {}){
         <span class="dk-cass-led" aria-hidden="true"></span>
         <span class="dk-hint">등불을 눌러 보세요</span>
 
-        <button type="button" class="dk-scroll-btn" id="dkBtnScroll" aria-label="가로 족자 글귀 적기"><canvas class="dk-scroll-txt" id="dkScrollTxt" role="img" aria-label="가화만사성"></canvas><i class="dk-scroll-seal" aria-hidden="true"></i></button>
+        <button type="button" class="dk-scroll-btn" id="dkBtnScroll" aria-label="가로 족자 글귀 적기"><span class="dk-scroll-txt" id="dkScrollTxt">가화만사성</span><i class="dk-scroll-seal" aria-hidden="true"></i></button>
         <button type="button" class="dk-hot dk-hot-frame" id="dkBtnFrame" aria-label="벽 액자 크게 보기"></button>
         <button type="button" class="dk-hot dk-hot-lamp" id="dkBtnLamp" aria-label="한지 등불 켜고 끄기"></button>
         <button type="button" class="dk-hot dk-hot-candle" id="dkBtnCandle" aria-label="소원촛불 켜고 끄기"></button>
@@ -1465,38 +1465,16 @@ export function mountDesk(panelEl, ctx = {}){
   }
   function syncScrollMotto(){
     const el = $('dkScrollTxt');
-    if (!el || !el.getContext) return;
+    if (!el) return;
     const t = (st.motto && st.motto.trim()) ? st.motto.trim().slice(0, 5) : '가화만사성';
     const fi = (Number(st.mottoFont) >= 0 && Number(st.mottoFont) < MOTTO_FONTS.length) ? Number(st.mottoFont) : 0;
-    el.setAttribute('aria-label', t);
-    const chars = Array.from(t);
-    const W = 720, H = 90;
-    el.width = W; el.height = H;
-    const ctx = el.getContext('2d');
-    ctx.clearRect(0, 0, W, H);
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    const size = chars.length <= 2 ? 58 : chars.length === 3 ? 56 : chars.length === 4 ? 54 : 52;
-    ctx.font = `700 ${size}px ${MOTTO_FONTS[fi]}`;
-    const gap = chars.length <= 1 ? 0 : (W - 90) / (chars.length - 1);
-    chars.forEach((ch, i) => {
-      const x = chars.length <= 1 ? W / 2 : 45 + gap * i;
-      const y = H / 2 + (i % 2 ? 1 : -1);
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate((i % 2 ? 0.008 : -0.008));
-      ctx.shadowColor = 'rgba(43,33,22,.35)';
-      ctx.shadowBlur = 5;
-      ctx.fillStyle = 'rgba(43,33,22,.28)';
-      ctx.fillText(ch, 1.5, 1);
-      ctx.fillText(ch, -1.5, 0);
-      ctx.shadowBlur = 2;
-      ctx.fillStyle = '#2b2116';
-      ctx.fillText(ch, 0, 0);
-      ctx.restore();
-    });
+    el.textContent = t;
+    el.style.fontFamily = MOTTO_FONTS[fi];
+    const len = Array.from(t).length;
+    el.style.letterSpacing = len <= 1 ? '0em' : len === 2 ? '.95em' : len === 3 ? '.55em' : len === 4 ? '.32em' : '.16em';
+    el.style.marginRight = len <= 1 ? '0' : el.style.letterSpacing;
   }
   syncScrollMotto();
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncScrollMotto);
   $('dkBtnScroll').addEventListener('click', () => {
     tempMottoFont = Number(st.mottoFont) || 0;
     syncMottoDots(tempMottoFont);
