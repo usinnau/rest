@@ -1304,5 +1304,18 @@ export function mountDesk(panelEl, ctx = {}){
     return false;
   }
 
+  /* 어떤 탭·버튼·뒤로가기로 빠져나가도 #panel-desk 가 숨겨지는 순간 즉시 원래 테마로 원복 */
+  try {
+    const _dkObs = new MutationObserver(() => {
+      if (panelEl.hidden) {
+        if (openFlag) close();
+        else exitDeskTheme();
+      }
+    });
+    _dkObs.observe(panelEl, { attributes: true, attributeFilter: ['hidden'] });
+  } catch(e){}
+  window.addEventListener('pagehide', exitDeskTheme);
+  window.addEventListener('beforeunload', exitDeskTheme);
+
   return { open, close, isOpen: () => openFlag, handlePopState };
 }
