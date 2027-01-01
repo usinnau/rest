@@ -1,4 +1,4 @@
-/* desk.js v270101-1335a — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 선택곡/랜덤 카세트)
+/* desk.js v270101-1336a — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -1227,6 +1227,27 @@ export function mountDesk(panelEl, ctx = {}){
     $('dkOvFrame').hidden = true;
     toast('이 그림을 벽 액자에 고정해 두었습니다.');
   });
+
+  function open(){
+    openFlag = true;
+    applyPhase();
+    setLamp(false, false);
+    renderCandle(); startCandleTick();
+    loadPosts().then(() => initWallFrame());
+    syncMini();
+  }
+  function close(){
+    openFlag = false;
+    setLamp(false, false);
+    stopCandleTick();
+    stopFrameSlide();
+    $('dkOvBook').hidden = true;
+    $('dkOvTracks').hidden = true;
+    $('dkOvFrame').hidden = true;
+    $('dkOvMotto').hidden = true;
+  }
+  function handlePopState(){
+    if (!$('dkOvBook').hidden)   { $('dkOvBook').hidden = true; return true; }
     if (!$('dkOvTracks').hidden) { $('dkOvTracks').hidden = true; return true; }
     if (!$('dkOvFrame').hidden)  { stopFrameSlide(); $('dkOvFrame').hidden = true; return true; }
     if (!$('dkOvMotto').hidden)  { $('dkOvMotto').hidden = true; return true; }
