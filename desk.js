@@ -1,4 +1,4 @@
-/* desk.js v270101-1760b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 선택곡/랜덤 카세트)
+/* desk.js v270101-1765a — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -237,7 +237,15 @@ html.dk-forced-dark body{
 .dk-tag-candle{left:18.4%;top:83.0%}
 
 .dk-lamp-front{position:absolute;left:78.2%;top:15.4%;width:12.0%;height:15.2%;z-index:6;pointer-events:none;transition:filter .5s ease}
-.dk-lamp-cord{position:absolute;left:83.912%;top:0;width:0.579%;height:16.146%;z-index:9;pointer-events:none;display:block}
+.dk-lamp-cord{position:absolute;left:83.912%;top:0;width:0.579%;height:16.146%;z-index:9;pointer-events:none;display:block;transition:filter .5s ease}
+.dk-stage[data-phase="morning"]:not(.lamp-on) .dk-lamp-front{filter:brightness(.88)}
+.dk-stage[data-phase="day"]:not(.lamp-on) .dk-lamp-front{filter:brightness(.94)}
+.dk-stage[data-phase="dusk"]:not(.lamp-on) .dk-lamp-front{filter:brightness(.74)}
+.dk-stage[data-phase="night"]:not(.lamp-on) .dk-lamp-front{filter:brightness(.64)}
+.dk-stage[data-phase="morning"]:not(.lamp-on) .dk-lamp-cord{filter:brightness(.88)}
+.dk-stage[data-phase="day"]:not(.lamp-on) .dk-lamp-cord{filter:brightness(.94)}
+.dk-stage[data-phase="dusk"]:not(.lamp-on) .dk-lamp-cord{filter:brightness(.70)}
+.dk-stage[data-phase="night"]:not(.lamp-on) .dk-lamp-cord{filter:brightness(.56)}
 .dk-stage.lamp-on .dk-lamp-front{filter:brightness(1.22) drop-shadow(0 0 12px rgba(255,212,118,.8))}
 /* 등불 자체 은은한 숨결 */
 .dk-lamp-halo{position:absolute;left:76.8%;top:14.2%;width:15%;height:17%;border-radius:50%;pointer-events:none;z-index:5;opacity:0;transition:opacity .6s ease;
@@ -265,8 +273,9 @@ html.dk-forced-dark body{
 
 /* 등불 안내 칩 (어두울 때만 부드럽게) */
 .dk-hint{position:absolute;right:4%;top:32.5%;z-index:9;font-size:11px;font-weight:600;color:#fff4d6;background:rgba(24,18,12,.68);border:1px solid rgba(255,222,155,.35);border-radius:999px;padding:3px 9px;pointer-events:none;opacity:0;transition:opacity .5s;backdrop-filter:blur(4px)}
-.dk-stage[data-phase="dusk"]:not(.lamp-on) .dk-hint,
-.dk-stage[data-phase="night"]:not(.lamp-on) .dk-hint{opacity:1;animation:dkFloat 2.8s ease-in-out infinite}
+.dk-stage[data-phase="dusk"]:not(.lamp-on):not(.hint-gone) .dk-hint,
+.dk-stage[data-phase="night"]:not(.lamp-on):not(.hint-gone) .dk-hint{opacity:1;animation:dkFloat 2.8s ease-in-out infinite}
+.dk-stage.hint-gone .dk-hint{display:none !important}
 @keyframes dkFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 
 /* 아주 작은 물건 이름표 (부담 없이 시선만 도와줌) */
@@ -357,7 +366,11 @@ body.dark .dk-memo-ta{background:rgba(0,0,0,.22)}
   border:1.5px solid #8a6c48;border-left:6px solid #593b21;border-right:6px solid #593b21;
   border-radius:3px;box-shadow:0 3px 9px rgba(24,16,8,.28),inset 0 0 6px rgba(120,90,48,.16);
   color:#2b2116;font-family:var(--serif,'Hahmlet',serif);font-weight:700;font-size:clamp(13px,3.9vw,18px);
-  cursor:pointer;white-space:nowrap;overflow:hidden;box-sizing:border-box}
+  cursor:pointer;white-space:nowrap;overflow:hidden;box-sizing:border-box;transition:filter .5s ease,box-shadow .5s ease}
+.dk-stage[data-phase="morning"]:not(.lamp-on) .dk-scroll-btn{filter:brightness(.82)}
+.dk-stage[data-phase="day"]:not(.lamp-on) .dk-scroll-btn{filter:brightness(.90)}
+.dk-stage[data-phase="dusk"]:not(.lamp-on) .dk-scroll-btn{filter:brightness(.62)}
+.dk-stage[data-phase="night"]:not(.lamp-on) .dk-scroll-btn{filter:brightness(.48)}
 .dk-scroll-btn::before{content:'';position:absolute;top:-7px;left:50%;width:1px;height:7px;background:#6b4e31;transform:translateX(-50%)}
 .dk-scroll-seal{display:inline-block;width:7px;height:7px;background:#a83226;border-radius:1.5px;opacity:.85;flex:0 0 auto;margin-left:2px}
 .dk-stage.lamp-on .dk-scroll-btn{box-shadow:0 3px 12px rgba(255,196,105,.38),inset 0 0 8px rgba(255,220,140,.25)}
@@ -1347,7 +1360,11 @@ export function mountDesk(panelEl, ctx = {}){
   $('dkMottoSave').addEventListener('click', saveMotto);
   $('dkMottoIn').addEventListener('keydown', e => { if (e.key === 'Enter') saveMotto(); });
 
-  $('dkBtnLamp').addEventListener('click', () => setLamp(!lampOn, true));
+  if (st.lampHintSeen) stage.classList.add('hint-gone');
+  $('dkBtnLamp').addEventListener('click', () => {
+    if (!st.lampHintSeen) { st.lampHintSeen = true; saveState(st); stage.classList.add('hint-gone'); }
+    setLamp(!lampOn, true);
+  });
   $('dkBtnCandle').addEventListener('click', () => setCandle(!candleOn, true));
   /* 실제 창짝 2개 독립 드래그 (열림 0~1 저장) */
   const winBox = $('dkWindow');
