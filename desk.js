@@ -406,6 +406,8 @@ body.dark .dk-memo-ta{background:rgba(0,0,0,.22)}
 @keyframes dkTapeIn{from{opacity:0;transform:translateX(-50%) translateY(6px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
 
 .dk-hot,.dk-hot:focus,.dk-hot:focus-visible,.dk-tape-stack,.dk-tape-stack:focus,.dk-scroll-btn,.dk-scroll-btn:focus,.dk-win-leaf{outline:none !important;-webkit-tap-highlight-color:transparent !important}
+
+.dk-p2-img{filter:sepia(.48) saturate(.68) brightness(.96) contrast(1.03)}
 `;
   document.head.appendChild(s);
 }
@@ -957,7 +959,7 @@ export function mountDesk(panelEl, ctx = {}){
       saveState(st);
       const pairTag = p._hasPair ? ` · ${p._pageNo}/2장` : '';
       bookBody.innerHTML = `
-        ${p.img ? `<img src="${esc(p.img)}" alt="">` : ''}
+        ${p.img ? `<img class="${p._pageNo === 2 ? 'dk-p2-img' : ''}" src="${esc(p.img)}" alt="">` : ''}
         <h4>${esc(p.title || '')}</h4>
         <div class="dk-sh-meta">${esc(p.date || '')}${p.source ? ' · ' + esc(p.source) : ''}${pairTag}</div>
         <div class="dk-sh-text">${esc(p.body || '')}</div>
