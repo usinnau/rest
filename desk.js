@@ -409,6 +409,9 @@ body.dark .dk-memo-ta{background:rgba(0,0,0,.22)}
 .dk-jump-bar input{flex:1;min-width:0;padding:6px 8px;border:1px solid #bba480;border-radius:8px;background:#fffaf0;color:#2b2116;font-size:13px;text-align:center}
 .dk-jump-bar button{padding:6px 10px;border:1px solid #8a6c48;border-radius:8px;background:#f7eedb;color:#2b2116;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
 .dk-jump-bar button.go{background:#5a432b;color:#fff7e8;border-color:#5a432b}
+.dk-mfont-dots{display:inline-flex;align-items:center;gap:6px;margin-left:8px;vertical-align:middle}
+.dk-mfont-dot{width:14px;height:14px;padding:0;border-radius:50%;border:1.5px solid #8a6c48;background:rgba(138,108,72,.18);cursor:pointer;transition:transform .15s,background .15s}
+.dk-mfont-dot.on{background:#5a432b;border-color:#5a432b;transform:scale(1.18)}
 @keyframes dkTapeIn{from{opacity:0;transform:translateX(-50%) translateY(6px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
 
 .dk-hot,.dk-hot:focus,.dk-hot:focus-visible,.dk-tape-stack,.dk-tape-stack:focus,.dk-scroll-btn,.dk-scroll-btn:focus,.dk-win-leaf{outline:none !important;-webkit-tap-highlight-color:transparent !important}
@@ -552,7 +555,14 @@ export function mountDesk(panelEl, ctx = {}){
 
     <div class="dk-ov" id="dkOvMotto" hidden>
       <div class="dk-sheet" style="max-width:340px;padding:16px">
-        <div class="dk-sh-title" style="margin-bottom:10px">📜 가로 족자 글귀 (5자 이내)</div>
+        <div class="dk-sh-title" style="margin-bottom:10px;display:flex;align-items:center;justify-content:space-between">
+          <span>📜 가로 족자 글귀 (5자 이내)</span>
+          <span class="dk-mfont-dots" id="dkMottoDots" aria-label="족자 글꼴 선택">
+            <button type="button" class="dk-mfont-dot" data-f="0" title="1. Hahmlet (기본)"></button>
+            <button type="button" class="dk-mfont-dot" data-f="1" title="2. Noto Sans KR"></button>
+            <button type="button" class="dk-mfont-dot" data-f="2" title="3. 바탕/궁서"></button>
+          </span>
+        </div>
         <input type="text" id="dkMottoIn" maxlength="5" placeholder="예: 가화만사성" style="width:100%;box-sizing:border-box;font-family:'Hahmlet',serif;font-size:20px;text-align:center;letter-spacing:.14em;padding:10px;border:1px solid #b58e4c;border-radius:10px;background:rgba(255,255,255,.75);color:inherit">
         <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
           <button type="button" class="dk-nav-btn" id="dkMottoCancel">취소</button>
@@ -1162,11 +1172,26 @@ export function mountDesk(panelEl, ctx = {}){
   bookBody.addEventListener('touchcancel', endBookDrag, { passive: true });
 
   /* 이벤트 연결 */
-    function syncScrollMotto(){
+  const MOTTO_FONTS = [
+    "'Hahmlet', 'Noto Serif KR', serif",
+    "'Noto Sans KR', sans-serif",
+    "'Gungsuh', 'Batang', 'Noto Serif KR', Georgia, serif"
+  ];
+  let tempMottoFont = 0;
+  function syncMottoDots(idx){
+    const i = (idx >= 0 && idx < MOTTO_FONTS.length) ? idx : 0;
+    const inEl = $('dkMottoIn');
+    if (inEl) inEl.style.fontFamily = MOTTO_FONTS[i];
+    const dots = $('dkMottoDots');
+    if (dots) dots.querySelectorAll('.dk-mfont-dot').forEach(b => b.classList.toggle('on', Number(b.dataset.f) === i));
+  }
+  function syncScrollMotto(){
     const el = $('dkScrollTxt');
     if (!el) return;
     const t = (st.motto && st.motto.trim()) ? st.motto.trim().slice(0, 5) : '가화만사성';
+    const fi = (Number(st.mottoFont) >= 0 && Number(st.mottoFont) < MOTTO_FONTS.length) ? Number(st.mottoFont) : 0;
     el.textContent = t;
+    el.style.fontFamily = MOTTO_FONTS[fi];
     const len = Array.from(t).length;
     el.style.letterSpacing = len <= 1 ? '0em' : len === 2 ? '.95em' : len === 3 ? '.55em' : len === 4 ? '.32em' : '.16em';
     el.style.marginRight = len <= 1 ? '0' : el.style.letterSpacing;
@@ -1186,6 +1211,13 @@ export function mountDesk(panelEl, ctx = {}){
     $('dkOvMotto').hidden = true;
     toast(`‘${st.motto}’ 족자를 걸었습니다.`);
   };
+  $('dkMottoDots').addEventListener('click', e => {
+    const b = e.target.closest('.dk-mfont-dot');
+    if (!b) return;
+    tempMottoFont = Number(b.dataset.f) || 0;
+    buzz(8);
+    syncMottoDots(tempMottoFont);
+  });
   $('dkMottoSave').addEventListener('click', saveMotto);
   $('dkMottoIn').addEventListener('keydown', e => { if (e.key === 'Enter') saveMotto(); });
 
