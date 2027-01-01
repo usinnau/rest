@@ -1,4 +1,4 @@
-/* voice.js v270101-1028b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v270101-1038b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    [공용 가사/싱크] 가사 쪼개기·하이라이트 규칙은 voice-cues.js 한 곳만 수정 (senior.html 과 동시 반영)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
@@ -2373,8 +2373,8 @@ export function mountVoice(panelEl, ctx){
   function mixCodeOf(t){ const id = String((t && t.id) || ''); const m = id.match(/^vc-(\d{4})(\d{2})(\d{2})-(gem)?0*(\d+)$/);
     if (m){ const days = Math.round((Date.UTC(+m[1], +m[2]-1, +m[3]) - Date.UTC(2026,11,26)) / 86400000);
       if (days >= 0){ const a = days*2 + (m[4]?1:0), b = +m[5]; return ((a+b)*(a+b+1)/2 + b).toString(36).padStart(2,'0'); } }
-    return 'x' + Array.from(new TextEncoder().encode(id)).map(b => b.toString(16).padStart(2,'0')).join(''); }
-  function mixTrackOf(code){ return tracks.find(t => mixCodeOf(t) === code) || null; }
+    return 'x-' + Array.from(new TextEncoder().encode(id)).map(b => b.toString(16).padStart(2,'0')).join(''); }
+  function mixTrackOf(code){ const c = String(code || '').toLowerCase(); return tracks.find(t => mixCodeOf(t) === c) || null; }
   /* 바꾸기 전 ?mix= 순번 코드 해석용: 공유 당시 곡 순서를 얼려 둔 표입니다. 곡을 지워도 옛 링크가 같은 곡을 가리킵니다. */
   const LEGACY_MIX_IDS = ["vc-20261226-001", "vc-20261226-002", "vc-20261226-003", "vc-20261227-001", "vc-20261227-002", "vc-20261227-gem01", "vc-20261227-gem02", "vc-20261227-gem03", "vc-20261227-gem04", "vc-20261227-gem05", "vc-20261227-gem06", "vc-20261227-gem08", "vc-20261227-gem07", "vc-20261227-gem09", "vc-20261228-gem14", "vc-20261228-gem13", "vc-20261228-gem11", "vc-20261228-gem12", "vc-20261228-gem10", "vc-20261228-gem15", "vc-20261229-gem16", "vc-20261229-gem17", "vc-20261229-gem18", "vc-20261229-gem19", "vc-20261229-gem20", "vc-20261229-gem21", "vc-20261229-gem22", "vc-20261229-gem23", "vc-20261229-gem24", "vc-20261229-gem25", "vc-20261230-gem26", "vc-20261230-gem27", "vc-20261230-gem28", "vc-20261230-gem29", "vc-20261230-gem30", "vc-20261230-gem31", "vc-20261230-gem32", "vc-20261230-gem33", "vc-20261230-gem34", "vc-20261230-gem35", "vc-20261230-gem36", "vc-20261231-gem37", "vc-20261231-gem39", "vc-20261231-gem41", "vc-20261231-gem38", "vc-20261231-gem40", "vc-20270101-gem42", "vc-20270101-gem43", "vc-20270101-gem44", "vc-20270101-gem45", "vc-20270101-gem46", "vc-20270101-gem47"];
   function legacyMixTrackOf(code){ const n = parseInt(code,36); const id = LEGACY_MIX_IDS[n]; return id ? (tracks.find(t => t.id === id) || null) : null; }
