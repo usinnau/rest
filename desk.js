@@ -1,4 +1,4 @@
-/* desk.js v270101-2051b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
+/* desk.js v270101-2052b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -187,7 +187,7 @@ html.dk-forced-dark body{
              radial-gradient(ellipse 42% 72% at 52% 98%,rgba(28,42,44,.88),transparent 72%),
              radial-gradient(ellipse 38% 60% at 86% 94%,rgba(36,50,46,.82),transparent 70%)}
 .dk-stage[data-phase="night"] .dk-hills{opacity:.92;filter:brightness(.55)}
-.dk-moon{position:absolute;left:45.2%;top:14.5%;width:24px;height:24px;z-index:2;opacity:0;pointer-events:none;transition:opacity .8s ease,transform .16s ease-out;filter:brightness(3.2) drop-shadow(0 0 6px rgba(255,246,216,1)) drop-shadow(0 0 16px rgba(255,240,200,.8))}
+.dk-moon{position:absolute;left:61.5%;top:25.5%;width:24px;height:24px;z-index:5;opacity:0;pointer-events:none;transition:opacity .8s ease,transform .16s ease-out;filter:drop-shadow(0 0 5px rgba(255,246,216,.95)) drop-shadow(0 0 13px rgba(255,240,200,.55))}
 .dk-moon svg{width:100%;height:100%;display:block}
 .dk-stage[data-phase="night"] .dk-moon{opacity:1}
 .dk-stage[data-phase="dusk"] .dk-moon{opacity:.85}
@@ -537,7 +537,6 @@ export function mountDesk(panelEl, ctx = {}){
             <div class="dk-hills"></div>
             <div class="dk-stars">${buildStarsHtml()}</div>
           </div>
-          <div class="dk-moon" aria-hidden="true"></div>
           <img class="dk-win-leaf left" id="dkWinL" src="images/desk-win-l.webp?v=270101a" alt="왼쪽 창문 드래그" draggable="false">
           <img class="dk-win-leaf right" id="dkWinR" src="images/desk-win-r.webp?v=270101b" alt="오른쪽 창문 드래그" draggable="false">
         </div>
@@ -547,6 +546,7 @@ export function mountDesk(panelEl, ctx = {}){
         </div>
         <div class="dk-dim" aria-hidden="true"></div>
         <div class="dk-glow" aria-hidden="true"></div>
+        <div class="dk-moon" aria-hidden="true"></div>
         <div class="dk-candle-glow" aria-hidden="true"></div>
         <img class="dk-lamp-front" src="images/desk-lantern.webp?v=270101b" alt="" draggable="false">
         <img class="dk-lamp-cord" src="images/desk-cord.webp?v=270101a" alt="" draggable="false">
@@ -1513,6 +1513,18 @@ export function mountDesk(panelEl, ctx = {}){
   function applyWindows(){
     leafL.style.transform = `translateX(${-winL * 82}%)`;
     leafR.style.transform = `translateX(${winR * 82}%)`;
+    const moon = stage.querySelector('.dk-moon');
+    if (moon) {
+      const mr = moon.getBoundingClientRect();
+      const wr = winBox.getBoundingClientRect();
+      const ll = leafL.getBoundingClientRect();
+      const lr = leafR.getBoundingClientRect();
+      const top = Math.max(0, wr.top - mr.top);
+      const bottom = Math.max(0, mr.bottom - wr.bottom);
+      const left = Math.max(0, Math.min(mr.width, ll.right - mr.left));
+      const right = Math.max(0, Math.min(mr.width, mr.right - lr.left));
+      moon.style.clipPath = `inset(${top}px ${right}px ${bottom}px ${left}px)`;
+    }
   }
   applyWindows();
   function bindWindowDrag(el, isLeft){
@@ -1715,7 +1727,7 @@ function playWindowBump(kind){
     enterDeskTheme();
     applyPhase();
     setLamp(false, false);
-    renderCandle(); startCandleTick(); startReelSync(); syncCassetteReel();
+    renderCandle(); applyWindows(); startCandleTick(); startReelSync(); syncCassetteReel();
     loadPosts().then(() => initWallFrame());
     syncMini(); updateCassLabel();
   }
