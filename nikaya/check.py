@@ -265,7 +265,10 @@ for fp in files:
         _segs = _raw_segs(item["id"]); _ids = [x[0] for x in _segs]
         _a, _b = _ids.index(item["segStart"]), _ids.index(item["segEnd"])
         _bids = set(re.findall(r"\[B:([^\]]+)\]", item["body"]))
+        _box_exceptions = {"dn23:15.6"}  # 화자가 부처님이 아닌 꾸마라까사파 (2027-01-02 연꽃님 승인)
         for _s in _segs[_a:_b + 1]:
+            if _s[0] in _box_exceptions:
+                continue
             if re.match(r"^“(Taṁ kiṁ maññasi|Kiṁ pana te|Sakkā, mahārāja|Puccha, mahārāja|Tena hi, mahārāja, bhāsassū|Yassadāni tvaṁ|Api nu|kathaṁ gottosi|byākarohi dāni)", _s[1]) and _s[0] not in _bids:
                 fail(f"seq {seq}: Buddha direct question {_s[0]} missing [B]+[P] box")
         # 문장 수 축약 차단: 영문 원문 문장 대비 우리말 문장이 크게 적으면 의심 (원문 생략 구간 제외)
