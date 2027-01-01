@@ -569,10 +569,15 @@ export function mountDesk(panelEl, ctx = {}){
     return p;
   }
 
+  /* 손끝 촉각 피드백 (지원 기기에서 짧고 은은하게) */
+  const buzz = (ms = 10) => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch(e){} };
+  panelEl.addEventListener('pointerdown', e => {
+    if (e.target.closest('button, .dk-win-leaf, .dk-frame-mat')) buzz(8);
+  }, { passive: true });
   function setLamp(on, withSound = false){
     lampOn = !!on;
     stage.classList.toggle('lamp-on', lampOn);
-    if (withSound) playLanternSound(lampOn);
+    if (withSound) { buzz(14); playLanternSound(lampOn); }
   }
   const CANDLE_MS = 6 * 3600 * 1000;
   let candleTick = null;
@@ -614,7 +619,7 @@ export function mountDesk(panelEl, ctx = {}){
     }
     saveState(st);
     renderCandle();
-    if (withSound) playCandleSound(c.on);
+    if (withSound) { buzz(10); playCandleSound(c.on); }
   }
   function startCandleTick(){
     if (candleTick) clearInterval(candleTick);
@@ -817,6 +822,7 @@ export function mountDesk(panelEl, ctx = {}){
   function toggleCassette(){
     if (typeof ctx.getVoiceState === 'function' && typeof ctx.toggleVoice === 'function') {
       const vs = ctx.getVoiceState();
+      buzz(12);
       if (vs.hasTrack) {
         const nowPlaying = ctx.toggleVoice();
         playing = !!nowPlaying;
@@ -1057,6 +1063,7 @@ export function mountDesk(panelEl, ctx = {}){
   }
 
   function stepBook(delta){
+    buzz(8);
     const cls = delta > 0 ? 'turn-next' : 'turn-prev';
     if (bookMode === 'nikaya') {
       const next = bookIdx + delta;
@@ -1256,6 +1263,7 @@ export function mountDesk(panelEl, ctx = {}){
     paintWallFrame(frameIdx);
     stopFrameSlide();
     $('dkOvFrame').hidden = true;
+    buzz(14);
     toast('이 그림을 벽 액자에 고정해 두었습니다.');
   });
 
