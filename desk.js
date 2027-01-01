@@ -1,4 +1,4 @@
-/* desk.js v270101-1858b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
+/* desk.js v270101-1859b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -1328,6 +1328,7 @@ export function mountDesk(panelEl, ctx = {}){
     bookBody.style.transform = '';
     bookBody.style.opacity = '';
   };
+  let scrollVel = 0, scrollLastY = 0, scrollLastT = 0, scrollMomentumId = 0;
   bookBody.addEventListener('touchstart', e => {
     if (bookMode === 'memo' || (e.target && e.target.tagName === 'TEXTAREA')) { zMode = ''; bookTracking = false; return; }
     if (e.touches && e.touches.length === 2) {
@@ -1347,6 +1348,8 @@ export function mountDesk(panelEl, ctx = {}){
         return;
       }
       zMode = '';
+      if (scrollMomentumId) { cancelAnimationFrame(scrollMomentumId); scrollMomentumId = 0; }
+      scrollVel = 0; scrollLastY = e.touches[0].clientY; scrollLastT = performance.now();
       bookSwipeX = e.touches[0].clientX;
       bookSwipeY = e.touches[0].clientY;
       zOy = bookBody.scrollTop;
@@ -1392,6 +1395,10 @@ export function mountDesk(panelEl, ctx = {}){
     if (!bookHoriz) {
       if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) {
         e.preventDefault();
+        const now = performance.now();
+        const dt = Math.max(1, now - scrollLastT);
+        scrollVel = scrollVel * 0.6 + (-(e.touches[0].clientY - scrollLastY) / dt) * 0.4;
+        scrollLastY = e.touches[0].clientY; scrollLastT = now;
         bookBody.scrollTop = zOy - dy;
         return;
       }
@@ -1419,6 +1426,17 @@ export function mountDesk(panelEl, ctx = {}){
     const wasHoriz = bookHoriz;
     resetBookSwipe();
     if (wasHoriz && Math.abs(dx) >= BOOK_THRESH) stepBook(dx < 0 ? 1 : -1);
+    else if (!wasHoriz && Math.abs(scrollVel) > 0.22) {
+      let v = Math.max(-1.7, Math.min(1.7, scrollVel)) * 16;
+      const glide = () => {
+        bookBody.scrollTop += v;
+        v *= 0.94;
+        if (Math.abs(v) > 0.4) scrollMomentumId = requestAnimationFrame(glide);
+        else scrollMomentumId = 0;
+      };
+      scrollMomentumId = requestAnimationFrame(glide);
+    }
+    scrollVel = 0;
   };
   bookBody.addEventListener('touchend', endBookDrag, { passive: true });
   bookBody.addEventListener('touchcancel', e => {
