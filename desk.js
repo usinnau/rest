@@ -1,4 +1,4 @@
-/* desk.js v270101-1725a — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 선택곡/랜덤 카세트)
+/* desk.js v270101-1735a — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -420,6 +420,18 @@ body.dark .dk-memo-ta{background:rgba(0,0,0,.22)}
   background:rgba(165,142,108,.16);opacity:0;transition:opacity .32s ease}
 .dk-sh-body img.dk-post-img.is-loaded{opacity:1}
 .dk-sh-body.dk-zoomed{touch-action:pan-x pan-y pinch-zoom}
+/* 책 열림 시 니까야와 100% 동일한 일반 문서 흐름 (position:fixed·overflow:hidden 완전 제거 → 확대 후 이동 완벽 동작) */
+#panel-desk.dk-reading .dk-wrap,
+#panel-desk.dk-reading .dk-mini{display:none !important}
+#panel-desk.dk-reading #dkOvBook{position:static;inset:auto;z-index:auto;display:block;padding:4px 0 20px;background:transparent;overflow:visible;touch-action:auto}
+#panel-desk.dk-reading #dkOvBook[hidden]{display:none}
+#panel-desk.dk-reading .dk-book-sheet{max-width:100%;max-height:none;overflow:visible;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+#panel-desk.dk-reading .dk-sh-head{position:sticky;top:0;z-index:12;background:#f7efe0;border-radius:12px 12px 0 0}
+body.dark #panel-desk.dk-reading .dk-sh-head{background:#221d17}
+#panel-desk.dk-reading .dk-sh-body{overflow:visible;min-height:56vh;touch-action:pan-y pinch-zoom}
+#panel-desk.dk-reading .dk-sh-body.dk-zoomed{touch-action:pan-x pan-y pinch-zoom}
+#panel-desk.dk-reading .dk-sh-foot{position:sticky;bottom:0;z-index:12;background:#efe4d0;border-radius:0 0 12px 12px}
+body.dark #panel-desk.dk-reading .dk-sh-foot{background:#28221b}
 `;
   document.head.appendChild(s);
 }
@@ -994,6 +1006,7 @@ export function mountDesk(panelEl, ctx = {}){
       const _pImg = bookBody.querySelector('img.dk-post-img');
       if (_pImg && _pImg.complete) _pImg.classList.add('is-loaded');
       bookBody.scrollTop = 0;
+      if (panelEl.classList.contains('dk-reading')) window.scrollTo(0, 0);
       bookPg.textContent = `${bookIdx + 1} / ${list.length}`;
       bookPrev.disabled = bookIdx <= 0;
       bookNext.disabled = bookIdx >= list.length - 1;
@@ -1464,9 +1477,18 @@ function playWindowBump(kind){
   }
   /* 책·액자·목록 레이어가 떠 있는 동안 뒷배경 스크롤 완전 잠금 */
   /* _bgLocked declared above syncBookZoom */
+  let _deskScrollBeforeBook = 0;
   function syncBgScrollLock(){
-    /* 삼성 인터넷·크롬에서 html/body overflow:hidden 은 확대(pinch-zoom) 후 화면 이동까지 잠그므로
-       오버레이·본문의 overscroll-behavior:contain + touch-action:pan-x pan-y pinch-zoom 으로만 제어 */
+    const ovBook = $('dkOvBook');
+    const reading = !!(ovBook && !ovBook.hidden);
+    if (reading && !panelEl.classList.contains('dk-reading')) {
+      _deskScrollBeforeBook = window.scrollY || window.pageYOffset || 0;
+      panelEl.classList.add('dk-reading');
+      window.scrollTo(0, 0);
+    } else if (!reading && panelEl.classList.contains('dk-reading')) {
+      panelEl.classList.remove('dk-reading');
+      window.scrollTo(0, _deskScrollBeforeBook);
+    }
   }
   ['dkOvBook','dkOvTracks','dkOvFrame','dkOvMotto'].forEach(id => {
     const el = $(id);
