@@ -1,4 +1,4 @@
-/* desk.js v270101-1325a — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 선택곡/랜덤 카세트)
+/* desk.js v270101-1335a — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -20,7 +20,7 @@ function loadState(){
       if (p && typeof p === 'object') return p;
     }
   } catch(e){}
-  return { postKey: '', nikayaSeq: 1, memoIdx: 0, memos: [], trackId: '', winL: 0.45, winR: 0.45, motto: '가화만사성' };
+  return { postKey: '', nikayaSeq: 1, memoIdx: 0, memos: [], trackId: '', winL: 0.45, winR: 0.45, motto: '가화만사성', frameImg: '', candle: { on: false, litAt: 0, usedMs: 0 } };
 }
 function saveState(st){
   try { localStorage.setItem(DESK_KEY, JSON.stringify(st)); } catch(e){}
@@ -225,7 +225,7 @@ function injectStyles(){
   background:radial-gradient(circle at 84.3% 23.0%, rgba(255,232,165,.54) 0%, rgba(255,196,105,.20) 20%, rgba(255,180,90,0) 52%)}
 
 /* 등불 꺼짐 상태일 때 그림 속 밝은 등불도 어둡게 덮어 진짜 꺼져 보이게 */
-.dk-lamp-off-veil{position:absolute;left:78.1%;top:15.4%;width:12.0%;height:14.8%;border-radius:46% 46% 42% 42%;pointer-events:none;z-index:4;
+.dk-lamp-off-veil{position:absolute;left:79.0%;top:15.4%;width:10.6%;height:14.0%;border-radius:46% 46% 42% 42%;pointer-events:none;z-index:4;
   background:radial-gradient(ellipse at 50% 48%, rgba(46,38,30,.72) 0%, rgba(36,28,22,.62) 62%, rgba(28,22,18,.18) 88%, transparent 100%);
   opacity:1;transition:opacity .55s ease}
 .dk-stage.lamp-on .dk-lamp-off-veil{opacity:0}
@@ -357,13 +357,13 @@ body.dark .dk-memo-ta{background:rgba(0,0,0,.22)}
 
 
 /* 창문 위 가로 족자 (5자 현판) */
-.dk-scroll-btn{position:absolute;left:42.5%;top:4.8%;width:33.5%;height:10.0%;z-index:8;
-  display:flex;align-items:center;justify-content:center;gap:4px;padding:0 10px;
+.dk-scroll-btn{position:absolute;left:41.2%;top:4.8%;width:45.6%;height:10.4%;z-index:8;
+  display:flex;align-items:center;justify-content:center;padding:0 14px;
   background:linear-gradient(180deg,#f7eedb 0%,#efe2c6 55%,#e8d7b3 100%);
-  border:1.5px solid #8a6c48;border-left:5px solid #593b21;border-right:5px solid #593b21;
+  border:1.5px solid #8a6c48;border-left:6px solid #593b21;border-right:6px solid #593b21;
   border-radius:3px;box-shadow:0 3px 9px rgba(24,16,8,.28),inset 0 0 6px rgba(120,90,48,.16);
-  color:#2b2116;font-family:'Hahmlet',serif;font-weight:700;font-size:clamp(13px,3.8vw,17px);letter-spacing:.14em;
-  cursor:pointer;white-space:nowrap;overflow:hidden}
+  color:#2b2116;font-family:var(--serif,'Hahmlet',serif);font-weight:700;font-size:clamp(13px,3.9vw,18px);
+  cursor:pointer;white-space:nowrap;overflow:hidden;box-sizing:border-box}
 .dk-scroll-btn::before{content:'';position:absolute;top:-7px;left:50%;width:1px;height:7px;background:#6b4e31;transform:translateX(-50%)}
 .dk-scroll-seal{display:inline-block;width:7px;height:7px;background:#a83226;border-radius:1.5px;opacity:.85;flex:0 0 auto;margin-left:2px}
 .dk-stage.lamp-on .dk-scroll-btn{box-shadow:0 3px 12px rgba(255,196,105,.38),inset 0 0 8px rgba(255,220,140,.25)}
@@ -392,6 +392,13 @@ body.dark .dk-memo-ta{background:rgba(0,0,0,.22)}
 .dk-nk-pali{margin:2px 0 10px;font-size:12.5px;opacity:.68}
 .dk-nk-pali summary{cursor:pointer;list-style:none;color:#8c6a32;font-weight:600;display:inline-block}
 .dk-nk-pali p{margin:4px 0 0;font-style:italic;line-height:1.6}
+
+.dk-frame-prog{height:3px;background:rgba(255,235,200,.18);border-radius:999px;overflow:hidden;margin-top:8px}
+.dk-frame-prog>i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#d8a856,#f5cf84);border-radius:999px}
+.dk-frame-prog.run>i{animation:dkSlideProg 4s linear infinite}
+@keyframes dkSlideProg{from{width:0%}to{width:100%}}
+.dk-frame-tip{text-align:center;font-size:11px;color:rgba(243,232,214,.72);margin-top:5px}
+.dk-scroll-txt{display:inline-block;line-height:1;transition:letter-spacing .2s}
 `;
   document.head.appendChild(s);
 }
@@ -468,13 +475,13 @@ export function mountDesk(panelEl, ctx = {}){
         <div class="dk-lamp-halo" aria-hidden="true"></div>
         <div class="dk-candle-wrap" aria-hidden="true">
           <div class="dk-candle-flame"></div>
-          <img src="images/sr-c1.webp" alt="" draggable="false">
+          <img id="dkCandleImg" src="images/sr-c1.webp" alt="" draggable="false">
         </div>
         <div class="dk-reel r1" aria-hidden="true"></div>
         <div class="dk-reel r2" aria-hidden="true"></div>
         <span class="dk-hint">등불을 눌러 보세요</span>
 
-        <button type="button" class="dk-scroll-btn" id="dkBtnScroll" aria-label="가로 족자 글귀 적기"><span id="dkScrollTxt">가화만사성</span><i class="dk-scroll-seal" aria-hidden="true"></i></button>
+        <button type="button" class="dk-scroll-btn" id="dkBtnScroll" aria-label="가로 족자 글귀 적기"><span class="dk-scroll-txt" id="dkScrollTxt">가화만사성</span><i class="dk-scroll-seal" aria-hidden="true"></i></button>
         <button type="button" class="dk-hot dk-hot-frame" id="dkBtnFrame" aria-label="벽 액자 크게 보기"></button>
         <button type="button" class="dk-hot dk-hot-lamp" id="dkBtnLamp" aria-label="한지 등불 켜고 끄기"></button>
         <button type="button" class="dk-hot dk-hot-candle" id="dkBtnCandle" aria-label="소원촛불 켜고 끄기"></button>
@@ -539,15 +546,18 @@ export function mountDesk(panelEl, ctx = {}){
     </div>
     <div class="dk-ov" id="dkOvFrame" hidden>
       <div class="dk-frame-full">
-        <div class="dk-frame-mat"><img id="dkFrameFullImg" alt=""></div>
+        <div class="dk-frame-mat" id="dkFrameMat" style="cursor:pointer"><img id="dkFrameFullImg" alt=""></div>
+        <div class="dk-frame-prog" id="dkFrameProg"><i></i></div>
         <div class="dk-frame-cap">
           <span id="dkFrameFullCap" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
-          <div style="display:flex;gap:6px;flex:0 0 auto">
+          <div style="display:flex;gap:5px;flex:0 0 auto">
             <button type="button" class="dk-nav-btn" id="dkFramePrev" style="color:#f3e8d6;border-color:rgba(255,235,200,.4)">‹</button>
+            <button type="button" class="dk-nav-btn" id="dkFrameSlide" style="color:#f3e8d6;border-color:rgba(255,235,200,.4)">▶ 슬라이드</button>
             <button type="button" class="dk-nav-btn" id="dkFrameNext" style="color:#f3e8d6;border-color:rgba(255,235,200,.4)">›</button>
             <button type="button" class="dk-nav-btn" id="dkFrameClose" style="color:#f3e8d6;border-color:rgba(255,235,200,.4)">닫기</button>
           </div>
         </div>
+        <div class="dk-frame-tip">그림을 누르면 벽 액자에 고정 · 좌우로 넘겨 보기</div>
       </div>
     </div>
   `;
@@ -566,11 +576,54 @@ export function mountDesk(panelEl, ctx = {}){
     stage.classList.toggle('lamp-on', lampOn);
     if (withSound) playLanternSound(lampOn);
   }
-  function setCandle(on, withSound = false){
-    candleOn = !!on;
-    stage.classList.toggle('candle-on', candleOn);
-    if (withSound) playCandleSound(candleOn);
+  const CANDLE_MS = 6 * 3600 * 1000;
+  let candleTick = null;
+  function getCandleState(){
+    if (!st.candle || typeof st.candle !== 'object') st.candle = { on: false, litAt: 0, usedMs: 0 };
+    return st.candle;
   }
+  function getCandleUsedMs(){
+    const c = getCandleState();
+    const extra = (c.on && c.litAt) ? Math.max(0, Date.now() - c.litAt) : 0;
+    return Math.min(CANDLE_MS, (Number(c.usedMs) || 0) + extra);
+  }
+  function renderCandle(){
+    const c = getCandleState();
+    const used = getCandleUsedMs();
+    if (c.on && used >= CANDLE_MS) {
+      c.on = false; c.litAt = 0; c.usedMs = CANDLE_MS;
+      saveState(st);
+    }
+    candleOn = !!c.on;
+    stage.classList.toggle('candle-on', candleOn);
+    const ratio = used / CANDLE_MS;
+    const imgIdx = ratio < 0.25 ? 1 : ratio < 0.50 ? 2 : ratio < 0.75 ? 3 : 4;
+    const cImg = $('dkCandleImg');
+    if (cImg) cImg.src = `images/sr-c${imgIdx}.webp`;
+    /* 불꽃 위치도 초 높이에 맞춰 조금씩 내려감 */
+    const fl = panelEl.querySelector('.dk-candle-flame');
+    if (fl) fl.style.top = (imgIdx === 1 ? 1 : imgIdx === 2 ? 12 : imgIdx === 3 ? 25 : 42) + '%';
+  }
+  function setCandle(on, withSound = false){
+    const c = getCandleState();
+    if (on) {
+      /* 다 탄 초면 새 초로 다시 켜기 */
+      if (getCandleUsedMs() >= CANDLE_MS) c.usedMs = 0;
+      c.on = true; c.litAt = Date.now();
+    } else {
+      c.usedMs = getCandleUsedMs();
+      c.on = false; c.litAt = 0;
+    }
+    saveState(st);
+    renderCandle();
+    if (withSound) playCandleSound(c.on);
+  }
+  function startCandleTick(){
+    if (candleTick) clearInterval(candleTick);
+    candleTick = setInterval(() => { if (openFlag) renderCandle(); }, 30000);
+  }
+  function stopCandleTick(){ if (candleTick) { clearInterval(candleTick); candleTick = null; } }
+
 
   /* 데이터 로더 */
   function loadPosts(){
@@ -639,8 +692,9 @@ export function mountDesk(panelEl, ctx = {}){
     return tracksPromise;
   }
 
-  /* 벽 액자 자동 넘김 */
-  function showFrame(idx){
+  /* 벽 액자: 고정(저장된 그림) 또는 입장 시 랜덤 1장, 모달에서 슬라이드/손 넘김/탭 고정 저장 */
+  let frameSliding = false;
+  function paintWallFrame(idx){
     if (!frameList.length) return;
     frameIdx = ((idx % frameList.length) + frameList.length) % frameList.length;
     const it = frameList[frameIdx];
@@ -650,18 +704,41 @@ export function mountDesk(panelEl, ctx = {}){
     frameLayer = 1 - frameLayer;
     nextEl.onload = () => { nextEl.classList.add('on'); prevEl.classList.remove('on'); };
     nextEl.src = it.img;
+  }
+  function showFrame(idx){
+    if (!frameList.length) return;
+    frameIdx = ((idx % frameList.length) + frameList.length) % frameList.length;
+    const it = frameList[frameIdx];
     if (!$('dkOvFrame').hidden) {
       $('dkFrameFullImg').src = it.img;
       $('dkFrameFullCap').textContent = it.title || it.date || '';
     }
   }
-  function startFrameLoop(){
-    stopFrameLoop();
+  function initWallFrame(){
     if (!frameList.length) return;
-    if (!$('dkFrameA').getAttribute('src') && !$('dkFrameB').getAttribute('src')) showFrame(0);
-    frameTimer = setInterval(() => { if (openFlag) showFrame(frameIdx + 1); }, 7000);
+    const saved = st.frameImg ? frameList.findIndex(it => it.img === st.frameImg) : -1;
+    const pick = saved >= 0 ? saved : Math.floor(Math.random() * frameList.length);
+    paintWallFrame(pick);
   }
-  function stopFrameLoop(){ if (frameTimer) { clearInterval(frameTimer); frameTimer = null; } }
+  function startFrameSlide(){
+    stopFrameSlide();
+    frameSliding = true;
+    const btn = $('dkFrameSlide'), prog = $('dkFrameProg');
+    if (btn) btn.textContent = '❚❚ 멈춤';
+    if (prog) { prog.classList.remove('run'); void prog.offsetWidth; prog.classList.add('run'); }
+    frameTimer = setInterval(() => {
+      if (!openFlag || $('dkOvFrame').hidden) { stopFrameSlide(); return; }
+      showFrame(frameIdx + 1);
+      if (prog) { prog.classList.remove('run'); void prog.offsetWidth; prog.classList.add('run'); }
+    }, 4000);
+  }
+  function stopFrameSlide(){
+    frameSliding = false;
+    if (frameTimer) { clearInterval(frameTimer); frameTimer = null; }
+    const btn = $('dkFrameSlide'), prog = $('dkFrameProg');
+    if (btn) btn.textContent = '▶ 슬라이드';
+    if (prog) prog.classList.remove('run');
+  }
 
   /* 카세트 재생기 */
   function syncMini(){
@@ -1015,7 +1092,12 @@ export function mountDesk(panelEl, ctx = {}){
   /* 이벤트 연결 */
     function syncScrollMotto(){
     const el = $('dkScrollTxt');
-    if (el) el.textContent = (st.motto && st.motto.trim()) ? st.motto.trim().slice(0, 5) : '가화만사성';
+    if (!el) return;
+    const t = (st.motto && st.motto.trim()) ? st.motto.trim().slice(0, 5) : '가화만사성';
+    el.textContent = t;
+    const len = Array.from(t).length;
+    el.style.letterSpacing = len <= 1 ? '0em' : len === 2 ? '.95em' : len === 3 ? '.55em' : len === 4 ? '.32em' : '.16em';
+    el.style.marginRight = len <= 1 ? '0' : el.style.letterSpacing;
   }
   syncScrollMotto();
   $('dkBtnScroll').addEventListener('click', () => {
@@ -1112,34 +1194,41 @@ export function mountDesk(panelEl, ctx = {}){
   $('dkTrClose').addEventListener('click', () => { $('dkOvTracks').hidden = true; });
   $('dkOvTracks').addEventListener('click', e => { if (e.target === $('dkOvTracks')) $('dkOvTracks').hidden = true; });
 
-  $('dkFrameClose').addEventListener('click', () => { $('dkOvFrame').hidden = true; });
-  $('dkFramePrev').addEventListener('click', () => showFrame(frameIdx - 1));
-  $('dkFrameNext').addEventListener('click', () => showFrame(frameIdx + 1));
-  $('dkOvFrame').addEventListener('click', e => { if (e.target === $('dkOvFrame')) $('dkOvFrame').hidden = true; });
-
-  function open(){
-    openFlag = true;
-    applyPhase();
-    /* 들어올 때는 등불·촛불 모두 꺼진 상태로 맞이 → 시간대에 맞는 어두움 */
-    setLamp(false, false);
-    setCandle(false, false);
-    loadPosts().then(() => startFrameLoop());
-    syncMini();
-  }
-  function close(){
-    openFlag = false;
-    setLamp(false, false);   /* 나갈 때 등불 자동 끄기 */
-    setCandle(false, false); /* 나갈 때 촛불 자동 끄기 */
-    stopFrameLoop();
-    $('dkOvBook').hidden = true;
-    $('dkOvTracks').hidden = true;
+  $('dkFrameClose').addEventListener('click', () => { stopFrameSlide(); $('dkOvFrame').hidden = true; });
+  $('dkFrameSlide').addEventListener('click', () => { if (frameSliding) stopFrameSlide(); else startFrameSlide(); });
+  $('dkFramePrev').addEventListener('click', () => { showFrame(frameIdx - 1); if (frameSliding) startFrameSlide(); });
+  $('dkFrameNext').addEventListener('click', () => { showFrame(frameIdx + 1); if (frameSliding) startFrameSlide(); });
+  $('dkOvFrame').addEventListener('click', e => { if (e.target === $('dkOvFrame')) { stopFrameSlide(); $('dkOvFrame').hidden = true; } });
+  /* 그림 자체를 누르면 벽 액자에 고정 저장 & 레이어 닫기 */
+  const frameMat = $('dkFrameMat');
+  let fmX = null, fmMoved = false;
+  frameMat.addEventListener('touchstart', e => {
+    fmX = e.touches && e.touches[0] ? e.touches[0].clientX : null;
+    fmMoved = false;
+  }, { passive: true });
+  frameMat.addEventListener('touchmove', e => {
+    if (fmX == null || !e.touches || !e.touches[0]) return;
+    if (Math.abs(e.touches[0].clientX - fmX) > 12) fmMoved = true;
+  }, { passive: true });
+  frameMat.addEventListener('touchend', e => {
+    if (fmX == null) return;
+    const dx = (e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientX : fmX) - fmX;
+    fmX = null;
+    if (Math.abs(dx) > 48) { showFrame(frameIdx + (dx < 0 ? 1 : -1)); if (frameSliding) startFrameSlide(); }
+  }, { passive: true });
+  frameMat.addEventListener('click', () => {
+    if (fmMoved) return;
+    const it = frameList[frameIdx];
+    if (!it) return;
+    st.frameImg = it.img;
+    saveState(st);
+    paintWallFrame(frameIdx);
+    stopFrameSlide();
     $('dkOvFrame').hidden = true;
-    $('dkOvMotto').hidden = true;
-  }
-  function handlePopState(){
-    if (!$('dkOvBook').hidden)   { $('dkOvBook').hidden = true; return true; }
+    toast('이 그림을 벽 액자에 고정해 두었습니다.');
+  });
     if (!$('dkOvTracks').hidden) { $('dkOvTracks').hidden = true; return true; }
-    if (!$('dkOvFrame').hidden)  { $('dkOvFrame').hidden = true; return true; }
+    if (!$('dkOvFrame').hidden)  { stopFrameSlide(); $('dkOvFrame').hidden = true; return true; }
     if (!$('dkOvMotto').hidden)  { $('dkOvMotto').hidden = true; return true; }
     return false;
   }
