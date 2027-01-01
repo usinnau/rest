@@ -1,4 +1,4 @@
-/* desk.js v270101-1336a — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 선택곡/랜덤 카세트)
+/* desk.js v270101-1342a — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -205,7 +205,7 @@ function injectStyles(){
 
 /* 벽 나무 액자 속 자동 넘김 그림 */
 .dk-frame-art{position:absolute;left:9.3%;top:29.9%;width:14.4%;height:14.6%;overflow:hidden;border-radius:1px;z-index:2;pointer-events:none;background:#efe7da;box-shadow:inset 0 0 4px rgba(60,42,20,.18)}
-.dk-frame-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease}
+.dk-frame-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:none}
 .dk-frame-art img.on{opacity:1}
 
 /* 방 어둠 덮개 (들어가면 불 꺼진 상태 — 시간대별 자연스러운 어두움) */
@@ -373,7 +373,7 @@ body.dark .dk-memo-ta{background:rgba(0,0,0,.22)}
   background:linear-gradient(145deg,#7d5230 0%,#5c3a1e 50%,#4a2c14 100%);
   border-radius:6px;
   box-shadow:0 24px 60px rgba(0,0,0,.68),inset 0 2px 3px rgba(255,222,175,.28),inset 0 -3px 6px rgba(0,0,0,.45)}
-.dk-frame-mat{background:#f5efe3;padding:12px;border-radius:2px;box-shadow:inset 0 2px 8px rgba(32,20,8,.34),0 0 0 2px #c8a66c}
+.dk-frame-mat{background:#f5efe3;padding:5px;border-radius:2px;box-shadow:inset 0 2px 8px rgba(32,20,8,.34),0 0 0 2px #c8a66c}
 .dk-frame-mat img{width:100%;display:block;max-height:60vh;object-fit:contain;background:#1a1612;box-shadow:inset 0 0 6px rgba(0,0,0,.35)}
 .dk-frame-cap{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 4px 0;color:#f3e8d6;font-size:12.5px}
 
@@ -794,7 +794,31 @@ export function mountDesk(panelEl, ctx = {}){
       if (tr) playTrack(tr);
     });
   }
+  let reelSyncTimer = null;
+  function syncCassetteReel(){
+    if (typeof ctx.getVoiceState === 'function') {
+      const vs = ctx.getVoiceState();
+      playing = !!vs.playing;
+      stage.classList.toggle('playing', playing);
+    }
+  }
+  function startReelSync(){
+    if (reelSyncTimer) clearInterval(reelSyncTimer);
+    reelSyncTimer = setInterval(() => { if (openFlag) syncCassetteReel(); }, 500);
+  }
+  function stopReelSync(){ if (reelSyncTimer) { clearInterval(reelSyncTimer); reelSyncTimer = null; } }
   function toggleCassette(){
+    if (typeof ctx.getVoiceState === 'function' && typeof ctx.toggleVoice === 'function') {
+      const vs = ctx.getVoiceState();
+      if (vs.hasTrack) {
+        const nowPlaying = ctx.toggleVoice();
+        playing = !!nowPlaying;
+        stage.classList.toggle('playing', playing);
+        cassetteActivated = true;
+        updateCassLabel();
+        return;
+      }
+    }
     const saved = getSavedVoiceIds();
     triggerVoiceMini(saved);
   }
@@ -1232,7 +1256,7 @@ export function mountDesk(panelEl, ctx = {}){
     openFlag = true;
     applyPhase();
     setLamp(false, false);
-    renderCandle(); startCandleTick();
+    renderCandle(); startCandleTick(); startReelSync(); syncCassetteReel();
     loadPosts().then(() => initWallFrame());
     syncMini();
   }
@@ -1240,6 +1264,7 @@ export function mountDesk(panelEl, ctx = {}){
     openFlag = false;
     setLamp(false, false);
     stopCandleTick();
+    stopReelSync();
     stopFrameSlide();
     $('dkOvBook').hidden = true;
     $('dkOvTracks').hidden = true;
