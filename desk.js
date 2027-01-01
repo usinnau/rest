@@ -1,4 +1,4 @@
-/* desk.js v270101-1848a — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
+/* desk.js v270101-1851b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -271,10 +271,10 @@ html.dk-forced-dark body{
 /* 투명 터치 영역들 */
 /* 세워진 연재 책 2권 (촛불 ~ 나무 기둥 사이 책상 위 안착) */
 .dk-series-img{position:absolute;left:22.4%;top:61.6%;width:13.2%;height:auto;z-index:5;pointer-events:none;transition:filter .5s ease;filter:drop-shadow(0 3px 5px rgba(18,12,6,.45))}
-.dk-stage[data-phase="morning"]:not(.lamp-on) .dk-series-img{filter:brightness(.88) drop-shadow(0 3px 5px rgba(18,12,6,.45))}
-.dk-stage[data-phase="day"]:not(.lamp-on) .dk-series-img{filter:brightness(.94) drop-shadow(0 3px 5px rgba(18,12,6,.45))}
-.dk-stage[data-phase="dusk"]:not(.lamp-on) .dk-series-img{filter:brightness(.66) drop-shadow(0 3px 5px rgba(18,12,6,.45))}
-.dk-stage[data-phase="night"]:not(.lamp-on) .dk-series-img{filter:brightness(.54) drop-shadow(0 3px 5px rgba(18,12,6,.45))}
+.dk-stage[data-phase="morning"]:not(.lamp-on) .dk-series-img{filter:brightness(.80) drop-shadow(0 3px 5px rgba(18,12,6,.45))}
+.dk-stage[data-phase="day"]:not(.lamp-on) .dk-series-img{filter:brightness(.88) drop-shadow(0 3px 5px rgba(18,12,6,.45))}
+.dk-stage[data-phase="dusk"]:not(.lamp-on) .dk-series-img{filter:brightness(.50) drop-shadow(0 3px 5px rgba(18,12,6,.45))}
+.dk-stage[data-phase="night"]:not(.lamp-on) .dk-series-img{filter:brightness(.42) drop-shadow(0 3px 5px rgba(18,12,6,.45))}
 .dk-hot-series-tea{left:22.2%;top:61.4%;width:6.2%;height:14.2%}
 .dk-hot-series-buddha{left:28.4%;top:61.4%;width:7.4%;height:14.2%}
 
@@ -443,6 +443,10 @@ body.dark .dk-memo-ta{background:rgba(0,0,0,.22)}
 .dk-tape-stack{position:absolute;left:82.5%;top:87.0%;width:24%;height:8.5%;z-index:8;
   transform:translate(-50%,-50%);padding:0;background:none;border:none;cursor:pointer;animation:dkTapeIn .35s ease}
 .dk-tape-stack[hidden]{display:none}
+.dk-stage[data-phase="morning"]:not(.lamp-on) .dk-tape-stack{filter:brightness(.80)}
+.dk-stage[data-phase="day"]:not(.lamp-on) .dk-tape-stack{filter:brightness(.88)}
+.dk-stage[data-phase="dusk"]:not(.lamp-on) .dk-tape-stack{filter:brightness(.50)}
+.dk-stage[data-phase="night"]:not(.lamp-on) .dk-tape-stack{filter:brightness(.42)}
 .dk-mini-tape{position:absolute;width:46%;height:auto;pointer-events:none;
   filter:drop-shadow(1px 3px 3px rgba(14,8,4,.62));transition:transform .2s ease}
 .dk-mini-tape.t1{left:4%;top:12%;transform:perspective(220px) rotateX(58deg) rotateZ(-18deg)}
