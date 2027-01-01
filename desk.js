@@ -1,4 +1,4 @@
-/* desk.js v270101-1825a — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
+/* desk.js v270101-1830a — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -260,6 +260,12 @@ html.dk-forced-dark body{
 .dk-reel.r2{left:84.8%;top:74.9%}
 .dk-stage.playing .dk-reel{opacity:.9;animation:dkSpin 2.6s linear infinite}
 @keyframes dkSpin{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+/* 카세트 재생 LED (등 켜짐/꺼짐 무관하게 항상 위에 표시) */
+.dk-cass-led{position:absolute;left:80.98%;top:78.26%;width:1.4%;aspect-ratio:1/1;border-radius:50%;transform:translate(-50%,-50%);
+  pointer-events:none;z-index:9;background:radial-gradient(circle at 38% 35%,#4a3e38,#241c18);box-shadow:inset 0 0 1px rgba(0,0,0,.7);opacity:.62;transition:opacity .3s ease,background .3s ease,box-shadow .3s ease}
+.dk-stage.playing .dk-cass-led{background:radial-gradient(circle at 38% 35%,#ffd4c8 0%,#ff5c3d 50%,#c42814 100%);
+  box-shadow:0 0 4px #ff5c3d,0 0 9px rgba(255,92,61,.75),0 0 15px rgba(255,120,80,.4);animation:dkLedBlink 2.4s ease-in-out infinite}
+@keyframes dkLedBlink{0%,100%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}50%{opacity:.28;transform:translate(-50%,-50%) scale(.94)}}
 
 /* 투명 터치 영역들 */
 /* 세워진 연재 책 2권 (촛불 ~ 나무 기둥 사이) */
@@ -544,6 +550,7 @@ export function mountDesk(panelEl, ctx = {}){
         </div>
         <div class="dk-reel r1" aria-hidden="true"></div>
         <div class="dk-reel r2" aria-hidden="true"></div>
+        <span class="dk-cass-led" aria-hidden="true"></span>
         <span class="dk-hint">등불을 눌러 보세요</span>
 
         <button type="button" class="dk-scroll-btn" id="dkBtnScroll" aria-label="가로 족자 글귀 적기"><span class="dk-scroll-txt" id="dkScrollTxt">가화만사성</span><i class="dk-scroll-seal" aria-hidden="true"></i></button>
