@@ -1,4 +1,4 @@
-/* desk.js v270101-1711a — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 선택곡/랜덤 카세트)
+/* desk.js v270101-1716a — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -290,7 +290,7 @@ html.dk-forced-dark body{
 .dk-mini-btn{border:1px solid var(--line,#e2d8ca);background:transparent;color:var(--ink,#2d2720);border-radius:999px;padding:4px 9px;font-size:11.5px;cursor:pointer;flex:0 0 auto}
 
 /* 공통 오버레이 (펼친 책 · 액자 크게 · 카세트 목록) */
-.dk-ov{position:fixed;inset:0;z-index:120;background:rgba(16,13,10,.72);display:flex;align-items:center;justify-content:center;padding:14px;backdrop-filter:blur(4px)}
+.dk-ov{position:fixed;inset:0;z-index:120;background:rgba(16,13,10,.72);display:flex;align-items:center;justify-content:center;padding:14px;backdrop-filter:blur(4px);overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-x pan-y pinch-zoom}
 .dk-ov[hidden]{display:none}
 .dk-sheet{position:relative;width:100%;max-width:440px;max-height:80vh;background:#fbf5ea;color:#2b241c;border:1px solid #d9cbb6;border-radius:18px;box-shadow:0 18px 48px rgba(0,0,0,.38);display:flex;flex-direction:column;overflow:hidden}
 body.dark .dk-sheet{background:#231e19;color:#efe7d8;border-color:#44392c}
@@ -322,7 +322,7 @@ body.dark .dk-book-sheet{background:#221d17;border-color:#534535;
 .dk-sh-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;border-bottom:1px solid rgba(120,96,65,.2)}
 .dk-sh-title{font-family:'Hahmlet',serif;font-size:14.5px;font-weight:600;display:flex;align-items:center;gap:6px}
 .dk-sh-x{border:0;background:rgba(120,96,65,.14);color:inherit;border-radius:999px;width:26px;height:26px;font-size:13px;cursor:pointer}
-.dk-sh-body{flex:1 1 auto;overflow-y:auto;padding:13px 16px;font-size:14.5px;line-height:1.78;overscroll-behavior:contain;touch-action:pan-y pinch-zoom}
+.dk-sh-body{flex:1 1 auto;overflow-y:auto;padding:13px 16px;font-size:14.5px;line-height:1.78;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom}
 .dk-sh-body img{width:100%;max-height:210px;object-fit:cover;border-radius:12px;margin-bottom:10px}
 .dk-sh-body h4{font-family:'Hahmlet',serif;font-size:17px;line-height:1.4;margin:0 0 6px}
 .dk-sh-meta{font-size:12px;opacity:.7;margin-bottom:10px}
@@ -1463,22 +1463,8 @@ function playWindowBump(kind){
   /* 책·액자·목록 레이어가 떠 있는 동안 뒷배경 스크롤 완전 잠금 */
   /* _bgLocked declared above syncBookZoom */
   function syncBgScrollLock(){
-    const anyOpen = ['dkOvBook','dkOvTracks','dkOvFrame','dkOvMotto'].some(id => {
-      const el = $(id); return el && !el.hidden;
-    });
-    const isZoomed = !!(window.visualViewport && window.visualViewport.scale > 1.01);
-    const shouldLock = anyOpen && !isZoomed;
-    if (shouldLock && !_bgLocked) {
-      _prevBodyOverflow = document.body.style.overflow;
-      _prevHtmlOverflow = document.documentElement.style.overflow;
-      document.body.style.overflow = 'hidden';
-      document.documentElement.style.overflow = 'hidden';
-      _bgLocked = true;
-    } else if (!shouldLock && _bgLocked) {
-      document.body.style.overflow = _prevBodyOverflow;
-      document.documentElement.style.overflow = _prevHtmlOverflow;
-      _bgLocked = false;
-    }
+    /* 삼성 인터넷·크롬에서 html/body overflow:hidden 은 확대(pinch-zoom) 후 화면 이동까지 잠그므로
+       오버레이·본문의 overscroll-behavior:contain + touch-action:pan-x pan-y pinch-zoom 으로만 제어 */
   }
   ['dkOvBook','dkOvTracks','dkOvFrame','dkOvMotto'].forEach(id => {
     const el = $(id);
