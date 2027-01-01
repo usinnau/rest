@@ -237,6 +237,8 @@ html.dk-forced-dark body{
 .dk-tag-candle{left:18.4%;top:83.0%}
 
 .dk-lamp-front{position:absolute;left:78.2%;top:15.4%;width:12.0%;height:15.2%;z-index:6;pointer-events:none;transition:filter .5s ease}
+.dk-lamp-cord{position:absolute;left:84.15%;top:0;width:2.4px;height:15.8%;z-index:9;pointer-events:none;
+  background:linear-gradient(90deg,#2b1f14,#4b3826,#2b1f14);box-shadow:1px 0 2px rgba(10,6,3,.28)}
 .dk-stage.lamp-on .dk-lamp-front{filter:brightness(1.22) drop-shadow(0 0 12px rgba(255,212,118,.8))}
 /* 등불 자체 은은한 숨결 */
 .dk-lamp-halo{position:absolute;left:76.8%;top:14.2%;width:15%;height:17%;border-radius:50%;pointer-events:none;z-index:5;opacity:0;transition:opacity .6s ease;
@@ -478,6 +480,7 @@ export function mountDesk(panelEl, ctx = {}){
         <div class="dk-glow" aria-hidden="true"></div>
         <div class="dk-candle-glow" aria-hidden="true"></div>
         <img class="dk-lamp-front" src="images/desk-lantern.webp?v=270101b" alt="" draggable="false">
+        <div class="dk-lamp-cord" aria-hidden="true"></div>
         <div class="dk-lamp-halo" aria-hidden="true"></div>
         <div class="dk-candle-wrap" aria-hidden="true">
           <div class="dk-candle-flame"></div>
@@ -643,8 +646,23 @@ export function mountDesk(panelEl, ctx = {}){
             const t = Date.parse(it.publishAt);
             return isNaN(t) || t <= now;
           });
-          /* 오래된 글부터 1쪽으로 두면 책장처럼 넘기기 자연스러움 */
-          posts = vis.slice().sort((a,b) => String(a.date||'').localeCompare(String(b.date||'')) || String(a.slot||'').localeCompare(String(b.slot||'')));
+          /* 오래된 글부터 1쪽으로 두면 책장처럼 넘기기 자연스러움 — 2장(kBody) 있는 글은 2장 모두 펼침 */
+          const sorted = vis.slice().sort((a,b) => String(a.date||'').localeCompare(String(b.date||'')) || String(a.slot||'').localeCompare(String(b.slot||'')));
+          posts = [];
+          sorted.forEach(it => {
+            const hasK = !!(it.kBody && String(it.kBody).trim());
+            posts.push({ ...it, _pageNo: 1, _hasPair: hasK });
+            if (hasK) {
+              posts.push({
+                ...it,
+                title: it.kTitle || it.title,
+                body: it.kBody,
+                source: '쉼터 · 두 번째 이야기',
+                _pageNo: 2,
+                _hasPair: true
+              });
+            }
+          });
           frameList = vis.filter(it => it.img).slice(0, 40);
           return posts;
         })
@@ -936,12 +954,13 @@ export function mountDesk(panelEl, ctx = {}){
       if (bookIdx < 0) bookIdx = 0;
       if (bookIdx >= list.length) bookIdx = list.length - 1;
       const p = list[bookIdx];
-      st.postKey = (p.date || '') + '_' + (p.slot || '');
+      st.postKey = (p.date || '') + '_' + (p.slot || '') + (p._pageNo === 2 ? '_2' : '');
       saveState(st);
+      const pairTag = p._hasPair ? ` · ${p._pageNo}/2장` : '';
       bookBody.innerHTML = `
         ${p.img ? `<img src="${esc(p.img)}" alt="">` : ''}
         <h4>${esc(p.title || '')}</h4>
-        <div class="dk-sh-meta">${esc(p.date || '')}${p.source ? ' · ' + esc(p.source) : ''}</div>
+        <div class="dk-sh-meta">${esc(p.date || '')}${p.source ? ' · ' + esc(p.source) : ''}${pairTag}</div>
         <div class="dk-sh-text">${esc(p.body || '')}</div>
       `;
       bookBody.scrollTop = 0;
