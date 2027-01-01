@@ -1026,7 +1026,7 @@ export function mountDesk(panelEl, ctx = {}){
   async function loadSeries(){
     if (seriesCache) return seriesCache;
     try {
-      const r = await fetch('series-data.json?v=270101a', { cache: 'no-cache' });
+      const r = await fetch('series-data.json?v=270101b', { cache: 'no-cache' });
       if (r.ok) seriesCache = await r.json();
     } catch(e){}
     return seriesCache;
