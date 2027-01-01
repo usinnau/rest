@@ -1196,6 +1196,8 @@ export function mountDesk(panelEl, ctx = {}){
   }
   syncScrollMotto();
   $('dkBtnScroll').addEventListener('click', () => {
+    tempMottoFont = Number(st.mottoFont) || 0;
+    syncMottoDots(tempMottoFont);
     $('dkMottoIn').value = (st.motto || '').slice(0, 5);
     $('dkOvMotto').hidden = false;
     setTimeout(() => $('dkMottoIn').focus(), 40);
@@ -1205,6 +1207,7 @@ export function mountDesk(panelEl, ctx = {}){
   const saveMotto = () => {
     const v = $('dkMottoIn').value.trim().slice(0, 5);
     st.motto = v || '가화만사성';
+    st.mottoFont = tempMottoFont;
     saveState(st); syncScrollMotto();
     $('dkOvMotto').hidden = true;
     toast(`‘${st.motto}’ 족자를 걸었습니다.`);
