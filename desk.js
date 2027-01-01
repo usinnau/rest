@@ -1,4 +1,4 @@
-/* desk.js v270101-1362a — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 선택곡/랜덤 카세트)
+/* desk.js v270101-1370a — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -161,11 +161,12 @@ function injectStyles(){
   const s = document.createElement('style');
   s.id = 'desk-styles';
   s.textContent = `
-#panel-desk{margin:0 -14px;padding:12px 14px 64px;margin-bottom:-24px;border-radius:0;min-height:calc(100vh - 180px);
+html.dk-forced-dark body{
   background:
-    repeating-linear-gradient(45deg, rgba(212,182,126,.05) 0 1px, transparent 1px 16px),
-    repeating-linear-gradient(-45deg, rgba(212,182,126,.05) 0 1px, transparent 1px 16px),
-    radial-gradient(ellipse at 50% 10%, #2a241d 0%, #171310 66%, #100d0a 100%)}
+    repeating-linear-gradient(45deg, rgba(212,182,126,.042) 0 1px, transparent 1px 16px),
+    repeating-linear-gradient(-45deg, rgba(212,182,126,.042) 0 1px, transparent 1px 16px),
+    radial-gradient(ellipse at 50% 10%, #2a241d 0%, #171310 66%, #100d0a 100%) !important}
+#panel-desk{padding:8px 0 28px;background:transparent}
 .dk-wrap{position:relative;max-width:460px;margin:0 auto;padding:8px 10px 16px}
 .dk-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;padding:0 2px}
 .dk-title{font-family:'Hahmlet',serif;font-size:16px;font-weight:600;color:var(--ink,#2d2720);display:flex;align-items:center;gap:6px}
@@ -471,7 +472,7 @@ export function mountDesk(panelEl, ctx = {}){
         <div class="dk-dim" aria-hidden="true"></div>
         <div class="dk-glow" aria-hidden="true"></div>
         <div class="dk-candle-glow" aria-hidden="true"></div>
-        <img class="dk-lamp-front" src="images/desk-lantern.webp?v=270101a" alt="" draggable="false">
+        <img class="dk-lamp-front" src="images/desk-lantern.webp?v=270101b" alt="" draggable="false">
         <div class="dk-lamp-halo" aria-hidden="true"></div>
         <div class="dk-candle-wrap" aria-hidden="true">
           <div class="dk-candle-flame"></div>
@@ -1246,8 +1247,24 @@ export function mountDesk(panelEl, ctx = {}){
     toast('이 그림을 벽 액자에 고정해 두었습니다.');
   });
 
+  let prevThemeAttr = null;
+  function enterDeskTheme(){
+    const el = document.documentElement;
+    if (prevThemeAttr === null) prevThemeAttr = el.hasAttribute('data-theme') ? el.getAttribute('data-theme') : '';
+    el.setAttribute('data-theme', 'dark');
+    el.classList.add('dk-forced-dark');
+  }
+  function exitDeskTheme(){
+    const el = document.documentElement;
+    el.classList.remove('dk-forced-dark');
+    if (prevThemeAttr === null) return;
+    if (prevThemeAttr === '') el.removeAttribute('data-theme');
+    else el.setAttribute('data-theme', prevThemeAttr);
+    prevThemeAttr = null;
+  }
   function open(){
     openFlag = true;
+    enterDeskTheme();
     applyPhase();
     setLamp(false, false);
     renderCandle(); startCandleTick(); startReelSync(); syncCassetteReel();
@@ -1256,6 +1273,7 @@ export function mountDesk(panelEl, ctx = {}){
   }
   function close(){
     openFlag = false;
+    exitDeskTheme();
     setLamp(false, false);
     stopCandleTick();
     stopReelSync();
