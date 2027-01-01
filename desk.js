@@ -237,8 +237,7 @@ html.dk-forced-dark body{
 .dk-tag-candle{left:18.4%;top:83.0%}
 
 .dk-lamp-front{position:absolute;left:78.2%;top:15.4%;width:12.0%;height:15.2%;z-index:6;pointer-events:none;transition:filter .5s ease}
-.dk-lamp-cord{position:absolute;left:84.15%;top:0;width:2.4px;height:15.8%;z-index:9;pointer-events:none;
-  background:linear-gradient(90deg,#2b1f14,#4b3826,#2b1f14);box-shadow:1px 0 2px rgba(10,6,3,.28)}
+.dk-lamp-cord{position:absolute;left:83.912%;top:0;width:0.579%;height:16.146%;z-index:9;pointer-events:none;display:block}
 .dk-stage.lamp-on .dk-lamp-front{filter:brightness(1.22) drop-shadow(0 0 12px rgba(255,212,118,.8))}
 /* 등불 자체 은은한 숨결 */
 .dk-lamp-halo{position:absolute;left:76.8%;top:14.2%;width:15%;height:17%;border-radius:50%;pointer-events:none;z-index:5;opacity:0;transition:opacity .6s ease;
@@ -480,7 +479,7 @@ export function mountDesk(panelEl, ctx = {}){
         <div class="dk-glow" aria-hidden="true"></div>
         <div class="dk-candle-glow" aria-hidden="true"></div>
         <img class="dk-lamp-front" src="images/desk-lantern.webp?v=270101b" alt="" draggable="false">
-        <div class="dk-lamp-cord" aria-hidden="true"></div>
+        <img class="dk-lamp-cord" src="images/desk-cord.webp?v=270101a" alt="" draggable="false">
         <div class="dk-lamp-halo" aria-hidden="true"></div>
         <div class="dk-candle-wrap" aria-hidden="true">
           <div class="dk-candle-flame"></div>
