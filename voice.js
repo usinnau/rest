@@ -1,4 +1,4 @@
-/* voice.js v270101-1108b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v270101-1110b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    [공용 가사/싱크] 가사 쪼개기·하이라이트 규칙은 voice-cues.js 한 곳만 수정 (senior.html 과 동시 반영)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
@@ -1763,7 +1763,9 @@ export function mountVoice(panelEl, ctx){
     }
     if (!miniPickEl.hidden){ closeMiniPick(); return; }
     const mr = mini.getBoundingClientRect();
-    miniPickEl.style.bottom = Math.max(52, window.innerHeight - mr.top + 2) + 'px';
+    const tocBtn = document.getElementById('nkFloatTocBtn');
+    const tocGap = (tocBtn && !tocBtn.hidden) ? tocBtn.offsetHeight + 12 : 2;
+    miniPickEl.style.bottom = Math.max(52, window.innerHeight - mr.top + tocGap) + 'px';
     miniPickEl.hidden = false;
     paintMiniPick();
   }
