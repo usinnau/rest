@@ -280,7 +280,7 @@ html.dk-forced-dark body{
 .dk-book-nikaya{left:37.6%;top:74.4%;width:17.4%;z-index:5;filter:drop-shadow(0 2px 4px rgba(18,12,6,.38))}
 .dk-book-memo{left:52.6%;top:75.0%;width:19.2%;z-index:6;filter:drop-shadow(0 3px 5px rgba(18,12,6,.42))}
 .dk-book-memo img{width:100%;height:auto;display:block;pointer-events:none}
-.dk-memo-yr{position:absolute;left:47.5%;top:41.5%;transform:translate(-50%,-50%) rotate(-5.7deg) skewX(8deg);font-family:'Hahmlet','Noto Serif KR',serif;font-size:clamp(6.8px,1.75vw,9px);font-weight:600;letter-spacing:.08em;color:rgba(229,202,138,.88);text-shadow:0 1px 1px rgba(40,20,10,.45);pointer-events:none;white-space:nowrap;line-height:1}
+.dk-memo-yr{position:absolute;left:51.0%;top:42.5%;transform:translate(-50%,-50%) rotate(-14.2deg) skewX(28deg) scaleY(0.84);font-family:'Hahmlet','Noto Serif KR',serif;font-size:clamp(6.8px,1.75vw,9px);font-weight:600;letter-spacing:.08em;color:rgba(229,202,138,.88);text-shadow:0 1px 1px rgba(40,20,10,.45);pointer-events:none;white-space:nowrap;line-height:1}
 .dk-stage[data-phase="morning"]:not(.lamp-on) .dk-book-img{filter:brightness(.80) drop-shadow(0 3px 5px rgba(18,12,6,.45))}
 .dk-stage[data-phase="day"]:not(.lamp-on) .dk-book-img{filter:brightness(.88) drop-shadow(0 3px 5px rgba(18,12,6,.45))}
 .dk-stage[data-phase="dusk"]:not(.lamp-on) .dk-book-img{filter:brightness(.50) drop-shadow(0 3px 5px rgba(18,12,6,.45))}
@@ -570,7 +570,7 @@ export function mountDesk(panelEl, ctx = {}){
         <img class="dk-book-img dk-book-tea" id="dkImgTea" src="images/desk-book-tea.webp?v=270102b" alt="" draggable="false">
         <img class="dk-book-img dk-book-buddha" id="dkImgBuddha" src="images/desk-book-buddha.webp?v=270102b" alt="" draggable="false">
         <img class="dk-book-img dk-book-post" id="dkImgPost" src="images/desk-book-post.webp?v=270102b" alt="" draggable="false">
-        <img class="dk-book-img dk-book-nikaya" id="dkImgNikaya" src="images/desk-book-nikaya.webp?v=270102b" alt="" draggable="false">
+        <img class="dk-book-img dk-book-nikaya" id="dkImgNikaya" src="images/desk-book-nikaya.webp?v=270102c" alt="" draggable="false">
         <div class="dk-book-img dk-book-memo" id="dkImgMemo"><img src="images/desk-book-memo.webp?v=270102b" alt="" draggable="false"><span class="dk-memo-yr" id="dkMemoYr">2027</span></div>
         <div class="dk-lamp-halo" aria-hidden="true"></div>
         <div class="dk-candle-wrap" aria-hidden="true">
