@@ -1,4 +1,4 @@
-/* desk.js v270101-1753b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 선택곡/랜덤 카세트)
+/* desk.js v270101-1754b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -1159,21 +1159,23 @@ export function mountDesk(panelEl, ctx = {}){
     return inner;
   };
   const applyBookZoom = () => {
-    const inner = bookBody.querySelector(':scope > .dk-zoom-inner');
+    const sheet = $('dkBookSheet');
     if (bZoom.scale <= 1.01) {
       bZoom.scale = 1; bZoom.x = 0; bZoom.y = 0;
       bookBody.classList.remove('dk-pinch-on');
-      if (inner) { inner.style.transition = ''; inner.style.transform = ''; }
+      if (sheet) { sheet.style.transition = ''; sheet.style.transform = ''; }
       return;
     }
     bookBody.classList.add('dk-pinch-on');
-    const maxX = Math.max(0, bookBody.clientWidth * (bZoom.scale - 1) * 0.65);
-    const maxY = Math.max(0, (inner ? inner.scrollHeight : bookBody.scrollHeight) * bZoom.scale * 0.65);
+    const maxX = Math.max(0, (sheet ? sheet.clientWidth : bookBody.clientWidth) * (bZoom.scale - 1) * 0.65);
+    const maxY = Math.max(0, (sheet ? sheet.clientHeight : bookBody.clientHeight) * (bZoom.scale - 1) * 0.65);
     bZoom.x = Math.min(maxX + 40, Math.max(-maxX - 40, bZoom.x));
     bZoom.y = Math.min(maxY + 40, Math.max(-maxY - 40, bZoom.y));
-    if (inner) {
-      inner.style.transition = 'none';
-      inner.style.transform = `translate3d(${bZoom.x.toFixed(1)}px, ${bZoom.y.toFixed(1)}px, 0) scale(${bZoom.scale.toFixed(3)})`;
+    if (sheet) {
+      sheet.style.transition = 'none';
+      sheet.style.transformOrigin = 'center center';
+      sheet.style.willChange = 'transform';
+      sheet.style.transform = `translate3d(${bZoom.x.toFixed(1)}px, ${bZoom.y.toFixed(1)}px, 0) scale(${bZoom.scale.toFixed(3)})`;
     }
   };
   const resetBookZoom = () => { bZoom = { scale: 1, x: 0, y: 0 }; zMode = ''; applyBookZoom(); };
