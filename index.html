@@ -1174,6 +1174,8 @@ function openExternalBrowser(info){
   <section id="diagramPanel" class="panel" hidden></section>
   <!-- ======================= PANEL: 음성공양 (voice.js가 열 때 채웁니다) ======================= -->
   <section id="panel-voice" class="panel" role="tabpanel" hidden></section>
+  <!-- ======================= PANEL: 내 방 (desk.js가 열 때 채웁니다) ======================= -->
+  <section id="panel-desk" class="panel" role="tabpanel" hidden></section>
 
   <footer>
     <div class="foot-menu3">
@@ -1183,7 +1185,10 @@ function openExternalBrowser(info){
       <button id="openCandleTabBtn" type="button" aria-label="소원촛불 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1.8 2 2.7 3.6 2.7 5.2a2.7 2.7 0 1 1-5.4 0C9.3 6.6 10.2 5 12 3Z"/><path d="M8 13h8v7a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1Z"/><path d="M5 21h14"/></svg><b>소원</b><span>매일 초 밝히기</span></button>
       <button id="openJaeTabBtn" type="button" aria-label="영가 49재 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 21V9l5-5 5 5v12"/><path d="M4 21h16"/><path d="M12 10v6M9.5 13h5"/></svg><b>재</b><span>위패·영가 모시기</span></button>
       <button id="openNikayaTabBtn" type="button" aria-label="초기경전 니까야 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><b>니까야</b><span>초기경전 읽기</span><i class="menu-new-badge" id="nikayaMenuBadge" aria-hidden="true" hidden></i></button>
-      <button id="openVoiceTabBtn" type="button" class="fm-wide" aria-label="음성공양 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg><b>음성공양</b><span>글로 올린 마음 · 새벽 노래</span></button>
+      <div style="grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <button id="openVoiceTabBtn" type="button" class="fm-wide" aria-label="음성공양 열기" style="grid-column:auto;padding:9px 8px;gap:6px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg><b>음성공양</b></button>
+        <button id="openDeskTabBtn" type="button" class="fm-wide" aria-label="내 방 열기" style="grid-column:auto;padding:9px 8px;gap:6px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 4l9 6.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9 20v-6h6v6"/></svg><b>내 방</b></button>
+      </div>
     </div>
     <div class="fm">쉼터 · 休</div>
     <p>매일 아침·점심·저녁, 짧은 글 한 편과 함께.<br>
@@ -1770,7 +1775,7 @@ function bumpWithActive(d, field){
 
 /* ---------- 분리 페이지 공통 로더 표 (두 번째 분리부터 등록, 다이어그램 기존 방식 유지) ---------- */
 /* 파일별 버전: 수정한 파일의 버전만 올립니다. 하단 표시는 본채·페이지 중 가장 최신을 자동으로 골라 보여주므로 따로 기입하지 않습니다. */
-const PAGE_VERS = { candle:'v261231-1334a', jae:'v261231-1334a', bow:'v261226-1302b', sagyeong:'v261228-1812a', lantern:'v261231-1334a', breath:'v270101-0850a', cal:'v261231-1334a', today:'v261228-0844b', nikaya:'v261229-1334b', diagram:'v261228-1949a', voice:'v270101-1116b' };
+const PAGE_VERS = { candle:'v261231-1334a', jae:'v261231-1334a', bow:'v261226-1302b', sagyeong:'v261228-1812a', lantern:'v261231-1334a', breath:'v270101-0850a', cal:'v261231-1334a', today:'v261228-0844b', nikaya:'v261229-1334b', diagram:'v261228-1949a', voice:'v270101-1116b', desk:'v270101-1230a' };
 const PAGE_LOADERS = {
   candle: {
     panelId: 'panel-candle',
@@ -1946,6 +1951,19 @@ const PAGE_LOADERS = {
       radio: { stop: () => radioStop({ keep: true }) }, isAdminUrl: IS_ADMIN_URL,
       mask: { text: maskAddressInText, name: maskPersonName }, nick: { get: storedNick, save: saveNickname }
     })
+  },
+  desk: {
+    panelId: 'panel-desk',
+    label: '내 방',
+    openBtnId: 'openDeskTabBtn',
+    scrollToPanel: true,
+    load: () => import('./desk.js?v=' + PAGE_VERS.desk),
+    mount: (m, panelEl) => m.mountDesk(panelEl, {
+      toast,
+      radio: { stop: () => radioStop({ keep: true }) },
+      typoGuardUrl: './typo-guard.js?v=261231-1334a',
+      onClose: () => showTab('today')
+    })
   }
 };
 let nikayaApi = null;
@@ -2053,7 +2071,7 @@ Object.entries(PAGE_LOADERS).forEach(([name, cfg]) => {
    ============================================================ */
 function showTab(name, opts={}){
   if (name === 'bowReal') name = 'bow';
-  const map = { today:'panel-today', breath:'panel-breath', cal:'panel-cal', lantern:'panel-lantern', candle:'panel-candle', jae:'panel-jae', bow:'panel-bow-real', nikaya:'panel-nikaya', sagyeong:'panel-sagyeong', diagram:'diagramPanel', voice:'panel-voice' };
+  const map = { today:'panel-today', breath:'panel-breath', cal:'panel-cal', lantern:'panel-lantern', candle:'panel-candle', jae:'panel-jae', bow:'panel-bow-real', nikaya:'panel-nikaya', sagyeong:'panel-sagyeong', diagram:'diagramPanel', voice:'panel-voice', desk:'panel-desk' };
   if (!map[name]) name = 'today';
   if (name === 'today'){ const hi = $('#heroImg'); if (hi) hi.loading = 'eager'; }
   const prevTab = state.tab;
