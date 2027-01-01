@@ -1,4 +1,4 @@
-/* desk.js v270101-1305a — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 선택곡/랜덤 카세트)
+/* desk.js v270101-1312a — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -52,31 +52,42 @@ function playLanternSound(on){
     if (_ac.state === 'suspended') _ac.resume().catch(()=>{});
     const now = _ac.currentTime;
 
-    /* 1) 나무/한지 스위치의 짧은 톡 소리 */
-    const clickOsc = _ac.createOscillator();
-    const clickGain = _ac.createGain();
-    clickOsc.type = 'triangle';
-    clickOsc.frequency.setValueAtTime(on ? 520 : 340, now);
-    clickOsc.frequency.exponentialRampToValueAtTime(on ? 210 : 140, now + 0.045);
-    clickGain.gain.setValueAtTime(0.0001, now);
-    clickGain.gain.linearRampToValueAtTime(on ? 0.11 : 0.08, now + 0.005);
-    clickGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
-    clickOsc.connect(clickGain); clickGain.connect(_ac.destination);
-    clickOsc.start(now); clickOsc.stop(now + 0.06);
-
-    /* 2) 켜질 때만 아주 잔잔한 따뜻한 울림 */
+    /* 옛 나무 등 스위치 '딸깍' (이중 목재 탭 — 전자음 없음) */
+    const tap = (offset, freq, vol, dur) => {
+      const len = Math.floor(_ac.sampleRate * dur);
+      const buf = _ac.createBuffer(1, len, _ac.sampleRate);
+      const ch = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.22));
+      }
+      const src = _ac.createBufferSource(); src.buffer = buf;
+      const bp = _ac.createBiquadFilter();
+      bp.type = 'bandpass'; bp.frequency.value = freq; bp.Q.value = 3.2;
+      const g = _ac.createGain();
+      g.gain.setValueAtTime(vol, now + offset);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + offset + dur);
+      src.connect(bp); bp.connect(g); g.connect(_ac.destination);
+      src.start(now + offset);
+    };
     if (on) {
-      const bell = _ac.createOscillator();
-      const bg = _ac.createGain();
-      bell.type = 'sine';
-      bell.frequency.setValueAtTime(659.25, now + 0.015);
-      bell.frequency.exponentialRampToValueAtTime(654, now + 0.45);
-      bg.gain.setValueAtTime(0.0001, now + 0.015);
-      bg.gain.linearRampToValueAtTime(0.04, now + 0.05);
-      bg.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
-      bell.connect(bg); bg.connect(_ac.destination);
-      bell.start(now + 0.015); bell.stop(now + 0.58);
+      tap(0, 740, 0.16, 0.045);       /* 딸 */
+      tap(0.055, 520, 0.19, 0.055);   /* 깍 */
+    } else {
+      tap(0, 480, 0.15, 0.050);       /* 툭 */
+      tap(0.050, 310, 0.12, 0.060);   /* 낮게 닫힘 */
     }
+
+    /* 한지 등갓이 미세하게 울리는 낮은 여운 */
+    const body = _ac.createOscillator();
+    const bg = _ac.createGain();
+    body.type = 'triangle';
+    body.frequency.setValueAtTime(on ? 165 : 122, now + 0.02);
+    body.frequency.exponentialRampToValueAtTime(on ? 118 : 88, now + 0.14);
+    bg.gain.setValueAtTime(0.0001, now + 0.02);
+    bg.gain.linearRampToValueAtTime(on ? 0.045 : 0.032, now + 0.04);
+    bg.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+    body.connect(bg); bg.connect(_ac.destination);
+    body.start(now + 0.02); body.stop(now + 0.18);
   } catch(e){}
 }
 
@@ -220,7 +231,7 @@ function injectStyles(){
 .dk-stage.lamp-on .dk-lamp-off-veil{opacity:0}
 
 /* 책상 위 구석 독립 소원촛불 (책상 나무 위 안착, 공중부양 해소) */
-.dk-candle-wrap{position:absolute;left:9.8%;top:69.6%;width:8.4%;z-index:6;pointer-events:none;transform-origin:center bottom;filter:drop-shadow(0 3px 4px rgba(16,10,6,.52))}
+.dk-candle-wrap{position:absolute;left:14.2%;top:69.6%;width:8.4%;z-index:6;pointer-events:none;transform-origin:center bottom;filter:drop-shadow(0 3px 4px rgba(16,10,6,.52))}
 .dk-candle-wrap img{width:100%;display:block;opacity:.88;transition:opacity .45s,filter .45s}
 .dk-stage.candle-on .dk-candle-wrap img{opacity:1;filter:brightness(1.12)}
 .dk-candle-flame{position:absolute;left:50%;top:1%;width:9px;height:14px;transform:translateX(-50%);border-radius:50% 50% 45% 45% / 68% 68% 32% 32%;
@@ -231,8 +242,8 @@ function injectStyles(){
 .dk-candle-glow{position:absolute;inset:0;pointer-events:none;z-index:4;opacity:0;transition:opacity .6s ease;
   background:radial-gradient(circle at 15.9% 73.5%, rgba(255,214,132,.62) 0%, rgba(255,172,72,.26) 16%, rgba(255,140,48,.07) 34%, transparent 56%)}
 .dk-stage.candle-on .dk-candle-glow{opacity:1}
-.dk-hot-candle{left:7.2%;top:67.6%;width:13.8%;height:17.5%;border-radius:14px}
-.dk-tag-candle{left:14.0%;top:83.0%}
+.dk-hot-candle{left:11.6%;top:67.6%;width:13.8%;height:17.5%;border-radius:14px}
+.dk-tag-candle{left:18.4%;top:83.0%}
 
 /* 등불 자체 은은한 숨결 */
 .dk-lamp-halo{position:absolute;left:76.8%;top:14.2%;width:15%;height:17%;border-radius:50%;pointer-events:none;z-index:5;opacity:0;transition:opacity .6s ease;
@@ -967,8 +978,10 @@ export function mountDesk(panelEl, ctx = {}){
   window.addEventListener('deviceorientation', onTilt, true);
   $('dkBtnFrame').addEventListener('click', () => {
     if (!frameList.length) return;
-    showFrame(frameIdx);
+    const it = frameList[frameIdx] || frameList[0];
     $('dkOvFrame').hidden = false;
+    $('dkFrameFullImg').src = it.img;
+    $('dkFrameFullCap').textContent = it.title || it.date || '';
   });
   $('dkBtnBookPost').addEventListener('click', () => openBook('post'));
   $('dkBtnBookNikaya').addEventListener('click', () => openBook('nikaya'));
