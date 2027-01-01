@@ -671,8 +671,9 @@ export function mountDesk(panelEl, ctx = {}){
             const t = Date.parse(it.publishAt);
             return isNaN(t) || t <= now;
           });
-          /* 오래된 글부터 1쪽으로 두면 책장처럼 넘기기 자연스러움 — 2장(kBody) 있는 글은 2장 모두 펼침 */
-          const sorted = vis.slice().sort((a,b) => String(a.date||'').localeCompare(String(b.date||'')) || String(a.slot||'').localeCompare(String(b.slot||'')));
+          /* 최신 글부터 1장(1/2장) → 2장(2/2장) → 이전 글 순서로 펼침 */
+          const slotRank = s => (s === '저녁' ? 3 : s === '점심' ? 2 : s === '아침' ? 1 : 0);
+          const sorted = vis.slice().sort((a,b) => String(b.date||'').localeCompare(String(a.date||'')) || (slotRank(b.slot) - slotRank(a.slot)));
           posts = [];
           sorted.forEach(it => {
             const hasK = !!(it.kBody && String(it.kBody).trim());
@@ -1088,13 +1089,8 @@ export function mountDesk(panelEl, ctx = {}){
       $('dkBookTitle').textContent = '📗 쉬는 글 책';
       const list = await loadPosts();
       const found = st.postKey ? list.findIndex(p => ((p.date || '') + '_' + (p.slot || '') + (p._pageNo === 2 ? '_2' : '')) === st.postKey) : -1;
-      /* 저장한 책갈피 없으면 최신 글의 1장부터 열기 (넘기면 2장) */
-      if (found >= 0) {
-        bookIdx = found;
-      } else {
-        const lastIdx = Math.max(0, list.length - 1);
-        bookIdx = (list[lastIdx] && list[lastIdx]._pageNo === 2 && lastIdx > 0) ? lastIdx - 1 : lastIdx;
-      }
+      /* 저장한 책갈피 없으면 1장(최신 글의 1/2장)부터 열기 */
+      bookIdx = found >= 0 ? found : 0;
     } else if (mode === 'nikaya') {
       $('dkBookTitle').textContent = '📙 니까야 책';
       bookIdx = Math.max(1, Number(st.nikayaSeq || 1));
