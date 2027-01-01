@@ -1,4 +1,4 @@
-/* desk.js v270101-1851b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
+/* desk.js v270101-1852b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -187,8 +187,10 @@ html.dk-forced-dark body{
              radial-gradient(ellipse 42% 72% at 52% 98%,rgba(28,42,44,.88),transparent 72%),
              radial-gradient(ellipse 38% 60% at 86% 94%,rgba(36,50,46,.82),transparent 70%)}
 .dk-stage[data-phase="night"] .dk-hills{opacity:.92;filter:brightness(.55)}
-.dk-moon{position:absolute;left:46%;top:16%;width:15px;height:15px;border-radius:50%;box-shadow:-4px 2px 0 0 #fff4cf;opacity:0;transition:opacity .8s ease;filter:drop-shadow(0 0 6px rgba(255,244,207,.85))}
-.dk-stage[data-phase="night"] .dk-moon{opacity:.96}
+.dk-moon{position:absolute;left:46%;top:16%;width:15px;height:15px;border-radius:50%;z-index:4;box-shadow:-4px 2px 0 0 #fff8dc;opacity:0;transition:opacity .8s ease,filter .8s ease;filter:drop-shadow(0 0 8px rgba(255,244,207,.95)) drop-shadow(0 0 18px rgba(255,236,180,.55))}
+.dk-stage[data-phase="night"] .dk-moon{opacity:1}
+.dk-stage[data-phase="dusk"] .dk-moon{opacity:.85}
+.dk-stage.lamp-on .dk-moon{opacity:.45;filter:drop-shadow(0 0 4px rgba(255,244,207,.5))}
 .dk-stars{position:absolute;inset:0;opacity:0;transition:opacity .8s ease}
 .dk-stage[data-phase="night"] .dk-stars{opacity:1}
 .dk-star{position:absolute;border-radius:50%;background:#fff8e1;box-shadow:0 0 4px rgba(255,248,225,.85);animation:dkTwinkle var(--d,3.2s) ease-in-out infinite var(--del,0s)}
