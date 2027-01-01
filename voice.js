@@ -1,4 +1,4 @@
-/* voice.js v270101-1110b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v270101-1112b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    [공용 가사/싱크] 가사 쪼개기·하이라이트 규칙은 voice-cues.js 한 곳만 수정 (senior.html 과 동시 반영)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
@@ -309,7 +309,7 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px;min-width:0;max-
   .vc-mini-ico{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--sage-soft);color:var(--sage)}
   .vc-mini-ico svg{width:15px;height:15px}
   .vc-mini-t{flex:1;min-width:0;overflow:hidden;white-space:nowrap;font-family:var(--serif);font-size:14px;font-weight:600;line-height:1.35;letter-spacing:.01em;color:var(--ink)}
-  .vc-mini-pick{position:fixed;left:12px;right:12px;bottom:84px;z-index:9690;max-width:440px;margin:0 auto;padding:12px 8px 8px;border-radius:16px;border:1.5px solid #B68A3E;background:rgba(28,25,21,.96);color:#F7F1E5;box-shadow:0 14px 34px rgba(0,0,0,.38);overflow:visible}
+  .vc-mini-pick{position:fixed;left:12px;right:12px;bottom:84px;z-index:10050;max-width:440px;margin:0 auto;padding:12px 8px 8px;border-radius:16px;border:1.5px solid #B68A3E;background:rgba(28,25,21,.96);color:#F7F1E5;box-shadow:0 14px 34px rgba(0,0,0,.38);overflow:visible}
   html:not([data-theme="dark"]) .vc-mini-pick{background:rgba(255,250,240,.98);color:#2b231c;border-color:#C69A4B}
   .vc-mini-pick[hidden]{display:none}
   .vc-mini-pick-tag{position:absolute;top:-9px;left:16px;padding:0 7px;border-radius:999px;background:rgba(28,25,21,.98);color:#d89b38;font-size:10.5px;font-weight:800;letter-spacing:.12em;line-height:16px;pointer-events:none}
@@ -1763,9 +1763,8 @@ export function mountVoice(panelEl, ctx){
     }
     if (!miniPickEl.hidden){ closeMiniPick(); return; }
     const mr = mini.getBoundingClientRect();
-    const tocBtn = document.getElementById('nkFloatTocBtn');
-    const tocGap = (tocBtn && !tocBtn.hidden) ? tocBtn.offsetHeight + 12 : 2;
-    miniPickEl.style.bottom = Math.max(52, window.innerHeight - mr.top + tocGap) + 'px';
+    document.body.appendChild(miniPickEl);
+    miniPickEl.style.bottom = Math.max(52, window.innerHeight - mr.top + 2) + 'px';
     miniPickEl.hidden = false;
     paintMiniPick();
   }
