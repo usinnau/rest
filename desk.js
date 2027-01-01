@@ -1,4 +1,4 @@
-/* desk.js v270101-2054b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
+/* desk.js v270101-2057b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -187,7 +187,7 @@ html.dk-forced-dark body{
              radial-gradient(ellipse 42% 72% at 52% 98%,rgba(28,42,44,.88),transparent 72%),
              radial-gradient(ellipse 38% 60% at 86% 94%,rgba(36,50,46,.82),transparent 70%)}
 .dk-stage[data-phase="night"] .dk-hills{opacity:.92;filter:brightness(.55)}
-.dk-moon{position:absolute;left:calc(61.5% - 12px);top:calc(25.5% - 12px);width:48px;height:48px;z-index:5;opacity:0;pointer-events:none;transition:opacity .8s ease,transform .16s ease-out;filter:drop-shadow(0 0 5px rgba(255,246,216,.95)) drop-shadow(0 0 13px rgba(255,240,200,.55))}
+.dk-moon{position:absolute;left:calc(61.5% - 12px);top:calc(25.5% - 12px);width:48px;height:48px;z-index:5;opacity:0;pointer-events:none;transition:opacity .8s ease,transform .16s ease-out;filter:drop-shadow(0 0 5px rgba(255,246,216,.95)) drop-shadow(0 0 13px rgba(255,240,200,.55));-webkit-mask-image:radial-gradient(circle at center,#000 52%,rgba(0,0,0,.55) 68%,transparent 78%);mask-image:radial-gradient(circle at center,#000 52%,rgba(0,0,0,.55) 68%,transparent 78%)}
 .dk-moon svg{width:24px;height:24px;display:block;margin:12px}
 .dk-stage[data-phase="night"] .dk-moon{opacity:1}
 .dk-stage[data-phase="dusk"] .dk-moon{opacity:.85}
