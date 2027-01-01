@@ -1,4 +1,4 @@
-/* desk.js v270101-1230a — 내 방 (한옥 창가 책상 · 시간대별 창밖 · 등불 · 액자 · 책 3권 · 카세트)
+/* desk.js v270101-1238a — 내 방 (한옥 창가 책상 · 시간대별 별빛 · 독립 등불/촛불 · 자동 액자 · 펼친 책 3권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -80,6 +80,43 @@ function playLanternSound(on){
   } catch(e){}
 }
 
+/* 부드러운 촛불 켜짐/꺼짐 소리 (등불·라디오와 완전 별개) */
+function playCandleSound(on){
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!_ac) _ac = new AC();
+    if (_ac.state === 'suspended') _ac.resume().catch(()=>{});
+    const now = _ac.currentTime;
+    const len = Math.floor(_ac.sampleRate * (on ? 0.16 : 0.22));
+    const buf = _ac.createBuffer(1, len, _ac.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const src = _ac.createBufferSource();
+    src.buffer = buf;
+    const filt = _ac.createBiquadFilter();
+    filt.type = on ? 'bandpass' : 'lowpass';
+    filt.frequency.setValueAtTime(on ? 1400 : 520, now);
+    filt.frequency.exponentialRampToValueAtTime(on ? 2400 : 180, now + (on ? 0.12 : 0.2));
+    const gain = _ac.createGain();
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(on ? 0.08 : 0.07, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + (on ? 0.16 : 0.22));
+    src.connect(filt); filt.connect(gain); gain.connect(_ac.destination);
+    src.start(now);
+  } catch(e){}
+}
+
+function getSavedVoiceIds(){
+  for (const key of ['shimteo.voice.sel', 'shimteo.voice.mix']) {
+    try {
+      const arr = JSON.parse(localStorage.getItem(key) || '[]');
+      if (Array.isArray(arr) && arr.length) return arr.map(String);
+    } catch(e){}
+  }
+  return [];
+}
+
 function injectStyles(){
   if (document.getElementById('desk-styles')) return;
   const s = document.createElement('style');
@@ -115,11 +152,13 @@ function injectStyles(){
 .dk-frame-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease}
 .dk-frame-art img.on{opacity:1}
 
-/* 방 어둠 덮개 (저녁/밤 + 등불 꺼짐 상태) */
-.dk-dim{position:absolute;inset:0;pointer-events:none;z-index:3;transition:opacity .7s ease,background .7s ease;opacity:0}
-.dk-stage[data-phase="morning"] .dk-dim{background:radial-gradient(ellipse at 65% 25%,rgba(255,232,190,.18),rgba(255,245,220,0) 65%);opacity:1}
-.dk-stage[data-phase="dusk"]:not(.lamp-on) .dk-dim{background:linear-gradient(180deg,rgba(28,22,42,.52),rgba(18,14,24,.64));opacity:1}
-.dk-stage[data-phase="night"]:not(.lamp-on) .dk-dim{background:linear-gradient(180deg,rgba(10,12,24,.68),rgba(8,9,18,.78));opacity:1}
+/* 방 어둠 덮개 (들어가면 불 꺼진 상태 — 시간대별 자연스러운 어두움) */
+.dk-dim{position:absolute;inset:0;pointer-events:none;z-index:3;transition:opacity .7s ease,background .7s ease;opacity:1}
+.dk-stage[data-phase="morning"]:not(.lamp-on) .dk-dim{background:linear-gradient(180deg,rgba(28,24,20,.26),rgba(24,20,16,.34));opacity:1}
+.dk-stage[data-phase="day"]:not(.lamp-on) .dk-dim{background:linear-gradient(180deg,rgba(26,24,20,.18),rgba(22,19,15,.26));opacity:1}
+.dk-stage[data-phase="dusk"]:not(.lamp-on) .dk-dim{background:linear-gradient(180deg,rgba(28,22,42,.54),rgba(18,14,24,.66));opacity:1}
+.dk-stage[data-phase="night"]:not(.lamp-on) .dk-dim{background:linear-gradient(180deg,rgba(10,12,24,.70),rgba(8,9,18,.80));opacity:1}
+.dk-stage.lamp-on .dk-dim{opacity:.12}
 
 /* 등불 켜졌을 때 방 전체에 퍼지는 따뜻한 호박빛 */
 .dk-glow{position:absolute;inset:0;pointer-events:none;z-index:4;opacity:0;transition:opacity .65s ease;
@@ -127,7 +166,22 @@ function injectStyles(){
 .dk-stage.lamp-on .dk-glow{opacity:1}
 .dk-stage[data-phase="morning"].lamp-on .dk-glow,
 .dk-stage[data-phase="day"].lamp-on .dk-glow{
-  background:radial-gradient(circle at 84.3% 23.0%, rgba(255,230,150,.56) 0%, rgba(255,196,105,.20) 20%, rgba(255,180,90,0) 48%)}
+  background:radial-gradient(circle at 84.3% 23.0%, rgba(255,232,165,.54) 0%, rgba(255,196,105,.20) 20%, rgba(255,180,90,0) 52%)}
+
+/* 책상 구석 독립 소원촛불 */
+.dk-candle-wrap{position:absolute;left:9.2%;top:64.5%;width:9.5%;z-index:6;pointer-events:none;transform-origin:center bottom;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35))}
+.dk-candle-wrap img{width:100%;display:block;opacity:.88;transition:opacity .45s,filter .45s}
+.dk-stage.candle-on .dk-candle-wrap img{opacity:1;filter:brightness(1.12)}
+.dk-candle-flame{position:absolute;left:50%;top:1%;width:10px;height:15px;transform:translateX(-50%);border-radius:50% 50% 45% 45% / 68% 68% 32% 32%;
+  background:radial-gradient(circle at 50% 72%,#fffbe0 0%,#ffd262 46%,#f08222 88%,transparent 100%);
+  box-shadow:0 0 12px rgba(255,196,86,.9),0 0 26px rgba(255,148,48,.55);opacity:0;transition:opacity .45s}
+.dk-stage.candle-on .dk-candle-flame{opacity:1;animation:dkFlicker 1.9s ease-in-out infinite alternate}
+@keyframes dkFlicker{0%{transform:translateX(-50%) scale(1,.96) rotate(-2deg)}50%{transform:translateX(-48%) scale(.96,1.06) rotate(2deg)}100%{transform:translateX(-52%) scale(1.04,.94) rotate(-1deg)}}
+.dk-candle-glow{position:absolute;inset:0;pointer-events:none;z-index:4;opacity:0;transition:opacity .6s ease;
+  background:radial-gradient(circle at 14.0% 69.0%, rgba(255,214,132,.62) 0%, rgba(255,172,72,.26) 16%, rgba(255,140,48,.07) 34%, transparent 56%)}
+.dk-stage.candle-on .dk-candle-glow{opacity:1}
+.dk-hot-candle{left:6.5%;top:62.5%;width:14.2%;height:20.5%;border-radius:14px}
+.dk-tag-candle{left:14.0%;top:83.2%}
 
 /* 등불 자체 은은한 숨결 */
 .dk-lamp-halo{position:absolute;left:76.8%;top:14.2%;width:15%;height:17%;border-radius:50%;pointer-events:none;z-index:5;opacity:0;transition:opacity .6s ease;
@@ -184,6 +238,31 @@ function injectStyles(){
 .dk-ov[hidden]{display:none}
 .dk-sheet{position:relative;width:100%;max-width:440px;max-height:88vh;background:#fbf5ea;color:#2b241c;border:1px solid #d9cbb6;border-radius:18px;box-shadow:0 18px 48px rgba(0,0,0,.38);display:flex;flex-direction:column;overflow:hidden}
 body.dark .dk-sheet{background:#231e19;color:#efe7d8;border-color:#44392c}
+
+/* 진짜 펼친 책 느낌 (한지 결 · 제본선 그림자 · 겹친 종이 가장자리) */
+.dk-book-sheet{background:#f7efe0;border:2px solid #cbb79a;border-left-width:6px;border-right-width:6px;
+  border-radius:10px 14px 14px 10px;
+  box-shadow:
+    inset 0 0 0 1px rgba(255,255,255,.55),
+    inset 18px 0 28px -18px rgba(102,76,42,.28),
+    inset -12px 0 22px -18px rgba(102,76,42,.18),
+    0 20px 52px rgba(0,0,0,.46);
+  background-image:
+    radial-gradient(rgba(130,104,70,.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(112,84,48,.13) 0%, rgba(255,252,244,0) 6%, rgba(255,252,244,0) 94%, rgba(112,84,48,.09) 100%);
+  background-size:18px 18px, 100% 100%}
+body.dark .dk-book-sheet{background:#221d17;border-color:#534535;
+  background-image:
+    radial-gradient(rgba(235,215,175,.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,0,0,.36) 0%, rgba(0,0,0,0) 8%, rgba(0,0,0,0) 92%, rgba(0,0,0,.28) 100%);
+  background-size:18px 18px, 100% 100%}
+.dk-book-sheet.book-post{border-left-color:#6e8870;border-right-color:#8da38e}
+.dk-book-sheet.book-nikaya{border-left-color:#b58e4c;border-right-color:#caa668}
+.dk-book-sheet.book-memo{border-left-color:#8c4a3c;border-right-color:#a56252}
+.dk-book-sheet .dk-sh-body.turn-next{animation:dkTurnNext .26s ease}
+.dk-book-sheet .dk-sh-body.turn-prev{animation:dkTurnPrev .26s ease}
+@keyframes dkTurnNext{from{opacity:.45;transform:translateX(14px)}to{opacity:1;transform:translateX(0)}}
+@keyframes dkTurnPrev{from{opacity:.45;transform:translateX(-14px)}to{opacity:1;transform:translateX(0)}}
 .dk-sh-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 14px;border-bottom:1px solid rgba(120,96,65,.2)}
 .dk-sh-title{font-family:'Hahmlet',serif;font-size:15px;font-weight:600;display:flex;align-items:center;gap:6px}
 .dk-sh-x{border:0;background:rgba(120,96,65,.14);color:inherit;border-radius:999px;width:28px;height:28px;font-size:14px;cursor:pointer}
@@ -241,6 +320,7 @@ export function mountDesk(panelEl, ctx = {}){
 
   let openFlag = false;
   let lampOn = false;
+  let candleOn = false;
   let st = loadState();
   if (!Array.isArray(st.memos)) st.memos = [];
 
@@ -266,7 +346,7 @@ export function mountDesk(panelEl, ctx = {}){
   panelEl.innerHTML = `
     <div class="dk-wrap">
       <div class="dk-bar">
-        <div class="dk-title">🏮 내 방 <span class="dk-phase" id="dkPhase"></span></div>
+        <div class="dk-title">🏮 내 방</div>
         <button type="button" class="dk-close-btn" id="dkCloseBtn">나가기</button>
       </div>
       <div class="dk-stage" id="dkStage" data-phase="day">
@@ -282,13 +362,19 @@ export function mountDesk(panelEl, ctx = {}){
         </div>
         <div class="dk-dim" aria-hidden="true"></div>
         <div class="dk-glow" aria-hidden="true"></div>
+        <div class="dk-candle-glow" aria-hidden="true"></div>
         <div class="dk-lamp-halo" aria-hidden="true"></div>
+        <div class="dk-candle-wrap" aria-hidden="true">
+          <div class="dk-candle-flame"></div>
+          <img src="images/sr-c1.webp" alt="" draggable="false">
+        </div>
         <div class="dk-reel r1" aria-hidden="true"></div>
         <div class="dk-reel r2" aria-hidden="true"></div>
         <span class="dk-hint">등불을 눌러 보세요</span>
 
         <button type="button" class="dk-hot dk-hot-frame" id="dkBtnFrame" aria-label="벽 액자 크게 보기"></button>
         <button type="button" class="dk-hot dk-hot-lamp" id="dkBtnLamp" aria-label="한지 등불 켜고 끄기"></button>
+        <button type="button" class="dk-hot dk-hot-candle" id="dkBtnCandle" aria-label="소원촛불 켜고 끄기"></button>
         <button type="button" class="dk-hot dk-hot-book1" id="dkBtnBookPost" aria-label="쉬는 글 책 펼치기"></button>
         <button type="button" class="dk-hot dk-hot-book2" id="dkBtnBookNikaya" aria-label="니까야 책 펼치기"></button>
         <button type="button" class="dk-hot dk-hot-book3" id="dkBtnBookMemo" aria-label="메모장 일기장 펼치기"></button>
@@ -296,6 +382,7 @@ export function mountDesk(panelEl, ctx = {}){
         <button type="button" class="dk-list-btn" id="dkBtnTracks">♪ 목록</button>
 
         <span class="dk-tag dk-tag-frame">액자</span>
+        <span class="dk-tag dk-tag-candle">촛불</span>
         <span class="dk-tag dk-tag-b1">쉬는 글</span>
         <span class="dk-tag dk-tag-b2">니까야</span>
         <span class="dk-tag dk-tag-b3">메모장</span>
@@ -312,7 +399,7 @@ export function mountDesk(panelEl, ctx = {}){
     </div>
 
     <div class="dk-ov" id="dkOvBook" hidden>
-      <div class="dk-sheet" id="dkBookSheet">
+      <div class="dk-sheet dk-book-sheet" id="dkBookSheet">
         <div class="dk-sh-head">
           <div class="dk-sh-title" id="dkBookTitle">📖 책</div>
           <button type="button" class="dk-sh-x" id="dkBookClose" aria-label="닫기">✕</button>
@@ -353,12 +440,10 @@ export function mountDesk(panelEl, ctx = {}){
 
   const $ = (id) => panelEl.querySelector('#' + id);
   const stage = $('dkStage');
-  const phaseEl = $('dkPhase');
 
   function applyPhase(){
     const p = getTimePhase(getKstHour());
     stage.dataset.phase = p.id;
-    phaseEl.textContent = p.label;
     return p;
   }
 
@@ -366,6 +451,11 @@ export function mountDesk(panelEl, ctx = {}){
     lampOn = !!on;
     stage.classList.toggle('lamp-on', lampOn);
     if (withSound) playLanternSound(lampOn);
+  }
+  function setCandle(on, withSound = false){
+    candleOn = !!on;
+    stage.classList.toggle('candle-on', candleOn);
+    if (withSound) playCandleSound(candleOn);
   }
 
   /* 데이터 로더 */
@@ -483,19 +573,36 @@ export function mountDesk(panelEl, ctx = {}){
     audio.play().then(()=>{ playing = true; syncMini(); }).catch(()=> toast('재생을 시작하지 못했습니다.'));
     syncMini();
   }
+  function getActivePool(list){
+    const saved = getSavedVoiceIds();
+    if (saved.length) {
+      const matched = saved.map(id => list.find(t => t.id === id)).filter(Boolean);
+      if (matched.length) return { pool: matched, selected: true };
+    }
+    return { pool: list, selected: false };
+  }
   function toggleCassette(){
     if (playing) { audio.pause(); playing = false; syncMini(); return; }
     loadTracks().then(list => {
       if (!list.length) { toast('재생할 음성공양이 없습니다.'); return; }
-      const chosen = curTrack || list.find(t => t.id === st.trackId) || list[0];
+      const { pool, selected } = getActivePool(list);
+      let chosen = curTrack && pool.find(t => t.id === curTrack.id);
+      if (!chosen) {
+        chosen = selected ? pool[0] : pool[Math.floor(Math.random() * pool.length)];
+      }
       playTrack(chosen);
     });
   }
   audio.addEventListener('ended', () => {
     if (!tracks || !tracks.length || !curTrack) { playing = false; syncMini(); return; }
-    const i = tracks.findIndex(t => t.id === curTrack.id);
-    const next = tracks[(i + 1) % tracks.length];
-    playTrack(next);
+    const { pool, selected } = getActivePool(tracks);
+    if (selected && pool.length) {
+      const i = pool.findIndex(t => t.id === curTrack.id);
+      playTrack(pool[(i + 1) % pool.length]);
+    } else {
+      const others = pool.length > 1 ? pool.filter(t => t.id !== curTrack.id) : pool;
+      playTrack(others[Math.floor(Math.random() * others.length)]);
+    }
   });
   audio.addEventListener('pause', () => { playing = false; syncMini(); });
   audio.addEventListener('play',  () => { playing = true; syncMini(); });
@@ -506,7 +613,12 @@ export function mountDesk(panelEl, ctx = {}){
     body.innerHTML = '<div style="padding:18px;text-align:center;opacity:.65">불러오는 중…</div>';
     loadTracks().then(list => {
       if (!list.length) { body.innerHTML = '<div style="padding:18px;text-align:center;opacity:.65">등록된 곡이 없습니다.</div>'; return; }
-      body.innerHTML = list.map(t => {
+      const { pool, selected } = getActivePool(list);
+      const showList = selected ? pool : list;
+      const headNote = selected
+        ? `<div style="padding:6px 6px 8px;font-size:11.5px;opacity:.72">음성공양에서 담은 선택곡 ${pool.length}곡</div>`
+        : `<div style="padding:6px 6px 8px;font-size:11.5px;opacity:.72">담아 둔 선택곡이 없어 랜덤으로 들려 드립니다</div>`;
+      body.innerHTML = headNote + showList.map(t => {
         const cur = curTrack && curTrack.id === t.id;
         return `<div class="dk-tr ${cur ? 'cur' : ''}" data-tid="${esc(t.id)}">
           <span class="dk-tr-ico">${cur && playing ? '🔊' : (t.kind === 'narration' ? '📖' : '🎵')}</span>
@@ -650,12 +762,16 @@ export function mountDesk(panelEl, ctx = {}){
 
   async function openBook(mode){
     bookMode = mode;
+    const sheet = $('dkBookSheet');
+    sheet.classList.remove('book-post', 'book-nikaya', 'book-memo');
+    sheet.classList.add('book-' + mode);
     $('dkOvBook').hidden = false;
     if (mode === 'post') {
       $('dkBookTitle').textContent = '📗 쉬는 글 책';
       const list = await loadPosts();
       const found = st.postKey ? list.findIndex(p => (p.date + '_' + p.slot) === st.postKey) : -1;
-      bookIdx = found >= 0 ? found : Math.max(0, list.length - 1);
+      /* 처음 펼칠 때는 1장(index 0)부터, 다음을 누르면 2장·3장 순서대로! */
+      bookIdx = found >= 0 ? found : 0;
     } else if (mode === 'nikaya') {
       $('dkBookTitle').textContent = '📙 니까야 책';
       bookIdx = Math.max(1, Number(st.nikayaSeq || 1));
@@ -667,12 +783,25 @@ export function mountDesk(panelEl, ctx = {}){
   }
 
   function stepBook(delta){
+    const cls = delta > 0 ? 'turn-next' : 'turn-prev';
     if (bookMode === 'nikaya') {
       const next = bookIdx + delta;
-      if (next >= 1 && next <= bookMax) { bookIdx = next; renderBook(); }
+      if (next >= 1 && next <= bookMax) {
+        bookIdx = next;
+        bookBody.classList.remove('turn-next', 'turn-prev');
+        void bookBody.offsetWidth;
+        bookBody.classList.add(cls);
+        renderBook();
+      }
     } else {
       const next = bookIdx + delta;
-      if (next >= 0 && next < (bookMode === 'memo' ? st.memos.length : bookMax)) { bookIdx = next; renderBook(); }
+      if (next >= 0 && next < (bookMode === 'memo' ? st.memos.length : bookMax)) {
+        bookIdx = next;
+        bookBody.classList.remove('turn-next', 'turn-prev');
+        void bookBody.offsetWidth;
+        bookBody.classList.add(cls);
+        renderBook();
+      }
     }
   }
 
@@ -691,6 +820,7 @@ export function mountDesk(panelEl, ctx = {}){
 
   /* 이벤트 연결 */
   $('dkBtnLamp').addEventListener('click', () => setLamp(!lampOn, true));
+  $('dkBtnCandle').addEventListener('click', () => setCandle(!candleOn, true));
   $('dkBtnFrame').addEventListener('click', () => {
     if (!frameList.length) return;
     showFrame(frameIdx);
@@ -724,14 +854,16 @@ export function mountDesk(panelEl, ctx = {}){
   function open(){
     openFlag = true;
     applyPhase();
-    /* 저녁·밤에 들어오면 어두운 상태로 맞이 → 직접 등불 켜기! */
+    /* 들어올 때는 등불·촛불 모두 꺼진 상태로 맞이 → 시간대에 맞는 어두움 */
     setLamp(false, false);
+    setCandle(false, false);
     loadPosts().then(() => startFrameLoop());
     syncMini();
   }
   function close(){
     openFlag = false;
-    setLamp(false, false); /* 나갈 때 등불 자동 끄기 */
+    setLamp(false, false);   /* 나갈 때 등불 자동 끄기 */
+    setCandle(false, false); /* 나갈 때 촛불 자동 끄기 */
     stopFrameLoop();
     $('dkOvBook').hidden = true;
     $('dkOvTracks').hidden = true;
