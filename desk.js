@@ -392,6 +392,18 @@ body.dark .dk-memo-ta{background:rgba(0,0,0,.22)}
 @keyframes dkSlideProg{from{width:0%}to{width:100%}}
 .dk-frame-tip{text-align:center;font-size:11px;color:rgba(243,232,214,.72);margin-top:5px}
 .dk-scroll-txt{display:inline-block;line-height:1;transition:letter-spacing .2s}
+
+.dk-tape-stack{position:absolute;left:70%;top:81.5%;z-index:8;display:flex;gap:3px;align-items:flex-end;justify-content:center;
+  transform:translateX(-50%);padding:2px 4px;background:none;border:none;cursor:pointer;animation:dkTapeIn .32s ease}
+.dk-tape-stack[hidden]{display:none}
+.dk-mini-tape{width:28px;height:18px;border-radius:3px;background:linear-gradient(180deg,#e9dcc3,#cfbc99);
+  border:1.5px solid #4e3b27;box-shadow:0 2px 5px rgba(15,10,5,.48);position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:2px 3px;box-sizing:border-box}
+.dk-mini-tape::before{content:"";display:block;height:5px;border-radius:1px;background:#b95d3d;opacity:.85}
+.dk-mini-tape:nth-child(2)::before{background:#5a7c66}
+.dk-mini-tape:nth-child(3)::before{background:#c59642}
+.dk-mini-tape>i{display:flex;justify-content:space-around;align-items:center}
+.dk-mini-tape>i::before,.dk-mini-tape>i::after{content:"";width:5px;height:5px;border-radius:50%;background:#3a2b1d;border:1px solid #f5ead6}
+@keyframes dkTapeIn{from{opacity:0;transform:translateX(-50%) translateY(6px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
 `;
   document.head.appendChild(s);
 }
@@ -482,7 +494,7 @@ export function mountDesk(panelEl, ctx = {}){
         <button type="button" class="dk-hot dk-hot-book2" id="dkBtnBookNikaya" aria-label="니까야 책 펼치기"></button>
         <button type="button" class="dk-hot dk-hot-book3" id="dkBtnBookMemo" aria-label="메모장 일기장 펼치기"></button>
         <button type="button" class="dk-hot dk-hot-cass" id="dkBtnCass" aria-label="카세트 재생 정지"></button>
-        <button type="button" class="dk-list-btn" id="dkBtnTracks" hidden>♪ 목록</button>
+        <button type="button" class="dk-tape-stack" id="dkBtnTracks" aria-label="선택곡 목록" hidden></button>
       </div>
 
       <div class="dk-mini" id="dkMini" hidden>
@@ -741,15 +753,15 @@ export function mountDesk(panelEl, ctx = {}){
     if (!tr) return;
     try { if (radio && typeof radio.stop === 'function') radio.stop(); } catch(e){}
     if (curTrack && curTrack.id === tr.id && audio.src) {
-      audio.play().then(()=>{ playing = true; syncMini(); }).catch(()=> toast('재생을 시작하지 못했습니다.'));
+      audio.play().then(()=>{ playing = true; syncMini(); updateCassLabel(); }).catch(()=> toast('재생을 시작하지 못했습니다.'));
       return;
     }
     curTrack = tr;
     st.trackId = tr.id;
     saveState(st);
     audio.src = tr.audio;
-    audio.play().then(()=>{ playing = true; syncMini(); }).catch(()=> toast('재생을 시작하지 못했습니다.'));
-    syncMini();
+    audio.play().then(()=>{ playing = true; syncMini(); updateCassLabel(); }).catch(()=> toast('재생을 시작하지 못했습니다.'));
+    syncMini(); updateCassLabel();
   }
   function getActivePool(list){
     const saved = getSavedVoiceIds();
@@ -762,7 +774,16 @@ export function mountDesk(panelEl, ctx = {}){
   let cassetteActivated = false;
   function updateCassLabel(){
     const b = $('dkBtnTracks');
-    if (b) { b.hidden = !cassetteActivated; b.textContent = '♪ 목록'; }
+    if (!b) return;
+    const saved = getSavedVoiceIds();
+    const show = cassetteActivated && saved.length >= 2;
+    b.hidden = !show;
+    if (show) {
+      const cnt = Math.min(3, saved.length);
+      b.innerHTML = Array.from({ length: cnt }, () => '<span class="dk-mini-tape"><i></i></span>').join('');
+    } else {
+      b.innerHTML = '';
+    }
   }
   function triggerVoiceMini(ids){
     cassetteActivated = true;
@@ -810,7 +831,7 @@ export function mountDesk(panelEl, ctx = {}){
     triggerVoiceMini(saved);
   }
   audio.addEventListener('ended', () => {
-    if (!tracks || !tracks.length || !curTrack) { playing = false; syncMini(); return; }
+    if (!tracks || !tracks.length || !curTrack) { playing = false; syncMini(); updateCassLabel(); return; }
     const { pool, selected } = getActivePool(tracks);
     if (selected && pool.length) {
       const i = pool.findIndex(t => t.id === curTrack.id);
@@ -820,8 +841,8 @@ export function mountDesk(panelEl, ctx = {}){
       playTrack(others[Math.floor(Math.random() * others.length)]);
     }
   });
-  audio.addEventListener('pause', () => { playing = false; syncMini(); });
-  audio.addEventListener('play',  () => { playing = true; syncMini(); });
+  audio.addEventListener('pause', () => { playing = false; syncMini(); updateCassLabel(); });
+  audio.addEventListener('play',  () => { playing = true; syncMini(); updateCassLabel(); });
 
   function openTrackList(){
     $('dkOvTracks').hidden = false;
@@ -1261,7 +1282,7 @@ export function mountDesk(panelEl, ctx = {}){
     setLamp(false, false);
     renderCandle(); startCandleTick(); startReelSync(); syncCassetteReel();
     loadPosts().then(() => initWallFrame());
-    syncMini();
+    syncMini(); updateCassLabel();
   }
   function close(){
     openFlag = false;
