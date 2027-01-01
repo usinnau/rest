@@ -671,9 +671,9 @@ export function mountDesk(panelEl, ctx = {}){
             const t = Date.parse(it.publishAt);
             return isNaN(t) || t <= now;
           });
-          /* 최신 글부터 1장(1/2장) → 2장(2/2장) → 이전 글 순서로 펼침 */
-          const slotRank = s => (s === '저녁' ? 3 : s === '점심' ? 2 : s === '아침' ? 1 : 0);
-          const sorted = vis.slice().sort((a,b) => String(b.date||'').localeCompare(String(a.date||'')) || (slotRank(b.slot) - slotRank(a.slot)));
+          /* 책장 순서(오래된 글 → 최신 글), 같은 날은 아침→점심→저녁, 각 글은 1장→2장 */
+          const slotRank = s => (s === '아침' ? 1 : s === '점심' ? 2 : s === '저녁' ? 3 : 4);
+          const sorted = vis.slice().sort((a,b) => String(a.date||'').localeCompare(String(b.date||'')) || (slotRank(a.slot) - slotRank(b.slot)));
           posts = [];
           sorted.forEach(it => {
             const hasK = !!(it.kBody && String(it.kBody).trim());
@@ -1089,8 +1089,13 @@ export function mountDesk(panelEl, ctx = {}){
       $('dkBookTitle').textContent = '📗 쉬는 글 책';
       const list = await loadPosts();
       const found = st.postKey ? list.findIndex(p => ((p.date || '') + '_' + (p.slot || '') + (p._pageNo === 2 ? '_2' : '')) === st.postKey) : -1;
-      /* 저장한 책갈피 없으면 1장(최신 글의 1/2장)부터 열기 */
-      bookIdx = found >= 0 ? found : 0;
+      /* 저장한 책갈피 없으면 최신 글의 1장(1/2장)부터 열기 (넘기면 2장) */
+      if (found >= 0) {
+        bookIdx = found;
+      } else {
+        const lastIdx = Math.max(0, list.length - 1);
+        bookIdx = (list[lastIdx] && list[lastIdx]._pageNo === 2 && lastIdx > 0) ? lastIdx - 1 : lastIdx;
+      }
     } else if (mode === 'nikaya') {
       $('dkBookTitle').textContent = '📙 니까야 책';
       bookIdx = Math.max(1, Number(st.nikayaSeq || 1));
@@ -1438,6 +1443,28 @@ function playWindowBump(kind){
     loadPosts().then(() => initWallFrame());
     syncMini(); updateCassLabel();
   }
+  /* 책·액자·목록 레이어가 떠 있는 동안 뒷배경 스크롤 완전 잠금 */
+  let _bgLocked = false, _prevBodyOverflow = '', _prevHtmlOverflow = '';
+  function syncBgScrollLock(){
+    const anyOpen = ['dkOvBook','dkOvTracks','dkOvFrame','dkOvMotto'].some(id => {
+      const el = $(id); return el && !el.hidden;
+    });
+    if (anyOpen && !_bgLocked) {
+      _prevBodyOverflow = document.body.style.overflow;
+      _prevHtmlOverflow = document.documentElement.style.overflow;
+      document.body.style.overflow = 'hidden';
+      document.documentElement.style.overflow = 'hidden';
+      _bgLocked = true;
+    } else if (!anyOpen && _bgLocked) {
+      document.body.style.overflow = _prevBodyOverflow;
+      document.documentElement.style.overflow = _prevHtmlOverflow;
+      _bgLocked = false;
+    }
+  }
+  ['dkOvBook','dkOvTracks','dkOvFrame','dkOvMotto'].forEach(id => {
+    const el = $(id);
+    if (el) new MutationObserver(syncBgScrollLock).observe(el, { attributes: true, attributeFilter: ['hidden'] });
+  });
   function close(){
     openFlag = false;
     exitDeskTheme();
@@ -1449,6 +1476,7 @@ function playWindowBump(kind){
     $('dkOvTracks').hidden = true;
     $('dkOvFrame').hidden = true;
     $('dkOvMotto').hidden = true;
+    syncBgScrollLock();
   }
   function handlePopState(){
     if (!$('dkOvBook').hidden)   { $('dkOvBook').hidden = true; return true; }
