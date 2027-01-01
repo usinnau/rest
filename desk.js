@@ -159,7 +159,7 @@ html.dk-forced-dark body{
     repeating-linear-gradient(-45deg, rgba(212,182,126,.042) 0 1px, transparent 1px 16px),
     radial-gradient(ellipse at 50% 10%, #2a241d 0%, #171310 66%, #100d0a 100%) !important}
 #panel-desk{padding:8px 0 28px;background:transparent}
-.dk-wrap{position:relative;max-width:460px;margin:0 auto;padding:8px 10px 16px}
+.dk-wrap{position:relative;max-width:460px;margin:0 auto;padding:8px 0 16px}
 .dk-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;padding:0 2px}
 .dk-title{font-family:'Hahmlet',serif;font-size:16px;font-weight:600;color:var(--ink,#2d2720);display:flex;align-items:center;gap:6px}
 .dk-phase{font-size:11.5px;color:var(--ink-soft,#7a6e60);background:color-mix(in srgb,var(--card,#fff) 80%,transparent);border:1px solid var(--line,#e2d8ca);border-radius:999px;padding:3px 9px;white-space:nowrap}
