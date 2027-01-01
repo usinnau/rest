@@ -1,4 +1,4 @@
-/* desk.js v270101-2114b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
+/* desk.js v270101-2116b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -196,10 +196,6 @@ html.dk-forced-dark body{
 .dk-stage[data-phase="night"] .dk-stars{opacity:1}
 .dk-star{position:absolute;border-radius:50%;background:#fff8e1;box-shadow:0 0 4px rgba(255,248,225,.85);animation:dkTwinkle var(--d,3.2s) ease-in-out infinite var(--del,0s)}
 @keyframes dkTwinkle{0%,100%{opacity:.28;transform:scale(.85)}50%{opacity:1;transform:scale(1.22)}}
-.dk-meteor{position:absolute;left:72%;top:16%;width:52px;height:1.5px;border-radius:2px;background:linear-gradient(90deg,transparent,rgba(255,246,216,.55) 55%,#fff6d8);box-shadow:0 0 6px rgba(255,246,216,.8);opacity:0;pointer-events:none;transform:rotate(155deg);animation:dkMeteor 34s linear infinite;animation-play-state:paused}
-.dk-meteor::after{content:"";position:absolute;right:-1px;top:-1.5px;width:4px;height:4px;border-radius:50%;background:#fff6d8;box-shadow:0 0 8px 2px rgba(255,246,216,.9)}
-.dk-stage[data-phase="night"] .dk-meteor,.dk-stage[data-phase="dusk"] .dk-meteor{animation-play-state:running}
-@keyframes dkMeteor{0%,90%{opacity:0;transform:translate(30px,-16px) rotate(155deg)}91.5%{opacity:1}94%,100%{opacity:0;transform:translate(-96px,54px) rotate(155deg)}}
 .dk-win-leaf{position:absolute;top:0;height:100%;width:50.2%;object-fit:fill;display:block;z-index:4;
   cursor:grab;touch-action:none;user-select:none;-webkit-user-drag:none;
   box-shadow:0 0 8px rgba(20,14,8,.35)}
@@ -540,7 +536,6 @@ export function mountDesk(panelEl, ctx = {}){
             <div class="dk-sky"></div>
             <div class="dk-hills"></div>
             <div class="dk-stars">${buildStarsHtml()}</div>
-            <div class="dk-meteor" aria-hidden="true"></div>
           </div>
           <img class="dk-win-leaf left" id="dkWinL" src="images/desk-win-l.webp?v=270101a" alt="왼쪽 창문 드래그" draggable="false">
           <img class="dk-win-leaf right" id="dkWinR" src="images/desk-win-r.webp?v=270101b" alt="오른쪽 창문 드래그" draggable="false">
