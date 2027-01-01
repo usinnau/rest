@@ -1,4 +1,4 @@
-/* desk.js v270101-1652a — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 선택곡/랜덤 카세트)
+/* desk.js v270101-1702a — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -322,7 +322,7 @@ body.dark .dk-book-sheet{background:#221d17;border-color:#534535;
 .dk-sh-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;border-bottom:1px solid rgba(120,96,65,.2)}
 .dk-sh-title{font-family:'Hahmlet',serif;font-size:14.5px;font-weight:600;display:flex;align-items:center;gap:6px}
 .dk-sh-x{border:0;background:rgba(120,96,65,.14);color:inherit;border-radius:999px;width:26px;height:26px;font-size:13px;cursor:pointer}
-.dk-sh-body{flex:1 1 auto;overflow-y:auto;padding:13px 16px;font-size:14.5px;line-height:1.78;touch-action:pan-y}
+.dk-sh-body{flex:1 1 auto;overflow-y:auto;padding:13px 16px;font-size:14.5px;line-height:1.78;overscroll-behavior:contain;touch-action:pan-y pinch-zoom}
 .dk-sh-body img{width:100%;max-height:210px;object-fit:cover;border-radius:12px;margin-bottom:10px}
 .dk-sh-body h4{font-family:'Hahmlet',serif;font-size:17px;line-height:1.4;margin:0 0 6px}
 .dk-sh-meta{font-size:12px;opacity:.7;margin-bottom:10px}
@@ -1139,7 +1139,9 @@ export function mountDesk(panelEl, ctx = {}){
     }
   }
 
-  /* 좌우 스와이프 — 니까야와 동일한 축 잠금 + 손가락 확대(pinch-zoom) 중 넘김 완전 차단 */
+  /* 좌우 스와이프 — 니까야와 100% 동일한 pinch 잠금 · 축 잠금 · 임계값(58px) */
+  const BOOK_THRESH = 58;
+  let bookPinch = false;
   let bookSwipeY = null, bookTracking = false, bookHoriz = false, bookDragDx = 0;
   const bookZoomed = () => !!(window.visualViewport && window.visualViewport.scale > 1.01);
   const syncBookZoom = () => bookBody.classList.toggle('dk-zoomed', bookZoomed());
@@ -1147,20 +1149,24 @@ export function mountDesk(panelEl, ctx = {}){
   syncBookZoom();
   const resetBookSwipe = () => {
     bookTracking = false; bookHoriz = false; bookSwipeX = null; bookSwipeY = null; bookDragDx = 0;
-    bookBody.style.transition = 'transform .2s ease, opacity .2s ease';
-    bookBody.style.transform = 'translateX(0)';
+    bookBody.style.transition = 'transform .22s ease, opacity .2s ease';
+    bookBody.style.transform = '';
     bookBody.style.opacity = '1';
   };
   bookBody.addEventListener('touchstart', e => {
+    syncBookZoom();
     if (e.target && e.target.tagName === 'TEXTAREA') { bookTracking = false; return; }
-    if (bookZoomed() || !e.touches || e.touches.length !== 1) { resetBookSwipe(); return; }
+    if (bookZoomed()) { resetBookSwipe(); return; }
+    if (!e.touches || e.touches.length !== 1) { bookPinch = true; resetBookSwipe(); return; }
     bookSwipeX = e.touches[0].clientX;
     bookSwipeY = e.touches[0].clientY;
     bookTracking = true; bookHoriz = false; bookDragDx = 0;
     bookBody.style.transition = 'none';
   }, { passive: true });
   bookBody.addEventListener('touchmove', e => {
-    if (!bookTracking || bookZoomed() || !e.touches || e.touches.length !== 1) { resetBookSwipe(); return; }
+    if (bookZoomed()) { resetBookSwipe(); return; }
+    if (e.touches && e.touches.length > 1) { bookPinch = true; resetBookSwipe(); return; }
+    if (bookPinch || !bookTracking || !e.touches || e.touches.length !== 1) return;
     const dx = e.touches[0].clientX - bookSwipeX;
     const dy = e.touches[0].clientY - bookSwipeY;
     if (!bookHoriz) {
@@ -1173,15 +1179,20 @@ export function mountDesk(panelEl, ctx = {}){
     bookBody.style.transform = `translateX(${shift.toFixed(1)}px)`;
     bookBody.style.opacity = String(Math.max(0.72, 1 - Math.abs(dx) / 360));
   }, { passive: true });
-  const endBookDrag = () => {
-    if (!bookTracking) return;
+  const endBookDrag = e => {
     if (bookZoomed()) { resetBookSwipe(); return; }
-    const dx = bookDragDx, wasHoriz = bookHoriz;
+    if (bookPinch) { if (!e.touches || e.touches.length === 0) bookPinch = false; resetBookSwipe(); return; }
+    if (!bookTracking) return;
+    const dx = (e.changedTouches && e.changedTouches[0] && bookSwipeX != null) ? (e.changedTouches[0].clientX - bookSwipeX) : bookDragDx;
+    const wasHoriz = bookHoriz;
     resetBookSwipe();
-    if (wasHoriz && Math.abs(dx) > 52) stepBook(dx < 0 ? 1 : -1);
+    if (wasHoriz && Math.abs(dx) >= BOOK_THRESH) stepBook(dx < 0 ? 1 : -1);
   };
   bookBody.addEventListener('touchend', endBookDrag, { passive: true });
-  bookBody.addEventListener('touchcancel', endBookDrag, { passive: true });
+  bookBody.addEventListener('touchcancel', e => {
+    if (!e.touches || e.touches.length === 0) bookPinch = false;
+    resetBookSwipe();
+  }, { passive: true });
 
   /* 이벤트 연결 */
   const MOTTO_FONTS = [
