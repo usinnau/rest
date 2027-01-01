@@ -1,4 +1,4 @@
-/* desk.js v270101-1716a — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 선택곡/랜덤 카세트)
+/* desk.js v270101-1725a — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -290,7 +290,7 @@ html.dk-forced-dark body{
 .dk-mini-btn{border:1px solid var(--line,#e2d8ca);background:transparent;color:var(--ink,#2d2720);border-radius:999px;padding:4px 9px;font-size:11.5px;cursor:pointer;flex:0 0 auto}
 
 /* 공통 오버레이 (펼친 책 · 액자 크게 · 카세트 목록) */
-.dk-ov{position:fixed;inset:0;z-index:120;background:rgba(16,13,10,.72);display:flex;align-items:center;justify-content:center;padding:14px;backdrop-filter:blur(4px);overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-x pan-y pinch-zoom}
+.dk-ov{position:fixed;inset:0;z-index:120;background:rgba(16,13,10,.78);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-x pan-y pinch-zoom}
 .dk-ov[hidden]{display:none}
 .dk-sheet{position:relative;width:100%;max-width:440px;max-height:80vh;background:#fbf5ea;color:#2b241c;border:1px solid #d9cbb6;border-radius:18px;box-shadow:0 18px 48px rgba(0,0,0,.38);display:flex;flex-direction:column;overflow:hidden}
 body.dark .dk-sheet{background:#231e19;color:#efe7d8;border-color:#44392c}
@@ -1152,10 +1152,12 @@ export function mountDesk(panelEl, ctx = {}){
   if (window.visualViewport) window.visualViewport.addEventListener('resize', syncBookZoom);
   syncBookZoom();
   const resetBookSwipe = () => {
+    const wasMoving = bookHoriz || bookDragDx !== 0;
     bookTracking = false; bookHoriz = false; bookSwipeX = null; bookSwipeY = null; bookDragDx = 0;
-    bookBody.style.transition = 'transform .22s ease, opacity .2s ease';
+    if (bookZoomed() && !wasMoving) return;
+    bookBody.style.transition = wasMoving ? 'transform .22s ease, opacity .2s ease' : '';
     bookBody.style.transform = '';
-    bookBody.style.opacity = '1';
+    bookBody.style.opacity = '';
   };
   bookBody.addEventListener('touchstart', e => {
     syncBookZoom();
