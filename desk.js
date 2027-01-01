@@ -403,6 +403,12 @@ body.dark .dk-memo-ta{background:rgba(0,0,0,.22)}
 .dk-mini-tape.t2{left:40%;top:18%;transform:perspective(220px) rotateX(58deg) rotateZ(12deg);filter:sepia(.32) brightness(.94) saturate(.85) drop-shadow(1px 3px 3px rgba(14,8,4,.62))}
 .dk-mini-tape.t3{left:21%;top:-12%;transform:perspective(220px) rotateX(58deg) rotateZ(3deg);filter:brightness(.98) saturate(.68) contrast(1.04) drop-shadow(1px 4px 4px rgba(14,8,4,.68))}
 .dk-tape-stack:active .dk-mini-tape.t3{transform:perspective(220px) rotateX(58deg) rotateZ(3deg) scale(.94)}
+#dkBookPg{cursor:pointer;text-decoration:underline dotted rgba(90,68,42,.45);text-underline-offset:3px}
+.dk-jump-bar{display:flex;align-items:center;gap:6px;padding:7px 12px;background:#efe4ce;border-bottom:1px solid #d5c3a4;font-size:12px}
+.dk-jump-bar[hidden]{display:none}
+.dk-jump-bar input{flex:1;min-width:0;padding:6px 8px;border:1px solid #bba480;border-radius:8px;background:#fffaf0;color:#2b2116;font-size:13px;text-align:center}
+.dk-jump-bar button{padding:6px 10px;border:1px solid #8a6c48;border-radius:8px;background:#f7eedb;color:#2b2116;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+.dk-jump-bar button.go{background:#5a432b;color:#fff7e8;border-color:#5a432b}
 @keyframes dkTapeIn{from{opacity:0;transform:translateX(-50%) translateY(6px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
 
 .dk-hot,.dk-hot:focus,.dk-hot:focus-visible,.dk-tape-stack,.dk-tape-stack:focus,.dk-scroll-btn,.dk-scroll-btn:focus,.dk-win-leaf{outline:none !important;-webkit-tap-highlight-color:transparent !important}
@@ -517,6 +523,12 @@ export function mountDesk(panelEl, ctx = {}){
         <div class="dk-sh-head">
           <div class="dk-sh-title" id="dkBookTitle">📖 책</div>
           <span class="dk-pg-info" id="dkBookPg"></span>
+        </div>
+        <div class="dk-jump-bar" id="dkJumpBar" hidden>
+          <button type="button" id="dkJumpFirst">처음</button>
+          <input type="number" id="dkJumpInput" inputmode="numeric" min="1" placeholder="쪽수">
+          <button type="button" class="go" id="dkJumpGo">이동</button>
+          <button type="button" id="dkJumpLast">최신</button>
         </div>
         <div class="dk-sh-body" id="dkBookBody"></div>
         <div class="dk-pg-pop" id="dkPgPop" aria-hidden="true"></div>
@@ -1295,9 +1307,35 @@ function playWindowBump(kind){
   $('dkMiniPlay').addEventListener('click', toggleCassette);
   $('dkMiniList').addEventListener('click', openTrackList);
 
-  $('dkBookClose').addEventListener('click', () => { $('dkOvBook').hidden = true; });
+  $('dkBookClose').addEventListener('click', () => { $('dkJumpBar').hidden = true; $('dkOvBook').hidden = true; });
   $('dkBookPrev').addEventListener('click', () => stepBook(-1));
   $('dkBookNext').addEventListener('click', () => stepBook(1));
+
+  /* 오른쪽 위 쪽수(N / 전체)를 누르면 빠른 이동 막대 토글 (기존 디자인 유지) */
+  const jumpBar = $('dkJumpBar'), jumpInput = $('dkJumpInput');
+  const doJump = (target1Based) => {
+    if (!bookMax || bookMax <= 0) return;
+    const n = Math.max(1, Math.min(bookMax, Number(target1Based) || 1));
+    bookIdx = n - 1;
+    jumpBar.hidden = true;
+    buzz(10);
+    renderBook();
+  };
+  bookPg.setAttribute('title', '눌러서 쪽수 바로 이동');
+  bookPg.addEventListener('click', () => {
+    if (!bookMax || bookMax <= 1) return;
+    jumpBar.hidden = !jumpBar.hidden;
+    if (!jumpBar.hidden) {
+      buzz(8);
+      jumpInput.max = String(bookMax);
+      jumpInput.value = String(bookIdx + 1);
+      setTimeout(() => { jumpInput.focus(); jumpInput.select(); }, 30);
+    }
+  });
+  $('dkJumpFirst').addEventListener('click', () => doJump(1));
+  $('dkJumpLast').addEventListener('click', () => doJump(bookMax));
+  $('dkJumpGo').addEventListener('click', () => doJump(jumpInput.value));
+  jumpInput.addEventListener('keydown', e => { if (e.key === 'Enter') doJump(jumpInput.value); });
   $('dkOvBook').addEventListener('click', e => { if (e.target === $('dkOvBook')) $('dkOvBook').hidden = true; });
 
   $('dkTrClose').addEventListener('click', () => { $('dkOvTracks').hidden = true; });
