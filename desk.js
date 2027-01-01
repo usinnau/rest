@@ -1,4 +1,4 @@
-/* desk.js v270101-1860b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
+/* desk.js v270101-1861b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -367,7 +367,7 @@ body.dark .dk-book-sheet{background:#221d17;border-color:#534535;
 .dk-sh-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;border-bottom:1px solid rgba(120,96,65,.2)}
 .dk-sh-title{font-family:'Hahmlet',serif;font-size:14.5px;font-weight:600;display:flex;align-items:center;gap:6px}
 .dk-sh-x{border:0;background:rgba(120,96,65,.14);color:inherit;border-radius:999px;width:26px;height:26px;font-size:13px;cursor:pointer}
-.dk-sh-body{flex:1 1 auto;overflow-y:auto;padding:13px 16px;font-size:14.5px;line-height:1.78;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.dk-sh-body{flex:1 1 auto;overflow-y:auto;padding:13px 16px;font-size:14.5px;line-height:1.78;overscroll-behavior:contain;touch-action:none}
 .dk-sh-body img{width:100%;max-height:210px;object-fit:cover;border-radius:12px;margin-bottom:10px}
 .dk-sh-body h4{font-family:'Hahmlet',serif;font-size:17px;line-height:1.4;margin:0 0 6px}
 .dk-sh-meta{font-size:12px;opacity:.7;margin-bottom:10px}
@@ -473,7 +473,7 @@ body.dark .dk-memo-ta{background:rgba(0,0,0,.22)}
   background:rgba(165,142,108,.16);opacity:0;transition:opacity .32s ease}
 .dk-sh-body img.dk-post-img.is-loaded{opacity:1}
 .dk-sh-body.dk-zoomed{touch-action:pan-x pan-y pinch-zoom}
-.dk-book-sheet{touch-action:pan-y}
+.dk-book-sheet{touch-action:none}
 .dk-sh-body.dk-pinch-on{overflow:hidden;touch-action:none}
 #dkBookBody > .dk-zoom-inner{transform-origin:center center;will-change:transform;touch-action:none}
 `;
@@ -1328,6 +1328,7 @@ export function mountDesk(panelEl, ctx = {}){
     bookBody.style.transform = '';
     bookBody.style.opacity = '';
   };
+  let scrollVel = 0, scrollLastY = 0, scrollLastT = 0, scrollMomentumId = 0;
   bookBody.addEventListener('touchstart', e => {
     if (bookMode === 'memo' || (e.target && e.target.tagName === 'TEXTAREA')) { zMode = ''; bookTracking = false; return; }
     if (e.touches && e.touches.length === 2) {
@@ -1347,6 +1348,8 @@ export function mountDesk(panelEl, ctx = {}){
         return;
       }
       zMode = '';
+      if (scrollMomentumId) { cancelAnimationFrame(scrollMomentumId); scrollMomentumId = 0; }
+      scrollVel = 0; scrollLastY = e.touches[0].clientY; scrollLastT = performance.now();
       bookSwipeX = e.touches[0].clientX;
       bookSwipeY = e.touches[0].clientY;
       zOy = bookBody.scrollTop;
@@ -1390,7 +1393,15 @@ export function mountDesk(panelEl, ctx = {}){
     const dx = e.touches[0].clientX - bookSwipeX;
     const dy = e.touches[0].clientY - bookSwipeY;
     if (!bookHoriz) {
-      if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) return;
+      if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) {
+        e.preventDefault();
+        const now = performance.now();
+        const dt = Math.max(1, now - scrollLastT);
+        scrollVel = scrollVel * 0.6 + (-(e.touches[0].clientY - scrollLastY) / dt) * 0.4;
+        scrollLastY = e.touches[0].clientY; scrollLastT = now;
+        bookBody.scrollTop = zOy - dy;
+        return;
+      }
       if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.2) bookHoriz = true;
       else return;
     }
@@ -1415,6 +1426,17 @@ export function mountDesk(panelEl, ctx = {}){
     const wasHoriz = bookHoriz;
     resetBookSwipe();
     if (wasHoriz && Math.abs(dx) >= BOOK_THRESH) stepBook(dx < 0 ? 1 : -1);
+    else if (!wasHoriz && Math.abs(scrollVel) > 0.22) {
+      let v = Math.max(-1.7, Math.min(1.7, scrollVel)) * 16;
+      const glide = () => {
+        bookBody.scrollTop += v;
+        v *= 0.94;
+        if (Math.abs(v) > 0.4) scrollMomentumId = requestAnimationFrame(glide);
+        else scrollMomentumId = 0;
+      };
+      scrollMomentumId = requestAnimationFrame(glide);
+    }
+    scrollVel = 0;
   };
   bookBody.addEventListener('touchend', endBookDrag, { passive: true });
   bookBody.addEventListener('touchcancel', e => {
