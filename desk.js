@@ -1,4 +1,4 @@
-/* desk.js v270101-1342a — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 선택곡/랜덤 카세트)
+/* desk.js v270101-1350a — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -161,7 +161,11 @@ function injectStyles(){
   const s = document.createElement('style');
   s.id = 'desk-styles';
   s.textContent = `
-#panel-desk{padding:0 0 24px}
+#panel-desk{padding:6px 0 28px;border-radius:18px;
+  background:
+    repeating-linear-gradient(45deg, rgba(212,182,126,.045) 0 1px, transparent 1px 14px),
+    repeating-linear-gradient(-45deg, rgba(212,182,126,.045) 0 1px, transparent 1px 14px),
+    radial-gradient(ellipse at 50% 0%, #2a241d 0%, #171310 68%, #100d0a 100%)}
 .dk-wrap{position:relative;max-width:460px;margin:0 auto;padding:8px 10px 16px}
 .dk-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;padding:0 2px}
 .dk-title{font-family:'Hahmlet',serif;font-size:16px;font-weight:600;color:var(--ink,#2d2720);display:flex;align-items:center;gap:6px}
@@ -225,11 +229,7 @@ function injectStyles(){
   background:radial-gradient(circle at 84.3% 23.0%, rgba(255,232,165,.54) 0%, rgba(255,196,105,.20) 20%, rgba(255,180,90,0) 52%)}
 
 /* 등불 꺼짐 상태일 때 그림 속 밝은 등불도 어둡게 덮어 진짜 꺼져 보이게 */
-.dk-lamp-off-veil{position:absolute;left:79.0%;top:15.4%;width:10.6%;height:14.0%;border-radius:46% 46% 42% 42%;pointer-events:none;z-index:4;
-  background:radial-gradient(ellipse at 50% 48%, rgba(46,38,30,.72) 0%, rgba(36,28,22,.62) 62%, rgba(28,22,18,.18) 88%, transparent 100%);
-  opacity:1;transition:opacity .55s ease}
-.dk-stage.lamp-on .dk-lamp-off-veil{opacity:0}
-
+.dk-stage.lamp-on 
 /* 책상 위 구석 독립 소원촛불 (책상 나무 위 안착, 공중부양 해소) */
 .dk-candle-wrap{position:absolute;left:14.2%;top:69.6%;width:8.4%;z-index:6;pointer-events:none;transform-origin:center bottom;filter:drop-shadow(0 3px 4px rgba(16,10,6,.52))}
 .dk-candle-wrap img{width:100%;display:block;opacity:.88;transition:opacity .45s,filter .45s}
@@ -452,7 +452,7 @@ export function mountDesk(panelEl, ctx = {}){
     <div class="dk-wrap">
 
       <div class="dk-stage" id="dkStage" data-phase="day">
-        <img class="dk-bg" src="images/desk-room.webp?v=270101a" alt="한옥 창가 내 방" draggable="false">
+        <img class="dk-bg" src="images/desk-room.webp?v=270101b" alt="한옥 창가 내 방" draggable="false">
         <div class="dk-window" id="dkWindow">
           <div class="dk-outside" id="dkOutside" aria-hidden="true">
             <img class="dk-outside-img" src="images/desk-outside.webp?v=270101a" alt="" draggable="false">
@@ -462,14 +462,13 @@ export function mountDesk(panelEl, ctx = {}){
             <div class="dk-stars">${buildStarsHtml()}</div>
           </div>
           <img class="dk-win-leaf left" id="dkWinL" src="images/desk-win-l.webp?v=270101a" alt="왼쪽 창문 드래그" draggable="false">
-          <img class="dk-win-leaf right" id="dkWinR" src="images/desk-win-r.webp?v=270101a" alt="오른쪽 창문 드래그" draggable="false">
+          <img class="dk-win-leaf right" id="dkWinR" src="images/desk-win-r.webp?v=270101b" alt="오른쪽 창문 드래그" draggable="false">
         </div>
         <div class="dk-frame-art" aria-hidden="true">
           <img id="dkFrameA" alt="" draggable="false">
           <img id="dkFrameB" alt="" draggable="false">
         </div>
         <div class="dk-dim" aria-hidden="true"></div>
-        <div class="dk-lamp-off-veil" aria-hidden="true"></div>
         <div class="dk-glow" aria-hidden="true"></div>
         <div class="dk-candle-glow" aria-hidden="true"></div>
         <div class="dk-lamp-halo" aria-hidden="true"></div>
@@ -489,13 +488,7 @@ export function mountDesk(panelEl, ctx = {}){
         <button type="button" class="dk-hot dk-hot-book2" id="dkBtnBookNikaya" aria-label="니까야 책 펼치기"></button>
         <button type="button" class="dk-hot dk-hot-book3" id="dkBtnBookMemo" aria-label="메모장 일기장 펼치기"></button>
         <button type="button" class="dk-hot dk-hot-cass" id="dkBtnCass" aria-label="카세트 재생 정지"></button>
-        <button type="button" class="dk-list-btn" id="dkBtnTracks">카세트</button>
-
-        <span class="dk-tag dk-tag-frame">액자</span>
-        <span class="dk-tag dk-tag-candle">촛불</span>
-        <span class="dk-tag dk-tag-b1">쉬는 글</span>
-        <span class="dk-tag dk-tag-b2">니까야</span>
-        <span class="dk-tag dk-tag-b3">메모장</span>
+        <button type="button" class="dk-list-btn" id="dkBtnTracks" hidden>♪ 목록</button>
       </div>
 
       <div class="dk-mini" id="dkMini" hidden>
@@ -775,7 +768,7 @@ export function mountDesk(panelEl, ctx = {}){
   let cassetteActivated = false;
   function updateCassLabel(){
     const b = $('dkBtnTracks');
-    if (b) b.textContent = cassetteActivated ? '목록' : '카세트';
+    if (b) { b.hidden = !cassetteActivated; b.textContent = '♪ 목록'; }
   }
   function triggerVoiceMini(ids){
     cassetteActivated = true;
@@ -1206,7 +1199,7 @@ export function mountDesk(panelEl, ctx = {}){
   $('dkBtnBookNikaya').addEventListener('click', () => openBook('nikaya'));
   $('dkBtnBookMemo').addEventListener('click', () => openBook('memo'));
   $('dkBtnCass').addEventListener('click', toggleCassette);
-  $('dkBtnTracks').addEventListener('click', () => { if (!cassetteActivated) toggleCassette(); else openTrackList(); });
+  $('dkBtnTracks').addEventListener('click', openTrackList);
   $('dkMiniPlay').addEventListener('click', toggleCassette);
   $('dkMiniList').addEventListener('click', openTrackList);
 
