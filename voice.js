@@ -1,4 +1,4 @@
-/* voice.js v270101-1052b — 음성공양 전용 페이지 (열 때만 불러옵니다)
+/* voice.js v270101-1108b — 음성공양 전용 페이지 (열 때만 불러옵니다)
    [공용 가사/싱크] 가사 쪼개기·하이라이트 규칙은 voice-cues.js 한 곳만 수정 (senior.html 과 동시 반영)
    약속: mountVoice(panelEl, ctx) -> { open, close, isOpen, refresh, handlePopState }
    ctx: toast, readyForWrite, readyFirebase, getUid, radio, isAdminUrl
@@ -521,7 +521,7 @@ export function mountVoice(panelEl, ctx){
      queueOn은 곡이 끝났을 때 자동으로 넘어갈지만 정한다. 개별 재생은 queueOn을 끄고, 선택곡·줄 이어듣기는 켠다.
      테이블을 새로 까는 것은 시작점뿐이다: 큰 원 선택곡 듣기(선택 순서), 줄 이어듣기(그 줄 순서), 오늘의 마음·추천곡(한 곡).
      미니플레이어 음표 목록은 이 테이블을 그대로 보여주며 라벨은 'LIST · 재생 순서'다. */
-  let playTable = [], tableIdx = -1, todayMindId = '', deepLinkDone = false, ringIds = [], lastRingCurId = ''; /* 테두리 진행 순서: 로테이션이 돌아도 순서는 고정, 새 곡만 현재 뒤에 끼움 */
+  let playTable = [], tableIdx = -1, todayMindId = '', deepLinkDone = false, bundleEntry = false, ringIds = [], lastRingCurId = ''; /* 테두리 진행 순서: 로테이션이 돌아도 순서는 고정, 새 곡만 현재 뒤에 끼움 */
   let selSet = new Set(), queueOn = false, queueStartId = '', miniLeaving = false, resumeRestored = false, shelfRunName = '', shelfRunIds = [], pickRunActive = false;
   try { selSet = new Set(JSON.parse(localStorage.getItem('shimteo.voice.sel') || '[]')); } catch(e){}
   const saveSel = () => { try { localStorage.setItem('shimteo.voice.sel', JSON.stringify([...selSet])); } catch(e){} };
@@ -1139,7 +1139,7 @@ export function mountVoice(panelEl, ctx){
     lc.appendChild(mxb);
     const pl = document.createElement('div'); pl.className = 'vc-player';
     const pb = document.createElement('button'); pb.type = 'button'; pb.className = 'vc-play'; pb.id = 'vcDPlay'; pb.innerHTML = VC_ICO.play;
-    pb.setAttribute('aria-label', (t.title || '무제') + ' 재생'); pb.addEventListener('click', () => { const willPause = (curId === detailId && !audio.paused); playTrack(detailId); coachDone('list'); coachDone('detail'); showVcPop(pb, willPause ? '일시정지' : '재생'); });
+    pb.setAttribute('aria-label', (t.title || '무제') + ' 재생'); pb.addEventListener('click', () => { const willPause = (curId === detailId && !audio.paused); playTrack(detailId); coachDone('list'); coachDone('detail'); showVcPop(pb, willPause ? '일시정지' : '재생'); if (bundleEntry && !willPause){ bundleEntry = false; setTimeout(showMiniPick, 400); } });
     const bg = document.createElement('div'); bg.className = 'vc-bar-grid';
     const cur = document.createElement('span'); cur.className = 'vc-time'; cur.id = 'vcDCur'; cur.textContent = '0:00';
     const ds = document.createElement('input'); ds.type = 'range'; ds.className = 'vc-seek'; ds.id = 'vcDSeek'; ds.min = 0; ds.max = t.duration || 1; ds.step = 0.1; ds.value = 0;
@@ -1763,10 +1763,11 @@ export function mountVoice(panelEl, ctx){
     }
     if (!miniPickEl.hidden){ closeMiniPick(); return; }
     const mr = mini.getBoundingClientRect();
-    miniPickEl.style.bottom = Math.max(76, window.innerHeight - mr.top + 8) + 'px';
+    miniPickEl.style.bottom = Math.max(52, window.innerHeight - mr.top + 2) + 'px';
     miniPickEl.hidden = false;
     paintMiniPick();
   }
+  function showMiniPick(){ if (!miniPickEl || miniPickEl.hidden) toggleMiniPick(); }
   const miniIcoEl = mini.querySelector('.vc-mini-ico');
   if (miniIcoEl){
     miniIcoEl.style.pointerEvents = 'auto';
@@ -2422,7 +2423,7 @@ export function mountVoice(panelEl, ctx){
           const ids = wanted.map(c => mixTrackOf(c)).filter(t => t && !t.hidden).map(t => t.id);
           if (!ids.length) toast('내려가거나 찾을 수 없는 음성공양입니다.');
           else if (ids.length < wanted.length) toast('일부 곡은 내려가서 남은 곡만 열었습니다.');
-          if (ids.length){ playTable = ids.slice(); tableIdx = 0; ringIds = ids.slice(); queueOn = ids.length >= 2; openDetail(ids[0]); playTrack(ids[0], true, true); setTimeout(() => { const pb = document.querySelector('#vcDPlay'); if (!pb) return; const nav = document.querySelector('.vc-dnav'); if (nav) window.scrollTo({ top: Math.max(0, nav.getBoundingClientRect().top + window.scrollY - 76) }); pb.style.boxShadow='0 0 0 4px var(--gold)'; pb.style.transform='scale(1.12)'; pb.style.transition='transform .5s ease, box-shadow .5s ease'; setTimeout(()=>{ pb.style.transform='scale(1)'; },550); const tip = document.createElement('div'); tip.innerHTML = '들려주고픈 음성공양이에요.<br>↓ 재생 버튼을 눌러 주세요'; tip.style.cssText = 'position:absolute;z-index:95;width:260px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;box-shadow:0 10px 28px rgba(0,0,0,.18);font-weight:700;pointer-events:none'; document.body.appendChild(tip); const place = () => { const r = pb.getBoundingClientRect(); tip.style.left = Math.max(12, r.left + r.width/2 - 130 + window.scrollX) + 'px'; tip.style.top = (r.top + window.scrollY - tip.offsetHeight - 14) + 'px'; }; place(); window.addEventListener('scroll', place, { passive:true }); setTimeout(() => { tip.remove(); window.removeEventListener('scroll', place); }, 6000); pb.addEventListener('click', () => tip.remove(), { once:true }); }, 600); }
+          if (ids.length){ bundleEntry = ids.length >= 2; playTable = ids.slice(); tableIdx = 0; ringIds = ids.slice(); queueOn = ids.length >= 2; openDetail(ids[0]); playTrack(ids[0], true, true); setTimeout(() => { const pb = document.querySelector('#vcDPlay'); if (!pb) return; const nav = document.querySelector('.vc-dnav'); if (nav) window.scrollTo({ top: Math.max(0, nav.getBoundingClientRect().top + window.scrollY - 76) }); pb.style.boxShadow='0 0 0 4px var(--gold)'; pb.style.transform='scale(1.12)'; pb.style.transition='transform .5s ease, box-shadow .5s ease'; setTimeout(()=>{ pb.style.transform='scale(1)'; },550); const tip = document.createElement('div'); tip.innerHTML = '들려주고픈 음성공양이에요.<br>↓ 재생 버튼을 눌러 주세요'; tip.style.cssText = 'position:absolute;z-index:95;width:260px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;box-shadow:0 10px 28px rgba(0,0,0,.18);font-weight:700;pointer-events:none'; document.body.appendChild(tip); const place = () => { const r = pb.getBoundingClientRect(); tip.style.left = Math.max(12, r.left + r.width/2 - 130 + window.scrollX) + 'px'; tip.style.top = (r.top + window.scrollY - tip.offsetHeight - 14) + 'px'; }; place(); window.addEventListener('scroll', place, { passive:true }); setTimeout(() => { tip.remove(); window.removeEventListener('scroll', place); }, 6000); pb.addEventListener('click', () => tip.remove(), { once:true }); }, 600); }
         }); }
       }
     },
