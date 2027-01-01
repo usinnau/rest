@@ -191,7 +191,7 @@ html.dk-forced-dark body{
 .dk-moon svg{width:24px;height:24px;display:block;margin:12px}
 .dk-stage[data-phase="night"] .dk-moon{opacity:1}
 .dk-stage[data-phase="dusk"] .dk-moon{opacity:.85}
-.dk-stage.lamp-on .dk-moon{opacity:.45}
+.dk-stage[data-phase="night"].lamp-on .dk-moon,.dk-stage[data-phase="dusk"].lamp-on .dk-moon{opacity:.45}
 .dk-stars{position:absolute;inset:0;opacity:0;transition:opacity .8s ease}
 .dk-stage[data-phase="night"] .dk-stars{opacity:1}
 .dk-star{position:absolute;border-radius:50%;background:#fff8e1;box-shadow:0 0 4px rgba(255,248,225,.85);animation:dkTwinkle var(--d,3.2s) ease-in-out infinite var(--del,0s)}
@@ -549,7 +549,7 @@ export function mountDesk(panelEl, ctx = {}){
         <img class="dk-bg" src="images/desk-room.webp?v=270102a" alt="한옥 창가 내 방" draggable="false">
         <div class="dk-window" id="dkWindow">
           <div class="dk-outside" id="dkOutside" aria-hidden="true">
-            <img class="dk-outside-img" src="images/desk-outside.webp?v=270101a" alt="" draggable="false">
+            <img class="dk-outside-img" src="images/desk-outside-winter.webp?v=270102a" alt="" draggable="false">
             <div class="dk-sky"></div>
             <div class="dk-hills"></div>
             <div class="dk-stars">${buildStarsHtml()}</div>
@@ -678,6 +678,15 @@ export function mountDesk(panelEl, ctx = {}){
   function applyPhase(){
     const p = getTimePhase(getKstHour());
     stage.dataset.phase = p.id;
+    try {
+      const m = parseInt(new Intl.DateTimeFormat('en-US', { month: 'numeric', timeZone: 'Asia/Seoul' }).format(new Date()), 10);
+      const outSrc = (m >= 3 && m <= 5) ? 'images/desk-outside-spring.webp?v=270102a'
+        : (m >= 6 && m <= 8) ? 'images/desk-outside.webp?v=270101a'
+        : (m >= 9 && m <= 11) ? 'images/desk-outside-autumn.webp?v=270102a'
+        : 'images/desk-outside-winter.webp?v=270102a';
+      const outImg = stage.querySelector('.dk-outside-img');
+      if (outImg && outImg.getAttribute('src') !== outSrc) outImg.setAttribute('src', outSrc);
+    } catch(e){}
     try {
       const lunarDay = parseInt(new Intl.DateTimeFormat('ko-KR-u-ca-chinese', { day: 'numeric', timeZone: 'Asia/Seoul' }).format(new Date()), 10);
       const moon = stage.querySelector('.dk-moon');
