@@ -1,4 +1,4 @@
-/* desk.js v270101-1752a — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 선택곡/랜덤 카세트)
+/* desk.js v270101-1753b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -1182,7 +1182,10 @@ export function mountDesk(panelEl, ctx = {}){
   renderBook = function(){
     resetBookZoom();
     const r = _origRenderBook.apply(this, arguments);
-    if (bookKind !== 'memo') ensureZoomInner();
+    if (bookMode !== 'memo') {
+      ensureZoomInner();
+      if (r && r.then) r.then(() => { if (bookMode !== 'memo') ensureZoomInner(); });
+    }
     return r;
   };
   const resetBookSwipe = () => {
@@ -1194,7 +1197,7 @@ export function mountDesk(panelEl, ctx = {}){
     bookBody.style.opacity = '';
   };
   bookBody.addEventListener('touchstart', e => {
-    if (bookKind === 'memo' || (e.target && e.target.tagName === 'TEXTAREA')) { zMode = ''; bookTracking = false; return; }
+    if (bookMode === 'memo' || (e.target && e.target.tagName === 'TEXTAREA')) { zMode = ''; bookTracking = false; return; }
     if (e.touches && e.touches.length === 2) {
       bookPinch = true; resetBookSwipe();
       ensureZoomInner();
@@ -1220,7 +1223,7 @@ export function mountDesk(panelEl, ctx = {}){
     }
   }, { passive: true });
   bookBody.addEventListener('touchmove', e => {
-    if (bookKind === 'memo') return;
+    if (bookMode === 'memo') return;
     if (zMode === 'pinch' && e.touches && e.touches.length === 2) {
       e.preventDefault();
       const s = zStartScale * (dist2(e.touches) / Math.max(10, zStartDist));
