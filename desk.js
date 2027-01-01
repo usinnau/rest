@@ -1,4 +1,4 @@
-/* desk.js v270101-1246a — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 선택곡/랜덤 카세트)
+/* desk.js v270101-1255a — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -20,7 +20,7 @@ function loadState(){
       if (p && typeof p === 'object') return p;
     }
   } catch(e){}
-  return { postKey: '', nikayaSeq: 1, memoIdx: 0, memos: [], trackId: '' };
+  return { postKey: '', nikayaSeq: 1, memoIdx: 0, memos: [], trackId: '', winL: 0.45, winR: 0.45 };
 }
 function saveState(st){
   try { localStorage.setItem(DESK_KEY, JSON.stringify(st)); } catch(e){}
@@ -161,19 +161,31 @@ function injectStyles(){
 .dk-stage{position:relative;width:100%;aspect-ratio:3/4;border-radius:18px;overflow:hidden;box-shadow:0 12px 32px rgba(28,22,15,.18);background:#1b1815;user-select:none;-webkit-tap-highlight-color:transparent}
 .dk-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
 
-/* 시간대별 창밖 하늘 + 밤 별빛 */
-.dk-window{position:absolute;left:58.3%;top:20.5%;width:11.8%;height:35.3%;overflow:hidden;pointer-events:none;z-index:2;border-radius:1px}
+/* 창틀 전체(40.3%..87.2%): 뒤는 기울기에 반응하는 창밖 풍경, 앞은 실제 창짝 2개 독립 드래그 */
+.dk-window{position:absolute;left:40.3%;top:20.4%;width:46.9%;height:35.2%;overflow:hidden;z-index:2;border-radius:1px;background:#1c253b}
+.dk-outside{position:absolute;inset:-14px;transition:transform .16s ease-out;will-change:transform}
 .dk-sky{position:absolute;inset:0;transition:background .8s ease,opacity .8s ease}
-.dk-stage[data-phase="morning"] .dk-sky{background:linear-gradient(180deg,rgba(255,216,178,.58) 0%,rgba(255,241,210,.32) 60%,rgba(255,205,160,.16) 100%)}
-.dk-stage[data-phase="day"] .dk-sky{background:linear-gradient(180deg,rgba(146,204,244,.52) 0%,rgba(218,240,255,.32) 65%,rgba(255,250,235,.10) 100%)}
-.dk-stage[data-phase="dusk"] .dk-sky{background:linear-gradient(180deg,rgba(86,74,126,.60) 0%,rgba(235,142,96,.55) 58%,rgba(255,198,136,.32) 100%)}
-.dk-stage[data-phase="night"] .dk-sky{background:linear-gradient(180deg,rgba(10,16,38,.86) 0%,rgba(20,30,62,.74) 55%,rgba(30,36,64,.52) 100%)}
-.dk-moon{position:absolute;right:18%;top:11%;width:14px;height:14px;border-radius:50%;box-shadow:-4px 2px 0 0 #fff4cf;opacity:0;transition:opacity .8s ease;filter:drop-shadow(0 0 5px rgba(255,244,207,.8))}
-.dk-stage[data-phase="night"] .dk-moon{opacity:.95}
+.dk-stage[data-phase="morning"] .dk-sky{background:linear-gradient(180deg,#f5d2b2 0%,#fde9c9 55%,#d9e6d8 100%)}
+.dk-stage[data-phase="day"] .dk-sky{background:linear-gradient(180deg,#7bbbe8 0%,#cde8fb 62%,#d7e4cf 100%)}
+.dk-stage[data-phase="dusk"] .dk-sky{background:linear-gradient(180deg,#4d4375 0%,#d9855a 58%,#f4c082 100%)}
+.dk-stage[data-phase="night"] .dk-sky{background:linear-gradient(180deg,#0b132b 0%,#18254a 58%,#222c49 100%)}
+.dk-hills{position:absolute;left:0;right:0;bottom:0;height:28%;
+  background:radial-gradient(ellipse 36% 65% at 18% 95%,rgba(34,48,46,.82),transparent 70%),
+             radial-gradient(ellipse 42% 72% at 52% 98%,rgba(28,42,44,.88),transparent 72%),
+             radial-gradient(ellipse 38% 60% at 86% 94%,rgba(36,50,46,.82),transparent 70%)}
+.dk-stage[data-phase="night"] .dk-hills{opacity:.92;filter:brightness(.55)}
+.dk-moon{position:absolute;left:46%;top:16%;width:15px;height:15px;border-radius:50%;box-shadow:-4px 2px 0 0 #fff4cf;opacity:0;transition:opacity .8s ease;filter:drop-shadow(0 0 6px rgba(255,244,207,.85))}
+.dk-stage[data-phase="night"] .dk-moon{opacity:.96}
 .dk-stars{position:absolute;inset:0;opacity:0;transition:opacity .8s ease}
 .dk-stage[data-phase="night"] .dk-stars{opacity:1}
 .dk-star{position:absolute;border-radius:50%;background:#fff8e1;box-shadow:0 0 4px rgba(255,248,225,.85);animation:dkTwinkle var(--d,3.2s) ease-in-out infinite var(--del,0s)}
 @keyframes dkTwinkle{0%,100%{opacity:.28;transform:scale(.85)}50%{opacity:1;transform:scale(1.22)}}
+.dk-win-leaf{position:absolute;top:0;height:100%;width:50.2%;object-fit:fill;display:block;z-index:4;
+  cursor:grab;touch-action:none;user-select:none;-webkit-user-drag:none;
+  box-shadow:0 0 8px rgba(20,14,8,.35)}
+.dk-win-leaf:active{cursor:grabbing}
+.dk-win-leaf.left{left:0}
+.dk-win-leaf.right{right:0}
 
 /* 벽 나무 액자 속 자동 넘김 그림 */
 .dk-frame-art{position:absolute;left:9.3%;top:29.9%;width:14.4%;height:14.6%;overflow:hidden;border-radius:1px;z-index:2;pointer-events:none;background:#efe7da;box-shadow:inset 0 0 4px rgba(60,42,20,.18)}
@@ -196,23 +208,6 @@ function injectStyles(){
 .dk-stage[data-phase="day"].lamp-on .dk-glow{
   background:radial-gradient(circle at 84.3% 23.0%, rgba(255,232,165,.54) 0%, rgba(255,196,105,.20) 20%, rgba(255,180,90,0) 52%)}
 
-/* 창문 두 짝 단독 미닫이 창호지 문 (열림 = 양옆, 닫힘 = 가운데로 스르륵) */
-.dk-shutter{position:absolute;top:0;width:52%;height:100%;z-index:3;transition:transform .52s cubic-bezier(.32,.08,.24,1);
-  background:
-    repeating-linear-gradient(0deg, rgba(114,82,48,.55) 0 2px, transparent 2px 15px),
-    repeating-linear-gradient(90deg, rgba(114,82,48,.55) 0 2px, transparent 2px 12px),
-    rgba(242,231,208,.88);
-  box-shadow:inset 0 0 0 2px rgba(96,68,38,.78)}
-.dk-shutter.left{left:0;transform:translateX(-100%)}
-.dk-shutter.right{right:0;transform:translateX(100%)}
-.dk-stage.win-l-closed .dk-shutter.left{transform:translateX(0)}
-.dk-stage.win-r-closed .dk-shutter.right{transform:translateX(0)}
-.dk-stage[data-phase="night"] .dk-shutter{
-  background:
-    repeating-linear-gradient(0deg, rgba(72,52,32,.68) 0 2px, transparent 2px 15px),
-    repeating-linear-gradient(90deg, rgba(72,52,32,.68) 0 2px, transparent 2px 12px),
-    rgba(202,188,160,.74)}
-
 /* 등불 꺼짐 상태일 때 그림 속 밝은 등불도 어둡게 덮어 진짜 꺼져 보이게 */
 .dk-lamp-off-veil{position:absolute;left:78.1%;top:15.4%;width:12.0%;height:14.8%;border-radius:46% 46% 42% 42%;pointer-events:none;z-index:4;
   background:radial-gradient(ellipse at 50% 48%, rgba(46,38,30,.72) 0%, rgba(36,28,22,.62) 62%, rgba(28,22,18,.18) 88%, transparent 100%);
@@ -220,7 +215,7 @@ function injectStyles(){
 .dk-stage.lamp-on .dk-lamp-off-veil{opacity:0}
 
 /* 책상 위 구석 독립 소원촛불 (책상 나무 위 안착, 공중부양 해소) */
-.dk-candle-wrap{position:absolute;left:11.0%;top:69.2%;width:8.6%;z-index:6;pointer-events:none;transform-origin:center bottom;filter:drop-shadow(0 3px 4px rgba(16,10,6,.45))}
+.dk-candle-wrap{position:absolute;left:11.6%;top:72.0%;width:8.6%;z-index:6;pointer-events:none;transform-origin:center bottom;filter:drop-shadow(0 3px 4px rgba(16,10,6,.55))}
 .dk-candle-wrap img{width:100%;display:block;opacity:.88;transition:opacity .45s,filter .45s}
 .dk-stage.candle-on .dk-candle-wrap img{opacity:1;filter:brightness(1.12)}
 .dk-candle-flame{position:absolute;left:50%;top:1%;width:9px;height:14px;transform:translateX(-50%);border-radius:50% 50% 45% 45% / 68% 68% 32% 32%;
@@ -229,12 +224,10 @@ function injectStyles(){
 .dk-stage.candle-on .dk-candle-flame{opacity:1;animation:dkFlicker 1.9s ease-in-out infinite alternate}
 @keyframes dkFlicker{0%{transform:translateX(-50%) scale(1,.96) rotate(-2deg)}50%{transform:translateX(-48%) scale(.96,1.06) rotate(2deg)}100%{transform:translateX(-52%) scale(1.04,.94) rotate(-1deg)}}
 .dk-candle-glow{position:absolute;inset:0;pointer-events:none;z-index:4;opacity:0;transition:opacity .6s ease;
-  background:radial-gradient(circle at 15.3% 71.0%, rgba(255,214,132,.62) 0%, rgba(255,172,72,.26) 16%, rgba(255,140,48,.07) 34%, transparent 56%)}
+  background:radial-gradient(circle at 15.9% 73.5%, rgba(255,214,132,.62) 0%, rgba(255,172,72,.26) 16%, rgba(255,140,48,.07) 34%, transparent 56%)}
 .dk-stage.candle-on .dk-candle-glow{opacity:1}
-.dk-hot-candle{left:8.2%;top:67.0%;width:14.2%;height:19.0%;border-radius:14px}
-.dk-hot-winl{left:40.5%;top:20.5%;width:23.0%;height:35.3%}
-.dk-hot-winr{left:64.5%;top:20.5%;width:13.0%;height:35.3%}
-.dk-tag-candle{left:15.3%;top:85.8%}
+.dk-hot-candle{left:8.8%;top:70.0%;width:14.2%;height:17.5%;border-radius:14px}
+.dk-tag-candle{left:15.9%;top:85.2%}
 
 /* 등불 자체 은은한 숨결 */
 .dk-lamp-halo{position:absolute;left:76.8%;top:14.2%;width:15%;height:17%;border-radius:50%;pointer-events:none;z-index:5;opacity:0;transition:opacity .6s ease;
@@ -375,10 +368,10 @@ export function mountDesk(panelEl, ctx = {}){
   let openFlag = false;
   let lampOn = false;
   let candleOn = false;
-  let winLClosed = false;
-  let winRClosed = false;
   let st = loadState();
   if (!Array.isArray(st.memos)) st.memos = [];
+  let winL = typeof st.winL === 'number' ? Math.max(0, Math.min(1, st.winL)) : 0.45;
+  let winR = typeof st.winR === 'number' ? Math.max(0, Math.min(1, st.winR)) : 0.45;
 
   /* 데이터 캐시 */
   let posts = null, postsPromise = null;
@@ -406,12 +399,15 @@ export function mountDesk(panelEl, ctx = {}){
       </div>
       <div class="dk-stage" id="dkStage" data-phase="day">
         <img class="dk-bg" src="images/desk-room.webp?v=270101a" alt="한옥 창가 내 방" draggable="false">
-        <div class="dk-window" aria-hidden="true">
-          <div class="dk-sky"></div>
-          <div class="dk-moon"></div>
-          <div class="dk-stars">${buildStarsHtml()}</div>
-          <div class="dk-shutter left"></div>
-          <div class="dk-shutter right"></div>
+        <div class="dk-window" id="dkWindow">
+          <div class="dk-outside" id="dkOutside" aria-hidden="true">
+            <div class="dk-sky"></div>
+            <div class="dk-hills"></div>
+            <div class="dk-moon"></div>
+            <div class="dk-stars">${buildStarsHtml()}</div>
+          </div>
+          <img class="dk-win-leaf left" id="dkWinL" src="images/desk-win-l.webp?v=270101a" alt="왼쪽 창문 드래그" draggable="false">
+          <img class="dk-win-leaf right" id="dkWinR" src="images/desk-win-r.webp?v=270101a" alt="오른쪽 창문 드래그" draggable="false">
         </div>
         <div class="dk-frame-art" aria-hidden="true">
           <img id="dkFrameA" alt="" draggable="false">
@@ -431,8 +427,6 @@ export function mountDesk(panelEl, ctx = {}){
         <span class="dk-hint">등불을 눌러 보세요</span>
 
         <button type="button" class="dk-hot dk-hot-frame" id="dkBtnFrame" aria-label="벽 액자 크게 보기"></button>
-        <button type="button" class="dk-hot dk-hot-winl" id="dkBtnWinL" aria-label="왼쪽 창문 열고 닫기"></button>
-        <button type="button" class="dk-hot dk-hot-winr" id="dkBtnWinR" aria-label="오른쪽 창문 열고 닫기"></button>
         <button type="button" class="dk-hot dk-hot-lamp" id="dkBtnLamp" aria-label="한지 등불 켜고 끄기"></button>
         <button type="button" class="dk-hot dk-hot-candle" id="dkBtnCandle" aria-label="소원촛불 켜고 끄기"></button>
         <button type="button" class="dk-hot dk-hot-book1" id="dkBtnBookPost" aria-label="쉬는 글 책 펼치기"></button>
@@ -577,7 +571,7 @@ export function mountDesk(panelEl, ctx = {}){
         .then(r => r.json())
         .then(d => {
           const items = Array.isArray(d) ? d : (d.items || d.tracks || []);
-          tracks = items.filter(t => t && !t.hidden && t.audio);
+          tracks = items.filter(t => t && !t.hidden && (t.src || t.audio)).map(t => Object.assign({}, t, { audio: t.src || t.audio }));
           return tracks;
         })
         .catch(() => { tracks = []; return tracks; });
@@ -881,16 +875,58 @@ export function mountDesk(panelEl, ctx = {}){
   /* 이벤트 연결 */
   $('dkBtnLamp').addEventListener('click', () => setLamp(!lampOn, true));
   $('dkBtnCandle').addEventListener('click', () => setCandle(!candleOn, true));
-  $('dkBtnWinL').addEventListener('click', () => {
-    winLClosed = !winLClosed;
-    stage.classList.toggle('win-l-closed', winLClosed);
-    playWindowSound(winLClosed);
-  });
-  $('dkBtnWinR').addEventListener('click', () => {
-    winRClosed = !winRClosed;
-    stage.classList.toggle('win-r-closed', winRClosed);
-    playWindowSound(winRClosed);
-  });
+  /* 실제 창짝 2개 독립 드래그 (열림 0~1 저장) */
+  const winBox = $('dkWindow');
+  const leafL = $('dkWinL');
+  const leafR = $('dkWinR');
+  function applyWindows(){
+    leafL.style.transform = `translateX(${-winL * 82}%)`;
+    leafR.style.transform = `translateX(${winR * 82}%)`;
+  }
+  applyWindows();
+  function bindWindowDrag(el, isLeft){
+    let dragging = false, startX = 0, startVal = 0;
+    el.addEventListener('pointerdown', e => {
+      dragging = true; startX = e.clientX;
+      startVal = isLeft ? winL : winR;
+      try { el.setPointerCapture(e.pointerId); } catch(_){}
+      e.stopPropagation();
+    });
+    el.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      const maxPx = Math.max(40, winBox.getBoundingClientRect().width * 0.42);
+      const dx = e.clientX - startX;
+      const delta = isLeft ? (-dx / maxPx) : (dx / maxPx);
+      const next = Math.max(0, Math.min(1, startVal + delta));
+      if (isLeft) winL = next; else winR = next;
+      applyWindows();
+    });
+    const end = () => {
+      if (!dragging) return;
+      dragging = false;
+      const val = isLeft ? winL : winR;
+      if (Math.abs(val - startVal) > 0.04) playWindowSound(val < startVal);
+      st.winL = +winL.toFixed(3);
+      st.winR = +winR.toFixed(3);
+      saveState(st);
+    };
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+  }
+  bindWindowDrag(leafL, true);
+  bindWindowDrag(leafR, false);
+
+  /* 화면 기울기에 따라 창밖 풍경 살짝 움직이기 */
+  const outsideEl = $('dkOutside');
+  function onTilt(e){
+    if (!openFlag || !outsideEl) return;
+    const g = typeof e.gamma === 'number' ? e.gamma : 0;
+    const b = typeof e.beta === 'number' ? (e.beta - 45) : 0;
+    const tx = Math.max(-12, Math.min(12, g * 0.45));
+    const ty = Math.max(-8, Math.min(8, b * 0.25));
+    outsideEl.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0)`;
+  }
+  window.addEventListener('deviceorientation', onTilt, true);
   $('dkBtnFrame').addEventListener('click', () => {
     if (!frameList.length) return;
     showFrame(frameIdx);
