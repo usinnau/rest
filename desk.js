@@ -274,13 +274,13 @@ html.dk-forced-dark body{
 /* 투명 터치 영역들 */
 /* 세워진 연재 책 2권 (촛불 ~ 나무 기둥 사이 책상 위 안착) */
 .dk-book-img{position:absolute;height:auto;pointer-events:none;transform-origin:center center;transition:transform .8s cubic-bezier(.22,.8,.28,1),filter .5s ease,opacity .45s ease;will-change:transform,filter}
-.dk-book-tea{left:22.0%;top:64.2%;width:9.8%;z-index:3;filter:drop-shadow(0 3px 5px rgba(18,12,6,.45))}
-.dk-book-buddha{left:26.8%;top:63.6%;width:8.6%;z-index:3;filter:drop-shadow(0 3px 5px rgba(18,12,6,.45))}
-.dk-book-post{left:20.4%;top:73.6%;width:22.8%;z-index:4;filter:drop-shadow(0 2px 4px rgba(18,12,6,.38))}
-.dk-book-nikaya{left:35.8%;top:72.8%;width:20.6%;z-index:5;filter:drop-shadow(0 2px 4px rgba(18,12,6,.38))}
-.dk-book-memo{left:51.2%;top:73.8%;width:22.8%;z-index:6;filter:drop-shadow(0 3px 5px rgba(18,12,6,.42))}
+.dk-book-tea{left:21.6%;top:62.4%;width:10.6%;z-index:3;filter:drop-shadow(0 3px 5px rgba(18,12,6,.45))}
+.dk-book-buddha{left:26.8%;top:61.6%;width:9.4%;z-index:3;filter:drop-shadow(0 3px 5px rgba(18,12,6,.45))}
+.dk-book-post{left:22.4%;top:75.2%;width:19.0%;z-index:4;filter:drop-shadow(0 2px 4px rgba(18,12,6,.38))}
+.dk-book-nikaya{left:37.6%;top:74.4%;width:17.4%;z-index:5;filter:drop-shadow(0 2px 4px rgba(18,12,6,.38))}
+.dk-book-memo{left:52.6%;top:75.0%;width:19.2%;z-index:6;filter:drop-shadow(0 3px 5px rgba(18,12,6,.42))}
 .dk-book-memo img{width:100%;height:auto;display:block;pointer-events:none}
-.dk-memo-yr{position:absolute;left:50.5%;top:43.5%;transform:translate(-50%,-50%) rotate(-7.6deg) skewX(16deg);font-family:'Hahmlet','Noto Serif KR',serif;font-size:clamp(8px,2.1vw,10.5px);font-weight:600;letter-spacing:.08em;color:rgba(229,202,138,.88);text-shadow:0 1px 1px rgba(40,20,10,.45);pointer-events:none;white-space:nowrap;line-height:1}
+.dk-memo-yr{position:absolute;left:47.5%;top:41.5%;transform:translate(-50%,-50%) rotate(-5.7deg) skewX(8deg);font-family:'Hahmlet','Noto Serif KR',serif;font-size:clamp(6.8px,1.75vw,9px);font-weight:600;letter-spacing:.08em;color:rgba(229,202,138,.88);text-shadow:0 1px 1px rgba(40,20,10,.45);pointer-events:none;white-space:nowrap;line-height:1}
 .dk-stage[data-phase="morning"]:not(.lamp-on) .dk-book-img{filter:brightness(.80) drop-shadow(0 3px 5px rgba(18,12,6,.45))}
 .dk-stage[data-phase="day"]:not(.lamp-on) .dk-book-img{filter:brightness(.88) drop-shadow(0 3px 5px rgba(18,12,6,.45))}
 .dk-stage[data-phase="dusk"]:not(.lamp-on) .dk-book-img{filter:brightness(.50) drop-shadow(0 3px 5px rgba(18,12,6,.45))}
