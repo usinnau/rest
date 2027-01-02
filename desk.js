@@ -1455,7 +1455,9 @@ export function mountDesk(panelEl, ctx = {}){
     const sheet = $('dkBookSheet');
     sheet.classList.remove('book-post', 'book-nikaya', 'book-memo', 'book-series_tea', 'book-series_buddha');
     sheet.classList.add('book-' + mode);
+    const wasHidden = $('dkOvBook').hidden;
     $('dkOvBook').hidden = false;
+    if (wasHidden) pushOvHist('book');
     if (mode === 'series_tea' || mode === 'series_buddha') {
       const key = mode === 'series_tea' ? 'tea' : 'buddha';
       $('dkBookTitle').textContent = key === 'tea' ? '📘 산사 찻자리' : '📙 흙길 위의 붓다';
@@ -1880,12 +1882,35 @@ function playWindowBump(kind){
   const _memoYrEl = $('dkMemoYr'); if (_memoYrEl) _memoYrEl.textContent = String(new Date().getFullYear());
   let _bookPulling = false;
   let _activeBookImg = null;
+  let _ovHistDepth = 0;
+  let _ignorePopOnce = false;
+  function pushOvHist(name){
+    try { history.pushState({ dkOv: name }, ''); _ovHistDepth++; } catch(e){}
+  }
+  function popOvHist(){
+    if (_ovHistDepth > 0) {
+      _ovHistDepth--;
+      _ignorePopOnce = true;
+      try { history.back(); } catch(e){ _ignorePopOnce = false; }
+      setTimeout(() => { _ignorePopOnce = false; }, 120);
+    }
+  }
   function putDownBook(){
     if (_activeBookImg) {
       _activeBookImg.classList.remove('is-pulling');
       _activeBookImg = null;
     }
     _bookPulling = false;
+  }
+  function closeBookOverlay(fromPop){
+    if ($('dkJumpBar')) $('dkJumpBar').hidden = true;
+    $('dkOvBook').hidden = true;
+    putDownBook();
+    if (!fromPop && _ovHistDepth > 0) popOvHist();
+  }
+  function closeClockOverlay(fromPop){
+    $('dkOvClock').hidden = true;
+    if (!fromPop && _ovHistDepth > 0) popOvHist();
   }
   function preloadBook(mode){
     try {
@@ -1935,7 +1960,7 @@ function playWindowBump(kind){
   $('dkMiniPlay').addEventListener('click', toggleCassette);
   $('dkMiniList').addEventListener('click', openTrackList);
 
-  $('dkBookClose').addEventListener('click', () => { $('dkJumpBar').hidden = true; $('dkOvBook').hidden = true; putDownBook(); putDownBook(); });
+  $('dkBookClose').addEventListener('click', () => closeBookOverlay(false));
   $('dkBookPrev').addEventListener('click', () => stepBook(-1));
   $('dkBookNext').addEventListener('click', () => stepBook(1));
 
@@ -1964,7 +1989,7 @@ function playWindowBump(kind){
   $('dkJumpLast').addEventListener('click', () => doJump(bookMax));
   $('dkJumpGo').addEventListener('click', () => doJump(jumpInput.value));
   jumpInput.addEventListener('keydown', e => { if (e.key === 'Enter') doJump(jumpInput.value); });
-  $('dkOvBook').addEventListener('click', e => { if (e.target === $('dkOvBook')) $('dkOvBook').hidden = true; });
+  $('dkOvBook').addEventListener('click', e => { if (e.target === $('dkOvBook')) closeBookOverlay(false); });
 
   $('dkTrClose').addEventListener('click', () => { $('dkOvTracks').hidden = true; });
   $('dkOvTracks').addEventListener('click', e => { if (e.target === $('dkOvTracks')) $('dkOvTracks').hidden = true; });
@@ -2205,11 +2230,13 @@ function playWindowBump(kind){
     buzz(8);
     lastFlipH = ''; lastFlipM = '';
     syncAlarmUI();
+    const wasCHidden = $('dkOvClock').hidden;
     $('dkOvClock').hidden = false;
+    if (wasCHidden) pushOvHist('clock');
     tickClock();
   });
-  $('dkClockClose').addEventListener('click', () => { $('dkOvClock').hidden = true; });
-  $('dkClockFootClose').addEventListener('click', () => { $('dkOvClock').hidden = true; });
+  $('dkClockClose').addEventListener('click', () => closeClockOverlay(false));
+  $('dkClockFootClose').addEventListener('click', () => closeClockOverlay(false));
   $('dkTabAnalog').addEventListener('click', () => { st.clockMode = 'analog'; saveState(st); syncAlarmUI(); tickClock(); });
   $('dkTabFlip').addEventListener('click', () => { st.clockMode = 'flip'; lastFlipH = ''; lastFlipM = ''; saveState(st); syncAlarmUI(); tickClock(); });
   $('dkAlarmToggle').addEventListener('click', () => {
@@ -2276,16 +2303,17 @@ function playWindowBump(kind){
     stopCandleTick(); if (!getAlarmState().on) { stopClockTick(); stopAlarmSound(); }
     stopReelSync();
     stopFrameSlide();
-    $('dkOvBook').hidden = true;
+    $('dkOvBook').hidden = true; putDownBook(); _ovHistDepth = 0;
     $('dkOvTracks').hidden = true;
     $('dkOvFrame').hidden = true;
     $('dkOvMotto').hidden = true;
     syncBgScrollLock();
   }
   function handlePopState(){
-    if (!$('dkOvBook').hidden)   { $('dkOvBook').hidden = true; putDownBook(); return true; }
+    if (_ignorePopOnce) { _ignorePopOnce = false; return true; }
+    if (!$('dkOvClock').hidden)  { if (_ovHistDepth > 0) _ovHistDepth--; closeClockOverlay(true); return true; }
+    if (!$('dkOvBook').hidden)   { if (_ovHistDepth > 0) _ovHistDepth--; closeBookOverlay(true); return true; }
     if (!$('dkOvTracks').hidden) { $('dkOvTracks').hidden = true; return true; }
-    if (!$('dkOvClock').hidden)  { $('dkOvClock').hidden = true; return true; }
     if (!$('dkOvFrame').hidden)  { stopFrameSlide(); $('dkOvFrame').hidden = true; return true; }
     if (!$('dkOvMotto').hidden)  { $('dkOvMotto').hidden = true; return true; }
     return false;
