@@ -1,4 +1,4 @@
-/* desk.js v270102-1678b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
+/* desk.js v270102-1679b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -236,7 +236,7 @@ html.dk-forced-dark body{
 .dk-stage{--dk-b:1;--dk-lb:1;--dk-sb:1;--dk-cb:1}
 .dk-stage[data-phase="morning"]:not(.lamp-on){--dk-b:.95;--dk-lb:.96;--dk-sb:.95;--dk-cb:.96}
 .dk-stage[data-phase="day"]:not(.lamp-on){--dk-b:1;--dk-lb:1;--dk-sb:1;--dk-cb:1}
-.dk-stage[data-phase="dawn"]:not(.lamp-on),.dk-stage[data-phase="afternoon"]:not(.lamp-on){--dk-b:.75;--dk-lb:.85;--dk-sb:.80;--dk-cb:.82}
+.dk-stage[data-phase="dawn"]:not(.lamp-on),.dk-stage[data-phase="afternoon"]:not(.lamp-on){--dk-b:.66;--dk-lb:.78;--dk-sb:.72;--dk-cb:.75}
 .dk-stage[data-phase="dusk"]:not(.lamp-on){--dk-b:.52;--dk-lb:.74;--dk-sb:.62;--dk-cb:.70}
 .dk-stage[data-phase="night"]:not(.lamp-on){--dk-b:.42;--dk-lb:.64;--dk-sb:.48;--dk-cb:.56}
 .dk-stage.lamp-on{--dk-b:1;--dk-lb:1;--dk-sb:1;--dk-cb:1}
@@ -247,8 +247,8 @@ html.dk-forced-dark body{
 .dk-tape-stack{filter:brightness(var(--dk-b))}
 .dk-stage[data-phase="morning"]:not(.lamp-on) .dk-dim{background:linear-gradient(180deg,rgba(28,24,20,.05),rgba(24,20,16,.11));opacity:1}
 .dk-stage[data-phase="day"]:not(.lamp-on) .dk-dim{background:linear-gradient(180deg,rgba(26,24,20,.01),rgba(22,19,15,.05));opacity:1}
-.dk-stage[data-phase="dawn"]:not(.lamp-on) .dk-dim{background:linear-gradient(180deg,rgba(30,28,48,.34),rgba(22,20,34,.42));opacity:1}
-.dk-stage[data-phase="afternoon"]:not(.lamp-on) .dk-dim{background:linear-gradient(180deg,rgba(52,36,24,.28),rgba(38,26,18,.36));opacity:1}
+.dk-stage[data-phase="dawn"]:not(.lamp-on) .dk-dim{background:linear-gradient(180deg,rgba(30,28,48,.42),rgba(22,20,34,.50));opacity:1}
+.dk-stage[data-phase="afternoon"]:not(.lamp-on) .dk-dim{background:linear-gradient(180deg,rgba(52,36,24,.38),rgba(38,26,18,.46));opacity:1}
 .dk-stage[data-phase="dusk"]:not(.lamp-on) .dk-dim{background:linear-gradient(180deg,rgba(28,22,42,.54),rgba(18,14,24,.66));opacity:1}
 .dk-stage[data-phase="night"]:not(.lamp-on) .dk-dim{background:linear-gradient(180deg,rgba(10,12,24,.70),rgba(8,9,18,.80));opacity:1}
 .dk-stage.lamp-on .dk-dim{opacity:.12}
