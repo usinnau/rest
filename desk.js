@@ -1697,10 +1697,35 @@ function playWindowBump(kind){
   });
   const _memoYrEl = $('dkMemoYr'); if (_memoYrEl) _memoYrEl.textContent = String(new Date().getFullYear());
   let _bookPulling = false;
+  function preloadBook(mode){
+    try {
+      if (mode === 'post') {
+        loadPosts().then(list => {
+          if (!list || !list.length) return;
+          const found = st.postKey ? list.findIndex(p => ((p.date || '') + '_' + (p.slot || '') + (p._pageNo === 2 ? '_2' : '')) === st.postKey) : -1;
+          const p = list[found >= 0 ? found : list.length - 1];
+          if (p && p.img) { const im = new Image(); im.src = p.img; }
+        }).catch(() => {});
+      } else if (mode === 'nikaya') {
+        loadNikayaBySeq(Math.max(1, Number(st.nikayaSeq || 1))).catch(() => {});
+      } else if (mode === 'series_tea' || mode === 'series_buddha') {
+        const key = mode === 'series_tea' ? 'tea' : 'buddha';
+        loadSeries().then(data => {
+          const chs = (data && data.books && data.books[key] && data.books[key].chapters) || [];
+          const savedNo = key === 'tea' ? st.seriesTeaNo : st.seriesBuddhaNo;
+          const found = (savedNo != null) ? chs.findIndex(c => Number(c.no) === Number(savedNo)) : -1;
+          const ch = chs[found >= 0 ? found : 0];
+          if (ch && ch.img) { const im = new Image(); im.src = ch.img; }
+        }).catch(() => {});
+      }
+    } catch(e){}
+  }
+
   function pullOutBook(imgId, mode){
     if (_bookPulling) return;
     _bookPulling = true;
     buzz(10);
+    preloadBook(mode);
     const imgEl = $(imgId);
     if (!imgEl) { _bookPulling = false; openBook(mode); return; }
     imgEl.classList.add('is-pulling');
