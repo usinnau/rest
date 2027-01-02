@@ -1,4 +1,4 @@
-/* desk.js v270102-1667b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
+/* desk.js v270102-1668b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -470,6 +470,7 @@ body.dark .dk-memo-ta{background:rgba(0,0,0,.22)}
 .dk-fr-slide.is-run .dk-fr-ring circle{animation:dkRingProg 4s linear forwards}
 @keyframes dkRingProg{from{stroke-dashoffset:91.1}to{stroke-dashoffset:0}}
 .dk-fr-ico{position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center}
+#dkFrameMat,#dkFrameMat img,.dk-crop-box{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .dk-crop-box{position:absolute;box-sizing:border-box;border:1.8px dashed #f5d896;border-radius:2px;box-shadow:0 0 0 999px rgba(10,8,6,.56);cursor:grab;touch-action:none;z-index:5}
 .dk-crop-box:active{cursor:grabbing;border-color:#fff0c4}
 .dk-frame-btns[hidden]{display:none !important}
@@ -2215,6 +2216,7 @@ function playWindowBump(kind){
     cropMode = true;
     buzz(8);
   }
+  frameMat.addEventListener('contextmenu', e => e.preventDefault());
   cropBox.addEventListener('pointerdown', e => {
     if (!cropMode || !cropState) return;
     e.stopPropagation();
