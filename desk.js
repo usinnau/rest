@@ -628,8 +628,11 @@ export function mountDesk(panelEl, ctx = {}){
       seen.add(it.img);
       out.push(it);
     };
-    postFrameImgs.forEach(push);
-    voiceFrameImgs.forEach(push);
+    const maxLen = Math.max(postFrameImgs.length, voiceFrameImgs.length);
+    for (let i = 0; i < maxLen; i++) {
+      if (i < postFrameImgs.length) push(postFrameImgs[i]);
+      if (i < voiceFrameImgs.length) push(voiceFrameImgs[i]);
+    }
     frameList = out;
     if (curImg) {
       const ni = frameList.findIndex(it => it.img === curImg);
