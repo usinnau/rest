@@ -1,4 +1,4 @@
-/* desk.js v270102-1670b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
+/* desk.js v270102-1671b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -891,7 +891,7 @@ export function mountDesk(panelEl, ctx = {}){
                   <button type="button" class="dk-alarm-chip" id="dkSndPrev">미리듣기</button>
                 </div>
               </div>
-              <p class="dk-alarm-note">※ 다른 메뉴에서도 울립니다. (대기 중 화면 꺼짐·앱 종료 시 제한)</p>
+              <p class="dk-alarm-note">※ 다른 메뉴에서도 울리지만, 화면이 꺼지거나 앱을 닫으면 늦거나 울리지 않을 수 있어요. 중요한 알람은 폰 알람을 함께 써 주세요.</p>
             </div>
           </div>
         </div>
