@@ -2213,12 +2213,24 @@ function playWindowBump(kind){
     cropBox.style.left = nx.toFixed(1) + 'px';
     cropBox.style.top = ny.toFixed(1) + 'px';
   });
-  const endCropDrag = () => { cropDrag = null; };
+  const endCropDrag = e => {
+    if (e && e.pointerId != null) {
+      try { if (cropBox.hasPointerCapture(e.pointerId)) cropBox.releasePointerCapture(e.pointerId); } catch(_){}
+    }
+    cropDrag = null;
+  };
   cropBox.addEventListener('pointerup', endCropDrag);
   cropBox.addEventListener('pointercancel', endCropDrag);
-  $('dkCropCancel').addEventListener('click', e => { e.stopPropagation(); exitCropMode(); buzz(6); });
-  $('dkCropOk').addEventListener('click', e => {
-    e.stopPropagation();
+  let _cropBtnLock = 0;
+  const doCropCancel = e => {
+    if (e) { e.stopPropagation(); e.preventDefault(); }
+    const now = Date.now(); if (now - _cropBtnLock < 250) return; _cropBtnLock = now;
+    exitCropMode();
+    buzz(6);
+  };
+  const doCropOk = e => {
+    if (e) { e.stopPropagation(); e.preventDefault(); }
+    const now = Date.now(); if (now - _cropBtnLock < 250) return; _cropBtnLock = now;
     const it = frameList[frameIdx];
     if (!it || !cropState) return;
     const rx = (cropState.maxX - cropState.minX) > 0.5 ? ((cropState.x - cropState.minX) / (cropState.maxX - cropState.minX) * 100) : 50;
@@ -2233,7 +2245,11 @@ function playWindowBump(kind){
     $('dkOvClock').hidden = true;
     buzz(14);
     toast('벽 액자에 걸었어요.');
-  });
+  };
+  $('dkCropCancel').addEventListener('pointerup', doCropCancel);
+  $('dkCropCancel').addEventListener('click', doCropCancel);
+  $('dkCropOk').addEventListener('pointerup', doCropOk);
+  $('dkCropOk').addEventListener('click', doCropOk);
   function closeFrameOverlay(fromPop){
     exitCropMode();
     stopFrameSlide();
