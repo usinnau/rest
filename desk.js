@@ -515,8 +515,8 @@ body.dark .dk-memo-ta{background:rgba(0,0,0,.22)}
 .dk-mf-card.is-flipping .dk-mf-ft{animation:dkFlipDown .28s ease-in forwards}
 .dk-mf-card.is-flipping .dk-mf-fb{animation:dkFlipOpen .28s .26s ease-out forwards}
 .dk-hand{position:absolute;left:50%;top:48.75%;transform-origin:50% 100%;border-radius:999px;pointer-events:none}
-.dk-mini-hr{width:3px;height:19%;margin-left:-1.5px;margin-top:-19%;display:block}
-.dk-mini-min{width:2.2px;height:27%;margin-left:-1.1px;margin-top:-27%;display:block}
+.dk-mini-hr{width:3.4px;height:19.5%;margin-left:-1.7px;margin-top:-19.5%;display:block;filter:brightness(0.4) contrast(1.4)}
+.dk-mini-min{width:2.6px;height:27.5%;margin-left:-1.3px;margin-top:-27.5%;display:block;filter:brightness(0.4) contrast(1.4)}
 .dk-mini-pin{position:absolute;left:50%;top:48.75%;width:4px;height:4px;border-radius:50%;background:#b78436;transform:translate(-50%,-50%);pointer-events:none}
 .dk-clock-alarm-dot{position:absolute;left:50%;top:12.2%;transform:translate(-50%,-50%);width:5px;height:5px;border-radius:50%;background:#e04832;box-shadow:0 0 4px rgba(224,72,50,.9);opacity:0;transition:opacity .2s;pointer-events:none;z-index:2}
 .dk-clock-btn.is-flip .dk-clock-alarm-dot{top:26%}
@@ -655,8 +655,8 @@ export function mountDesk(panelEl, ctx = {}){
         <button type="button" class="dk-clock-btn" id="dkBtnClock" aria-label="탁상시계 열기">
           <span class="dk-clock-analog-mini">
             <img src="images/desk-clock-face.webp?v=270102a" alt="" draggable="false">
-            <img class="dk-hand dk-mini-hr" id="dkMiniHr" src="images/desk-hand-hr.webp?v=270102a" alt="" draggable="false">
-            <img class="dk-hand dk-mini-min" id="dkMiniMin" src="images/desk-hand-min.webp?v=270102a" alt="" draggable="false">
+            <img class="dk-hand dk-mini-hr" id="dkMiniHr" src="images/desk-hand-hr.webp?v=270102b" alt="" draggable="false">
+            <img class="dk-hand dk-mini-min" id="dkMiniMin" src="images/desk-hand-min.webp?v=270102b" alt="" draggable="false">
             <span class="dk-mini-pin"></span>
           </span>
           <span class="dk-clock-flip-mini" id="dkMiniFlip">
@@ -768,8 +768,8 @@ export function mountDesk(panelEl, ctx = {}){
           <div class="dk-clk-date" id="dkClkDate"></div>
           <div id="dkViewAnalog" class="dk-clk-big-analog">
             <img src="images/desk-clock-face.webp?v=270102a" alt="" draggable="false">
-            <img class="dk-hand dk-big-hr" id="dkBigHr" src="images/desk-hand-hr.webp?v=270102a" alt="" draggable="false">
-            <img class="dk-hand dk-big-min" id="dkBigMin" src="images/desk-hand-min.webp?v=270102a" alt="" draggable="false">
+            <img class="dk-hand dk-big-hr" id="dkBigHr" src="images/desk-hand-hr.webp?v=270102b" alt="" draggable="false">
+            <img class="dk-hand dk-big-min" id="dkBigMin" src="images/desk-hand-min.webp?v=270102b" alt="" draggable="false">
             <span class="dk-hand dk-big-sec" id="dkBigSec"></span>
             <span class="dk-big-pin"></span>
           </div>
