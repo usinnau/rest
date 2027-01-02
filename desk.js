@@ -1,4 +1,4 @@
-/* desk.js v270101-2116b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
+/* desk.js v270102-1659b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -1830,10 +1830,16 @@ export function mountDesk(panelEl, ctx = {}){
     const sel = $('dkMottoSel');
     if (sel) sel.value = String(i);
   }
+  const MOTTO_RANDOM = ['일체유심조','제행무상','제법무아','일체개고','회광반조','수처작주','화광동진','이심전심','견성성불','평상심시도'];
+  let currentMotto = '';
+  function pickRandomMotto(){
+    if (st.mottoCustom || (st.motto && st.motto.trim() && st.motto.trim() !== '가화만사성')) { currentMotto = st.motto.trim().slice(0,5); return; }
+    currentMotto = MOTTO_RANDOM[Math.floor(Math.random() * MOTTO_RANDOM.length)];
+  }
   function syncScrollMotto(){
     const el = $('dkScrollTxt');
     if (!el) return;
-    const t = (st.motto && st.motto.trim()) ? st.motto.trim().slice(0, 5) : '가화만사성';
+    const t = currentMotto || ((st.motto && st.motto.trim()) ? st.motto.trim().slice(0, 5) : '가화만사성');
     const fi = (Number(st.mottoFont) >= 0 && Number(st.mottoFont) < MOTTO_FONTS.length) ? Number(st.mottoFont) : 0;
     el.textContent = t;
     el.style.fontFamily = MOTTO_FONTS[fi];
@@ -1841,11 +1847,11 @@ export function mountDesk(panelEl, ctx = {}){
     el.style.letterSpacing = len <= 1 ? '0em' : len === 2 ? '.95em' : len === 3 ? '.55em' : len === 4 ? '.32em' : '.16em';
     el.style.marginRight = len <= 1 ? '0' : el.style.letterSpacing;
   }
-  syncScrollMotto();
+  pickRandomMotto(); syncScrollMotto();
   $('dkBtnScroll').addEventListener('click', () => {
     tempMottoFont = Number(st.mottoFont) || 0;
     syncMottoDots(tempMottoFont);
-    $('dkMottoIn').value = (st.motto || '').slice(0, 5);
+    $('dkMottoIn').value = (currentMotto || st.motto || '').slice(0, 5);
     $('dkOvMotto').hidden = false;
     setTimeout(() => $('dkMottoIn').focus(), 40);
   });
@@ -1853,7 +1859,7 @@ export function mountDesk(panelEl, ctx = {}){
   $('dkOvMotto').addEventListener('click', e => { if (e.target === $('dkOvMotto')) $('dkOvMotto').hidden = true; });
   const saveMotto = () => {
     const v = $('dkMottoIn').value.trim().slice(0, 5);
-    st.motto = v || '가화만사성';
+    st.motto = v || '가화만사성'; st.mottoCustom = true; currentMotto = st.motto;
     st.mottoFont = tempMottoFont;
     saveState(st); syncScrollMotto();
     $('dkOvMotto').hidden = true;
@@ -2317,7 +2323,7 @@ function playWindowBump(kind){
   function open(){
     openFlag = true;
     enterDeskTheme();
-    applyPhase();
+    applyPhase(); pickRandomMotto(); syncScrollMotto();
     setLamp(false, false);
     stageW = stage.clientWidth; stageH = stage.clientHeight;
     renderCandle(); applyWindows(); startCandleTick(); startReelSync(); syncCassetteReel();
