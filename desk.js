@@ -251,11 +251,11 @@ html.dk-forced-dark body{
 .dk-stage[data-phase="morning"].lamp-on .dk-glow,.dk-stage[data-phase="day"].lamp-on .dk-glow{opacity:.68}
 
 /* 책상 위 구석 독립 소원촛불 (꺼졌을 땐 불꽃을 가리고 검은 심지만 표시) */
-.dk-candle-wrap{position:absolute;left:5.0%;top:73.6%;width:13.8%;z-index:6;pointer-events:none;transform-origin:center bottom;filter:drop-shadow(0 3px 4px rgba(16,10,6,.52))}
+.dk-candle-wrap{position:absolute;left:5.0%;top:68.6%;width:13.8%;z-index:6;pointer-events:none;transform-origin:center bottom;filter:drop-shadow(0 3px 4px rgba(16,10,6,.52))}
 #dkCandleImg{width:100%;display:block;opacity:.88;transition:opacity .45s,filter .45s}
-.dk-stage:not(.candle-on) #dkCandleImg{clip-path:inset(21.5% 0 0 0)}
-.dk-stage.candle-on #dkCandleImg{opacity:1;filter:brightness(1.12);clip-path:none}
-.dk-candle-flame{position:absolute;left:50%;top:-2%;width:14px;height:21px;transform:translateX(-50%);pointer-events:none;opacity:0;transition:opacity .45s;display:block}
+/* desk-c1~c4.webp 자체에 불꽃 없는 깨끗한 긴 검은 심지 포함 */
+.dk-stage.candle-on #dkCandleImg{opacity:1;filter:brightness(1.08)}
+.dk-candle-flame{position:absolute;left:50%;top:-2%;width:16px;height:24px;transform:translateX(-50%);pointer-events:none;opacity:0;transition:opacity .45s,top .4s ease;display:block}
 .dk-stage.candle-on .dk-candle-flame{opacity:1;animation:dkFlicker 1.9s ease-in-out infinite alternate}
 @keyframes dkFlicker{0%{transform:translateX(-50%) scale(1,.96) rotate(-2deg)}50%{transform:translateX(-48%) scale(.96,1.06) rotate(2deg)}100%{transform:translateX(-52%) scale(1.04,.94) rotate(-1deg)}}
 .dk-candle-glow{position:absolute;left:11.9%;top:74.8%;width:70%;height:auto;transform:translate(-50%,-50%);pointer-events:none;z-index:4;opacity:0;transition:opacity .6s ease;display:block}
@@ -574,7 +574,7 @@ export function mountDesk(panelEl, ctx = {}){
         <img class="dk-lamp-halo" src="images/desk-lamp-halo.webp?v=270102a" alt="" draggable="false" aria-hidden="true">
         <div class="dk-candle-wrap" aria-hidden="true">
           <img class="dk-candle-flame" src="images/desk-candle-flame.webp?v=270102c" alt="" draggable="false">
-          <img id="dkCandleImg" src="images/sr-c1.webp" alt="" draggable="false">
+          <img id="dkCandleImg" src="images/desk-c1.webp?v=270102a" alt="" draggable="false">
         </div>
         <div class="dk-reel r1" aria-hidden="true"></div>
         <div class="dk-reel r2" aria-hidden="true"></div>
@@ -767,13 +767,15 @@ export function mountDesk(panelEl, ctx = {}){
     const ratio = used / CANDLE_MS;
     const imgIdx = ratio < 0.25 ? 1 : ratio < 0.50 ? 2 : ratio < 0.75 ? 3 : 4;
     const cImg = $('dkCandleImg');
-    const cSrc = `images/sr-c${imgIdx}.webp`;
+    const cSrc = `images/desk-c${imgIdx}.webp?v=270102a`;
     if (cImg && !cImg.src.endsWith(cSrc)) cImg.src = cSrc;
     if (candleExpiryTimer) { clearTimeout(candleExpiryTimer); candleExpiryTimer = null; }
     if (c.on && openFlag) candleExpiryTimer = setTimeout(renderCandle, Math.max(50, CANDLE_MS - used + 50));
     /* 불꽃 위치도 초 높이에 맞춰 조금씩 내려감 */
     const fl = panelEl.querySelector('.dk-candle-flame');
-    if (fl) fl.style.top = (imgIdx === 1 ? 1 : imgIdx === 2 ? 12 : imgIdx === 3 ? 25 : 42) + '%';
+    if (fl) fl.style.top = (imgIdx === 1 ? -1.5 : imgIdx === 2 ? 17.5 : imgIdx === 3 ? 31.2 : 42.5) + '%';
+    const gl = panelEl.querySelector('.dk-candle-glow');
+    if (gl) gl.style.top = (imgIdx === 1 ? 69.8 : imgIdx === 2 ? 73.6 : imgIdx === 3 ? 76.4 : 78.6) + '%';
   }
   function setCandle(on, withSound = false){
     const c = getCandleState();
