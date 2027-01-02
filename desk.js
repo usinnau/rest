@@ -517,18 +517,21 @@ body.dark .dk-memo-ta{background:rgba(0,0,0,.22)}
 
 /* 진짜 3D 플립 시계 (시·분만) */
 .dk-flip-wrap{display:flex;align-items:center;justify-content:center;gap:10px;margin:14px auto 18px}
+.dk-flip-wrap[hidden],.dk-clk-big-analog[hidden]{display:none !important}
 .dk-flip-colon{font-family:'Hahmlet',serif;font-size:40px;font-weight:700;color:#8a6c48;line-height:1;animation:dkColBlink 1.2s ease-in-out infinite}
 @keyframes dkColBlink{0%,100%{opacity:1}50%{opacity:.28}}
 .dk-flip-card{position:relative;width:104px;height:112px;border-radius:12px;background:#231c15;color:#f7ecda;font-family:'Hahmlet',serif;font-size:58px;font-weight:700;line-height:112px;text-align:center;font-variant-numeric:tabular-nums;box-shadow:0 8px 20px rgba(0,0,0,.32);perspective:360px;user-select:none}
 .dk-flip-card::after{content:'';position:absolute;left:0;right:0;top:50%;height:2px;background:rgba(12,8,4,.75);z-index:6;pointer-events:none;transform:translateY(-50%)}
-.dk-fl-top,.dk-fl-bot,.dk-fl-flip-top,.dk-fl-flip-bot{position:absolute;left:0;right:0;height:50%;overflow:hidden;backface-visibility:hidden}
+.dk-fl-top,.dk-fl-bot,.dk-fl-flip-top,.dk-fl-flip-bot{position:absolute;left:0;right:0;height:56px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .dk-fl-top,.dk-fl-flip-top{top:0;border-radius:12px 12px 0 0;background:linear-gradient(180deg,#2f261d 0%,#241d16 100%);transform-origin:50% 100%}
 .dk-fl-bot,.dk-fl-flip-bot{bottom:0;border-radius:0 0 12px 12px;background:linear-gradient(180deg,#1f1812 0%,#282018 100%);transform-origin:50% 0%}
-.dk-fl-bot span,.dk-fl-flip-bot span{display:block;transform:translateY(-50%)}
+.dk-fl-top span,.dk-fl-flip-top span{position:absolute;left:0;right:0;top:0;height:112px;line-height:112px;display:block;text-align:center}
+.dk-fl-bot span,.dk-fl-flip-bot span{position:absolute;left:0;right:0;bottom:0;height:112px;line-height:112px;display:block;text-align:center}
 .dk-fl-flip-top{z-index:4;transform:rotateX(0deg)}
 .dk-fl-flip-bot{z-index:3;transform:rotateX(90deg)}
 .dk-flip-card.is-flipping .dk-fl-flip-top{animation:dkFlipDown .28s ease-in forwards}
 .dk-flip-card.is-flipping .dk-fl-flip-bot{animation:dkFlipOpen .28s .26s ease-out forwards}
+.dk-flip-card:not(.is-flipping) .dk-fl-flip-top,.dk-flip-card:not(.is-flipping) .dk-fl-flip-bot{visibility:hidden}
 @keyframes dkFlipDown{from{transform:rotateX(0deg)}to{transform:rotateX(-90deg)}}
 @keyframes dkFlipOpen{from{transform:rotateX(90deg)}to{transform:rotateX(0deg)}}
 
@@ -759,7 +762,7 @@ export function mountDesk(panelEl, ctx = {}){
             </div>
             <div class="dk-alarm-row">
               <span>시간</span>
-              <input type="time" class="dk-alarm-time" id="dkAlarmTime" value="07:00">
+              <input type="time" class="dk-alarm-time" id="dkAlarmTime">
             </div>
             <div class="dk-alarm-row">
               <span>알람음</span>
@@ -1990,11 +1993,16 @@ function playWindowBump(kind){
   let alarmAutoStopTimer = null, alarmPrevTimer = null;
 
   function pad2(n){ return String(n).padStart(2, '0'); }
+  function defaultAlarmPlus5(){
+    const d = new Date(Date.now() + 5 * 60 * 1000);
+    return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
   function getAlarmState(){
+    const hasSaved = typeof st.alarmTime === 'string' && /^\d{2}:\d{2}$/.test(st.alarmTime);
     return {
       mode: st.clockMode === 'flip' ? 'flip' : 'analog',
       on: !!st.alarmOn,
-      time: typeof st.alarmTime === 'string' && /^\d{2}:\d{2}$/.test(st.alarmTime) ? st.alarmTime : '07:00',
+      time: hasSaved ? st.alarmTime : defaultAlarmPlus5(),
       sound: st.alarmSound === 'musicbox2' ? 'musicbox2' : (st.alarmSound === 'musicbox' ? 'musicbox' : 'beep')
     };
   }
@@ -2131,6 +2139,9 @@ function playWindowBump(kind){
   $('dkTabFlip').addEventListener('click', () => { st.clockMode = 'flip'; lastFlipH = ''; lastFlipM = ''; saveState(st); syncAlarmUI(); tickClock(); });
   $('dkAlarmToggle').addEventListener('click', () => {
     st.alarmOn = !st.alarmOn;
+    if (st.alarmOn && !(typeof st.alarmTime === 'string' && /^\d{2}:\d{2}$/.test(st.alarmTime))) {
+      st.alarmTime = defaultAlarmPlus5();
+    }
     saveState(st);
     syncAlarmUI();
     buzz(10);
