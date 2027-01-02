@@ -2249,6 +2249,7 @@ function playWindowBump(kind){
   $('dkBtnClock').addEventListener('click', () => {
     buzz(8);
     lastFlipH = ''; lastFlipM = '';
+    if ($('dkAlarmQuick')) $('dkAlarmQuick').value = '';
     syncAlarmUI();
     const wasCHidden = $('dkOvClock').hidden;
     $('dkOvClock').hidden = false;
@@ -2275,6 +2276,7 @@ function playWindowBump(kind){
       st.alarmTime = e.target.value;
       st.alarmOn = true;
       lastAlarmFireKey = '';
+      if ($('dkAlarmQuick')) $('dkAlarmQuick').value = '';
       saveState(st);
       syncAlarmUI();
       preloadAlarmAudio(getAlarmState().sound);
@@ -2315,7 +2317,6 @@ function playWindowBump(kind){
     const v = e.target.value;
     if (!v) return;
     const mins = Number(v);
-    e.target.value = '';
     const d = new Date(Date.now() + mins * 60 * 1000);
     st.alarmTime = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
     st.alarmOn = true;
