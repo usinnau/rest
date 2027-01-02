@@ -137,7 +137,11 @@ const CANDLE_CSS = `  #candleStage::before{content:"";position:absolute;inset:30
     background:rgba(255,255,255,.06);color:rgba(255,243,214,.82);font:inherit;font-size:11.5px;cursor:pointer
   }
   .candle-demo-bar button[aria-pressed="true"]{background:rgba(255,192,88,.22);border-color:rgba(255,204,112,.6);color:#FFF5DE;font-weight:600}
-  .candle-wish-row{display:flex;gap:6px;max-width:300px;margin:10px auto 0}
+  .candle-wish-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:320px;margin:10px auto 0}
+  .candle-wish-row input{order:1}
+  .candle-wish-row>button#candleWishSave{order:2;flex:0 0 auto}
+  .candle-wish-row>.tg-meta{order:3;flex:0 0 100%;width:100%;margin-top:0}
+  .candle-wish-row>.tg-chips{order:4;flex:0 0 100%;width:100%;display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:2px}
   .candle-wish-row[hidden],#candleWishConfirm[hidden]{display:none!important}
   .candle-wish-row input{
     flex:1;min-width:0;padding:8px 11px;border-radius:10px;border:1px solid rgba(255,226,154,.26);
