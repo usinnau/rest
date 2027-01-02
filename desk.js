@@ -1,4 +1,4 @@
-/* desk.js v270102-1679b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
+/* desk.js v270102-1680b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -47,7 +47,7 @@ function getSeasonSunInfo(now){
 function getTimePhase(h){
   const info = getSeasonSunInfo();
   const hr = (typeof h === 'number' && !Number.isInteger(h)) ? h : info.hr;
-  if (hr >= info.sunrise - (1.05 + info.s * 0.35) && hr < info.sunrise - 0.3) return { id: 'dawn', label: '새벽빛', dark: true };
+  if (hr >= info.sunrise - (0.75 + info.s * 0.15) && hr < info.sunrise - 0.3) return { id: 'dawn', label: '새벽빛', dark: true };
   if (hr >= info.sunrise - 0.3 && hr < 11) return { id: 'morning', label: '아침 햇살', dark: false };
   if (hr >= 11 && hr < info.sunset - (1.5 + info.s * 0.5)) return { id: 'day', label: '맑은 낮', dark: false };
   if (hr >= info.sunset - (1.5 + info.s * 0.5) && hr < info.sunset - (0.35 + info.s * 0.1)) return { id: 'afternoon', label: '늦은 오후', dark: false };
@@ -982,7 +982,7 @@ export function mountDesk(panelEl, ctx = {}){
     try {
       const lunarDay = parseInt(new Intl.DateTimeFormat('ko-KR-u-ca-chinese', { day: 'numeric', timeZone: 'Asia/Seoul' }).format(new Date()), 10);
       const moon = stage.querySelector('.dk-moon');
-      if (moon && lunarDay >= 1 && lunarDay <= 30) {
+      if (moon && lunarDay >= 1 && lunarDay <= 30 && moon.dataset.lunarDay !== String(lunarDay)) { moon.dataset.lunarDay = String(lunarDay);
         const fill = 'fill="#fff6d8"';
         const d = lunarDay <= 15 ? lunarDay : 31 - lunarDay;
         let shape;
