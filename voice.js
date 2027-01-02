@@ -699,10 +699,10 @@ export function mountVoice(panelEl, ctx){
       g.clearRect(0,0,cv.width,cv.height);
       ps.forEach(q => {
         q.y += (kind==='firefly'||kind==='star') ? Math.sin(now*.0007+q.a)*.000012 : q.s * dt * (kind==='rain' ? .00055 : kind==='lotus' ? .00007 : (kind==='snow'||kind==='petal') ? .00008 : .00016);
-        q.x += Math.sin(now*.001+q.a) * (kind==='firefly' ? .00018 : .00035);
+        q.x += Math.sin(now*.001+q.a) * (kind==='firefly' ? .00018 : kind==='leaf' && q.r>.9 ? .0008 : .00035);
         if (q.y > 1.05){ q.y = -.05; q.x = Math.random(); }
         const x = q.x*cv.width, y = q.y*cv.height;
-        g.fillStyle = 'rgba(' + col + ',' + q.o + ')';
+        g.fillStyle = kind==='leaf' ? 'rgba(' + ['205,90,50','165,95,45','190,60,40','140,85,50'][Math.floor(q.a*10)%4] + ',' + q.o + ')' : 'rgba(' + col + ',' + q.o + ')';
         g.strokeStyle = 'rgba(' + col + ',' + q.o + ')';
         if (kind === 'rain'){ g.beginPath(); g.moveTo(x,y); g.lineTo(x-2,y+11*q.r); g.lineWidth = 1; g.stroke(); }
         else if (kind === 'snow'){ g.beginPath(); g.arc(x,y,2.6*q.r,0,6.29); g.fill(); }
@@ -712,7 +712,8 @@ export function mountVoice(panelEl, ctx){
         else if (kind === 'lotus'){ g.save(); g.translate(x,y); g.rotate(Math.sin(now*.0009+q.a)*.7); const L=11*q.r,Wd=6*q.r; g.beginPath(); g.moveTo(0,-L); g.quadraticCurveTo(Wd,-L*.2,0,L); g.quadraticCurveTo(-Wd,-L*.2,0,-L); g.fill(); g.restore(); }
         else { g.save(); g.translate(x,y); g.rotate(q.a + now*.0006); g.beginPath(); g.ellipse(0,0,5*q.r,3*q.r,0,0,6.29); g.fill(); g.restore(); }
       });
-      if (kind==='star'){ const cyc=(now%7000)/7000; if(cyc<.09){ const pr=cyc/.09, sx=cv.width*(.85-.55*pr), sy=cv.height*.08+cv.height*.38*pr; const gr=g.createLinearGradient(sx,sy,sx+80,sy-55); gr.addColorStop(0,'rgba(255,244,200,.9)'); gr.addColorStop(1,'rgba(255,244,200,0)'); g.strokeStyle=gr; g.lineWidth=2; g.beginPath(); g.moveTo(sx,sy); g.lineTo(sx+80,sy-55); g.stroke(); } }
+      if (kind==='star'){ if(!cv._nextShoot) cv._nextShoot=now+20000+Math.random()*30000; if(now>=cv._nextShoot && !cv._shoot) cv._shoot={t0:now,ang:(25+Math.random()*10)*Math.PI/180,x0:.65+Math.random()*.25,y0:.05+Math.random()*.15};
+        if(cv._shoot){ const pr=(now-cv._shoot.t0)/700; if(pr>=1){cv._shoot=null;cv._nextShoot=now+20000+Math.random()*30000;} else { const dist=pr*cv.width*.55, sx=cv.width*cv._shoot.x0-Math.cos(cv._shoot.ang)*dist, sy=cv.height*cv._shoot.y0+Math.sin(cv._shoot.ang)*dist, tx=sx+Math.cos(cv._shoot.ang)*90, ty=sy-Math.sin(cv._shoot.ang)*90; const gr=g.createLinearGradient(sx,sy,tx,ty); gr.addColorStop(0,'rgba(255,244,200,.9)'); gr.addColorStop(1,'rgba(255,244,200,0)'); g.strokeStyle=gr; g.lineWidth=2; g.beginPath(); g.moveTo(sx,sy); g.lineTo(tx,ty); g.stroke(); } } }
       fxRaf = requestAnimationFrame(tick);
     };
     fxRaf = requestAnimationFrame(tick);
