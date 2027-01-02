@@ -589,7 +589,7 @@ body.dark .dk-alarm-time{background:#1c1712;color:#f3e8d6}
 
 /* 알람 울림 배너 */
 .dk-alarm-ring{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);z-index:10200;background:#2b2116;color:#fff5e0;border:1.5px solid #d4a14a;border-radius:16px;padding:12px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 12px 30px rgba(0,0,0,.55);animation:dkRingShake .9s ease-in-out infinite}
-.dk-alarm-ring[hidden]{display:none}
+.dk-alarm-ring[hidden],#dkAlarmBody[hidden]{display:none}
 @keyframes dkRingShake{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.03)}}
 .dk-alarm-stop{border:0;background:#e04832;color:#fff;border-radius:999px;padding:6px 14px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}
 .dk-alarm-set{border:1px solid #d4a14a;background:rgba(212,161,74,.18);color:#fff5e0;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}
@@ -838,7 +838,27 @@ export function mountDesk(panelEl, ctx = {}){
           <div class="dk-alarm-box">
             <div class="dk-alarm-row">
               <span><strong>⏰ 알람</strong></span>
-              <div style="display:flex;align-items:center;gap:6px">
+              <button type="button" class="dk-alarm-toggle" id="dkAlarmToggle">꺼짐</button>
+            </div>
+            <div id="dkAlarmBody" hidden>
+              <div class="dk-alarm-row" style="margin-top:8px">
+                <span>시간</span>
+                <div style="display:flex;align-items:center;gap:6px">
+                  <select id="dkAlarmQuick" class="dk-mfont-sel" aria-label="현재 기준 빠른 알람">
+                    <option value="" selected>빠른 설정</option>
+                    <option value="1">1분후 알람</option>
+                    <option value="3">3분후 알람</option>
+                    <option value="5">5분후 알람</option>
+                    <option value="10">10분후 알람</option>
+                    <option value="15">15분후 알람</option>
+                    <option value="30">30분후 알람</option>
+                    <option value="60">1시간후 알람</option>
+                  </select>
+                  <input type="time" class="dk-alarm-time" id="dkAlarmTime">
+                </div>
+              </div>
+              <div class="dk-alarm-row">
+                <span>울림</span>
                 <select id="dkAlarmDur" class="dk-mfont-sel" aria-label="알람 울림 시간">
                   <option value="10">10초</option>
                   <option value="20">20초</option>
@@ -846,35 +866,18 @@ export function mountDesk(panelEl, ctx = {}){
                   <option value="60">1분</option>
                   <option value="180">3분</option>
                 </select>
-                <button type="button" class="dk-alarm-toggle" id="dkAlarmToggle">꺼짐</button>
               </div>
-            </div>
-            <div class="dk-alarm-row">
-              <span>시간</span>
-              <div style="display:flex;align-items:center;gap:6px">
-                <select id="dkAlarmQuick" class="dk-mfont-sel" aria-label="현재 기준 빠른 알람">
-                  <option value="" selected>빠른 설정</option>
-                  <option value="1">1분후 알람</option>
-                  <option value="3">3분후 알람</option>
-                  <option value="5">5분후 알람</option>
-                  <option value="10">10분후 알람</option>
-                  <option value="15">15분후 알람</option>
-                  <option value="30">30분후 알람</option>
-                  <option value="60">1시간후 알람</option>
-                </select>
-                <input type="time" class="dk-alarm-time" id="dkAlarmTime">
+              <div class="dk-alarm-row">
+                <span>알람음</span>
+                <div class="dk-alarm-snd">
+                  <button type="button" class="dk-alarm-chip on" id="dkSndBeep">기본</button>
+                  <button type="button" class="dk-alarm-chip" id="dkSndBox">오르골1</button>
+                  <button type="button" class="dk-alarm-chip" id="dkSndBox2">오르골2</button>
+                  <button type="button" class="dk-alarm-chip" id="dkSndPrev">미리듣기</button>
+                </div>
               </div>
+              <p class="dk-alarm-note">※ 다른 메뉴에서도 울립니다. (대기 중 화면 꺼짐·앱 종료 시 제한)</p>
             </div>
-            <div class="dk-alarm-row">
-              <span>알람음</span>
-              <div class="dk-alarm-snd">
-                <button type="button" class="dk-alarm-chip on" id="dkSndBeep">기본</button>
-                <button type="button" class="dk-alarm-chip" id="dkSndBox">오르골1</button>
-                <button type="button" class="dk-alarm-chip" id="dkSndBox2">오르골2</button>
-                <button type="button" class="dk-alarm-chip" id="dkSndPrev">미리듣기</button>
-              </div>
-            </div>
-            <p class="dk-alarm-note">※ 다른 메뉴에서도 울립니다. (대기 중 화면 꺼짐·앱 종료 시 제한)</p>
           </div>
         </div>
         <div class="dk-sh-foot" style="justify-content:center">
@@ -2294,6 +2297,7 @@ function playWindowBump(kind){
   let clockTimer = null;
   let lastFlipH = '', lastFlipM = '', lastMiniFH = '', lastMiniFM = '';
   let lastAlarmFireKey = '';
+  let alarmForceExpand = false;
   const ALARM_FILES = {
     beep: 'audio/alarm-beep.mp3?v=270102a',
     musicbox: 'audio/alarm-box1.mp3?v=270102a',
@@ -2359,7 +2363,9 @@ function playWindowBump(kind){
     const durSel = $('dkAlarmDur'); if (durSel && Number(durSel.value) !== a.dur) durSel.value = String(a.dur);
     const durTxt = $('dkAlarmDurTxt'); if (durTxt) durTxt.textContent = a.dur >= 60 ? (a.dur / 60) + '분' : a.dur + '초';
     const tg = $('dkAlarmToggle');
-    if (tg) { tg.classList.toggle('on', a.on); tg.textContent = a.on ? '켜짐' : '꺼짐'; }
+    if (tg) { tg.classList.toggle('on', a.on); tg.textContent = a.on ? '켜짐' : '알람 켜기'; }
+    const body = $('dkAlarmBody');
+    if (body) body.hidden = !(a.on || alarmForceExpand);
     const ti = $('dkAlarmTime');
     if (ti && ti.value !== a.time) ti.value = a.time;
     const sb = $('dkSndBeep'), sx = $('dkSndBox'), sx2 = $('dkSndBox2');
@@ -2467,6 +2473,7 @@ function playWindowBump(kind){
   $('dkBtnClock').addEventListener('click', () => {
     buzz(8);
     lastFlipH = ''; lastFlipM = '';
+    alarmForceExpand = false;
     if ($('dkAlarmQuick')) $('dkAlarmQuick').value = '';
     syncAlarmUI();
     const wasCHidden = $('dkOvClock').hidden;
@@ -2480,7 +2487,7 @@ function playWindowBump(kind){
   $('dkTabFlip').addEventListener('click', () => { st.clockMode = 'flip'; lastFlipH = ''; lastFlipM = ''; saveState(st); syncAlarmUI(); tickClock(); });
   $('dkAlarmToggle').addEventListener('click', () => {
     st.alarmOn = !st.alarmOn;
-    if (!st.alarmOn) st.alarmTargetAt = 0;
+    if (!st.alarmOn) { st.alarmTargetAt = 0; alarmForceExpand = false; }
     if (st.alarmOn && !(typeof st.alarmTime === 'string' && /^\d{2}:\d{2}$/.test(st.alarmTime))) {
       st.alarmTime = defaultAlarmPlus5();
     }
@@ -2517,6 +2524,7 @@ function playWindowBump(kind){
     stopAlarmSound();
     const goDesk = () => {
       lastFlipH = ''; lastFlipM = '';
+      alarmForceExpand = true;
       const latest = loadState();
       st.clockMode = latest.clockMode === 'flip' ? 'flip' : 'analog';
       syncAlarmUI();
