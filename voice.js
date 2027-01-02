@@ -698,7 +698,7 @@ export function mountVoice(panelEl, ctx){
       const dt = Math.min(50, now-last); last = now;
       g.clearRect(0,0,cv.width,cv.height);
       ps.forEach(q => {
-        q.y += (kind==='firefly'||kind==='star') ? Math.sin(now*.0007+q.a)*.000012 : q.s * dt * (kind==='rain' ? .00055 : kind==='lotus' ? .00007 : .00016);
+        q.y += (kind==='firefly'||kind==='star') ? Math.sin(now*.0007+q.a)*.000012 : q.s * dt * (kind==='rain' ? .00055 : kind==='lotus' ? .00007 : (kind==='snow'||kind==='petal') ? .00008 : .00016);
         q.x += Math.sin(now*.001+q.a) * (kind==='firefly' ? .00018 : .00035);
         if (q.y > 1.05){ q.y = -.05; q.x = Math.random(); }
         const x = q.x*cv.width, y = q.y*cv.height;
@@ -712,7 +712,7 @@ export function mountVoice(panelEl, ctx){
         else if (kind === 'lotus'){ g.save(); g.translate(x,y); g.rotate(Math.sin(now*.0009+q.a)*.7); const L=11*q.r,Wd=6*q.r; g.beginPath(); g.moveTo(0,-L); g.quadraticCurveTo(Wd,-L*.2,0,L); g.quadraticCurveTo(-Wd,-L*.2,0,-L); g.fill(); g.restore(); }
         else { g.save(); g.translate(x,y); g.rotate(q.a + now*.0006); g.beginPath(); g.ellipse(0,0,5*q.r,3*q.r,0,0,6.29); g.fill(); g.restore(); }
       });
-      if (kind==='star'){ const cyc=(now%7000)/7000; if(cyc<.09){ const sx=cv.width*(.15+.6*((now/7000)%1)), sy=cv.height*.12+cv.height*.25*(cyc/.09); const gr=g.createLinearGradient(sx,sy,sx-90,sy-45); gr.addColorStop(0,'rgba(255,244,200,.9)'); gr.addColorStop(1,'rgba(255,244,200,0)'); g.strokeStyle=gr; g.lineWidth=2; g.beginPath(); g.moveTo(sx,sy); g.lineTo(sx-90,sy-45); g.stroke(); } }
+      if (kind==='star'){ const cyc=(now%7000)/7000; if(cyc<.09){ const pr=cyc/.09, sx=cv.width*(.85-.55*pr), sy=cv.height*.08+cv.height*.38*pr; const gr=g.createLinearGradient(sx,sy,sx+80,sy-55); gr.addColorStop(0,'rgba(255,244,200,.9)'); gr.addColorStop(1,'rgba(255,244,200,0)'); g.strokeStyle=gr; g.lineWidth=2; g.beginPath(); g.moveTo(sx,sy); g.lineTo(sx+80,sy-55); g.stroke(); } }
       fxRaf = requestAnimationFrame(tick);
     };
     fxRaf = requestAnimationFrame(tick);
