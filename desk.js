@@ -462,6 +462,14 @@ body.dark .dk-memo-ta{background:rgba(0,0,0,.22)}
 .dk-frame-btns{display:flex;gap:6px;flex:0 0 auto;align-items:center}
 .dk-fr-btn{width:30px;height:30px;padding:0;border-radius:999px;border:1px solid rgba(255,235,200,.32);background:rgba(255,245,225,.06);color:#f3e8d6;font-size:15px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background .15s}
 .dk-fr-btn:active{background:rgba(255,235,200,.22)}
+.dk-fr-slide{position:relative}
+.dk-fr-ring{position:absolute;inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px);transform:rotate(-90deg);pointer-events:none;opacity:0;transition:opacity .18s}
+.dk-fr-ring circle{fill:none;stroke:#f0c66f;stroke-width:2;stroke-linecap:round;stroke-dasharray:91.1;stroke-dashoffset:91.1}
+.dk-fr-slide.is-run{border-color:rgba(240,198,111,.22)}
+.dk-fr-slide.is-run .dk-fr-ring{opacity:1}
+.dk-fr-slide.is-run .dk-fr-ring circle{animation:dkRingProg 4s linear forwards}
+@keyframes dkRingProg{from{stroke-dashoffset:91.1}to{stroke-dashoffset:0}}
+.dk-fr-ico{position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center}
 .dk-crop-box{position:absolute;box-sizing:border-box;border:1.8px dashed #f5d896;border-radius:2px;box-shadow:0 0 0 999px rgba(10,8,6,.56);cursor:grab;touch-action:none;z-index:5}
 .dk-crop-box:active{cursor:grabbing;border-color:#fff0c4}
 .dk-frame-btns[hidden]{display:none !important}
@@ -887,12 +895,11 @@ export function mountDesk(panelEl, ctx = {}){
           <img id="dkFrameFullImg" alt="">
           <div class="dk-crop-box" id="dkCropBox" hidden></div>
         </div>
-        <div class="dk-frame-prog" id="dkFrameProg"><i></i></div>
         <div class="dk-frame-cap">
           <span id="dkFrameFullCap" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
           <div class="dk-frame-btns" id="dkFrameNormalBtns">
             <button type="button" class="dk-fr-btn" id="dkFramePrev" aria-label="이전 그림">‹</button>
-            <button type="button" class="dk-fr-btn" id="dkFrameSlide" aria-label="슬라이드 재생">▶</button>
+            <button type="button" class="dk-fr-btn dk-fr-slide" id="dkFrameSlide" aria-label="슬라이드 재생"><svg class="dk-fr-ring" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.5"/></svg><span class="dk-fr-ico">▶</span></button>
             <button type="button" class="dk-fr-btn" id="dkFrameNext" aria-label="다음 그림">›</button>
             <button type="button" class="dk-fr-btn" id="dkFrameClose" aria-label="닫기">×</button>
           </div>
@@ -1162,24 +1169,33 @@ export function mountDesk(panelEl, ctx = {}){
     const pick = Math.floor(Math.random() * frameList.length);
     paintWallFrame(pick);
   }
+  function restartSlideRing(btn){
+    if (!btn) return;
+    btn.classList.remove('is-run');
+    void btn.offsetWidth;
+    btn.classList.add('is-run');
+  }
   function startFrameSlide(){
     stopFrameSlide();
     frameSliding = true;
-    const btn = $('dkFrameSlide'), prog = $('dkFrameProg');
-    if (btn) { btn.textContent = '❚❚'; btn.setAttribute('aria-label', '슬라이드 멈춤'); }
-    if (prog) { prog.classList.remove('run'); void prog.offsetWidth; prog.classList.add('run'); }
+    const btn = $('dkFrameSlide');
+    const ico = btn ? btn.querySelector('.dk-fr-ico') : null;
+    if (ico) ico.textContent = '❚❚';
+    if (btn) btn.setAttribute('aria-label', '슬라이드 멈춤');
+    restartSlideRing(btn);
     frameTimer = setInterval(() => {
       if (!openFlag || $('dkOvFrame').hidden) { stopFrameSlide(); return; }
       showFrame(frameIdx + 1);
-      if (prog) { prog.classList.remove('run'); void prog.offsetWidth; prog.classList.add('run'); }
+      restartSlideRing(btn);
     }, 4000);
   }
   function stopFrameSlide(){
     frameSliding = false;
     if (frameTimer) { clearInterval(frameTimer); frameTimer = null; }
-    const btn = $('dkFrameSlide'), prog = $('dkFrameProg');
-    if (btn) { btn.textContent = '▶'; btn.setAttribute('aria-label', '슬라이드 재생'); }
-    if (prog) prog.classList.remove('run');
+    const btn = $('dkFrameSlide');
+    const ico = btn ? btn.querySelector('.dk-fr-ico') : null;
+    if (ico) ico.textContent = '▶';
+    if (btn) { btn.classList.remove('is-run'); btn.setAttribute('aria-label', '슬라이드 재생'); }
   }
 
   /* 카세트 재생기 */
