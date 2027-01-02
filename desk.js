@@ -1,4 +1,4 @@
-/* desk.js v270102-1691b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
+/* desk.js v270102-1692b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -1614,8 +1614,8 @@ export function mountDesk(panelEl, ctx = {}){
       const ta = bookBody.querySelector('#dkMemoTa');
       let taSx = null, taSy = null;
       ta.addEventListener('touchstart', e => { const t = e.touches[0]; taSx = t.clientX; taSy = t.clientY; }, { passive: true });
-      ta.addEventListener('touchmove', e => { if (taSx == null) return; const t = e.touches[0]; if (Math.abs(t.clientX - taSx) > 24 && Math.abs(t.clientX - taSx) > Math.abs(t.clientY - taSy) * 1.4) e.preventDefault(); }, { passive: false });
-      ta.addEventListener('touchend', e => { if (taSx == null) return; const t = e.changedTouches[0]; const dx = t.clientX - taSx, dy = t.clientY - taSy; taSx = taSy = null; if (Math.abs(dx) >= 58 && Math.abs(dx) > Math.abs(dy) * 1.4) stepBook(dx < 0 ? 1 : -1); }, { passive: true });
+      ta.addEventListener('touchmove', e => { if (taSx == null) return; const t = e.touches[0]; const dx = t.clientX - taSx; if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(t.clientY - taSy) * 1.2) { e.preventDefault(); const shift = Math.max(-44, Math.min(44, dx * 0.36)); bookBody.style.transition = 'none'; bookBody.style.transform = 'translateX(' + shift.toFixed(1) + 'px)'; bookBody.style.opacity = String(Math.max(0.72, 1 - Math.abs(dx) / 360)); } }, { passive: false });
+      ta.addEventListener('touchend', e => { if (taSx == null) return; const t = e.changedTouches[0]; const dx = t.clientX - taSx, dy = t.clientY - taSy; taSx = taSy = null; bookBody.style.transition = 'transform .22s ease, opacity .2s ease'; bookBody.style.transform = ''; bookBody.style.opacity = ''; if (Math.abs(dx) >= 58 && Math.abs(dx) > Math.abs(dy) * 1.4) stepBook(dx < 0 ? 1 : -1); }, { passive: true });
       ta.addEventListener('input', () => { m.text = ta.value; saveState(st); const db = bookBody.querySelector('#dkMemoDel'); if (db) db.hidden = !(String(ta.value || '').trim() || st.memos.filter(x => x.date === m.date).length > 1); });
       bookBody.querySelector('#dkMemoSave').addEventListener('click', e => { e.stopPropagation();
         m.text = ta.value; saveState(st); toast('내 방 메모장에 저장했습니다.');
@@ -1771,7 +1771,7 @@ export function mountDesk(panelEl, ctx = {}){
   };
   let scrollVel = 0, scrollLastY = 0, scrollLastT = 0, scrollMomentumId = 0;
   bookBody.addEventListener('touchstart', e => {
-    if (e.target && (e.target.tagName === 'TEXTAREA' || e.target.closest('button'))) { zMode = ''; bookTracking = false; return; }
+    if (bookMode === 'memo' || (e.target && (e.target.tagName === 'TEXTAREA' || e.target.closest('button')))) { zMode = ''; bookTracking = false; return; }
     if (e.touches && e.touches.length === 2) {
       if (bookMode === 'memo') return;
       bookPinch = true; resetBookSwipe();
@@ -1800,6 +1800,7 @@ export function mountDesk(panelEl, ctx = {}){
     }
   }, { passive: true });
   bookBody.addEventListener('touchmove', e => {
+    if (bookMode === 'memo') return;
     if (zMode === 'pinch' && e.touches && e.touches.length === 2) {
       e.preventDefault();
       const s = zStartScale * (dist2(e.touches) / Math.max(10, zStartDist));
