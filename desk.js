@@ -1,4 +1,4 @@
-/* desk.js v270102-1680b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
+/* desk.js v270102-1681b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -1395,7 +1395,7 @@ export function mountDesk(panelEl, ctx = {}){
   }
 
   /* 펼친 책 공통 상태 (swipe 좌우 넘김) */
-  let bookMode = null; // 'post' | 'nikaya' | 'memo'
+  let bookMode = null; let memoDateChecked = false; // 'post' | 'nikaya' | 'memo'
   let bookIdx = 0;
   let bookMax = 0;
   let bookSwipeX = null;
@@ -1544,10 +1544,17 @@ export function mountDesk(panelEl, ctx = {}){
       bookPrev.disabled = bookIdx <= 1;
       bookNext.disabled = bookIdx >= total;
     } else if (bookMode === 'memo') {
-      if (!st.memos.length) {
+      {
         const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date());
-        st.memos.push({ id: 'm-' + Date.now(), date: today, text: '' });
-        bookIdx = 0;
+        if (!st.memos.length) {
+          st.memos.push({ id: 'm-' + Date.now(), date: today, text: '' });
+          bookIdx = 0;
+        } else if (!memoDateChecked) {
+          memoDateChecked = true;
+          const last = st.memos[st.memos.length - 1];
+          if (!String(last.text || '').trim()) { last.date = today; bookIdx = st.memos.length - 1; }
+          else if (last.date && last.date < today) { st.memos.push({ id: 'm-' + Date.now(), date: today, text: '' }); bookIdx = st.memos.length - 1; }
+        }
         saveState(st);
       }
       if (bookIdx < 0) bookIdx = 0;
@@ -1572,17 +1579,18 @@ export function mountDesk(panelEl, ctx = {}){
 
       const ta = bookBody.querySelector('#dkMemoTa');
       ta.addEventListener('input', () => { m.text = ta.value; saveState(st); });
-      bookBody.querySelector('#dkMemoSave').addEventListener('click', () => {
+      bookBody.querySelector('#dkMemoSave').addEventListener('click', e => { e.stopPropagation();
         m.text = ta.value; saveState(st); toast('내 방 메모장에 저장했습니다.');
       });
-      bookBody.querySelector('#dkMemoNew').addEventListener('click', () => {
+      bookBody.querySelector('#dkMemoNew').addEventListener('click', e => { e.stopPropagation();
+        if (!String(ta.value || '').trim()) { toast('빈 쪽에는 새 쪽을 만들지 않아요.'); return; }
         const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date());
         st.memos.push({ id: 'm-' + Date.now(), date: today, text: '' });
         bookIdx = st.memos.length - 1;
         saveState(st); renderBook();
       });
       const delBtn = bookBody.querySelector('#dkMemoDel');
-      if (delBtn) delBtn.addEventListener('click', () => {
+      if (delBtn) delBtn.addEventListener('click', e => { e.stopPropagation();
         if (!confirm('이 메모 쪽을 지울까요?')) return;
         st.memos.splice(bookIdx, 1);
         bookIdx = Math.max(0, bookIdx - 1);
@@ -1624,6 +1632,7 @@ export function mountDesk(panelEl, ctx = {}){
       bookIdx = Math.max(1, Number(st.nikayaSeq || 1));
     } else {
       $('dkBookTitle').textContent = '📕 메모장 · 일기장';
+      memoDateChecked = false;
       bookIdx = Number(st.memoIdx || 0);
     }
     renderBook();
