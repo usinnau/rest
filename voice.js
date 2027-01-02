@@ -1195,25 +1195,23 @@ export function mountVoice(panelEl, ctx){
           if (x.effect && x.effect !== t._effect){ t._effect = x.effect; startFx(lc, x.effect); }
           if (!uidNow() || x.uid !== uidNow()) return;
           const row = document.createElement('div');
-          row.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px';
-          const lab = document.createElement('span'); lab.textContent = '내 글 화면'; lab.style.cssText = 'font-size:12px;color:var(--ink-soft)'; row.appendChild(lab);
-          [['none','없음'],['snow','눈'],['rain','비'],['petal','벚꽃'],['leaf','낙엽']].forEach(([v,name]) => {
-            const b = document.createElement('button'); b.type='button'; b.className='vc-btn sm'; b.textContent=name;
-            if ((t._effect||'none')===v) b.style.outline='2px solid var(--gold)';
-            b.addEventListener('click', async () => {
-              try { const ff = await ctx.readyForWrite(); await ff.updateDoc(ff.doc(ff.db,'voice_requests',t.reqId), { effect:v }); t._effect=v; startFx(lc,v); row.querySelectorAll('button').forEach(x=>x.style.outline=''); b.style.outline='2px solid var(--gold)'; toast('화면 효과를 바꿨어요'); }
-              catch(e){ toast('아직 서버에서 허용되지 않았어요'); }
-            });
-            row.appendChild(b);
+          row.style.cssText = 'display:flex;gap:6px;align-items:center;margin-top:10px';
+          const sel = document.createElement('select'); sel.className='vc-btn sm'; sel.setAttribute('aria-label','화면 효과');
+          [['none','화면 효과 없음'],['snow','눈'],['rain','비'],['petal','벚꽃'],['leaf','낙엽']].forEach(([v,name]) => { const o=document.createElement('option'); o.value=v; o.textContent=name; sel.appendChild(o); });
+          sel.value = t._effect || 'none';
+          sel.addEventListener('change', async () => {
+            const v = sel.value;
+            try { const ff = await ctx.readyForWrite(); await ff.updateDoc(ff.doc(ff.db,'voice_requests',t.reqId), { effect:v }); t._effect=v; startFx(lc,v); toast('화면 효과를 바꿨어요'); }
+            catch(e){ sel.value = t._effect || 'none'; toast('아직 서버에서 허용되지 않았어요'); }
           });
-          const del = document.createElement('button'); del.type='button'; del.className='vc-btn sm'; del.textContent='내 글 삭제'; del.style.color='#B34034';
+          const del = document.createElement('button'); del.type='button'; del.className='vc-btn sm'; del.textContent='내 글 삭제'; del.style.cssText='margin-left:auto;color:#B34034';
           let armed=false;
           del.addEventListener('click', async () => {
-            if (!armed){ armed=true; del.textContent='정말 삭제할까요?'; return; }
+            if (!armed){ armed=true; del.textContent='예, 삭제'; const no=document.createElement('button'); no.type='button'; no.className='vc-btn sm'; no.textContent='아니오'; no.addEventListener('click',()=>{armed=false;del.textContent='내 글 삭제';no.remove();}); row.appendChild(no); return; }
             try { const ff = await ctx.readyForWrite(); await ff.updateDoc(ff.doc(ff.db,'voice_requests',t.reqId), { hiddenByAuthor:true }); t.hidden=true; toast('삭제했어요'); backToList(); }
             catch(e){ toast('아직 서버에서 허용되지 않았어요'); }
           });
-          row.appendChild(del);
+          row.append(sel, del);
           lc.appendChild(row);
         } catch(e){}
       })();
