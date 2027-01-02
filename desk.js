@@ -494,7 +494,7 @@ body.dark .dk-memo-ta{background:rgba(0,0,0,.22)}
 /* 창문 밑 빈티지 황동 탁상시계 */
 .dk-clock-btn{position:absolute;left:56.8%;top:65.4%;width:12.6%;aspect-ratio:1/1;padding:0;border:0;background:transparent;cursor:pointer;z-index:5;filter:brightness(var(--dk-b)) drop-shadow(0 3px 5px rgba(18,12,6,.45));-webkit-tap-highlight-color:transparent;transition:transform .16s ease}
 .dk-clock-btn:active{transform:scale(.95)}
-.dk-clock-btn img{width:100%;height:100%;display:block;pointer-events:none}
+.dk-clock-analog-mini > img:first-child{width:100%;height:100%;display:block;pointer-events:none}
 .dk-clock-analog-mini{display:block;position:relative;width:100%;height:100%}
 .dk-clock-btn.is-flip .dk-clock-analog-mini{display:none}
 .dk-clock-flip-mini{display:none;position:absolute;left:50%;bottom:8%;transform:translateX(-50%);width:152%;aspect-ratio:1.659;pointer-events:none}
@@ -515,8 +515,8 @@ body.dark .dk-memo-ta{background:rgba(0,0,0,.22)}
 .dk-mf-card.is-flipping .dk-mf-ft{animation:dkFlipDown .28s ease-in forwards}
 .dk-mf-card.is-flipping .dk-mf-fb{animation:dkFlipOpen .28s .26s ease-out forwards}
 .dk-hand{position:absolute;left:50%;top:48.75%;transform-origin:50% 100%;border-radius:999px;pointer-events:none}
-.dk-mini-hr{width:2.4px;height:18%;margin-left:-1.2px;margin-top:-18%;background:#2b2116}
-.dk-mini-min{width:1.8px;height:26%;margin-left:-0.9px;margin-top:-26%;background:#3a2c1e}
+.dk-mini-hr{width:3px;height:19%;margin-left:-1.5px;margin-top:-19%;display:block}
+.dk-mini-min{width:2.2px;height:27%;margin-left:-1.1px;margin-top:-27%;display:block}
 .dk-mini-pin{position:absolute;left:50%;top:48.75%;width:4px;height:4px;border-radius:50%;background:#b78436;transform:translate(-50%,-50%);pointer-events:none}
 .dk-clock-alarm-dot{position:absolute;left:50%;top:12.2%;transform:translate(-50%,-50%);width:5px;height:5px;border-radius:50%;background:#e04832;box-shadow:0 0 4px rgba(224,72,50,.9);opacity:0;transition:opacity .2s;pointer-events:none;z-index:2}
 .dk-clock-btn.is-flip .dk-clock-alarm-dot{top:26%}
@@ -529,9 +529,9 @@ body.dark .dk-memo-ta{background:rgba(0,0,0,.22)}
 .dk-clk-tab.on{background:#b78436;color:#fff;opacity:1}
 .dk-clk-date{text-align:center;font-size:12px;opacity:.72;margin-bottom:10px;font-variant-numeric:tabular-nums}
 .dk-clk-big-analog{position:relative;width:196px;height:196px;margin:0 auto 10px}
-.dk-clk-big-analog img{width:100%;height:100%;display:block;pointer-events:none}
-.dk-big-hr{width:5px;height:21%;margin-left:-2.5px;margin-top:-21%;background:#261c12}
-.dk-big-min{width:3.5px;height:29%;margin-left:-1.75px;margin-top:-29%;background:#3a2b1b}
+.dk-clk-big-analog > img:first-child{width:100%;height:100%;display:block;pointer-events:none}
+.dk-big-hr{width:5.5px;height:22%;margin-left:-2.75px;margin-top:-22%;display:block}
+.dk-big-min{width:4px;height:30%;margin-left:-2px;margin-top:-30%;display:block}
 .dk-big-sec{width:1.6px;height:31%;margin-left:-0.8px;margin-top:-31%;background:#b8432e}
 .dk-big-pin{position:absolute;left:50%;top:48.75%;width:9px;height:9px;border-radius:50%;background:#b78436;border:1.5px solid #2b2116;transform:translate(-50%,-50%);pointer-events:none}
 
@@ -655,8 +655,8 @@ export function mountDesk(panelEl, ctx = {}){
         <button type="button" class="dk-clock-btn" id="dkBtnClock" aria-label="탁상시계 열기">
           <span class="dk-clock-analog-mini">
             <img src="images/desk-clock-face.webp?v=270102a" alt="" draggable="false">
-            <span class="dk-hand dk-mini-hr" id="dkMiniHr"></span>
-            <span class="dk-hand dk-mini-min" id="dkMiniMin"></span>
+            <img class="dk-hand dk-mini-hr" id="dkMiniHr" src="images/desk-hand-hr.webp?v=270102a" alt="" draggable="false">
+            <img class="dk-hand dk-mini-min" id="dkMiniMin" src="images/desk-hand-min.webp?v=270102a" alt="" draggable="false">
             <span class="dk-mini-pin"></span>
           </span>
           <span class="dk-clock-flip-mini" id="dkMiniFlip">
@@ -768,8 +768,8 @@ export function mountDesk(panelEl, ctx = {}){
           <div class="dk-clk-date" id="dkClkDate"></div>
           <div id="dkViewAnalog" class="dk-clk-big-analog">
             <img src="images/desk-clock-face.webp?v=270102a" alt="" draggable="false">
-            <span class="dk-hand dk-big-hr" id="dkBigHr"></span>
-            <span class="dk-hand dk-big-min" id="dkBigMin"></span>
+            <img class="dk-hand dk-big-hr" id="dkBigHr" src="images/desk-hand-hr.webp?v=270102a" alt="" draggable="false">
+            <img class="dk-hand dk-big-min" id="dkBigMin" src="images/desk-hand-min.webp?v=270102a" alt="" draggable="false">
             <span class="dk-hand dk-big-sec" id="dkBigSec"></span>
             <span class="dk-big-pin"></span>
           </div>
