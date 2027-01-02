@@ -662,14 +662,14 @@ try{var _sv=JSON.parse(localStorage.getItem('shimteo.tts.saved')||'null');if(doc
     .pills{gap:5px;flex:0 0 auto}
     .pill{gap:3px;padding:4px 6px;font-size:11px}
     .pill .lm{width:14px;height:14px}
-    .radio-mini{gap:3px;padding:2px 3px 2px 2px}
+    .radio-mini{gap:3px;padding:2px 4px 2px 2px}
     .rm-play{width:22px;height:22px}
     .rm-play svg{width:9px;height:9px}
-    .rm-sel{font-size:11px;max-width:90px;padding-right:13px}
+    .rm-sel{font-size:11px;max-width:72px;padding-right:12px}
     .rm-caret{width:8px;height:8px;right:2px}
   }
-  /* S25급(375px 이하)에서만 최상단 문구를 짧게 하고 라디오와 한 줄 유지 */
-  @media (max-width:375px){
+  /* S25급(400px 이하)에서 최상단 문구를 짧게 하고 라디오와 한 줄 유지 */
+  @media (max-width:400px){
     .live{flex-wrap:nowrap;gap:8px}
     .live .txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(12.5px,3.6vw,14px)}
     .live .txt b{font-size:clamp(15px,4.4vw,17px)}
@@ -1751,7 +1751,7 @@ function setLive(d){
   const actives = d && typeof d.activeCount === 'number' ? d.activeCount : 0;
   const peoples = actives > 0 ? actives : Math.max(readers, breathers, thoughts, 0);
   if (peoples > 0) {
-    el.innerHTML = `<span class="live-full">오늘 <b>${peoples.toLocaleString('ko-KR')}</b>분이 함께 쉬어가고 있어요</span><span class="live-short">오늘 <b>${peoples.toLocaleString('ko-KR')}</b>분 함께 쉬는 중</span>`;
+    el.innerHTML = `<span class="live-full">오늘 <b>${peoples.toLocaleString('ko-KR')}</b>분이 함께 쉬고 있어요</span><span class="live-short">오늘 <b>${peoples.toLocaleString('ko-KR')}</b>분 함께 쉬는 중</span>`;
   } else {
     el.textContent = '잠시 머물러 쉬어 보세요';
   }
