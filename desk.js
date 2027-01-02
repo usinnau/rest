@@ -1,4 +1,4 @@
-/* desk.js v270102-1682b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
+/* desk.js v270102-1683b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -1564,9 +1564,10 @@ export function mountDesk(panelEl, ctx = {}){
       const m = st.memos[bookIdx];
       bookBody.innerHTML = `
         <div class="dk-sh-meta" style="display:flex;justify-content:space-between;align-items:center">
-          <input type="date" id="dkMemoDate" value="${esc(m.date || '')}" style="border:0;background:transparent;color:inherit;font:inherit;padding:0">
+          <button type="button" id="dkMemoDate" style="border:0;background:transparent;color:inherit;font:inherit;padding:0;cursor:pointer">${esc(m.date || '')} ▾</button>
           <button type="button" class="dk-nav-btn" id="dkMemoNew" style="padding:2px 10px;font-size:11.5px">+ 새 쪽</button>
         </div>
+        <div id="dkMemoCal" hidden style="margin:8px 0"></div>
         <textarea class="dk-memo-ta" id="dkMemoTa" placeholder="오늘 마음에 남은 한 줄을 조용히 적어 보세요. (내 폰에만 저장됩니다)">${esc(m.text || '')}</textarea>
         <div class="dk-memo-actions">
           ${st.memos.length > 1 ? '<button type="button" class="dk-btn-del" id="dkMemoDel">이 쪽 지우기</button>' : ''}
@@ -1577,18 +1578,40 @@ export function mountDesk(panelEl, ctx = {}){
       bookPrev.disabled = bookIdx <= 0;
       bookNext.disabled = bookIdx >= st.memos.length - 1;
 
-      const dateInp = bookBody.querySelector('#dkMemoDate');
-      if (dateInp) dateInp.addEventListener('change', e => {
+      const dateBtn = bookBody.querySelector('#dkMemoDate');
+      const calBox = bookBody.querySelector('#dkMemoCal');
+      if (dateBtn && calBox) dateBtn.addEventListener('click', e => {
         e.stopPropagation();
-        const d = dateInp.value; if (!d) return;
-        let idx = st.memos.findIndex(x => x.date === d);
-        if (idx < 0) {
-          const nm = { id: 'm-' + Date.now(), date: d, text: '' };
-          let pos = st.memos.findIndex(x => (x.date || '') > d);
-          if (pos < 0) pos = st.memos.length;
-          st.memos.splice(pos, 0, nm); idx = pos;
-        }
-        bookIdx = idx; saveState(st); renderBook();
+        if (!calBox.hidden) { calBox.hidden = true; return; }
+        const base = (m.date || new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date())).split('-').map(Number);
+        let cy = base[0], cm = base[1];
+        const written = new Set(st.memos.filter(x => String(x.text || '').trim()).map(x => x.date));
+        const draw = () => {
+          const first = new Date(cy, cm - 1, 1).getDay();
+          const days = new Date(cy, cm, 0).getDate();
+          let h = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><button type="button" data-cal="-1" style="border:0;background:transparent;color:inherit;font-size:16px;cursor:pointer">‹</button><b>' + cy + '년 ' + cm + '월</b><button type="button" data-cal="1" style="border:0;background:transparent;color:inherit;font-size:16px;cursor:pointer">›</button></div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:13px">';
+          for (let i = 0; i < first; i++) h += '<span></span>';
+          for (let d = 1; d <= days; d++) {
+            const ds = cy + '-' + String(cm).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+            const dot = written.has(ds) ? '<span style="display:block;font-size:8px;line-height:1;color:#c9a24a">●</span>' : '<span style="display:block;font-size:8px;line-height:1">&nbsp;</span>';
+            const cur = ds === m.date ? 'background:rgba(201,162,74,.25);border-radius:8px;' : '';
+            h += '<button type="button" data-day="' + ds + '" style="border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;padding:3px 0;' + cur + '">' + d + dot + '</button>';
+          }
+          calBox.innerHTML = h + '</div>';
+          calBox.querySelectorAll('[data-cal]').forEach(b => b.addEventListener('click', ev => { ev.stopPropagation(); cm += Number(b.dataset.cal); if (cm < 1) { cm = 12; cy--; } if (cm > 12) { cm = 1; cy++; } draw(); }));
+          calBox.querySelectorAll('[data-day]').forEach(b => b.addEventListener('click', ev => {
+            ev.stopPropagation();
+            const d = b.dataset.day;
+            let idx = st.memos.findIndex(x => x.date === d);
+            if (idx < 0) {
+              let pos = st.memos.findIndex(x => (x.date || '') > d);
+              if (pos < 0) pos = st.memos.length;
+              st.memos.splice(pos, 0, { id: 'm-' + Date.now(), date: d, text: '' }); idx = pos;
+            }
+            bookIdx = idx; saveState(st); renderBook();
+          }));
+        };
+        draw(); calBox.hidden = false;
       });
       const ta = bookBody.querySelector('#dkMemoTa');
       ta.addEventListener('input', () => { m.text = ta.value; saveState(st); });
