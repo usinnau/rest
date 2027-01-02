@@ -1,4 +1,4 @@
-/* desk.js v270102-1675b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
+/* desk.js v270102-1676b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -47,8 +47,10 @@ function getSeasonSunInfo(now){
 function getTimePhase(h){
   const info = getSeasonSunInfo();
   const hr = (typeof h === 'number' && !Number.isInteger(h)) ? h : info.hr;
+  if (hr >= info.sunrise - 1.2 && hr < info.sunrise - 0.15) return { id: 'dawn', label: '새벽빛', dark: true };
   if (hr >= info.sunrise - 0.15 && hr < 11) return { id: 'morning', label: '아침 햇살', dark: false };
-  if (hr >= 11 && hr < info.sunset - 0.5) return { id: 'day', label: '맑은 낮', dark: false };
+  if (hr >= 11 && hr < info.sunset - 2) return { id: 'day', label: '맑은 낮', dark: false };
+  if (hr >= info.sunset - 2 && hr < info.sunset - 0.5) return { id: 'afternoon', label: '늦은 오후', dark: false };
   if (hr >= info.sunset - 0.5 && hr < info.sunset + 0.3) return { id: 'dusk', label: '저녁 노을', dark: true };
   return { id: 'night', label: '별빛 밤', dark: true };
 }
@@ -189,6 +191,8 @@ html.dk-forced-dark body{
 .dk-stage[data-phase="morning"] .dk-sky{background:linear-gradient(180deg,rgba(255,214,170,.36),rgba(255,244,218,.12) 60%,transparent)}
 .dk-stage[data-phase="day"] .dk-outside-img{filter:brightness(1.08) saturate(1.12)}
 .dk-stage[data-phase="day"] .dk-sky{background:linear-gradient(180deg,rgba(140,204,248,.22),transparent 65%)}
+.dk-stage[data-phase="dawn"] .dk-outside-img{filter:brightness(.62) sepia(.18) hue-rotate(-8deg) saturate(1.05)}
+.dk-stage[data-phase="afternoon"] .dk-outside-img{filter:brightness(.92) sepia(.22) saturate(1.1)}
 .dk-stage[data-phase="dusk"] .dk-outside-img{filter:brightness(.78) sepia(.28) hue-rotate(-14deg) saturate(1.2)}
 .dk-stage[data-phase="dusk"] .dk-sky{background:linear-gradient(180deg,rgba(78,60,118,.40),rgba(235,140,86,.30) 60%,transparent)}
 .dk-stage[data-phase="night"] .dk-outside-img{filter:brightness(.36) contrast(1.15) hue-rotate(12deg) saturate(.75)}
@@ -208,6 +212,7 @@ html.dk-forced-dark body{
 .dk-moon svg{width:24px;height:24px;display:block;margin:12px}
 .dk-stage[data-phase="night"] .dk-moon{opacity:1}
 .dk-stage[data-phase="dusk"] .dk-moon{opacity:.85}
+.dk-stage[data-phase="dawn"] .dk-moon{opacity:.5}
 .dk-stage[data-phase="night"].lamp-on .dk-moon,.dk-stage[data-phase="dusk"].lamp-on .dk-moon{opacity:.45}
 .dk-stage.has-sun .dk-moon{opacity:0 !important}
 .dk-stars{position:absolute;inset:0;opacity:0;transition:opacity .8s ease}
@@ -231,6 +236,7 @@ html.dk-forced-dark body{
 .dk-stage{--dk-b:1;--dk-lb:1;--dk-sb:1;--dk-cb:1}
 .dk-stage[data-phase="morning"]:not(.lamp-on){--dk-b:.95;--dk-lb:.96;--dk-sb:.95;--dk-cb:.96}
 .dk-stage[data-phase="day"]:not(.lamp-on){--dk-b:1;--dk-lb:1;--dk-sb:1;--dk-cb:1}
+.dk-stage[data-phase="dawn"]:not(.lamp-on),.dk-stage[data-phase="afternoon"]:not(.lamp-on){--dk-b:.75;--dk-lb:.85;--dk-sb:.80;--dk-cb:.82}
 .dk-stage[data-phase="dusk"]:not(.lamp-on){--dk-b:.52;--dk-lb:.74;--dk-sb:.62;--dk-cb:.70}
 .dk-stage[data-phase="night"]:not(.lamp-on){--dk-b:.42;--dk-lb:.64;--dk-sb:.48;--dk-cb:.56}
 .dk-stage.lamp-on{--dk-b:1;--dk-lb:1;--dk-sb:1;--dk-cb:1}
@@ -241,6 +247,8 @@ html.dk-forced-dark body{
 .dk-tape-stack{filter:brightness(var(--dk-b))}
 .dk-stage[data-phase="morning"]:not(.lamp-on) .dk-dim{background:linear-gradient(180deg,rgba(28,24,20,.05),rgba(24,20,16,.11));opacity:1}
 .dk-stage[data-phase="day"]:not(.lamp-on) .dk-dim{background:linear-gradient(180deg,rgba(26,24,20,.01),rgba(22,19,15,.05));opacity:1}
+.dk-stage[data-phase="dawn"]:not(.lamp-on) .dk-dim{background:linear-gradient(180deg,rgba(30,28,48,.34),rgba(22,20,34,.42));opacity:1}
+.dk-stage[data-phase="afternoon"]:not(.lamp-on) .dk-dim{background:linear-gradient(180deg,rgba(52,36,24,.28),rgba(38,26,18,.36));opacity:1}
 .dk-stage[data-phase="dusk"]:not(.lamp-on) .dk-dim{background:linear-gradient(180deg,rgba(28,22,42,.54),rgba(18,14,24,.66));opacity:1}
 .dk-stage[data-phase="night"]:not(.lamp-on) .dk-dim{background:linear-gradient(180deg,rgba(10,12,24,.70),rgba(8,9,18,.80));opacity:1}
 .dk-stage.lamp-on .dk-dim{opacity:.12}
@@ -1898,7 +1906,7 @@ export function mountDesk(panelEl, ctx = {}){
   const leafR = $('dkWinR');
   let moonTiltX = 0, moonTiltY = 0, stageW = 0, stageH = 0;
   function syncMoonClip(){
-    if (stage.dataset.phase !== 'night' && stage.dataset.phase !== 'dusk') return;
+    if (stage.dataset.phase !== 'night' && stage.dataset.phase !== 'dusk' && stage.dataset.phase !== 'dawn') return;
     const moon = stage.querySelector('.dk-moon');
     if (!moon) return;
     if (!stageW) { stageW = stage.clientWidth; stageH = stage.clientHeight; }
