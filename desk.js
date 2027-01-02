@@ -497,26 +497,26 @@ body.dark .dk-memo-ta{background:rgba(0,0,0,.22)}
 .dk-clock-analog-mini > img:first-child{width:100%;height:100%;display:block;pointer-events:none}
 .dk-clock-analog-mini{display:block;position:relative;width:100%;height:100%}
 .dk-clock-btn.is-flip .dk-clock-analog-mini{display:none}
-.dk-clock-flip-mini{display:none;position:absolute;left:50%;bottom:8%;transform:translateX(-50%);width:154%;aspect-ratio:1.6204;pointer-events:none}
+.dk-clock-flip-mini{display:none;position:absolute;left:50%;bottom:8%;transform:translateX(-50%);width:154%;aspect-ratio:2.1378;pointer-events:none}
 .dk-clock-btn.is-flip .dk-clock-flip-mini{display:block}
 .dk-mf-case-img{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
-.dk-mf-cavity{position:absolute;left:4.9%;top:8.0%;width:89.9%;height:81.9%;display:flex;align-items:center;justify-content:center;gap:2.5px}
-.dk-mf-colon{color:#e0c390;font-family:'Hahmlet',serif;font-size:12px;font-weight:700;line-height:1;animation:dkColBlink 1.2s ease-in-out infinite}
-.dk-mf-card{box-sizing:content-box;position:relative;width:23px;height:25px;border-radius:3px;background:#231c15;color:#f7ecda;font-family:'Hahmlet',serif;font-size:13px;font-weight:700;line-height:25px;text-align:center;font-variant-numeric:tabular-nums;border:0;box-shadow:0 2px 5px rgba(0,0,0,.4);perspective:140px;flex:0 0 auto}
-.dk-mf-card::after{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(12,8,4,.8);z-index:6;transform:translateY(-50%)}
-.dk-mf-top,.dk-mf-bot,.dk-mf-ft,.dk-mf-fb{box-sizing:content-box;position:absolute;left:0;right:0;height:12.5px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.dk-mf-top,.dk-mf-ft{top:0;border-radius:4px 4px 0 0;background:linear-gradient(180deg,#30271e 0%,#241d16 100%);transform-origin:50% 100%}
-.dk-mf-bot,.dk-mf-fb{bottom:0;border-radius:0 0 4px 4px;background:linear-gradient(180deg,#1f1812 0%,#282018 100%);transform-origin:50% 0%}
-.dk-mf-top span,.dk-mf-ft span{position:absolute;left:0;right:0;top:0;height:25px;line-height:25px;display:block;text-align:center}
-.dk-mf-bot span,.dk-mf-fb span{position:absolute;left:0;right:0;bottom:0;height:25px;line-height:25px;display:block;text-align:center}
+.dk-mf-cavity{position:absolute;left:3.5%;top:7.9%;width:92.9%;height:77.8%;display:flex;align-items:center;justify-content:center;gap:2px;padding:1.5px;box-sizing:border-box}
+.dk-mf-colon{color:#e6cb99;font-family:'Hahmlet',serif;font-size:12px;font-weight:700;line-height:1;animation:dkColBlink 1.2s ease-in-out infinite;flex:0 0 auto}
+.dk-mf-card{box-sizing:content-box;position:relative;flex:1 1 0;height:100%;min-width:0;border-radius:3px;background:#231c15;color:#f7ecda;font-family:'Hahmlet',serif;font-size:15px;font-weight:700;line-height:1;text-align:center;font-variant-numeric:tabular-nums;border:0;box-shadow:0 1px 3px rgba(0,0,0,.45);perspective:140px}
+.dk-mf-card::after{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(12,8,4,.85);z-index:6;transform:translateY(-50%)}
+.dk-mf-top,.dk-mf-bot,.dk-mf-ft,.dk-mf-fb{box-sizing:content-box;position:absolute;left:0;right:0;height:50%;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.dk-mf-top,.dk-mf-ft{top:0;border-radius:3px 3px 0 0;background:linear-gradient(180deg,#30271e 0%,#241d16 100%);transform-origin:50% 100%}
+.dk-mf-bot,.dk-mf-fb{bottom:0;border-radius:0 0 3px 3px;background:linear-gradient(180deg,#1f1812 0%,#282018 100%);transform-origin:50% 0%}
+.dk-mf-top span,.dk-mf-ft span{position:absolute;left:0;right:0;top:0;height:200%;display:flex;align-items:center;justify-content:center}
+.dk-mf-bot span,.dk-mf-fb span{position:absolute;left:0;right:0;bottom:0;height:200%;display:flex;align-items:center;justify-content:center}
 .dk-mf-ft{z-index:4;transform:rotateX(0deg)}
 .dk-mf-fb{z-index:3;transform:rotateX(90deg)}
 .dk-mf-card:not(.is-flipping) .dk-mf-ft,.dk-mf-card:not(.is-flipping) .dk-mf-fb{visibility:hidden}
 .dk-mf-card.is-flipping .dk-mf-ft{animation:dkFlipDown .28s ease-in forwards}
 .dk-mf-card.is-flipping .dk-mf-fb{animation:dkFlipOpen .28s .26s ease-out forwards}
 .dk-hand{position:absolute;left:50%;top:48.75%;transform-origin:50% 100%;border-radius:999px;pointer-events:none}
-.dk-mini-hr{width:2.4px !important;height:18.5% !important;margin-left:-1.2px !important;margin-top:-18.5% !important;display:block;border-radius:999px}
-.dk-mini-min{width:1.7px !important;height:26.5% !important;margin-left:-0.85px !important;margin-top:-26.5% !important;display:block;border-radius:999px}
+.dk-mini-hr{width:2.4px !important;height:18.5% !important;margin-left:-1.2px !important;margin-top:-18.5% !important;display:block;border-radius:999px;filter:brightness(0.55) contrast(1.25)}
+.dk-mini-min{width:1.7px !important;height:26.5% !important;margin-left:-0.85px !important;margin-top:-26.5% !important;display:block;border-radius:999px;filter:brightness(0.55) contrast(1.25)}
 .dk-mini-pin{position:absolute;left:50%;top:48.75%;width:4px;height:4px;border-radius:50%;background:#b78436;transform:translate(-50%,-50%);pointer-events:none}
 .dk-clock-alarm-dot{position:absolute;left:50%;top:12.2%;transform:translate(-50%,-50%);width:5px;height:5px;border-radius:50%;background:#e04832;box-shadow:0 0 4px rgba(224,72,50,.9);opacity:0;transition:opacity .2s;pointer-events:none;z-index:2}
 .dk-clock-btn.is-flip .dk-clock-alarm-dot{top:26%}
@@ -536,19 +536,19 @@ body.dark .dk-memo-ta{background:rgba(0,0,0,.22)}
 .dk-big-pin{position:absolute;left:50%;top:48.75%;width:9px;height:9px;border-radius:50%;background:#b78436;border:1.5px solid #2b2116;transform:translate(-50%,-50%);pointer-events:none}
 
 /* 진짜 3D 플립 시계 (시·분만) */
-.dk-flip-wrap{position:relative;display:flex;align-items:center;justify-content:center;width:100%;max-width:296px;aspect-ratio:1.6204;margin:12px auto 16px}
+.dk-flip-wrap{position:relative;display:flex;align-items:center;justify-content:center;width:100%;max-width:296px;aspect-ratio:2.1378;margin:12px auto 16px}
 .dk-flip-wrap[hidden],.dk-clk-big-analog[hidden]{display:none !important}
 .dk-fl-case-img{position:absolute !important;inset:0 !important;width:100% !important;height:100% !important;max-height:none !important;margin:0 !important;border-radius:0 !important;object-fit:fill !important;display:block;pointer-events:none}
-.dk-fl-cavity{position:absolute;left:4.9%;top:8.0%;width:89.9%;height:81.9%;display:flex;align-items:center;justify-content:center;gap:8px}
-.dk-flip-colon{font-family:'Hahmlet',serif;font-size:38px;font-weight:700;color:#e0c390;line-height:1;animation:dkColBlink 1.2s ease-in-out infinite}
+.dk-fl-cavity{position:absolute;left:3.5%;top:7.9%;width:92.9%;height:77.8%;display:flex;align-items:center;justify-content:center;gap:6px;padding:4px;box-sizing:border-box}
+.dk-flip-colon{font-family:'Hahmlet',serif;font-size:38px;font-weight:700;color:#e6cb99;line-height:1;animation:dkColBlink 1.2s ease-in-out infinite;flex:0 0 auto}
 @keyframes dkColBlink{0%,100%{opacity:1}50%{opacity:.28}}
-.dk-flip-card{box-sizing:content-box;position:relative;width:108px;height:112px;border-radius:10px;background:#231c15;color:#f7ecda;font-family:'Hahmlet',serif;font-size:58px;font-weight:700;line-height:112px;text-align:center;font-variant-numeric:tabular-nums;box-shadow:0 6px 16px rgba(0,0,0,.45);perspective:320px;user-select:none;flex:0 0 auto}
-.dk-flip-card::after{content:'';position:absolute;left:0;right:0;top:50%;height:2px;background:rgba(12,8,4,.8);z-index:6;pointer-events:none;transform:translateY(-50%)}
-.dk-fl-top,.dk-fl-bot,.dk-fl-flip-top,.dk-fl-flip-bot{box-sizing:content-box;position:absolute;left:0;right:0;height:56px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.dk-fl-top,.dk-fl-flip-top{top:0;border-radius:10px 10px 0 0;background:linear-gradient(180deg,#2f261d 0%,#241d16 100%);transform-origin:50% 100%}
-.dk-fl-bot,.dk-fl-flip-bot{bottom:0;border-radius:0 0 10px 10px;background:linear-gradient(180deg,#1f1812 0%,#282018 100%);transform-origin:50% 0%}
-.dk-fl-top span,.dk-fl-flip-top span{position:absolute;left:0;right:0;top:0;height:112px;line-height:112px;display:block;text-align:center}
-.dk-fl-bot span,.dk-fl-flip-bot span{position:absolute;left:0;right:0;bottom:0;height:112px;line-height:112px;display:block;text-align:center}
+.dk-flip-card{box-sizing:content-box;position:relative;flex:1 1 0;height:100%;min-width:0;border-radius:8px;background:#231c15;color:#f7ecda;font-family:'Hahmlet',serif;font-size:58px;font-weight:700;line-height:1;text-align:center;font-variant-numeric:tabular-nums;box-shadow:0 4px 12px rgba(0,0,0,.45);perspective:320px;user-select:none}
+.dk-flip-card::after{content:'';position:absolute;left:0;right:0;top:50%;height:2px;background:rgba(12,8,4,.85);z-index:6;pointer-events:none;transform:translateY(-50%)}
+.dk-fl-top,.dk-fl-bot,.dk-fl-flip-top,.dk-fl-flip-bot{box-sizing:content-box;position:absolute;left:0;right:0;height:50%;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.dk-fl-top,.dk-fl-flip-top{top:0;border-radius:8px 8px 0 0;background:linear-gradient(180deg,#2f261d 0%,#241d16 100%);transform-origin:50% 100%}
+.dk-fl-bot,.dk-fl-flip-bot{bottom:0;border-radius:0 0 8px 8px;background:linear-gradient(180deg,#1f1812 0%,#282018 100%);transform-origin:50% 0%}
+.dk-fl-top span,.dk-fl-flip-top span{position:absolute;left:0;right:0;top:0;height:200%;display:flex;align-items:center;justify-content:center}
+.dk-fl-bot span,.dk-fl-flip-bot span{position:absolute;left:0;right:0;bottom:0;height:200%;display:flex;align-items:center;justify-content:center}
 .dk-fl-flip-top{z-index:4;transform:rotateX(0deg)}
 .dk-fl-flip-bot{z-index:3;transform:rotateX(90deg)}
 .dk-flip-card.is-flipping .dk-fl-flip-top{animation:dkFlipDown .28s ease-in forwards}
@@ -655,12 +655,12 @@ export function mountDesk(panelEl, ctx = {}){
         <button type="button" class="dk-clock-btn" id="dkBtnClock" aria-label="탁상시계 열기">
           <span class="dk-clock-analog-mini">
             <img src="images/desk-clock-face.webp?v=270102a" alt="" draggable="false">
-            <img class="dk-hand dk-mini-hr" id="dkMiniHr" src="images/desk-hand-hr.webp?v=270102c" alt="" draggable="false">
-            <img class="dk-hand dk-mini-min" id="dkMiniMin" src="images/desk-hand-min.webp?v=270102c" alt="" draggable="false">
+            <img class="dk-hand dk-mini-hr" id="dkMiniHr" src="images/desk-hand-hr.webp?v=270102d" alt="" draggable="false">
+            <img class="dk-hand dk-mini-min" id="dkMiniMin" src="images/desk-hand-min.webp?v=270102d" alt="" draggable="false">
             <span class="dk-mini-pin"></span>
           </span>
           <span class="dk-clock-flip-mini" id="dkMiniFlip">
-            <img class="dk-mf-case-img" src="images/desk-flip-case.webp?v=270102b" alt="" draggable="false">
+            <img class="dk-mf-case-img" src="images/desk-flip-case.webp?v=270102c" alt="" draggable="false">
             <span class="dk-mf-cavity">
               <span class="dk-mf-card" id="dkMiniFH"><span class="dk-mf-top"><span>00</span></span><span class="dk-mf-bot"><span>00</span></span><span class="dk-mf-ft"><span>00</span></span><span class="dk-mf-fb"><span>00</span></span></span>
               <span class="dk-mf-colon">:</span>
@@ -768,13 +768,13 @@ export function mountDesk(panelEl, ctx = {}){
           <div class="dk-clk-date" id="dkClkDate"></div>
           <div id="dkViewAnalog" class="dk-clk-big-analog">
             <img src="images/desk-clock-face.webp?v=270102a" alt="" draggable="false">
-            <img class="dk-hand dk-big-hr" id="dkBigHr" src="images/desk-hand-hr.webp?v=270102c" alt="" draggable="false">
-            <img class="dk-hand dk-big-min" id="dkBigMin" src="images/desk-hand-min.webp?v=270102c" alt="" draggable="false">
+            <img class="dk-hand dk-big-hr" id="dkBigHr" src="images/desk-hand-hr.webp?v=270102d" alt="" draggable="false">
+            <img class="dk-hand dk-big-min" id="dkBigMin" src="images/desk-hand-min.webp?v=270102d" alt="" draggable="false">
             <span class="dk-hand dk-big-sec" id="dkBigSec"></span>
             <span class="dk-big-pin"></span>
           </div>
           <div id="dkViewFlip" class="dk-flip-wrap" hidden>
-            <img class="dk-fl-case-img" src="images/desk-flip-case.webp?v=270102b" alt="" draggable="false">
+            <img class="dk-fl-case-img" src="images/desk-flip-case.webp?v=270102c" alt="" draggable="false">
             <div class="dk-fl-cavity">
             <div class="dk-flip-card" id="dkFlipH">
               <div class="dk-fl-top"><span>00</span></div>
