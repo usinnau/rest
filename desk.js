@@ -1469,7 +1469,7 @@ export function mountDesk(panelEl, ctx = {}){
     sheet.classList.add('book-' + mode);
     const wasHidden = $('dkOvBook').hidden;
     $('dkOvBook').hidden = false;
-    if (wasHidden) pushOvHist('book');
+    if (wasHidden && !_bookHistArmed) { pushOvHist('book'); _bookHistArmed = true; }
     if (mode === 'series_tea' || mode === 'series_buddha') {
       const key = mode === 'series_tea' ? 'tea' : 'buddha';
       $('dkBookTitle').textContent = key === 'tea' ? '📘 산사 찻자리' : '📙 흙길 위의 붓다';
@@ -1893,6 +1893,8 @@ function playWindowBump(kind){
   });
   const _memoYrEl = $('dkMemoYr'); if (_memoYrEl) _memoYrEl.textContent = String(new Date().getFullYear());
   let _bookPulling = false;
+  let _pullTimer = null;
+  let _bookHistArmed = false;
   let _activeBookImg = null;
   let _ovHistDepth = 0;
   let _ignorePopOnce = false;
@@ -1912,6 +1914,7 @@ function playWindowBump(kind){
       _activeBookImg.classList.remove('is-pulling');
       _activeBookImg = null;
     }
+    if (_pullTimer) { clearTimeout(_pullTimer); _pullTimer = null; }
     panelEl.querySelectorAll('.dk-book-img.is-pulling').forEach(el => el.classList.remove('is-pulling'));
     _bookPulling = false;
   }
@@ -1919,6 +1922,7 @@ function playWindowBump(kind){
     if ($('dkJumpBar')) $('dkJumpBar').hidden = true;
     $('dkOvBook').hidden = true;
     putDownBook();
+    _bookHistArmed = false;
     if (!fromPop && _ovHistDepth > 0) popOvHist();
   }
   function closeClockOverlay(fromPop){
@@ -1958,7 +1962,10 @@ function playWindowBump(kind){
     if (!imgEl) { _bookPulling = false; openBook(mode); return; }
     _activeBookImg = imgEl;
     imgEl.classList.add('is-pulling');
-    setTimeout(() => {
+    if (!_bookHistArmed) { pushOvHist('book'); _bookHistArmed = true; }
+    if (_pullTimer) clearTimeout(_pullTimer);
+    _pullTimer = setTimeout(() => {
+      _pullTimer = null;
       openBook(mode);
       _bookPulling = false;
     }, 760);
@@ -2335,7 +2342,7 @@ function playWindowBump(kind){
     stopCandleTick(); if (!getAlarmState().on) { stopClockTick(); stopAlarmSound(); }
     stopReelSync();
     stopFrameSlide();
-    $('dkOvBook').hidden = true; putDownBook(); _ovHistDepth = 0;
+    $('dkOvBook').hidden = true; putDownBook(); _bookHistArmed = false; _ovHistDepth = 0;
     $('dkOvTracks').hidden = true;
     $('dkOvFrame').hidden = true;
     $('dkOvMotto').hidden = true;
@@ -2344,7 +2351,8 @@ function playWindowBump(kind){
   function handlePopState(){
     if (_ignorePopOnce) { _ignorePopOnce = false; return true; }
     if (!$('dkOvClock').hidden)  { if (_ovHistDepth > 0) _ovHistDepth--; closeClockOverlay(true); return true; }
-    if (!$('dkOvBook').hidden)   { if (_ovHistDepth > 0) _ovHistDepth--; closeBookOverlay(true); return true; }
+    if (!_ovHistDepth && (_pullTimer || _activeBookImg)) { closeBookOverlay(true); return true; }
+    if (!$('dkOvBook').hidden || _pullTimer || _activeBookImg) { if (_ovHistDepth > 0) _ovHistDepth--; closeBookOverlay(true); return true; }
     if (!$('dkOvTracks').hidden) { $('dkOvTracks').hidden = true; return true; }
     if (!$('dkOvFrame').hidden)  { stopFrameSlide(); $('dkOvFrame').hidden = true; return true; }
     if (!$('dkOvMotto').hidden)  { $('dkOvMotto').hidden = true; return true; }
