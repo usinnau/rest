@@ -1209,14 +1209,14 @@ export function mountVoice(panelEl, ctx){
             const ov=document.createElement('div'); ov.style.cssText='position:fixed;inset:0;z-index:200;background:rgba(16,13,10,.55);display:flex;align-items:center;justify-content:center;padding:20px';
             const box=document.createElement('div'); box.style.cssText='background:var(--card);color:var(--ink);border-radius:16px;padding:20px;text-align:center;max-width:320px;width:100%';
             box.innerHTML='<p style="margin:0 0 16px;font-weight:700">정말 삭제하겠습니까?</p>';
-            const yes=document.createElement('button'); yes.type='button'; yes.className='vc-share'; yes.style.margin='0 4px'; yes.textContent='예';
-            const no=document.createElement('button'); no.type='button'; no.className='vc-share'; no.style.margin='0 4px'; no.textContent='아니오';
+            const yes=document.createElement('button'); yes.type='button'; yes.className='vc-share'; yes.style.margin='0 14px'; yes.style.color='#B34034'; yes.textContent='예';
+            const no=document.createElement('button'); no.type='button'; no.className='vc-share'; no.style.margin='0 14px'; no.textContent='아니오';
             no.addEventListener('click',()=>ov.remove());
             yes.addEventListener('click', async () => {
               try { const ff = await ctx.readyForWrite(); await ff.updateDoc(ff.doc(ff.db,'voice_requests',t.reqId), { hiddenByAuthor:true }); t.hidden=true; ov.remove(); toast('삭제했어요'); backToList(); }
               catch(e){ ov.remove(); toast('아직 서버에서 허용되지 않았어요'); }
             });
-            box.append(yes,no); ov.appendChild(box); document.body.appendChild(ov);
+            box.append(yes,no); ov.appendChild(box); document.body.appendChild(ov); ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); });
           });
           selWrap.appendChild(sel); row.append(selWrap, del);
           lc.appendChild(row);
