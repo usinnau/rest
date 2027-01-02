@@ -1195,8 +1195,8 @@ export function mountVoice(panelEl, ctx){
           if (x.effect && x.effect !== t._effect){ t._effect = x.effect; startFx(lc, x.effect); }
           if (!uidNow() || x.uid !== uidNow()) return;
           const row = document.createElement('div');
-          row.style.cssText = 'display:flex;gap:6px;align-items:center;margin-top:10px';
-          const sel = document.createElement('select'); sel.className='vc-btn sm'; sel.setAttribute('aria-label','화면 효과');
+          row.style.cssText = 'display:flex;gap:6px;align-items:center;justify-content:space-between;margin-top:10px';
+          const selWrap=document.createElement('span'); selWrap.className='vc-share'; selWrap.style.marginTop='0'; selWrap.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>'; const sel = document.createElement('select'); sel.style.cssText='border:0;background:transparent;color:inherit;font:inherit;cursor:pointer'; sel.setAttribute('aria-label','화면 효과');
           [['none','화면 효과 없음'],['snow','눈'],['rain','비'],['petal','벚꽃'],['leaf','낙엽']].forEach(([v,name]) => { const o=document.createElement('option'); o.value=v; o.textContent=name; sel.appendChild(o); });
           sel.value = t._effect || 'none';
           sel.addEventListener('change', async () => {
@@ -1204,14 +1204,14 @@ export function mountVoice(panelEl, ctx){
             try { const ff = await ctx.readyForWrite(); await ff.updateDoc(ff.doc(ff.db,'voice_requests',t.reqId), { effect:v }); t._effect=v; startFx(lc,v); toast('화면 효과를 바꿨어요'); }
             catch(e){ sel.value = t._effect || 'none'; toast('아직 서버에서 허용되지 않았어요'); }
           });
-          const del = document.createElement('button'); del.type='button'; del.className='vc-btn sm'; del.textContent='내 글 삭제'; del.style.cssText='color:#B34034';
+          const del = document.createElement('button'); del.type='button'; del.className='vc-share'; del.style.marginTop='0'; del.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg><span>내 글 삭제</span>'; del.style.color='#B34034';
           let armed=false;
           del.addEventListener('click', async () => {
-            if (!armed){ armed=true; del.textContent='예, 삭제'; const no=document.createElement('button'); no.type='button'; no.className='vc-btn sm'; no.textContent='아니오'; no.addEventListener('click',()=>{armed=false;del.textContent='내 글 삭제';no.remove();}); row.appendChild(no); return; }
+            if (!armed){ armed=true; del.querySelector('span').textContent='예, 삭제'; const no=document.createElement('button'); no.type='button'; no.className='vc-share'; no.style.marginTop='0'; no.textContent='아니오'; no.addEventListener('click',()=>{armed=false;del.querySelector('span').textContent='내 글 삭제';no.remove();}); row.appendChild(no); return; }
             try { const ff = await ctx.readyForWrite(); await ff.updateDoc(ff.doc(ff.db,'voice_requests',t.reqId), { hiddenByAuthor:true }); t.hidden=true; toast('삭제했어요'); backToList(); }
             catch(e){ toast('아직 서버에서 허용되지 않았어요'); }
           });
-          row.style.justifyContent='flex-end'; row.append(del, sel);
+          selWrap.appendChild(sel); row.append(selWrap, del);
           lc.appendChild(row);
         } catch(e){}
       })();
