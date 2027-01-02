@@ -607,7 +607,8 @@ export function mountVoice(panelEl, ctx){
         }
       });
       if (dirty) saveLikes();
-      if (view === 'list' && tracks.length) renderList(); else paintLikes();
+      if (view === 'list' && tracks.length) renderList();
+      if (view === 'detail'){ const dt = tracks.find(x => x.id === detailId); if (dt && dt._effect) startFx(null, dt._effect); } else paintLikes();
     } catch(e){}
   }
 
@@ -675,6 +676,7 @@ export function mountVoice(panelEl, ctx){
       snap.forEach(d => { const x = d.data() || {}; reqMeta[d.id] = { uid: x.uid || '', effect: x.effect || '', hiddenByAuthor: !!x.hiddenByAuthor }; });
       tracks.forEach(t => { const m = t.reqId && reqMeta[t.reqId]; if (m){ t._effect = m.effect; if (m.hiddenByAuthor) t.hidden = true; } });
       if (view === 'list' && tracks.length) renderList();
+      if (view === 'detail'){ const dt = tracks.find(x => x.id === detailId); if (dt && dt._effect) startFx(null, dt._effect); }
     } catch(e){}
   }
   let fxRaf = 0;
