@@ -462,6 +462,12 @@ body.dark .dk-memo-ta{background:rgba(0,0,0,.22)}
 .dk-frame-btns{display:flex;gap:6px;flex:0 0 auto;align-items:center}
 .dk-fr-btn{width:30px;height:30px;padding:0;border-radius:999px;border:1px solid rgba(255,235,200,.32);background:rgba(255,245,225,.06);color:#f3e8d6;font-size:15px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background .15s}
 .dk-fr-btn:active{background:rgba(255,235,200,.22)}
+.dk-crop-box{position:absolute;box-sizing:border-box;border:1.8px dashed #f5d896;border-radius:2px;box-shadow:0 0 0 999px rgba(10,8,6,.56);cursor:grab;touch-action:none;z-index:5}
+.dk-crop-box:active{cursor:grabbing;border-color:#fff0c4}
+.dk-frame-btns[hidden]{display:none !important}
+.dk-fr-pill{height:30px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,235,200,.34);background:rgba(255,245,225,.08);color:#f3e8d6;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.dk-fr-pill.ok{background:#d4a14a;border-color:#e5bd71;color:#1f160c}
+
 @keyframes dkSlideProg{from{width:0%}to{width:100%}}
 .dk-frame-tip{text-align:center;font-size:11px;color:rgba(243,232,214,.72);margin-top:5px}
 .dk-scroll-txt{display:inline-block;line-height:1;transition:letter-spacing .2s}
@@ -877,15 +883,22 @@ export function mountDesk(panelEl, ctx = {}){
     </div>
     <div class="dk-ov" id="dkOvFrame" hidden>
       <div class="dk-frame-full">
-        <div class="dk-frame-mat" id="dkFrameMat" style="cursor:pointer" title="벽 액자에 걸기"><img id="dkFrameFullImg" alt=""></div>
+        <div class="dk-frame-mat" id="dkFrameMat" style="cursor:pointer;position:relative;overflow:hidden" title="눌러서 구도 선택">
+          <img id="dkFrameFullImg" alt="">
+          <div class="dk-crop-box" id="dkCropBox" hidden></div>
+        </div>
         <div class="dk-frame-prog" id="dkFrameProg"><i></i></div>
         <div class="dk-frame-cap">
           <span id="dkFrameFullCap" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
-          <div class="dk-frame-btns">
+          <div class="dk-frame-btns" id="dkFrameNormalBtns">
             <button type="button" class="dk-fr-btn" id="dkFramePrev" aria-label="이전 그림">‹</button>
             <button type="button" class="dk-fr-btn" id="dkFrameSlide" aria-label="슬라이드 재생">▶</button>
             <button type="button" class="dk-fr-btn" id="dkFrameNext" aria-label="다음 그림">›</button>
             <button type="button" class="dk-fr-btn" id="dkFrameClose" aria-label="닫기">×</button>
+          </div>
+          <div class="dk-frame-btns" id="dkFrameCropBtns" hidden>
+            <button type="button" class="dk-fr-pill" id="dkCropCancel">취소</button>
+            <button type="button" class="dk-fr-pill ok" id="dkCropOk">액자 선택</button>
           </div>
         </div>
       </div>
@@ -1117,6 +1130,8 @@ export function mountDesk(panelEl, ctx = {}){
     const nextEl = frameLayer === 0 ? b : a;
     const prevEl = frameLayer === 0 ? a : b;
     frameLayer = 1 - frameLayer;
+    const pos = (st.frameImg === it.img && st.framePos) ? st.framePos : '50% 50%';
+    nextEl.style.objectPosition = pos;
     nextEl.onload = () => { nextEl.classList.add('on'); prevEl.classList.remove('on'); };
     nextEl.src = it.img;
   }
@@ -2047,40 +2062,122 @@ function playWindowBump(kind){
   $('dkTrClose').addEventListener('click', () => { $('dkOvTracks').hidden = true; });
   $('dkOvTracks').addEventListener('click', e => { if (e.target === $('dkOvTracks')) $('dkOvTracks').hidden = true; });
 
-  $('dkFrameClose').addEventListener('click', () => { stopFrameSlide(); $('dkOvFrame').hidden = true; });
-  $('dkFrameSlide').addEventListener('click', () => { if (frameSliding) stopFrameSlide(); else startFrameSlide(); });
-  $('dkFramePrev').addEventListener('click', () => { showFrame(frameIdx - 1); if (frameSliding) startFrameSlide(); });
-  $('dkFrameNext').addEventListener('click', () => { showFrame(frameIdx + 1); if (frameSliding) startFrameSlide(); });
-  $('dkOvFrame').addEventListener('click', e => { if (e.target === $('dkOvFrame')) { stopFrameSlide(); $('dkOvFrame').hidden = true; } });
-  /* 그림 자체를 누르면 벽 액자에 고정 저장 & 레이어 닫기 */
+  /* 그림 가운데를 누르면 벽 액자 실제 비율 점선 박스가 뜨고, 드래그 후 선택·취소 (0KB 순수 CSS object-position) */
   const frameMat = $('dkFrameMat');
-  let fmX = null, fmMoved = false;
-  frameMat.addEventListener('touchstart', e => {
-    fmX = e.touches && e.touches[0] ? e.touches[0].clientX : null;
-    fmMoved = false;
-  }, { passive: true });
-  frameMat.addEventListener('touchmove', e => {
-    if (fmX == null || !e.touches || !e.touches[0]) return;
-    if (Math.abs(e.touches[0].clientX - fmX) > 12) fmMoved = true;
-  }, { passive: true });
-  frameMat.addEventListener('touchend', e => {
-    if (fmX == null) return;
-    const dx = (e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientX : fmX) - fmX;
-    fmX = null;
-    if (Math.abs(dx) > 48) { showFrame(frameIdx + (dx < 0 ? 1 : -1)); if (frameSliding) startFrameSlide(); }
-  }, { passive: true });
-  frameMat.addEventListener('click', () => {
-    if (fmMoved) return;
+  const cropBox = $('dkCropBox');
+  const cropBtns = $('dkFrameCropBtns');
+  const normBtns = $('dkFrameNormalBtns');
+  let cropMode = false;
+  let cropState = null; // { minX, maxX, minY, maxY, x, y, w, h }
+  let cropDrag = null;
+  function exitCropMode(){
+    cropMode = false;
+    cropState = null;
+    cropDrag = null;
+    if (cropBox) cropBox.hidden = true;
+    if (cropBtns) cropBtns.hidden = true;
+    if (normBtns) normBtns.hidden = false;
+  }
+  function enterCropMode(){
+    const imgEl = $('dkFrameFullImg');
+    if (!imgEl || !imgEl.naturalWidth || !imgEl.naturalHeight) return;
+    stopFrameSlide();
+    const mr = imgEl.getBoundingClientRect();
+    const padR = frameMat.getBoundingClientRect();
+    const natR = imgEl.naturalWidth / imgEl.naturalHeight;
+    const elR = mr.width / mr.height;
+    let dw = mr.width, dh = mr.height;
+    if (natR > elR) { dh = mr.width / natR; } else { dw = mr.height * natR; }
+    const ox = (mr.left - padR.left) + (mr.width - dw) / 2;
+    const oy = (mr.top - padR.top) + (mr.height - dh) / 2;
+    const artEl = stage.querySelector('.dk-frame-art');
+    const ar = artEl ? artEl.getBoundingClientRect() : null;
+    const wallR = (ar && ar.width > 0 && ar.height > 0) ? (ar.width / ar.height) : 1.0;
+    let bw = dw, bh = bw / wallR;
+    if (bh > dh) { bh = dh; bw = bh * wallR; }
+    const minX = ox, minY = oy;
+    const maxX = ox + Math.max(0, dw - bw);
+    const maxY = oy + Math.max(0, dh - bh);
+    let initX = (minX + maxX) / 2, initY = (minY + maxY) / 2;
     const it = frameList[frameIdx];
-    if (!it) return;
+    if (it && st.frameImg === it.img && st.framePos) {
+      const m = String(st.framePos).match(/([\d.]+)%\s+([\d.]+)%/);
+      if (m) {
+        initX = minX + (maxX - minX) * (Number(m[1]) / 100);
+        initY = minY + (maxY - minY) * (Number(m[2]) / 100);
+      }
+    }
+    cropState = { minX, maxX, minY, maxY, x: initX, y: initY, w: bw, h: bh };
+    cropBox.style.left = initX.toFixed(1) + 'px';
+    cropBox.style.top = initY.toFixed(1) + 'px';
+    cropBox.style.width = bw.toFixed(1) + 'px';
+    cropBox.style.height = bh.toFixed(1) + 'px';
+    cropBox.hidden = false;
+    normBtns.hidden = true;
+    cropBtns.hidden = false;
+    cropMode = true;
+    buzz(8);
+  }
+  cropBox.addEventListener('pointerdown', e => {
+    if (!cropMode || !cropState) return;
+    e.stopPropagation();
+    cropBox.setPointerCapture(e.pointerId);
+    cropDrag = { px: e.clientX, py: e.clientY, sx: cropState.x, sy: cropState.y };
+  });
+  cropBox.addEventListener('pointermove', e => {
+    if (!cropDrag || !cropState) return;
+    e.preventDefault();
+    const nx = Math.max(cropState.minX, Math.min(cropState.maxX, cropDrag.sx + (e.clientX - cropDrag.px)));
+    const ny = Math.max(cropState.minY, Math.min(cropState.maxY, cropDrag.sy + (e.clientY - cropDrag.py)));
+    cropState.x = nx; cropState.y = ny;
+    cropBox.style.left = nx.toFixed(1) + 'px';
+    cropBox.style.top = ny.toFixed(1) + 'px';
+  });
+  const endCropDrag = () => { cropDrag = null; };
+  cropBox.addEventListener('pointerup', endCropDrag);
+  cropBox.addEventListener('pointercancel', endCropDrag);
+  $('dkCropCancel').addEventListener('click', e => { e.stopPropagation(); exitCropMode(); buzz(6); });
+  $('dkCropOk').addEventListener('click', e => {
+    e.stopPropagation();
+    const it = frameList[frameIdx];
+    if (!it || !cropState) return;
+    const rx = (cropState.maxX - cropState.minX) > 0.5 ? ((cropState.x - cropState.minX) / (cropState.maxX - cropState.minX) * 100) : 50;
+    const ry = (cropState.maxY - cropState.minY) > 0.5 ? ((cropState.y - cropState.minY) / (cropState.maxY - cropState.minY) * 100) : 50;
     st.frameImg = it.img;
+    st.framePos = rx.toFixed(1) + '% ' + ry.toFixed(1) + '%';
     saveState(st);
     paintWallFrame(frameIdx);
+    exitCropMode();
     stopFrameSlide();
     $('dkOvFrame').hidden = true;
     $('dkOvClock').hidden = true;
     buzz(14);
-    toast('이 그림을 벽 액자에 고정해 두었습니다.');
+    toast('벽 액자에 걸었어요.');
+  });
+  $('dkFrameClose').addEventListener('click', () => { exitCropMode(); stopFrameSlide(); $('dkOvFrame').hidden = true; });
+  $('dkFrameSlide').addEventListener('click', () => { if (frameSliding) stopFrameSlide(); else startFrameSlide(); });
+  $('dkFramePrev').addEventListener('click', () => { exitCropMode(); showFrame(frameIdx - 1); if (frameSliding) startFrameSlide(); });
+  $('dkFrameNext').addEventListener('click', () => { exitCropMode(); showFrame(frameIdx + 1); if (frameSliding) startFrameSlide(); });
+  $('dkOvFrame').addEventListener('click', e => { if (e.target === $('dkOvFrame')) { exitCropMode(); stopFrameSlide(); $('dkOvFrame').hidden = true; } });
+  let fmX = null, fmMoved = false;
+  frameMat.addEventListener('touchstart', e => {
+    if (cropMode) { fmX = null; return; }
+    fmX = e.touches && e.touches[0] ? e.touches[0].clientX : null;
+    fmMoved = false;
+  }, { passive: true });
+  frameMat.addEventListener('touchmove', e => {
+    if (cropMode || fmX == null || !e.touches || !e.touches[0]) return;
+    if (Math.abs(e.touches[0].clientX - fmX) > 12) fmMoved = true;
+  }, { passive: true });
+  frameMat.addEventListener('touchend', e => {
+    if (cropMode || fmX == null) return;
+    const dx = (e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientX : fmX) - fmX;
+    fmX = null;
+    if (Math.abs(dx) > 48) { showFrame(frameIdx + (dx < 0 ? 1 : -1)); if (frameSliding) startFrameSlide(); }
+  }, { passive: true });
+  frameMat.addEventListener('click', e => {
+    if (cropMode || fmMoved || e.target === cropBox) return;
+    enterCropMode();
   });
 
   let prevThemeAttr = null;
