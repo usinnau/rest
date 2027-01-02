@@ -570,7 +570,7 @@ body.dark .dk-alarm-time{background:#1c1712;color:#f3e8d6}
 .dk-alarm-note{font-size:11px;opacity:.65;text-align:center;line-height:1.45;margin:2px 0 0}
 
 /* 알람 울림 배너 */
-.dk-alarm-ring{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);z-index:260;background:#2b2116;color:#fff5e0;border:1.5px solid #d4a14a;border-radius:16px;padding:12px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 12px 30px rgba(0,0,0,.55);animation:dkRingShake .9s ease-in-out infinite}
+.dk-alarm-ring{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);z-index:10200;background:#2b2116;color:#fff5e0;border:1.5px solid #d4a14a;border-radius:16px;padding:12px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 12px 30px rgba(0,0,0,.55);animation:dkRingShake .9s ease-in-out infinite}
 .dk-alarm-ring[hidden]{display:none}
 @keyframes dkRingShake{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.03)}}
 .dk-alarm-stop{border:0;background:#e04832;color:#fff;border-radius:999px;padding:6px 14px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}
