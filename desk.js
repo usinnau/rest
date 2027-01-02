@@ -187,6 +187,8 @@ html.dk-forced-dark body{
              radial-gradient(ellipse 42% 72% at 52% 98%,rgba(28,42,44,.88),transparent 72%),
              radial-gradient(ellipse 38% 60% at 86% 94%,rgba(36,50,46,.82),transparent 70%)}
 .dk-stage[data-phase="night"] .dk-hills{opacity:.92;filter:brightness(.55)}
+.dk-sun{position:absolute;width:44px;height:44px;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;z-index:2;display:none;background:radial-gradient(circle at 50% 50%,#fffbe6 0%,#ffe7a0 28%,rgba(255,204,112,.45) 56%,rgba(255,176,88,0) 78%);transition:left .8s ease,top .8s ease,background .8s ease,opacity .5s ease;will-change:left,top}
+.dk-sun.low{background:radial-gradient(circle at 50% 50%,#fff2d2 0%,#ffbe76 32%,rgba(246,144,78,.48) 60%,rgba(235,112,64,0) 80%)}
 .dk-moon{position:absolute;left:calc(61.5% - 12px);top:calc(25.5% - 12px);width:48px;height:48px;z-index:5;opacity:0;pointer-events:none;transition:opacity .8s ease;filter:drop-shadow(0 0 5px rgba(255,246,216,.95)) drop-shadow(0 0 13px rgba(255,240,200,.55));-webkit-mask-image:radial-gradient(circle at center,#000 52%,rgba(0,0,0,.55) 68%,transparent 78%);mask-image:radial-gradient(circle at center,#000 52%,rgba(0,0,0,.55) 68%,transparent 78%)}
 .dk-moon svg{width:24px;height:24px;display:block;margin:12px}
 .dk-stage[data-phase="night"] .dk-moon{opacity:1}
@@ -551,6 +553,7 @@ export function mountDesk(panelEl, ctx = {}){
           <div class="dk-outside" id="dkOutside" aria-hidden="true">
             <img class="dk-outside-img" src="images/desk-outside-winter.webp?v=270102a" alt="" draggable="false">
             <div class="dk-sky"></div>
+            <div class="dk-sun" id="dkSun" aria-hidden="true"></div>
             <div class="dk-hills"></div>
             <div class="dk-stars">${buildStarsHtml()}</div>
           </div>
@@ -675,6 +678,43 @@ export function mountDesk(panelEl, ctx = {}){
   const $ = (id) => panelEl.querySelector('#' + id);
   const stage = $('dkStage');
 
+  function syncSun(){
+    const sun = $('dkSun');
+    if (!sun) return;
+    const p = stage.dataset.phase;
+    // 최적화: 밤이거나 창문이 완전히 닫혀 있으면 렌더링·계산 0
+    const wL = (typeof winL === 'number') ? winL : (st.winL ?? 0.35), wR = (typeof winR === 'number') ? winR : (st.winR ?? 0.35);
+    if (p === 'night' || (wL <= 0.01 && wR <= 0.01)) {
+      sun.style.display = 'none';
+      return;
+    }
+    const now = new Date();
+    // 한국 시각(KST) 소수점 시
+    const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Seoul', hour12: false, hour: 'numeric', minute: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(now);
+    const getP = k => parseInt((parts.find(x => x.type === k) || {}).value || '0', 10);
+    const hr = (getP('hour') % 24) + getP('minute') / 60;
+    const startOfYear = Date.UTC(now.getUTCFullYear(), 0, 0);
+    const doy = Math.floor((now.getTime() - startOfYear) / 86400000);
+    // 계절 계수: 하지(6/21, doy~172)=+1, 동지(12/21, doy~355)=-1
+    const s = Math.sin(2 * Math.PI * (doy - 80) / 365);
+    const sunrise = 6.35 - s * 1.15;   // 여름 ~5.2시, 겨울 ~7.5시
+    const sunset  = 18.65 + s * 1.25;  // 여름 ~19.9시, 겨울 ~17.4시
+    if (hr < sunrise - 0.15 || hr > sunset + 0.15) {
+      sun.style.display = 'none';
+      return;
+    }
+    const t = Math.max(0, Math.min(1, (hr - sunrise) / (sunset - sunrise)));
+    const arc = Math.sin(Math.PI * t); // 일출/일몰 0 -> 정오 1
+    // 겨울(s=-1): 낮게(top 44%~66%), 여름(s=+1): 높게(top 15%~48%)
+    const peakTop = 29.5 - s * 14.5;
+    const baseTop = 58.0 - s * 8.0;
+    const leftPct = 14 + t * 72;
+    const topPct = baseTop - arc * (baseTop - peakTop);
+    sun.style.display = 'block';
+    sun.style.left = leftPct.toFixed(1) + '%';
+    sun.style.top = topPct.toFixed(1) + '%';
+    sun.classList.toggle('low', t < 0.22 || t > 0.78);
+  }
   function applyPhase(){
     const p = getTimePhase(getKstHour());
     stage.dataset.phase = p.id;
@@ -704,6 +744,7 @@ export function mountDesk(panelEl, ctx = {}){
       }
     } catch(e){}
     if (typeof syncMoonClip === 'function') syncMoonClip();
+    if (typeof syncSun === 'function') { try { syncSun(); } catch(e){} }
     return p;
   }
 
@@ -1565,6 +1606,7 @@ export function mountDesk(panelEl, ctx = {}){
     leafL.style.transform = `translateX(${-winL * 82}%)`;
     leafR.style.transform = `translateX(${winR * 82}%)`;
     syncMoonClip();
+    syncSun();
   }
   applyWindows();
   function bindWindowDrag(el, isLeft){
