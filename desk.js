@@ -1,4 +1,4 @@
-/* desk.js v270102-1692b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
+/* desk.js v270102-1693b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -368,7 +368,7 @@ body.dark .dk-sr-fn{color:#b7a288;border-top-color:rgba(201,166,120,.22)}
 /* 공통 오버레이 (펼친 책 · 액자 크게 · 카세트 목록) */
 .dk-ov{position:fixed;inset:0;z-index:120;background:rgba(16,13,10,.74);display:flex;align-items:center;justify-content:center;padding:14px;overscroll-behavior:contain;touch-action:none}
 .dk-ov[hidden]{display:none}
-.dk-sheet{position:relative;width:100%;max-width:440px;max-height:80vh;background:#fbf5ea;color:#2b241c;border:1px solid #d9cbb6;border-radius:18px;box-shadow:0 18px 48px rgba(0,0,0,.38);display:flex;flex-direction:column;overflow:hidden}
+.dk-sheet{position:relative;width:100%;max-width:440px;max-height:75vh;max-height:75dvh;background:#fbf5ea;color:#2b241c;border:1px solid #d9cbb6;border-radius:18px;box-shadow:0 18px 48px rgba(0,0,0,.38);display:flex;flex-direction:column;overflow:hidden}
 body.dark .dk-sheet{background:#231e19;color:#efe7d8;border-color:#44392c}
 
 /* 진짜 펼친 책 느낌 (한지 결 · 제본선 그림자 · 겹친 종이 가장자리) */
