@@ -1900,6 +1900,7 @@ function playWindowBump(kind){
       _activeBookImg.classList.remove('is-pulling');
       _activeBookImg = null;
     }
+    panelEl.querySelectorAll('.dk-book-img.is-pulling').forEach(el => el.classList.remove('is-pulling'));
     _bookPulling = false;
   }
   function closeBookOverlay(fromPop){
@@ -1989,7 +1990,7 @@ function playWindowBump(kind){
   $('dkJumpLast').addEventListener('click', () => doJump(bookMax));
   $('dkJumpGo').addEventListener('click', () => doJump(jumpInput.value));
   jumpInput.addEventListener('keydown', e => { if (e.key === 'Enter') doJump(jumpInput.value); });
-  $('dkOvBook').addEventListener('click', e => { if (e.target === $('dkOvBook')) closeBookOverlay(false); });
+  $('dkOvBook').addEventListener('click', e => { if (e.target === $('dkOvBook') || !e.target.closest('.dk-sheet')) closeBookOverlay(false); });
 
   $('dkTrClose').addEventListener('click', () => { $('dkOvTracks').hidden = true; });
   $('dkOvTracks').addEventListener('click', e => { if (e.target === $('dkOvTracks')) $('dkOvTracks').hidden = true; });
@@ -2294,7 +2295,10 @@ function playWindowBump(kind){
 
   ['dkOvBook','dkOvTracks','dkOvFrame','dkOvMotto','dkOvClock'].forEach(id => {
     const el = $(id);
-    if (el) new MutationObserver(syncBgScrollLock).observe(el, { attributes: true, attributeFilter: ['hidden'] });
+    if (el) new MutationObserver(() => {
+      syncBgScrollLock();
+      if (id === 'dkOvBook' && el.hidden) putDownBook();
+    }).observe(el, { attributes: true, attributeFilter: ['hidden'] });
   });
   function close(){
     openFlag = false;
