@@ -697,7 +697,7 @@ export function mountDesk(panelEl, ctx = {}){
         <img class="dk-candle-glow" src="images/desk-candle-glow.webp?v=270102a" alt="" draggable="false" aria-hidden="true">
         <img class="dk-lamp-front" src="images/desk-lantern.webp?v=270101b" alt="" draggable="false">
         <img class="dk-lamp-cord" src="images/desk-cord.webp?v=270101a" alt="" draggable="false">
-        <img class="dk-book-img dk-book-tea" id="dkImgTea" src="images/desk-book-tea.webp?v=270102b" alt="" draggable="false">
+        <img class="dk-book-img dk-book-tea" id="dkImgTea" src="images/desk-book-tea.webp?v=270102d" alt="" draggable="false">
         <img class="dk-book-img dk-book-buddha" id="dkImgBuddha" src="images/desk-book-buddha.webp?v=270102b" alt="" draggable="false">
         <button type="button" class="dk-clock-btn" id="dkBtnClock" aria-label="탁상시계 열기">
           <span class="dk-clock-analog-mini">
@@ -718,7 +718,7 @@ export function mountDesk(panelEl, ctx = {}){
         </button>
         <img class="dk-book-img dk-book-post" id="dkImgPost" src="images/desk-book-post.webp?v=270102b" alt="" draggable="false">
         <img class="dk-book-img dk-book-nikaya" id="dkImgNikaya" src="images/desk-book-nikaya.webp?v=270102c" alt="" draggable="false">
-        <div class="dk-book-img dk-book-memo" id="dkImgMemo"><img src="images/desk-book-memo.webp?v=270102b" alt="" draggable="false"><span class="dk-memo-yr" id="dkMemoYr">2027</span></div>
+        <div class="dk-book-img dk-book-memo" id="dkImgMemo"><img src="images/desk-book-memo.webp?v=270102c" alt="" draggable="false"><span class="dk-memo-yr" id="dkMemoYr">2027</span></div>
         <img class="dk-lamp-halo" src="images/desk-lamp-halo.webp?v=270102a" alt="" draggable="false" aria-hidden="true">
         <div class="dk-candle-wrap" aria-hidden="true">
           <img class="dk-candle-flame" src="images/desk-candle-flame.webp?v=270102d" alt="" draggable="false">
