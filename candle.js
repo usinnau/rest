@@ -141,14 +141,15 @@ const CANDLE_CSS = `  #candleStage::before{content:"";position:absolute;inset:30
   .candle-wish-row input{order:1}
   .candle-wish-row>button#candleWishSave{order:2;flex:0 0 auto}
   .candle-wish-row>.tg-meta{order:3;flex:0 0 100%;width:100%;margin-top:0}
-  .candle-wish-row>.tg-chips{order:4;flex:0 0 100%;width:100%;display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:2px}
+  .candle-wish-row>.tg-chips{order:4;flex:0 0 100%;width:100%;display:flex;flex-wrap:nowrap;gap:4px;justify-content:center;margin-top:2px}
+  .candle-wish-row .tg-chip{padding:4px 8px;border-radius:999px;border:1px solid rgba(255,226,154,.30);background:rgba(255,226,154,.10);color:#F5E6C8;font:inherit;font-size:11px;font-weight:500;cursor:pointer;white-space:nowrap;flex:0 0 auto}
   .candle-wish-row[hidden],#candleWishConfirm[hidden]{display:none!important}
   .candle-wish-row input{
     flex:1;min-width:0;padding:8px 11px;border-radius:10px;border:1px solid rgba(255,226,154,.26);
     background:rgba(14,10,6,.55);color:#FFF5DE;font:inherit;font-size:12.5px
   }
   .candle-wish-row input::placeholder{color:rgba(255,243,214,.45)}
-  .candle-wish-row button{padding:8px 12px;border-radius:10px;border:0;background:rgba(255,192,88,.88);color:#1E1409;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+  .candle-wish-row>button#candleWishSave{padding:8px 12px;border-radius:10px;border:0;background:rgba(255,192,88,.88);color:#1E1409;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
   button.candle-day.is-past-btn{cursor:pointer;font-family:inherit;font-size:10.5px;line-height:1.15;color:inherit;transition:transform .15s ease}
   button.candle-day.is-past-btn:active{transform:scale(.94)}
   .candle-paper-card{
