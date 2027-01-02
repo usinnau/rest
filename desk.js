@@ -1,4 +1,4 @@
-/* desk.js v270102-1662b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
+/* desk.js v270102-1663b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -585,13 +585,17 @@ body.dark .dk-alarm-time{background:#1c1712;color:#f3e8d6}
 .dk-alarm-chip.on{background:#b78436;color:#fff;border-color:#b78436}
 .dk-alarm-toggle{border:0;border-radius:999px;padding:5px 13px;font-size:12px;font-weight:700;cursor:pointer;background:rgba(120,96,65,.22);color:inherit}
 .dk-alarm-toggle.on{background:#b78436;color:#fff}
+.dk-alarm-count{text-align:center;font-size:21px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.02em;padding:2px 0 0}
+.dk-alarm-count[hidden]{display:none !important}
 .dk-alarm-note{font-size:11px;opacity:.65;text-align:center;line-height:1.45;margin:2px 0 0}
 
 /* 알람 울림 배너 */
 .dk-alarm-ring{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);z-index:10200;background:#2b2116;color:#fff5e0;border:1.5px solid #d4a14a;border-radius:16px;padding:12px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 12px 30px rgba(0,0,0,.55);animation:dkRingShake .9s ease-in-out infinite}
 #dkAlarmBody{display:flex;flex-direction:column;gap:11px;margin-top:12px}
 #dkAlarmBody .dk-alarm-row{margin:0 !important}
-#dkAlarmBody .dk-alarm-note{margin:2px 0 0 !important}
+#dkAlarmBody .dk-alarm-count{text-align:center;font-size:21px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.02em;padding:2px 0 0}
+.dk-alarm-count[hidden]{display:none !important}
+.dk-alarm-note{margin:2px 0 0 !important}
 .dk-alarm-ring[hidden],#dkAlarmBody[hidden]{display:none !important}
 @keyframes dkRingShake{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.03)}}
 .dk-alarm-stop{border:0;background:#e04832;color:#fff;border-radius:999px;padding:6px 14px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}
@@ -843,6 +847,7 @@ export function mountDesk(panelEl, ctx = {}){
               <span><strong>⏰ 알람</strong></span>
               <button type="button" class="dk-alarm-toggle" id="dkAlarmToggle">꺼짐</button>
             </div>
+            <div class="dk-alarm-count" id="dkAlarmCount" hidden></div>
             <div id="dkAlarmBody" hidden>
               <div class="dk-alarm-row" style="margin-top:8px">
                 <span>울림</span>
@@ -2397,6 +2402,23 @@ function playWindowBump(kind){
       el.classList.remove('is-flipping');
     }, 580);
   }
+  function syncAlarmCount(){
+    const el = $('dkAlarmCount'); if (!el) return;
+    const a = getAlarmState();
+    if (!a.on) { el.hidden = true; el.textContent = ''; return; }
+    const now = new Date();
+    let target = st.alarmTargetAt > 0 ? st.alarmTargetAt : 0;
+    if (!target) {
+      const [h, m] = a.time.split(':').map(Number);
+      const d = new Date(now); d.setHours(h, m, 0, 0);
+      if (d.getTime() <= now.getTime()) d.setDate(d.getDate() + 1);
+      target = d.getTime();
+    }
+    let sec = Math.max(0, Math.ceil((target - now.getTime()) / 1000));
+    const hh = Math.floor(sec / 3600), mm = Math.floor(sec % 3600 / 60), ss = sec % 60;
+    el.textContent = '남은 ' + (hh ? hh + '시간 ' : '') + (hh || mm ? mm + '분 ' : '') + ss + '초';
+    el.hidden = false;
+  }
   function syncAlarmUI(){
     const a = getAlarmState();
     const clkBtn = $('dkBtnClock');
@@ -2422,6 +2444,7 @@ function playWindowBump(kind){
     $('dkViewFlip').style.display = isFlip ? 'flex' : 'none';
     /* 알람 켜져 있을 때만 해당 MP3 1개 미리 받기 (평소 0KB!) */
     if (a.on) preloadAlarmAudio(a.sound);
+    syncAlarmCount();
   }
   function stopAlarmSound(){
     if (alarmAutoStopTimer) { clearTimeout(alarmAutoStopTimer); alarmAutoStopTimer = null; }
@@ -2488,6 +2511,7 @@ function playWindowBump(kind){
       setFlipCard($('dkFlipH'), hh, lastFlipH); lastFlipH = hh;
       setFlipCard($('dkFlipM'), mm, lastFlipM); lastFlipM = mm;
     }
+    syncAlarmCount();
     const a = getAlarmState();
     const curHM = `${pad2(hr)}:${pad2(mn)}`;
     const fireKey = `${now.toDateString()}_${curHM}`;
