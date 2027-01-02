@@ -1,4 +1,4 @@
-/* desk.js v270102-1665b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
+/* desk.js v270102-1666b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -2446,7 +2446,7 @@ function playWindowBump(kind){
     const hh = Math.floor(sec / 3600), mm = Math.floor(sec % 3600 / 60), ss = sec % 60;
     setFlipCard($('dkAcH'), pad2(hh), lastAcH); lastAcH = pad2(hh);
     setFlipCard($('dkAcM'), pad2(mm), lastAcM); lastAcM = pad2(mm);
-    if (lastAcS && lastAcS !== pad2(ss) && el.offsetParent) playFlipTick();
+    if (lastAcS && lastAcS !== pad2(ss) && el.offsetParent) setTimeout(playFlipTick, 260);
     setFlipCard($('dkAcS'), pad2(ss), lastAcS); lastAcS = pad2(ss);
     el.hidden = false;
   }
