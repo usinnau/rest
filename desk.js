@@ -228,6 +228,17 @@ html.dk-forced-dark body{
 
 /* 방 어둠 덮개 (들어가면 불 꺼진 상태 — 시간대별 자연스러운 어두움) */
 .dk-dim{position:absolute;inset:0;pointer-events:none;z-index:3;transition:opacity .7s ease,background .7s ease;opacity:1}
+.dk-stage{--dk-b:1;--dk-lb:1;--dk-sb:1;--dk-cb:1}
+.dk-stage[data-phase="morning"]:not(.lamp-on){--dk-b:.95;--dk-lb:.96;--dk-sb:.95;--dk-cb:.96}
+.dk-stage[data-phase="day"]:not(.lamp-on){--dk-b:1;--dk-lb:1;--dk-sb:1;--dk-cb:1}
+.dk-stage[data-phase="dusk"]:not(.lamp-on){--dk-b:.52;--dk-lb:.74;--dk-sb:.62;--dk-cb:.70}
+.dk-stage[data-phase="night"]:not(.lamp-on){--dk-b:.42;--dk-lb:.64;--dk-sb:.48;--dk-cb:.56}
+.dk-stage.lamp-on{--dk-b:1;--dk-lb:1;--dk-sb:1;--dk-cb:1}
+.dk-lamp-front{filter:brightness(var(--dk-lb))}
+.dk-lamp-cord{filter:brightness(var(--dk-cb))}
+.dk-book-img{filter:brightness(var(--dk-b)) drop-shadow(0 3px 5px rgba(18,12,6,.40))}
+.dk-scroll-btn{filter:brightness(var(--dk-sb))}
+.dk-tape-stack{filter:brightness(var(--dk-b))}
 .dk-stage[data-phase="morning"]:not(.lamp-on) .dk-dim{background:linear-gradient(180deg,rgba(28,24,20,.05),rgba(24,20,16,.11));opacity:1}
 .dk-stage[data-phase="day"]:not(.lamp-on) .dk-dim{background:linear-gradient(180deg,rgba(26,24,20,.01),rgba(22,19,15,.05));opacity:1}
 .dk-stage[data-phase="dusk"]:not(.lamp-on) .dk-dim{background:linear-gradient(180deg,rgba(28,22,42,.54),rgba(18,14,24,.66));opacity:1}
@@ -260,14 +271,6 @@ html.dk-forced-dark body{
 
 .dk-lamp-front{position:absolute;left:78.2%;top:15.4%;width:12.0%;height:15.2%;z-index:6;pointer-events:none;transition:filter .5s ease}
 .dk-lamp-cord{position:absolute;left:83.912%;top:0;width:0.579%;height:16.146%;z-index:9;pointer-events:none;display:block;transition:filter .5s ease}
-.dk-stage[data-phase="morning"]:not(.lamp-on) .dk-lamp-front{filter:brightness(.96)}
-.dk-stage[data-phase="day"]:not(.lamp-on) .dk-lamp-front{filter:brightness(1.0)}
-.dk-stage[data-phase="dusk"]:not(.lamp-on) .dk-lamp-front{filter:brightness(.74)}
-.dk-stage[data-phase="night"]:not(.lamp-on) .dk-lamp-front{filter:brightness(.64)}
-.dk-stage[data-phase="morning"]:not(.lamp-on) .dk-lamp-cord{filter:brightness(.96)}
-.dk-stage[data-phase="day"]:not(.lamp-on) .dk-lamp-cord{filter:brightness(1.0)}
-.dk-stage[data-phase="dusk"]:not(.lamp-on) .dk-lamp-cord{filter:brightness(.70)}
-.dk-stage[data-phase="night"]:not(.lamp-on) .dk-lamp-cord{filter:brightness(.56)}
 .dk-stage.lamp-on .dk-lamp-front{filter:brightness(1.22) drop-shadow(0 0 12px rgba(255,212,118,.8))}
 /* 등불 자체 은은한 숨결 */
 .dk-lamp-halo{position:absolute;left:76.8%;top:14.2%;width:15%;height:17%;border-radius:50%;pointer-events:none;z-index:5;opacity:0;transition:opacity .6s ease;
@@ -291,7 +294,7 @@ html.dk-forced-dark body{
 
 /* 투명 터치 영역들 */
 /* 세워진 연재 책 2권 (촛불 ~ 나무 기둥 사이 책상 위 안착) */
-.dk-book-img{position:absolute;height:auto;pointer-events:none;transform-origin:center center;transition:transform .8s cubic-bezier(.22,.8,.28,1),filter .5s ease,opacity .45s ease;will-change:transform,filter}
+.dk-book-img{position:absolute;height:auto;pointer-events:none;transform-origin:center center;transition:transform .8s cubic-bezier(.22,.8,.28,1),filter .5s ease,opacity .45s ease}
 .dk-book-tea{left:21.6%;top:62.4%;width:10.6%;z-index:3;filter:drop-shadow(0 3px 5px rgba(18,12,6,.45))}
 .dk-book-buddha{left:26.8%;top:61.6%;width:9.4%;z-index:3;filter:drop-shadow(0 3px 5px rgba(18,12,6,.45))}
 .dk-book-post{left:22.4%;top:75.2%;width:19.0%;z-index:4;filter:drop-shadow(0 2px 4px rgba(18,12,6,.38))}
@@ -299,20 +302,12 @@ html.dk-forced-dark body{
 .dk-book-memo{left:52.6%;top:75.0%;width:19.2%;z-index:6;filter:drop-shadow(0 3px 5px rgba(18,12,6,.42))}
 .dk-book-memo img{width:100%;height:auto;display:block;pointer-events:none}
 .dk-memo-yr{position:absolute;left:51.0%;top:42.5%;transform:translate(-50%,-50%) rotate(-14.2deg) skewX(28deg) scaleY(0.84);font-family:'Hahmlet','Noto Serif KR',serif;font-size:clamp(6.8px,1.75vw,9px);font-weight:600;letter-spacing:.08em;color:rgba(229,202,138,.88);text-shadow:0 1px 1px rgba(40,20,10,.45);pointer-events:none;white-space:nowrap;line-height:1}
-.dk-stage[data-phase="morning"]:not(.lamp-on) .dk-book-img{filter:brightness(.95) drop-shadow(0 3px 5px rgba(18,12,6,.36))}
-.dk-stage[data-phase="day"]:not(.lamp-on) .dk-book-img{filter:brightness(1.0) drop-shadow(0 3px 5px rgba(18,12,6,.32))}
-.dk-stage[data-phase="dusk"]:not(.lamp-on) .dk-book-img{filter:brightness(.50) drop-shadow(0 3px 5px rgba(18,12,6,.45))}
-.dk-stage[data-phase="night"]:not(.lamp-on) .dk-book-img{filter:brightness(.42) drop-shadow(0 3px 5px rgba(18,12,6,.45))}
-.dk-book-img.is-pulling{z-index:18 !important;filter:brightness(1.06) drop-shadow(0 18px 26px rgba(10,6,3,.68)) !important}
+.dk-book-img.is-pulling{z-index:18 !important;will-change:transform;filter:brightness(1.06) drop-shadow(0 18px 26px rgba(10,6,3,.68)) !important}
 .dk-book-tea.is-pulling{transform:translate3d(42%,-52%,0) scale(1.42) rotate(-4deg)}
 .dk-book-buddha.is-pulling{transform:translate3d(18%,-54%,0) scale(1.42) rotate(3deg)}
 .dk-book-post.is-pulling{transform:translate3d(38%,-98%,0) scale(1.38) rotate(-5deg)}
 .dk-book-nikaya.is-pulling{transform:translate3d(8%,-96%,0) scale(1.42) rotate(2deg)}
 .dk-book-memo.is-pulling{transform:translate3d(-32%,-98%,0) scale(1.32) rotate(4deg)}
-.dk-stage[data-phase="morning"]:not(.lamp-on) .dk-series-img{filter:brightness(.80) drop-shadow(0 3px 5px rgba(18,12,6,.45))}
-.dk-stage[data-phase="day"]:not(.lamp-on) .dk-series-img{filter:brightness(.88) drop-shadow(0 3px 5px rgba(18,12,6,.45))}
-.dk-stage[data-phase="dusk"]:not(.lamp-on) .dk-series-img{filter:brightness(.50) drop-shadow(0 3px 5px rgba(18,12,6,.45))}
-.dk-stage[data-phase="night"]:not(.lamp-on) .dk-series-img{filter:brightness(.42) drop-shadow(0 3px 5px rgba(18,12,6,.45))}
 .dk-hot-series-tea{left:22.2%;top:61.4%;width:6.2%;height:14.2%}
 .dk-hot-series-buddha{left:28.4%;top:61.4%;width:7.4%;height:14.2%}
 
@@ -438,10 +433,6 @@ body.dark .dk-memo-ta{background:rgba(0,0,0,.22)}
   border-radius:3px;box-shadow:0 3px 9px rgba(24,16,8,.28),inset 0 0 6px rgba(120,90,48,.16);
   color:#2b2116;font-family:var(--serif,'Hahmlet',serif);font-weight:700;font-size:clamp(13px,3.9vw,18px);
   cursor:pointer;white-space:nowrap;overflow:hidden;box-sizing:border-box;transition:filter .5s ease,box-shadow .5s ease}
-.dk-stage[data-phase="morning"]:not(.lamp-on) .dk-scroll-btn{filter:brightness(.95)}
-.dk-stage[data-phase="day"]:not(.lamp-on) .dk-scroll-btn{filter:brightness(1.0)}
-.dk-stage[data-phase="dusk"]:not(.lamp-on) .dk-scroll-btn{filter:brightness(.62)}
-.dk-stage[data-phase="night"]:not(.lamp-on) .dk-scroll-btn{filter:brightness(.48)}
 .dk-scroll-btn::before{content:'';position:absolute;top:-7px;left:50%;width:1px;height:7px;background:#6b4e31;transform:translateX(-50%)}
 .dk-scroll-seal{display:inline-block;width:7px;height:7px;background:#a83226;border-radius:1.5px;opacity:.85;flex:0 0 auto;margin-left:2px}
 .dk-stage.lamp-on .dk-scroll-btn{box-shadow:0 3px 12px rgba(255,196,105,.38),inset 0 0 8px rgba(255,220,140,.25)}
@@ -481,10 +472,6 @@ body.dark .dk-memo-ta{background:rgba(0,0,0,.22)}
 .dk-tape-stack{position:absolute;left:82.5%;top:87.0%;width:24%;height:8.5%;z-index:8;
   transform:translate(-50%,-50%);padding:0;background:none;border:none;cursor:pointer;animation:dkTapeIn .35s ease}
 .dk-tape-stack[hidden]{display:none}
-.dk-stage[data-phase="morning"]:not(.lamp-on) .dk-tape-stack{filter:brightness(.95)}
-.dk-stage[data-phase="day"]:not(.lamp-on) .dk-tape-stack{filter:brightness(1.0)}
-.dk-stage[data-phase="dusk"]:not(.lamp-on) .dk-tape-stack{filter:brightness(.50)}
-.dk-stage[data-phase="night"]:not(.lamp-on) .dk-tape-stack{filter:brightness(.42)}
 .dk-mini-tape{position:absolute;width:46%;height:auto;pointer-events:none;
   filter:drop-shadow(1px 3px 3px rgba(14,8,4,.62));transition:transform .2s ease}
 .dk-mini-tape.t1{left:4%;top:12%;transform:perspective(220px) rotateX(58deg) rotateZ(-18deg)}
