@@ -628,16 +628,20 @@ export function mountDesk(panelEl, ctx = {}){
       seen.add(it.img);
       out.push(it);
     };
-    const maxLen = Math.max(postFrameImgs.length, voiceFrameImgs.length);
-    for (let i = 0; i < maxLen; i++) {
-      if (i < postFrameImgs.length) push(postFrameImgs[i]);
-      if (i < voiceFrameImgs.length) push(voiceFrameImgs[i]);
+    postFrameImgs.forEach(push);
+    voiceFrameImgs.forEach(push);
+    /* 쉬는 글 + 음성공양 전체를 진짜 랜덤 셔플(Fisher-Yates) */
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = out[i]; out[i] = out[j]; out[j] = tmp;
+    }
+    /* 현재 벽에 걸려 있던 그 그림을 0번에 유지해 처음 열 때는 그대로 보여 주고, 다음/이전/슬라이드부터 랜덤 순회 */
+    if (curImg) {
+      const ni = out.findIndex(it => it.img === curImg);
+      if (ni > 0) { const [cur] = out.splice(ni, 1); out.unshift(cur); }
+      frameIdx = 0;
     }
     frameList = out;
-    if (curImg) {
-      const ni = frameList.findIndex(it => it.img === curImg);
-      if (ni >= 0) frameIdx = ni;
-    }
   }
   let frameIdx = 0;
   let frameTimer = null;
