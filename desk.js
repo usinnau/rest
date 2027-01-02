@@ -246,25 +246,19 @@ html.dk-forced-dark body{
 .dk-stage.lamp-on .dk-dim{opacity:.12}
 
 /* 등불 켜졌을 때 방 전체에 퍼지는 따뜻한 호박빛 */
-.dk-glow{position:absolute;inset:0;pointer-events:none;z-index:4;opacity:0;transition:opacity .65s ease;
-  background:radial-gradient(circle at 84.3% 23.0%, rgba(255,232,165,.78) 0%, rgba(255,196,105,.38) 18%, rgba(255,172,78,.14) 44%, rgba(20,14,8,.20) 82%, rgba(12,9,6,.36) 100%)}
+.dk-glow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4;opacity:0;transition:opacity .65s ease;display:block}
 .dk-stage.lamp-on .dk-glow{opacity:1}
-.dk-stage[data-phase="morning"].lamp-on .dk-glow,
-.dk-stage[data-phase="day"].lamp-on .dk-glow{
-  background:radial-gradient(circle at 84.3% 23.0%, rgba(255,232,165,.54) 0%, rgba(255,196,105,.20) 20%, rgba(255,180,90,0) 52%)}
+.dk-stage[data-phase="morning"].lamp-on .dk-glow,.dk-stage[data-phase="day"].lamp-on .dk-glow{opacity:.68}
 
 /* 책상 위 구석 독립 소원촛불 (꺼졌을 땐 불꽃을 가리고 검은 심지만 표시) */
 .dk-candle-wrap{position:absolute;left:5.0%;top:73.6%;width:13.8%;z-index:6;pointer-events:none;transform-origin:center bottom;filter:drop-shadow(0 3px 4px rgba(16,10,6,.52))}
 .dk-candle-wrap img{width:100%;display:block;opacity:.88;transition:opacity .45s,filter .45s}
 .dk-stage:not(.candle-on) .dk-candle-wrap img{clip-path:inset(21.5% 0 0 0)}
 .dk-stage.candle-on .dk-candle-wrap img{opacity:1;filter:brightness(1.12);clip-path:none}
-.dk-candle-flame{position:absolute;left:50%;top:0.5%;width:13px;height:20px;transform:translateX(-50%);border-radius:50% 50% 45% 45% / 68% 68% 32% 32%;
-  background:radial-gradient(circle at 50% 72%,#fffbe0 0%,#ffd262 46%,#f08222 88%,transparent 100%);
-  box-shadow:0 0 14px rgba(255,196,86,.92),0 0 28px rgba(255,148,48,.58);opacity:0;transition:opacity .45s}
+.dk-candle-flame{position:absolute;left:50%;top:-1%;width:18px;height:26px;transform:translateX(-50%);pointer-events:none;opacity:0;transition:opacity .45s;display:block}
 .dk-stage.candle-on .dk-candle-flame{opacity:1;animation:dkFlicker 1.9s ease-in-out infinite alternate}
 @keyframes dkFlicker{0%{transform:translateX(-50%) scale(1,.96) rotate(-2deg)}50%{transform:translateX(-48%) scale(.96,1.06) rotate(2deg)}100%{transform:translateX(-52%) scale(1.04,.94) rotate(-1deg)}}
-.dk-candle-glow{position:absolute;inset:0;pointer-events:none;z-index:4;opacity:0;transition:opacity .6s ease;
-  background:radial-gradient(circle at 11.9% 74.8%, rgba(255,218,140,.52) 0%, rgba(255,176,82,.22) 11%, rgba(255,140,48,.07) 23%, transparent 35%)}
+.dk-candle-glow{position:absolute;left:11.9%;top:74.8%;width:70%;height:auto;transform:translate(-50%,-50%);pointer-events:none;z-index:4;opacity:0;transition:opacity .6s ease;display:block}
 .dk-stage.candle-on .dk-candle-glow{opacity:1}
 .dk-hot-candle{left:3.2%;top:72.4%;width:16.8%;height:22.2%;border-radius:14px}
 .dk-tag-candle{left:18.4%;top:83.0%}
@@ -273,8 +267,7 @@ html.dk-forced-dark body{
 .dk-lamp-cord{position:absolute;left:83.912%;top:0;width:0.579%;height:16.146%;z-index:9;pointer-events:none;display:block;transition:filter .5s ease}
 .dk-stage.lamp-on .dk-lamp-front{filter:brightness(1.22) drop-shadow(0 0 12px rgba(255,212,118,.8))}
 /* 등불 자체 은은한 숨결 */
-.dk-lamp-halo{position:absolute;left:76.8%;top:14.2%;width:15%;height:17%;border-radius:50%;pointer-events:none;z-index:5;opacity:0;transition:opacity .6s ease;
-  background:radial-gradient(circle,rgba(255,244,195,.85) 0%,rgba(255,198,92,.36) 45%,transparent 74%)}
+.dk-lamp-halo{position:absolute;left:76.8%;top:14.2%;width:15%;height:auto;pointer-events:none;z-index:5;opacity:0;transition:opacity .6s ease;display:block}
 .dk-stage.lamp-on .dk-lamp-halo{opacity:1;animation:dkBreath 3.6s ease-in-out infinite}
 @keyframes dkBreath{0%,100%{transform:scale(1);opacity:.92}50%{transform:scale(1.09);opacity:1}}
 
@@ -568,9 +561,9 @@ export function mountDesk(panelEl, ctx = {}){
           <img id="dkFrameB" alt="" draggable="false">
         </div>
         <div class="dk-dim" aria-hidden="true"></div>
-        <div class="dk-glow" aria-hidden="true"></div>
+        <img class="dk-glow" src="images/desk-lamp-glow.webp?v=270102a" alt="" draggable="false" aria-hidden="true">
         <div class="dk-moon" aria-hidden="true"></div>
-        <div class="dk-candle-glow" aria-hidden="true"></div>
+        <img class="dk-candle-glow" src="images/desk-candle-glow.webp?v=270102a" alt="" draggable="false" aria-hidden="true">
         <img class="dk-lamp-front" src="images/desk-lantern.webp?v=270101b" alt="" draggable="false">
         <img class="dk-lamp-cord" src="images/desk-cord.webp?v=270101a" alt="" draggable="false">
         <img class="dk-book-img dk-book-tea" id="dkImgTea" src="images/desk-book-tea.webp?v=270102b" alt="" draggable="false">
@@ -578,9 +571,9 @@ export function mountDesk(panelEl, ctx = {}){
         <img class="dk-book-img dk-book-post" id="dkImgPost" src="images/desk-book-post.webp?v=270102b" alt="" draggable="false">
         <img class="dk-book-img dk-book-nikaya" id="dkImgNikaya" src="images/desk-book-nikaya.webp?v=270102c" alt="" draggable="false">
         <div class="dk-book-img dk-book-memo" id="dkImgMemo"><img src="images/desk-book-memo.webp?v=270102b" alt="" draggable="false"><span class="dk-memo-yr" id="dkMemoYr">2027</span></div>
-        <div class="dk-lamp-halo" aria-hidden="true"></div>
+        <img class="dk-lamp-halo" src="images/desk-lamp-halo.webp?v=270102a" alt="" draggable="false" aria-hidden="true">
         <div class="dk-candle-wrap" aria-hidden="true">
-          <div class="dk-candle-flame"></div>
+          <img class="dk-candle-flame" src="images/desk-candle-flame.webp?v=270102a" alt="" draggable="false">
           <img id="dkCandleImg" src="images/sr-c1.webp" alt="" draggable="false">
         </div>
         <div class="dk-reel r1" aria-hidden="true"></div>
