@@ -666,6 +666,53 @@ export function mountVoice(panelEl, ctx){
     window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
   }
 
+
+  const reqMeta = {};
+  async function loadReqMeta(){
+    try {
+      const f = await ctx.readyFirebase(); if (!f) return;
+      const snap = await f.getDocs(f.collection(f.db, 'voice_requests'));
+      snap.forEach(d => { const x = d.data() || {}; reqMeta[d.id] = { uid: x.uid || '', effect: x.effect || '', hiddenByAuthor: !!x.hiddenByAuthor }; });
+      tracks.forEach(t => { const m = t.reqId && reqMeta[t.reqId]; if (m){ t._effect = m.effect; if (m.hiddenByAuthor) t.hidden = true; } });
+      if (view === 'list' && tracks.length) renderList();
+    } catch(e){}
+  }
+  let fxRaf = 0;
+  function stopFx(){ if (fxRaf) cancelAnimationFrame(fxRaf); fxRaf = 0; }
+  function startFx(card, kind){
+    stopFx();
+    if (!kind || kind === 'none') return;
+    const cv = document.createElement('canvas');
+    cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border-radius:inherit';
+    card.style.position = 'relative'; card.appendChild(cv);
+    const g = cv.getContext('2d');
+    const resize = () => { cv.width = card.clientWidth; cv.height = card.clientHeight; };
+    resize();
+    const N = kind === 'rain' ? 42 : 26;
+    const ps = Array.from({length:N}, () => ({ x:Math.random(), y:Math.random(), r:.5+Math.random(), s:.4+Math.random(), a:Math.random()*6.28, o:.35+Math.random()*.5 }));
+    const colors = { snow:'255,255,255', rain:'170,195,220', petal:'246,183,200', leaf:'205,140,70' };
+    const col = colors[kind] || colors.snow;
+    let last = performance.now();
+    const tick = now => {
+      if (!cv.isConnected || document.hidden){ stopFx(); return; }
+      const dt = Math.min(50, now-last); last = now;
+      g.clearRect(0,0,cv.width,cv.height);
+      ps.forEach(q => {
+        q.y += q.s * dt * (kind==='rain' ? .00055 : .00016);
+        q.x += Math.sin(now*.001+q.a) * .00035;
+        if (q.y > 1.05){ q.y = -.05; q.x = Math.random(); }
+        const x = q.x*cv.width, y = q.y*cv.height;
+        g.fillStyle = 'rgba(' + col + ',' + q.o + ')';
+        g.strokeStyle = 'rgba(' + col + ',' + q.o + ')';
+        if (kind === 'rain'){ g.beginPath(); g.moveTo(x,y); g.lineTo(x-2,y+11*q.r); g.lineWidth = 1; g.stroke(); }
+        else if (kind === 'snow'){ g.beginPath(); g.arc(x,y,2.6*q.r,0,6.29); g.fill(); }
+        else { g.save(); g.translate(x,y); g.rotate(q.a + now*.0006); g.beginPath(); g.ellipse(0,0,5*q.r,3*q.r,0,0,6.29); g.fill(); g.restore(); }
+      });
+      fxRaf = requestAnimationFrame(tick);
+    };
+    fxRaf = requestAnimationFrame(tick);
+  }
+
   /* ---------- 곡 목록 ---------- */
   function loadTracks(){
     if (loadP) return loadP;
@@ -680,7 +727,7 @@ export function mountVoice(panelEl, ctx){
         pickData = (d && typeof d.pick === 'string' && d.pick) ? { id: d.pick, reason: '' } : ((d && d.pick && d.pick.id) ? { id: String(d.pick.id), reason: String(d.pick.reason || '') } : null);
       })
       .catch(() => { tracks = []; pickData = null; loadP = null; })
-      .then(() => { renderPick(); if (view === 'list') { renderList(); syncUI(); } if (ctx.isAdminUrl) renderAdmTracks(); });
+      .then(() => { loadReqMeta(); renderPick(); if (view === 'list') { renderList(); syncUI(); } if (ctx.isAdminUrl) renderAdmTracks(); });
     return loadP;
   }
   function showVcPop(el, label){
@@ -1137,6 +1184,41 @@ export function mountVoice(panelEl, ctx){
     mxb.innerHTML = inMix ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg><span>곡 묶음</span>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h13M4 12h13M4 17h9"/><path d="m17 15 4 2-4 2z" fill="currentColor" stroke="none"/></svg><span>곡 묶음</span>';
     mxb.addEventListener('click', () => { openMix(t.id); mxb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg><span>곡 묶음</span>'; });
     lc.appendChild(mxb);
+    startFx(lc, t._effect || '');
+    if (t.reqId){
+      (async () => {
+        try {
+          const f = await ctx.readyFirebase(); if (!f) return;
+          const snap = await f.getDoc(f.doc(f.db, 'voice_requests', t.reqId));
+          if (!snap.exists()) return;
+          const x = snap.data() || {};
+          if (x.effect && x.effect !== t._effect){ t._effect = x.effect; startFx(lc, x.effect); }
+          if (!uidNow() || x.uid !== uidNow()) return;
+          const row = document.createElement('div');
+          row.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px';
+          const lab = document.createElement('span'); lab.textContent = '내 글 화면'; lab.style.cssText = 'font-size:12px;color:var(--ink-soft)'; row.appendChild(lab);
+          [['none','없음'],['snow','눈'],['rain','비'],['petal','벚꽃'],['leaf','낙엽']].forEach(([v,name]) => {
+            const b = document.createElement('button'); b.type='button'; b.className='vc-btn sm'; b.textContent=name;
+            if ((t._effect||'none')===v) b.style.outline='2px solid var(--gold)';
+            b.addEventListener('click', async () => {
+              try { const ff = await ctx.readyForWrite(); await ff.updateDoc(ff.doc(ff.db,'voice_requests',t.reqId), { effect:v }); t._effect=v; startFx(lc,v); row.querySelectorAll('button').forEach(x=>x.style.outline=''); b.style.outline='2px solid var(--gold)'; toast('화면 효과를 바꿨어요'); }
+              catch(e){ toast('아직 서버에서 허용되지 않았어요'); }
+            });
+            row.appendChild(b);
+          });
+          const del = document.createElement('button'); del.type='button'; del.className='vc-btn sm'; del.textContent='내 글 삭제'; del.style.color='#B34034';
+          let armed=false;
+          del.addEventListener('click', async () => {
+            if (!armed){ armed=true; del.textContent='정말 삭제할까요?'; return; }
+            try { const ff = await ctx.readyForWrite(); await ff.updateDoc(ff.doc(ff.db,'voice_requests',t.reqId), { hiddenByAuthor:true }); t.hidden=true; toast('삭제했어요'); backToList(); }
+            catch(e){ toast('아직 서버에서 허용되지 않았어요'); }
+          });
+          row.appendChild(del);
+          lc.appendChild(row);
+        } catch(e){}
+      })();
+    }
+
     const pl = document.createElement('div'); pl.className = 'vc-player';
     const pb = document.createElement('button'); pb.type = 'button'; pb.className = 'vc-play'; pb.id = 'vcDPlay'; pb.innerHTML = VC_ICO.play;
     pb.setAttribute('aria-label', (t.title || '무제') + ' 재생'); pb.addEventListener('click', () => { const willPause = (curId === detailId && !audio.paused); playTrack(detailId); coachDone('list'); coachDone('detail'); showVcPop(pb, willPause ? '일시정지' : '재생'); if (bundleEntry && !willPause){ bundleEntry = false; setTimeout(showMiniPick, 400); } });
