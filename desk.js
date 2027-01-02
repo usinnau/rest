@@ -499,14 +499,14 @@ body.dark .dk-memo-ta{background:rgba(0,0,0,.22)}
 .dk-clock-btn.is-flip .dk-clock-analog-mini{display:none}
 .dk-clock-flip-mini{display:none;position:absolute;left:50%;bottom:10%;transform:translateX(-50%);width:116%;align-items:center;justify-content:center;gap:2px;pointer-events:none}
 .dk-clock-btn.is-flip .dk-clock-flip-mini{display:flex}
-.dk-mf-colon{color:#e8d6b6;font-family:'Hahmlet',serif;font-size:10px;font-weight:700;line-height:1;text-shadow:0 1px 2px rgba(0,0,0,.6)}
-.dk-mf-card{position:relative;width:23px;height:26px;border-radius:4px;background:#221b14;color:#f7ecda;font-family:'Hahmlet',serif;font-size:12px;font-weight:700;line-height:26px;text-align:center;font-variant-numeric:tabular-nums;border:1px solid #8a6c40;box-shadow:0 2px 5px rgba(0,0,0,.45);perspective:120px;flex:0 0 auto}
-.dk-mf-card::after{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(8,5,2,.85);z-index:6;transform:translateY(-50%)}
-.dk-mf-top,.dk-mf-bot,.dk-mf-ft,.dk-mf-fb{position:absolute;left:0;right:0;height:13px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.dk-mf-top,.dk-mf-ft{top:0;border-radius:3px 3px 0 0;background:linear-gradient(180deg,#30271e,#241d16);transform-origin:50% 100%}
-.dk-mf-bot,.dk-mf-fb{bottom:0;border-radius:0 0 3px 3px;background:linear-gradient(180deg,#1d1711,#271f17);transform-origin:50% 0%}
-.dk-mf-top span,.dk-mf-ft span{position:absolute;left:0;right:0;top:0;height:26px;line-height:26px;display:block;text-align:center}
-.dk-mf-bot span,.dk-mf-fb span{position:absolute;left:0;right:0;bottom:0;height:26px;line-height:26px;display:block;text-align:center}
+.dk-mf-colon{color:#8a6c48;font-family:'Hahmlet',serif;font-size:13px;font-weight:700;line-height:1;animation:dkColBlink 1.2s ease-in-out infinite}
+.dk-mf-card{box-sizing:content-box;position:relative;width:28px;height:30px;border-radius:5px;background:#231c15;color:#f7ecda;font-family:'Hahmlet',serif;font-size:16px;font-weight:700;line-height:30px;text-align:center;font-variant-numeric:tabular-nums;border:0;box-shadow:0 4px 10px rgba(0,0,0,.38);perspective:160px;flex:0 0 auto}
+.dk-mf-card::after{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(12,8,4,.75);z-index:6;transform:translateY(-50%)}
+.dk-mf-top,.dk-mf-bot,.dk-mf-ft,.dk-mf-fb{box-sizing:content-box;position:absolute;left:0;right:0;height:15px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.dk-mf-top,.dk-mf-ft{top:0;border-radius:5px 5px 0 0;background:linear-gradient(180deg,#2f261d 0%,#241d16 100%);transform-origin:50% 100%}
+.dk-mf-bot,.dk-mf-fb{bottom:0;border-radius:0 0 5px 5px;background:linear-gradient(180deg,#1f1812 0%,#282018 100%);transform-origin:50% 0%}
+.dk-mf-top span,.dk-mf-ft span{position:absolute;left:0;right:0;top:0;height:30px;line-height:30px;display:block;text-align:center}
+.dk-mf-bot span,.dk-mf-fb span{position:absolute;left:0;right:0;bottom:0;height:30px;line-height:30px;display:block;text-align:center}
 .dk-mf-ft{z-index:4;transform:rotateX(0deg)}
 .dk-mf-fb{z-index:3;transform:rotateX(90deg)}
 .dk-mf-card:not(.is-flipping) .dk-mf-ft,.dk-mf-card:not(.is-flipping) .dk-mf-fb{visibility:hidden}
@@ -517,7 +517,7 @@ body.dark .dk-memo-ta{background:rgba(0,0,0,.22)}
 .dk-mini-min{width:1.8px;height:26%;margin-left:-0.9px;margin-top:-26%;background:#3a2c1e}
 .dk-mini-pin{position:absolute;left:50%;top:48.75%;width:4px;height:4px;border-radius:50%;background:#b78436;transform:translate(-50%,-50%);pointer-events:none}
 .dk-clock-alarm-dot{position:absolute;left:50%;top:12.2%;transform:translate(-50%,-50%);width:5px;height:5px;border-radius:50%;background:#e04832;box-shadow:0 0 4px rgba(224,72,50,.9);opacity:0;transition:opacity .2s;pointer-events:none;z-index:2}
-.dk-clock-btn.is-flip .dk-clock-alarm-dot{top:30%}
+.dk-clock-btn.is-flip .dk-clock-alarm-dot{top:18%}
 .dk-clock-btn.alarm-on .dk-clock-alarm-dot{opacity:1}
 
 /* 시계 팝업 */
@@ -538,7 +538,7 @@ body.dark .dk-memo-ta{background:rgba(0,0,0,.22)}
 .dk-flip-wrap[hidden],.dk-clk-big-analog[hidden]{display:none !important}
 .dk-flip-colon{font-family:'Hahmlet',serif;font-size:40px;font-weight:700;color:#8a6c48;line-height:1;animation:dkColBlink 1.2s ease-in-out infinite}
 @keyframes dkColBlink{0%,100%{opacity:1}50%{opacity:.28}}
-.dk-flip-card{position:relative;width:104px;height:112px;border-radius:12px;background:#231c15;color:#f7ecda;font-family:'Hahmlet',serif;font-size:58px;font-weight:700;line-height:112px;text-align:center;font-variant-numeric:tabular-nums;box-shadow:0 8px 20px rgba(0,0,0,.32);perspective:360px;user-select:none}
+.dk-flip-card{box-sizing:content-box;position:relative;width:104px;height:112px;border-radius:12px;background:#231c15;color:#f7ecda;font-family:'Hahmlet',serif;font-size:58px;font-weight:700;line-height:112px;text-align:center;font-variant-numeric:tabular-nums;box-shadow:0 8px 20px rgba(0,0,0,.32);perspective:360px;user-select:none}
 .dk-flip-card::after{content:'';position:absolute;left:0;right:0;top:50%;height:2px;background:rgba(12,8,4,.75);z-index:6;pointer-events:none;transform:translateY(-50%)}
 .dk-fl-top,.dk-fl-bot,.dk-fl-flip-top,.dk-fl-flip-bot{position:absolute;left:0;right:0;height:56px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .dk-fl-top,.dk-fl-flip-top{top:0;border-radius:12px 12px 0 0;background:linear-gradient(180deg,#2f261d 0%,#241d16 100%);transform-origin:50% 100%}
@@ -2098,7 +2098,9 @@ function playWindowBump(kind){
     $('dkTabAnalog').classList.toggle('on', !isFlip);
     $('dkTabFlip').classList.toggle('on', isFlip);
     $('dkViewAnalog').hidden = isFlip;
+    $('dkViewAnalog').style.display = isFlip ? 'none' : '';
     $('dkViewFlip').hidden = !isFlip;
+    $('dkViewFlip').style.display = isFlip ? 'flex' : 'none';
     /* 알람 켜져 있을 때만 해당 MP3 1개 미리 받기 (평소 0KB!) */
     if (a.on) preloadAlarmAudio(a.sound);
   }
@@ -2230,6 +2232,8 @@ function playWindowBump(kind){
     stopAlarmSound();
     const goDesk = () => {
       lastFlipH = ''; lastFlipM = '';
+      const latest = loadState();
+      st.clockMode = latest.clockMode === 'flip' ? 'flip' : 'analog';
       syncAlarmUI();
       $('dkOvClock').hidden = false;
       tickClock();
