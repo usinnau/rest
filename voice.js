@@ -1204,14 +1204,14 @@ export function mountVoice(panelEl, ctx){
             try { const ff = await ctx.readyForWrite(); await ff.updateDoc(ff.doc(ff.db,'voice_requests',t.reqId), { effect:v }); t._effect=v; startFx(lc,v); toast('화면 효과를 바꿨어요'); }
             catch(e){ sel.value = t._effect || 'none'; toast('아직 서버에서 허용되지 않았어요'); }
           });
-          const del = document.createElement('button'); del.type='button'; del.className='vc-btn sm'; del.textContent='내 글 삭제'; del.style.cssText='margin-left:auto;color:#B34034';
+          const del = document.createElement('button'); del.type='button'; del.className='vc-btn sm'; del.textContent='내 글 삭제'; del.style.cssText='color:#B34034';
           let armed=false;
           del.addEventListener('click', async () => {
             if (!armed){ armed=true; del.textContent='예, 삭제'; const no=document.createElement('button'); no.type='button'; no.className='vc-btn sm'; no.textContent='아니오'; no.addEventListener('click',()=>{armed=false;del.textContent='내 글 삭제';no.remove();}); row.appendChild(no); return; }
             try { const ff = await ctx.readyForWrite(); await ff.updateDoc(ff.doc(ff.db,'voice_requests',t.reqId), { hiddenByAuthor:true }); t.hidden=true; toast('삭제했어요'); backToList(); }
             catch(e){ toast('아직 서버에서 허용되지 않았어요'); }
           });
-          row.append(sel, del);
+          row.style.justifyContent='flex-end'; row.append(del, sel);
           lc.appendChild(row);
         } catch(e){}
       })();
