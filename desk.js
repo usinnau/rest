@@ -260,7 +260,7 @@ html.dk-forced-dark body{
 @keyframes dkFlicker{0%{transform:translateX(-50%) scale(1,.96) rotate(-2deg)}50%{transform:translateX(-48%) scale(.96,1.06) rotate(2deg)}100%{transform:translateX(-52%) scale(1.04,.94) rotate(-1deg)}}
 .dk-candle-glow{position:absolute;left:11.7%;top:71.8%;width:70%;height:auto;transform:translate(-50%,-50%);pointer-events:none;z-index:4;opacity:0;transition:opacity .6s ease;display:block}
 .dk-stage.candle-on .dk-candle-glow{opacity:1}
-.dk-hot-candle{left:3.2%;top:72.4%;width:16.8%;height:22.2%;border-radius:14px}
+.dk-hot-candle{left:4.8%;top:71.4%;width:13.0%;height:22.8%;border-radius:14px}
 .dk-tag-candle{left:18.4%;top:83.0%}
 
 .dk-lamp-front{position:absolute;left:78.2%;top:15.4%;width:12.0%;height:15.2%;z-index:6;pointer-events:none;transition:filter .5s ease}
@@ -301,7 +301,7 @@ html.dk-forced-dark body{
 .dk-book-post.is-pulling{transform:translate3d(52%,-112%,0) scale(1.82) rotate(-4deg)}
 .dk-book-nikaya.is-pulling{transform:translate3d(10%,-108%,0) scale(1.88) rotate(2deg)}
 .dk-book-memo.is-pulling{transform:translate3d(-40%,-110%,0) scale(1.78) rotate(4deg)}
-.dk-hot-series-tea{left:22.2%;top:61.4%;width:6.2%;height:14.2%}
+.dk-hot-series-tea{left:21.8%;top:61.6%;width:5.8%;height:13.2%}
 .dk-hot-series-buddha{left:28.4%;top:61.4%;width:7.4%;height:14.2%}
 
 /* 문고판 종이책 속지 (산사 찻자리 · 흙길 위의 붓다) */
