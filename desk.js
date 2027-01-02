@@ -35,10 +35,21 @@ function getKstHour(){
   }
 }
 
+function getSeasonSunInfo(now){
+  const d = now || new Date();
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Seoul', hour12: false, hour: 'numeric', minute: 'numeric' }).formatToParts(d);
+  const getP = k => parseInt((parts.find(x => x.type === k) || {}).value || '0', 10);
+  const hr = (getP('hour') % 24) + getP('minute') / 60;
+  const doy = Math.floor((d.getTime() - Date.UTC(d.getUTCFullYear(), 0, 0)) / 86400000);
+  const s = Math.sin(2 * Math.PI * (doy - 80) / 365);
+  return { hr, s, sunrise: 6.35 - s * 1.15, sunset: 18.65 + s * 1.25 };
+}
 function getTimePhase(h){
-  if (h >= 5 && h < 11) return { id: 'morning', label: '아침 햇살', dark: false };
-  if (h >= 11 && h < 17) return { id: 'day',     label: '맑은 낮',   dark: false };
-  if (h >= 17 && h < 19) return { id: 'dusk',    label: '저녁 노을', dark: true  };
+  const info = getSeasonSunInfo();
+  const hr = (typeof h === 'number' && !Number.isInteger(h)) ? h : info.hr;
+  if (hr >= Math.min(5, info.sunrise - 0.3) && hr < 11) return { id: 'morning', label: '아침 햇살', dark: false };
+  if (hr >= 11 && hr < info.sunset - 1.2) return { id: 'day', label: '맑은 낮', dark: false };
+  if (hr >= info.sunset - 1.2 && hr < info.sunset + 0.15) return { id: 'dusk', label: '저녁 노을', dark: true };
   return { id: 'night', label: '별빛 밤', dark: true };
 }
 
@@ -198,6 +209,7 @@ html.dk-forced-dark body{
 .dk-stage[data-phase="night"] .dk-moon{opacity:1}
 .dk-stage[data-phase="dusk"] .dk-moon{opacity:.85}
 .dk-stage[data-phase="night"].lamp-on .dk-moon,.dk-stage[data-phase="dusk"].lamp-on .dk-moon{opacity:.45}
+.dk-stage.has-sun .dk-moon{opacity:0 !important}
 .dk-stars{position:absolute;inset:0;opacity:0;transition:opacity .8s ease}
 .dk-stage[data-phase="night"] .dk-stars{opacity:1}
 .dk-star{position:absolute;border-radius:50%;background:#fff8e1;box-shadow:0 0 4px rgba(255,248,225,.85);animation:dkTwinkle var(--d,3.2s) ease-in-out infinite var(--del,0s)}
@@ -686,30 +698,19 @@ export function mountDesk(panelEl, ctx = {}){
     const sun = $('dkSun');
     if (!sun) return;
     const p = stage.dataset.phase;
-    // 최적화: 밤이거나 창문이 완전히 닫혀 있으면 렌더링·계산 0
-    const wL = (typeof winL === 'number') ? winL : (st.winL ?? 0.35), wR = (typeof winR === 'number') ? winR : (st.winR ?? 0.35);
-    if (p === 'night' || (wL <= 0.01 && wR <= 0.01)) {
-      sun.style.display = 'none';
-      return;
-    }
-    const now = new Date();
-    // 한국 시각(KST) 소수점 시
-    const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Seoul', hour12: false, hour: 'numeric', minute: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(now);
-    const getP = k => parseInt((parts.find(x => x.type === k) || {}).value || '0', 10);
-    const hr = (getP('hour') % 24) + getP('minute') / 60;
-    const startOfYear = Date.UTC(now.getUTCFullYear(), 0, 0);
-    const doy = Math.floor((now.getTime() - startOfYear) / 86400000);
-    // 계절 계수: 하지(6/21, doy~172)=+1, 동지(12/21, doy~355)=-1
-    const s = Math.sin(2 * Math.PI * (doy - 80) / 365);
-    const sunrise = 6.35 - s * 1.15;   // 여름 ~5.2시, 겨울 ~7.5시
-    const sunset  = 18.65 + s * 1.25;  // 여름 ~19.9시, 겨울 ~17.4시
-    if (hr < sunrise - 0.15 || hr > sunset + 0.15) {
+    const info = getSeasonSunInfo();
+    const { hr, s, sunrise, sunset } = info;
+    const sunInSky = (p !== 'night') && (hr >= sunrise - 0.15 && hr <= sunset + 0.15);
+    stage.classList.toggle('has-sun', sunInSky);
+    // 최적화: 해가 없거나 창문이 완전히 닫혀 있으면 렌더링·연산 0
+    const wL = (typeof winL === 'number') ? winL : (st.winL ?? 0.35);
+    const wR = (typeof winR === 'number') ? winR : (st.winR ?? 0.35);
+    if (!sunInSky || (wL <= 0.01 && wR <= 0.01)) {
       sun.style.display = 'none';
       return;
     }
     const t = Math.max(0, Math.min(1, (hr - sunrise) / (sunset - sunrise)));
-    const arc = Math.sin(Math.PI * t); // 일출/일몰 0 -> 정오 1
-    // 겨울(s=-1): 낮게(top 44%~66%), 여름(s=+1): 높게(top 15%~48%)
+    const arc = Math.sin(Math.PI * t);
     const peakTop = 29.5 - s * 14.5;
     const baseTop = 58.0 - s * 8.0;
     const leftPct = 14 + t * 72;
