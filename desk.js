@@ -530,8 +530,8 @@ body.dark .dk-memo-ta{background:rgba(0,0,0,.22)}
 .dk-clk-date{text-align:center;font-size:12px;opacity:.72;margin-bottom:10px;font-variant-numeric:tabular-nums}
 .dk-clk-big-analog{position:relative;width:196px;height:196px;margin:0 auto 10px}
 .dk-clk-big-analog > img:first-child{width:100% !important;height:100% !important;max-height:none !important;margin:0 !important;border-radius:0 !important;object-fit:contain !important;display:block;pointer-events:none}
-.dk-clk-big-analog img.dk-big-hr{width:4.8px !important;height:21.5% !important;max-height:none !important;margin:0 0 0 -2.4px !important;margin-top:-21.5% !important;object-fit:fill !important;border-radius:999px !important;display:block}
-.dk-clk-big-analog img.dk-big-min{width:3.4px !important;height:29.5% !important;max-height:none !important;margin:0 0 0 -1.7px !important;margin-top:-29.5% !important;object-fit:fill !important;border-radius:999px !important;display:block}
+.dk-clk-big-analog img.dk-big-hr{width:4.8px !important;height:21.5% !important;max-height:none !important;margin:0 0 0 -2.4px !important;margin-top:-21.5% !important;object-fit:fill !important;border-radius:999px !important;display:block;filter:brightness(0.55) contrast(1.25)}
+.dk-clk-big-analog img.dk-big-min{width:3.4px !important;height:29.5% !important;max-height:none !important;margin:0 0 0 -1.7px !important;margin-top:-29.5% !important;object-fit:fill !important;border-radius:999px !important;display:block;filter:brightness(0.55) contrast(1.25)}
 .dk-big-sec{width:1.6px;height:31%;margin-left:-0.8px;margin-top:-31%;background:#b8432e}
 .dk-big-pin{position:absolute;left:50%;top:48.75%;width:9px;height:9px;border-radius:50%;background:#b78436;border:1.5px solid #2b2116;transform:translate(-50%,-50%);pointer-events:none}
 
@@ -807,7 +807,18 @@ export function mountDesk(panelEl, ctx = {}){
             </div>
             <div class="dk-alarm-row">
               <span>시간</span>
-              <input type="time" class="dk-alarm-time" id="dkAlarmTime">
+              <div style="display:flex;align-items:center;gap:6px">
+                <select id="dkAlarmQuick" class="dk-mfont-sel" aria-label="현재 기준 빠른 알람">
+                  <option value="1">+1분</option>
+                  <option value="3">+3분</option>
+                  <option value="5" selected>+5분</option>
+                  <option value="10">+10분</option>
+                  <option value="15">+15분</option>
+                  <option value="30">+30분</option>
+                  <option value="60">+1시간</option>
+                </select>
+                <input type="time" class="dk-alarm-time" id="dkAlarmTime">
+              </div>
             </div>
             <div class="dk-alarm-row">
               <span>알람음</span>
@@ -2292,6 +2303,19 @@ function playWindowBump(kind){
   });
   if (ringEl && ringEl.parentNode !== document.body) document.body.appendChild(ringEl);
   $('dkAlarmDur').addEventListener('change', e => { st.alarmDur = Number(e.target.value) || 30; saveState(st); syncAlarmUI(); });
+  $('dkAlarmQuick').addEventListener('change', e => {
+    const mins = Number(e.target.value) || 5;
+    const d = new Date(Date.now() + mins * 60 * 1000);
+    st.alarmTime = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+    st.alarmOn = true;
+    lastAlarmFireKey = '';
+    saveState(st);
+    syncAlarmUI();
+    preloadAlarmAudio(getAlarmState().sound);
+    if (!clockTimer) startClockTick();
+    buzz(10);
+    toast((mins >= 60 ? '1시간' : mins + '분') + ' 뒤 알람 켜짐 (' + st.alarmTime + ')');
+  });
 
   ['dkOvBook','dkOvTracks','dkOvFrame','dkOvMotto','dkOvClock'].forEach(id => {
     const el = $(id);
