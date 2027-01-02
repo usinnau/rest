@@ -188,8 +188,11 @@ html.dk-forced-dark body{
              radial-gradient(ellipse 38% 60% at 86% 94%,rgba(36,50,46,.82),transparent 70%)}
 .dk-stage[data-phase="night"] .dk-hills{opacity:.92;filter:brightness(.55)}
 .dk-sun-sky{position:absolute;inset:0;pointer-events:none;z-index:2;clip-path:polygon(0% 0%, 100% 0%, 99.8% 52.3%, 97.3% 51.4%, 94.8% 51.2%, 92.3% 50.1%, 89.8% 51.2%, 87.3% 58.1%, 84.8% 58.1%, 82.3% 55.3%, 79.8% 55.3%, 77.3% 56.8%, 74.8% 56.8%, 72.3% 56.8%, 69.8% 55.8%, 67.3% 55.8%, 64.8% 62.3%, 62.3% 63.0%, 59.8% 63.3%, 57.3% 63.6%, 54.8% 64.3%, 52.3% 64.6%, 50.0% 65.6%, 47.5% 65.6%, 45.0% 64.1%, 42.5% 61.8%, 40.0% 61.2%, 37.5% 61.2%, 35.0% 61.2%, 32.5% 61.5%, 30.0% 61.8%, 27.5% 61.8%, 25.0% 60.2%, 22.5% 58.1%, 20.0% 58.1%, 17.5% 58.9%, 15.0% 58.9%, 12.5% 60.7%, 10.0% 60.7%, 7.5% 60.5%, 5.0% 60.5%, 2.5% 61.0%, 0.0% 67.6%)}
-.dk-sun{position:absolute;width:168px;height:168px;transform:translate(-50%,-50%);pointer-events:none;display:none;background:radial-gradient(circle at 50% 50%,rgba(255,254,244,.98) 0%,rgba(255,248,214,.92) 5.5%,rgba(255,228,158,.52) 12%,rgba(255,208,128,.20) 26%,rgba(255,198,118,0) 60%);transition:left .8s ease,top .8s ease,background .8s ease,opacity .5s ease;will-change:left,top}
-.dk-sun.low{background:radial-gradient(circle at 50% 50%,rgba(255,252,238,.96) 0%,rgba(255,232,172,.90) 6%,rgba(250,196,120,.50) 13%,rgba(244,168,96,.20) 28%,rgba(238,148,84,0) 62%)}
+.dk-sun{position:absolute;width:168px;height:168px;transform:translate(-50%,-50%);pointer-events:none;display:none;forced-color-adjust:none;transition:left .8s ease,top .8s ease,opacity .5s ease;will-change:left,top}
+.dk-sun svg{width:100%;height:100%;display:block;forced-color-adjust:none}
+.dk-sun .sun-low{display:none}
+.dk-sun.low .sun-hi{display:none}
+.dk-sun.low .sun-low{display:block}
 .dk-moon{position:absolute;left:calc(61.5% - 12px);top:calc(25.5% - 12px);width:48px;height:48px;z-index:5;opacity:0;pointer-events:none;transition:opacity .8s ease;filter:drop-shadow(0 0 5px rgba(255,246,216,.95)) drop-shadow(0 0 13px rgba(255,240,200,.55));-webkit-mask-image:radial-gradient(circle at center,#000 52%,rgba(0,0,0,.55) 68%,transparent 78%);mask-image:radial-gradient(circle at center,#000 52%,rgba(0,0,0,.55) 68%,transparent 78%)}
 .dk-moon svg{width:24px;height:24px;display:block;margin:12px}
 .dk-stage[data-phase="night"] .dk-moon{opacity:1}
@@ -554,7 +557,7 @@ export function mountDesk(panelEl, ctx = {}){
           <div class="dk-outside" id="dkOutside" aria-hidden="true">
             <img class="dk-outside-img" src="images/desk-outside-winter.webp?v=270102a" alt="" draggable="false">
             <div class="dk-sky"></div>
-            <div class="dk-sun-sky" aria-hidden="true"><div class="dk-sun" id="dkSun" aria-hidden="true"></div></div>
+            <div class="dk-sun-sky" aria-hidden="true"><div class="dk-sun" id="dkSun" aria-hidden="true"><svg viewBox="0 0 168 168" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="dkSunGHi" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fffef4" stop-opacity="0.98"/><stop offset="5.5%" stop-color="#fff8d6" stop-opacity="0.92"/><stop offset="12%" stop-color="#ffe49e" stop-opacity="0.52"/><stop offset="26%" stop-color="#ffd080" stop-opacity="0.20"/><stop offset="60%" stop-color="#ffc676" stop-opacity="0"/></radialGradient><radialGradient id="dkSunGLow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fffcee" stop-opacity="0.96"/><stop offset="6%" stop-color="#ffe8ac" stop-opacity="0.90"/><stop offset="13%" stop-color="#fac478" stop-opacity="0.50"/><stop offset="28%" stop-color="#f4a860" stop-opacity="0.20"/><stop offset="62%" stop-color="#ee9454" stop-opacity="0"/></radialGradient></defs><circle class="sun-hi" cx="84" cy="84" r="84" fill="url(#dkSunGHi)"/><circle class="sun-low" cx="84" cy="84" r="84" fill="url(#dkSunGLow)"/></svg></div></div>
             <div class="dk-hills"></div>
             <div class="dk-stars">${buildStarsHtml()}</div>
           </div>
