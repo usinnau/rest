@@ -255,7 +255,7 @@ html.dk-forced-dark body{
 #dkCandleImg{width:100%;display:block;opacity:.88;transition:opacity .45s,filter .45s}
 /* desk-c1~c4.webp 자체에 불꽃 없는 깨끗한 긴 검은 심지 포함 */
 .dk-stage.candle-on #dkCandleImg{opacity:1;filter:brightness(1.08)}
-.dk-candle-flame{position:absolute;left:50%;top:-4.5%;width:12px;height:26px;transform:translateX(-50%);pointer-events:none;opacity:0;transition:opacity .45s,top .4s ease;display:block}
+.dk-candle-flame{position:absolute;left:50%;top:-4.5%;width:12px;height:26px;transform:translateX(-50%);pointer-events:none;opacity:0;transition:opacity .45s;display:block}
 .dk-stage.candle-on .dk-candle-flame{opacity:1;animation:dkFlicker 1.9s ease-in-out infinite alternate}
 @keyframes dkFlicker{0%{transform:translateX(-50%) scale(1,.96) rotate(-2deg)}50%{transform:translateX(-48%) scale(.96,1.06) rotate(2deg)}100%{transform:translateX(-52%) scale(1.04,.94) rotate(-1deg)}}
 .dk-candle-glow{position:absolute;left:11.7%;top:71.8%;width:70%;height:auto;transform:translate(-50%,-50%);pointer-events:none;z-index:4;opacity:0;transition:opacity .6s ease;display:block}
