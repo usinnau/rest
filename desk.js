@@ -2233,7 +2233,14 @@ function playWindowBump(kind){
     const a = getAlarmState();
     const curHM = `${pad2(hr)}:${pad2(mn)}`;
     const fireKey = `${now.toDateString()}_${curHM}`;
-    if (a.on && curHM === a.time && sc < 5 && lastAlarmFireKey !== fireKey) {
+    if (a.on && st.alarmTargetAt > 0) {
+      if (now.getTime() >= st.alarmTargetAt) {
+        st.alarmTargetAt = 0;
+        lastAlarmFireKey = fireKey;
+        saveState(st);
+        triggerAlarm();
+      }
+    } else if (a.on && curHM === a.time && sc < 5 && lastAlarmFireKey !== fireKey) {
       lastAlarmFireKey = fireKey;
       triggerAlarm();
     }
@@ -2262,6 +2269,7 @@ function playWindowBump(kind){
   $('dkTabFlip').addEventListener('click', () => { st.clockMode = 'flip'; lastFlipH = ''; lastFlipM = ''; saveState(st); syncAlarmUI(); tickClock(); });
   $('dkAlarmToggle').addEventListener('click', () => {
     st.alarmOn = !st.alarmOn;
+    if (!st.alarmOn) st.alarmTargetAt = 0;
     if (st.alarmOn && !(typeof st.alarmTime === 'string' && /^\d{2}:\d{2}$/.test(st.alarmTime))) {
       st.alarmTime = defaultAlarmPlus5();
     }
@@ -2274,6 +2282,7 @@ function playWindowBump(kind){
   $('dkAlarmTime').addEventListener('change', e => {
     if (/^\d{2}:\d{2}$/.test(e.target.value)) {
       st.alarmTime = e.target.value;
+      st.alarmTargetAt = 0;
       st.alarmOn = true;
       lastAlarmFireKey = '';
       if ($('dkAlarmQuick')) $('dkAlarmQuick').value = '';
@@ -2317,7 +2326,9 @@ function playWindowBump(kind){
     const v = e.target.value;
     if (!v) return;
     const mins = Number(v);
-    const d = new Date(Date.now() + mins * 60 * 1000);
+    const targetAt = Date.now() + mins * 60 * 1000;
+    const d = new Date(targetAt);
+    st.alarmTargetAt = targetAt;
     st.alarmTime = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
     st.alarmOn = true;
     lastAlarmFireKey = '';
@@ -2326,7 +2337,7 @@ function playWindowBump(kind){
     preloadAlarmAudio(getAlarmState().sound);
     if (!clockTimer) startClockTick();
     buzz(10);
-    toast((mins >= 60 ? '1시간' : mins + '분') + '후 알람 켜짐 (' + st.alarmTime + ')');
+    toast((mins >= 60 ? '1시간' : mins + '분') + '후 알람 켜짐 (' + st.alarmTime + ':' + pad2(d.getSeconds()) + ')');
   });
 
   ['dkOvBook','dkOvTracks','dkOvFrame','dkOvMotto','dkOvClock'].forEach(id => {
