@@ -2261,24 +2261,41 @@ function playWindowBump(kind){
   $('dkFramePrev').addEventListener('click', () => { exitCropMode(); showFrame(frameIdx - 1); if (frameSliding) startFrameSlide(); });
   $('dkFrameNext').addEventListener('click', () => { exitCropMode(); showFrame(frameIdx + 1); if (frameSliding) startFrameSlide(); });
   $('dkOvFrame').addEventListener('click', e => { if (e.target === $('dkOvFrame')) closeFrameOverlay(false); });
-  let fmX = null, fmMoved = false;
+  let fmX = null, fmY = null, fmMoved = false, _fmTapLock = 0;
   frameMat.addEventListener('touchstart', e => {
-    if (cropMode) { fmX = null; return; }
-    fmX = e.touches && e.touches[0] ? e.touches[0].clientX : null;
+    if (cropMode) { fmX = null; fmY = null; return; }
+    const t = e.touches && e.touches[0];
+    fmX = t ? t.clientX : null;
+    fmY = t ? t.clientY : null;
     fmMoved = false;
   }, { passive: true });
   frameMat.addEventListener('touchmove', e => {
     if (cropMode || fmX == null || !e.touches || !e.touches[0]) return;
-    if (Math.abs(e.touches[0].clientX - fmX) > 12) fmMoved = true;
+    const t = e.touches[0];
+    if (Math.abs(t.clientX - fmX) > 12 || (fmY != null && Math.abs(t.clientY - fmY) > 12)) fmMoved = true;
   }, { passive: true });
   frameMat.addEventListener('touchend', e => {
     if (cropMode || fmX == null) return;
-    const dx = (e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientX : fmX) - fmX;
-    fmX = null;
-    if (Math.abs(dx) > 48) { showFrame(frameIdx + (dx < 0 ? 1 : -1)); if (frameSliding) startFrameSlide(); }
+    const t = e.changedTouches && e.changedTouches[0];
+    const dx = (t ? t.clientX : fmX) - fmX;
+    const dy = (t && fmY != null ? t.clientY : (fmY || 0)) - (fmY || 0);
+    const wasMoved = fmMoved || Math.abs(dx) > 12 || Math.abs(dy) > 12;
+    fmX = null; fmY = null; fmMoved = false;
+    if (Math.abs(dx) > 42) {
+      showFrame(frameIdx + (dx < 0 ? 1 : -1));
+      if (frameSliding) startFrameSlide();
+    } else if (!wasMoved) {
+      const now = Date.now();
+      if (now - _fmTapLock < 280) return;
+      _fmTapLock = now;
+      enterCropMode();
+    }
   }, { passive: true });
   frameMat.addEventListener('click', e => {
     if (cropMode || fmMoved || e.target === cropBox) return;
+    const now = Date.now();
+    if (now - _fmTapLock < 280) return;
+    _fmTapLock = now;
     enterCropMode();
   });
 
