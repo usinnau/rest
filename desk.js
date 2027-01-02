@@ -1,4 +1,4 @@
-/* desk.js v270102-1674b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
+/* desk.js v270102-1675b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -686,17 +686,17 @@ export function mountDesk(panelEl, ctx = {}){
     <div class="dk-wrap">
 
       <div class="dk-stage" id="dkStage" data-phase="day">
-        <img class="dk-bg" src="https://cdn.jsdelivr.net/gh/usinnau/rest@6608472/images/desk-room.webp" alt="한옥 창가 내 방" draggable="false">
+        <img class="dk-bg" src="images/desk-room.webp?v=270102z" alt="한옥 창가 내 방" draggable="false">
         <div class="dk-window" id="dkWindow">
           <div class="dk-outside" id="dkOutside" aria-hidden="true">
-            <img class="dk-outside-img" src="images/desk-outside-winter.webp?v=270102a" alt="" draggable="false">
+            <img class="dk-outside-img" src="images/desk-outside-winter.webp?v=270102z" alt="" draggable="false">
             <div class="dk-sky"></div>
             <div class="dk-sun-sky" aria-hidden="true"><div class="dk-sun" id="dkSun" aria-hidden="true"><img class="sun-hi" src="images/desk-sun.webp?v=270102a" alt="" draggable="false"><img class="sun-low" src="images/desk-sun-low.webp?v=270102a" alt="" draggable="false"></div></div>
             <div class="dk-hills"></div>
             <div class="dk-stars">${buildStarsHtml()}</div>
           </div>
-          <img class="dk-win-leaf left" id="dkWinL" src="images/desk-win-l.webp?v=270101a" alt="왼쪽 창문 드래그" draggable="false">
-          <img class="dk-win-leaf right" id="dkWinR" src="images/desk-win-r.webp?v=270101b" alt="오른쪽 창문 드래그" draggable="false">
+          <img class="dk-win-leaf left" id="dkWinL" src="images/desk-win-l.webp?v=270102z" alt="왼쪽 창문 드래그" draggable="false">
+          <img class="dk-win-leaf right" id="dkWinR" src="images/desk-win-r.webp?v=270102z" alt="오른쪽 창문 드래그" draggable="false">
         </div>
         <div class="dk-frame-art" aria-hidden="true">
           <img id="dkFrameA" alt="" draggable="false">
@@ -708,17 +708,17 @@ export function mountDesk(panelEl, ctx = {}){
         <img class="dk-candle-glow" src="images/desk-candle-glow.webp?v=270102a" alt="" draggable="false" aria-hidden="true">
         <img class="dk-lamp-front" src="images/desk-lantern.webp?v=270101b" alt="" draggable="false">
         <img class="dk-lamp-cord" src="images/desk-cord.webp?v=270101a" alt="" draggable="false">
-        <img class="dk-book-img dk-book-tea" id="dkImgTea" src="images/desk-book-tea.webp?v=270102e" alt="" draggable="false">
-        <img class="dk-book-img dk-book-buddha" id="dkImgBuddha" src="images/desk-book-buddha.webp?v=270102b" alt="" draggable="false">
+        <img class="dk-book-img dk-book-tea" id="dkImgTea" src="images/desk-book-tea.webp?v=270102z" alt="" draggable="false">
+        <img class="dk-book-img dk-book-buddha" id="dkImgBuddha" src="images/desk-book-buddha.webp?v=270102z" alt="" draggable="false">
         <button type="button" class="dk-clock-btn" id="dkBtnClock" aria-label="탁상시계 열기">
           <span class="dk-clock-analog-mini">
-            <img src="images/desk-clock-face.webp?v=270102a" alt="" draggable="false">
+            <img src="images/desk-clock-face.webp?v=270102z" alt="" draggable="false">
             <img class="dk-hand dk-mini-hr" id="dkMiniHr" src="images/desk-hand-hr.webp?v=270102d" alt="" draggable="false">
             <img class="dk-hand dk-mini-min" id="dkMiniMin" src="images/desk-hand-min.webp?v=270102d" alt="" draggable="false">
             <span class="dk-mini-pin"></span>
           </span>
           <span class="dk-clock-flip-mini" id="dkMiniFlip">
-            <img class="dk-mf-case-img" src="images/desk-flip-case.webp?v=270102c" alt="" draggable="false">
+            <img class="dk-mf-case-img" src="images/desk-flip-case.webp?v=270102z" alt="" draggable="false">
             <span class="dk-mf-cavity">
               <span class="dk-mf-card" id="dkMiniFH"><span class="dk-mf-top"><span>00</span></span><span class="dk-mf-bot"><span>00</span></span><span class="dk-mf-ft"><span>00</span></span><span class="dk-mf-fb"><span>00</span></span></span>
               <span class="dk-mf-colon">:</span>
@@ -727,13 +727,13 @@ export function mountDesk(panelEl, ctx = {}){
           </span>
           <span class="dk-clock-alarm-dot" aria-hidden="true"></span>
         </button>
-        <img class="dk-book-img dk-book-post" id="dkImgPost" src="images/desk-book-post.webp?v=270102b" alt="" draggable="false">
-        <img class="dk-book-img dk-book-nikaya" id="dkImgNikaya" src="images/desk-book-nikaya.webp?v=270102c" alt="" draggable="false">
-        <div class="dk-book-img dk-book-memo" id="dkImgMemo"><img src="images/desk-book-memo.webp?v=270102d" alt="" draggable="false"><span class="dk-memo-yr" id="dkMemoYr">2027</span></div>
+        <img class="dk-book-img dk-book-post" id="dkImgPost" src="images/desk-book-post.webp?v=270102z" alt="" draggable="false">
+        <img class="dk-book-img dk-book-nikaya" id="dkImgNikaya" src="images/desk-book-nikaya.webp?v=270102z" alt="" draggable="false">
+        <div class="dk-book-img dk-book-memo" id="dkImgMemo"><img src="images/desk-book-memo.webp?v=270102z" alt="" draggable="false"><span class="dk-memo-yr" id="dkMemoYr">2027</span></div>
         <img class="dk-lamp-halo" src="images/desk-lamp-halo.webp?v=270102a" alt="" draggable="false" aria-hidden="true">
         <div class="dk-candle-wrap" aria-hidden="true">
           <img class="dk-candle-flame" src="images/desk-candle-flame.webp?v=270102d" alt="" draggable="false">
-          <img id="dkCandleImg" src="images/desk-c1.webp?v=270102a" alt="" draggable="false">
+          <img id="dkCandleImg" src="images/desk-c1.webp?v=270102z" alt="" draggable="false">
         </div>
         <div class="dk-reel r1" aria-hidden="true"></div>
         <div class="dk-reel r2" aria-hidden="true"></div>
@@ -825,14 +825,14 @@ export function mountDesk(panelEl, ctx = {}){
           </div>
           <div class="dk-clk-date" id="dkClkDate"></div>
           <div id="dkViewAnalog" class="dk-clk-big-analog">
-            <img src="images/desk-clock-face.webp?v=270102a" alt="" draggable="false">
+            <img src="images/desk-clock-face.webp?v=270102z" alt="" draggable="false">
             <img class="dk-hand dk-big-hr" id="dkBigHr" src="images/desk-hand-hr.webp?v=270102d" alt="" draggable="false">
             <img class="dk-hand dk-big-min" id="dkBigMin" src="images/desk-hand-min.webp?v=270102d" alt="" draggable="false">
             <span class="dk-hand dk-big-sec" id="dkBigSec"></span>
             <span class="dk-big-pin"></span>
           </div>
           <div id="dkViewFlip" class="dk-flip-wrap" hidden>
-            <img class="dk-fl-case-img" src="images/desk-flip-case.webp?v=270102c" alt="" draggable="false">
+            <img class="dk-fl-case-img" src="images/desk-flip-case.webp?v=270102z" alt="" draggable="false">
             <div class="dk-fl-cavity">
             <div class="dk-flip-card" id="dkFlipH">
               <div class="dk-fl-top"><span>00</span></div>
@@ -964,10 +964,10 @@ export function mountDesk(panelEl, ctx = {}){
     stage.dataset.phase = p.id;
     try {
       const m = parseInt(new Intl.DateTimeFormat('en-US', { month: 'numeric', timeZone: 'Asia/Seoul' }).format(new Date()), 10);
-      const outSrc = (m >= 3 && m <= 5) ? 'images/desk-outside-spring.webp?v=270102a'
-        : (m >= 6 && m <= 8) ? 'images/desk-outside.webp?v=270101a'
-        : (m >= 9 && m <= 11) ? 'images/desk-outside-autumn.webp?v=270102a'
-        : 'images/desk-outside-winter.webp?v=270102a';
+      const outSrc = (m >= 3 && m <= 5) ? 'images/desk-outside-spring.webp?v=270102z'
+        : (m >= 6 && m <= 8) ? 'images/desk-outside.webp?v=270102z'
+        : (m >= 9 && m <= 11) ? 'images/desk-outside-autumn.webp?v=270102z'
+        : 'images/desk-outside-winter.webp?v=270102z';
       const outImg = stage.querySelector('.dk-outside-img');
       if (outImg && outImg.getAttribute('src') !== outSrc) outImg.setAttribute('src', outSrc);
     } catch(e){}
