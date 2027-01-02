@@ -1,4 +1,4 @@
-/* desk.js v270102-1660b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
+/* desk.js v270102-1661b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -794,7 +794,7 @@ export function mountDesk(panelEl, ctx = {}){
             <option value="2">전통 서예</option>
           </select>
         </div>
-        <input type="text" id="dkMottoIn" maxlength="5" placeholder="예: 가화만사성" style="width:100%;box-sizing:border-box;font-family:'Hahmlet',serif;font-size:20px;text-align:center;letter-spacing:.14em;padding:10px;border:1px solid #b58e4c;border-radius:10px;background:rgba(255,255,255,.75);color:inherit">
+        <input type="text" id="dkMottoIn" maxlength="5" placeholder="예: 일체유심조" style="width:100%;box-sizing:border-box;font-family:'Hahmlet',serif;font-size:20px;text-align:center;letter-spacing:.14em;padding:10px;border:1px solid #b58e4c;border-radius:10px;background:rgba(255,255,255,.75);color:inherit">
         <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
           <button type="button" class="dk-nav-btn" id="dkMottoCancel">취소</button>
           <button type="button" class="dk-btn-gold" id="dkMottoSave">걸기</button>
