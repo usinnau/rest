@@ -1946,7 +1946,19 @@ function playWindowBump(kind){
   $('dkBtnFrame').addEventListener('click', () => {
     if (!tracks) loadTracks();
     if (!frameList.length && !st.frameImg) return;
-    const it = frameList[frameIdx] || frameList[0] || { img: st.frameImg, title: '' };
+    /* 처음 열릴 때는 100% 벽에 걸린 '내 액자'(저장본 우선, 없으면 현재 벽 랜덤)를 0번에 고정! */
+    const wallCurImg = st.frameImg || (frameList[frameIdx] && frameList[frameIdx].img) || '';
+    if (wallCurImg && frameList.length) {
+      const idx = frameList.findIndex(x => x.img === wallCurImg);
+      if (idx > 0) {
+        const [picked] = frameList.splice(idx, 1);
+        frameList.unshift(picked);
+      } else if (idx < 0 && st.frameImg) {
+        frameList.unshift({ img: st.frameImg, title: '내 액자' });
+      }
+      frameIdx = 0;
+    }
+    const it = frameList[0] || { img: st.frameImg, title: '내 액자' };
     const wasHidden = $('dkOvFrame').hidden;
     $('dkOvFrame').hidden = false;
     if (wasHidden) pushOvHist('frame');
