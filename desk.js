@@ -1,4 +1,4 @@
-/* desk.js v270102-1687b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
+/* desk.js v270102-1688b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -1562,7 +1562,7 @@ export function mountDesk(panelEl, ctx = {}){
       const m = st.memos[bookIdx];
       bookBody.innerHTML = `
         <div class="dk-sh-meta" style="display:flex;justify-content:space-between;align-items:center">
-          <button type="button" id="dkMemoDate" style="border:0;background:transparent;color:inherit;font:inherit;padding:0;cursor:pointer">${esc(m.date || '')} ▾</button>
+          <button type="button" id="dkMemoDate" style="border:0;background:transparent;color:inherit;font:inherit;padding:0;cursor:pointer">${esc(m.date || '')}${(() => { const same = st.memos.filter(x => x.date === m.date); return same.length > 1 ? ' (' + (same.indexOf(m) + 1) + '/' + same.length + ')' : ''; })()} ▾</button>
           <button type="button" class="dk-nav-btn" id="dkMemoNew" style="padding:2px 10px;font-size:11.5px">+ 새 쪽</button>
         </div>
         <div id="dkMemoCal" hidden style="margin:8px 0"></div>
