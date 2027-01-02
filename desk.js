@@ -776,6 +776,9 @@ export function mountDesk(panelEl, ctx = {}){
             <p class="dk-alarm-note">※ 기본 30초간 울린 뒤 자동 정지합니다.<br>웹 화면을 켜 두고 내 방에 있을 때만 울립니다.</p>
           </div>
         </div>
+        <div class="dk-sh-foot" style="justify-content:center">
+          <button type="button" class="dk-close-book" id="dkClockFootClose">닫기</button>
+        </div>
       </div>
     </div>
     <div class="dk-alarm-ring" id="dkAlarmRing" hidden>
@@ -2135,6 +2138,7 @@ function playWindowBump(kind){
     tickClock();
   });
   $('dkClockClose').addEventListener('click', () => { $('dkOvClock').hidden = true; });
+  $('dkClockFootClose').addEventListener('click', () => { $('dkOvClock').hidden = true; });
   $('dkTabAnalog').addEventListener('click', () => { st.clockMode = 'analog'; saveState(st); syncAlarmUI(); tickClock(); });
   $('dkTabFlip').addEventListener('click', () => { st.clockMode = 'flip'; lastFlipH = ''; lastFlipM = ''; saveState(st); syncAlarmUI(); tickClock(); });
   $('dkAlarmToggle').addEventListener('click', () => {
@@ -2151,9 +2155,13 @@ function playWindowBump(kind){
   $('dkAlarmTime').addEventListener('change', e => {
     if (/^\d{2}:\d{2}$/.test(e.target.value)) {
       st.alarmTime = e.target.value;
+      st.alarmOn = true;
       lastAlarmFireKey = '';
       saveState(st);
       syncAlarmUI();
+      preloadAlarmAudio(getAlarmState().sound);
+      buzz(10);
+      toast(`알람 켜짐 (${st.alarmTime})`);
     }
   });
   $('dkSndBeep').addEventListener('click', () => { st.alarmSound = 'beep'; saveState(st); syncAlarmUI(); if (st.alarmOn) preloadAlarmAudio('beep'); });
