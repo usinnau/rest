@@ -492,12 +492,12 @@ body.dark .dk-memo-ta{background:rgba(0,0,0,.22)}
 .dk-sh-body.dk-pinch-on{overflow:hidden;touch-action:none}
 #dkBookBody > .dk-zoom-inner{transform-origin:center center;will-change:transform;touch-action:none}
 /* 창문 밑 빈티지 황동 탁상시계 */
-.dk-clock-btn{position:absolute;left:56.8%;top:65.4%;width:12.6%;aspect-ratio:1/1;padding:0;border:0;background:transparent;cursor:pointer;z-index:5;filter:brightness(var(--dk-b)) drop-shadow(0 3px 5px rgba(18,12,6,.45));-webkit-tap-highlight-color:transparent;transition:transform .16s ease}
+.dk-clock-btn{position:absolute;left:56.8%;top:65.4%;width:12.6%;aspect-ratio:1/1;padding:0;border:0;background:transparent;cursor:pointer;z-index:5;-webkit-tap-highlight-color:transparent;transition:transform .16s ease}
 .dk-clock-btn:active{transform:scale(.95)}
 .dk-clock-analog-mini > img:first-child{width:100%;height:100%;display:block;pointer-events:none}
-.dk-clock-analog-mini{display:block;position:relative;width:100%;height:100%}
+.dk-clock-analog-mini{display:block;position:relative;width:100%;height:100%;filter:brightness(var(--dk-b)) drop-shadow(0 3px 5px rgba(18,12,6,.45))}
 .dk-clock-btn.is-flip .dk-clock-analog-mini{display:none}
-.dk-clock-flip-mini{display:none;position:absolute;left:50%;bottom:8%;transform:translateX(-50%);width:154%;aspect-ratio:2.1378;pointer-events:none}
+.dk-clock-flip-mini{display:none;position:absolute;left:50%;bottom:8%;transform:translateX(-50%);width:154%;aspect-ratio:2.1378;pointer-events:none;filter:brightness(var(--dk-b)) drop-shadow(0 3px 5px rgba(18,12,6,.45))}
 .dk-clock-btn.is-flip .dk-clock-flip-mini{display:block}
 .dk-mf-case-img{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .dk-mf-cavity{position:absolute;left:3.5%;top:7.9%;width:92.9%;height:77.8%;display:flex;align-items:center;justify-content:center;gap:2px;padding:1.5px;box-sizing:border-box}
