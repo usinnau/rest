@@ -2005,15 +2005,14 @@ function playWindowBump(kind){
     const wallCurImg = st.frameImg || (frameList[frameIdx] && frameList[frameIdx].img) || '';
     if (wallCurImg && frameList.length) {
       const idx = frameList.findIndex(x => x.img === wallCurImg);
-      if (idx > 0) {
-        const [picked] = frameList.splice(idx, 1);
-        frameList.unshift(picked);
-      } else if (idx < 0 && st.frameImg) {
+      if (idx >= 0) {
+        frameIdx = idx;
+      } else if (st.frameImg) {
         frameList.unshift({ img: st.frameImg, title: '내 액자' });
+        frameIdx = 0;
       }
-      frameIdx = 0;
     }
-    const it = frameList[0] || { img: st.frameImg, title: '내 액자' };
+    const it = frameList[frameIdx] || frameList[0] || { img: st.frameImg, title: '내 액자' };
     const wasHidden = $('dkOvFrame').hidden;
     $('dkOvFrame').hidden = false;
     if (wasHidden) pushOvHist('frame');
