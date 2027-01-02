@@ -1,4 +1,4 @@
-/* desk.js v270102-1671b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
+/* desk.js v270102-1672b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -47,9 +47,9 @@ function getSeasonSunInfo(now){
 function getTimePhase(h){
   const info = getSeasonSunInfo();
   const hr = (typeof h === 'number' && !Number.isInteger(h)) ? h : info.hr;
-  if (hr >= Math.min(5, info.sunrise - 0.3) && hr < 11) return { id: 'morning', label: '아침 햇살', dark: false };
-  if (hr >= 11 && hr < info.sunset - 1.2) return { id: 'day', label: '맑은 낮', dark: false };
-  if (hr >= info.sunset - 1.2 && hr < info.sunset + 0.15) return { id: 'dusk', label: '저녁 노을', dark: true };
+  if (hr >= info.sunrise - 0.15 && hr < 11) return { id: 'morning', label: '아침 햇살', dark: false };
+  if (hr >= 11 && hr < info.sunset - 0.5) return { id: 'day', label: '맑은 낮', dark: false };
+  if (hr >= info.sunset - 0.5 && hr < info.sunset + 0.3) return { id: 'dusk', label: '저녁 노을', dark: true };
   return { id: 'night', label: '별빛 밤', dark: true };
 }
 
