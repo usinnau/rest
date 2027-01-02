@@ -570,6 +570,7 @@ body.dark .dk-alarm-time{background:#1c1712;color:#f3e8d6}
 .dk-alarm-ring[hidden]{display:none}
 @keyframes dkRingShake{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.03)}}
 .dk-alarm-stop{border:0;background:#e04832;color:#fff;border-radius:999px;padding:6px 14px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+.dk-alarm-set{border:1px solid #d4a14a;background:rgba(212,161,74,.18);color:#fff5e0;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}
 `;
   document.head.appendChild(s);
 }
@@ -817,7 +818,10 @@ export function mountDesk(panelEl, ctx = {}){
     </div>
     <div class="dk-alarm-ring" id="dkAlarmRing" hidden>
       <span id="dkAlarmRingTxt">⏰ 알람 시간이에요</span>
-      <button type="button" class="dk-alarm-stop" id="dkAlarmStop">알람 끄기</button>
+      <div style="display:flex;gap:6px;align-items:center">
+        <button type="button" class="dk-alarm-stop" id="dkAlarmStop">알람 끄기</button>
+        <button type="button" class="dk-alarm-set" id="dkAlarmSet">설정</button>
+      </div>
     </div>
     <div class="dk-ov" id="dkOvFrame" hidden>
       <div class="dk-frame-full">
@@ -2102,8 +2106,7 @@ function playWindowBump(kind){
     if (alarmAutoStopTimer) { clearTimeout(alarmAutoStopTimer); alarmAutoStopTimer = null; }
     if (alarmPrevTimer) { clearTimeout(alarmPrevTimer); alarmPrevTimer = null; }
     try { alarmAudio.pause(); alarmAudio.currentTime = 0; } catch(e){}
-    const ring = $('dkAlarmRing');
-    if (ring) ring.hidden = true;
+    if (ringEl) ringEl.hidden = true;
   }
   function playAlarmBurst(kind){
     stopAlarmSound();
@@ -2120,10 +2123,9 @@ function playWindowBump(kind){
     stopAlarmSound();
     preloadAlarmAudio(a.sound);
     alarmAudio.loop = true;
-    const ring = $('dkAlarmRing');
-    if (ring) {
-      $('dkAlarmRingTxt').textContent = `⏰ ${a.time} 알람`;
-      ring.hidden = false;
+    if (ringEl) {
+      if (ringTxt) ringTxt.textContent = `⏰ ${a.time} 알람`;
+      ringEl.hidden = false;
     }
     try { alarmAudio.currentTime = 0; alarmAudio.play().catch(() => {}); } catch(e){}
     alarmAutoStopTimer = setTimeout(stopAlarmSound, a.dur * 1000);
@@ -2219,8 +2221,28 @@ function playWindowBump(kind){
   $('dkSndBox').addEventListener('click', () => { st.alarmSound = 'musicbox'; saveState(st); syncAlarmUI(); if (st.alarmOn) preloadAlarmAudio('musicbox'); });
   $('dkSndBox2').addEventListener('click', () => { st.alarmSound = 'musicbox2'; saveState(st); syncAlarmUI(); if (st.alarmOn) preloadAlarmAudio('musicbox2'); });
   $('dkSndPrev').addEventListener('click', () => { playAlarmBurst(getAlarmState().sound); });
-  const _ringEl = $('dkAlarmRing'); if (_ringEl && _ringEl.parentNode !== document.body) document.body.appendChild(_ringEl);
-  $('dkAlarmStop').addEventListener('click', stopAlarmSound);
+  const ringEl = $('dkAlarmRing');
+  const ringTxt = $('dkAlarmRingTxt');
+  const ringStop = $('dkAlarmStop');
+  const ringSet = $('dkAlarmSet');
+  if (ringStop) ringStop.addEventListener('click', stopAlarmSound);
+  if (ringSet) ringSet.addEventListener('click', () => {
+    stopAlarmSound();
+    const goDesk = () => {
+      lastFlipH = ''; lastFlipM = '';
+      syncAlarmUI();
+      $('dkOvClock').hidden = false;
+      tickClock();
+    };
+    if (!openFlag) {
+      const tabBtn = document.getElementById('openDeskTabBtn');
+      if (tabBtn) tabBtn.click();
+      setTimeout(goDesk, 120);
+    } else {
+      goDesk();
+    }
+  });
+  if (ringEl && ringEl.parentNode !== document.body) document.body.appendChild(ringEl);
   $('dkAlarmDur').addEventListener('change', e => { st.alarmDur = Number(e.target.value) || 30; saveState(st); syncAlarmUI(); });
 
   ['dkOvBook','dkOvTracks','dkOvFrame','dkOvMotto','dkOvClock'].forEach(id => {
