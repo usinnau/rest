@@ -1,4 +1,4 @@
-/* desk.js v270102-1666b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
+/* desk.js v270102-1667b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -2239,15 +2239,21 @@ function playWindowBump(kind){
   cropBox.addEventListener('pointerup', endCropDrag);
   cropBox.addEventListener('pointercancel', endCropDrag);
   let _cropBtnLock = 0;
+  let _cropGhostUntil = 0;
+  document.addEventListener('click', e => {
+    if (Date.now() < _cropGhostUntil) { e.stopPropagation(); e.preventDefault(); }
+  }, true);
   const doCropCancel = e => {
     if (e) { e.stopPropagation(); e.preventDefault(); }
     const now = Date.now(); if (now - _cropBtnLock < 250) return; _cropBtnLock = now;
+    _cropGhostUntil = now + 400;
     exitCropMode();
     buzz(6);
   };
   const doCropOk = e => {
     if (e) { e.stopPropagation(); e.preventDefault(); }
     const now = Date.now(); if (now - _cropBtnLock < 250) return; _cropBtnLock = now;
+    _cropGhostUntil = now + 400;
     const it = frameList[frameIdx];
     if (!it || !cropState) return;
     const rx = (cropState.maxX - cropState.minX) > 0.5 ? ((cropState.x - cropState.minX) / (cropState.maxX - cropState.minX) * 100) : 50;
