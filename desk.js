@@ -1,4 +1,4 @@
-/* desk.js v270102-1681b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
+/* desk.js v270102-1682b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -1564,7 +1564,7 @@ export function mountDesk(panelEl, ctx = {}){
       const m = st.memos[bookIdx];
       bookBody.innerHTML = `
         <div class="dk-sh-meta" style="display:flex;justify-content:space-between;align-items:center">
-          <span>${esc(m.date || '')}</span>
+          <input type="date" id="dkMemoDate" value="${esc(m.date || '')}" style="border:0;background:transparent;color:inherit;font:inherit;padding:0">
           <button type="button" class="dk-nav-btn" id="dkMemoNew" style="padding:2px 10px;font-size:11.5px">+ 새 쪽</button>
         </div>
         <textarea class="dk-memo-ta" id="dkMemoTa" placeholder="오늘 마음에 남은 한 줄을 조용히 적어 보세요. (내 폰에만 저장됩니다)">${esc(m.text || '')}</textarea>
@@ -1577,6 +1577,19 @@ export function mountDesk(panelEl, ctx = {}){
       bookPrev.disabled = bookIdx <= 0;
       bookNext.disabled = bookIdx >= st.memos.length - 1;
 
+      const dateInp = bookBody.querySelector('#dkMemoDate');
+      if (dateInp) dateInp.addEventListener('change', e => {
+        e.stopPropagation();
+        const d = dateInp.value; if (!d) return;
+        let idx = st.memos.findIndex(x => x.date === d);
+        if (idx < 0) {
+          const nm = { id: 'm-' + Date.now(), date: d, text: '' };
+          let pos = st.memos.findIndex(x => (x.date || '') > d);
+          if (pos < 0) pos = st.memos.length;
+          st.memos.splice(pos, 0, nm); idx = pos;
+        }
+        bookIdx = idx; saveState(st); renderBook();
+      });
       const ta = bookBody.querySelector('#dkMemoTa');
       ta.addEventListener('input', () => { m.text = ta.value; saveState(st); });
       bookBody.querySelector('#dkMemoSave').addEventListener('click', e => { e.stopPropagation();
