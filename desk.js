@@ -1148,13 +1148,38 @@ export function mountDesk(panelEl, ctx = {}){
     const pos = (st.frameImg === it.img && st.framePos) ? st.framePos : '50% 50%';
     paintWallFrameUrl(it.img, pos);
   }
+  let _slidePreImg = null;
+  function cancelSlidePreload(){
+    if (_slidePreImg) {
+      _slidePreImg.onload = null;
+      _slidePreImg.onerror = null;
+      _slidePreImg.src = '';
+      _slidePreImg = null;
+    }
+  }
+  function scheduleSlidePreload(){
+    cancelSlidePreload();
+    if (!frameSliding || !openFlag || $('dkOvFrame').hidden || frameList.length < 2) return;
+    const imgEl = $('dkFrameFullImg');
+    if (!imgEl || !imgEl.complete || !imgEl.naturalWidth) return;
+    const nextIt = frameList[(frameIdx + 1) % frameList.length];
+    if (!nextIt || !nextIt.img || nextIt.img === imgEl.getAttribute('src')) return;
+    const pre = new Image();
+    pre.decoding = 'async';
+    pre.src = nextIt.img;
+    _slidePreImg = pre;
+  }
   function showFrame(idx){
     if (!frameList.length) return;
+    cancelSlidePreload();
     frameIdx = ((idx % frameList.length) + frameList.length) % frameList.length;
     const it = frameList[frameIdx];
     if (!$('dkOvFrame').hidden) {
-      $('dkFrameFullImg').src = it.img;
+      const imgEl = $('dkFrameFullImg');
+      imgEl.onload = () => { if (frameSliding) scheduleSlidePreload(); };
+      imgEl.src = it.img;
       $('dkFrameFullCap').textContent = it.title || it.date || '';
+      if (frameSliding && imgEl.complete && imgEl.naturalWidth > 0) scheduleSlidePreload();
     }
   }
   function initWallFrame(){
@@ -1183,6 +1208,13 @@ export function mountDesk(panelEl, ctx = {}){
     if (ico) ico.textContent = '❚❚';
     if (btn) btn.setAttribute('aria-label', '슬라이드 멈춤');
     restartSlideRing(btn);
+    {
+      const curEl = $('dkFrameFullImg');
+      if (curEl) {
+        curEl.onload = () => { if (frameSliding) scheduleSlidePreload(); };
+        if (curEl.complete && curEl.naturalWidth > 0) scheduleSlidePreload();
+      }
+    }
     frameTimer = setInterval(() => {
       if (!openFlag || $('dkOvFrame').hidden) { stopFrameSlide(); return; }
       showFrame(frameIdx + 1);
@@ -1191,6 +1223,7 @@ export function mountDesk(panelEl, ctx = {}){
   }
   function stopFrameSlide(){
     frameSliding = false;
+    cancelSlidePreload();
     if (frameTimer) { clearInterval(frameTimer); frameTimer = null; }
     const btn = $('dkFrameSlide');
     const ico = btn ? btn.querySelector('.dk-fr-ico') : null;
