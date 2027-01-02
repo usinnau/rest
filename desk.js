@@ -492,14 +492,20 @@ body.dark .dk-memo-ta{background:rgba(0,0,0,.22)}
 .dk-sh-body.dk-pinch-on{overflow:hidden;touch-action:none}
 #dkBookBody > .dk-zoom-inner{transform-origin:center center;will-change:transform;touch-action:none}
 /* 창문 밑 빈티지 황동 탁상시계 */
-.dk-clock-btn{position:absolute;left:56.8%;top:66.86%;width:12.6%;aspect-ratio:1/1;padding:0;border:0;background:transparent;cursor:pointer;z-index:5;filter:brightness(var(--dk-b)) drop-shadow(0 3px 5px rgba(18,12,6,.45));-webkit-tap-highlight-color:transparent;transition:transform .16s ease}
+.dk-clock-btn{position:absolute;left:56.8%;top:65.4%;width:12.6%;aspect-ratio:1/1;padding:0;border:0;background:transparent;cursor:pointer;z-index:5;filter:brightness(var(--dk-b)) drop-shadow(0 3px 5px rgba(18,12,6,.45));-webkit-tap-highlight-color:transparent;transition:transform .16s ease}
 .dk-clock-btn:active{transform:scale(.95)}
 .dk-clock-btn img{width:100%;height:100%;display:block;pointer-events:none}
+.dk-clock-analog-mini{position:relative;width:100%;height:100%}
+.dk-clock-btn.is-flip .dk-clock-analog-mini{display:none}
+.dk-clock-flip-mini{display:none;position:absolute;left:50%;bottom:8%;transform:translateX(-50%);width:104%;height:56%;background:linear-gradient(180deg,#2e251c 0%,#1f1913 49%,#17120e 50%,#261e16 100%);border:1.5px solid #9e7d47;border-radius:6px;box-shadow:0 3px 6px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,232,190,.18);align-items:center;justify-content:center;color:#f7ecda;font-family:'Hahmlet',serif;font-size:11px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;pointer-events:none}
+.dk-clock-flip-mini::after{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.7)}
+.dk-clock-btn.is-flip .dk-clock-flip-mini{display:flex}
 .dk-hand{position:absolute;left:50%;top:48.75%;transform-origin:50% 100%;border-radius:999px;pointer-events:none}
 .dk-mini-hr{width:2.4px;height:18%;margin-left:-1.2px;margin-top:-18%;background:#2b2116}
 .dk-mini-min{width:1.8px;height:26%;margin-left:-0.9px;margin-top:-26%;background:#3a2c1e}
 .dk-mini-pin{position:absolute;left:50%;top:48.75%;width:4px;height:4px;border-radius:50%;background:#b78436;transform:translate(-50%,-50%);pointer-events:none}
-.dk-clock-alarm-dot{position:absolute;right:12%;top:10%;width:6px;height:6px;border-radius:50%;background:#e04832;box-shadow:0 0 5px rgba(224,72,50,.85);opacity:0;transition:opacity .2s;pointer-events:none}
+.dk-clock-alarm-dot{position:absolute;left:50%;top:12.2%;transform:translate(-50%,-50%);width:5px;height:5px;border-radius:50%;background:#e04832;box-shadow:0 0 4px rgba(224,72,50,.9);opacity:0;transition:opacity .2s;pointer-events:none;z-index:2}
+.dk-clock-btn.is-flip .dk-clock-alarm-dot{top:38%}
 .dk-clock-btn.alarm-on .dk-clock-alarm-dot{opacity:1}
 
 /* 시계 팝업 */
@@ -630,10 +636,13 @@ export function mountDesk(panelEl, ctx = {}){
         <img class="dk-book-img dk-book-tea" id="dkImgTea" src="images/desk-book-tea.webp?v=270102b" alt="" draggable="false">
         <img class="dk-book-img dk-book-buddha" id="dkImgBuddha" src="images/desk-book-buddha.webp?v=270102b" alt="" draggable="false">
         <button type="button" class="dk-clock-btn" id="dkBtnClock" aria-label="탁상시계 열기">
-          <img src="images/desk-clock-face.webp?v=270102a" alt="" draggable="false">
-          <span class="dk-hand dk-mini-hr" id="dkMiniHr"></span>
-          <span class="dk-hand dk-mini-min" id="dkMiniMin"></span>
-          <span class="dk-mini-pin"></span>
+          <span class="dk-clock-analog-mini">
+            <img src="images/desk-clock-face.webp?v=270102a" alt="" draggable="false">
+            <span class="dk-hand dk-mini-hr" id="dkMiniHr"></span>
+            <span class="dk-hand dk-mini-min" id="dkMiniMin"></span>
+            <span class="dk-mini-pin"></span>
+          </span>
+          <span class="dk-clock-flip-mini" id="dkMiniFlip">00:00</span>
           <span class="dk-clock-alarm-dot" aria-hidden="true"></span>
         </button>
         <img class="dk-book-img dk-book-post" id="dkImgPost" src="images/desk-book-post.webp?v=270102b" alt="" draggable="false">
@@ -758,7 +767,16 @@ export function mountDesk(panelEl, ctx = {}){
           <div class="dk-alarm-box">
             <div class="dk-alarm-row">
               <span><strong>⏰ 알람</strong></span>
-              <button type="button" class="dk-alarm-toggle" id="dkAlarmToggle">꺼짐</button>
+              <div style="display:flex;align-items:center;gap:6px">
+                <select id="dkAlarmDur" class="dk-mfont-sel" aria-label="알람 울림 시간">
+                  <option value="10">10초</option>
+                  <option value="20">20초</option>
+                  <option value="30">30초</option>
+                  <option value="60">1분</option>
+                  <option value="180">3분</option>
+                </select>
+                <button type="button" class="dk-alarm-toggle" id="dkAlarmToggle">꺼짐</button>
+              </div>
             </div>
             <div class="dk-alarm-row">
               <span>시간</span>
@@ -773,7 +791,7 @@ export function mountDesk(panelEl, ctx = {}){
                 <button type="button" class="dk-alarm-chip" id="dkSndPrev">미리듣기</button>
               </div>
             </div>
-            <p class="dk-alarm-note">※ 기본 30초간 울린 뒤 자동 정지합니다.<br>웹 화면을 켜 두고 내 방에 있을 때만 울립니다.</p>
+            <p class="dk-alarm-note">※ 설정한 시간(<span id="dkAlarmDurTxt">30초</span>) 동안 울린 뒤 자동 정지합니다.<br>웹 화면을 켜 두고 내 방에 있을 때만 울립니다.</p>
           </div>
         </div>
         <div class="dk-sh-foot" style="justify-content:center">
@@ -2006,7 +2024,8 @@ function playWindowBump(kind){
       mode: st.clockMode === 'flip' ? 'flip' : 'analog',
       on: !!st.alarmOn,
       time: hasSaved ? st.alarmTime : defaultAlarmPlus5(),
-      sound: st.alarmSound === 'musicbox2' ? 'musicbox2' : (st.alarmSound === 'musicbox' ? 'musicbox' : 'beep')
+      sound: st.alarmSound === 'musicbox2' ? 'musicbox2' : (st.alarmSound === 'musicbox' ? 'musicbox' : 'beep'),
+      dur: [10,20,30,60,180].includes(Number(st.alarmDur)) ? Number(st.alarmDur) : 30
     };
   }
   function preloadAlarmAudio(kind){
@@ -2044,7 +2063,9 @@ function playWindowBump(kind){
   function syncAlarmUI(){
     const a = getAlarmState();
     const clkBtn = $('dkBtnClock');
-    if (clkBtn) clkBtn.classList.toggle('alarm-on', a.on);
+    if (clkBtn) { clkBtn.classList.toggle('alarm-on', a.on); clkBtn.classList.toggle('is-flip', a.mode === 'flip'); }
+    const durSel = $('dkAlarmDur'); if (durSel && Number(durSel.value) !== a.dur) durSel.value = String(a.dur);
+    const durTxt = $('dkAlarmDurTxt'); if (durTxt) durTxt.textContent = a.dur >= 60 ? (a.dur / 60) + '분' : a.dur + '초';
     const tg = $('dkAlarmToggle');
     if (tg) { tg.classList.toggle('on', a.on); tg.textContent = a.on ? '켜짐' : '꺼짐'; }
     const ti = $('dkAlarmTime');
@@ -2089,7 +2110,7 @@ function playWindowBump(kind){
       ring.hidden = false;
     }
     try { alarmAudio.currentTime = 0; alarmAudio.play().catch(() => {}); } catch(e){}
-    alarmAutoStopTimer = setTimeout(stopAlarmSound, 30000);
+    alarmAutoStopTimer = setTimeout(stopAlarmSound, a.dur * 1000);
     buzz(20);
   }
     function tickClock(){
@@ -2101,6 +2122,7 @@ function playWindowBump(kind){
     const mHr = $('dkMiniHr'), mMin = $('dkMiniMin');
     if (mHr) mHr.style.transform = `rotate(${hrDeg}deg)`;
     if (mMin) mMin.style.transform = `rotate(${minDeg}deg)`;
+    const mFl = $('dkMiniFlip'); if (mFl) mFl.textContent = `${pad2(hr)}:${pad2(mn)}`;
     const ov = $('dkOvClock');
     if (ov && !ov.hidden) {
       const bHr = $('dkBigHr'), bMin = $('dkBigMin'), bSec = $('dkBigSec');
@@ -2169,6 +2191,7 @@ function playWindowBump(kind){
   $('dkSndBox2').addEventListener('click', () => { st.alarmSound = 'musicbox2'; saveState(st); syncAlarmUI(); if (st.alarmOn) preloadAlarmAudio('musicbox2'); });
   $('dkSndPrev').addEventListener('click', () => { playAlarmBurst(getAlarmState().sound); });
   $('dkAlarmStop').addEventListener('click', stopAlarmSound);
+  $('dkAlarmDur').addEventListener('change', e => { st.alarmDur = Number(e.target.value) || 30; saveState(st); syncAlarmUI(); });
 
   ['dkOvBook','dkOvTracks','dkOvFrame','dkOvMotto','dkOvClock'].forEach(id => {
     const el = $(id);
