@@ -809,13 +809,14 @@ export function mountDesk(panelEl, ctx = {}){
               <span>시간</span>
               <div style="display:flex;align-items:center;gap:6px">
                 <select id="dkAlarmQuick" class="dk-mfont-sel" aria-label="현재 기준 빠른 알람">
-                  <option value="1">+1분</option>
-                  <option value="3">+3분</option>
-                  <option value="5" selected>+5분</option>
-                  <option value="10">+10분</option>
-                  <option value="15">+15분</option>
-                  <option value="30">+30분</option>
-                  <option value="60">+1시간</option>
+                  <option value="" selected>빠른 설정</option>
+                  <option value="1">1분후 알람</option>
+                  <option value="3">3분후 알람</option>
+                  <option value="5">5분후 알람</option>
+                  <option value="10">10분후 알람</option>
+                  <option value="15">15분후 알람</option>
+                  <option value="30">30분후 알람</option>
+                  <option value="60">1시간후 알람</option>
                 </select>
                 <input type="time" class="dk-alarm-time" id="dkAlarmTime">
               </div>
@@ -2304,7 +2305,10 @@ function playWindowBump(kind){
   if (ringEl && ringEl.parentNode !== document.body) document.body.appendChild(ringEl);
   $('dkAlarmDur').addEventListener('change', e => { st.alarmDur = Number(e.target.value) || 30; saveState(st); syncAlarmUI(); });
   $('dkAlarmQuick').addEventListener('change', e => {
-    const mins = Number(e.target.value) || 5;
+    const v = e.target.value;
+    if (!v) return;
+    const mins = Number(v);
+    e.target.value = '';
     const d = new Date(Date.now() + mins * 60 * 1000);
     st.alarmTime = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
     st.alarmOn = true;
@@ -2314,7 +2318,7 @@ function playWindowBump(kind){
     preloadAlarmAudio(getAlarmState().sound);
     if (!clockTimer) startClockTick();
     buzz(10);
-    toast((mins >= 60 ? '1시간' : mins + '분') + ' 뒤 알람 켜짐 (' + st.alarmTime + ')');
+    toast((mins >= 60 ? '1시간' : mins + '분') + '후 알람 켜짐 (' + st.alarmTime + ')');
   });
 
   ['dkOvBook','dkOvTracks','dkOvFrame','dkOvMotto','dkOvClock'].forEach(id => {
