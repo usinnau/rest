@@ -1,4 +1,4 @@
-/* desk.js v270102-1695b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
+/* desk.js v270102-1959b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -230,6 +230,8 @@ html.dk-forced-dark body{
 .dk-frame-art{position:absolute;left:9.3%;top:29.9%;width:14.4%;height:14.6%;overflow:hidden;border-radius:1px;z-index:2;pointer-events:none;background:#efe7da;box-shadow:inset 0 0 4px rgba(60,42,20,.18)}
 .dk-frame-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:none}
 .dk-frame-art img.on{opacity:1}
+.dk-frame-art::after{content:'';position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .6s ease;background:radial-gradient(ellipse 90% 55% at 30% 108%,rgba(255,190,90,.5),rgba(255,170,70,.18) 45%,transparent 72%),linear-gradient(115deg,transparent 55%,rgba(255,230,180,.14) 78%,transparent 95%)}
+.dk-stage.candle-on .dk-frame-art::after{opacity:1}
 
 /* 방 어둠 덮개 (들어가면 불 꺼진 상태 — 시간대별 자연스러운 어두움) */
 .dk-dim{position:absolute;inset:0;pointer-events:none;z-index:3;transition:opacity .7s ease,background .7s ease;opacity:1}
