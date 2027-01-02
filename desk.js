@@ -573,7 +573,7 @@ export function mountDesk(panelEl, ctx = {}){
         <div class="dk-book-img dk-book-memo" id="dkImgMemo"><img src="images/desk-book-memo.webp?v=270102b" alt="" draggable="false"><span class="dk-memo-yr" id="dkMemoYr">2027</span></div>
         <img class="dk-lamp-halo" src="images/desk-lamp-halo.webp?v=270102a" alt="" draggable="false" aria-hidden="true">
         <div class="dk-candle-wrap" aria-hidden="true">
-          <img class="dk-candle-flame" src="images/desk-candle-flame.webp?v=270102b" alt="" draggable="false">
+          <img class="dk-candle-flame" src="images/desk-candle-flame.webp?v=270102c" alt="" draggable="false">
           <img id="dkCandleImg" src="images/sr-c1.webp" alt="" draggable="false">
         </div>
         <div class="dk-reel r1" aria-hidden="true"></div>
