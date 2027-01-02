@@ -187,8 +187,9 @@ html.dk-forced-dark body{
              radial-gradient(ellipse 42% 72% at 52% 98%,rgba(28,42,44,.88),transparent 72%),
              radial-gradient(ellipse 38% 60% at 86% 94%,rgba(36,50,46,.82),transparent 70%)}
 .dk-stage[data-phase="night"] .dk-hills{opacity:.92;filter:brightness(.55)}
-.dk-sun{position:absolute;width:44px;height:44px;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;z-index:2;display:none;background:radial-gradient(circle at 50% 50%,#fffbe6 0%,#ffe7a0 28%,rgba(255,204,112,.45) 56%,rgba(255,176,88,0) 78%);transition:left .8s ease,top .8s ease,background .8s ease,opacity .5s ease;will-change:left,top}
-.dk-sun.low{background:radial-gradient(circle at 50% 50%,#fff2d2 0%,#ffbe76 32%,rgba(246,144,78,.48) 60%,rgba(235,112,64,0) 80%)}
+.dk-sun-sky{position:absolute;inset:0;pointer-events:none;z-index:2;clip-path:polygon(0% 0%, 100% 0%, 99.8% 47.8%, 97.0% 47.8%, 94.4% 50.4%, 91.6% 47.8%, 88.8% 47.8%, 85.9% 47.8%, 83.1% 47.8%, 80.5% 47.8%, 77.7% 47.8%, 74.8% 47.8%, 72.2% 47.8%, 69.4% 47.8%, 66.6% 58.4%, 63.7% 61.0%, 60.9% 47.8%, 58.3% 47.8%, 55.5% 47.8%, 52.7% 47.8%, 50.0% 47.8%, 47.2% 47.8%, 44.4% 47.8%, 41.6% 48.1%, 38.8% 57.9%, 36.1% 60.2%, 33.3% 66.4%, 30.5% 65.1%, 27.8% 47.8%, 25.0% 47.8%, 22.2% 47.8%, 19.4% 47.8%, 16.6% 47.8%, 13.9% 47.8%, 11.1% 47.8%, 8.3% 48.1%, 5.6% 47.8%, 2.8% 47.8%, 0.0% 73.9%)}
+.dk-sun{position:absolute;width:168px;height:168px;transform:translate(-50%,-50%);pointer-events:none;display:none;background:radial-gradient(circle at 50% 50%,rgba(255,250,232,.78) 0%,rgba(255,244,210,.62) 5%,rgba(255,232,182,.26) 13%,rgba(255,214,148,.10) 30%,rgba(255,204,132,0) 64%);transition:left .8s ease,top .8s ease,background .8s ease,opacity .5s ease;will-change:left,top}
+.dk-sun.low{background:radial-gradient(circle at 50% 50%,rgba(255,244,218,.74) 0%,rgba(255,222,168,.54) 5.5%,rgba(250,192,126,.24) 14%,rgba(242,168,108,.09) 32%,rgba(238,148,92,0) 66%)}
 .dk-moon{position:absolute;left:calc(61.5% - 12px);top:calc(25.5% - 12px);width:48px;height:48px;z-index:5;opacity:0;pointer-events:none;transition:opacity .8s ease;filter:drop-shadow(0 0 5px rgba(255,246,216,.95)) drop-shadow(0 0 13px rgba(255,240,200,.55));-webkit-mask-image:radial-gradient(circle at center,#000 52%,rgba(0,0,0,.55) 68%,transparent 78%);mask-image:radial-gradient(circle at center,#000 52%,rgba(0,0,0,.55) 68%,transparent 78%)}
 .dk-moon svg{width:24px;height:24px;display:block;margin:12px}
 .dk-stage[data-phase="night"] .dk-moon{opacity:1}
@@ -553,7 +554,7 @@ export function mountDesk(panelEl, ctx = {}){
           <div class="dk-outside" id="dkOutside" aria-hidden="true">
             <img class="dk-outside-img" src="images/desk-outside-winter.webp?v=270102a" alt="" draggable="false">
             <div class="dk-sky"></div>
-            <div class="dk-sun" id="dkSun" aria-hidden="true"></div>
+            <div class="dk-sun-sky" aria-hidden="true"><div class="dk-sun" id="dkSun" aria-hidden="true"></div></div>
             <div class="dk-hills"></div>
             <div class="dk-stars">${buildStarsHtml()}</div>
           </div>
