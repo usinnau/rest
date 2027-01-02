@@ -1,4 +1,4 @@
-/* desk.js v270102-1664b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
+/* desk.js v270102-1665b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -587,8 +587,8 @@ body.dark .dk-alarm-time{background:#1c1712;color:#f3e8d6}
 .dk-alarm-toggle.on{background:#b78436;color:#fff}
 .dk-alarm-count{display:flex;align-items:center;justify-content:center;gap:5px;padding:2px 0 0}
 .dk-alarm-count .dk-ac-label{font-size:12px;font-weight:700;opacity:.75;margin-right:2px}
-.dk-alarm-count .dk-flip-card{flex:0 0 52px;height:56px;font-size:32px;border-radius:6px}
-.dk-alarm-count .dk-flip-colon{font-size:24px}
+.dk-alarm-count .dk-flip-card{flex:0 0 46px;height:50px;font-size:28px;border-radius:6px}
+.dk-alarm-count .dk-flip-colon{font-size:21px}
 .dk-alarm-count[hidden]{display:none !important}
 .dk-alarm-note{font-size:11px;opacity:.65;text-align:center;line-height:1.45;margin:2px 0 0}
 
@@ -598,8 +598,8 @@ body.dark .dk-alarm-time{background:#1c1712;color:#f3e8d6}
 #dkAlarmBody .dk-alarm-row{margin:0 !important}
 #dkAlarmBody .dk-alarm-count{display:flex;align-items:center;justify-content:center;gap:5px;padding:2px 0 0}
 .dk-alarm-count .dk-ac-label{font-size:12px;font-weight:700;opacity:.75;margin-right:2px}
-.dk-alarm-count .dk-flip-card{flex:0 0 52px;height:56px;font-size:32px;border-radius:6px}
-.dk-alarm-count .dk-flip-colon{font-size:24px}
+.dk-alarm-count .dk-flip-card{flex:0 0 46px;height:50px;font-size:28px;border-radius:6px}
+.dk-alarm-count .dk-flip-colon{font-size:21px}
 .dk-alarm-count[hidden]{display:none !important}
 .dk-alarm-note{margin:2px 0 0 !important}
 .dk-alarm-ring[hidden],#dkAlarmBody[hidden]{display:none !important}
@@ -2409,6 +2409,27 @@ function playWindowBump(kind){
     }, 580);
   }
   let lastAcH = '', lastAcM = '', lastAcS = '';
+  let flipAudioCtx = null;
+  function playFlipTick(){
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!flipAudioCtx) flipAudioCtx = new AC();
+      if (flipAudioCtx.state === 'suspended') flipAudioCtx.resume();
+      const t = flipAudioCtx.currentTime;
+      const dur = 0.045;
+      const buf = flipAudioCtx.createBuffer(1, Math.ceil(flipAudioCtx.sampleRate * dur), flipAudioCtx.sampleRate);
+      const ch = buf.getChannelData(0);
+      for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / ch.length, 2.2);
+      const src = flipAudioCtx.createBufferSource(); src.buffer = buf;
+      const bp = flipAudioCtx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2400; bp.Q.value = 1.1;
+      const g = flipAudioCtx.createGain();
+      g.gain.setValueAtTime(0.16, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      src.connect(bp); bp.connect(g); g.connect(flipAudioCtx.destination);
+      src.start(t);
+    } catch(e){}
+  }
   function syncAlarmCount(){
     const el = $('dkAlarmCount'); if (!el) return;
     const a = getAlarmState();
@@ -2425,6 +2446,7 @@ function playWindowBump(kind){
     const hh = Math.floor(sec / 3600), mm = Math.floor(sec % 3600 / 60), ss = sec % 60;
     setFlipCard($('dkAcH'), pad2(hh), lastAcH); lastAcH = pad2(hh);
     setFlipCard($('dkAcM'), pad2(mm), lastAcM); lastAcM = pad2(mm);
+    if (lastAcS && lastAcS !== pad2(ss) && el.offsetParent) playFlipTick();
     setFlipCard($('dkAcS'), pad2(ss), lastAcS); lastAcS = pad2(ss);
     el.hidden = false;
   }
