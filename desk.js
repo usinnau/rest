@@ -1,4 +1,4 @@
-/* desk.js v270102-1690b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
+/* desk.js v270102-1691b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -1568,7 +1568,7 @@ export function mountDesk(panelEl, ctx = {}){
         <div id="dkMemoCal" hidden style="margin:8px 0"></div>
         <textarea class="dk-memo-ta" id="dkMemoTa" placeholder="오늘 마음에 남은 한 줄을 조용히 적어 보세요. (내 폰에만 저장됩니다)">${esc(m.text || '')}</textarea>
         <div class="dk-memo-actions">
-          ${st.memos.length > 1 ? '<button type="button" class="dk-btn-del" id="dkMemoDel"' + (String(m.text || '').trim() ? '' : ' hidden') + '>이 쪽 지우기</button>' : ''}
+          ${st.memos.length > 1 ? '<button type="button" class="dk-btn-del" id="dkMemoDel"' + ((String(m.text || '').trim() || st.memos.filter(x => x.date === m.date).length > 1) ? '' : ' hidden') + '>이 쪽 지우기</button>' : ''}
           <button type="button" class="dk-btn-gold" id="dkMemoSave">저장</button>
         </div>
       `;
@@ -1616,7 +1616,7 @@ export function mountDesk(panelEl, ctx = {}){
       ta.addEventListener('touchstart', e => { const t = e.touches[0]; taSx = t.clientX; taSy = t.clientY; }, { passive: true });
       ta.addEventListener('touchmove', e => { if (taSx == null) return; const t = e.touches[0]; if (Math.abs(t.clientX - taSx) > 24 && Math.abs(t.clientX - taSx) > Math.abs(t.clientY - taSy) * 1.4) e.preventDefault(); }, { passive: false });
       ta.addEventListener('touchend', e => { if (taSx == null) return; const t = e.changedTouches[0]; const dx = t.clientX - taSx, dy = t.clientY - taSy; taSx = taSy = null; if (Math.abs(dx) >= 58 && Math.abs(dx) > Math.abs(dy) * 1.4) stepBook(dx < 0 ? 1 : -1); }, { passive: true });
-      ta.addEventListener('input', () => { m.text = ta.value; saveState(st); const db = bookBody.querySelector('#dkMemoDel'); if (db) db.hidden = !String(ta.value || '').trim(); });
+      ta.addEventListener('input', () => { m.text = ta.value; saveState(st); const db = bookBody.querySelector('#dkMemoDel'); if (db) db.hidden = !(String(ta.value || '').trim() || st.memos.filter(x => x.date === m.date).length > 1); });
       bookBody.querySelector('#dkMemoSave').addEventListener('click', e => { e.stopPropagation();
         m.text = ta.value; saveState(st); toast('내 방 메모장에 저장했습니다.');
       });
