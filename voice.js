@@ -294,8 +294,8 @@ const VC_CSS = `  .vc-wrap{display:grid;gap:14px;margin-top:4px;min-width:0;max-
   .vc-pend-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-soft)}
   .vc-adm-note{margin:2px 0 0;font-size:11px;color:var(--ink-faint)}
   /* ---------- 맨 하단 미니 플레이어 (재생 중 다른 탭에 있을 때만, body 에 붙어 탭을 따라다님) ---------- */
-  .vc-mini{position:fixed;left:50%;bottom:0;transform:translateX(-50%);transition:transform .45s ease,opacity .45s ease;width:min(100%,520px);z-index:93;display:block;padding:0 0 env(safe-area-inset-bottom,0px);border:1px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0;background:linear-gradient(180deg,var(--card),var(--card-2));box-shadow:0 -10px 28px -18px rgba(36,33,29,.5);color:var(--ink);font-family:var(--sans);forced-color-adjust:none;-webkit-print-color-adjust:exact}
-  .vc-mini.leaving{transform:translate(-50%,110%);opacity:0}
+  .vc-mini{position:fixed;left:50%;bottom:0;transform:translateX(-50%);opacity:1;transition:opacity .32s ease;width:min(100%,520px);z-index:93;display:block;padding:0 0 env(safe-area-inset-bottom,0px);border:1px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0;background:linear-gradient(180deg,var(--card),var(--card-2));box-shadow:0 -10px 28px -18px rgba(36,33,29,.5);color:var(--ink);font-family:var(--sans);forced-color-adjust:none;-webkit-print-color-adjust:exact}
+  .vc-mini.leaving{opacity:0}
   .vc-mini-pause-wrap{position:relative;flex:none;display:grid;place-items:center}
   .vc-mini-arrow{position:absolute;bottom:100%;left:50%;width:20px;height:20px;margin-bottom:2px;color:var(--gold);pointer-events:none;animation:vcArrowBounce 1s ease-in-out 3,vcArrowGone .3s ease 3s forwards}
   .vc-mini-arrow svg{width:20px;height:20px;display:block}
@@ -1621,14 +1621,14 @@ export function mountVoice(panelEl, ctx){
       const title = t.title || '무제';
       const cue = cueAt(t);
       const label = (cue && cue.line) || title;
-      if (mini.hidden){ mini.hidden = false; document.body.classList.add('vc-mini-on'); }
+      if (mini.hidden){ mini.classList.add('leaving'); mini.hidden = false; document.body.classList.add('vc-mini-on'); requestAnimationFrame(() => requestAnimationFrame(() => mini.classList.remove('leaving'))); }
       (t.kind === 'narration' ? setFlowNarration : setFlowSong)(miniTitle, label, cue ? cue.start : 0, cue ? cue.end : 0, !!(cue && cue.last));
       miniMain.setAttribute('aria-label', title + ' · 음성공양으로 돌아가기');
       miniPause.innerHTML = playing ? VC_ICO.pause : VC_ICO.play;
       const ar = mini.querySelector('#vcMiniArrow'); if (ar) ar.hidden = !(resumeRestored && !playing);
       miniPause.setAttribute('aria-label', playing ? '일시정지' : '재생');
       miniLoop.setAttribute('aria-pressed', String(loop));
-      if (mini.hidden){ mini.hidden = false; document.body.classList.add('vc-mini-on'); }
+      if (mini.hidden){ mini.classList.add('leaving'); mini.hidden = false; document.body.classList.add('vc-mini-on'); requestAnimationFrame(() => requestAnimationFrame(() => mini.classList.remove('leaving'))); }
       paintMiniProgress();
     } else if (!mini.hidden){
       mini.hidden = true;
