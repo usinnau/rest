@@ -842,6 +842,16 @@ export function mountDesk(panelEl, ctx = {}){
             </div>
             <div id="dkAlarmBody" hidden>
               <div class="dk-alarm-row" style="margin-top:8px">
+                <span>울림</span>
+                <select id="dkAlarmDur" class="dk-mfont-sel" aria-label="알람 울림 시간">
+                  <option value="10">10초</option>
+                  <option value="20">20초</option>
+                  <option value="30">30초</option>
+                  <option value="60">1분</option>
+                  <option value="180">3분</option>
+                </select>
+              </div>
+              <div class="dk-alarm-row">
                 <span>시간</span>
                 <div style="display:flex;align-items:center;gap:6px">
                   <select id="dkAlarmQuick" class="dk-mfont-sel" aria-label="현재 기준 빠른 알람">
@@ -856,16 +866,6 @@ export function mountDesk(panelEl, ctx = {}){
                   </select>
                   <input type="time" class="dk-alarm-time" id="dkAlarmTime">
                 </div>
-              </div>
-              <div class="dk-alarm-row">
-                <span>울림</span>
-                <select id="dkAlarmDur" class="dk-mfont-sel" aria-label="알람 울림 시간">
-                  <option value="10">10초</option>
-                  <option value="20">20초</option>
-                  <option value="30">30초</option>
-                  <option value="60">1분</option>
-                  <option value="180">3분</option>
-                </select>
               </div>
               <div class="dk-alarm-row">
                 <span>알람음</span>
