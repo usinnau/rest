@@ -1,4 +1,4 @@
-/* desk.js v270102-1686b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
+/* desk.js v270102-1687b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -1583,7 +1583,7 @@ export function mountDesk(panelEl, ctx = {}){
         if (!calBox.hidden) { calBox.hidden = true; return; }
         const base = (m.date || new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date())).split('-').map(Number);
         let cy = base[0], cm = base[1];
-        const written = new Set(st.memos.filter(x => String(x.text || '').trim()).map(x => x.date));
+        const written = {}; st.memos.forEach(x => { if (String(x.text || '').trim()) written[x.date] = (written[x.date] || 0) + 1; });
         const draw = () => {
           const first = new Date(cy, cm - 1, 1).getDay();
           const days = new Date(cy, cm, 0).getDate();
@@ -1591,7 +1591,7 @@ export function mountDesk(panelEl, ctx = {}){
           for (let i = 0; i < first; i++) h += '<span></span>';
           for (let d = 1; d <= days; d++) {
             const ds = cy + '-' + String(cm).padStart(2, '0') + '-' + String(d).padStart(2, '0');
-            const dot = written.has(ds) ? '<span style="display:block;font-size:8px;line-height:1;color:#c9a24a">●</span>' : '<span style="display:block;font-size:8px;line-height:1">&nbsp;</span>';
+            const cnt = written[ds] || 0; const dot = cnt ? '<span style="display:block;font-size:8px;line-height:1;color:#c9a24a">●' + (cnt > 1 ? '+' + cnt : '') + '</span>' : '<span style="display:block;font-size:8px;line-height:1">&nbsp;</span>';
             const cur = ds === m.date ? 'background:rgba(201,162,74,.25);border-radius:8px;' : '';
             h += '<button type="button" data-day="' + ds + '" style="border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;padding:3px 0;' + cur + '">' + d + dot + '</button>';
           }
@@ -1612,6 +1612,10 @@ export function mountDesk(panelEl, ctx = {}){
         draw(); calBox.hidden = false;
       });
       const ta = bookBody.querySelector('#dkMemoTa');
+      let taSx = null, taSy = null;
+      ta.addEventListener('touchstart', e => { const t = e.touches[0]; taSx = t.clientX; taSy = t.clientY; }, { passive: true });
+      ta.addEventListener('touchmove', e => { if (taSx == null) return; const t = e.touches[0]; if (Math.abs(t.clientX - taSx) > 24 && Math.abs(t.clientX - taSx) > Math.abs(t.clientY - taSy) * 1.4) e.preventDefault(); }, { passive: false });
+      ta.addEventListener('touchend', e => { if (taSx == null) return; const t = e.changedTouches[0]; const dx = t.clientX - taSx, dy = t.clientY - taSy; taSx = taSy = null; if (Math.abs(dx) >= 58 && Math.abs(dx) > Math.abs(dy) * 1.4) stepBook(dx < 0 ? 1 : -1); }, { passive: true });
       ta.addEventListener('input', () => { m.text = ta.value; saveState(st); const db = bookBody.querySelector('#dkMemoDel'); if (db) db.hidden = !String(ta.value || '').trim(); });
       bookBody.querySelector('#dkMemoSave').addEventListener('click', e => { e.stopPropagation();
         m.text = ta.value; saveState(st); toast('내 방 메모장에 저장했습니다.');
