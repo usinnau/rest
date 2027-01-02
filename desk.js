@@ -628,7 +628,7 @@ export function mountDesk(panelEl, ctx = {}){
   function rebuildFrameList(){
     const seen = new Set();
     const out = [];
-    const curImg = frameList[frameIdx] ? frameList[frameIdx].img : '';
+    const curImg = (frameList[frameIdx] && frameList[frameIdx].img) || st.frameImg || '';
     const push = it => {
       if (!it || !it.img || seen.has(it.img)) return;
       seen.add(it.img);
@@ -1112,7 +1112,7 @@ export function mountDesk(panelEl, ctx = {}){
           tracks = items.filter(t => t && !t.hidden && (t.src || t.audio)).map(t => Object.assign({}, t, { audio: t.src || t.audio }));
           voiceFrameImgs = items.filter(t => t && !t.hidden && t.bg).map(t => ({ img: t.bg, title: t.title || '음성공양' }));
           rebuildFrameList();
-          if (st.frameImg && frameList.length) { const sv = frameList.findIndex(it => it.img === st.frameImg); if (sv >= 0) paintWallFrame(sv); }
+          if (st.frameImg && frameList.length) { const sv = frameList.findIndex(it => it.img === st.frameImg); if (sv >= 0) frameIdx = sv; }
           return tracks;
         })
         .catch(() => { tracks = []; return tracks; });
@@ -1122,18 +1122,24 @@ export function mountDesk(panelEl, ctx = {}){
 
   /* 벽 액자: 고정(저장된 그림) 또는 입장 시 랜덤 1장, 모달에서 슬라이드/손 넘김/탭 고정 저장 */
   let frameSliding = false;
-  function paintWallFrame(idx){
-    if (!frameList.length) return;
-    frameIdx = ((idx % frameList.length) + frameList.length) % frameList.length;
-    const it = frameList[frameIdx];
+  function paintWallFrameUrl(url, pos){
+    if (!url) return;
     const a = $('dkFrameA'), b = $('dkFrameB');
     const nextEl = frameLayer === 0 ? b : a;
     const prevEl = frameLayer === 0 ? a : b;
     frameLayer = 1 - frameLayer;
+    nextEl.style.objectPosition = pos || '50% 50%';
+    const show = () => { nextEl.classList.add('on'); prevEl.classList.remove('on'); };
+    nextEl.onload = show;
+    nextEl.src = url;
+    if (nextEl.complete && nextEl.naturalWidth > 0) show();
+  }
+  function paintWallFrame(idx){
+    if (!frameList.length) return;
+    frameIdx = ((idx % frameList.length) + frameList.length) % frameList.length;
+    const it = frameList[frameIdx];
     const pos = (st.frameImg === it.img && st.framePos) ? st.framePos : '50% 50%';
-    nextEl.style.objectPosition = pos;
-    nextEl.onload = () => { nextEl.classList.add('on'); prevEl.classList.remove('on'); };
-    nextEl.src = it.img;
+    paintWallFrameUrl(it.img, pos);
   }
   function showFrame(idx){
     if (!frameList.length) return;
@@ -1145,9 +1151,15 @@ export function mountDesk(panelEl, ctx = {}){
     }
   }
   function initWallFrame(){
+    /* 저장된 액자가 있으면 frameList 로딩 전에도 0.0초 즉시 걸고(깜빡임·유실 방지), 없을 때만 랜덤 1장 */
+    if (st.frameImg) {
+      paintWallFrameUrl(st.frameImg, st.framePos || '50% 50%');
+      const saved = frameList.findIndex(it => it.img === st.frameImg);
+      if (saved >= 0) frameIdx = saved;
+      return;
+    }
     if (!frameList.length) return;
-    const saved = st.frameImg ? frameList.findIndex(it => it.img === st.frameImg) : -1;
-    const pick = saved >= 0 ? saved : Math.floor(Math.random() * frameList.length);
+    const pick = Math.floor(Math.random() * frameList.length);
     paintWallFrame(pick);
   }
   function startFrameSlide(){
@@ -1933,9 +1945,11 @@ function playWindowBump(kind){
   window.addEventListener('deviceorientation', onTilt, true);
   $('dkBtnFrame').addEventListener('click', () => {
     if (!tracks) loadTracks();
-    if (!frameList.length) return;
-    const it = frameList[frameIdx] || frameList[0];
+    if (!frameList.length && !st.frameImg) return;
+    const it = frameList[frameIdx] || frameList[0] || { img: st.frameImg, title: '' };
+    const wasHidden = $('dkOvFrame').hidden;
     $('dkOvFrame').hidden = false;
+    if (wasHidden) pushOvHist('frame');
     $('dkFrameFullImg').src = it.img;
     $('dkFrameFullCap').textContent = it.title || it.date || '';
   });
@@ -2149,16 +2163,22 @@ function playWindowBump(kind){
     paintWallFrame(frameIdx);
     exitCropMode();
     stopFrameSlide();
-    $('dkOvFrame').hidden = true;
+    closeFrameOverlay(false);
     $('dkOvClock').hidden = true;
     buzz(14);
     toast('벽 액자에 걸었어요.');
   });
-  $('dkFrameClose').addEventListener('click', () => { exitCropMode(); stopFrameSlide(); $('dkOvFrame').hidden = true; });
+  function closeFrameOverlay(fromPop){
+    exitCropMode();
+    stopFrameSlide();
+    $('dkOvFrame').hidden = true;
+    if (!fromPop && _ovHistDepth > 0) popOvHist();
+  }
+  $('dkFrameClose').addEventListener('click', () => closeFrameOverlay(false));
   $('dkFrameSlide').addEventListener('click', () => { if (frameSliding) stopFrameSlide(); else startFrameSlide(); });
   $('dkFramePrev').addEventListener('click', () => { exitCropMode(); showFrame(frameIdx - 1); if (frameSliding) startFrameSlide(); });
   $('dkFrameNext').addEventListener('click', () => { exitCropMode(); showFrame(frameIdx + 1); if (frameSliding) startFrameSlide(); });
-  $('dkOvFrame').addEventListener('click', e => { if (e.target === $('dkOvFrame')) { exitCropMode(); stopFrameSlide(); $('dkOvFrame').hidden = true; } });
+  $('dkOvFrame').addEventListener('click', e => { if (e.target === $('dkOvFrame')) closeFrameOverlay(false); });
   let fmX = null, fmMoved = false;
   frameMat.addEventListener('touchstart', e => {
     if (cropMode) { fmX = null; return; }
@@ -2493,6 +2513,7 @@ function playWindowBump(kind){
   function handlePopState(){
     if (_ignorePopOnce) { _ignorePopOnce = false; return true; }
     if (!$('dkOvClock').hidden)  { if (_ovHistDepth > 0) _ovHistDepth--; closeClockOverlay(true); return true; }
+    if (!$('dkOvFrame').hidden)  { if (cropMode) { exitCropMode(); pushOvHist('frame'); return true; } if (_ovHistDepth > 0) _ovHistDepth--; closeFrameOverlay(true); return true; }
     if (!_ovHistDepth && (_pullTimer || _activeBookImg)) { closeBookOverlay(true); return true; }
     if (!$('dkOvBook').hidden || _pullTimer || _activeBookImg) { if (_ovHistDepth > 0) _ovHistDepth--; closeBookOverlay(true); return true; }
     if (!$('dkOvTracks').hidden) { $('dkOvTracks').hidden = true; return true; }
