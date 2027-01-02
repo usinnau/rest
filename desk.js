@@ -497,18 +497,18 @@ body.dark .dk-memo-ta{background:rgba(0,0,0,.22)}
 .dk-clock-analog-mini > img:first-child{width:100%;height:100%;display:block;pointer-events:none}
 .dk-clock-analog-mini{display:block;position:relative;width:100%;height:100%}
 .dk-clock-btn.is-flip .dk-clock-analog-mini{display:none}
-.dk-clock-flip-mini{display:none;position:absolute;left:50%;bottom:8%;transform:translateX(-50%);width:142%;aspect-ratio:1.6204;pointer-events:none}
+.dk-clock-flip-mini{display:none;position:absolute;left:50%;bottom:8%;transform:translateX(-50%);width:154%;aspect-ratio:1.6204;pointer-events:none}
 .dk-clock-btn.is-flip .dk-clock-flip-mini{display:block}
 .dk-mf-case-img{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .dk-mf-cavity{position:absolute;left:4.9%;top:8.0%;width:89.9%;height:81.9%;display:flex;align-items:center;justify-content:center;gap:2.5px}
 .dk-mf-colon{color:#e0c390;font-family:'Hahmlet',serif;font-size:12px;font-weight:700;line-height:1;animation:dkColBlink 1.2s ease-in-out infinite}
-.dk-mf-card{box-sizing:content-box;position:relative;width:27px;height:28px;border-radius:4px;background:#231c15;color:#f7ecda;font-family:'Hahmlet',serif;font-size:15px;font-weight:700;line-height:28px;text-align:center;font-variant-numeric:tabular-nums;border:0;box-shadow:0 2px 5px rgba(0,0,0,.4);perspective:140px;flex:0 0 auto}
+.dk-mf-card{box-sizing:content-box;position:relative;width:23px;height:25px;border-radius:3px;background:#231c15;color:#f7ecda;font-family:'Hahmlet',serif;font-size:13px;font-weight:700;line-height:25px;text-align:center;font-variant-numeric:tabular-nums;border:0;box-shadow:0 2px 5px rgba(0,0,0,.4);perspective:140px;flex:0 0 auto}
 .dk-mf-card::after{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(12,8,4,.8);z-index:6;transform:translateY(-50%)}
-.dk-mf-top,.dk-mf-bot,.dk-mf-ft,.dk-mf-fb{box-sizing:content-box;position:absolute;left:0;right:0;height:14px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.dk-mf-top,.dk-mf-bot,.dk-mf-ft,.dk-mf-fb{box-sizing:content-box;position:absolute;left:0;right:0;height:12.5px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .dk-mf-top,.dk-mf-ft{top:0;border-radius:4px 4px 0 0;background:linear-gradient(180deg,#30271e 0%,#241d16 100%);transform-origin:50% 100%}
 .dk-mf-bot,.dk-mf-fb{bottom:0;border-radius:0 0 4px 4px;background:linear-gradient(180deg,#1f1812 0%,#282018 100%);transform-origin:50% 0%}
-.dk-mf-top span,.dk-mf-ft span{position:absolute;left:0;right:0;top:0;height:28px;line-height:28px;display:block;text-align:center}
-.dk-mf-bot span,.dk-mf-fb span{position:absolute;left:0;right:0;bottom:0;height:28px;line-height:28px;display:block;text-align:center}
+.dk-mf-top span,.dk-mf-ft span{position:absolute;left:0;right:0;top:0;height:25px;line-height:25px;display:block;text-align:center}
+.dk-mf-bot span,.dk-mf-fb span{position:absolute;left:0;right:0;bottom:0;height:25px;line-height:25px;display:block;text-align:center}
 .dk-mf-ft{z-index:4;transform:rotateX(0deg)}
 .dk-mf-fb{z-index:3;transform:rotateX(90deg)}
 .dk-mf-card:not(.is-flipping) .dk-mf-ft,.dk-mf-card:not(.is-flipping) .dk-mf-fb{visibility:hidden}
