@@ -690,7 +690,7 @@ export function mountVoice(panelEl, ctx){
     resize();
     const N = kind === 'rain' ? 42 : 26;
     const ps = Array.from({length:N}, () => ({ x:Math.random(), y:Math.random(), r:.5+Math.random(), s:.4+Math.random(), a:Math.random()*6.28, o:.35+Math.random()*.5 }));
-    const colors = { snow:'255,255,255', rain:'170,195,220', petal:'246,183,200', leaf:'205,140,70' };
+    const colors = { snow:'255,255,255', rain:'170,195,220', petal:'246,183,200', leaf:'205,140,70', star:'255,240,190', firefly:'190,240,150', lotus:'240,170,195', fog:'220,225,230', sun:'255,215,140' };
     const col = colors[kind] || colors.snow;
     let last = performance.now();
     const tick = now => {
@@ -706,6 +706,8 @@ export function mountVoice(panelEl, ctx){
         g.strokeStyle = 'rgba(' + col + ',' + q.o + ')';
         if (kind === 'rain'){ g.beginPath(); g.moveTo(x,y); g.lineTo(x-2,y+11*q.r); g.lineWidth = 1; g.stroke(); }
         else if (kind === 'snow'){ g.beginPath(); g.arc(x,y,2.6*q.r,0,6.29); g.fill(); }
+        else if (kind === 'star' || kind === 'firefly'){ const tw=.35+.65*Math.abs(Math.sin(now*.002+q.a)); g.fillStyle='rgba(' + col + ',' + (q.o*tw) + ')'; g.beginPath(); g.arc(x,y,(kind==='firefly'?3.2:2.2)*q.r,0,6.29); g.fill(); }
+        else if (kind === 'fog' || kind === 'sun'){ const gr=g.createRadialGradient(x,y,0,x,y,90*q.r); gr.addColorStop(0,'rgba(' + col + ',' + (q.o*.16) + ')'); gr.addColorStop(1,'rgba(' + col + ',0)'); g.fillStyle=gr; g.beginPath(); g.arc(x,y,90*q.r,0,6.29); g.fill(); }
         else { g.save(); g.translate(x,y); g.rotate(q.a + now*.0006); g.beginPath(); g.ellipse(0,0,5*q.r,3*q.r,0,0,6.29); g.fill(); g.restore(); }
       });
       fxRaf = requestAnimationFrame(tick);
@@ -1197,7 +1199,7 @@ export function mountVoice(panelEl, ctx){
           const row = document.createElement('div');
           row.style.cssText = 'display:inline-flex;gap:6px;align-items:center;margin-top:14px;margin-left:6px;vertical-align:top';
           const selWrap=document.createElement('span'); selWrap.className='vc-share'; selWrap.style.marginTop='0'; selWrap.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>'; const sel = document.createElement('select'); sel.style.cssText='border:0;background:transparent;color:inherit;font:inherit;cursor:pointer'; sel.setAttribute('aria-label','화면 효과');
-          [['none','효과 없음'],['snow','눈'],['rain','비'],['petal','벚꽃'],['leaf','낙엽']].forEach(([v,name]) => { const o=document.createElement('option'); o.value=v; o.textContent=name; sel.appendChild(o); });
+          [['none','효과 없음'],['snow','눈'],['rain','비'],['petal','벚꽃'],['leaf','낙엽'],['star','별빛'],['firefly','반딧불'],['lotus','연꽃잎'],['fog','안개'],['sun','햇살']].forEach(([v,name]) => { const o=document.createElement('option'); o.value=v; o.textContent=name; sel.appendChild(o); });
           sel.value = t._effect || 'none';
           sel.addEventListener('change', async () => {
             const v = sel.value;
