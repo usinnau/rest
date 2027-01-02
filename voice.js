@@ -2525,7 +2525,7 @@ export function mountVoice(panelEl, ctx){
       }
     },
     /* 다른 메뉴로 옮겨도 노래는 조용히 이어집니다. 라디오·글 듣기가 시작될 때만 멈춥니다. */
-    close(){ vcOpen = false; const cb = $('#vcConfirmBg'); if (cb) cb.hidden = true; updateMini(); },
+    close(){ stopFx(); vcOpen = false; const cb = $('#vcConfirmBg'); if (cb) cb.hidden = true; updateMini(); },
     isOpen(){ return vcOpen; },
     handlePopState(){
       if (!vcOpen || view === 'list') return false;
