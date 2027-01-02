@@ -455,9 +455,13 @@ body.dark .dk-memo-ta{background:rgba(0,0,0,.22)}
 .dk-nk-pali summary{cursor:pointer;list-style:none;color:#8c6a32;font-weight:600;display:inline-block}
 .dk-nk-pali p{margin:4px 0 0;font-style:italic;line-height:1.6}
 
-.dk-frame-prog{height:3px;background:rgba(255,235,200,.18);border-radius:999px;overflow:hidden;margin-top:8px}
+.dk-frame-prog{height:2px;background:rgba(255,235,200,.14);border-radius:999px;overflow:hidden;margin-top:8px;opacity:0;transition:opacity .2s}
+.dk-frame-prog.run{opacity:1}
 .dk-frame-prog>i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#d8a856,#f5cf84);border-radius:999px}
 .dk-frame-prog.run>i{animation:dkSlideProg 4s linear infinite}
+.dk-frame-btns{display:flex;gap:6px;flex:0 0 auto;align-items:center}
+.dk-fr-btn{width:30px;height:30px;padding:0;border-radius:999px;border:1px solid rgba(255,235,200,.32);background:rgba(255,245,225,.06);color:#f3e8d6;font-size:15px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background .15s}
+.dk-fr-btn:active{background:rgba(255,235,200,.22)}
 @keyframes dkSlideProg{from{width:0%}to{width:100%}}
 .dk-frame-tip{text-align:center;font-size:11px;color:rgba(243,232,214,.72);margin-top:5px}
 .dk-scroll-txt{display:inline-block;line-height:1;transition:letter-spacing .2s}
@@ -613,6 +617,25 @@ export function mountDesk(panelEl, ctx = {}){
 
   /* 액자 슬라이드 */
   let frameList = [];
+  let postFrameImgs = [];
+  let voiceFrameImgs = [];
+  function rebuildFrameList(){
+    const seen = new Set();
+    const out = [];
+    const curImg = frameList[frameIdx] ? frameList[frameIdx].img : '';
+    const push = it => {
+      if (!it || !it.img || seen.has(it.img)) return;
+      seen.add(it.img);
+      out.push(it);
+    };
+    postFrameImgs.forEach(push);
+    voiceFrameImgs.forEach(push);
+    frameList = out;
+    if (curImg) {
+      const ni = frameList.findIndex(it => it.img === curImg);
+      if (ni >= 0) frameIdx = ni;
+    }
+  }
   let frameIdx = 0;
   let frameTimer = null;
   let frameLayer = 0;
@@ -847,18 +870,17 @@ export function mountDesk(panelEl, ctx = {}){
     </div>
     <div class="dk-ov" id="dkOvFrame" hidden>
       <div class="dk-frame-full">
-        <div class="dk-frame-mat" id="dkFrameMat" style="cursor:pointer"><img id="dkFrameFullImg" alt=""></div>
+        <div class="dk-frame-mat" id="dkFrameMat" style="cursor:pointer" title="벽 액자에 걸기"><img id="dkFrameFullImg" alt=""></div>
         <div class="dk-frame-prog" id="dkFrameProg"><i></i></div>
         <div class="dk-frame-cap">
           <span id="dkFrameFullCap" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
-          <div style="display:flex;gap:5px;flex:0 0 auto">
-            <button type="button" class="dk-nav-btn" id="dkFramePrev" style="color:#f3e8d6;border-color:rgba(255,235,200,.4)">‹</button>
-            <button type="button" class="dk-nav-btn" id="dkFrameSlide" style="color:#f3e8d6;border-color:rgba(255,235,200,.4)">▶ 슬라이드</button>
-            <button type="button" class="dk-nav-btn" id="dkFrameNext" style="color:#f3e8d6;border-color:rgba(255,235,200,.4)">›</button>
-            <button type="button" class="dk-nav-btn" id="dkFrameClose" style="color:#f3e8d6;border-color:rgba(255,235,200,.4)">닫기</button>
+          <div class="dk-frame-btns">
+            <button type="button" class="dk-fr-btn" id="dkFramePrev" aria-label="이전 그림">‹</button>
+            <button type="button" class="dk-fr-btn" id="dkFrameSlide" aria-label="슬라이드 재생">▶</button>
+            <button type="button" class="dk-fr-btn" id="dkFrameNext" aria-label="다음 그림">›</button>
+            <button type="button" class="dk-fr-btn" id="dkFrameClose" aria-label="닫기">×</button>
           </div>
         </div>
-        <div class="dk-frame-tip">그림을 누르면 벽 액자에 고정 · 좌우로 넘겨 보기</div>
       </div>
     </div>
   `;
@@ -1023,7 +1045,7 @@ export function mountDesk(panelEl, ctx = {}){
             }
             posts.push({ ...it, _pageNo: 1, _hasPair: hasK });
           });
-          frameList = vis.filter(it => it.img).slice(0, 40);
+          postFrameImgs = vis.filter(it => it.img).slice(0, 40); rebuildFrameList();
           return posts;
         })
         .catch(() => { posts = []; frameList = []; return posts; });
@@ -1068,6 +1090,9 @@ export function mountDesk(panelEl, ctx = {}){
         .then(d => {
           const items = Array.isArray(d) ? d : (d.items || d.tracks || []);
           tracks = items.filter(t => t && !t.hidden && (t.src || t.audio)).map(t => Object.assign({}, t, { audio: t.src || t.audio }));
+          voiceFrameImgs = items.filter(t => t && !t.hidden && t.bg).map(t => ({ img: t.bg, title: t.title || '음성공양' }));
+          rebuildFrameList();
+          if (st.frameImg && frameList.length) { const sv = frameList.findIndex(it => it.img === st.frameImg); if (sv >= 0) paintWallFrame(sv); }
           return tracks;
         })
         .catch(() => { tracks = []; return tracks; });
@@ -1107,7 +1132,7 @@ export function mountDesk(panelEl, ctx = {}){
     stopFrameSlide();
     frameSliding = true;
     const btn = $('dkFrameSlide'), prog = $('dkFrameProg');
-    if (btn) btn.textContent = '❚❚ 멈춤';
+    if (btn) { btn.textContent = '❚❚'; btn.setAttribute('aria-label', '슬라이드 멈춤'); }
     if (prog) { prog.classList.remove('run'); void prog.offsetWidth; prog.classList.add('run'); }
     frameTimer = setInterval(() => {
       if (!openFlag || $('dkOvFrame').hidden) { stopFrameSlide(); return; }
@@ -1119,7 +1144,7 @@ export function mountDesk(panelEl, ctx = {}){
     frameSliding = false;
     if (frameTimer) { clearInterval(frameTimer); frameTimer = null; }
     const btn = $('dkFrameSlide'), prog = $('dkFrameProg');
-    if (btn) btn.textContent = '▶ 슬라이드';
+    if (btn) { btn.textContent = '▶'; btn.setAttribute('aria-label', '슬라이드 재생'); }
     if (prog) prog.classList.remove('run');
   }
 
@@ -1885,6 +1910,7 @@ function playWindowBump(kind){
   }
   window.addEventListener('deviceorientation', onTilt, true);
   $('dkBtnFrame').addEventListener('click', () => {
+    if (!tracks) loadTracks();
     if (!frameList.length) return;
     const it = frameList[frameIdx] || frameList[0];
     $('dkOvFrame').hidden = false;
