@@ -1,4 +1,4 @@
-/* desk.js v270102-1668b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
+/* desk.js v270102-1670b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -288,11 +288,11 @@ html.dk-forced-dark body{
 /* 투명 터치 영역들 */
 /* 세워진 연재 책 2권 (촛불 ~ 나무 기둥 사이 책상 위 안착) */
 .dk-book-img{position:absolute;height:auto;pointer-events:none;transform-origin:center center;transition:transform .8s cubic-bezier(.22,.8,.28,1),filter .5s ease,opacity .45s ease}
-.dk-book-tea{left:21.6%;top:62.4%;width:10.6%;z-index:3;filter:drop-shadow(0 3px 5px rgba(18,12,6,.45))}
-.dk-book-buddha{left:26.8%;top:61.6%;width:9.4%;z-index:3;filter:drop-shadow(0 3px 5px rgba(18,12,6,.45))}
-.dk-book-post{left:22.4%;top:75.2%;width:19.0%;z-index:4;filter:drop-shadow(0 2px 4px rgba(18,12,6,.38))}
-.dk-book-nikaya{left:37.6%;top:74.4%;width:17.4%;z-index:5;filter:drop-shadow(0 2px 4px rgba(18,12,6,.38))}
-.dk-book-memo{left:52.6%;top:75.0%;width:19.2%;z-index:6;filter:drop-shadow(0 3px 5px rgba(18,12,6,.42))}
+.dk-book-tea{left:21.6%;top:62.4%;width:10.6%;z-index:3;filter:brightness(var(--dk-b)) drop-shadow(0 3px 5px rgba(18,12,6,.45))}
+.dk-book-buddha{left:26.8%;top:61.6%;width:9.4%;z-index:3;filter:brightness(var(--dk-b)) drop-shadow(0 3px 5px rgba(18,12,6,.45))}
+.dk-book-post{left:22.4%;top:75.2%;width:19.0%;z-index:4;filter:brightness(var(--dk-b)) drop-shadow(0 2px 4px rgba(18,12,6,.38))}
+.dk-book-nikaya{left:37.6%;top:74.4%;width:17.4%;z-index:5;filter:brightness(var(--dk-b)) drop-shadow(0 2px 4px rgba(18,12,6,.38))}
+.dk-book-memo{left:52.6%;top:75.0%;width:19.2%;z-index:6;filter:brightness(var(--dk-b)) drop-shadow(0 3px 5px rgba(18,12,6,.42))}
 .dk-book-memo img{width:100%;height:auto;display:block;pointer-events:none}
 .dk-memo-yr{position:absolute;left:51.0%;top:42.5%;transform:translate(-50%,-50%) rotate(-14.2deg) skewX(28deg) scaleY(0.84);font-family:'Hahmlet','Noto Serif KR',serif;font-size:clamp(6.8px,1.75vw,9px);font-weight:600;letter-spacing:.08em;color:rgba(229,202,138,.88);text-shadow:0 1px 1px rgba(40,20,10,.45);pointer-events:none;white-space:nowrap;line-height:1}
 .dk-book-img.is-pulling{z-index:18 !important;will-change:transform;filter:brightness(1.06) drop-shadow(0 18px 26px rgba(10,6,3,.68)) !important}
