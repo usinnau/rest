@@ -1978,7 +1978,16 @@ function playWindowBump(kind){
   let clockTimer = null;
   let lastFlipH = '', lastFlipM = '';
   let lastAlarmFireKey = '';
-  let alarmCtx = null, alarmLoopTimer = null, alarmAutoStopTimer = null;
+  const ALARM_FILES = {
+    beep: 'audio/alarm-beep.mp3?v=270102a',
+    musicbox: 'audio/alarm-box1.mp3?v=270102a',
+    musicbox2: 'audio/alarm-box2.mp3?v=270102a'
+  };
+  const alarmAudio = new Audio();
+  alarmAudio.preload = 'none';
+  alarmAudio.loop = true;
+  let alarmLoadedKind = '';
+  let alarmAutoStopTimer = null, alarmPrevTimer = null;
 
   function pad2(n){ return String(n).padStart(2, '0'); }
   function getAlarmState(){
@@ -1988,6 +1997,14 @@ function playWindowBump(kind){
       time: typeof st.alarmTime === 'string' && /^\d{2}:\d{2}$/.test(st.alarmTime) ? st.alarmTime : '07:00',
       sound: st.alarmSound === 'musicbox2' ? 'musicbox2' : (st.alarmSound === 'musicbox' ? 'musicbox' : 'beep')
     };
+  }
+  function preloadAlarmAudio(kind){
+    const src = ALARM_FILES[kind] || ALARM_FILES.beep;
+    if (alarmLoadedKind === kind) return;
+    alarmLoadedKind = kind;
+    alarmAudio.preload = 'auto';
+    alarmAudio.src = src;
+    try { alarmAudio.load(); } catch(e){}
   }
   function setFlipCard(el, newVal, prevVal){
     if (!el) return;
@@ -2030,80 +2047,41 @@ function playWindowBump(kind){
     $('dkTabFlip').classList.toggle('on', isFlip);
     $('dkViewAnalog').hidden = isFlip;
     $('dkViewFlip').hidden = !isFlip;
+    /* 알람 켜져 있을 때만 해당 MP3 1개 미리 받기 (평소 0KB!) */
+    if (a.on) preloadAlarmAudio(a.sound);
   }
   function stopAlarmSound(){
-    if (alarmLoopTimer) { clearInterval(alarmLoopTimer); alarmLoopTimer = null; }
     if (alarmAutoStopTimer) { clearTimeout(alarmAutoStopTimer); alarmAutoStopTimer = null; }
+    if (alarmPrevTimer) { clearTimeout(alarmPrevTimer); alarmPrevTimer = null; }
+    try { alarmAudio.pause(); alarmAudio.currentTime = 0; } catch(e){}
     const ring = $('dkAlarmRing');
     if (ring) ring.hidden = true;
   }
   function playAlarmBurst(kind){
+    stopAlarmSound();
+    preloadAlarmAudio(kind);
+    alarmAudio.loop = false;
     try {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      if (!alarmCtx) alarmCtx = new AC();
-      if (alarmCtx.state === 'suspended') alarmCtx.resume();
-      const t0 = alarmCtx.currentTime;
-      if (kind === 'musicbox2') {
-        /* 오르골2: 맑고 영롱한 높은 음 산사 아르페지오 */
-        const notes2 = [659.25, 783.99, 987.77, 1046.50, 987.77, 783.99, 659.25, 587.33];
-        notes2.forEach((f, idx) => {
-          const osc = alarmCtx.createOscillator();
-          const g = alarmCtx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(f, t0 + idx * 0.30);
-          g.gain.setValueAtTime(0.0001, t0 + idx * 0.30);
-          g.gain.exponentialRampToValueAtTime(0.11, t0 + idx * 0.30 + 0.015);
-          g.gain.exponentialRampToValueAtTime(0.0001, t0 + idx * 0.30 + 0.85);
-          osc.connect(g); g.connect(alarmCtx.destination);
-          osc.start(t0 + idx * 0.30);
-          osc.stop(t0 + idx * 0.30 + 0.90);
-        });
-      } else if (kind === 'musicbox') {
-        const notes = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.0, 659.25];
-        notes.forEach((f, idx) => {
-          const osc = alarmCtx.createOscillator();
-          const g = alarmCtx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(f, t0 + idx * 0.28);
-          g.gain.setValueAtTime(0.0001, t0 + idx * 0.28);
-          g.gain.exponentialRampToValueAtTime(0.14, t0 + idx * 0.28 + 0.02);
-          g.gain.exponentialRampToValueAtTime(0.0001, t0 + idx * 0.28 + 0.72);
-          osc.connect(g); g.connect(alarmCtx.destination);
-          osc.start(t0 + idx * 0.28);
-          osc.stop(t0 + idx * 0.28 + 0.78);
-        });
-      } else {
-        /* 클래식 삐-삐-삐 전자 알람 */
-        [0, 0.16, 0.32].forEach(off => {
-          const osc = alarmCtx.createOscillator();
-          const g = alarmCtx.createGain();
-          osc.type = 'square';
-          osc.frequency.setValueAtTime(1760, t0 + off);
-          g.gain.setValueAtTime(0.0001, t0 + off);
-          g.gain.linearRampToValueAtTime(0.09, t0 + off + 0.01);
-          g.gain.linearRampToValueAtTime(0.0001, t0 + off + 0.11);
-          osc.connect(g); g.connect(alarmCtx.destination);
-          osc.start(t0 + off);
-          osc.stop(t0 + off + 0.13);
-        });
-      }
+      alarmAudio.currentTime = 0;
+      alarmAudio.play().catch(() => {});
     } catch(e){}
+    alarmPrevTimer = setTimeout(() => { try { alarmAudio.pause(); alarmAudio.currentTime = 0; } catch(e){} }, 5600);
   }
   function triggerAlarm(){
     const a = getAlarmState();
     stopAlarmSound();
+    preloadAlarmAudio(a.sound);
+    alarmAudio.loop = true;
     const ring = $('dkAlarmRing');
     if (ring) {
       $('dkAlarmRingTxt').textContent = `⏰ ${a.time} 알람`;
       ring.hidden = false;
     }
-    playAlarmBurst(a.sound);
-    alarmLoopTimer = setInterval(() => playAlarmBurst(a.sound), (a.sound === 'musicbox' || a.sound === 'musicbox2') ? 2600 : 1000);
+    try { alarmAudio.currentTime = 0; alarmAudio.play().catch(() => {}); } catch(e){}
     alarmAutoStopTimer = setTimeout(stopAlarmSound, 30000);
     buzz(20);
   }
-  function tickClock(){
+    function tickClock(){
     const now = new Date();
     const hr = now.getHours(), mn = now.getMinutes(), sc = now.getSeconds();
     const hrDeg = ((hr % 12) + mn / 60) * 30;
@@ -2156,6 +2134,7 @@ function playWindowBump(kind){
     saveState(st);
     syncAlarmUI();
     buzz(10);
+    if (st.alarmOn) preloadAlarmAudio(getAlarmState().sound);
     toast(st.alarmOn ? `알람 켜짐 (${getAlarmState().time})` : '알람 꺼짐');
   });
   $('dkAlarmTime').addEventListener('change', e => {
@@ -2166,9 +2145,9 @@ function playWindowBump(kind){
       syncAlarmUI();
     }
   });
-  $('dkSndBeep').addEventListener('click', () => { st.alarmSound = 'beep'; saveState(st); syncAlarmUI(); });
-  $('dkSndBox').addEventListener('click', () => { st.alarmSound = 'musicbox'; saveState(st); syncAlarmUI(); });
-  $('dkSndBox2').addEventListener('click', () => { st.alarmSound = 'musicbox2'; saveState(st); syncAlarmUI(); });
+  $('dkSndBeep').addEventListener('click', () => { st.alarmSound = 'beep'; saveState(st); syncAlarmUI(); if (st.alarmOn) preloadAlarmAudio('beep'); });
+  $('dkSndBox').addEventListener('click', () => { st.alarmSound = 'musicbox'; saveState(st); syncAlarmUI(); if (st.alarmOn) preloadAlarmAudio('musicbox'); });
+  $('dkSndBox2').addEventListener('click', () => { st.alarmSound = 'musicbox2'; saveState(st); syncAlarmUI(); if (st.alarmOn) preloadAlarmAudio('musicbox2'); });
   $('dkSndPrev').addEventListener('click', () => { playAlarmBurst(getAlarmState().sound); });
   $('dkAlarmStop').addEventListener('click', stopAlarmSound);
 
