@@ -657,7 +657,7 @@ export function mountVoice(panelEl, ctx){
       else history.pushState({ tab:'voice', voiceView:v }, '');
     } catch(e){}
   }
-  function backToList(){
+  function backToList(){ document.querySelectorAll('.vc-fx').forEach(c=>c.remove());
     if (history.state && history.state.tab === 'voice' && history.state.voiceView && history.state.voiceView !== 'list') history.back();
     else { view = 'list'; showView(); renderList(); syncUI(); scrollTop(); }
   }
@@ -678,15 +678,15 @@ export function mountVoice(panelEl, ctx){
     } catch(e){}
   }
   let fxRaf = 0;
-  function stopFx(){ if (fxRaf) cancelAnimationFrame(fxRaf); fxRaf = 0; }
+  function stopFx(){ if (fxRaf) cancelAnimationFrame(fxRaf); fxRaf = 0; document.querySelectorAll('.vc-fx').forEach(c=>c.remove()); }
   function startFx(card, kind){
     stopFx();
     if (!kind || kind === 'none') return;
-    const cv = document.createElement('canvas');
-    cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border-radius:inherit';
-    card.style.position = 'relative'; card.appendChild(cv);
+    const cv = document.createElement('canvas'); cv.className='vc-fx';
+    cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60';
+    document.body.appendChild(cv);
     const g = cv.getContext('2d');
-    const resize = () => { cv.width = card.clientWidth; cv.height = card.clientHeight; };
+    const resize = () => { cv.width = innerWidth; cv.height = innerHeight; };
     resize();
     const N = kind === 'rain' ? 42 : 26;
     const ps = Array.from({length:N}, () => ({ x:Math.random(), y:Math.random(), r:.5+Math.random(), s:.4+Math.random(), a:Math.random()*6.28, o:.35+Math.random()*.5 }));
