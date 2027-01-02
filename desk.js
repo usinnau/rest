@@ -1,4 +1,4 @@
-/* desk.js v270102-1688b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
+/* desk.js v270102-1689b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -1621,12 +1621,11 @@ export function mountDesk(panelEl, ctx = {}){
         m.text = ta.value; saveState(st); toast('내 방 메모장에 저장했습니다.');
       });
       bookBody.querySelector('#dkMemoNew').addEventListener('click', e => { e.stopPropagation();
-        const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date());
+        const today = m.date || new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date());
         const emptyIdx = st.memos.findIndex(x => x.date === today && !String(x.text || '').trim());
         if (emptyIdx >= 0) { toast('빈 쪽에는 새 쪽을 만들지 않아요.'); bookIdx = emptyIdx; saveState(st); renderBook(); return; }
         if (!String(ta.value || '').trim()) { toast('빈 쪽에는 새 쪽을 만들지 않아요.'); return; }
-        st.memos.push({ id: 'm-' + Date.now(), date: today, text: '' });
-        bookIdx = st.memos.length - 1;
+        let pos = st.memos.length; while (pos > 0 && (st.memos[pos - 1].date || '') > today) pos--; st.memos.splice(pos, 0, { id: 'm-' + Date.now(), date: today, text: '' }); bookIdx = pos;
         saveState(st); renderBook();
       });
       const delBtn = bookBody.querySelector('#dkMemoDel');
