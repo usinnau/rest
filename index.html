@@ -1776,7 +1776,7 @@ function bumpWithActive(d, field){
 
 /* ---------- 분리 페이지 공통 로더 표 (두 번째 분리부터 등록, 다이어그램 기존 방식 유지) ---------- */
 /* 파일별 버전: 수정한 파일의 버전만 올립니다. 하단 표시는 본채·페이지 중 가장 최신을 자동으로 골라 보여주므로 따로 기입하지 않습니다. */
-const PAGE_VERS = { candle:'v270102-1058a', jae:'v261231-1334a', bow:'v261226-1302b', sagyeong:'v261228-1812a', lantern:'v261231-1334a', breath:'v270101-0850a', cal:'v261231-1334a', today:'v261228-0844b', nikaya:'v270102-0712b', diagram:'v261228-1949a', voice:'v270102-1006a', desk:'v270102-1673b' };
+const PAGE_VERS = { candle:'v270102-1058a', jae:'v261231-1334a', bow:'v261226-1302b', sagyeong:'v261228-1812a', lantern:'v261231-1334a', breath:'v270101-0850a', cal:'v261231-1334a', today:'v261228-0844b', nikaya:'v270102-0712b', diagram:'v261228-1949a', voice:'v270102-1006a', desk:'v270102-1674b' };
 const PAGE_LOADERS = {
   candle: {
     panelId: 'panel-candle',
@@ -4219,7 +4219,7 @@ function saveCandleData(d){
 }
 
 if ('serviceWorker' in navigator && !IS_ADMIN_URL){
-  navigator.serviceWorker.register('sw.js?v=v261230-2122a').catch(()=>{});
+  navigator.serviceWorker.register('sw.js?v=270102-1674b').catch(()=>{});
   setTimeout(()=>{try{const l=document.createElement('link');l.rel='prefetch';l.href='senior.html';document.head.appendChild(l);}catch(e){}},3000);
   /* 앱이 이미 열려 있을 때 알림을 누르면 sw.js가 보내는 신호를 받아 해당 편으로 바로 이동합니다 */
   navigator.serviceWorker.addEventListener('message', e => {

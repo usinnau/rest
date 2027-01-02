@@ -63,6 +63,18 @@ self.addEventListener('fetch', e => {
     })());
     return;
   }
+  if (reqUrl.origin === self.location.origin && reqUrl.pathname.indexOf('/rest/images/desk-') === 0) {
+    e.respondWith((async () => {
+      const cache = await caches.open(SHELL_CACHE);
+      const cached = await cache.match(req);
+      const net = fetch(req).then(res => { if (res && res.ok) cache.put(req, res.clone()).catch(()=>{}); return res; }).catch(() => null);
+      if (cached) { e.waitUntil(net); return cached; }
+      const res = await net;
+      if (res) return res;
+      throw new Error('desk image offline');
+    })());
+    return;
+  }
   if (req.mode !== 'navigate') return;
   const u = new URL(req.url);
   if (u.origin !== self.location.origin || u.pathname.indexOf('/rest/') !== 0) return;
