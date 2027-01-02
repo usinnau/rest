@@ -1,4 +1,4 @@
-/* desk.js v270102-1663b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
+/* desk.js v270102-1664b — 내 방 (한옥 창가 · 단독 여닫이 창문 2짝 · 꺼진/켜진 등불 · 책상 위 촛불 · 자동 액자 · 펼친 책 3권 · 연재 책 2권 · 선택곡/랜덤 카세트)
    약속: mountDesk(panelEl, ctx) -> { open, close, isOpen, handlePopState }
    ctx: toast, radio, typoGuardUrl
    다른 탭(쉬는 글·니까야·음성공양) 코드는 건드리지 않고 기존 JSON만 읽기 전용으로 연결합니다.
@@ -585,7 +585,10 @@ body.dark .dk-alarm-time{background:#1c1712;color:#f3e8d6}
 .dk-alarm-chip.on{background:#b78436;color:#fff;border-color:#b78436}
 .dk-alarm-toggle{border:0;border-radius:999px;padding:5px 13px;font-size:12px;font-weight:700;cursor:pointer;background:rgba(120,96,65,.22);color:inherit}
 .dk-alarm-toggle.on{background:#b78436;color:#fff}
-.dk-alarm-count{text-align:center;font-size:21px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.02em;padding:2px 0 0}
+.dk-alarm-count{display:flex;align-items:center;justify-content:center;gap:5px;padding:2px 0 0}
+.dk-alarm-count .dk-ac-label{font-size:12px;font-weight:700;opacity:.75;margin-right:2px}
+.dk-alarm-count .dk-flip-card{flex:0 0 52px;height:56px;font-size:32px;border-radius:6px}
+.dk-alarm-count .dk-flip-colon{font-size:24px}
 .dk-alarm-count[hidden]{display:none !important}
 .dk-alarm-note{font-size:11px;opacity:.65;text-align:center;line-height:1.45;margin:2px 0 0}
 
@@ -593,7 +596,10 @@ body.dark .dk-alarm-time{background:#1c1712;color:#f3e8d6}
 .dk-alarm-ring{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);z-index:10200;background:#2b2116;color:#fff5e0;border:1.5px solid #d4a14a;border-radius:16px;padding:12px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 12px 30px rgba(0,0,0,.55);animation:dkRingShake .9s ease-in-out infinite}
 #dkAlarmBody{display:flex;flex-direction:column;gap:11px;margin-top:12px}
 #dkAlarmBody .dk-alarm-row{margin:0 !important}
-#dkAlarmBody .dk-alarm-count{text-align:center;font-size:21px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.02em;padding:2px 0 0}
+#dkAlarmBody .dk-alarm-count{display:flex;align-items:center;justify-content:center;gap:5px;padding:2px 0 0}
+.dk-alarm-count .dk-ac-label{font-size:12px;font-weight:700;opacity:.75;margin-right:2px}
+.dk-alarm-count .dk-flip-card{flex:0 0 52px;height:56px;font-size:32px;border-radius:6px}
+.dk-alarm-count .dk-flip-colon{font-size:24px}
 .dk-alarm-count[hidden]{display:none !important}
 .dk-alarm-note{margin:2px 0 0 !important}
 .dk-alarm-ring[hidden],#dkAlarmBody[hidden]{display:none !important}
@@ -847,7 +853,7 @@ export function mountDesk(panelEl, ctx = {}){
               <span><strong>⏰ 알람</strong></span>
               <button type="button" class="dk-alarm-toggle" id="dkAlarmToggle">꺼짐</button>
             </div>
-            <div class="dk-alarm-count" id="dkAlarmCount" hidden></div>
+            <div class="dk-alarm-count" id="dkAlarmCount" hidden><span class="dk-ac-label">남은</span><div class="dk-flip-card" id="dkAcH"><div class="dk-fl-top"><span>00</span></div><div class="dk-fl-bot"><span>00</span></div><div class="dk-fl-flip-top"><span>00</span></div><div class="dk-fl-flip-bot"><span>00</span></div></div><div class="dk-flip-colon">:</div><div class="dk-flip-card" id="dkAcM"><div class="dk-fl-top"><span>00</span></div><div class="dk-fl-bot"><span>00</span></div><div class="dk-fl-flip-top"><span>00</span></div><div class="dk-fl-flip-bot"><span>00</span></div></div><div class="dk-flip-colon">:</div><div class="dk-flip-card" id="dkAcS"><div class="dk-fl-top"><span>00</span></div><div class="dk-fl-bot"><span>00</span></div><div class="dk-fl-flip-top"><span>00</span></div><div class="dk-fl-flip-bot"><span>00</span></div></div></div>
             <div id="dkAlarmBody" hidden>
               <div class="dk-alarm-row" style="margin-top:8px">
                 <span>울림</span>
@@ -2402,10 +2408,11 @@ function playWindowBump(kind){
       el.classList.remove('is-flipping');
     }, 580);
   }
+  let lastAcH = '', lastAcM = '', lastAcS = '';
   function syncAlarmCount(){
     const el = $('dkAlarmCount'); if (!el) return;
     const a = getAlarmState();
-    if (!a.on) { el.hidden = true; el.textContent = ''; return; }
+    if (!a.on) { el.hidden = true; lastAcH = lastAcM = lastAcS = ''; return; }
     const now = new Date();
     let target = st.alarmTargetAt > 0 ? st.alarmTargetAt : 0;
     if (!target) {
@@ -2416,7 +2423,9 @@ function playWindowBump(kind){
     }
     let sec = Math.max(0, Math.ceil((target - now.getTime()) / 1000));
     const hh = Math.floor(sec / 3600), mm = Math.floor(sec % 3600 / 60), ss = sec % 60;
-    el.textContent = '남은 ' + (hh ? hh + '시간 ' : '') + (hh || mm ? mm + '분 ' : '') + ss + '초';
+    setFlipCard($('dkAcH'), pad2(hh), lastAcH); lastAcH = pad2(hh);
+    setFlipCard($('dkAcM'), pad2(mm), lastAcM); lastAcM = pad2(mm);
+    setFlipCard($('dkAcS'), pad2(ss), lastAcS); lastAcS = pad2(ss);
     el.hidden = false;
   }
   function syncAlarmUI(){
