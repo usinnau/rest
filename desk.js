@@ -491,6 +491,64 @@ body.dark .dk-memo-ta{background:rgba(0,0,0,.22)}
 .dk-book-sheet{touch-action:none}
 .dk-sh-body.dk-pinch-on{overflow:hidden;touch-action:none}
 #dkBookBody > .dk-zoom-inner{transform-origin:center center;will-change:transform;touch-action:none}
+/* 창문 밑 빈티지 황동 탁상시계 */
+.dk-clock-btn{position:absolute;left:56.8%;top:58.6%;width:12.6%;aspect-ratio:1/1;padding:0;border:0;background:transparent;cursor:pointer;z-index:5;filter:brightness(var(--dk-b)) drop-shadow(0 3px 5px rgba(18,12,6,.45));-webkit-tap-highlight-color:transparent;transition:transform .16s ease}
+.dk-clock-btn:active{transform:scale(.95)}
+.dk-clock-btn img{width:100%;height:100%;display:block;pointer-events:none}
+.dk-hand{position:absolute;left:50%;top:48.75%;transform-origin:50% 100%;border-radius:999px;pointer-events:none}
+.dk-mini-hr{width:2.4px;height:18%;margin-left:-1.2px;margin-top:-18%;background:#2b2116}
+.dk-mini-min{width:1.8px;height:26%;margin-left:-0.9px;margin-top:-26%;background:#3a2c1e}
+.dk-mini-pin{position:absolute;left:50%;top:48.75%;width:4px;height:4px;border-radius:50%;background:#b78436;transform:translate(-50%,-50%);pointer-events:none}
+.dk-clock-alarm-dot{position:absolute;right:12%;top:10%;width:6px;height:6px;border-radius:50%;background:#e04832;box-shadow:0 0 5px rgba(224,72,50,.85);opacity:0;transition:opacity .2s;pointer-events:none}
+.dk-clock-btn.alarm-on .dk-clock-alarm-dot{opacity:1}
+
+/* 시계 팝업 */
+.dk-clock-sheet{max-width:340px}
+.dk-clk-tabs{display:flex;gap:6px;background:rgba(120,96,65,.12);padding:4px;border-radius:999px;margin:2px auto 14px;width:fit-content}
+.dk-clk-tab{border:0;background:transparent;color:inherit;padding:5px 14px;border-radius:999px;font-size:12.5px;font-weight:600;cursor:pointer;opacity:.72}
+.dk-clk-tab.on{background:#b78436;color:#fff;opacity:1}
+.dk-clk-date{text-align:center;font-size:12px;opacity:.72;margin-bottom:10px;font-variant-numeric:tabular-nums}
+.dk-clk-big-analog{position:relative;width:196px;height:196px;margin:0 auto 10px}
+.dk-clk-big-analog img{width:100%;height:100%;display:block;pointer-events:none}
+.dk-big-hr{width:5px;height:21%;margin-left:-2.5px;margin-top:-21%;background:#261c12}
+.dk-big-min{width:3.5px;height:29%;margin-left:-1.75px;margin-top:-29%;background:#3a2b1b}
+.dk-big-sec{width:1.6px;height:31%;margin-left:-0.8px;margin-top:-31%;background:#b8432e}
+.dk-big-pin{position:absolute;left:50%;top:48.75%;width:9px;height:9px;border-radius:50%;background:#b78436;border:1.5px solid #2b2116;transform:translate(-50%,-50%);pointer-events:none}
+
+/* 진짜 3D 플립 시계 (시·분만) */
+.dk-flip-wrap{display:flex;align-items:center;justify-content:center;gap:10px;margin:14px auto 18px}
+.dk-flip-colon{font-family:'Hahmlet',serif;font-size:40px;font-weight:700;color:#8a6c48;line-height:1;animation:dkColBlink 1.2s ease-in-out infinite}
+@keyframes dkColBlink{0%,100%{opacity:1}50%{opacity:.28}}
+.dk-flip-card{position:relative;width:104px;height:112px;border-radius:12px;background:#231c15;color:#f7ecda;font-family:'Hahmlet',serif;font-size:58px;font-weight:700;line-height:112px;text-align:center;font-variant-numeric:tabular-nums;box-shadow:0 8px 20px rgba(0,0,0,.32);perspective:360px;user-select:none}
+.dk-flip-card::after{content:'';position:absolute;left:0;right:0;top:50%;height:2px;background:rgba(12,8,4,.75);z-index:6;pointer-events:none;transform:translateY(-50%)}
+.dk-fl-top,.dk-fl-bot,.dk-fl-flip-top,.dk-fl-flip-bot{position:absolute;left:0;right:0;height:50%;overflow:hidden;backface-visibility:hidden}
+.dk-fl-top,.dk-fl-flip-top{top:0;border-radius:12px 12px 0 0;background:linear-gradient(180deg,#2f261d 0%,#241d16 100%);transform-origin:50% 100%}
+.dk-fl-bot,.dk-fl-flip-bot{bottom:0;border-radius:0 0 12px 12px;background:linear-gradient(180deg,#1f1812 0%,#282018 100%);transform-origin:50% 0%}
+.dk-fl-bot span,.dk-fl-flip-bot span{display:block;transform:translateY(-50%)}
+.dk-fl-flip-top{z-index:4;transform:rotateX(0deg)}
+.dk-fl-flip-bot{z-index:3;transform:rotateX(90deg)}
+.dk-flip-card.is-flipping .dk-fl-flip-top{animation:dkFlipDown .28s ease-in forwards}
+.dk-flip-card.is-flipping .dk-fl-flip-bot{animation:dkFlipOpen .28s .26s ease-out forwards}
+@keyframes dkFlipDown{from{transform:rotateX(0deg)}to{transform:rotateX(-90deg)}}
+@keyframes dkFlipOpen{from{transform:rotateX(90deg)}to{transform:rotateX(0deg)}}
+
+/* 알람 설정 */
+.dk-alarm-box{border-top:1px solid rgba(120,96,65,.22);padding-top:12px;margin-top:8px;display:flex;flex-direction:column;gap:8px}
+.dk-alarm-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px}
+.dk-alarm-time{padding:5px 9px;border:1px solid rgba(120,96,65,.34);border-radius:9px;background:rgba(255,255,255,.72);color:#2b2116;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+body.dark .dk-alarm-time{background:#1c1712;color:#f3e8d6}
+.dk-alarm-snd{display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:flex-end}
+.dk-alarm-chip{border:1px solid rgba(120,96,65,.34);background:transparent;color:inherit;border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:600;cursor:pointer}
+.dk-alarm-chip.on{background:#b78436;color:#fff;border-color:#b78436}
+.dk-alarm-toggle{border:0;border-radius:999px;padding:5px 13px;font-size:12px;font-weight:700;cursor:pointer;background:rgba(120,96,65,.22);color:inherit}
+.dk-alarm-toggle.on{background:#b78436;color:#fff}
+.dk-alarm-note{font-size:11px;opacity:.65;text-align:center;line-height:1.45;margin:2px 0 0}
+
+/* 알람 울림 배너 */
+.dk-alarm-ring{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:160;background:#2b2116;color:#fff5e0;border:1.5px solid #d4a14a;border-radius:16px;padding:12px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 12px 30px rgba(0,0,0,.55);animation:dkRingShake .9s ease-in-out infinite}
+.dk-alarm-ring[hidden]{display:none}
+@keyframes dkRingShake{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.03)}}
+.dk-alarm-stop{border:0;background:#e04832;color:#fff;border-radius:999px;padding:6px 14px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}
 `;
   document.head.appendChild(s);
 }
@@ -568,6 +626,13 @@ export function mountDesk(panelEl, ctx = {}){
         <img class="dk-lamp-cord" src="images/desk-cord.webp?v=270101a" alt="" draggable="false">
         <img class="dk-book-img dk-book-tea" id="dkImgTea" src="images/desk-book-tea.webp?v=270102b" alt="" draggable="false">
         <img class="dk-book-img dk-book-buddha" id="dkImgBuddha" src="images/desk-book-buddha.webp?v=270102b" alt="" draggable="false">
+        <button type="button" class="dk-clock-btn" id="dkBtnClock" aria-label="탁상시계 열기">
+          <img src="images/desk-clock-face.webp?v=270102a" alt="" draggable="false">
+          <span class="dk-hand dk-mini-hr" id="dkMiniHr"></span>
+          <span class="dk-hand dk-mini-min" id="dkMiniMin"></span>
+          <span class="dk-mini-pin"></span>
+          <span class="dk-clock-alarm-dot" aria-hidden="true"></span>
+        </button>
         <img class="dk-book-img dk-book-post" id="dkImgPost" src="images/desk-book-post.webp?v=270102b" alt="" draggable="false">
         <img class="dk-book-img dk-book-nikaya" id="dkImgNikaya" src="images/desk-book-nikaya.webp?v=270102c" alt="" draggable="false">
         <div class="dk-book-img dk-book-memo" id="dkImgMemo"><img src="images/desk-book-memo.webp?v=270102b" alt="" draggable="false"><span class="dk-memo-yr" id="dkMemoYr">2027</span></div>
@@ -652,6 +717,67 @@ export function mountDesk(panelEl, ctx = {}){
           <button type="button" class="dk-btn-gold" id="dkMottoSave">걸기</button>
         </div>
       </div>
+    </div>
+    <div class="dk-ov" id="dkOvClock" hidden>
+      <div class="dk-sheet dk-clock-sheet" role="dialog" aria-label="탁상시계 및 알람">
+        <div class="dk-sh-head">
+          <div class="dk-sh-title">🕰️ 탁상시계</div>
+          <button type="button" class="dk-sh-x" id="dkClockClose" aria-label="닫기">✕</button>
+        </div>
+        <div class="dk-sh-body" style="padding:14px 16px 16px">
+          <div class="dk-clk-tabs">
+            <button type="button" class="dk-clk-tab on" id="dkTabAnalog">바늘시계</button>
+            <button type="button" class="dk-clk-tab" id="dkTabFlip">플립시계</button>
+          </div>
+          <div class="dk-clk-date" id="dkClkDate"></div>
+          <div id="dkViewAnalog" class="dk-clk-big-analog">
+            <img src="images/desk-clock-face.webp?v=270102a" alt="" draggable="false">
+            <span class="dk-hand dk-big-hr" id="dkBigHr"></span>
+            <span class="dk-hand dk-big-min" id="dkBigMin"></span>
+            <span class="dk-hand dk-big-sec" id="dkBigSec"></span>
+            <span class="dk-big-pin"></span>
+          </div>
+          <div id="dkViewFlip" class="dk-flip-wrap" hidden>
+            <div class="dk-flip-card" id="dkFlipH">
+              <div class="dk-fl-top"><span>00</span></div>
+              <div class="dk-fl-bot"><span>00</span></div>
+              <div class="dk-fl-flip-top"><span>00</span></div>
+              <div class="dk-fl-flip-bot"><span>00</span></div>
+            </div>
+            <div class="dk-flip-colon">:</div>
+            <div class="dk-flip-card" id="dkFlipM">
+              <div class="dk-fl-top"><span>00</span></div>
+              <div class="dk-fl-bot"><span>00</span></div>
+              <div class="dk-fl-flip-top"><span>00</span></div>
+              <div class="dk-fl-flip-bot"><span>00</span></div>
+            </div>
+          </div>
+          <div class="dk-alarm-box">
+            <div class="dk-alarm-row">
+              <span><strong>⏰ 알람</strong></span>
+              <button type="button" class="dk-alarm-toggle" id="dkAlarmToggle">꺼짐</button>
+            </div>
+            <div class="dk-alarm-row">
+              <span>시간</span>
+              <input type="time" class="dk-alarm-time" id="dkAlarmTime" value="07:00">
+            </div>
+            <div class="dk-alarm-row">
+              <span>알람음</span>
+              <div class="dk-alarm-snd">
+                <button type="button" class="dk-alarm-chip on" id="dkSndBeep">기본</button>
+                <button type="button" class="dk-alarm-chip" id="dkSndBox">오르골1</button>
+                <button type="button" class="dk-alarm-chip" id="dkSndBox2">오르골2</button>
+                <button type="button" class="dk-alarm-chip" id="dkSndPrev">미리듣기</button>
+              </div>
+            </div>
+            <p class="dk-alarm-note">※ 기본 30초간 울린 뒤 자동 정지합니다.<br>웹 화면을 켜 두고 내 방에 있을 때만 울립니다.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="dk-alarm-ring" id="dkAlarmRing" hidden>
+      <span id="dkAlarmRingTxt">⏰ 알람 시간이에요</span>
+      <button type="button" class="dk-alarm-stop" id="dkAlarmStop">알람 끄기</button>
     </div>
     <div class="dk-ov" id="dkOvFrame" hidden>
       <div class="dk-frame-full">
@@ -1814,6 +1940,7 @@ function playWindowBump(kind){
     paintWallFrame(frameIdx);
     stopFrameSlide();
     $('dkOvFrame').hidden = true;
+    $('dkOvClock').hidden = true;
     buzz(14);
     toast('이 그림을 벽 액자에 고정해 두었습니다.');
   });
@@ -1840,13 +1967,212 @@ function playWindowBump(kind){
     setLamp(false, false);
     stageW = stage.clientWidth; stageH = stage.clientHeight;
     renderCandle(); applyWindows(); startCandleTick(); startReelSync(); syncCassetteReel();
+    syncAlarmUI(); startClockTick();
     loadPosts().then(() => initWallFrame());
     syncMini(); updateCassLabel();
   }
   /* 책·액자·목록 레이어가 떠 있는 동안 뒷배경 스크롤 완전 잠금 */
   /* _bgLocked declared above syncBookZoom */
   function syncBgScrollLock(){ /* 사경 방식 자체 확대·이동으로 고정 팝업 유지 */ }
-  ['dkOvBook','dkOvTracks','dkOvFrame','dkOvMotto'].forEach(id => {
+  /* ── 창문 밑 탁상시계 (바늘 ↔ 3D 플립 + 30초 알람) ── */
+  let clockTimer = null;
+  let lastFlipH = '', lastFlipM = '';
+  let lastAlarmFireKey = '';
+  let alarmCtx = null, alarmLoopTimer = null, alarmAutoStopTimer = null;
+
+  function pad2(n){ return String(n).padStart(2, '0'); }
+  function getAlarmState(){
+    return {
+      mode: st.clockMode === 'flip' ? 'flip' : 'analog',
+      on: !!st.alarmOn,
+      time: typeof st.alarmTime === 'string' && /^\d{2}:\d{2}$/.test(st.alarmTime) ? st.alarmTime : '07:00',
+      sound: st.alarmSound === 'musicbox2' ? 'musicbox2' : (st.alarmSound === 'musicbox' ? 'musicbox' : 'beep')
+    };
+  }
+  function setFlipCard(el, newVal, prevVal){
+    if (!el) return;
+    if (prevVal === newVal) return;
+    const oldV = prevVal || newVal;
+    const top = el.querySelector('.dk-fl-top span');
+    const bot = el.querySelector('.dk-fl-bot span');
+    const fTop = el.querySelector('.dk-fl-flip-top span');
+    const fBot = el.querySelector('.dk-fl-flip-bot span');
+    if (!prevVal) {
+      top.textContent = bot.textContent = fTop.textContent = fBot.textContent = newVal;
+      return;
+    }
+    fTop.textContent = oldV;
+    bot.textContent = oldV;
+    top.textContent = newVal;
+    fBot.textContent = newVal;
+    el.classList.remove('is-flipping');
+    void el.offsetWidth;
+    el.classList.add('is-flipping');
+    setTimeout(() => {
+      bot.textContent = newVal;
+      el.classList.remove('is-flipping');
+    }, 580);
+  }
+  function syncAlarmUI(){
+    const a = getAlarmState();
+    const clkBtn = $('dkBtnClock');
+    if (clkBtn) clkBtn.classList.toggle('alarm-on', a.on);
+    const tg = $('dkAlarmToggle');
+    if (tg) { tg.classList.toggle('on', a.on); tg.textContent = a.on ? '켜짐' : '꺼짐'; }
+    const ti = $('dkAlarmTime');
+    if (ti && ti.value !== a.time) ti.value = a.time;
+    const sb = $('dkSndBeep'), sx = $('dkSndBox'), sx2 = $('dkSndBox2');
+    if (sb) sb.classList.toggle('on', a.sound === 'beep');
+    if (sx) sx.classList.toggle('on', a.sound === 'musicbox');
+    if (sx2) sx2.classList.toggle('on', a.sound === 'musicbox2');
+    const isFlip = a.mode === 'flip';
+    $('dkTabAnalog').classList.toggle('on', !isFlip);
+    $('dkTabFlip').classList.toggle('on', isFlip);
+    $('dkViewAnalog').hidden = isFlip;
+    $('dkViewFlip').hidden = !isFlip;
+  }
+  function stopAlarmSound(){
+    if (alarmLoopTimer) { clearInterval(alarmLoopTimer); alarmLoopTimer = null; }
+    if (alarmAutoStopTimer) { clearTimeout(alarmAutoStopTimer); alarmAutoStopTimer = null; }
+    const ring = $('dkAlarmRing');
+    if (ring) ring.hidden = true;
+  }
+  function playAlarmBurst(kind){
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!alarmCtx) alarmCtx = new AC();
+      if (alarmCtx.state === 'suspended') alarmCtx.resume();
+      const t0 = alarmCtx.currentTime;
+      if (kind === 'musicbox2') {
+        /* 오르골2: 맑고 영롱한 높은 음 산사 아르페지오 */
+        const notes2 = [659.25, 783.99, 987.77, 1046.50, 987.77, 783.99, 659.25, 587.33];
+        notes2.forEach((f, idx) => {
+          const osc = alarmCtx.createOscillator();
+          const g = alarmCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, t0 + idx * 0.30);
+          g.gain.setValueAtTime(0.0001, t0 + idx * 0.30);
+          g.gain.exponentialRampToValueAtTime(0.11, t0 + idx * 0.30 + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + idx * 0.30 + 0.85);
+          osc.connect(g); g.connect(alarmCtx.destination);
+          osc.start(t0 + idx * 0.30);
+          osc.stop(t0 + idx * 0.30 + 0.90);
+        });
+      } else if (kind === 'musicbox') {
+        const notes = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.0, 659.25];
+        notes.forEach((f, idx) => {
+          const osc = alarmCtx.createOscillator();
+          const g = alarmCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, t0 + idx * 0.28);
+          g.gain.setValueAtTime(0.0001, t0 + idx * 0.28);
+          g.gain.exponentialRampToValueAtTime(0.14, t0 + idx * 0.28 + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + idx * 0.28 + 0.72);
+          osc.connect(g); g.connect(alarmCtx.destination);
+          osc.start(t0 + idx * 0.28);
+          osc.stop(t0 + idx * 0.28 + 0.78);
+        });
+      } else {
+        /* 클래식 삐-삐-삐 전자 알람 */
+        [0, 0.16, 0.32].forEach(off => {
+          const osc = alarmCtx.createOscillator();
+          const g = alarmCtx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(1760, t0 + off);
+          g.gain.setValueAtTime(0.0001, t0 + off);
+          g.gain.linearRampToValueAtTime(0.09, t0 + off + 0.01);
+          g.gain.linearRampToValueAtTime(0.0001, t0 + off + 0.11);
+          osc.connect(g); g.connect(alarmCtx.destination);
+          osc.start(t0 + off);
+          osc.stop(t0 + off + 0.13);
+        });
+      }
+    } catch(e){}
+  }
+  function triggerAlarm(){
+    const a = getAlarmState();
+    stopAlarmSound();
+    const ring = $('dkAlarmRing');
+    if (ring) {
+      $('dkAlarmRingTxt').textContent = `⏰ ${a.time} 알람`;
+      ring.hidden = false;
+    }
+    playAlarmBurst(a.sound);
+    alarmLoopTimer = setInterval(() => playAlarmBurst(a.sound), (a.sound === 'musicbox' || a.sound === 'musicbox2') ? 2600 : 1000);
+    alarmAutoStopTimer = setTimeout(stopAlarmSound, 30000);
+    buzz(20);
+  }
+  function tickClock(){
+    const now = new Date();
+    const hr = now.getHours(), mn = now.getMinutes(), sc = now.getSeconds();
+    const hrDeg = ((hr % 12) + mn / 60) * 30;
+    const minDeg = (mn + sc / 60) * 6;
+    const secDeg = sc * 6;
+    const mHr = $('dkMiniHr'), mMin = $('dkMiniMin');
+    if (mHr) mHr.style.transform = `rotate(${hrDeg}deg)`;
+    if (mMin) mMin.style.transform = `rotate(${minDeg}deg)`;
+    const ov = $('dkOvClock');
+    if (ov && !ov.hidden) {
+      const bHr = $('dkBigHr'), bMin = $('dkBigMin'), bSec = $('dkBigSec');
+      if (bHr) bHr.style.transform = `rotate(${hrDeg}deg)`;
+      if (bMin) bMin.style.transform = `rotate(${minDeg}deg)`;
+      if (bSec) bSec.style.transform = `rotate(${secDeg}deg)`;
+      const days = ['일','월','화','수','목','금','토'];
+      const dt = $('dkClkDate');
+      if (dt) dt.textContent = `${now.getFullYear()}년 ${now.getMonth()+1}월 ${now.getDate()}일 (${days[now.getDay()]})`;
+      const hh = pad2(hr), mm = pad2(mn);
+      setFlipCard($('dkFlipH'), hh, lastFlipH); lastFlipH = hh;
+      setFlipCard($('dkFlipM'), mm, lastFlipM); lastFlipM = mm;
+    }
+    const a = getAlarmState();
+    const curHM = `${pad2(hr)}:${pad2(mn)}`;
+    const fireKey = `${now.toDateString()}_${curHM}`;
+    if (a.on && curHM === a.time && sc < 5 && lastAlarmFireKey !== fireKey) {
+      lastAlarmFireKey = fireKey;
+      triggerAlarm();
+    }
+  }
+  function startClockTick(){
+    stopClockTick();
+    tickClock();
+    clockTimer = setInterval(tickClock, 1000);
+  }
+  function stopClockTick(){
+    if (clockTimer) { clearInterval(clockTimer); clockTimer = null; }
+  }
+  $('dkBtnClock').addEventListener('click', () => {
+    buzz(8);
+    lastFlipH = ''; lastFlipM = '';
+    syncAlarmUI();
+    $('dkOvClock').hidden = false;
+    tickClock();
+  });
+  $('dkClockClose').addEventListener('click', () => { $('dkOvClock').hidden = true; });
+  $('dkTabAnalog').addEventListener('click', () => { st.clockMode = 'analog'; saveState(st); syncAlarmUI(); tickClock(); });
+  $('dkTabFlip').addEventListener('click', () => { st.clockMode = 'flip'; lastFlipH = ''; lastFlipM = ''; saveState(st); syncAlarmUI(); tickClock(); });
+  $('dkAlarmToggle').addEventListener('click', () => {
+    st.alarmOn = !st.alarmOn;
+    saveState(st);
+    syncAlarmUI();
+    buzz(10);
+    toast(st.alarmOn ? `알람 켜짐 (${getAlarmState().time})` : '알람 꺼짐');
+  });
+  $('dkAlarmTime').addEventListener('change', e => {
+    if (/^\d{2}:\d{2}$/.test(e.target.value)) {
+      st.alarmTime = e.target.value;
+      lastAlarmFireKey = '';
+      saveState(st);
+      syncAlarmUI();
+    }
+  });
+  $('dkSndBeep').addEventListener('click', () => { st.alarmSound = 'beep'; saveState(st); syncAlarmUI(); });
+  $('dkSndBox').addEventListener('click', () => { st.alarmSound = 'musicbox'; saveState(st); syncAlarmUI(); });
+  $('dkSndBox2').addEventListener('click', () => { st.alarmSound = 'musicbox2'; saveState(st); syncAlarmUI(); });
+  $('dkSndPrev').addEventListener('click', () => { playAlarmBurst(getAlarmState().sound); });
+  $('dkAlarmStop').addEventListener('click', stopAlarmSound);
+
+  ['dkOvBook','dkOvTracks','dkOvFrame','dkOvMotto','dkOvClock'].forEach(id => {
     const el = $(id);
     if (el) new MutationObserver(syncBgScrollLock).observe(el, { attributes: true, attributeFilter: ['hidden'] });
   });
@@ -1854,7 +2180,7 @@ function playWindowBump(kind){
     openFlag = false;
     exitDeskTheme();
     setLamp(false, false);
-    stopCandleTick();
+    stopCandleTick(); stopClockTick(); stopAlarmSound();
     stopReelSync();
     stopFrameSlide();
     $('dkOvBook').hidden = true;
@@ -1866,6 +2192,7 @@ function playWindowBump(kind){
   function handlePopState(){
     if (!$('dkOvBook').hidden)   { $('dkOvBook').hidden = true; return true; }
     if (!$('dkOvTracks').hidden) { $('dkOvTracks').hidden = true; return true; }
+    if (!$('dkOvClock').hidden)  { $('dkOvClock').hidden = true; return true; }
     if (!$('dkOvFrame').hidden)  { stopFrameSlide(); $('dkOvFrame').hidden = true; return true; }
     if (!$('dkOvMotto').hidden)  { $('dkOvMotto').hidden = true; return true; }
     return false;
