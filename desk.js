@@ -252,10 +252,10 @@ html.dk-forced-dark body{
 
 /* 책상 위 구석 독립 소원촛불 (꺼졌을 땐 불꽃을 가리고 검은 심지만 표시) */
 .dk-candle-wrap{position:absolute;left:5.0%;top:73.6%;width:13.8%;z-index:6;pointer-events:none;transform-origin:center bottom;filter:drop-shadow(0 3px 4px rgba(16,10,6,.52))}
-.dk-candle-wrap img{width:100%;display:block;opacity:.88;transition:opacity .45s,filter .45s}
-.dk-stage:not(.candle-on) .dk-candle-wrap img{clip-path:inset(21.5% 0 0 0)}
-.dk-stage.candle-on .dk-candle-wrap img{opacity:1;filter:brightness(1.12);clip-path:none}
-.dk-candle-flame{position:absolute;left:50%;top:-1%;width:18px;height:26px;transform:translateX(-50%);pointer-events:none;opacity:0;transition:opacity .45s;display:block}
+#dkCandleImg{width:100%;display:block;opacity:.88;transition:opacity .45s,filter .45s}
+.dk-stage:not(.candle-on) #dkCandleImg{clip-path:inset(21.5% 0 0 0)}
+.dk-stage.candle-on #dkCandleImg{opacity:1;filter:brightness(1.12);clip-path:none}
+.dk-candle-flame{position:absolute;left:50%;top:-2%;width:14px;height:21px;transform:translateX(-50%);pointer-events:none;opacity:0;transition:opacity .45s;display:block}
 .dk-stage.candle-on .dk-candle-flame{opacity:1;animation:dkFlicker 1.9s ease-in-out infinite alternate}
 @keyframes dkFlicker{0%{transform:translateX(-50%) scale(1,.96) rotate(-2deg)}50%{transform:translateX(-48%) scale(.96,1.06) rotate(2deg)}100%{transform:translateX(-52%) scale(1.04,.94) rotate(-1deg)}}
 .dk-candle-glow{position:absolute;left:11.9%;top:74.8%;width:70%;height:auto;transform:translate(-50%,-50%);pointer-events:none;z-index:4;opacity:0;transition:opacity .6s ease;display:block}
@@ -573,7 +573,7 @@ export function mountDesk(panelEl, ctx = {}){
         <div class="dk-book-img dk-book-memo" id="dkImgMemo"><img src="images/desk-book-memo.webp?v=270102b" alt="" draggable="false"><span class="dk-memo-yr" id="dkMemoYr">2027</span></div>
         <img class="dk-lamp-halo" src="images/desk-lamp-halo.webp?v=270102a" alt="" draggable="false" aria-hidden="true">
         <div class="dk-candle-wrap" aria-hidden="true">
-          <img class="dk-candle-flame" src="images/desk-candle-flame.webp?v=270102a" alt="" draggable="false">
+          <img class="dk-candle-flame" src="images/desk-candle-flame.webp?v=270102b" alt="" draggable="false">
           <img id="dkCandleImg" src="images/sr-c1.webp" alt="" draggable="false">
         </div>
         <div class="dk-reel r1" aria-hidden="true"></div>
