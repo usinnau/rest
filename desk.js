@@ -1150,7 +1150,7 @@ export function mountDesk(panelEl, ctx = {}){
         <div class="dk-sr-kicker">${esc(ch.label || '')}</div>
         <h4 class="dk-sr-title">${esc(ch.title || '')}</h4>
         <hr class="dk-sr-rule">
-        ${ch.image ? `<img class="dk-sr-img" src="${esc(ch.image)}?v=270101a" alt="${esc(ch.imageAlt || '')}" loading="eager">` : ''}
+        ${ch.image ? `<img class="dk-sr-img" src="${esc(ch.image)}?v=270101a" alt="${esc(ch.imageAlt || '')}" loading="lazy" decoding="async" fetchpriority="low">` : ''}
         ${pHtml}
         <div class="dk-sr-end">✦</div>
         ${fnHtml}
@@ -1175,7 +1175,7 @@ export function mountDesk(panelEl, ctx = {}){
       saveState(st);
       const pairTag = p._hasPair ? ` · ${p._pageNo}/2장` : '';
       bookBody.innerHTML = `
-        ${p.img ? `<img class="dk-post-img${p._pageNo === 2 ? ' dk-p2-img' : ''}" src="${esc(p.img)}" alt="" loading="eager" onload="this.classList.add('is-loaded')" onerror="this.classList.add('is-loaded')">` : ''}
+        ${p.img ? `<img class="dk-post-img${p._pageNo === 2 ? ' dk-p2-img' : ''}" src="${esc(p.img)}" alt="" loading="lazy" decoding="async" fetchpriority="low" onload="this.classList.add('is-loaded')" onerror="this.classList.add('is-loaded')">` : ''}
         <h4>${esc(p.title || '')}</h4>
         <div class="dk-sh-meta">${esc(p.date || '')}${p.source ? ' · ' + esc(p.source) : ''}${pairTag}</div>
         <div class="dk-sh-text">${esc(p.body || '')}</div>
@@ -1706,7 +1706,7 @@ function playWindowBump(kind){
           if (!list || !list.length) return;
           const found = st.postKey ? list.findIndex(p => ((p.date || '') + '_' + (p.slot || '') + (p._pageNo === 2 ? '_2' : '')) === st.postKey) : -1;
           const p = list[found >= 0 ? found : list.length - 1];
-          if (p && p.img) { const im = new Image(); im.src = p.img; }
+          if (p && p.img) { const im = new Image(); im.fetchPriority = 'low'; im.src = p.img; }
         }).catch(() => {});
       } else if (mode === 'nikaya') {
         loadNikayaBySeq(Math.max(1, Number(st.nikayaSeq || 1))).catch(() => {});
@@ -1717,7 +1717,7 @@ function playWindowBump(kind){
           const savedNo = key === 'tea' ? st.seriesTeaNo : st.seriesBuddhaNo;
           const found = (savedNo != null) ? chs.findIndex(c => Number(c.no) === Number(savedNo)) : -1;
           const ch = chs[found >= 0 ? found : 0];
-          if (ch && ch.img) { const im = new Image(); im.src = ch.img; }
+          if (ch && ch.image) { const im = new Image(); im.fetchPriority = 'low'; im.src = ch.image + '?v=270101a'; }
         }).catch(() => {});
       }
     } catch(e){}
