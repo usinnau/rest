@@ -830,7 +830,7 @@ export function mountDesk(panelEl, ctx = {}){
                 <button type="button" class="dk-alarm-chip" id="dkSndPrev">미리듣기</button>
               </div>
             </div>
-            <p class="dk-alarm-note">※ 설정한 시간(<span id="dkAlarmDurTxt">30초</span>) 동안 울린 뒤 자동 정지합니다.<br>다른 탭 이동 시에도 울립니다(앱 종료·화면 꺼짐 시 제한).</p>
+            <p class="dk-alarm-note">※ 다른 메뉴에서도 울립니다. (대기 중 화면 꺼짐·앱 종료 시 제한)</p>
           </div>
         </div>
         <div class="dk-sh-foot" style="justify-content:center">
